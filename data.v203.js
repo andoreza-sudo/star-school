@@ -1,5 +1,5 @@
-/* Whistlestop data banks v202. BUILT by tools/build.py from src/data/*.js (sorted): never edit by hand.
-   index.html v202 loads this file with <script src="data.v202.js"> between the code and the start-up script. */
+/* Whistlestop data banks v203. BUILT by tools/build.py from src/data/*.js (sorted): never edit by hand.
+   index.html v203 loads this file with <script src="data.v203.js"> between the code and the start-up script. */
 /* ---------- object art set B: 40 pictures (P4-14; DESIGN_SYSTEM.md section 6.5) ----------
    The words children see most that set A (src/js/16-art-a.js) did not draw: picture words, Spanish units (animals, food, body,
    house, clothes, school, transport), riddles, Memory Match, Discover, vocabulary and counting. Same style, rules and limits
@@ -1203,19 +1203,13 @@ Object.assign(ART, {
   Object.assign(ART, art);
 })();
 /* ---------- object art: eight reading picture words (DRAW8, the v196 word audit E1; DESIGN_SYSTEM.md section 6.5) ----------
-   docs/drafts/AUDIT-WORDS-READ.md row E1: these picture words showed the wrong picture (an emoji fallback): feet one foot, torch a
-   flashlight, purse the bag's handbag, dew the drop of water, hawk an eagle, draw a pencil, seed a sprout, mail a mailbox. The owner
-   asked for drawings (forest was already swapped to storm). Each one is drawn so it cannot be taken for its neighbour:
-   feet a pair of bare feet; torch a wooden stick with a wrapped head and a flame; purse a little clasp purse with two
-   knobs and a strap (bag keeps its handbag); dew round drops on blades of grass (water is one big drop, leaf one leaf); hawk perched
-   on a branch, brown with a pale streaked chest and a red-brown tail (the eagle has a white head and spread wings); draw a crayon
-   drawing a red line on a sheet of paper (pencil is the pencil alone); seed five striped seeds, no sprout; mail an envelope with a
-   stamp and a seal (vocabulary's mailbox keeps the mailbox).
-   The art name is the word, so picFor(word, emoji) shows the drawing wherever the content asks for it: the picture words (TEAMS,
-   RVW, VTW), the logic grids' hobby "draw" and Discover's "feet" (d-disc.js); Spanish has none of these words (el pie stays foot).
-   Same rules and limits as sets A to C: 64x64 grid, light from the top left, only var(--a-x) roles from src/css/21-art.css,
-   <path>/<circle>/<ellipse> only, up to 2,500 bytes and 40 elements each. Plain data, read only inside functions (A11).
-   tools/test.js "object art DRAW8 E1" checks them. Review sheet: docs/drafts/DRAW8.png. */
+   docs/drafts/AUDIT-WORDS-READ.md row E1: these showed the wrong picture (an emoji fallback), so the owner asked for drawings, each
+   unlike its neighbour: feet a pair of bare feet; torch a wooden stick with a wrapped head and a flame; purse a clasp purse with a strap
+   (bag keeps its handbag); dew drops on blades of grass; hawk perched, brown with a red-brown tail (not the eagle); draw a crayon
+   drawing a red line on paper; seed five striped seeds, no sprout; mail an envelope with a stamp. picFor(word, emoji) shows them
+   wherever the content asks (the picture words, Discover's feet, the logic grids' hobby draw, the stories' torch; RELC-WORDS made
+   torch and draw picture words no more). Rules: 64x64, var(--a-x) roles from src/css/21-art.css, path/circle/ellipse only, up to
+   2,500 bytes and 40 elements each; plain data (A11). tools/test.js "object art DRAW8 E1"; review sheet docs/drafts/DRAW8.png. */
 Object.assign(ART, {
   feet:
     '<ellipse cx="32" cy="60.6" rx="26" ry="2.2" fill="var(--a-k)" opacity="0.1"/>' +
@@ -1545,6 +1539,91 @@ Object.assign(ART, {
     '<rect x="23" y="24" width="2.4" height="16" fill="var(--a-r3)" transform="rotate(-45 32 32)"/><rect x="43.6" y="24" width="2.4" height="16" fill="var(--a-r3)" transform="rotate(-45 32 32)"/>' +
     '<rect x="49" y="26" width="5" height="2.4" rx="1.2" fill="var(--a-w)" opacity="0.5" transform="rotate(-45 32 32)"/>' +
     '<rect x="15" y="26" width="5" height="2" rx="1" fill="var(--a-w)" opacity="0.5" transform="rotate(-45 32 32)"/>'
+});
+/* ---------- object art: seven new reading picture words (RELC-WORDS R9-R15, owner 2026-11-28) ----------
+   RVW and VTW (20-words.js) swap torch, sword, church, clown, draw, noise and dawn for acorn (the owner's fork has no wrong choices:
+   fark, ferk, firk and furk are on PHBAD), horn, nurse, town, straw, soil and lawn. Rules as DRAW8 (d-art-d.js); tools/test.js
+   "object art RELC-WORDS" checks them; review sheet docs/drafts/RELC-PICS.png. */
+Object.assign(ART, {
+  acorn:
+    '<ellipse cx="32" cy="61" rx="13" ry="1.8" fill="var(--a-k)" opacity="0.1"/>' +
+    '<path fill="var(--a-g2)" d="M40 22Q46 12 58 10Q60 16 55 18Q60 21 55 25Q58 29 50 30Q46 28 40 22Z"/>' +
+    '<path fill="none" stroke="var(--a-g3)" stroke-width="1.2" d="M41 22Q49 16 57 11"/><path fill="var(--a-n2)" d="M18 30Q18 52 32 59Q46 52 46 30Z"/>' +
+    '<path fill="var(--a-n)" d="M19.8 30Q19.8 50.4 32 57Q44.2 50.4 44.2 30Z"/>' +
+    '<path fill="var(--a-n1)" opacity="0.8" d="M23 33Q23 45 28.6 52Q25.6 43 26.4 33Z"/>' +
+    '<path fill="var(--a-n3)" d="M14 29Q14 16 32 15Q50 16 50 29Q50 33 46 33H18Q14 33 14 29Z"/>' +
+    '<path fill="none" stroke="var(--a-t)" stroke-width="1" opacity="0.6" d="M17 24L23 32M21 19L31 32M27 16L39 32M34 16L45 30M41 18L48 26M47 23L41 32M43 18L32 32M36 16L25 32M29 16L18 30M22 18L16 25"/>' +
+    '<path fill="none" stroke="var(--a-n3)" stroke-width="3" d="M32 16Q32 10 36 6"/>' +
+    '<path fill="none" stroke="var(--a-n1)" stroke-width="1.2" opacity="0.7" d="M18 26Q24 18 32 17.6"/>',
+  horn:
+    '<ellipse cx="32" cy="57" rx="24" ry="2" fill="var(--a-k)" opacity="0.1"/>' +
+    '<circle cx="25" cy="38" r="11" fill="none" stroke="var(--a-y3)" stroke-width="6"/>' +
+    '<circle cx="25" cy="38" r="11" fill="none" stroke="var(--a-y2)" stroke-width="4"/>' +
+    '<path fill="none" stroke="var(--a-y1)" stroke-width="1.2" d="M15.4 34Q18 28.4 24 27.6"/>' +
+    '<path fill="none" stroke="var(--a-y3)" stroke-width="6" d="M9 27H40"/><path fill="none" stroke="var(--a-y)" stroke-width="4" d="M9 27H40"/>' +
+    '<path fill="none" stroke="var(--a-y1)" stroke-width="1.2" d="M11 25.9H38"/>' +
+    '<ellipse cx="7" cy="27" rx="2.2" ry="3.6" fill="var(--a-y3)"/><ellipse cx="6.6" cy="27" rx="1.2" ry="2.2" fill="var(--a-y2)"/>' +
+    '<path fill="var(--a-y3)" d="M37 23Q47 21 54 10L57 10L57 44L54 44Q47 33 37 31Z"/>' +
+    '<path fill="var(--a-y)" d="M37 24Q47 22.2 54 11.6L55.4 11.6L55.4 42.4L54 42.4Q47 31.8 37 30Z"/>' +
+    '<path fill="var(--a-y1)" opacity="0.8" d="M39 24.8Q47 22.6 52.6 15Q48 25.6 39 26.6Z"/>' +
+    '<ellipse cx="55.6" cy="27" rx="3.4" ry="17" fill="var(--a-y2)"/><ellipse cx="56" cy="27" rx="2" ry="14.6" fill="var(--a-y3)"/>',
+  nurse:
+    '<ellipse cx="32" cy="61" rx="22" ry="2" fill="var(--a-k)" opacity="0.1"/><path fill="var(--a-c2)" d="M9 62Q9 44 22 41L42 41Q55 44 55 62Z"/>' +
+    '<path fill="var(--a-c)" d="M11 62Q11 46 23 43L41 43Q53 46 53 62Z"/>' +
+    '<path fill="var(--a-s)" d="M26 43L38 43L32 52Z"/><path fill="var(--a-s2)" d="M27.5 41H36.5V45Q32 48 27.5 45Z"/>' +
+    '<path fill="none" stroke="var(--a-e3)" stroke-width="1.6" d="M24 43Q22 52 28 55M40 43Q42 52 36 55"/>' +
+    '<circle cx="32" cy="55.6" r="2.6" fill="var(--a-e2)"/><circle cx="32" cy="55.6" r="1.4" fill="var(--a-e1)"/>' +
+    '<path fill="var(--a-n3)" d="M19.6 34Q17.6 17 32 16Q46.4 17 44.4 34Q43 27 40 24H24Q21 27 19.6 34Z"/>' +
+    '<circle cx="32" cy="29" r="11" fill="var(--a-s2)"/><circle cx="32" cy="28.4" r="10.2" fill="var(--a-s)"/>' +
+    '<path fill="var(--a-n3)" d="M21.6 26Q22 18 32 17.6Q42 18 42.4 26Q37 21.6 32 22.4Q27 21.6 21.6 26Z"/>' +
+    '<path fill="var(--a-w3)" d="M20 19Q20 8 32 7Q44 8 44 19Q32 15.4 20 19Z"/>' +
+    '<path fill="var(--a-w)" d="M21.4 17.6Q21.4 9.2 32 8.4Q42.6 9.2 42.6 17.6Q32 14.6 21.4 17.6Z"/>' +
+    '<path fill="var(--a-r)" d="M30.6 9.6H33.4V11.6H35.4V14.4H33.4V16.4H30.6V14.4H28.6V11.6H30.6Z"/>' +
+    '<circle cx="28" cy="28.6" r="1.4" fill="var(--a-k)"/><circle cx="36" cy="28.6" r="1.4" fill="var(--a-k)"/>' +
+    '<path fill="none" stroke="var(--a-k)" stroke-width="1.3" d="M28.6 33Q32 35.8 35.4 33"/>' +
+    '<ellipse cx="25.6" cy="32" rx="2" ry="1.2" fill="var(--a-p1)" opacity="0.8"/><ellipse cx="38.4" cy="32" rx="2" ry="1.2" fill="var(--a-p1)" opacity="0.8"/>',
+  town:
+    '<rect x="2" y="54" width="60" height="7" fill="var(--a-g2)"/><rect x="2" y="54" width="60" height="2.4" fill="var(--a-g)"/>' +
+    '<rect x="24" y="14" width="16" height="40" fill="var(--a-b2)"/><rect x="25.4" y="15.4" width="13.2" height="38.6" fill="var(--a-b)"/>' +
+    '<path fill="var(--a-y1)" d="M27.6 19H31V23H27.6ZM33 19H36.4V23H33ZM27.6 27H31V31H27.6ZM33 27H36.4V31H33ZM27.6 35H31V39H27.6ZM33 35H36.4V39H33Z"/>' +
+    '<path fill="var(--a-b3)" d="M29 45H35V54H29Z"/>' +
+    '<rect x="5" y="36" width="18" height="18" fill="var(--a-m2)"/><rect x="6" y="37" width="16" height="17" fill="var(--a-m)"/>' +
+    '<path fill="var(--a-r2)" d="M3 37L14 25L25 37Z"/><path fill="var(--a-r)" d="M5.6 36L14 26.8L22.4 36Z"/>' +
+    '<path fill="var(--a-n2)" d="M12 45H16V54H12Z"/><path fill="var(--a-c1)" d="M8 40H11V43H8ZM17 40H20V43H17Z"/>' +
+    '<rect x="41" y="30" width="20" height="24" fill="var(--a-y2)"/><rect x="42" y="31" width="18" height="23" fill="var(--a-y)"/>' +
+    '<path fill="var(--a-n2)" d="M40 31L51 21L62 31Z"/><path fill="var(--a-n)" d="M42.6 30L51 22.8L59.4 30Z"/>' +
+    '<path fill="var(--a-c1)" d="M44.6 35H48.4V39H44.6ZM53.6 35H57.4V39H53.6ZM44.6 43H48.4V47H44.6Z"/><path fill="var(--a-g3)" d="M53 46H57.6V54H53Z"/>',
+  straw:
+    '<ellipse cx="32" cy="61" rx="15" ry="1.8" fill="var(--a-k)" opacity="0.1"/>' +
+    '<path fill="var(--a-c1)" opacity="0.5" d="M17 24H47L43.6 59Q43.4 60.4 42 60.4H22Q20.6 60.4 20.4 59Z"/>' +
+    '<path fill="none" stroke="var(--a-r3)" stroke-width="5.4" d="M35 54V14L46 4"/><path fill="none" stroke="var(--a-r)" stroke-width="3.8" d="M35 54V14L46 4"/>' +
+    '<path fill="none" stroke="var(--a-w)" stroke-width="2.4" d="M33.2 20H36.8M33.2 27H36.8M33.2 34H36.8M37.6 9.4L40.2 12M42 5.4L44.6 8"/>' +
+    '<path fill="var(--a-o)" opacity="0.85" d="M18.4 32H45.6L43.6 59Q43.4 60.4 42 60.4H22Q20.6 60.4 20.4 59Z"/>' +
+    '<ellipse cx="32" cy="32" rx="13.6" ry="2" fill="var(--a-o1)"/>' +
+    '<path fill="none" stroke="var(--a-c2)" stroke-width="1.6" d="M17 24L20.4 59Q20.6 60.4 22 60.4H42Q43.4 60.4 43.6 59L47 24"/>' +
+    '<ellipse cx="32" cy="24" rx="15" ry="2.4" fill="none" stroke="var(--a-c2)" stroke-width="1.6"/>' +
+    '<path fill="none" stroke="var(--a-w)" stroke-width="2" opacity="0.7" d="M21 29L23.4 55"/>',
+  soil:
+    '<ellipse cx="32" cy="58" rx="28" ry="3" fill="var(--a-k)" opacity="0.1"/>' +
+    '<path fill="var(--a-n3)" d="M4 58Q6 44 18 40Q24 30 34 32Q46 32 52 42Q60 46 60 58Z"/>' +
+    '<path fill="var(--a-n2)" d="M6.4 56.6Q8.4 45.4 19 41.8Q24.6 33 34 34.6Q44.6 34.6 50.4 43.4Q57.4 47 57.6 56.6Z"/>' +
+    '<path fill="var(--a-n)" opacity="0.7" d="M16 44Q22 40 25 36Q30 34 34 35.6Q26 37 22 44Z"/>' +
+    '<circle cx="14" cy="50" r="1.2" fill="var(--a-n3)"/><circle cx="24" cy="46" r="1" fill="var(--a-n3)"/><circle cx="31" cy="52" r="1.3" fill="var(--a-n3)"/>' +
+    '<circle cx="44" cy="48" r="1.1" fill="var(--a-n3)"/>' +
+    '<ellipse cx="37" cy="45" rx="3" ry="2.2" fill="var(--a-e2)"/><ellipse cx="36.5" cy="44.5" rx="2.2" ry="1.5" fill="var(--a-e)"/>' +
+    '<ellipse cx="11" cy="55" rx="2.4" ry="1.7" fill="var(--a-e2)"/>' +
+    '<path fill="var(--a-e2)" d="M38.6 36.6L45 20Q46 17.6 48.4 18.6Q50.8 19.6 49.8 22L43.4 38.6Q41.4 40 38.6 36.6Z"/>' +
+    '<path fill="var(--a-e)" d="M39.8 36.2L45.8 20.6Q46.4 19.2 47.8 19.8Q49.2 20.4 48.6 21.8L42.6 37.4Q41.4 38 39.8 36.2Z"/>' +
+    '<path fill="none" stroke="var(--a-n3)" stroke-width="3.6" d="M48.4 19.6L52.4 9.2"/><path fill="none" stroke="var(--a-n1)" stroke-width="2" d="M48.6 18.6L52.2 9.4"/>' +
+    '<path fill="none" stroke="var(--a-p2)" stroke-width="3.6" d="M16 41.4Q15 36 19 35.4Q23 35 22.6 39"/>' +
+    '<path fill="none" stroke="var(--a-p)" stroke-width="2.4" d="M16 41.4Q15 36 19 35.4Q23 35 22.6 39"/><circle cx="18.6" cy="35.6" r="0.6" fill="var(--a-k)"/>',
+  lawn:
+    '<path fill="none" stroke="var(--a-w3)" stroke-width="3.4" d="M6 34V18M16 34V18M26 34V18M36 34V18M46 34V18M56 34V18M3 22H61M3 30H61"/>' +
+    '<path fill="none" stroke="var(--a-w)" stroke-width="2.2" d="M6 34V18.6M16 34V18.6M26 34V18.6M36 34V18.6M46 34V18.6M56 34V18.6M3 22H61M3 30H61"/>' +
+    '<path fill="var(--a-g2)" d="M2 34H62V58H2Z"/><path fill="var(--a-g)" d="M2 34H12L4 58H2ZM22 34H32L28 58H16ZM42 34H52L58 58H46Z"/>' +
+    '<path fill="var(--a-g1)" opacity="0.6" d="M12 34H22L16 58H4ZM32 34H42L46 58H28ZM52 34H62V58H58Z"/>' +
+    '<path fill="var(--a-g3)" d="M2 58V54L4 56L6 52L8 56L10 53L12 56L14 52L16 56L18 53L20 56L22 52L24 56L26 53L28 56L30 52L32 56L34 53L36 56L38 52L40 56L42 53L44 56L46 52L48 56L50 53L52 56L54 52L56 56L58 53L60 56L62 52V58Z"/>' +
+    '<ellipse cx="32" cy="60" rx="30" ry="2" fill="var(--a-k)" opacity="0.1"/>'
 });
 /* Comprehension passages (P2-25: 2nd grade). Format and how to add a grade: header of src/js/37-comp.js.
    Fiction (type 'f') is the comp skill, level 3; nonfiction (type 'n') is the info skill, level 1. Original text, no brands, no real people.
@@ -2907,7 +2986,7 @@ A kitten grows up to be a ___.|cat|dog;sheep;hen|babies||Think about who a kitte
 A tadpole grows up to be a ___.|frog|fish;duck;snake|babies||A tadpole lives in a pond and its legs grow as it gets older. What animal is it becoming?
 Which animal is covered in feathers?|a duck|a cat;a frog;a fish|covers
 Which animal has fur?|a bear|a fish;a duck;a frog|covers
-Which animal has scales?|a fish|a rabbit;a duck;a sheep|covers
+Which animal has scales?|a fish|a rabbit;a cat;a sheep|covers
 Which animal has a hard shell on its back?|a turtle|a horse;a cow;a pig|covers||Think of an animal that can pull its head inside to stay safe.
 Which animal has thick wool?|a sheep|a frog;a duck;a fish|covers||Think of the soft stuff that is made into warm sweaters and socks.
 What covers a bird's body?|feathers|fur;scales;wool|covers|bird,🐦
@@ -2919,7 +2998,7 @@ Which animal lays eggs?|a hen|a dog;a cow;a horse|covers||Think of where eggs fo
 What do wings and feathers help most birds do?|fly|dig tunnels;spin webs;grow roots|covers
 Fur helps keep an animal ___.|warm|wet;hungry;loud|covers||Think about a cat curled up on a cold day.
 Where does a fish live?|in water|in a tree;in a nest;in a burrow|habitat|fish,🐟|Think about what a fish uses to swim and breathe.
-The place where an animal lives is its ___.|habitat|habit;hobby;hatch|habitat||It is the animal's home in nature, with food, water and shelter.
+The place where an animal lives is its ___.|habitat|toy;name;color|habitat||It is the animal's home in nature, with food, water and shelter.
 Which animal lives in the ocean?|a whale|a cow;a hen;a rabbit|habitat
 Which animal lives in a pond?|a frog|a camel;a polar bear;a monkey|habitat
 Which animal lives in a very cold, icy place?|a polar bear|a camel;a monkey;a parrot|habitat
@@ -3022,7 +3101,7 @@ How does the sun make us feel on a bright summer day?|warm|cold;wet;frozen|sunmo
 ^The star closest to Earth is the ___.|sun|moon;North Star|sunmoon
 The sun gives our world ___.|light and heat|rain and snow;wind and clouds;rocks and sand|sunmoon
 What is the moon mostly made of?|rock|ice;clouds;fire|sunmoon||Look at photos of the moon: the ground is gray, bumpy and dusty.
-Most of the Earth is covered by ___.|water|land;sand|landwater
+Most of Earth's surface is covered by ___.|water|land;sand|landwater
 A very big body of salty water is called ___.|ocean|pond;puddle;river|landwater
 Water that flows along in a long line is a ___.|river|hill;pond;beach|landwater
 Land with water all around it is called ___.|island|lake;valley;beach|landwater
@@ -3166,7 +3245,7 @@ A cactus stores water in its thick stem. This helps it live in the ___.|desert|o
 A giraffe's long neck helps it ___.|reach leaves high in trees|swim fast;dig holes;hide in snow|adapt|giraffe,🦒
 A stick insect looks like a twig. This helps it ___.|hide from hungry animals|sing loudly;swim fast;dig holes|adapt
 A duck's webbed feet help it ___.|swim|climb trees;dig holes;run fast|adapt|duck,🦆
-The shape of a bird's beak depends on ___.|the food it eats|its color;its age;the weather|adapt
+A bird's beak is shaped to fit ___.|the food it eats|its color;its age;the weather|adapt
 A body part or habit that helps a living thing survive where it lives is called ___.|adaptation|invention;accident;illness|adapt
 Birds that fly far away for the winter to find food and warmth are ___.|migrating|hibernating;camouflaging;hatching|adapt
 A bear sleeps through the cold winter in a den. This is called ___.|hibernation|migration;camouflage;germination|adapt
@@ -3194,7 +3273,7 @@ Bees carry a yellow dust from flower to flower. It is called ___.|pollen|sap;see
 Seeds can be spread by wind, by water or by ___.|animals|rocks;shadows;sunlight|plantfn
 A dandelion seed floats away on the wind. This helps the plant ___.|spread its seeds|make food;drink water;stay warm|plantfn
 Plants need light, water and air. Which of these does a plant NOT need?|chocolate|sunlight;water;air|plantfn
-Fossils are the traces of living things from ___.|long ago|yesterday;next year;this week|fossils||Think of animals like dinosaurs and mammoths. Did they live this year, or many thousands of years before today?
+Fossils are the traces of living things from ___.|long ago|yesterday;next year;this week|fossils||Think of dinosaurs and woolly mammoths. Did they live this year, or long, long before your great-great-grandparents were born?
 Where would you most likely find a fossil?|in a layer of rock|on a tree branch;in a bird's nest;in a puddle|fossils
 Which part of an animal is most likely to become a fossil?|a bone|its fur;its skin;its voice|fossils
 Scientists who study fossils are called ___.|paleontologists|astronomers;chemists;meteorologists|fossils
@@ -3259,7 +3338,7 @@ The ribs protect the ___.|heart and lungs|brain;feet;eyes|body
 Tiny air sacs in the lungs let oxygen pass into the ___.|blood|bones;stomach;brain|body
 A trait you get from your parents is called ___.|inherited|learned;lost;bought|traits
 Which trait is inherited?|eye color|riding a bike;speaking Spanish;knowing a song|traits
-Which is a learned behavior?|riding a bike|having curly hair;eye color;skin color|traits
+Which is a learned behavior?|riding a bike|having curly hair;eye color;freckles|traits
 The instructions for traits are carried in ___.|genes|bones;muscles;nerves|traits
 A baby gets genes from ___ of its parents.|both|only one;neither;a friend|traits
 Can a scar from a cut be passed on to a child?|no|yes;always;only if the scar is big|traits
@@ -3282,7 +3361,7 @@ Snow forms when water in clouds freezes into ___.|ice crystals|raindrops;vapor;f
 A raindrop falls from a cloud because ___ pulls it down.|gravity|wind;the Moon;the Sun|watercycle
 Tiny pieces of rock mixed with bits of dead plants and animals make ___.|soil|lava;ice;metal|rocks
 Rocks are made of one or more ___.|minerals|bones;cloth;plastic|rocks
-Which of these is the hardest mineral?|diamond|chalk;gold;talc|rocks
+Which of these is the hardest mineral?|diamond|quartz;gold;talc|rocks
 The dark top layer of soil, full of plant food, is the ___.|topsoil|bedrock;gravel;clay|rocks
 The solid rock far under the soil layers is called ___.|bedrock|topsoil;gravel;sand|rocks
 Which kind of soil holds water best?|clay|sand;gravel;pebbles|rocks
@@ -3351,7 +3430,7 @@ Which layer of Earth is the thickest?|the mantle|the crust;the outer core;the in
 The outer core is made of hot, liquid ___.|metal|water;ice;sand|plates
 Scientists use a ___ to record earthquakes.|seismograph|thermometer;barometer;telescope|plates
 The spot on the ground right above where an earthquake starts is the ___.|epicenter|crater;core;summit|plates
-Long ago the continents were joined in one huge landmass called ___.|Pangaea|Atlantis;Eurasia;Antarctica|plates
+Long ago the continents were joined in one huge landmass called ___.|Pangaea|Laurasia;Eurasia;Antarctica|plates
 Melted rock that flows out of a volcano onto the ground is called ___.|lava|magma;soot;ore|plates
 Rock that forms when melted rock cools and hardens is ___.|igneous|sedimentary;metamorphic;fossil|rockcycle
 Rock that forms when layers of sediment are pressed together is ___.|sedimentary|igneous;metamorphic;volcanic|rockcycle
@@ -3399,7 +3478,7 @@ Earth spins once on its axis about every ___.|24 hours|365 days;12 hours;one mon
 Earth travels once around the Sun in about ___.|365 days|24 hours;30 days;7 days|rotrev
 Day and night are caused by Earth's ___.|rotation|revolution;tilt;orbit|rotrev
 The seasons are caused mainly by Earth's ___ as it travels around the Sun.|tilt|distance from the Sun;speed;size|rotrev
-Earth's axis is tilted about ___ degrees.|23|90;45;10|rotrev
+Earth's axis is tilted about ___ degrees.|23.5|90;45;10|rotrev
 When it is summer in the Northern Hemisphere, it is ___ in the Southern Hemisphere.|winter|summer;autumn;spring|rotrev
 Earth spins in one direction, so the Sun seems to rise in the ___.|east|west;north;south|rotrev
 A year is about 365 and a quarter days, so every four years we add a ___.|leap day|extra week;moon day;second summer|rotrev
@@ -3421,8 +3500,8 @@ When a solid turns into a liquid, it ___.|melts|freezes;condenses;evaporates|sta
 When a liquid turns into a solid, it ___.|freezes|melts;boils;evaporates|states
 When a liquid turns into a gas, it ___.|evaporates|freezes;melts;hardens|states
 When a gas cools and turns into a liquid, it ___.|condenses|melts;burns;breaks|states
-Water freezes at ___.|0 degrees Celsius|100 degrees Celsius;50 degrees Celsius;10 degrees Celsius|states
-Water boils at ___.|100 degrees Celsius|0 degrees Celsius;50 degrees Celsius;10 degrees Celsius|states
+Water freezes at ___.|0 degrees Celsius (32 °F)|100 degrees Celsius (212 °F);50 degrees Celsius;10 degrees Celsius|states
+Water boils at ___.|100 degrees Celsius (212 °F)|0 degrees Celsius (32 °F);50 degrees Celsius;10 degrees Celsius|states
 Anything that has mass and takes up space is called ___.|matter|energy;light;sound|states
 Which one is NOT matter?|light|air;water;a rock|states
 Which of these is a gas?|the air in a bike tire|a rubber tire;water;sand|states
@@ -3651,7 +3730,7 @@ Which landform is usually the highest?|a mountain|a hill;a valley;a plain|landfo
 How many continents are there?|seven|five;six;eight|continents||Say the names of the continents you know and count them on your fingers.
 Which continent is the biggest?|Asia|Africa;Europe;Australia|continents
 Which continent is the coldest and covered in ice?|Antarctica|Asia;Africa;Europe|continents
-People in the United States live on the continent of ___.|North America|South America;Europe;Asia|continents
+People in most of the United States live on the continent of ___.|North America|South America;Europe;Asia|continents
 Which continent has the Amazon rain forest?|South America|Africa;Europe;Antarctica|continents
 ^Which continent is mostly one country?|Australia|Africa;Asia;Europe|continents
 Which continent has the Sahara Desert?|Africa|Asia;Europe;Australia|continents
@@ -3944,7 +4023,7 @@ Death Valley, one of the hottest places on Earth, is mostly in ___.|California|A
 Lake Michigan is the only Great Lake entirely inside the ___.|United States|Canada;Mexico;Alaska|landmarks||The other four Great Lakes are shared with the country to the north. This one is not.
 Which is the biggest of the Great Lakes?|Lake Superior|Lake Erie;Lake Ontario;Lake Michigan|landmarks||It is the one farthest north. Minnesota is on its shore.
 Cape Canaveral, where rockets are launched, is in ___.|Florida|Texas;California;Alaska|landmarks
-The Mississippi River flows into the ___.|Gulf of Mexico, also called Gulf of America|Atlantic Ocean, near New York;Pacific Ocean, near California;Great Lakes, near Canada|rivers
+The Mississippi River flows into the ___.|Gulf of Mexico, also called the Gulf of America|Atlantic Ocean, near New York;Pacific Ocean, near California;Great Lakes, near Canada|rivers
 The Mississippi River flows mostly from north to ___.|south|east;west;north|rivers
 The Colorado River carved the ___.|Grand Canyon|Rocky Mountains;Great Lakes;Death Valley|rivers
 The Ohio River flows into the ___ River.|Mississippi|Colorado;Hudson;Columbia|rivers
@@ -4027,7 +4106,7 @@ The Statue of Liberty holds a ___ in her raised hand.|torch|book;flag;sword|symb
 A red eight-sided sign on a street corner tells drivers to ___.|stop|go fast;sing;honk|symbols
 ^A national anthem is a ___ about a country.|song|map;game;rule|symbols
 Which one is a United States symbol?|the bald eagle|a kangaroo;a panda;a lion|symbols
-The White House is where the President lives and ___.|works|swims;sleeps only;plays ball|symbols
+The White House is where the President lives and ___.|works|swims;grows corn;plays ball|symbols
 ^Washington, D.C. is the ___ of the United States.|capital|farm;lake;biggest city|symbols
 Which is a need?|food|fancy sneakers;a video game;a toy|needswants
 Which is a want?|a new toy|water;a home;warm winter clothes|needswants
@@ -4674,7 +4753,7 @@ const EN_AUDIO={dir:"audio/en/",ext:".ogg",voices:[["eve","f"],["iris","f"],["lu
 /* ---------- ES-AUDIO: recorded Spanish (BUILT by tools/es-audio.js: never edit by hand; run node tools/es-audio.js) ----------
    Every Spanish line the app can say -> [file, voice]: the file is audio/es/<file>.ogg (xAI text to speech, es-MX, speed 0.9,
    Opus 16 kbps mono). Keys are esKey(text) (NFC, trimmed, spaces collapsed). say() in src/js/12-speech.js plays the file; a line
-   that is not here (or whose file does not play) uses the tablet's voice. 962 lines: Leo 715, Eve 247. */
+   that is not here (or whose file does not play) uses the tablet's voice. 961 lines: Leo 714, Eve 247. */
 const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "Adiós.":["e95909756add","leo"],
 "Ana dice “Mucho gusto”. ¿Qué dice Luis?":["44f41636d869","leo"],
@@ -4731,7 +4810,7 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "La camisa es azul.":["f7c8f6d3c8f4","leo"],
 "La casa es blanca.":["3f9ccbed7ac3","leo"],
 "La leche es blanca.":["7761a8d8f8c0","leo"],
-"La maestra lee en la clase.":["d0841dd11c43","leo"],
+"La maestra lee en clase.":["aa4b7037b88b","leo"],
 "La mesa es pequeña.":["8331763df944","leo"],
 "La rana es verde.":["171594abb985","leo"],
 "La silla es vieja.":["6c0c13764fec","leo"],
@@ -4828,7 +4907,7 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "No, abuelo. ¡Eres muy rápido!":["6d0f72ede257","eve"],
 "No, aquí no está.":["1622abe6a77b","leo"],
 "No, es pequeño. Corre mucho.":["6e16c270b12e","leo"],
-"Nosotros caminamos en la calle.":["80e108c99da5","leo"],
+"Nosotros caminamos por la calle.":["6b01cd401668","leo"],
 "Quiero manzanas y queso, por favor.":["945900bcbd8b","leo"],
 "Son las ocho. ¿Tienes tu mochila?":["e90ff573fb7c","leo"],
 "Sí, gracias, mamá.":["47c31f888c77","leo"],
@@ -4973,6 +5052,7 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "dientes":["3bd62be9546c","leo"],
 "diez":["b6d43de21e29","leo"],
 "doce":["da436358b02f","eve"],
+"domingo":["4abf467fb685","leo"],
 "dormir":["45b8619799e6","eve"],
 "dos":["bb78f7312af1","leo"],
 "duro":["7fb55e415560","leo"],
@@ -5017,7 +5097,6 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "el dado":["c20e09ee110c","leo"],
 "el desierto":["3ba66b32e0c8","eve"],
 "el diente":["505e51fb8a51","leo"],
-"el domingo":["3812fd0ea400","leo"],
 "el elefante":["b14cee3c4f93","leo"],
 "el escoba":["114dade21bd8","leo"],
 "el escuela":["c28e51fe71b5","leo"],
@@ -5044,11 +5123,9 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "el jabón":["a18a4a561d04","leo"],
 "el jardín":["a94c9571167e","leo"],
 "el jirafa":["20e0aa1ad6d1","leo"],
-"el jueves":["8a01e3f62492","leo"],
 "el leche":["fb65dbc47e79","eve"],
 "el león":["e604f640a921","leo"],
 "el libro":["99c718cb3103","leo"],
-"el lunes":["20db2ef10d43","leo"],
 "el lámpara":["c69c3e6c2beb","leo"],
 "el lápiz":["752967e1146e","leo"],
 "el maestra":["46cc4b3b7f81","leo"],
@@ -5059,11 +5136,9 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "el mapa":["49996582d7c0","leo"],
 "el mar":["84c61900a694","eve"],
 "el mariposa":["c30a60caf5ad","leo"],
-"el martes":["cc03297efa98","leo"],
 "el maíz":["36c541bffda4","eve"],
 "el mercado":["f1dee1697c37","eve"],
 "el mesa":["9472f15a8420","leo"],
-"el miércoles":["f07a4ab7d237","leo"],
 "el mochila":["92b168ed1e82","leo"],
 "el moto":["9c55057e79a8","leo"],
 "el muñeco de nieve":["a87716ae8b5e","leo"],
@@ -5106,7 +5181,6 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "el silla":["abc1968cf504","leo"],
 "el sol":["b40fef1a0d5f","eve"],
 "el sombrero":["4e4c782a006c","eve"],
-"el sábado":["45580dfc1168","leo"],
 "el tambor":["793d96076177","leo"],
 "el taza":["7beaea9aa5de","leo"],
 "el termómetro":["27b624c733ca","leo"],
@@ -5120,7 +5194,6 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "el verano":["22d3f98fe02e","eve"],
 "el vestido":["56fe2a36e2d2","eve"],
 "el videojuego":["349cb607dfcd","leo"],
-"el viernes":["df85e8db52c3","leo"],
 "el zanahoria":["2a8ef6b696f5","eve"],
 "el zapato":["a791e6f607a0","leo"],
 "el árbol":["f9b47cb507c4","eve"],
@@ -5181,6 +5254,7 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "jabón":["4ea8249ee8fc","leo"],
 "jardines":["54795bcb4e8e","leo"],
 "jardín":["66a2488d3a12","leo"],
+"jueves":["104f66cbe8cf","leo"],
 "jugar":["243a8fe8d128","eve"],
 "julio":["191eb5976275","eve"],
 "junio":["a5f61cd28d69","eve"],
@@ -5384,6 +5458,7 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "los trenes":["058db568a2de","leo"],
 "los vestidos":["3960d93bd014","leo"],
 "los zapatos":["7332be0e8f43","eve"],
+"lunes":["515e1e0d252b","leo"],
 "lámpara":["15fb8375ffcd","leo"],
 "lápices":["ed2eb6ecfa5a","leo"],
 "lápiz":["4fd9cc5b9c2f","leo"],
@@ -5392,12 +5467,14 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "manzana":["68d9bd43ef84","leo"],
 "manzanas":["a7759332bf06","leo"],
 "mapa":["b3aa58589e22","leo"],
+"martes":["bcc01918e4f0","leo"],
 "marzo":["33ad1e6bd373","eve"],
 "mayo":["269c22b0f544","eve"],
 "mañana":["f7b795dc5645","leo"],
 "mesa":["74b8123acf79","leo"],
 "mesas":["307f75658a7c","leo"],
 "mirar":["1b606cf3a933","eve"],
+"miércoles":["18d07289c548","leo"],
 "mochila":["fe5a0f03eb8b","leo"],
 "mochilas":["3c14a67d48ea","leo"],
 "morado":["eadafdd421a2","eve"],
@@ -5496,6 +5573,7 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "soy":["e30f74c75c5f","leo"],
 "suave":["a8d2eacb4fd9","leo"],
 "sucio":["d10bc1d18416","leo"],
+"sábado":["73b2c44764f4","leo"],
 "sí":["4265a48b422d","leo"],
 "taza":["cb7d8cb48fff","leo"],
 "tengo hambre":["b93276e43d0c","eve"],
@@ -5571,6 +5649,7 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "vestido":["3a52646333fc","eve"],
 "vestidos":["278808bc2bf7","leo"],
 "viejo":["1408821169e5","leo"],
+"viernes":["b170e9ff026d","leo"],
 "zapato":["89918ba59bae","leo"],
 "zapatos":["24767c7cd54e","eve"],
 "¡Adiós, papá! Hasta luego.":["859eac02f17f","leo"],
@@ -5591,7 +5670,6 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "¿Cuántos años tienes?":["9a427dfdfe1b","leo"],
 "¿Cómo es el perro de Pablo?":["5ceddf172be4","leo"],
 "¿Cómo está Ana?":["d036b3a6695b","leo"],
-"¿Cómo está Mateo?":["13a067b5f484","leo"],
 "¿Cómo está Sofía hoy?":["198dc637df2b","leo"],
 "¿Cómo estás hoy?":["fa2380b3d19e","eve"],
 "¿Cómo estás?":["439cbaede301","leo"],
@@ -5625,9 +5703,9 @@ const ES_AUDIO={dir:"audio/es/",ext:".ogg",lines:{
 "¿Qué dice Mateo al final?":["d14b6950df83","leo"],
 "¿Qué es esto?":["151e42d396b0","leo"],
 "¿Qué hay aquí para Mateo?":["093f558dd461","leo"],
-"¿Qué quiere Ana?":["7ef563dbac55","leo"],
 "¿Qué quiere Luis?":["e77c9099a372","leo"],
 "¿Qué quiere comer Ana?":["d71bfc3398e8","leo"],
+"¿Qué quiere hacer Ana?":["42df17422888","leo"],
 "¿Qué tiempo hace hoy?":["3c140eef7b67","leo"],
 "¿Qué tiene Mateo?":["92319942caf4","leo"],
 "¿Tienes una mascota, Pablo?":["44839895e0f5","eve"],
@@ -5663,7 +5741,7 @@ const ES_GRAM={
   ['Me llamo Sofía.','My name is Sofía.','You say this when you tell someone who you are.'],
   ['¿Cómo estás?','How are you?','A friendly question you ask to find out how a person feels today.'],
   ['Estoy bien.','I am fine.','A good answer when a friend asks about your day.'],
-  ['¿Cuántos años tienes?','How old are you?','Listen for the word años. It is a question about birthdays.'],
+  ['¿Cuántos años tienes?','How old are you?','Listen for the word años.'],
   ['Tengo ocho años.','I am eight years old.','It tells how many birthdays you have had. Listen for the number.'],
   ['¿Dónde está el baño?','Where is the bathroom?','Dónde asks about a place. Listen for the last word: it is a room in a house.'],
   ['Mucho gusto.','Nice to meet you.','You say this when you shake hands with someone new.'],
@@ -5745,8 +5823,8 @@ const ES_GRAM={
      ['Ana juega en el parque.','B V P A L','Ana plays in the park.'],['Los niños juegan en el parque.','A B V P A L','The children play in the park.'],
      ['Yo leo en la escuela.','S V P A L','I read at school.'],['El perro corre en el jardín.','A B V P A L','The dog runs in the garden.'],
      ['Ella nada en la playa.','S V P A L','She swims at the beach.'],['Mi hermano come en la cocina.','D B V P A L','My brother eats in the kitchen.'],
-     ['Yo juego en el parque.','S V P A L','I play in the park.'],['Nosotros caminamos en la calle.','S V P A L','We walk in the street.'],
-     ['Mi mamá baila en la sala.','D B V P A L','My mom dances in the living room.'],['La maestra lee en la clase.','A B V P A L','The teacher reads in class.'],
+     ['Yo juego en el parque.','S V P A L','I play in the park.'],['Nosotros caminamos por la calle.','S V P A L','We walk along the street.'],
+     ['Mi mamá baila en la sala.','D B V P A L','My mom dances in the living room.'],['La maestra lee en clase.','A B V P L','The teacher reads in class.'],
      ['Los pájaros cantan en el jardín.','A B V P A L','The birds sing in the garden.'],['Yo nado en la playa.','S V P A L','I swim at the beach.'],
      ['Mi abuela duerme en la cama.','D B V P A L','My grandma sleeps in the bed.'],['Él salta en el jardín.','S V P A L','He jumps in the garden.']]}
 };
@@ -5776,7 +5854,7 @@ Object.assign(SK,{
    Every question has one right answer, found in the line it points to. Hints are made in code and point at the line.
    Audit v195: no wrong answer shows the Hola Plaza picture of a word in the line (🙏 is gracias). */
 const ES_STORY={
- newWords:['dice','quién','quiero','quieres','quiere','aquí','también','con','tu','para','tiempo','color','animal','animales','al','final','mascota'],
+ newWords:['dice','quién','quiero','quieres','quiere','aquí','también','con','tu','para','tiempo','color','animal','animales','al','final','mascota','hacer'],
  people:{'Ana':'👧','Sofía':'👧','Lucía':'👧','Luis':'👦','Carlos':'👦','Mateo':'👦','Pablo':'👦','Mamá':'👩','Papá':'👨','Abuela':'👵','Abuelo':'👴','La maestra':'👩'},
  dialogues:[
   {id:'hola',title:'Hello, new friend',lines:[
@@ -5848,9 +5926,9 @@ const ES_STORY={
    qs:[
     {t:'where',line:0,en:'Where is Mateo?',es:'¿Dónde está Mateo?',a:['en la playa','at the beach','🏖','playa'],
      d:[['en el parque','at the park','🌳'],['en la escuela','at school','🏫'],['en la tienda','at the store','🏪'],['en la casa','at home','🏠']]},
-    {t:'what',line:1,en:'What does Ana want to do?',es:'¿Qué quiere Ana?',a:['nadar','to swim','🏊'],
+    {t:'what',line:1,en:'What does Ana want to do?',es:'¿Qué quiere hacer Ana?',a:['nadar','to swim','🏊'],
      d:[['correr','to run','🏃'],['dormir','to sleep','🛌'],['bailar','to dance','💃'],['leer','to read','📖']]},
-    {t:'how',line:2,en:'How does Mateo feel?',es:'¿Cómo está Mateo?',a:['Tiene calor.','He is hot.','🥵','tengo calor'],
+    {t:'how',line:2,en:'How does Mateo feel?',es:'¿Qué tiene Mateo?',a:['Tiene calor.','He is hot.','🥵','tengo calor'],
      d:[['Tiene frío.','He is cold.','🥶','tengo frío'],['Tiene sed.','He is thirsty.','💧','tengo sed'],['Tiene hambre.','He is hungry.','🍕','tengo hambre']]}]},
   {id:'escuela',title:'Off to school',lines:[
     ['Papá','Son las ocho. ¿Tienes tu mochila?'],['Luis','Sí, papá. Mi mochila está aquí.'],
@@ -6048,13 +6126,13 @@ const ES_UNITS=[
   ['tranquilo / tranquila','calm','😌','','','tranquilo, tranquila'],
   ['sorprendido / sorprendida','surprised','😮','','','sorprendido, sorprendida']]},
  {id:'days',t:'Days of the Week',e:'📅',theme:'Days of the week, today, tomorrow, yesterday',cap:1,items:[
-  ['lunes','Monday','📅','el','week-mon'],
-  ['martes','Tuesday','📅','el','week-tue'],
-  ['miércoles','Wednesday','📅','el','week-wed'],
-  ['jueves','Thursday','📅','el','week-thu'],
-  ['viernes','Friday','📅','el','week-fri'],
-  ['sábado','Saturday','📅','el','week-sat'],
-  ['domingo','Sunday','📅','el','week-sun'],
+  ['lunes','Monday','📅','','week-mon'],
+  ['martes','Tuesday','📅','','week-tue'],
+  ['miércoles','Wednesday','📅','','week-wed'],
+  ['jueves','Thursday','📅','','week-thu'],
+  ['viernes','Friday','📅','','week-fri'],
+  ['sábado','Saturday','📅','','week-sat'],
+  ['domingo','Sunday','📅','','week-sun'],
   ['hoy','today','📌','','day-today'],
   ['mañana','tomorrow','🌅','','day-tomorrow'],
   ['ayer','yesterday','◀','','day-yesterday']]},
@@ -6478,7 +6556,7 @@ GR(9,'sentences','A complete sentence names who or what and tells what happens, 
  ['Which is a complete sentence?','The bus stopped.','The bus at the corner.','Stopping at the corner.'],
  ['Which is a complete sentence?','Kids play outside.','Playing outside.','Kids in the yard.']]),
 GR(9,'sentences','A fragment is missing a subject, a verb or a finished thought. Read each one alone: which one leaves you waiting for more?','wide',[
- ['Which is a fragment?','Under the old bridge.','Trolls live under bridges.','The bridge is old.'],
+ ['Which is a fragment?','Under the old bridge.','Ducks live under bridges.','The bridge is old.'],
  ['Which is a fragment?','Because it was late.','It was late.','We went home.'],
  ['Which is a fragment?','Running down the hill.','She ran down the hill.','The hill is steep.'],
  ['Which is a fragment?','My best friend Sam.','Sam is my best friend.','Sam lives nearby.'],
@@ -6514,7 +6592,7 @@ GR(9,'who or whom','One word does the action and one receives it. Replace the bl
  ['___ is calling you?','Who','Whom','Whose'],['With ___ did you go?','whom','who','whose'],
  ['___ wants some pizza?','Who','Whom','Whose'],['For ___ is this gift?','whom','who','whose']]),
 GR(9,'clear pronouns','A pronoun must point to one clear noun. If it could mean two people, or nothing at all, say the name again.','wide',[
- ['Which is clear?','Tim told Ben that Tim was late.','Tim told Ben he was late.','He told Ben he was late.'],
+ ['Which is clear?','Tim said to Ben, \'I was late.\'','Tim told Ben he was late.','He told Ben he was late.'],
  ['Which is clear?','Mia told Ann that Ann won.','Mia told Ann she won.','She told Ann she won.'],
  ['Which is clear?','Pam hugged Kay, and Kay smiled.','Pam hugged Kay, and she smiled.','She hugged Kay, and she smiled.'],
  ['Which is clear?','Ben called Sam, and Ben was late.','Ben called Sam, and he was late.','He called Sam, and he was late.'],
@@ -7195,7 +7273,7 @@ privilege|Having a pet is a privilege.
 pronounce|Can you pronounce that long word?
 restaurant|We ate dinner at the restaurant.
 schedule|My schedule is full on Tuesday.
-sincerely|Sincerely, your friend, Sam.
+sincerely|I signed my letter Sincerely, Sam.
 temperature|The temperature dropped overnight.
 vocabulary|She learns new vocabulary every week.
 awkward|He felt awkward at the dance.
@@ -8068,7 +8146,8 @@ function vocBuild() {
     const sib = p == 'un' ? 'dis' : p == 'dis' ? 'un' : '';
     const rest = P4.filter(x => x != p && x != sib);
     const d = [...(sib ? [sib] : []), ...rest.slice(i % rest.length), ...rest.slice(0, i % rest.length)].slice(0, 3);
-    out.push(VOC_IT(4, 'prefix', `___${b} = ${m}. Which start piece?`, p, d, ''));
+    // RELC-WORDS R1 (owner, 2026-11-28): read as words, not "blankfair equals"
+    out.push(Object.assign(VOC_IT(4, 'prefix', `___ ${b} means ${m}. Which start piece?`, p, d, ''), {say: `Which start piece makes a word that means ${m}?`}));
   });
   // level 5 suffixes
   const S5 = ['ful', 'less', 'ly', 'er', 'est', 'able'];
@@ -8436,11 +8515,14 @@ mild,warm,hot,scorching|Which word means the hottest?|Which word means the least
 small,big,huge,gigantic|Which word means the biggest?|Which word means the smallest?
 stroll,walk,jog,sprint|Which word means the fastest way to move?|Which word means the slowest way to move?
 whisper,talk,shout,scream|Which word means the loudest way to speak?|Which word means the quietest way to speak?
-okay,good,great,fantastic|Which word shows the best?|Which word shows the least good?
+okay,good,great,fantastic|Which word means the very best?|Which word means just a little good?
 mist,drizzle,rain,downpour|Which word means the heaviest rain?|Which word means the lightest rain?
 breeze,wind,gale,hurricane|Which word means the strongest wind?|Which word means the gentlest wind?
 dim,bright,brilliant,blinding|Which word means the brightest light?|Which word means the faintest light?
 few,some,many,countless|Which word means the greatest amount?|Which word means the smallest amount?`;
+// RELC-WORDS R4 (owner, 2026-11-28): sleepy or tired, which is less? Never asked (genBank skips an item marked off); the item keeps its
+// place so a saved review item (q.bk.bi) still finds its own item
+const VOC_OFF = ['Which word shows the LEAST tiredness?'];
 
 function vocBuildB() {
   const out = [];
@@ -8469,11 +8551,17 @@ function vocBuildB() {
   });
   VOC_ROWS(VOC_L9W).forEach(([w, a, d]) => it(9, 'word roots', `What does *${w}* mean?`, a, d.split(',')));
   // level 10: analogies, then the strongest and the weakest word of a set
-  VOC_ROWS(VOC_L10A).forEach(([q, a, d]) => it(10, 'analogies', q, a, d.split(',')));
+  // RELC-WORDS R2 (owner, 2026-11-28): "glove : hand :: sock : ?" is said "Glove is to hand as sock is to what?"
+  VOC_ROWS(VOC_L10A).forEach(([q, a, d]) => {
+    it(10, 'analogies', q, a, d.split(','));
+    const [x, y, z] = q.split(/ :: | : /);
+    out[out.length - 1].say = `${x[0].toUpperCase() + x.slice(1)} is to ${y} as ${z} is to what?`;
+  });
   VOC_ROWS(VOC_L10S).forEach(([w, top, low]) => {
     const ws = w.split(',');
     it(10, 'shades of meaning', top, ws[3], ws.slice(0, 3), VOC_HINT_B[10.1]);
     it(10, 'shades of meaning', low, ws[0], ws.slice(1), VOC_HINT_B[10.1]);
+    if (VOC_OFF.includes(low)) out[out.length - 1].off = 1;
   });
   return out;
 }
@@ -8752,4 +8840,4 @@ WEAR_EMB['🎵'] = `<path ${wF('v2')} d="M21 15L49 7L49 15L21 23Z"/>` +
   }
 })();
 
-var DATA_VER='v202'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var DATA_VER='v203'; // last line: the whole file ran (checked by dataReady() before the app starts)

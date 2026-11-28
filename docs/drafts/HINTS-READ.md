@@ -255,12 +255,10 @@ never in a check-in, and not when Grown-ups has lessons off.
 
 - **swap** (level 5): "An apple costs 15 cents. You pay 1 dollar. How many cents do you get back? Put the change in the purse." Answer given: 58
   Hint: "Look at 58. Which digit is the tens?" (reviewed)
-- **col** (level 5): "A pencil costs 3 dollars and 50 cents. You pay 5 dollars. How many cents do you get back?" Answer given: 250
-  Hint: "In the tens, 0 take away 5 needs a trade first." (reviewed)
+- **col** (level 5): "An apple costs 15 cents. You pay 1 dollar. How many cents do you get back? Put the change in the purse." Answer given: 115
+  Hint: "In the ones, 0 take away 5 needs a trade first." (reviewed)
 - **keep** (level 5): "An apple costs 15 cents. You pay 1 dollar. How many cents do you get back? Put the change in the purse." Answer given: 195
   Hint: "You traded from the tens. Now the tens have one less." (reviewed)
-- **opst** (level 5): "A pencil costs 3 dollars and 50 cents. You pay 5 dollars. How many cents do you get back?" Answer given: 850
-  Hint: "Read it again. Are things joining, or going away?" (reviewed)
 - **count** (level 1): "How many cents?" Answer given: 3
   Hint: "You counted 3 coins. Add what each coin is worth." (reviewed)
 - **nickel** (level 1): "How many cents?" Answer given: 21

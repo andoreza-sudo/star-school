@@ -1,5 +1,5 @@
-/* Whistlestop gen2 v202. BUILT by tools/build.py from 37b-kinds-c.css, 51b-checkin.css, 35-gen-math-upper.js, 36-gen-phonics.js, 37-bank.js, 37-comp.js, 39b-steps.js, 49b-kinds2.js, 51b-checkin.js: never edit by hand.
-   index.html v202 loads this file with <script src="gen2.v202.js"> after its own code, before data.v202.js. */
+/* Whistlestop gen2 v203. BUILT by tools/build.py from 37b-kinds-c.css, 51b-checkin.css, 35-gen-math-upper.js, 36-gen-phonics.js, 37-bank.js, 37-comp.js, 39b-steps.js, 49b-kinds2.js, 51b-checkin.js: never edit by hand.
+   index.html v203 loads this file with <script src="gen2.v203.js"> after its own code, before data.v203.js. */
 (function(){var s=document.createElement('style');s.id='css-gen2';s.textContent="/* KINDS2 batch A: the sort and mark kinds (src/js/49b-kinds2.js). In the gen2 part. Tokens only (00-tokens.css).\n   Every state shows a shape as well as a colour: a tick (.k2ok) on right, done and shown answers, a cross (.k2no) on wrong ones,\n   a solid outline when picked, a dashed border on an answer shown after two tries. */\n\n/* the marks inside a chip or a word: hidden until a state shows one */\n.k2mk{display:none;flex:none;align-items:center;justify-content:center;width:22px;height:22px;border-radius:var(--r-pill);\n  background:var(--surface);color:var(--good-ink)}\n/* FIX3: on a chip or a word the mark is a badge on its corner, so a chip keeps its size when the mark shows (no layout shift) */\n.schip,.mkt{position:relative}\n.schip>.k2mk,.mkt>.k2mk{position:absolute;top:-7px;right:-7px;z-index:1;box-shadow:0 0 0 2px currentColor}\n.k2mk .ic{display:none}\n.right>.k2mk,.done>.k2mk,.rev>.k2mk,.wrong>.k2mk{display:inline-flex}\n.right>.k2mk .k2ok,.done>.k2mk .k2ok,.rev>.k2mk .k2ok{display:block}\n.wrong>.k2mk{color:var(--try-ink)}\n.wrong>.k2mk .k2no{display:block}\n.wrong>.k2mk .k2ok{display:none}\n.k2shake{animation:k-shake var(--t-shake) linear}\n\n/* sort: bins in one row on top, the tray of chips under them, Check below */\n.sbins{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2);width:100%;max-width:640px;margin:0 auto var(--s-3)}\n.sbins.sb3{grid-template-columns:1fr 1fr 1fr}\n.sbin{position:relative;min-height:96px;border-radius:var(--r-card);background:var(--surface-2);border:3px dashed var(--ink-3)}\n.sbin.has{border-style:solid}\n.sbin.ok{border-color:var(--good-ink);border-style:solid}\n/* the bin's button fills the bin; placed chips sit above it and take their own taps */\n.sbt{position:absolute;inset:0;width:100%;display:flex;align-items:flex-start;justify-content:center;gap:var(--s-1);\n  padding:var(--s-1) var(--s-1) 0;margin:0;border:0;border-radius:inherit;background:transparent;color:var(--ink);\n  font:inherit;font-weight:700;font-size:var(--fs-3);line-height:1.15;cursor:pointer;touch-action:manipulation}\n.sbl{display:inline-flex;align-items:center;gap:4px;min-width:0;overflow-wrap:anywhere;text-align:center}\n.sbc{flex:none;min-width:24px;height:24px;padding:0 6px;border-radius:var(--r-pill);background:var(--ink);color:var(--surface);\n  font-size:var(--fs-2);line-height:24px;text-align:center}\n.sbin:not(.has) .sbc{visibility:hidden}\n.sbz{position:relative;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:calc(var(--fs-3) * 1.5 + var(--s-2)) 4px 6px;\n  pointer-events:none}\n.sbz .schip{pointer-events:auto;font-size:var(--fs-2);padding:0 var(--s-1);min-height:var(--tap);min-width:var(--tap)}\n\n/* chips: at least 48 px; dragged by a finger (touch-action none on the chip only) */\n.stray{display:flex;flex-wrap:wrap;gap:var(--s-2);justify-content:center;align-items:center;min-height:var(--tap);\n  max-width:640px;margin:0 auto}\n.sslot{display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-btn)}\n.sslot:empty{outline:2px dashed var(--line);outline-offset:-2px}\n.schip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:var(--tap);min-width:var(--tap);\n  padding:0 var(--s-3);border-radius:var(--r-btn);border:3px solid var(--line);background:var(--star-tint);color:var(--ink);\n  font:inherit;font-weight:700;font-size:var(--fs-4);line-height:1.1;cursor:pointer;touch-action:none;user-select:none}\n.schip .scl{display:inline-flex;align-items:center;gap:4px}\n.schip.sel{outline:4px solid var(--ink);outline-offset:2px;transform:translateY(-3px)}\n.schip.drag{position:relative;z-index:5;box-shadow:var(--ledge) var(--ink-3)}\n.schip.done,.schip.right{background:var(--good-tint);border-color:var(--good-ink);cursor:default}\n.schip.rev{background:var(--try-tint);border:3px dashed var(--try-ink)}\n.schip.wrong{background:var(--try-tint);border-color:var(--try-ink)}\n.schip:disabled{opacity:1}\n\n/* pictures in chips and bins */\n.k2pic{display:inline-flex;align-items:center;justify-content:center;line-height:1;font-size:36px}\n.k2pic .art{width:1em;height:1em}\n.k2pic.k2big{font-size:44px}\n.k2pic.k2small{font-size:22px}\n.k2pic.k2sm{font-size:24px}\n.sbz .k2pic{font-size:26px}\n.sbz .k2pic.k2big{font-size:32px}\n.sbz .k2pic.k2small{font-size:16px}\n.k2pic.k2bp{font-size:24px}\n.k2bb{font-size:var(--fs-5)}\n.k2bs{font-size:var(--fs-2)}\n.k2cl{display:inline-flex;color:var(--ink-2)}\n.k2ang{display:inline-flex}\n.k2ang svg{width:64px;height:auto}\n.sbz .k2ang svg{width:44px}\n.schip .pcap{display:inline-flex;flex-direction:column;align-items:center;line-height:1}\n.schip .pcap .art{width:32px;height:32px}\n.schip .pcap small{font-size:var(--fs-2)}\n\n/* mark: the words of the sentence as chips, a few lines */\n.mkw{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:640px;margin:0 auto}\n.mkt{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:var(--tap);min-width:var(--tap);\n  padding:0 var(--s-2);border-radius:var(--r-btn);border:3px solid var(--line);background:var(--surface);color:var(--ink);\n  font:inherit;font-weight:700;font-size:var(--fs-4);cursor:pointer;touch-action:manipulation}\n.mkt.on{background:var(--brand-tint);outline:4px solid var(--ink);outline-offset:-1px}\n.mkt.right{background:var(--good-tint);border-color:var(--good-ink);outline:0}\n.mkt.rev{border-style:dashed}\n.mkt.wrong{background:var(--try-tint);border-color:var(--try-ink)}\n.mkt:disabled{opacity:1;cursor:default}\n\n@media (min-width:700px){\n  .sbin{min-height:120px}\n  .schip{font-size:var(--fs-5)}\n  .sbz .schip{font-size:var(--fs-3)}\n  .mkt{font-size:var(--fs-5)}\n}\n\n/* KINDS2-B line: a number line with a pin (svg class vi: --k never shrinks it). The svg is the picture; .lnp, an HTML slider laid\n   over the drawn pin (.lnb is as big as the svg), takes the drag and the keys. The pin's head shows a tick (right, shown answer) or a\n   cross (wrong) as well as its colour; a shown answer has a dashed head */\n.lnw{position:relative;width:100%;max-width:640px;margin:0 auto var(--s-3)}\n.lnb{position:relative;width:fit-content;max-width:100%;margin:0 auto;cursor:pointer}\n.lnp{position:absolute;border-radius:var(--r-pill);cursor:grab;touch-action:none}\n.lnp.drag{cursor:grabbing}\n.lnp:focus{outline:none}\n.lnp:focus-visible{outline:4px solid var(--ink);outline-offset:2px}\n.lnw g.vpin{pointer-events:none;transition:transform var(--t-slow) var(--ease)}\n.lnw g.vpin.drag{transition:none}\n.lnw g.vpin .vph{fill:var(--ink);stroke:var(--surface);stroke-width:3}\n.lnw g.vpin .vps{fill:none;stroke:var(--ink);stroke-width:4}\n.lnw g.vpin .vpok,.lnw g.vpin .vpno{display:none;fill:none;stroke:var(--surface);stroke-width:3}\n.lnw.right g.vpin .vph,.lnw.rev g.vpin .vph{fill:var(--good-ink)}\n.lnw.right g.vpin .vps,.lnw.rev g.vpin .vps{stroke:var(--good-ink)}\n.lnw.rev g.vpin .vph{stroke:var(--ink);stroke-dasharray:4 3}\n.lnw.right g.vpin .vpok,.lnw.rev g.vpin .vpok,.lnw.wrong g.vpin .vpno{display:inline}\n.lnw.wrong g.vpin .vph{fill:var(--try-ink)}\n.lnw.wrong g.vpin .vps{stroke:var(--try-ink)}\n\n/* KINDS2-C make: the model (drawn again from VIZ on every change) in a card, its controls under it, Check below. The card shows a\n   tick or a cross (.k2mk) as well as its border colour; a shown answer has a dashed border and pulses once */\n.mmw{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:var(--s-2);width:100%;max-width:640px;min-height:88px;\n  margin:0 auto var(--s-2);padding:var(--s-2);border-radius:var(--r-card);background:var(--surface-2);border:3px solid var(--surface-2)}\n.mmw>.k2mk{position:absolute;top:6px;right:6px}\n.mmw.right{border-color:var(--good-ink)}\n.mmw.wrong{border-color:var(--try-ink)}\n.mmw.rev{border:3px dashed var(--try-ink)}\n.mmv{display:flex;flex-direction:column;justify-content:center;align-items:center;max-width:100%;min-width:0}\n.mm-b10 .mmv .viz,.mm-array .mmv .viz{max-height:136px}\n.mm-clock .mmv .viz{max-height:150px}\n.mm-frame,.mm-parts{cursor:pointer}\n.mmv.mm-notap [data-v]{pointer-events:none;cursor:default}\n.k2pulse{animation:k-pop var(--t-xl) var(--ease)}\n.mmc{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--s-2);max-width:100%;cursor:default}\n.mmcol{flex-direction:column;gap:var(--s-1)}\n.mms{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-1)}\n.mml{min-width:5.4em;text-align:right;font-weight:700;font-size:var(--fs-3);color:var(--ink)}\n.mmn{min-width:2ch;text-align:center;font-weight:700;font-size:var(--fs-5);color:var(--ink)}\n.mmb{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:var(--tap);min-height:var(--tap);padding:0 var(--s-2);\n  border-radius:var(--r-btn);border:3px solid var(--ink-3);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;\n  font-size:var(--fs-3);cursor:pointer;touch-action:manipulation}\n.mmb:disabled,.mmp:disabled{opacity:1;cursor:default}\n/* coins: a tray of coins to put in, the purse of coins (tap one to take it out) */\n.mmpurse{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;min-height:var(--tap)}\n.mmp{display:inline-flex;align-items:center;justify-content:center;min-width:var(--tap);min-height:var(--tap);padding:0;border:0;\n  border-radius:var(--r-pill);background:transparent;cursor:pointer;touch-action:manipulation}\n.mmp .cn{--k:.62;font-size:var(--fs-2)}\n.mmtray .mmb{padding:2px}\n.mmtray .cn{--k:.66;font-size:var(--fs-2)}\n.mmhint{color:var(--ink-2);font-size:var(--fs-2);text-align:center}\n\n@media (min-width:700px){\n  .mm-b10 .mmv .viz,.mm-array .mmv .viz,.mm-clock .mmv .viz{max-height:200px}\n  .mmp .cn,.mmtray .cn{font-size:var(--fs-3)}\n  .mmp .cn{--k:.75}\n  .mmtray .cn{--k:.85}\n}\n\n/* KINDS2-D find the mistake: the worked steps are .tp lines of the tap kind, a step number on the left; the size does not follow the\n   prompt's --k (fit() may shrink the problem above, never the steps), each line 52 px high at least (48 px even while the\n   prompt scales in). The tick and the cross of a right,\n   wrong or shown line come from .tp (42-question.css). */\n.fxs{display:flex;flex-direction:column;gap:var(--s-2);width:100%;max-width:560px;margin:var(--s-2) auto 0;\n  font-family:var(--font-body);font-size:var(--fs-3);line-height:1.25}\n.fxs .tp.fxl{justify-content:flex-start;gap:var(--s-2);width:100%;min-height:calc(var(--tap) + 4px);padding:var(--s-1) var(--s-3);text-align:left;\n  font-size:var(--fs-3);font-weight:700}\n.fxn{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--r-pill);background:var(--surface-2);\n  color:var(--ink);font-size:var(--fs-2)}\n@media (min-width:700px){.fxs,.fxs .tp.fxl{font-size:var(--fs-4)}}\n\n/* KINDS2-D why: the sentence about the likely mistake, on a white card at the top of the hint panel, with the bulb */\n.why{display:flex;align-items:flex-start;gap:var(--s-2);width:100%;padding:var(--s-2) var(--s-3);border-radius:var(--r-btn);\n  background:var(--surface);color:var(--ink);text-align:left;line-height:1.3}\n.why .ic{flex:none;width:22px;height:22px;color:var(--try-ink)}\n/* ---- CHECK-IN: stop badges and check-ins (src/js/51b-checkin.js; in gen2). Tokens only; motion is transform and opacity ---- */\n/* the map: a won badge by its stop (not a control), and the Check-in button by a ready stop (52 px, a gold ring that pulses) */\n.ck-mapm{position:absolute;width:48px;height:54px;margin:-27px 0 0 -24px;z-index:3;pointer-events:none;animation:ck-in var(--t-slow) var(--ease) both}\n.ck-mapm .ck-m{display:block}\n.btn.ck-go{position:absolute;width:52px;height:52px;min-height:52px;margin:-26px 0 0 -26px;padding:0;border-radius:50%;z-index:3;display:grid;place-items:center;\n  background:var(--star-tint);color:var(--try-ink);box-shadow:inset 0 0 0 3px var(--star),0 4px 0 var(--star-shade)}\n.btn.ck-go .ic{width:30px;height:30px;color:var(--star-shade)}\n.btn.ck-go::after{content:'';position:absolute;inset:-7px;border:3px solid var(--star);border-radius:50%;opacity:0;animation:k-ring var(--t-loop) var(--ease) infinite;pointer-events:none}\n.btn.ck-go:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--star),0 1px 0 var(--star-shade)}\n/* the question card's tag; the sheet before it starts */\n.ck-tag{background:var(--star-tint);color:var(--try-ink)}\n.ck-ask{display:flex;flex-direction:column;align-items:center;text-align:center}\n.ck-ask h2{margin:var(--s-2) 0 var(--s-1)}\n.ck-ask p{margin:0 0 var(--s-1);font-size:var(--fs-3);font-weight:700;color:var(--ink-2)}\n.ck-ask .ck-rule{color:var(--ink)}\n.ck-ask .acts{width:100%;margin-top:var(--s-3)}\n.ck-am .ck-m{display:block}\n/* the end card: the badge pops in with rays behind it (one short animation), then the score, the next stop and the three choices */\n.ck-end{gap:var(--s-2)}\n.ck-hero{position:relative;display:grid;place-items:center;width:180px;height:170px}\n.ck-hero .rw-pet{width:150px;height:150px}\n.ck-hero .rw-rays{position:absolute;inset:-20px;width:220px;height:210px;opacity:.8;animation:rw-rays calc(var(--t-xl) * 1.5) var(--ease) both}\n.ck-big{position:relative;display:block}\n.ck-big .ck-m{display:block}\n.ck-new .ck-big{animation:ck-pop calc(var(--t-xl) * 1.2) var(--ease) both}\n.ck-name{margin:0;font-family:var(--font-display);font-size:var(--fs-4);line-height:var(--lh-4);color:var(--ink)}\n.ck-sc{margin:0;font-size:var(--fs-3);font-weight:700;color:var(--ink-2)}\n.ck-sc b{font-family:var(--font-display);font-size:var(--fs-4);color:var(--ink)}\n.ck-line{margin:0;font-size:var(--fs-3);font-weight:700;color:var(--ink);max-width:30ch}\n.ck-nx{display:flex;align-items:center;gap:var(--s-2);margin:0;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--brand-tint);\n  font-size:var(--fs-3);font-weight:700;color:var(--ink)}\n.ck-nx .ic{color:var(--brand);flex:none}\n.ck-end .rw-er{width:min(100%,420px);text-align:left}\n.ck-dock{display:flex;flex-wrap:wrap;gap:var(--s-3);width:min(100%,520px);margin-top:var(--s-2)}\n/* the shelf: a grid of won badges, and the stops ready for a check-in */\n.ck-sum{margin:0 0 var(--s-3);font-size:var(--fs-3);font-weight:700;color:var(--ink);text-align:center}\n.ck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--s-3);margin-bottom:var(--s-4)}\n.ck-t{display:flex;flex-direction:column;align-items:center;gap:var(--s-1);min-width:0;min-height:var(--tap);padding:var(--s-3) var(--s-2);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),var(--ledge) var(--ledge-soft);font:inherit;cursor:pointer}\n.ck-t:active{transform:translateY(3px)}\n.ck-t b{font-family:var(--font-display);font-size:var(--fs-2);line-height:1.25;text-align:center;overflow-wrap:anywhere}\n.ck-bk{display:flex;justify-content:center}\n@keyframes ck-pop{0%{opacity:0;transform:scale(.3) rotate(-18deg)}60%{opacity:1;transform:scale(1.15) rotate(6deg)}100%{transform:scale(1) rotate(0)}}\n@keyframes ck-in{0%{opacity:0;transform:scale(.5)}}\n/* the report card's badges and mastery by stop (82-report.js REP.badges): a list like .rp-list, with its own class */\n.rp-ck{margin:0;padding-left:var(--s-5)}\n.rp-ck li{margin-bottom:var(--s-3);line-height:var(--lh-2)}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* Upper-grade math generators (4th grade and up). One marked block per chunk, so parallel chunks merge by appending.
    Seeded randomness only (R, pick, shuffle, coin, rnd). Step hints come from 39b-steps.js. */
@@ -259,7 +259,7 @@ function fyRound3() {
       say: `Round ${n} to the nearest ${names[i]}.`, ans: String(ans), label: `round ${n} to ${p}`,
       hint: stepsStory([`Find the ${plc[p]} place in ${fyComma(n)}. It holds the ${keep}.`,
         `Look at the digit just to its right, in the ${below[p]} place. It is ${nxt == 8 ? 'an' : 'a'} ${nxt}.`,
-        `Is ${nxt} 5 or more? Then add 1 to the ${keep} and make every digit after it 0. Is it less than 5? Then the ${keep} stays.`])};
+        `Is ${nxt} five or more? Then add 1 to the ${keep} and make every digit after it 0. Is it less than 5? Then the ${keep} stays.`])};
   }
 }
 
@@ -948,7 +948,7 @@ function vlRound4() {
       say: `Round ${n} to the nearest ${nm}.`, ans, label: `round ${n} to ${nm}`,
       hint: stepsStory([`Find the ${keep ? vlPlaceName[-keep] : 'ones'} place in ${n}. It holds the ${keepDig}.`,
         `Look at the digit just to its right, in the ${vlPlaceName[-(keep + 1)]} place. It is ${fdig == 8 ? 'an' : 'a'} ${fdig}.`,
-        `Is ${fdig} 5 or more? Then add 1 to the ${keepDig}. Is it less than 5? Then the ${keepDig} stays. Drop every digit after it.`])});
+        `Is ${fdig} five or more? Then add 1 to the ${keepDig}. Is it less than 5? Then the ${keepDig} stays. Drop every digit after it.`])});
   }
 }
 
@@ -1297,12 +1297,12 @@ function ccMeas6() {
   const f = rnd();
   const maxOf = a => ({max: Math.max(4, String(a).length)});
   if (f < .35) { // two steps
-    const [b, m, s, k1, k2, bn, sn, lo, hi] = pick(CC_TWO), n = R(lo, hi), mid = n * k1, ans = mid * k2;
+    const [b, m, s, k1, k2, bn, sn, lo, hi] = pick(CC_TWO), n = R(lo, hi), mid = n * k1, ans = mid * k2, D = (c, u) => u == 'day' && c != 1 ? 'days' : u; // RELC-WORDS M5
     return {kind: 'num', eq: 'value', ...maxOf(ans),
-      html: `<div class="sub">Change to the smaller unit.</div><div class="eq">${n} ${b} = ${SLOT} ${s}</div>`,
+      html: `<div class="sub">Change to the smaller unit.</div><div class="eq">${n} ${D(n, b)} = ${SLOT} ${s}</div>`,
       say: `${n} ${bn} is how many ${sn}?`, ans: String(ans),
-      hint: ccHint([['', 'Two steps:', `${b} to ${m}, then ${m} to ${s}. 1 ${b} = ${k1} ${m}. 1 ${m} = ${k2} ${s}.`],
-        ['', 'Step 1:', `${n} ${b} = ${n} × ${k1} = ${mid} ${m}.`], ['', 'Step 2:', `${mid} ${m} = ${mid} × ${k2} = ?`]]),
+      hint: ccHint([['', 'Two steps:', `${b} to ${m}, then ${m} to ${s}. 1 ${b} = ${k1} ${D(k1, m)}. 1 ${m} = ${k2} ${s}.`],
+        ['', 'Step 1:', `${n} ${D(n, b)} = ${n} × ${k1} = ${mid} ${D(mid, m)}.`], ['', 'Step 2:', `${mid} ${D(mid, m)} = ${mid} × ${k2} = ?`]]),
       label: `meas6 ${n} ${b} to ${s}`};
   }
   const [b, s, k, bn, sn, metric] = pick(CC_ONE), dec = metric && rnd() < .7;
@@ -2225,8 +2225,7 @@ function galFact3() {
   for (;;) {
     a = R(2, 36); b = R(2, 36);
     if (a == b) continue;
-    // AUDIT-MATH: a story about the greatest number of teams never has the answer 1. The bare question keeps a pair with GCF 1 twice as
-    // often (2 in 10, was 1 in 10), so "the GCF can be 1" is asked about as often as before (one draw a pair, as before). RELA-YOUNG: .86, about 1 in 10
+    // AUDIT-MATH: a story about the most teams never has the answer 1; the bare question keeps GCF 1 pairs (RELA-YOUNG: .86, about 1 in 10)
     if (gcf ? (skyGcd(a, b) == 1 && rnd() < (word ? 1 : .86)) : (galLcm(a, b) > 144 || (galLcm(a, b) == Math.max(a, b) && rnd() < .9))) continue;
     break;
   }
@@ -2396,7 +2395,7 @@ function galStory9() {
       hint: skyHint([['', 'Write an equation:', `Let ${v} be the number shared. ${v} ÷ ${a} = ${b}.`], ['', 'Undo the dividing:', `Multiply both sides by ${a}. ${b} × ${a} = ?`]]), label: `story9 eq div ${a} ${b}`});
   }
   // money: a pen costs $a more than a pencil
-  // AUDIT-MATH: a difference under a dollar was said "0 dollars and 65 cents": it is a dollar more instead (the same draws, no new words)
+  // AUDIT-MATH: no difference under a dollar ("0 dollars and 65 cents"): it is a dollar more
   const pa0 = 5 * R(5, 50), pa = pa0 < 100 ? pa0 + 100 : pa0, pn = pa + 5 * R(20, 80), th = pick([['pen', 'pencil'], ['book', 'card'], ['hat', 'scarf']]);
   const text = `A ${th[0]} costs ${skyMoney(pa)} more than a ${th[1]}. The ${th[0]} costs ${skyMoney(pn)}. How much does the ${th[1]} cost?`;
   const sub = stepsSub(((pn) / 100).toFixed(2), (pa / 100).toFixed(2));
@@ -2525,8 +2524,8 @@ function bankBuild(id,it,pass){
   if(Array.isArray(it.d)&&it.d.some(Array.isArray)){why={};it=Object.assign({},it,{d:it.d.map(x=>Array.isArray(x)?(why[x[0]]=x[1],x[0]):x)})}
   const form=it.form||'choice';
   let pic0;const pic=it.em?`<div class="bpic bem">${picFor(it.em[0],it.em[1])}</div>`:it.pic&&ICONS[it.pic]?`<div class="bpic">${ico(it.pic,64)}</div>`
-    :it.grid?`<div class="bpic bgrid">${VIZ.coordGrid(it.grid)}</div>`:typeof DPIC=='function'&&!pass&&(pic0=DPIC(id,it,form))?`<div class="bpic">${pic0}</div>`:''; // R-01d: the grid the coordinate question talks about
-  // RELB-MAPS: DPIC (d-art-h.js, part teaches) draws a map or diagram for some Discover items; until the part loads, none
+    :it.grid?`<div class="bpic bgrid">${VIZ.coordGrid(it.grid)}</div>`:typeof DPIC=='function'&&!pass&&(pic0=DPIC(id,it,form))?`<div class="bpic">${pic0}</div>`:''; // R-01d: the grid the question talks about
+  // part teaches, none until it loads: DPIC (d-art-h.js, RELB-MAPS) a Discover map or diagram, DWHY (d-why.js) q.after
   let q;
   if(form=='spell'){
     const w=it.a,abc='abcdefghijklmnoprstuw';
@@ -2541,7 +2540,7 @@ function bankBuild(id,it,pass){
       html:`${pic}<div class="bq">${esc(it.q)}</div><div class="bsent">${esc(it.sent)}</div>`};
   }
   else if(form!='choice'&&form!='wide')q=BANKF[form](it,id,pic);
-  // a word longer than 7 letters does not fit a half-width button at 380 px ("remember", "basketball"): such items get one choice per row
+  // a word over 7 letters does not fit a half-width button at 380 px ("basketball"): one choice per row
   // R-01d: picture answers (cp): a 2 x 2 grid of pictures (3 in a row when there are 3), each with its word under it
   else if(it.cp&&form=='choice'&&!pass){const xs=shuffle([it.a,...it.d]);
     q={kind:'choice',cls:'pics bpics'+(xs.length==3?' n3':''),ans:it.a,choices:xs.map(x=>({v:x,l:bankPicCh(x,it.cp[x]),h:true})),
@@ -2559,6 +2558,7 @@ function bankBuild(id,it,pass){
   if(it.topic)q.topic=it.topic;
   if(pass)q.ctx={title:pass.title,text:pass.text};
   if(why&&q.kind=='choice'&&typeof K2!='undefined'&&!K2.off)k2WhySet(q,why);
+  if(typeof DWHY=='function')DWHY(id,it,q);
   return q;
 }
 
@@ -2571,7 +2571,7 @@ function genBank(id,lv,o={}){
   const s0=o.s!=null?o.s:bankSeed();
   // KINDS2: items of the new forms (BANKNEW) are drawn by their share, with one more seeded draw after the usual choice
   const nw=i=>typeof BANKNEW!='undefined'&&BANKNEW.includes(items[i].form);
-  const all=bankYoung(items,items.map((it,i)=>i).filter(i=>items[i].lv==lv&&bankCan(items[i]))),old=all.filter(i=>!nw(i)),cands=old.length?old:all;
+  const all=bankYoung(items,items.map((it,i)=>i).filter(i=>items[i].lv==lv&&!items[i].off&&bankCan(items[i]))),old=all.filter(i=>!nw(i)),cands=old.length?old:all;
   if(!cands.length)throw new Error('bank '+id+' has no usable item at level '+lv);
   let bi=o.bi!=null?o.bi:bankChoose(id,cands,s0);
   if(o.bi==null&&old.length&&old.length<all.length){
@@ -4189,8 +4189,8 @@ function k2Art(q0, lv) {
   const bins = ws.map(w => ({v: w, l: w}));
   return k2Sort({bins, items, html: `<div class="sub">${esc(ws[0])} or ${esc(ws[1])}? Sort the words.</div>`,
     say: `Which words go with ${ws[0]}, and which go with ${ws[1]}?`,
-    hint: pl ? 'Los goes with boy words, las with girl words. Think of el or la for one of them first.'
-      : 'Words that end in -o are usually boy words. Words that end in -a are usually girl words.', label: k2Lab(bins, items)});
+    hint: pl ? 'Los goes with el words, las with la words. Think of el or la for one of them first.'
+      : 'Words that end in -o are usually el words. Words that end in -a are usually la words.', label: k2Lab(bins, items)});
 }
 // es_ser 2 (estar): the forms of ser and of estar
 const K2SER = ['soy', 'eres', 'es'], K2ESTAR = ['estoy', 'estás', 'está', 'están'];
@@ -4795,7 +4795,7 @@ function k2Frame(q0, lv) {
   if ((m = /^(\d+) and \? make 10$/.exec(l))) {
     const f = +m[1];
     return k2Make(q0, {model: 'frame', m: {total: 10, fixed: f}, ans: 10 - f, ansSay: `${f} and ${10 - f} make 10`, speak: true,
-      html: pkTxt(`There are ${f}. Put in more to make 10.`), say: `There ${f == 1 ? 'is' : 'are'} ${qN(f, 'counter')}. Put in more counters to make 10.`, hint: 'Fill every empty box. Count how many you put in.'});
+      html: pkTxt(`There ${f == 1 ? 'is' : 'are'} ${f}. Put in more to make 10.`), say: `There ${f == 1 ? 'is' : 'are'} ${qN(f, 'counter')}. Put in more counters to make 10.`, hint: 'Fill every empty box. Count how many you put in.'});
   }
   if ((m = /^10 and (\d+)$/.exec(l)) || (m = /^10 \+ \? = (\d+)$/.exec(l))) {
     const add = m[0].includes('?') ? +m[1] - 10 : +m[1], tot = 10 + add;
@@ -4830,7 +4830,7 @@ function k2B10(q0, lv) {
 // coins 1-3, 5: the amount (or the change) in the purse, by any coins
 const K2COINS = {1: [5, 1], 2: [10, 5, 1], 3: [25, 10, 5, 1], 5: [25, 10, 5, 1]};
 function k2Coins(q0, lv) {
-  const t = +q0.ans, T = K2COINS[lv];
+  const t = /\./.test(q0.ans) ? Math.round(q0.ans * 100) : +q0.ans, T = K2COINS[lv]; // RELC-WORDS M6: change typed in dollars
   if (!Number.isInteger(t) || t < 1 || mmSum(mmGreedy(T, t)) > 12) return null;
   const ch = /^change/.test(q0.label);
   return k2Make(q0, {model: 'coins', m: {types: T}, ans: t, ansSay: `${t} cents`, label: ch ? q0.label : `make ${t}c`,
@@ -4909,10 +4909,9 @@ function k2DecShade(q0) {
 }
 
 // ---- KINDS2-D find the mistake (spec 2.5): a worked example of the stop's fact with one wrong step; kind tap, each step a .tp line ----
-// A family gives the problem, its steps and the mistakes a child might make; build(mis) writes the steps with that one mistake (null:
-// none). Column sums (add, sub) keep every other step right; chains (multiply, divide, decimals, fractions, order of operations,
-// equations) go on from the wrong number, so every later step is right for what was written and only one step is wrong. The steps
-// before the mistake are the right ones (checked here), the answer is the wrong step's index, and the spoken answer reads the right step.
+// A family gives the problem, its steps and a child's likely mistakes; build(mis) writes the steps with that one mistake (null: none).
+// Column sums keep every other step right; chains go on from the wrong number, so only one step is wrong. The answer is the wrong
+// step's index, and the spoken answer reads the right step.
 // tap gets the same() the newer kinds have: the engine's own comparison (the tapped data-v is the answer)
 // AUDIT-MATH M3: q.alt lists other taps that are right too: the closing "So ..." line of a worked example, when the mistake before it
 // makes that line false as written (So 46 − 29 = 27). The keyed step stays q.ans: it is the one marked and read out.
@@ -5526,7 +5525,8 @@ function k2WhyArt(q) {
     if (!n) return null;
     w[`${m[1] == 'los' ? 'las' : 'los'} ${m[2]}`] = `${n[0]} is an ${n[3]} word, so more than one takes ${m[1]}.`;
     for (const c of q.choices) if (c.v !== q.ans && c.v.startsWith(m[1] + ' ')) w[c.v] = c.v == `${m[1]} ${n[0]}` ? 'More than one: the word needs a new ending too.'
-      : /[aeiouáéíóú]$/.test(n[0]) ? `${n[0]} ends in a vowel: just add -s.` : `${n[0]} ends in a consonant: add -es.`;
+      : /[aeiouáéíóú]$/.test(n[0]) ? `${n[0]} ends in a vowel: just add -s.` : /z$/.test(n[0]) ? `${n[0]} ends in z: change z to c and add -es.`
+      : /[áéíóú]\S$/.test(n[0]) ? `${n[0]}: add -es, and the accent goes away.` : `${n[0]} ends in a consonant: add -es.`;
     return w;
   }
   if ((m = /^(el|la|un|una) (\S+[oa])$/.exec(q.label))) {
@@ -5818,4 +5818,4 @@ const CHK = {
   },
 };
 
-var GEN2_VER='v202'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var GEN2_VER='v203'; // last line: the whole file ran (checked by dataReady() before the app starts)

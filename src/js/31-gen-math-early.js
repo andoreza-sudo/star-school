@@ -681,7 +681,7 @@ function genData1() {
     const most = form == 'most', want = most ? Math.max(...vals) : Math.min(...vals), a = vals.indexOf(want);
     return {kind: 'choice', html: `${g}<div class="sub">Which has the ${most ? 'most' : 'least'}?</div>`, say: `Which has the ${most ? 'most' : 'least'}?`,
       ans: names[a], after: `${names[a]} has the ${most ? 'most' : 'least'}`, choices: names.map(x => ({l: x, v: x})),
-      label: `data ${form}: ${gist}`, hint: {k: 'text', s: `Count each row. The row with the ${most ? 'longest' : 'shortest'} line wins.`}};
+      label: `data ${form}: ${gist}`, hint: {k: 'text', s: most ? 'Count each row. The row with the longest line wins.' : 'The row with the shortest line has the fewest.'}};
   }
   const j = pick([0, 1, 2].filter(x => x != i));
   if (form == 'more') {
@@ -860,9 +860,10 @@ function genBayCoins5() {
     return {kind: 'num', html: `${art}<p class="story">${esc(t)}</p><div class="eq" style="font-size:.7em">${SLOT}¢</div>`, say: t, auto: true,
       ans: String(100 - p), label: `change from 100 for ${p}`, hint: BAY.txt(`Count up from ${p} to 100. How many cents is that?`)};
   }
-  const d = R(1, 4), p = d * 100 + 50, t = `${ex} ${it} costs $${d}.50. You pay 5 dollars. How many cents do you get back?`;
-  return {kind: 'num', html: `${art}<p class="story">${esc(t)}</p><div class="eq" style="font-size:.7em">${SLOT}¢</div>`,
-    say: `${ex} ${it} costs ${qN(d, 'dollar')} and 50 cents. You pay 5 dollars. How many cents do you get back?`, auto: true, ans: String(500 - p),
+  // RELC-WORDS M6 (owner, 2026-11-28): the change from 5 dollars is asked and typed in dollars ($1.50; 1.5 is right too: eq value)
+  const d = R(1, 4), p = d * 100 + 50, t = `${ex} ${it} costs $${d}.50. You pay 5 dollars. How much change do you get back?`;
+  return {kind: 'num', pad: 'dec', eq: 'value', max: 4, html: `${art}<p class="story">${esc(t)}</p><div class="eq" style="font-size:.7em">$${SLOT}</div>`,
+    say: `${ex} ${it} costs ${qN(d, 'dollar')} and 50 cents. You pay 5 dollars. How much change do you get back?`, auto: true, ans: ((500 - p) / 100).toFixed(2),
     label: `change from 500 for ${p}`, hint: BAY.txt(`Count up from $${d}.50 to the next dollar, then on to $5.00. Add the two jumps.`)};
 }
 

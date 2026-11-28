@@ -23,7 +23,7 @@ const ES_GRAM={
   ['Me llamo Sofía.','My name is Sofía.','You say this when you tell someone who you are.'],
   ['¿Cómo estás?','How are you?','A friendly question you ask to find out how a person feels today.'],
   ['Estoy bien.','I am fine.','A good answer when a friend asks about your day.'],
-  ['¿Cuántos años tienes?','How old are you?','Listen for the word años. It is a question about birthdays.'],
+  ['¿Cuántos años tienes?','How old are you?','Listen for the word años.'],
   ['Tengo ocho años.','I am eight years old.','It tells how many birthdays you have had. Listen for the number.'],
   ['¿Dónde está el baño?','Where is the bathroom?','Dónde asks about a place. Listen for the last word: it is a room in a house.'],
   ['Mucho gusto.','Nice to meet you.','You say this when you shake hands with someone new.'],
@@ -105,8 +105,8 @@ const ES_GRAM={
      ['Ana juega en el parque.','B V P A L','Ana plays in the park.'],['Los niños juegan en el parque.','A B V P A L','The children play in the park.'],
      ['Yo leo en la escuela.','S V P A L','I read at school.'],['El perro corre en el jardín.','A B V P A L','The dog runs in the garden.'],
      ['Ella nada en la playa.','S V P A L','She swims at the beach.'],['Mi hermano come en la cocina.','D B V P A L','My brother eats in the kitchen.'],
-     ['Yo juego en el parque.','S V P A L','I play in the park.'],['Nosotros caminamos en la calle.','S V P A L','We walk in the street.'],
-     ['Mi mamá baila en la sala.','D B V P A L','My mom dances in the living room.'],['La maestra lee en la clase.','A B V P A L','The teacher reads in class.'],
+     ['Yo juego en el parque.','S V P A L','I play in the park.'],['Nosotros caminamos por la calle.','S V P A L','We walk along the street.'],
+     ['Mi mamá baila en la sala.','D B V P A L','My mom dances in the living room.'],['La maestra lee en clase.','A B V P L','The teacher reads in class.'],
      ['Los pájaros cantan en el jardín.','A B V P A L','The birds sing in the garden.'],['Yo nado en la playa.','S V P A L','I swim at the beach.'],
      ['Mi abuela duerme en la cama.','D B V P A L','My grandma sleeps in the bed.'],['Él salta en el jardín.','S V P A L','He jumps in the garden.']]}
 };
