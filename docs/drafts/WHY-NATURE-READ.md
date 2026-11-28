@@ -1,6 +1,6 @@
 # Nature Trail (Pre-K and K): proposed "why" lines
 
-status: reviewed owner 2026-11-28 (all lines approved in chat: "I approved all on your list")
+status: reviewed owner 2026-11-28 (all lines approved in chat: "I approved all on your list"; question column of `sci_earth` 50 and `geo_world` 41 updated for the approved wording fixes of 2026-11-28, OWNER-DECISIONS-2026-11-28.md items 1 and 2, lines unchanged)
 
 status: draft for owner review (not yet reviewed)
 
@@ -36,8 +36,8 @@ Written by hand: 338 lines, no templates. At about 3 KB of audio per short line,
 
 ## Items worth a look (the items themselves, not the lines)
 
-- `geo_world` 41: "People in the United States live on the continent of North America." Hawaii is not on any continent (it is in Oceania). The line here says only "The United States is on the continent of North America"; the question could say "Most people in the United States ...".
-- `sci_earth` 50 and `geo_world` 60 are the same fact; `sci_earth` 50 says "Most of the Earth is covered by water": it is Earth's *surface* (as `geo_world` 60 says).
+- `geo_world` 41: "People in the United States live on the continent of North America." Hawaii is not on any continent (it is in Oceania). The line here says only "The United States is on the continent of North America"; the question could say "Most people in the United States ...". Done (owner approved 2026-11-28): "People in most of the United States live on the continent of ___."
+- `sci_earth` 50 and `geo_world` 60 are the same fact; `sci_earth` 50 says "Most of the Earth is covered by water": it is Earth's *surface* (as `geo_world` 60 says). Done (owner approved 2026-11-28): "Most of Earth's surface is covered by ___."
 
 ## Living Things: `sci_life` level 1 (95 items, 1 of them grade 1+)
 
@@ -192,7 +192,7 @@ Written by hand: 338 lines, no templates. At about 3 KB of audio per short line,
 | 47 | The star closest to Earth is the ___. *(grade 1+)* | sun | The sun is the star closest to Earth, so it looks big and bright. |
 | 48 | The sun gives our world ___. | light and heat | The sun gives our world light and heat, every single day. |
 | 49 | What is the moon mostly made of? | rock | The moon is mostly rock. Its ground is gray, bumpy, and dusty. |
-| 50 | Most of the Earth is covered by ___. | water | Water covers most of the Earth. Look at a globe: it is mostly blue. |
+| 50 | Most of Earth's surface is covered by ___. | water | Water covers most of the Earth. Look at a globe: it is mostly blue. |
 | 51 | A very big body of salty water is called ___. | ocean | An ocean is a very big body of salty water. |
 | 52 | Water that flows along in a long line is a ___. | river | A river is water that flows along in a long line. |
 | 53 | Land with water all around it is called ___. | island | An island is land with water all around it. |
@@ -306,7 +306,7 @@ Written by hand: 338 lines, no templates. At about 3 KB of audio per short line,
 | 38 | How many continents are there? | seven | There are seven continents. You can count them on seven fingers. |
 | 39 | Which continent is the biggest? | Asia | Asia is the biggest continent. It has the most land. |
 | 40 | Which continent is the coldest and covered in ice? | Antarctica | Antarctica is the coldest continent. Thick ice covers almost all of it. |
-| 41 | People in the United States live on the continent of ___. | North America | The United States is on the continent of North America. |
+| 41 | People in most of the United States live on the continent of ___. | North America | The United States is on the continent of North America. |
 | 42 | Which continent has the Amazon rain forest? | South America | The Amazon rain forest is in South America. It is hot, wet, and green. |
 | 43 | Which continent is mostly one country? *(grade 1+)* | Australia | Almost all of the continent of Australia is one country, also called Australia. |
 | 44 | Which continent has the Sahara Desert? | Africa | The Sahara Desert is in Africa. It is huge, hot, and sandy. |

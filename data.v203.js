@@ -3101,7 +3101,7 @@ How does the sun make us feel on a bright summer day?|warm|cold;wet;frozen|sunmo
 ^The star closest to Earth is the ___.|sun|moon;North Star|sunmoon
 The sun gives our world ___.|light and heat|rain and snow;wind and clouds;rocks and sand|sunmoon
 What is the moon mostly made of?|rock|ice;clouds;fire|sunmoon||Look at photos of the moon: the ground is gray, bumpy and dusty.
-Most of the Earth is covered by ___.|water|land;sand|landwater
+Most of Earth's surface is covered by ___.|water|land;sand|landwater
 A very big body of salty water is called ___.|ocean|pond;puddle;river|landwater
 Water that flows along in a long line is a ___.|river|hill;pond;beach|landwater
 Land with water all around it is called ___.|island|lake;valley;beach|landwater
@@ -3478,7 +3478,7 @@ Earth spins once on its axis about every ___.|24 hours|365 days;12 hours;one mon
 Earth travels once around the Sun in about ___.|365 days|24 hours;30 days;7 days|rotrev
 Day and night are caused by Earth's ___.|rotation|revolution;tilt;orbit|rotrev
 The seasons are caused mainly by Earth's ___ as it travels around the Sun.|tilt|distance from the Sun;speed;size|rotrev
-Earth's axis is tilted about ___ degrees.|23|90;45;10|rotrev
+Earth's axis is tilted about ___ degrees.|23.5|90;45;10|rotrev
 When it is summer in the Northern Hemisphere, it is ___ in the Southern Hemisphere.|winter|summer;autumn;spring|rotrev
 Earth spins in one direction, so the Sun seems to rise in the ___.|east|west;north;south|rotrev
 A year is about 365 and a quarter days, so every four years we add a ___.|leap day|extra week;moon day;second summer|rotrev
@@ -3730,7 +3730,7 @@ Which landform is usually the highest?|a mountain|a hill;a valley;a plain|landfo
 How many continents are there?|seven|five;six;eight|continents||Say the names of the continents you know and count them on your fingers.
 Which continent is the biggest?|Asia|Africa;Europe;Australia|continents
 Which continent is the coldest and covered in ice?|Antarctica|Asia;Africa;Europe|continents
-People in the United States live on the continent of ___.|North America|South America;Europe;Asia|continents
+People in most of the United States live on the continent of ___.|North America|South America;Europe;Asia|continents
 Which continent has the Amazon rain forest?|South America|Africa;Europe;Antarctica|continents
 ^Which continent is mostly one country?|Australia|Africa;Asia;Europe|continents
 Which continent has the Sahara Desert?|Africa|Asia;Europe;Australia|continents
@@ -4023,7 +4023,7 @@ Death Valley, one of the hottest places on Earth, is mostly in ___.|California|A
 Lake Michigan is the only Great Lake entirely inside the ___.|United States|Canada;Mexico;Alaska|landmarks||The other four Great Lakes are shared with the country to the north. This one is not.
 Which is the biggest of the Great Lakes?|Lake Superior|Lake Erie;Lake Ontario;Lake Michigan|landmarks||It is the one farthest north. Minnesota is on its shore.
 Cape Canaveral, where rockets are launched, is in ___.|Florida|Texas;California;Alaska|landmarks
-The Mississippi River flows into the ___.|Gulf of Mexico, also called Gulf of America|Atlantic Ocean, near New York;Pacific Ocean, near California;Great Lakes, near Canada|rivers
+The Mississippi River flows into the ___.|Gulf of Mexico, also called the Gulf of America|Atlantic Ocean, near New York;Pacific Ocean, near California;Great Lakes, near Canada|rivers
 The Mississippi River flows mostly from north to ___.|south|east;west;north|rivers
 The Colorado River carved the ___.|Grand Canyon|Rocky Mountains;Great Lakes;Death Valley|rivers
 The Ohio River flows into the ___ River.|Mississippi|Colorado;Hudson;Columbia|rivers

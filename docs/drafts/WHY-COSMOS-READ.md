@@ -1,6 +1,6 @@
 # Star Observatory (grade 5): proposed "why" lines
 
-status: reviewed owner 2026-11-28 (all lines approved in chat: "I approved all on your list")
+status: reviewed owner 2026-11-28 (all lines approved in chat: "I approved all on your list"; answer column of `sci_earth` 3 #63 and `geo_us` 2 #20 updated for the approved fixes of 2026-11-28, OWNER-DECISIONS-2026-11-28.md items 3 and 4, lines unchanged)
 
 status: draft for owner review (style as approved in `docs/drafts/WHY-LAB-READ.md`)
 
@@ -161,7 +161,7 @@ no templates. At about 3 KB of audio per short line, 341 lines is roughly 1.0 MB
 | 60 | Earth travels once around the Sun in about ___. | 365 days | Earth travels once around the Sun in about 365 days. That trip is one year. |
 | 61 | Day and night are caused by Earth's ___. | rotation | Day and night are caused by Earth's rotation. As Earth spins, your side turns toward the Sun, then away. |
 | 62 | The seasons are caused mainly by Earth's ___ as it travels around the Sun. | tilt | The seasons come mainly from Earth's tilt. The half tipped toward the Sun gets more direct sunlight and has summer. |
-| 63 | Earth's axis is tilted about ___ degrees. | 23 | Earth's axis is tilted about 23 degrees. The tilt keeps pointing the same way all year, which gives us seasons. |
+| 63 | Earth's axis is tilted about ___ degrees. | 23.5 | Earth's axis is tilted about 23 degrees. The tilt keeps pointing the same way all year, which gives us seasons. |
 | 64 | When it is summer in the Northern Hemisphere, it is ___ in the Southern Hemisphere. | winter | Earth's tilt tips one hemisphere toward the Sun while the other tips away. So northern summer is southern winter. |
 | 65 | Earth spins in one direction, so the Sun seems to rise in the ___. | east | Earth spins from west to east, so the Sun seems to rise in the east and set in the west. |
 | 66 | A year is about 365 and a quarter days, so every four years we add a ___. | leap day | Four extra quarter days add up to one whole day, so every four years we add a leap day, February 29. |
@@ -274,7 +274,7 @@ no templates. At about 3 KB of audio per short line, 341 lines is roughly 1.0 MB
 | 17 | Lake Michigan is the only Great Lake entirely inside the ___. | United States | Lake Michigan is the only Great Lake entirely inside the United States. The other four are shared with Canada. |
 | 18 | Which is the biggest of the Great Lakes? | Lake Superior | Lake Superior is the biggest Great Lake. By area, it is the largest freshwater lake on Earth. |
 | 19 | Cape Canaveral, where rockets are launched, is in ___. | Florida | Cape Canaveral is on Florida's east coast. Rockets launch east over the ocean and get a boost from Earth's spin. |
-| 20 | The Mississippi River flows into the ___. | Gulf of Mexico, also called Gulf of America | The Mississippi River flows south into the Gulf of Mexico, also called the Gulf of America, near New Orleans. |
+| 20 | The Mississippi River flows into the ___. | Gulf of Mexico, also called the Gulf of America | The Mississippi River flows south into the Gulf of Mexico, also called the Gulf of America, near New Orleans. |
 | 21 | The Mississippi River flows mostly from north to ___. | south | The Mississippi flows mostly from north to south, downhill from Minnesota to the Gulf of Mexico, also called the Gulf of America. |
 | 22 | The Colorado River carved the ___. | Grand Canyon | Over a very, very long time, the Colorado River cut down through layers of rock and carved the Grand Canyon. |
 | 23 | The Ohio River flows into the ___ River. | Mississippi | The Ohio River flows into the Mississippi River at Cairo, Illinois. It is one of the Mississippi's biggest tributaries. |
@@ -397,7 +397,7 @@ no templates. At about 3 KB of audio per short line, 341 lines is roughly 1.0 MB
 
 ## Notes on the items themselves (not changed here)
 
-- `geo_us` 2, Mississippi item: the answer reads "Gulf of Mexico, also called Gulf of America"; the house wording is "... also called **the** Gulf of America". The why lines use the house wording.
+- `geo_us` 2, Mississippi item: the answer reads "Gulf of Mexico, also called Gulf of America"; the house wording is "... also called **the** Gulf of America". The why lines use the house wording. Done (owner approved 2026-11-28): the answer now reads "... also called the Gulf of America".
 - `sci_earth` 3, "The Sun is at its highest point in the sky around noon": true for solar noon; under daylight saving time clocks read about 1 p.m. The why line says "midday, around noon".
-- `sci_earth` 3, "Earth's axis is tilted about 23 degrees": the usual textbook figure is 23.5 (23.4 now); "about 23" is acceptable but could read 23.5.
+- `sci_earth` 3, "Earth's axis is tilted about 23 degrees": the usual textbook figure is 23.5 (23.4 now); "about 23" is acceptable but could read 23.5. Done (owner approved 2026-11-28): the answer is 23.5 (wrong choices 90, 45, 10); the approved line, unchanged, still says "about 23 degrees".
 - No other factual problems found. Denali is given as "Denali, also called Mount McKinley" in the items, and the why lines keep that pairing.

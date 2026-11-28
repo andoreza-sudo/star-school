@@ -251,7 +251,7 @@ How does the sun make us feel on a bright summer day?|warm|cold;wet;frozen|sunmo
 ^The star closest to Earth is the ___.|sun|moon;North Star|sunmoon
 The sun gives our world ___.|light and heat|rain and snow;wind and clouds;rocks and sand|sunmoon
 What is the moon mostly made of?|rock|ice;clouds;fire|sunmoon||Look at photos of the moon: the ground is gray, bumpy and dusty.
-Most of the Earth is covered by ___.|water|land;sand|landwater
+Most of Earth's surface is covered by ___.|water|land;sand|landwater
 A very big body of salty water is called ___.|ocean|pond;puddle;river|landwater
 Water that flows along in a long line is a ___.|river|hill;pond;beach|landwater
 Land with water all around it is called ___.|island|lake;valley;beach|landwater

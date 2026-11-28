@@ -1,6 +1,6 @@
 # Science Lab (grade 3): proposed "why" lines
 
-status: reviewed owner 2026-11-28 (all 279 review items approved, no notes; question and answer columns updated for the approved wording fixes D3 and D11, lines unchanged)
+status: reviewed owner 2026-11-28 (all 279 review items approved, no notes; question and answer columns updated for the approved wording fixes D3 and D11, lines unchanged; the line of `sci_earth` 2 #33, coal, oil and gas, changed with owner approval 2026-11-28: "a very, very long time" in place of the words CONTENT-01 keeps out, OWNER-DECISIONS-2026-11-28.md item 7)
 
 Sample for owner approval. One spoken `after` line for every choice item of the Discover world `d_lab`
 (Science Lab, `g:3`, `src/js/42-paths.js`): `sci_life` 2, `sci_earth` 2, `sci_phys` 2, `geo_us` 1, `geo_world` 2.
@@ -132,7 +132,7 @@ Written by hand: 273 lines + 4 templates + 2 fixed lines. At about 3 KB of audio
 | 30 | A glacier is a slow-moving river of ___. | ice | A glacier is a huge sheet of ice. Snow piles up for years, packs into ice, and slowly slides downhill. |
 | 31 | Sand dunes in a desert are shaped by ___. | wind | Wind blows sand grains along the desert and piles them up into hills. Those sand hills are dunes. |
 | 32 | Resources that can be used again and again, like sunlight and wind, are ___. | renewable | Renewable means it comes back again. The Sun keeps shining and the wind keeps blowing. |
-| 33 | Coal, oil and natural gas cannot be made again once they are used up, so they are ___ resources. | nonrenewable | Coal, oil and gas took millions of years to form underground. Once we burn them, they are gone for good. |
+| 33 | Coal, oil and natural gas cannot be made again once they are used up, so they are ___ resources. | nonrenewable | Coal, oil and gas took a very, very long time to form underground. Once we burn them, they are gone for good. |
 | 34 | Which energy source is renewable? | wind | Wind keeps blowing, so it will not run out. Coal, oil and gas are used up once they are burned. |
 | 35 | Which of these is a natural resource? | water | Water is a natural resource because nature makes it, not people. Cars, phones and bikes are made in factories. |
 | 36 | Using less and not wasting a resource is called ___. | conservation | Conservation means using less and not wasting, so a resource lasts longer. Turning off the tap saves water. |

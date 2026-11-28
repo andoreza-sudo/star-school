@@ -19217,7 +19217,9 @@ run('Discover review fixes R-01d',()=>{
       // pull of gravity between them"), so the hash is the new one (it was d7726a821099 from v139 to v196)
       // RELB-MAPS (owner-approved review fix 8): its wave items gained a diagram (DPIC, d-art-h.js, part teaches); with DPIC giving no
       // picture the hash is d38801d3cfd5 as before, so only the picture changed
-      if(h!=='821b73a3c04b')bad('sci_phys 3 changed by seed ('+h+'), but only W37 touched it since v139')}
+      // WHY-2 (owner approved 2026-11-28): its choice items gained Star Observatory's approved why line (q.after, q.aw; DWHY, d-why.js);
+      // with the Star Observatory lines taken out the hash is 821b73a3c04b as before, so only the line changed
+      if(h!=='8f32b2c94014')bad('sci_phys 3 changed by seed ('+h+'), but only W37 touched it since v139')}
     finally{Object.assign(ART,artKeep)}
   };
   eval(js+K2OLD+';('+body.toString()+')()');
@@ -19316,7 +19318,7 @@ run('Discover words AUD-DISC-W: approved texts in, old texts out, items back, W5
   const p=[];
   const srcAll=['data','js'].flatMap(d=>fs.readdirSync(path.join(SRC,d)).filter(f=>f.endsWith('.js')&&f!=='d-teach-audio.js').map(f=>fs.readFileSync(path.join(SRC,d,f),'utf8'))).join('\n').replace(/\\'/g,"'");
   // WHY-LAB (owner approved 2026-11-28): W3's old mark sentence in full, with its full stop: the approved Science Lab why line "A compass rose
-  // shows north, south, east and west, so you can tell which way to go." (d-why-lab.js) starts with the same words and is not W3's sentence
+  // shows north, south, east and west, so you can tell which way to go." (d-why.js) starts with the same words and is not W3's sentence
   const OLD=['Rubber is a good insulator','Think about the rubber on a cord','ice, fire and rock','A compass rose shows north, south, east and west.','Only frozen things melt','Light things like leaves',
     'sun, moon and snow','driver licenses',';the stars|',';a comet;','stronger;the same;heavier','breathe and swim under the water','A bill becomes law after the vote',
     'capital is Washington, D.C.','Africa or Antarctica','Egg, chick, hen.','Put the day in order: morning','Put them in order: ice, water, steam','biggest: room, house, town',
@@ -20789,9 +20791,16 @@ run('KINDS2 mix: kind share per stop, Pre-K and K rules, seed stability, K2.off 
       // sci_phys2 (D11 32 °F, 212 °F: bad323e464af), civ1 (D8 grows corn: 6328307cb741). With the bea0dcd text of the reworded files and
       // every other RELC-WORDS change kept, this check gives the old hashes again)
       // (WHY-LAB, owner approved 2026-11-28, set sci_life2, sci_earth2, sci_phys2, geo_world2 and geo_us1 again: their choice items gained
-      // the approved why line, q.after with its wait q.aw (DWHY, src/data/d-why-lab.js, part teaches); with DWHY giving no line they give
+      // the approved why line, q.after with its wait q.aw (DWHY, then src/data/d-why-lab.js, part teaches); with DWHY giving no line they give
       // e9c71d7a8840, 14d48503a35d, bad323e464af, c48de1a32cab and 71b0122fcd51 as before, and the check "WHY-LAB" finds every question
       // the same without the line)
+      // (WHY-2, owner approved 2026-11-28, set eleven again: the choice items of Nature Trail (sci_life1, sci_earth1, sci_phys1, geo_world1,
+      // civ1) and Star Observatory (sci_life3, sci_earth3, sci_phys3, geo_us2, civ2) gained their approved why line (q.after, q.aw; DWHY,
+      // src/data/d-why.js), sci_earth2 the coal line approved that day; sci_earth1, sci_earth3, geo_world1 and geo_us2 also hold the four
+      // approved question fixes (Earth's surface, axis 23.5, "most of the United States", "the Gulf of America"). With the two worlds'
+      // lines and the coal line taken out and the four rows given their old text, all eleven give their old hashes again (5087f5d3248c,
+      // a58662a865d3, e4956fe59639, 3f183f2b048f, 2a7ea6082362, 80e5071b8041, 2964f8de0343, b7a7d474598e, 821b73a3c04b, 86dc5e935dc1,
+      // 31f438e97f6b))
       K2.off=true;
       try{for(const id in F.off){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/),a=[];for(let s=1;s<=150;s++)a.push(JSON.stringify(genQ(sk,+lv,s)));
         const h=require('crypto').createHash('md5').update(a.join('\\n')).digest('hex').slice(0,12);if(h!==F.off[id])bad(id+' with K2.off is not the v169 stop ('+h+')')}}
@@ -26402,41 +26411,53 @@ run('Discover pictures RELB-MAPS: map and diagrams in the part teaches, never th
   return{problems:p,note:JSON.stringify(r.cnt)};
 });
 
-// WHY-LAB: the owner-approved Discover "why" lines of Science Lab (d_lab, grade 3; docs/drafts/WHY-LAB-READ.md). DWHY (src/data/d-why-lab.js,
-// lazy part teaches) gives q.after to every choice item of the five Science Lab stops: 273 hand lines and 2 fixed lines by the exact question,
-// and the geo_us 1 table rows from four templates. Every approved line is attached to exactly one item, word for word; no line over 22 words;
-// none on another stop, level, world or form; without the part the question is the same, with no line (and no extra wait, q.aw).
-// HOLD: one approved line is held back for the owner: it brings back words CONTENT-01 keeps out of the app (the owner had the coal question
-// reworded for them); its item keeps "The answer is ..." and the line is nowhere in the source
-run('WHY-LAB: Science Lab why lines, every approved line on exactly one item, none elsewhere, lazy-load safe',()=>{
+// WHY-LAB, WHY-2: the owner-approved Discover "why" lines of Nature Trail (d_nature, Pre-K and K; docs/drafts/WHY-NATURE-READ.md), Science Lab
+// (d_lab, grade 3; WHY-LAB-READ.md) and Star Observatory (d_cosmos, grade 5; WHY-COSMOS-READ.md). DWHY (src/data/d-why.js, lazy part teaches)
+// gives q.after to every choice item of the fifteen stops: hand lines by the exact question (question and answer where a stop asks one question
+// with several answers), and the geo_us 1 table rows from four templates. Every approved line is attached to exactly one item, word for word;
+// at most 14 words in Nature Trail, 22 in the others; Nature Trail's "(grade 1+)" rows are its RELA-YOUNG g1 items; none on another stop,
+// level, world or form; without the part the question is the same, with no line (and no extra wait, q.aw). The coal line of sci_earth 2 #33
+// (held back by WHY-LAB for CONTENT-01) is the one the owner approved on 2026-11-28 (OWNER-DECISIONS-2026-11-28.md item 7)
+run('WHY-LAB: Discover why lines of Nature Trail, Science Lab and Star Observatory, every approved line on exactly one item, none elsewhere, lazy-load safe',()=>{
   const p=[],bad=m=>{if(p.length<60&&!p.includes(m))p.push(m)},rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
-  const doc=rd('docs/drafts/WHY-LAB-READ.md'),src=rd('src/data/d-why-lab.js');
-  if(!/^status: reviewed owner \d{4}-\d\d-\d\d/m.test(doc))bad('WHY-LAB-READ.md is not marked reviewed by the owner');
-  if(partOf('d-why-lab.js')!=='teaches'||!LAZY.includes('teaches'))bad('d-why-lab.js is not in the lazy part teaches');
+  const src=rd('src/data/d-why.js');
+  const DOCS=[{f:'WHY-NATURE-READ.md',w:'d_nature',max:14,want:{'sci_life 1':95,'sci_earth 1':62,'sci_phys 1':51,'geo_world 1':65,'civ 1':65},g1:30},
+    {f:'WHY-LAB-READ.md',w:'d_lab',max:22,want:{'sci_life 2':63,'sci_earth 2':65,'sci_phys 2':72,'geo_world 2':73,'geo_us 1':2},g1:0},
+    {f:'WHY-COSMOS-READ.md',w:'d_cosmos',max:22,want:{'sci_life 3':61,'sci_earth 3':73,'sci_phys 3':73,'geo_us 2':60,'civ 2':74},g1:0}];
+  if(partOf('d-why.js')!=='teaches'||!LAZY.includes('teaches'))bad('d-why.js is not in the lazy part teaches');
   for(const f of ['index.html',...START_FILES])if(rd(f).includes('DWHY_T'))bad('the why lines are in the start-up file '+f);
   if(!rd(LAZY_FILES[LAZY.indexOf('teaches')]).includes('DWHY_T'))bad('the built part teaches has no why lines (run tools/build.py)');
-  if(/magic|evolution/i.test(src))bad('d-why-lab.js has a banned word');
-  // the approved file: one table per stop, then the geo_us 1 templates, the {where} words and the two fixed lines
-  let sec=null;const H={},T=[],W={};
-  for(const ln of doc.split('\n')){const m=ln.match(/`(\w+)` level (\d)/);if(/^## /.test(ln))sec=m?m[1]+' '+m[2]:null;
-    if(/^Two rows are fixed/.test(ln))sec='geo_us 1';
-    let r=ln.match(/^\| (\d+) \| (.*) \| (.*) \| (.*) \|$/);if(r&&sec){(H[sec]=H[sec]||[]).push([r[2],r[3],r[4]]);continue}
-    r=ln.match(/^\| (\w+) \((\d+)\) \| (.*) \| \{(\w+)\}.* \| (.*) \|$/);if(r){T.push({type:r[1],n:+r[2],pat:r[3],slot:r[4],t:r[5]});continue}
-    r=ln.match(/^\| (Northeast|Southeast|Midwest|Southwest|West) \| `?(.*?)`? \|$/);if(r)W[r[1]]=r[2]}
-  const nH=Object.values(H).reduce((a,x)=>a+x.length,0),want={'sci_life 2':63,'sci_earth 2':65,'sci_phys 2':72,'geo_world 2':73,'geo_us 1':2};
-  for(const k in want)if((H[k]||[]).length!==want[k])bad(k+': '+(H[k]||[]).length+' approved lines, the file says '+want[k]);
-  if(nH!==275||T.length!==4||Object.keys(W).length!==5)bad('read '+nH+' hand lines, '+T.length+' templates, '+Object.keys(W).length+' regions (275, 4, 5)');
-  for(const k in H)for(const x of H[k])if(x[2].split(/\s+/).length>22)bad(k+' "'+x[0]+'": over 22 words');
-  const HOLD={'sci_earth 2|Coal, oil and natural gas cannot be made again once they are used up, so they are ___ resources.':'CONTENT-01'};
-  for(const h in HOLD){const [k,q]=h.split('|'),x=(H[k]||[]).find(y=>y[0]===q);if(!x)bad('held line not in the approved file: '+h);else if(src.includes(x[2]))bad('a held line is in d-why-lab.js: '+h)}
-  const r=JSON.parse(eval(js+`;(function(H,T,W,HOLD){
-    const out=[],use={},LAB={},tUse={},NAME={NE:'Northeast',SE:'Southeast',MW:'Midwest',SW:'Southwest',W:'West'};
+  if(/magic|evolution|millions of years/i.test(src))bad('d-why.js has a banned word (CONTENT-01)');
+  // the approved files: one table per stop; WHY-LAB-READ.md also the geo_us 1 templates, the {where} words and the two fixed lines
+  const H={},T=[],W={},MAX={},WOF={};let nG1=0;
+  for(const d of DOCS){const doc=rd('docs/drafts/'+d.f);let sec=null,g1=0;
+    if(!/^status: reviewed owner \d{4}-\d\d-\d\d/m.test(doc))bad(d.f+' is not marked reviewed by the owner');
+    for(const ln of doc.split('\n')){const m=ln.match(/`(\w+)` level (\d)/);if(/^## /.test(ln))sec=m?m[1]+' '+m[2]:null;
+      if(/^Two rows are fixed/.test(ln))sec='geo_us 1';
+      let r=ln.match(/^\| (\d+) \| (.*) \| (.*) \| (.*) \|$/);
+      if(r&&sec){const y=/ \*\(grade 1\+\)\*$/.test(r[2]);g1+=y;(H[sec]=H[sec]||[]).push([r[2].replace(/ \*\(grade 1\+\)\*$/,''),r[3],r[4],y]);MAX[sec]=d.max;WOF[sec]=d.w;continue}
+      r=ln.match(/^\| (\w+) \((\d+)\) \| (.*) \| \{(\w+)\}.* \| (.*) \|$/);if(r){T.push({type:r[1],n:+r[2],pat:r[3],slot:r[4],t:r[5]});continue}
+      r=ln.match(/^\| (Northeast|Southeast|Midwest|Southwest|West) \| `?(.*?)`? \|$/);if(r)W[r[1]]=r[2]}
+    for(const k in d.want)if((H[k]||[]).length!==d.want[k])bad(d.f+' '+k+': '+(H[k]||[]).length+' approved lines, the file says '+d.want[k]);
+    if(g1!==d.g1)bad(d.f+': '+g1+' rows marked (grade 1+), not '+d.g1);nG1+=g1}
+  const nH=Object.values(H).reduce((a,x)=>a+x.length,0);
+  if(nH!==338+275+341||T.length!==4||Object.keys(W).length!==5)bad('read '+nH+' hand lines, '+T.length+' templates, '+Object.keys(W).length+' regions (954, 4, 5)');
+  for(const k in H)for(const x of H[k])if(x[2].split(/\s+/).length>MAX[k])bad(k+' "'+x[0]+'": over '+MAX[k]+' words');
+  // B: the coal line is the owner's own words of 2026-11-28, in the approved file and in d-why.js
+  const coal=(rd('docs/drafts/OWNER-DECISIONS-2026-11-28.md').match(/^7\. Science Lab coal line: "(.*)"$/m)||[])[1];
+  const cx=(H['sci_earth 2']||[]).find(y=>/^Coal, oil and natural gas cannot be made again/.test(y[0]));
+  if(!coal||!cx||cx[2]!==coal||!src.includes(coal))bad('the coal line is not the one approved on 2026-11-28: '+(cx&&cx[2]));
+  const r=JSON.parse(eval(js+`;(function(H,T,W,MAX,WOF){
+    const out=[],use={},ON={},tUse={},per={},NAME={NE:'Northeast',SE:'Southeast',MW:'Midwest',SW:'Southwest',W:'West'};
     try{if(DEEP15_ON&&!D15F){deep15Apply();D15F=1}}catch(e){out.push('deep15Apply threw '+e)}
-    for(const n of PATHS.disc.worlds.find(w=>w.id=='d_lab').nodes)LAB[n[0]+' '+n[1]]=1;
+    for(const w of PATHS.disc.worlds)if(['d_nature','d_lab','d_cosmos'].includes(w.id))for(const n of w.nodes){const k=n[0]+' '+n[1];if(ON[k])out.push(k+' is in two of the worlds');ON[k]=w.id;if(WOF[k]!==w.id)out.push(k+' ('+w.id+') has no approved file')}
+    if(Object.keys(ON).length!==15)out.push(Object.keys(ON).length+' stops in the three worlds');
     const byN={},byC={};DISC_ST.trim().split('\\n').map(x=>x.split('|')).forEach(f=>{byN[f[1]]=f;byC[f[2]]=f});
     const fill=(t,v)=>t.split('{').map((s,i)=>{if(!i)return s;const j=s.indexOf('}');return v[s.slice(0,j)]+s.slice(j+1)}).join('');
-    // the line an item should get, worked out here from the approved file and DISC_ST (not with DWHY's own code)
-    const expect=(k,it)=>{if(HOLD[k+'|'+it.q])return null;const h=(H[k]||[]).find(x=>x[0]===it.q);if(h){use[k+'|'+h[0]]=(use[k+'|'+h[0]]||0)+1;if(h[1]!==String(it.a))out.push(k+' "'+it.q+'": the answer is '+it.a+', the approved file says '+h[1]);return h[2]}
+    // the line an item should get, worked out here from the approved files and DISC_ST (not with DWHY's own code)
+    const expect=(k,it)=>{const c=(H[k]||[]).filter(x=>x[0]===it.q),h=c.length>1?c.find(x=>x[1]===String(it.a)):c[0];
+      if(h){const u=k+'|'+h[0]+'|'+h[1];use[u]=(use[u]||0)+1;if(h[1]!==String(it.a))out.push(k+' "'+it.q+'": the answer is '+it.a+', the approved file says '+h[1]);
+        if(h[3]!==!!it.g1)out.push(k+' "'+it.q+'": (grade 1+) in the approved file is '+h[3]+', the item\\'s g1 '+!!it.g1);return h[2]}
       if(k!=='geo_us 1')return null;
       for(const t of T){const m=t.pat.match(/^(.*)\\{(\\w+)\\}(.*)$/),pre=m[1],suf=m[3];if(!it.q.startsWith(pre)||!it.q.endsWith(suf))continue;
         const v={[m[2]]:it.q.slice(pre.length,it.q.length-suf.length),[t.slot]:String(it.a)};
@@ -26447,36 +26468,38 @@ run('WHY-LAB: Science Lab why lines, every approved line on exactly one item, no
     const strip=q=>{const c=Object.assign({},q);delete c.after;delete c.aw;return JSON.stringify(c)};
     let lines=0,seen=0;const D=DWHY;
     for(const id in BANK)BANK[id].forEach((it,i)=>{
-      const k=id+' '+it.lv,f=it.form||'choice',lab=!!(LAB[k]&&SK[id]&&SK[id].area=='disc'&&(f=='choice'||f=='wide'));
-      // every item of every bank: DWHY alone says nothing outside Science Lab's choice items
-      const fq={kind:'choice'};DWHY(id,it,fq);if(!lab&&(fq.after||fq.aw!=null))out.push(id+' '+i+' ('+k+', '+f+'): a why line outside Science Lab');
-      if(!LAB[k]||!SK[id]||SK[id].area!='disc')return;
+      const k=id+' '+it.lv,f=it.form||'choice',on=!!(ON[k]&&SK[id]&&SK[id].area=='disc'&&(f=='choice'||f=='wide'));
+      // every item of every bank: DWHY alone says nothing outside the choice items of the three worlds
+      const fq={kind:'choice'};DWHY(id,it,fq);if(!on&&(fq.after||fq.aw!=null))out.push(id+' '+i+' ('+k+', '+f+'): a why line outside the three worlds');
+      if(!ON[k]||!SK[id]||SK[id].area!='disc')return;
       seen++;
       let q,q0;try{q=bankWith(7+i,()=>bankBuild(id,it));DWHY=undefined;q0=bankWith(7+i,()=>bankBuild(id,it))}catch(e){out.push(id+' '+i+': '+e);return}finally{DWHY=D}
       if(strip(q)!==strip(q0)||q0.after!=null||q0.aw!=null)out.push(id+' '+i+': the question is not the same without the part');
-      if(!lab){if(q.after!=null||q.aw!=null)out.push(id+' '+i+' ('+f+'): a '+f+' item has a why line');return}
+      if(!on){if(q.after!=null||q.aw!=null)out.push(id+' '+i+' ('+f+'): a '+f+' item has a why line');return}
       const e=expect(k,it);
-      if(HOLD[k+'|'+it.q]){use[k+'|'+it.q]=(use[k+'|'+it.q]||0)+1;if(q.after!=null||q.aw!=null)out.push(k+' "'+it.q+'": a held line is on its item');return}
       if(!q.after)out.push(k+' "'+it.q+'": no why line');
-      else{lines++;if(q.after!==e)out.push(k+' "'+it.q+'": the line is not the approved one: '+q.after);
-        const n=q.after.split(/\\s+/).length;if(n>22)out.push(k+' "'+it.q+'": '+n+' words');
-        if(/[{}]|undefined/.test(q.after))out.push(k+' "'+it.q+'": a slot left in the line');
+      else{lines++;per[ON[k]]=(per[ON[k]]||0)+1;if(q.after!==e)out.push(k+' "'+it.q+'": the line is not the approved one: '+q.after);
+        const n=q.after.split(/\\s+/).length;if(n>MAX[k])out.push(k+' "'+it.q+'": '+n+' words');
+        if(/[{}#|]|undefined/.test(q.after))out.push(k+' "'+it.q+'": a slot left in the line');
         if(q.aw!==Math.max(0,n*400-1500))out.push(k+' "'+it.q+'": q.aw '+q.aw)}});
-    for(const k in H)for(const x of H[k])if(use[k+'|'+x[0]]!==1)out.push(k+' "'+x[0]+'": approved line on '+(use[k+'|'+x[0]]||0)+' items');
+    for(const k in H)for(const x of H[k])if(use[k+'|'+x[0]+'|'+x[1]]!==1)out.push(k+' "'+x[0]+'" ('+x[1]+'): approved line on '+(use[k+'|'+x[0]+'|'+x[1]]||0)+' items');
     for(const t of T)if(tUse[t.type]!==t.n)out.push('geo_us 1 '+t.type+': '+(tUse[t.type]||0)+' rows, the file says '+t.n);
-    // the stops as played: seeded draws of every Science Lab stop (every kind), the line kept by bankRebuild (review), also with K2.off
-    const kinds={};
-    for(const off of [false,true]){K2.off=off;try{for(const k in LAB){const [sk,lv]=k.split(' ');for(let s=1;s<=150;s++){const q=genQ(sk,+lv,s),it=BANK[sk][q.bk.bi],f=it.form||'choice';
-      kinds[q.kind]=(kinds[q.kind]||0)+1;
-      if((f=='choice'||f=='wide')&&!HOLD[k+'|'+it.q]!==!!q.after)out.push(k+' seed '+s+' ('+f+'): '+(q.after?'a line on a '+f+' item':'no line'));
-      if(bankRebuild(q.bk).after!==q.after)out.push(k+' seed '+s+': bankRebuild changes the line')}}}finally{K2.off=false}}
+    // the stops as played: seeded draws of every stop (every kind), the line kept by bankRebuild (review), with K2 on and off; Nature
+    // Trail also as a Pre-K child (one wrong answer fewer, bankPre) and a K child
+    const kinds={},g0=S.grade;
+    for(const [off,gr] of [[false,g0],[true,g0],[false,-1],[false,0]]){K2.off=off;S.grade=gr;try{for(const k in ON){if(gr!==g0&&ON[k]!=='d_nature')continue;const [sk,lv]=k.split(' ');
+      for(let s=1;s<=100;s++){const q=genQ(sk,+lv,s),it=BANK[sk][q.bk.bi],f=it.form||'choice';
+        kinds[q.kind]=(kinds[q.kind]||0)+1;
+        if((f=='choice'||f=='wide')!==!!q.after)out.push(k+' seed '+s+' grade '+gr+' ('+f+'): '+(q.after?'a line on a '+f+' item':'no line'));
+        if(bankRebuild(q.bk).after!==q.after)out.push(k+' seed '+s+': bankRebuild changes the line')}}}finally{K2.off=false;S.grade=g0}}
     // no other Discover stop gets one
-    for(const n of NODES.disc){if(n.sk=='boss'||LAB[n.sk+' '+n.lv])continue;for(let s=1;s<=20;s++)if(genQ(n.sk,n.lv,s).after)out.push(n.sk+' '+n.lv+': a why line outside Science Lab')}
-    return JSON.stringify({out,lines,seen,kinds,tUse});
-  })(${JSON.stringify(H)},${JSON.stringify(T)},${JSON.stringify(W)},${JSON.stringify(HOLD)})`));
+    for(const n of NODES.disc){if(n.sk=='boss'||ON[n.sk+' '+n.lv])continue;for(let s=1;s<=20;s++)if(genQ(n.sk,n.lv,s).after)out.push(n.sk+' '+n.lv+': a why line outside the three worlds')}
+    return JSON.stringify({out,lines,seen,kinds,tUse,per});
+  })(${JSON.stringify(H)},${JSON.stringify(T)},${JSON.stringify(W)},${JSON.stringify(MAX)},${JSON.stringify(WOF)})`));
   r.out.forEach(bad);
-  if(r.lines!==273+2+162-1)bad(r.lines+' items with a line (273 hand lines, 2 fixed, 162 table rows, 1 held)');
-  return{problems:p,note:r.lines+' items with a line of '+r.seen+' Science Lab items (1 held for the owner, CONTENT-01); rows by template '+JSON.stringify(r.tUse)+'; kinds drawn '+JSON.stringify(r.kinds)};
+  const want={d_nature:338,d_lab:273+2+162,d_cosmos:341};
+  for(const w in want)if(r.per[w]!==want[w])bad(w+': '+r.per[w]+' items with a line, not '+want[w]);
+  return{problems:p,note:r.lines+' items with a line of '+r.seen+' items of the three worlds '+JSON.stringify(r.per)+'; rows by template '+JSON.stringify(r.tUse)+'; kinds drawn '+JSON.stringify(r.kinds)};
 });
 
 run('DISC-46: Discover worlds for grades 4 and 6, the gate, answerable items, lazy load',()=>{

@@ -540,6 +540,47 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### WHY-2: Nature Trail's and Star Observatory's approved "why" lines, the coal line, four question fixes (v203, 2026-11-28, Claude; branch relD-why from 0d9f228, not merged)
+- **Why**: docs/drafts/OWNER-DECISIONS-2026-11-28.md, "Review page, third batch": the owner approved the Nature Trail lines (338,
+  docs/drafts/WHY-NATURE-READ.md), the Star Observatory lines (341, docs/drafts/WHY-COSMOS-READ.md), the Science Lab coal line and the
+  four question fixes (items 1-4 and 7; items 5 and 6 were already in v203, RELC-WORDS).
+- **What**: WHY-LAB's mechanism, unchanged, for two more worlds. src/data/d-why-lab.js is now src/data/d-why.js (still in the lazy part
+  teaches; build.py PARTS) and holds the three worlds: every choice item of Nature Trail (d_nature: sci_life, sci_earth, sci_phys,
+  geo_world, civ level 1; 338 items) and Star Observatory (d_cosmos: sci_life, sci_earth, sci_phys level 3, geo_us 2, civ 2; 341 items)
+  gets its approved line word for word as `q.after` with its wait `q.aw`. Keyed by skill and level, then the exact question; Nature Trail
+  asks some questions with several answers ("Which one is alive?" x6, "Which one is NOT alive?" x6, liquid, solid, own light, need,
+  want: 23 rows), so those rows are keyed `question#answer` (DWHY tries the question, then question#answer). Nature Trail's 30
+  "(grade 1+)" rows are its RELA-YOUNG g1 items: never given to Pre-K or K while others are left, they keep their line for the 1st graders
+  who replay the trail. Pre-K's one-wrong-answer-fewer copy (bankPre) keeps the line.
+- **Coal line (B)**: sci_earth 2 #33, held back by WHY-LAB for CONTENT-01, now has the owner's words of 2026-11-28 ("Coal, oil and gas took
+  a very, very long time to form underground. Once we burn them, they are gone for good."); WHY-LAB-READ.md row 33 updated, noted in its
+  status line. Science Lab: 437 of 437 items have a line (none held).
+- **Question fixes (C)**, start-up data (+20 bytes): "People in most of the United States live on the continent of ___." (d-disc2-soc.js:90);
+  "Most of Earth's surface is covered by ___." (d-disc.js:254; now the same words as geo_world 1's ocean item, a different skill);
+  Mississippi answer "Gulf of Mexico, also called the Gulf of America" (d-disc2-soc.js:383); Earth's axis answer 23.5, wrong 90, 45, 10
+  (d-disc2-sci.js:310). The READ files' question / answer columns follow them, lines unchanged, noted in their status lines and "items
+  worth a look" notes. No other copy of these strings (DISC46-READ, audio manifests, tests) existed.
+- **For the owner**: the approved axis line (Star Observatory sci_earth 3 #63) still says "Earth's axis is tilted about 23 degrees" while
+  the answer is now 23.5 (both approved; the line was kept word for word as instructed). A new line would need the owner's words.
+- **Sizes**: teaches.v203.js 247,448 -> 333,298 (+85,850; part warning 400,000). Start-up 2,499,317 -> 2,499,333 (index.html 999,602
+  unchanged; gen2 399,942 -> 399,938, a file name in a 37-bank.js comment; data 721,472 -> 721,492, the four fixes).
+- **Tests changed**: KINDS2 mix K2.off pins (tools/lib/kinds2-seeds.json) of the eleven stops that changed: sci_life1, sci_earth1,
+  sci_phys1, geo_world1, civ1, sci_life3, sci_earth3, sci_phys3, geo_us2, civ2 (the lines; four of them the fixes too) and sci_earth2 (the
+  coal line). With the two worlds' lines and the coal line taken out and the four rows given their old text, all eleven give their old
+  hashes (run, listed in the comment). R-01d's sci_phys 3 seed hash 821b73a3c04b -> 8f32b2c94014: without the Star Observatory lines it
+  gives 821b73a3c04b again.
+- **Checks extended**: test.js "WHY-LAB" now reads all three approved files independently: every approved line on exactly one item (by
+  question, and answer where a question repeats), word for word; the "(grade 1+)" marks are the items' g1; at most 14 words in Nature
+  Trail, 22 in the others; every choice item of the fifteen stops has its line; none on any other bank, level, world or form; every
+  question the same without the part; seeded draws with K2 on and off and, for Nature Trail, as Pre-K and K; bankRebuild keeps the line;
+  the coal line is the one in OWNER-DECISIONS item 7; no "millions of years", magic or evolution in d-why.js; not in a start-up file.
+  Smoke "WHY-LAB" plays a stop of each world at its grade (Life Cycles & Food 3rd, Living Things K, Earth & Space 5th) by real taps: the
+  line after the cheer on a right answer (the question still up 2.7 s later), and in place of the plain answer after two misses; no line
+  on other kinds or on the other worlds' stops.
+- **Checks run**: test.js 3 shards: all pass after the two re-pins (the only failures before them were those pins); WHY-LAB, KINDS2 mix,
+  R-01d, CONTENT-01, AUD-DISC, AUD-DISC-W, P2-36, P2-37, DEEP-15, DISC-46, RELB-MAPS, RELA-YOUNG, size checks pass. Smoke WHY-LAB, core,
+  P1-08, P5-02, P5-03, P2-37, R-01d, EN-PRAISE, CHECK-IN, KINDS2-A, TEACH-5S, DEEP-15: all pass.
+
 ### RELC-WORDS: the owner-approved wording fixes D1-D11, S1-S8, R1-R15, M1-M6 (v202, 2026-11-28, Claude; branch relC-words from bea0dcd, not merged)
 - **Why**: docs/drafts/OWNER-DECISIONS-2026-11-28.md, "Wording fixes (review item 5)": every row approved as written (D12 Confucius stays).
 - **Discover**: D1 fossil hint, D2 "Gulf of Mexico, also called the Gulf of America" (question and sort card; DISC46-READ.md rows G215 and G238 follow), D3 "A bird's beak is shaped to fit ___.", D4 quartz for chalk, D5 Laurasia for Atlantis, D6 a cat for the duck with scales, D7 toy;name;color, D8 grows corn, D9 stove, D10 freckles, D11 "(32 °F)" and "(212 °F)" wherever 0 and 100 degrees Celsius show (answers and choices).

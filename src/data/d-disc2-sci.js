@@ -307,7 +307,7 @@ Earth spins once on its axis about every ___.|24 hours|365 days;12 hours;one mon
 Earth travels once around the Sun in about ___.|365 days|24 hours;30 days;7 days|rotrev
 Day and night are caused by Earth's ___.|rotation|revolution;tilt;orbit|rotrev
 The seasons are caused mainly by Earth's ___ as it travels around the Sun.|tilt|distance from the Sun;speed;size|rotrev
-Earth's axis is tilted about ___ degrees.|23|90;45;10|rotrev
+Earth's axis is tilted about ___ degrees.|23.5|90;45;10|rotrev
 When it is summer in the Northern Hemisphere, it is ___ in the Southern Hemisphere.|winter|summer;autumn;spring|rotrev
 Earth spins in one direction, so the Sun seems to rise in the ___.|east|west;north;south|rotrev
 A year is about 365 and a quarter days, so every four years we add a ___.|leap day|extra week;moon day;second summer|rotrev
