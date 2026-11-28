@@ -10937,7 +10937,7 @@ var BTW = {
     'steal least slate tales stale cheat teach diary dairy fired fried earth heart hater stone notes tones onset angle angel ' +
     'glean parts strap traps tea eat ate nip pin top pot opt tar art rat now own won tub but bus iced mono low flea ' +
     'taco hissed appraised ' + // AUD-BT S-7: coat, dishes and disappear have these anagrams (the tiles could start as TACO or HISSED)
-    'daro', // APPROVE-200 (owner decision 2026-11-28): Mohenjo-daro (DISC-46 history) spells "daro", so Unscramble drops "road"
+    'daro wont', // APPROVE-200 (owner decision 2026-11-28): Mohenjo-daro (DISC-46 history) spells "daro", so Unscramble drops "road"; RELC-WORDS: town (R12) spells wont
 };
 
 var BT_VER='v203'; // last line: the whole file ran (checked by dataReady() before the app starts)
