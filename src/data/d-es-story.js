@@ -17,7 +17,7 @@
    Every question has one right answer, found in the line it points to. Hints are made in code and point at the line.
    Audit v195: no wrong answer shows the Hola Plaza picture of a word in the line (🙏 is gracias). */
 const ES_STORY={
- newWords:['dice','quién','quiero','quieres','quiere','aquí','también','con','tu','para','tiempo','color','animal','animales','al','final','mascota'],
+ newWords:['dice','quién','quiero','quieres','quiere','aquí','también','con','tu','para','tiempo','color','animal','animales','al','final','mascota','hacer'],
  people:{'Ana':'👧','Sofía':'👧','Lucía':'👧','Luis':'👦','Carlos':'👦','Mateo':'👦','Pablo':'👦','Mamá':'👩','Papá':'👨','Abuela':'👵','Abuelo':'👴','La maestra':'👩'},
  dialogues:[
   {id:'hola',title:'Hello, new friend',lines:[
@@ -89,9 +89,9 @@ const ES_STORY={
    qs:[
     {t:'where',line:0,en:'Where is Mateo?',es:'¿Dónde está Mateo?',a:['en la playa','at the beach','🏖','playa'],
      d:[['en el parque','at the park','🌳'],['en la escuela','at school','🏫'],['en la tienda','at the store','🏪'],['en la casa','at home','🏠']]},
-    {t:'what',line:1,en:'What does Ana want to do?',es:'¿Qué quiere Ana?',a:['nadar','to swim','🏊'],
+    {t:'what',line:1,en:'What does Ana want to do?',es:'¿Qué quiere hacer Ana?',a:['nadar','to swim','🏊'],
      d:[['correr','to run','🏃'],['dormir','to sleep','🛌'],['bailar','to dance','💃'],['leer','to read','📖']]},
-    {t:'how',line:2,en:'How does Mateo feel?',es:'¿Cómo está Mateo?',a:['Tiene calor.','He is hot.','🥵','tengo calor'],
+    {t:'how',line:2,en:'How does Mateo feel?',es:'¿Qué tiene Mateo?',a:['Tiene calor.','He is hot.','🥵','tengo calor'],
      d:[['Tiene frío.','He is cold.','🥶','tengo frío'],['Tiene sed.','He is thirsty.','💧','tengo sed'],['Tiene hambre.','He is hungry.','🍕','tengo hambre']]}]},
   {id:'escuela',title:'Off to school',lines:[
     ['Papá','Son las ocho. ¿Tienes tu mochila?'],['Luis','Sí, papá. Mi mochila está aquí.'],

@@ -1,17 +1,11 @@
 /* ---------- object art: eight reading picture words (DRAW8, the v196 word audit E1; DESIGN_SYSTEM.md section 6.5) ----------
-   docs/drafts/AUDIT-WORDS-READ.md row E1: these picture words showed the wrong picture (an emoji fallback): feet one foot, torch a
-   flashlight, purse the bag's handbag, dew the drop of water, hawk an eagle, draw a pencil, seed a sprout, mail a mailbox. The owner
-   asked for drawings (forest was already swapped to storm). Each one is drawn so it cannot be taken for its neighbour:
-   feet a pair of bare feet; torch a wooden stick with a wrapped head and a flame; purse a little clasp purse with two
-   knobs and a strap (bag keeps its handbag); dew round drops on blades of grass (water is one big drop, leaf one leaf); hawk perched
-   on a branch, brown with a pale streaked chest and a red-brown tail (the eagle has a white head and spread wings); draw a crayon
-   drawing a red line on a sheet of paper (pencil is the pencil alone); seed five striped seeds, no sprout; mail an envelope with a
-   stamp and a seal (vocabulary's mailbox keeps the mailbox).
-   The art name is the word, so picFor(word, emoji) shows the drawing wherever the content asks for it: the picture words (TEAMS,
-   RVW, VTW), the logic grids' hobby "draw" and Discover's "feet" (d-disc.js); Spanish has none of these words (el pie stays foot).
-   Same rules and limits as sets A to C: 64x64 grid, light from the top left, only var(--a-x) roles from src/css/21-art.css,
-   <path>/<circle>/<ellipse> only, up to 2,500 bytes and 40 elements each. Plain data, read only inside functions (A11).
-   tools/test.js "object art DRAW8 E1" checks them. Review sheet: docs/drafts/DRAW8.png. */
+   docs/drafts/AUDIT-WORDS-READ.md row E1: these showed the wrong picture (an emoji fallback), so the owner asked for drawings, each
+   unlike its neighbour: feet a pair of bare feet; torch a wooden stick with a wrapped head and a flame; purse a clasp purse with a strap
+   (bag keeps its handbag); dew drops on blades of grass; hawk perched, brown with a red-brown tail (not the eagle); draw a crayon
+   drawing a red line on paper; seed five striped seeds, no sprout; mail an envelope with a stamp. picFor(word, emoji) shows them
+   wherever the content asks (the picture words, Discover's feet, the logic grids' hobby draw, the stories' torch; RELC-WORDS made
+   torch and draw picture words no more). Rules: 64x64, var(--a-x) roles from src/css/21-art.css, path/circle/ellipse only, up to
+   2,500 bytes and 40 elements each; plain data (A11). tools/test.js "object art DRAW8 E1"; review sheet docs/drafts/DRAW8.png. */
 Object.assign(ART, {
   feet:
     '<ellipse cx="32" cy="60.6" rx="26" ry="2.2" fill="var(--a-k)" opacity="0.1"/>' +

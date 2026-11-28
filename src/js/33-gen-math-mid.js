@@ -181,8 +181,8 @@ function fracLine() {
   const max = two ? 2 : 1;
   return {kind: 'num', pad: 'frac', eq: 'value',
     html: `${VIZ.numLine({max, step: 1 / d, den: d, labels: Array.from({length: max + 1}, (_, k) => k), marks: [n / d]})}`
-      + `<div class="sub">What fraction is marked?</div><div class="eq">${SLOT_FRAC}</div>`,
-    say: `The line from 0 to ${max} is cut into ${d * max} equal jumps. What fraction is marked?`, ans: `${n}/${d}`,
+      + `<div class="sub">The line goes from 0 to ${max}. Each whole is cut into ${d} equal jumps. What fraction is marked?</div><div class="eq">${SLOT_FRAC}</div>`,
+    say: `The line goes from 0 to ${max}. Each whole is cut into ${d} equal jumps. What fraction is marked?`, ans: `${n}/${d}`,
     hint: {k: 'text', s: `Count the jumps from 0 to the dot. That is the top number. Each jump is ${fcSay(1, d)}, so the bottom number is ${d}.`},
     label: `frac read ${n}/${d}${two ? ' to 2' : ''}`};
 }

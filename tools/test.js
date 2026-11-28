@@ -3953,7 +3953,9 @@ run('Treasure Bay (P2-04): CURRICULUM M-2 levels, old levels unchanged, answers 
      for(const q of qs){
        const m1=q.label.match(/^change from 100 for (\d+)$/),m2=q.label.match(/^change from 500 for (\d+)$/);
        if(m1){f.a++;const p=+m1[1];if(p%5||p<5||p>95||q.ans!==String(100-p)||!q.html.includes(p+' cents')||!q.hint.s.includes('Count up from '+p+' to 100'))b('coins5 '+q.label+' '+q.ans)}
-       else if(m2){f.b++;const p=+m2[1];if(p%100!==50||p<150||p>450||q.ans!==String(500-p)||!q.html.includes('$'+(p/100).toFixed(2)))b('coins5 '+q.label+' '+q.ans)}
+       // RELC-WORDS M6 (owner, 2026-11-28): the change from 5 dollars is asked "How much change do you get back?" and typed in dollars
+       else if(m2){f.b++;const p=+m2[1];if(p%100!==50||p<150||p>450||q.ans!==((500-p)/100).toFixed(2)||q.pad!=='dec'||q.eq!=='value'||!numEq('1.5','1.50')
+         ||!q.html.includes('$'+(p/100).toFixed(2))||!/How much change do you get back\?/.test(q.say))b('coins5 '+q.label+' '+q.ans)}
        else b('coins5 label '+q.label);
      }
      if(f.a<N*.4||f.b<N*.4)b('coins5 halves '+JSON.stringify(f))}
@@ -4746,8 +4748,11 @@ run('vocabulary P2-22: bank validates, one right answer per item, 3000 questions
     }
     if(items.filter(i=>i.lv==3&&i.form=='wide').length!==51)bad('level 3 wants 51 two-word items');
     for(const it of items.filter(i=>i.lv==4)){
-      if(/^___\w+ = .+\. Which start piece\?$/.test(it.q)){
+      // RELC-WORDS R1 (owner, 2026-11-28): "___ fair means not fair." on screen, "Which start piece makes a word that means not fair?" said
+      let pm;
+      if((pm=/^___ \w+ means (.+)\. Which start piece\?$/.exec(it.q))){
         if(!PRE.includes(it.a)||it.d.length!==3||it.d.some(d=>!PRE.includes(d)))bad('prefix item: '+it.q);
+        if(it.say!=='Which start piece makes a word that means '+pm[1]+'?')bad('prefix item say: '+it.say);
       }
       else if(!/^What does (un|re|pre|dis|mis)\w+ mean\?$/.test(it.q))bad('prefix item shape: '+it.q);
     }
@@ -5121,7 +5126,8 @@ run('sentences P2-24: unscramble has one order, cloze has one word, 3,000 sample
     const rude=s=>wordsOf(s).some(w=>BAD.test(w));
     // ---- 1. level 3 data: 40 sentences, 4-6 words, roles prove one order ----
     // the sentence shapes this chunk writes, as role strings; a shuffle that also fits one is a second right answer
-    const STATEMENT=new Set('DNVA DJNVA DNCJ DNCYJ DJNCJ PVDN PVDJN MVDN MVDJN PXVA PXVDN PXVDJN DNXVA NXVA PVTV PVRDN FVDN VRDN VADN PCYJ MCYJ PCJ DNVRO PXVO PXVM PCDJN'.split(' '));
+    // RELC-WORDS R3 (owner, 2026-11-28): "Put on your hat." (VADN, two right orders) became "My hat is on the bed." (DNCRDN)
+    const STATEMENT=new Set('DNVA DJNVA DNCJ DNCYJ DJNCJ PVDN PVDJN MVDN MVDJN PXVA PXVDN PXVDJN DNXVA NXVA PVTV PVRDN FVDN VRDN VADN PCYJ MCYJ PCJ DNVRO PXVO PXVM PCDJN DNCRDN'.split(' '));
     const QUESTION=new Set('XPVDN XPVA XPVJN CDNJ WCDN WCDJN WXPV WXVO CPDN'.split(' '));
     if(SENT_UN.length!==40)b('level 3 has '+SENT_UN.length+' sentences, not 40');
     const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
@@ -5516,7 +5522,11 @@ run('vocabulary P2-23: levels 6-10 bank validates, one right answer per item, 30
         if((lv==6||lv==10)&&/<b>/.test(q.html))bad(w2+q.label+': unexpected bold');
         if(i<40&&bankRebuild(q.bk).label!==q.label)bad(w2+q.label+': bankRebuild differs');
       }
-      if(seen.size!==want[lv])bad(w2+'3000 questions drew only '+seen.size+' of '+want[lv]+' items');
+      // RELC-WORDS R4 (owner, 2026-11-28): an item marked off ("the LEAST tiredness") keeps its place in the bank but is never drawn
+      const off=BANK.vocab.filter(it=>it.lv==lv&&it.off).length;
+      if(seen.size!==want[lv]-off)bad(w2+'3000 questions drew only '+seen.size+' of '+(want[lv]-off)+' items');
+      if(lv==10&&(off!==1||!BANK.vocab.find(it=>it.off&&it.q==='Which word shows the LEAST tiredness?')))bad('level 10: the LEAST tiredness item is not the one marked off');
+      for(const [i,it] of BANK.vocab.entries())if(it.off&&it.lv==lv&&[...seen].includes(i))bad(w2+'an item marked off was drawn: '+it.q);
     }
     for(const lv of LV)if(JSON.stringify(genQ('vocab',lv,77))!==JSON.stringify(genQ('vocab',lv,77)))bad('level '+lv+' is not reproducible');
     // map: vocab 6-8 in Dragon Library after spell 5, 9 in Author Island, 10 in Legend Lab (other skills' stops, such as gram, are ignored)
@@ -9068,7 +9078,10 @@ run('Crystal Caves P2-12: stops in CURRICULUM order, 3,000 samples per new level
           if((a.includes('.'))!==(q.pad=='dec')&&!(q.pad===undefined&&!a.includes('.')))add(W+'pad '+q.pad+' for '+a);
           if(dir=='down'&&!/smaller unit/.test(q.html)||dir=='up'&&!/bigger unit/.test(q.html))add(W+'direction wording '+L);
           const eq=txt(q.html);
-          if(!eq.includes(N0+' '+f+' ='))add(W+'prompt does not show '+N0+' '+f);
+          // RELC-WORDS M5 (owner, 2026-11-28): "5 days", not "5 day" (the other unit short forms take no plural)
+          const fs2=f=='day'&&N0!=='1'?'days':f;
+          if(!eq.includes(N0+' '+fs2+' ='))add(W+'prompt does not show '+N0+' '+fs2);
+          if(/\b([02-9]|\d\d+) day\b/.test(eq+' '+txt(JSON.stringify(q.hint))))add(W+'a count of days with "day": '+eq);
           if(!eq.includes(' '+t))add(W+'prompt does not show the unit '+t);
           if(q.eq!=='value'||numParts(a,numSeps(q)).some(p=>p.replace(/\D/g,'').length>(q.max||4)))add(W+'eq/max');
           tally(kf in TWO?'two-step':dir);if(N0.includes('.'))tally('decimal-in');if(a.includes('.'))tally('decimal-out');
@@ -11754,7 +11767,8 @@ run('Spanish El Tiempo P2-32',()=>{
     if(names('months')!==want.months.words)bad('months: '+names('months'));
     if(names('weather','|')!==want.weather.words)bad('weather: '+names('weather','|'));
     const EN7=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-    U('days').items.slice(0,7).forEach((it,i)=>{if(it[1]!==EN7[i]||it[3]!=='el')bad('day '+it[0]+': gloss or article')});
+    // RELC-WORDS S3 (owner, 2026-11-28): the days are shown and said without "el" ("lunes" = Monday), with new recordings
+    U('days').items.slice(0,7).forEach((it,i)=>{if(it[1]!==EN7[i]||it[3]!=='')bad('day '+it[0]+': gloss or article')});
     U('days').items.slice(7).forEach((it,i)=>{if(it[1]!==['today','tomorrow','yesterday'][i]||it[3]!=='')bad('day word '+it[0])});
     const EM=['January','February','March','April','May','June','July','August','September','October','November','December'];
     U('months').items.slice(0,12).forEach((it,i)=>{if(it[1]!==EM[i]||it[3]!=='')bad('month '+it[0])});
@@ -12014,7 +12028,10 @@ run('Discover 3-6, geography and civics P2-37: banks validate, grade and topic t
           if(!it.hint||it.hint.length<20)bad(w+'hint missing');
           // a hint teaches the method and never says the answer, neither the whole answer nor a word of it
           const hl=(it.hint||'').toLowerCase(),hw=hl.split(/[^a-z]+/);
-          const aw=it.a.toLowerCase().split(/[^a-z]+/).filter(x=>x.length>=3&&!STOP.test(x));
+          // RELC-WORDS D1 (owner, 2026-11-28, wording approved as written): the fossil hint says "long, long before your great-great-
+          // grandparents were born" for the answer "long ago"; that one word of that one item is let through by the owner's choice
+          const ownOk=it.q==='Fossils are the traces of living things from ___.'?['long']:[];
+          const aw=it.a.toLowerCase().split(/[^a-z]+/).filter(x=>x.length>=3&&!STOP.test(x)&&!ownOk.includes(x));
           if(hl.includes(it.a.toLowerCase())||aw.some(x=>hw.includes(x)))bad(w+'the hint gives the answer: '+it.hint);
           if(/\d/.test(it.a)&&hl.split(/[^0-9]+/).includes(it.a.replace(/\D/g,'')))bad(w+'the hint has the answer number');
           const qw=it.q.toLowerCase().split(/[^a-z]+/);
@@ -13633,7 +13650,8 @@ run('Spanish Las Frases P2-34',()=>{
       if(!allow.has(l[3].replace(/️/g,'')))bad(w+'picture not in the allow-list');}
     if(G.likes.filter(l=>l[4]!=='pl').length<12)bad('too few singular me gusta items');
     // ---- sentences: one valid order
-    const PAT={1:['A B V J','D B V J','S V J'],2:['S V P A L','S V P D L','D B V P A L','A B V P A L','B V P A L']};
+    // RELC-WORDS S5 (owner, 2026-11-28): "La maestra lee en clase." has no article before the place, so level 2 gains A B V P L
+    const PAT={1:['A B V J','D B V J','S V J'],2:['S V P A L','S V P D L','D B V P A L','A B V P A L','B V P A L','A B V P L']};
     const SG={gato:'el',casa:'la',perro:'el',mesa:'la',zapatos:'los',botas:'las',camisa:'la',libro:'el',mamá:'la',rana:'la',bicicleta:'la',sombrero:'el',silla:'la',conejo:'el',carro:'el',leche:'la',
       niños:'los',pájaros:'los',maestra:'la',hermano:'el',abuela:'la',papá:'el',cocina:'la',sala:'la',cama:'la',parque:'el',escuela:'la',jardín:'el',playa:'la',calle:'la',clase:'la'};
     const perms=a=>{const out=[],h=(k,x)=>{if(k===1){out.push(x.slice());return}h(k-1,x);for(let i=0;i<k-1;i++){const j=k%2?0:i,t=x[j];x[j]=x[k-1];x[k-1]=t;h(k-1,x)}};h(a.length,a.slice());return out};
@@ -13652,6 +13670,8 @@ run('Spanish Las Frases P2-34',()=>{
       for(const p of perms(ws.map((x,i)=>i))){
         if(!PAT[lv].includes(p.map(i=>cl[i]).join(' ')))continue;
         if(p.some((i,k)=>cl[i]==='A'&&SG[tl[p[k+1]].toLowerCase()]!==tl[i]))continue;
+        // RELC-WORDS S5: a sentence starts with a bare noun (B) only when it is a name ("Ana juega ..."): "maestra lee en la clase" is no order
+        if(cl[p[0]]==='B'&&!ES_STORY.people[tl[p[0]]])continue;
         valid.add(p.map(i=>tl[i]).join(' '));}
       if(valid.size!==1||!valid.has(tl.join(' ')))bad(w+valid.size+' valid orders '+[...valid].join(' / '));
       // agreement inside the stored order
@@ -13666,7 +13686,9 @@ run('Spanish Las Frases P2-34',()=>{
     let n=0;const hit={};
     // W60 (owner, 2026-11-24, docs/drafts/AUDIT-WORDS-READ.md): the approved es_art 2 plural hint gives "lápiz, lápices" as the example of
     // z changing to c, so on the one "los lápices" question the hint holds the answer by the owner's choice; that word only is let through
-    const leaks=q=>{const ht=new Set(toks(q.hint.s).filter(t=>!(q.sk==='es_art'&&q.lv===2&&t==='lápices'))),short=q.sk==='es_phrase'&&q.lv===1,
+    // RELC-WORDS S6 (owner, 2026-11-28): "boy words / girl words" became "el words / la words" (and "los for el words, las for la
+    // words"), so the es_art hints name the article groups by the owner's choice: el, la, los and las are let through there
+    const leaks=q=>{const ht=new Set(toks(q.hint.s).filter(t=>!(q.sk==='es_art'&&q.lv===2&&t==='lápices')&&!(q.sk==='es_art'&&/^(el|la|los|las)$/.test(t)))),short=q.sk==='es_phrase'&&q.lv===1,
       at=toks(q.kind==='order'?q.ans.join(' '):q.sk==='es_gusta'&&q.lv===1?String(q.ans).replace(/[+-]$/,''):String(q.ans)).filter(t=>t.length>=4||!short);
       return at.filter(t=>ht.has(t))};
     for(const[id,max]of Object.entries({es_phrase:2,es_art:2,es_ser:3,es_gusta:2,es_sent:2}))for(let lv=1;lv<=max;lv++){
@@ -15142,7 +15164,11 @@ run('Spanish speaking check S-SPK2',()=>{
       // owner decision 2026-11-27: new recordings (ES-MORE): the 22 weather and feelings words are 30 more recorded lines (932 -> 962), so the every-6th
       // set moves again: true match 96.4% of 338 (was 96.4% of 330), false accept 11.4% of 332 (was 16.4% of 324); the full set (node tools/spk-calib.js)
       // 99.3% of 1,698 / 12.1% of 2,502, similar word 225/816 (28%), another word 38/815 (4.7%), other2 39/811, silence 0/60; thresholds unchanged
-      const want={npos:338,nneg:332,voice:54,child:272,similar:32,other:6,silence:0};
+      // RELC-WORDS (owner 2026-11-28: S3 days without "el", with new recordings; S1, S4, S5 reworded): 11 recorded lines out, 10 in
+      // (962 -> 961), so the every-6th set moves: true match 96.5% of 342 (was 96.4% of 338), false accept 11.6% of 335 (was 11.4% of
+      // 332); the full set 99.3% of 1,694 / 11.9% of 2,499, similar word 222/814, another word 45/813, other2 31/812, silence 0/60;
+      // thresholds unchanged (docs/PROGRESS.md RELC-WORDS)
+      const want={npos:342,nneg:335,voice:54,child:276,similar:34,other:5,silence:0};
       const got={npos:s.npos,nneg:s.nneg,voice:s.by.voice.great,child:s.by.child.great,similar:s.by.similar.great,other:s.by.other.great,silence:s.by.silence.great};
       if(JSON.stringify(got)!==JSON.stringify(want))bad('calibration set: '+JSON.stringify(got)+', PROGRESS reports '+JSON.stringify(want));
       if(s.tmr<0.95)bad('true match rate '+s.tmr+' under 95%');if(s.by.silence.great)bad('silence or noise judged great');
@@ -15468,7 +15494,11 @@ run('object art DRAW8 E1: eight picture words drawn',()=>{
   if(total>20000)bad.push('the eight are '+total+' bytes (limit 20000)');
   // 3. every picture-word list entry of these words shows the drawing, and the picture-word questions that ask for one draw it
   const L=[CVC,BLEND,SILENTE,TEAMS,RVW,VTW,DIGR,SYLP].flat(),asked=new Set();
-  for(const n of N)if(!L.some(x=>x[0]===n))bad.push(n+': no longer a picture word');
+  // RELC-WORDS R9, R13 (owner, 2026-11-28): torch and draw are picture words no more (acorn, straw); their drawings stay for the stories
+  // and the logic grids, so they are checked as drawings above but not asked for below
+  const PW=N.filter(n=>n!=='torch'&&n!=='draw');
+  for(const n of PW)if(!L.some(x=>x[0]===n))bad.push(n+': no longer a picture word');
+  for(const n of ['torch','draw'])if(L.some(x=>x[0]===n))bad.push(n+': still a picture word (RELC-WORDS swapped it)');
   for(const x of L)if(N.includes(x[0])&&picFor(x[0],x[1])!==picArt(x[0]))bad.push(x[0]+': the picture word shows '+x[1]);
   for(const sk of ['pic','build'])for(let lv=1;lv<=SK[sk].max;lv++)for(let s=1;s<=200;s++){
     const q=genQ(sk,lv,s),w=q.kind=='build'?q.word:(q.after||q.ans);
@@ -15487,8 +15517,57 @@ run('object art DRAW8 E1: eight picture words drawn',()=>{
   const DATAC=fs.existsSync(path.join(ROOT,DATA_FILE))?fs.readFileSync(path.join(ROOT,DATA_FILE),'utf8'):'';
   if(!DATAC.includes('DRAW8, the v196 word audit E1'))p.push('the DRAW8 drawings are not in '+DATA_FILE+' (rebuild)');
   if(fs.existsSync(path.join(ROOT,'index.html'))&&fs.readFileSync(path.join(ROOT,'index.html'),'utf8').includes('DRAW8, the v196 word audit E1'))p.push('the DRAW8 drawings must not be in index.html');
-  if(out.asked.length<NAMES.length)p.push('only '+out.asked.join(', ')+' were asked in the picture-word sample');
+  if(out.asked.length<NAMES.length-2)p.push('only '+out.asked.join(', ')+' were asked in the picture-word sample'); // RELC-WORDS: not torch, draw
   return{problems:out.bad.concat(p),note:NAMES.length+' drawings, '+out.total+' bytes; asked in the sample: '+out.asked.join(' ')};
+});
+
+// ---- RELC-WORDS R9-R15 (owner, 2026-11-28; docs/drafts/OWNER-DECISIONS-2026-11-28.md): seven picture words swapped and drawn ----
+// torch acorn (the owner chose fork, but fark, ferk, firk and furk are all on PHBAD, so fork has no wrong choices), sword horn, church
+// nurse, clown town, draw straw, noise soil, dawn lawn (RVW and VTW; drawings in src/data/d-art-f.js).
+// Checked as DRAW8: the object art rules, a drawing unlike any other, each new word keeps its list's spelling pattern, is shown drawn
+// in the picture-word questions, and the old words are gone from the lists.
+run('object art RELC-WORDS: seven swapped picture words drawn',()=>{
+  const p=[];
+  const NEW={acorn:['torch','or',5],horn:['sword','or',5],nurse:['church','ur',5],town:['clown','ow',6],straw:['draw','aw',6],soil:['noise','oi',6],lawn:['dawn','aw',6]};
+  const NAMES=Object.keys(NEW);
+  const FSRC=fs.readFileSync(path.join(SRC,'data','d-art-f.js'),'utf8'),artCss=fs.readFileSync(path.join(SRC,'css','21-art.css'),'utf8');
+  if(/rnd\(|Math\.random|Date|function|=>/.test(FSRC.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('d-art-f.js must be plain data (no code, no randomness)');
+  const out=eval(js+`
+  const bad=[],NEW=${JSON.stringify(NEW)},N=Object.keys(NEW),css=${JSON.stringify(artCss)};let total=0;
+  for(const n of N){const d=ART[n];
+    if(!d){bad.push('no drawing: '+n);continue}
+    total+=d.length;
+    if(d.length>2500)bad.push(n+': '+d.length+' bytes (limit 2500)');
+    if((d.match(/<[^>]*\\/>/g)||[]).join('')!==d)bad.push(n+': every element must be self-closing');
+    if((d.match(/<[a-z]+/g)||[]).length>40)bad.push(n+': over 40 elements');
+    for(const t of d.match(/<\\/?[a-z]+/g)||[])if(!/^<(path|circle|ellipse|rect)$/.test(t))bad.push(n+': element '+t);
+    for(const m of d.matchAll(/\\s([a-zA-Z:-]+)=/g))if(!/^(fill|stroke|stroke-width|opacity|transform|d|cx|cy|r|rx|ry|x|y|width|height)$/.test(m[1]))bad.push(n+': attribute '+m[1]);
+    for(const a of d.match(/(fill|stroke)="[^"]*"/g)||[])if(!/^(fill|stroke)="(none|var\\(--a-[a-z0-9]+\\))"$/.test(a))bad.push(n+': colour '+a);
+    for(const m of d.matchAll(/var\\(--(a-[a-z0-9]+)\\)/g))if(!css.includes('--'+m[1]+':var(--ill-'))bad.push(n+': role --'+m[1]+' is not in 21-art.css');
+    for(const m of d.matchAll(/opacity="([^"]*)"/g))if(!(+m[1]>0&&+m[1]<1))bad.push(n+': opacity '+m[1]);
+    const co=(d.match(/\\s(d|cx|cy|r|rx|ry|x|y|width|height|stroke-width|transform)="[^"]*"/g)||[]).join(' ').match(/\\d*\\.\\d{2,}/g);
+    if(co)bad.push(n+': coordinates to one decimal ('+co[0]+')');
+    for(const m of d.matchAll(/\\sd="([^"]*)"/g))for(const v of m[1].match(/-?[\\d.]+/g)||[])if(+v<0||+v>64)bad.push(n+': path number '+v+' is off the grid');
+    for(const m of d.matchAll(/\\s(cx|cy|x|y)="(-?[\\d.]+)"/g))if(+m[2]<0||+m[2]>64)bad.push(n+': '+m[1]+' '+m[2]+' is off the grid');
+    if(picFor(n,'X')!==picArt(n))bad.push(n+': picFor does not return the drawing');
+    for(const k in ART)if(k!==n&&ART[k]===d)bad.push(n+': the same drawing as '+k)}
+  if(total>10000)bad.push('the seven are '+total+' bytes (limit 10000)');
+  const asked=new Set();
+  for(const n of N){const [old,team,lv]=NEW[n],list=lv==5?RVW:VTW,it=list.find(x=>x[0]===n);
+    if(!it)bad.push(n+': not in the level '+lv+' list');else if(it[2]!==team||!n.includes(team))bad.push(n+': pattern '+it[2]+' wants '+team);
+    if(list.some(x=>x[0]===old))bad.push(old+': still a picture word')}
+  for(const sk of ['pic','build'])for(const lv of [5,6])for(let s=1;s<=400;s++){
+    const q=genQ(sk,lv,s),w=q.kind=='build'?q.word:(q.after||q.ans);
+    if(!N.includes(w))continue;
+    asked.add(w);
+    if(!q.html.includes(picArt(w)))bad.push(sk+lv+' seed '+s+': '+w+' shows no drawing')}
+  for(const w of ['torch','church','draw'])if(!ART[w])bad.push('the drawing of '+w+' is gone (stories, Spanish and the logic grids use it)');
+  ({bad,total,asked:[...asked].sort()});`);
+  const DATAC=fs.existsSync(path.join(ROOT,DATA_FILE))?fs.readFileSync(path.join(ROOT,DATA_FILE),'utf8'):'';
+  if(!DATAC.includes('seven new reading picture words (RELC-WORDS'))p.push('the RELC-WORDS drawings are not in '+DATA_FILE+' (rebuild)');
+  if(!fs.existsSync(path.join(ROOT,'docs','drafts','RELC-PICS.png')))p.push('the review sheet docs/drafts/RELC-PICS.png is missing');
+  if(out.asked.length<NAMES.length)p.push('only '+out.asked.join(', ')+' were asked in the picture-word sample');
+  return{problems:out.bad.concat(p),note:NAMES.length+' drawings, '+out.total+' bytes; asked: '+out.asked.join(' ')};
 });
 
 // ---- DAYS-D3: the Spanish days and months drawn (docs/drafts/AUDIT-WORDS-READ.md D3, owner: option 1; src/data/d-art-cal.js) ----
@@ -16931,7 +17010,7 @@ run('math review fixes R-01m',()=>{
     for(const lv of [3,4]){
       for(let s=1;s<=3000;s++){
         const q=genQ('round',lv,s),t=q.hint.steps.map(x=>x.say).join(' '),n=+q.label.match(/^round ([\d.]+) to/)[1];
-        const m=t.match(/It is (an?) (\d)\. .*Is (\d) 5 or more\? Then add 1/);
+        const m=t.match(/It is (an?) (\d)\. .*Is (\d) five or more\? Then add 1/); // RELC-WORDS M1 (owner, 2026-11-28): "Is 4 five or more?"
         if(!m||m[2]!==m[3]){add('round '+lv+' seed '+s+': hint '+t);continue}
         if((m[2]=='8')!==(m[1]=='an'))add('round '+lv+' seed '+s+': "'+m[1]+' '+m[2]+'"');
         if((+m[2]>=5)!==(+q.ans>n))add('round '+lv+' seed '+s+': the hint says '+(+m[2]>=5?'up':'down')+', the answer '+q.ans+' for '+n);
@@ -17398,12 +17477,15 @@ run('reading review fixes R-01r',()=>{
     // questions only by that wording: abc2 (W34, the little-letter hint "Little p and big P are for pig."), comp3 (W63 "She plugged in a
     // longer cord.", W64 "sorry and embarrassed"), info1 (W12 "Most penguins live in cold places.") and vocab1 (W9 furry for loud,
     // W61 dive for swim, E2 no old man beside "the opposite of old"). The other 29 are the v135 hashes.
+    // RELC-WORDS (owner, 2026-11-28) set three again: sent3 (R3 "My hat is on the bed.", was f0054eae04f3), vocab4 (R1 "___ fair means
+    // not fair." and its spoken line, was 7b71ef3d8a97), vocab10 (R2 the analogies said in words, R4 the LEAST tiredness item off, R5,
+    // was c440a0af5eb4); with the bea0dcd text of d-vocab.js and 32-gen-read.js this check gives the old hashes again.
     const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:b69941486ec1 comp1:1fb0940c60e3 '+
       'comp2:acfa177fed10 comp3:1152d58029da comp4:bfd8a77b0656 comp5:3c064be2d179 comp7:9ead20baae65 info1:c3c35d9c1753 info3:25ad998d9e5b '+
-      'info4:8edd1307198b sight2:5833688bee63 sight3:03216fa7fca5 sight5:7b324e4e7522 build1:4db265ad9f39 sent3:f0054eae04f3 sent4:06a31dd5bb11 '+
+      'info4:8edd1307198b sight2:5833688bee63 sight3:03216fa7fca5 sight5:7b324e4e7522 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:06a31dd5bb11 '+
       'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:e6a4a11ef010 gram1:51ea83d72579 gram3:2ee838affdca gram5:98e3569be110 '+
-      'gram6:ef46db97c3e0 gram7:4d0a9714bf4a vocab1:d3e03636c01b vocab2:305b1d815e94 vocab3:0ab31b6d0199 vocab4:7b71ef3d8a97 vocab7:7a8f9ffae5f2 '+
-      'vocab8:99776c775830 vocab9:b56f0001a6cb vocab10:c440a0af5eb4').split(' ').map(x=>x.split(':'));
+      'gram6:ef46db97c3e0 gram7:4d0a9714bf4a vocab1:d3e03636c01b vocab2:305b1d815e94 vocab3:0ab31b6d0199 vocab4:971ab777e762 vocab7:7a8f9ffae5f2 '+
+      'vocab8:99776c775830 vocab9:b56f0001a6cb vocab10:f71b4034d6f0').split(' ').map(x=>x.split(':'));
     const artKeep=Object.assign({},ART);for(const k in ART)delete ART[k];
     try{for(const [k,h] of OLD){const [,id,lv]=k.match(/^([a-z]+)(\d+)$/),a=[];
       for(let s=1;s<=150;s++)a.push(JSON.stringify(genQ(id,+lv,s)));
@@ -20699,6 +20781,11 @@ run('KINDS2 mix: kind share per stop, Pre-K and K rules, seed stability, K2.off 
       // (RELB-MAPS, owner-approved review fix 8, set sci_life3, sci_earth3, sci_phys3, geo_us1 and geo_us2 again: their cell, Earth-layer,
       // wave and US map items gained a picture (DPIC, src/data/d-art-h.js, part teaches); with DPIC giving no picture they give
       // a3371235b2d3, 95bf9cabc88e, d38801d3cfd5, 3e8754468fb3 and 3dc805615b71 as before)
+      // (RELC-WORDS, owner-approved wording 2026-11-28, set nine again in kinds2-seeds.json: es_art1 and es_art2 (S6 "el words / la words",
+      // were 07ee8f73c693, a3b71d8e7461), sci_life1 (D6 cat, D7 toy;name;color: 7d543ed7a187), sci_life2 (D1 fossil hint, D3 beak:
+      // e9c71d7a8840), sci_life3 (D10 freckles: a9321f89d22c), sci_earth2 (D4 quartz: 14d48503a35d), sci_earth3 (D5 Laurasia: faa3fda718a6),
+      // sci_phys2 (D11 32 °F, 212 °F: bad323e464af), civ1 (D8 grows corn: 6328307cb741). With the bea0dcd text of the reworded files and
+      // every other RELC-WORDS change kept, this check gives the old hashes again)
       K2.off=true;
       try{for(const id in F.off){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/),a=[];for(let s=1;s<=150;s++)a.push(JSON.stringify(genQ(sk,+lv,s)));
         const h=require('crypto').createHash('md5').update(a.join('\\n')).digest('hex').slice(0,12);if(h!==F.off[id])bad(id+' with K2.off is not the v169 stop ('+h+')')}}
@@ -20875,10 +20962,14 @@ run('GFX-1 JFX: the bit pool and its cap, stop with nothing flying',()=>{
 const K2_LINE={cnt1:.4,cnt4:.4,round1:.5,round2:.5,round3:.5,round4:.5,frac3:.5,dec1:.3,dec2:.3,pv5:.3,int1:.4,int2:.45};
 // RELA-UI: time1-5 re-pinned: only the clock drawing changed (longer minute hand, wider hour hand, haloed numbers); with the old
 // 23-viz.js the old hashes still match, so the K2.off questions are unchanged
-const K2_OFF0={cnt1:'f08a5be4a531',cnt4:'4f68bb54f1ad',round1:'765adf356ccb',round2:'f7aff9bb37e3',round3:'ed930021e130',round4:'af8199029acb',
-  frac3:'dcc09984f3fc',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'c003dd306e0c',int2:'9a9929656881',tenf1:'a5b30b2f84ca',
+// RELC-WORDS (owner, 2026-11-28, approved wording) set four again: round3 and round4 (M1 "Is 7 five or more?", were ed930021e130 and
+// af8199029acb), frac3 (M2 "The line goes from 0 to 2. Each whole is cut into 2 equal jumps.", was dcc09984f3fc) and coins5 (M6 "How much
+// change do you get back?" in dollars, was 83eb32d73172). Checked: with the bea0dcd text of the reworded files and every other change of
+// RELC-WORDS kept, KINDS2-B and KINDS2-C give the old hashes again.
+const K2_OFF0={cnt1:'f08a5be4a531',cnt4:'4f68bb54f1ad',round1:'765adf356ccb',round2:'f7aff9bb37e3',round3:'b05dfd2c8661',round4:'2a7fdbfbde37',
+  frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'c003dd306e0c',int2:'9a9929656881',tenf1:'a5b30b2f84ca',
   tenf2:'09150b8c2953',tenf3:'0e2009bdefeb',pk_count3:'adc8acdfb356',add4:'9103432c0f67',pv1:'fd3c65b75233',pv2:'e6baef1a2e76',big1:'464826d510ee',
-  coins1:'386991574633',coins2:'f439e04cd3e9',coins3:'92270200e77f',coins5:'83eb32d73172',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
+  coins1:'386991574633',coins2:'f439e04cd3e9',coins3:'92270200e77f',coins5:'454e0312d331',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
   time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'5b4f6969ed25',mult1:'e148ee775a9b',mult2:'2b17fd246572',
   mfact1:'797010ed3912',mfact2:'5162d2f352dc',mfact3:'4d55a80c04f3',frac1:'7719e14f0399',frac2:'d26b15de7a3c',geo2:'e96d9e5b3d06'};
 // one check body for both batches: the kind's samples, its stops' mix (share near the plan, no kind over 65% unless exempt), every new

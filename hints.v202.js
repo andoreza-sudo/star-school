@@ -77,7 +77,9 @@ function hmProb(q) {
     const ex = op == '+' && /^[1-9]0*$/.test(x) && /^[1-9]0*$/.test(y) && x.length != y.length;
     return P(Object.assign({t: op == '+' ? 'add' : 'sub', a: +x, b: +y, story}, ex ? {also: ['expand'], xs: [x, y], tot: '?'} : {}));
   }
-  if ((m = /^change from (\d+) for (\d+)$/.exec(l))) return P({t: 'sub', a: +m[1], b: +m[2], story: true});
+  // RELC-WORDS M6: the change from 5 dollars is typed in dollars (1.50), so its mistakes are those of a decimal subtraction
+  if ((m = /^change from (\d+) for (\d+)$/.exec(l))) return m[1] == '500' ? P({t: 'dec', a: '5.00', b: (m[2] / 100).toFixed(2), op: '-', story: true})
+    : P({t: 'sub', a: +m[1], b: +m[2], story: true});
   // several parts that make a number (expanded form): "100 + 70 + 4 = ?", "100 + ? + 2 = 162", "800 + 7 = ?"
   if ((m = /^((?:[\d?]+ \+ )+[\d?]+) = ([\d?]+)$/.exec(l)) && (l.match(/\+/g) || []).length >= 1) {
     const xs = m[1].split(' + '), tot = m[2];

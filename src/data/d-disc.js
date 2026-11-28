@@ -136,7 +136,7 @@ A kitten grows up to be a ___.|cat|dog;sheep;hen|babies||Think about who a kitte
 A tadpole grows up to be a ___.|frog|fish;duck;snake|babies||A tadpole lives in a pond and its legs grow as it gets older. What animal is it becoming?
 Which animal is covered in feathers?|a duck|a cat;a frog;a fish|covers
 Which animal has fur?|a bear|a fish;a duck;a frog|covers
-Which animal has scales?|a fish|a rabbit;a duck;a sheep|covers
+Which animal has scales?|a fish|a rabbit;a cat;a sheep|covers
 Which animal has a hard shell on its back?|a turtle|a horse;a cow;a pig|covers||Think of an animal that can pull its head inside to stay safe.
 Which animal has thick wool?|a sheep|a frog;a duck;a fish|covers||Think of the soft stuff that is made into warm sweaters and socks.
 What covers a bird's body?|feathers|fur;scales;wool|covers|bird,🐦
@@ -148,7 +148,7 @@ Which animal lays eggs?|a hen|a dog;a cow;a horse|covers||Think of where eggs fo
 What do wings and feathers help most birds do?|fly|dig tunnels;spin webs;grow roots|covers
 Fur helps keep an animal ___.|warm|wet;hungry;loud|covers||Think about a cat curled up on a cold day.
 Where does a fish live?|in water|in a tree;in a nest;in a burrow|habitat|fish,🐟|Think about what a fish uses to swim and breathe.
-The place where an animal lives is its ___.|habitat|habit;hobby;hatch|habitat||It is the animal's home in nature, with food, water and shelter.
+The place where an animal lives is its ___.|habitat|toy;name;color|habitat||It is the animal's home in nature, with food, water and shelter.
 Which animal lives in the ocean?|a whale|a cow;a hen;a rabbit|habitat
 Which animal lives in a pond?|a frog|a camel;a polar bear;a monkey|habitat
 Which animal lives in a very cold, icy place?|a polar bear|a camel;a monkey;a parrot|habitat

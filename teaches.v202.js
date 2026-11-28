@@ -916,7 +916,7 @@ Long ago, many children went to a school with ___.|one room for all grades|a com
 Long ago, people washed clothes by hand on a ___.|washboard|washing machine;dishwasher;vacuum|longago
 Which of these is from long ago?|a horse-drawn wagon|a tablet computer;a cell phone;a video game|longago
 Which one did people NOT have long ago?|cell phones|candles;horses;books|longago||Candles, horses and books are very old. Which one needs a battery and a signal?
-Long ago, people cooked over a fire. Today many people cook in a ___.|microwave oven|washboard;candle;icebox|longago
+Long ago, people cooked over a fire. Today many people cook in a ___.|stove|washboard;candle;icebox|longago
 Long ago, people used a spinning wheel to make ___.|yarn|bread;soap;paper|longago
 Long ago, there were no big supermarkets. Many families got food by ___.|growing it on a farm|ordering it on a computer;driving to a big store;using a vending machine|longago
 What did children play long ago that children still play today?|tag|tablet games;phone games;online games|longago
@@ -1317,7 +1317,7 @@ Scientists cannot yet predict the exact day of an earthquake, but they can ___.|
         {form: 'order', topic: 'quakes', q: 'Put them in order: what happens in an undersea earthquake?', hint: 'Start deep under the seafloor.', order: ['rocks slip along a fault', 'the seafloor jerks up', 'a tsunami wave forms', 'the wave reaches the shore']}]},
     {id: 'sci_storm', t: 'Weather Systems', e: '🌧', ico: 'drop', grade: '6', rows: `
 A huge body of air with about the same temperature and moisture all through it is called ___.|an air mass|a jet stream;an ocean current;a cold snap|airmass
-An air mass that forms over the warm Gulf of Mexico is ___.|warm and humid|cold and dry;cold and humid;warm and dry|airmass
+An air mass that forms over the warm Gulf of Mexico, also called the Gulf of America, is ___.|warm and humid|cold and dry;cold and humid;warm and dry|airmass
 The boundary where two different air masses meet is called a ___.|front|fault;current;crest|airmass
 A cold front moves in fast. What weather often comes with it?|thunderstorms, then cooler air|a long, warm, sunny week;thick fog all day;light drizzle that lasts for many days|airmass
 When a warm front passes, the weather usually becomes ___.|warmer|colder;much windier;frozen|airmass
@@ -1342,7 +1342,7 @@ A warm ocean current called the Gulf Stream flows up the East Coast and across t
       kinds: [
         {form: 'sort', topic: 'pressure', q: 'Sort the clues: is fair weather or stormy weather on the way?', hint: 'Rising pressure means sinking, settled air. Falling pressure means rising air and clouds.', bins: {fair: ['rising air pressure', 'a high-pressure system', 'clear skies to the west'], stormy: ['falling air pressure', 'a cold front coming', 'dark clouds building']}},
         {form: 'sort', topic: 'pressure', q: 'Sort the weather words: about air pressure, or about water in the air?', hint: 'Is it about how hard the air presses down, or about wet air, drops and dew?', bins: {'air pressure': ['barometer', 'high-pressure system', 'low-pressure system'], 'water in the air': ['humidity', 'dew point', 'precipitation']}},
-        {form: 'sort', topic: 'airmass', q: 'Sort the air masses: warm or cold?', hint: 'Think about where each one comes from: near the equator, or near the North Pole?', bins: {warm: ['air from the Gulf of Mexico', 'air from the desert Southwest'], cold: ['air from northern Canada', 'air from the Arctic']}},
+        {form: 'sort', topic: 'airmass', q: 'Sort the air masses: warm or cold?', hint: 'Think about where each one comes from: near the equator, or near the North Pole?', bins: {warm: ['air from the Gulf of Mexico, also called the Gulf of America', 'air from the desert Southwest'], cold: ['air from northern Canada', 'air from the Arctic']}},
         {form: 'match', topic: 'airmass', q: 'Match each weather system to what it often brings: cold front, warm front and high-pressure system.', hint: 'One is quick and stormy, one is slow and gentle, and one is calm.', pairs: [['cold front', 'short, strong storms'], ['warm front', 'long, gentle rain'], ['high-pressure system', 'clear skies']]},
         {form: 'match', topic: 'storms', q: 'Match each storm to what it is: hurricane, tornado and blizzard.', hint: 'One forms over the sea, one is a narrow funnel, and one is cold and white.', pairs: [['hurricane', 'a huge storm that forms over warm seas'], ['tornado', 'a spinning funnel of wind'], ['blizzard', 'a snowstorm with strong wind']]},
         {form: 'order', topic: 'storms', q: 'Put them in order: how does a hurricane form and end?', hint: 'Start over the warm sea, and end on land.', order: ['warm, moist air rises over the ocean', 'storm clouds begin to spin', 'the storm grows stronger at sea', 'it reaches land and weakens']},

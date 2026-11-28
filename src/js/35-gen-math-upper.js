@@ -256,7 +256,7 @@ function fyRound3() {
       say: `Round ${n} to the nearest ${names[i]}.`, ans: String(ans), label: `round ${n} to ${p}`,
       hint: stepsStory([`Find the ${plc[p]} place in ${fyComma(n)}. It holds the ${keep}.`,
         `Look at the digit just to its right, in the ${below[p]} place. It is ${nxt == 8 ? 'an' : 'a'} ${nxt}.`,
-        `Is ${nxt} 5 or more? Then add 1 to the ${keep} and make every digit after it 0. Is it less than 5? Then the ${keep} stays.`])};
+        `Is ${nxt} five or more? Then add 1 to the ${keep} and make every digit after it 0. Is it less than 5? Then the ${keep} stays.`])};
   }
 }
 
@@ -945,7 +945,7 @@ function vlRound4() {
       say: `Round ${n} to the nearest ${nm}.`, ans, label: `round ${n} to ${nm}`,
       hint: stepsStory([`Find the ${keep ? vlPlaceName[-keep] : 'ones'} place in ${n}. It holds the ${keepDig}.`,
         `Look at the digit just to its right, in the ${vlPlaceName[-(keep + 1)]} place. It is ${fdig == 8 ? 'an' : 'a'} ${fdig}.`,
-        `Is ${fdig} 5 or more? Then add 1 to the ${keepDig}. Is it less than 5? Then the ${keepDig} stays. Drop every digit after it.`])});
+        `Is ${fdig} five or more? Then add 1 to the ${keepDig}. Is it less than 5? Then the ${keepDig} stays. Drop every digit after it.`])});
   }
 }
 
@@ -1294,12 +1294,12 @@ function ccMeas6() {
   const f = rnd();
   const maxOf = a => ({max: Math.max(4, String(a).length)});
   if (f < .35) { // two steps
-    const [b, m, s, k1, k2, bn, sn, lo, hi] = pick(CC_TWO), n = R(lo, hi), mid = n * k1, ans = mid * k2;
+    const [b, m, s, k1, k2, bn, sn, lo, hi] = pick(CC_TWO), n = R(lo, hi), mid = n * k1, ans = mid * k2, D = (c, u) => u == 'day' && c != 1 ? 'days' : u; // RELC-WORDS M5
     return {kind: 'num', eq: 'value', ...maxOf(ans),
-      html: `<div class="sub">Change to the smaller unit.</div><div class="eq">${n} ${b} = ${SLOT} ${s}</div>`,
+      html: `<div class="sub">Change to the smaller unit.</div><div class="eq">${n} ${D(n, b)} = ${SLOT} ${s}</div>`,
       say: `${n} ${bn} is how many ${sn}?`, ans: String(ans),
-      hint: ccHint([['', 'Two steps:', `${b} to ${m}, then ${m} to ${s}. 1 ${b} = ${k1} ${m}. 1 ${m} = ${k2} ${s}.`],
-        ['', 'Step 1:', `${n} ${b} = ${n} × ${k1} = ${mid} ${m}.`], ['', 'Step 2:', `${mid} ${m} = ${mid} × ${k2} = ?`]]),
+      hint: ccHint([['', 'Two steps:', `${b} to ${m}, then ${m} to ${s}. 1 ${b} = ${k1} ${D(k1, m)}. 1 ${m} = ${k2} ${s}.`],
+        ['', 'Step 1:', `${n} ${D(n, b)} = ${n} × ${k1} = ${mid} ${D(mid, m)}.`], ['', 'Step 2:', `${mid} ${D(mid, m)} = ${mid} × ${k2} = ?`]]),
       label: `meas6 ${n} ${b} to ${s}`};
   }
   const [b, s, k, bn, sn, metric] = pick(CC_ONE), dec = metric && rnd() < .7;
@@ -2222,8 +2222,7 @@ function galFact3() {
   for (;;) {
     a = R(2, 36); b = R(2, 36);
     if (a == b) continue;
-    // AUDIT-MATH: a story about the greatest number of teams never has the answer 1. The bare question keeps a pair with GCF 1 twice as
-    // often (2 in 10, was 1 in 10), so "the GCF can be 1" is asked about as often as before (one draw a pair, as before). RELA-YOUNG: .86, about 1 in 10
+    // AUDIT-MATH: a story about the most teams never has the answer 1; the bare question keeps GCF 1 pairs (RELA-YOUNG: .86, about 1 in 10)
     if (gcf ? (skyGcd(a, b) == 1 && rnd() < (word ? 1 : .86)) : (galLcm(a, b) > 144 || (galLcm(a, b) == Math.max(a, b) && rnd() < .9))) continue;
     break;
   }
@@ -2393,7 +2392,7 @@ function galStory9() {
       hint: skyHint([['', 'Write an equation:', `Let ${v} be the number shared. ${v} ÷ ${a} = ${b}.`], ['', 'Undo the dividing:', `Multiply both sides by ${a}. ${b} × ${a} = ?`]]), label: `story9 eq div ${a} ${b}`});
   }
   // money: a pen costs $a more than a pencil
-  // AUDIT-MATH: a difference under a dollar was said "0 dollars and 65 cents": it is a dollar more instead (the same draws, no new words)
+  // AUDIT-MATH: no difference under a dollar ("0 dollars and 65 cents"): it is a dollar more
   const pa0 = 5 * R(5, 50), pa = pa0 < 100 ? pa0 + 100 : pa0, pn = pa + 5 * R(20, 80), th = pick([['pen', 'pencil'], ['book', 'card'], ['hat', 'scarf']]);
   const text = `A ${th[0]} costs ${skyMoney(pa)} more than a ${th[1]}. The ${th[0]} costs ${skyMoney(pn)}. How much does the ${th[1]} cost?`;
   const sub = stepsSub(((pn) / 100).toFixed(2), (pa / 100).toFixed(2));

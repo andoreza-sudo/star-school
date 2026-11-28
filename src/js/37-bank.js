@@ -140,7 +140,7 @@ function genBank(id,lv,o={}){
   const s0=o.s!=null?o.s:bankSeed();
   // KINDS2: items of the new forms (BANKNEW) are drawn by their share, with one more seeded draw after the usual choice
   const nw=i=>typeof BANKNEW!='undefined'&&BANKNEW.includes(items[i].form);
-  const all=bankYoung(items,items.map((it,i)=>i).filter(i=>items[i].lv==lv&&bankCan(items[i]))),old=all.filter(i=>!nw(i)),cands=old.length?old:all;
+  const all=bankYoung(items,items.map((it,i)=>i).filter(i=>items[i].lv==lv&&!items[i].off&&bankCan(items[i]))),old=all.filter(i=>!nw(i)),cands=old.length?old:all;
   if(!cands.length)throw new Error('bank '+id+' has no usable item at level '+lv);
   let bi=o.bi!=null?o.bi:bankChoose(id,cands,s0);
   if(o.bi==null&&old.length&&old.length<all.length){

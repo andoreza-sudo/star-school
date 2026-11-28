@@ -185,7 +185,7 @@ Long ago, many children went to a school with ___.|one room for all grades|a com
 Long ago, people washed clothes by hand on a ___.|washboard|washing machine;dishwasher;vacuum|longago
 Which of these is from long ago?|a horse-drawn wagon|a tablet computer;a cell phone;a video game|longago
 Which one did people NOT have long ago?|cell phones|candles;horses;books|longago||Candles, horses and books are very old. Which one needs a battery and a signal?
-Long ago, people cooked over a fire. Today many people cook in a ___.|microwave oven|washboard;candle;icebox|longago
+Long ago, people cooked over a fire. Today many people cook in a ___.|stove|washboard;candle;icebox|longago
 Long ago, people used a spinning wheel to make ___.|yarn|bread;soap;paper|longago
 Long ago, there were no big supermarkets. Many families got food by ___.|growing it on a farm|ordering it on a computer;driving to a big store;using a vending machine|longago
 What did children play long ago that children still play today?|tag|tablet games;phone games;online games|longago

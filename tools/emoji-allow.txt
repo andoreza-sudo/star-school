@@ -359,6 +359,8 @@
 🤡  # clown face (pic 6 clown, R-01r)
 🧹  # broom (pic 6 broom, R-01r)
 🍴  # fork and knife
+🌰  # chestnut (pic 5 acorn fallback; the drawing shows, RELC-WORDS)
+📯  # postal horn (pic 5 horn fallback; the drawing shows, RELC-WORDS)
 🔦  # flashlight (torch)
 🌫  # fog (es weather niebla fallback, ES-MORE draft)
 🌪  # cloud with tornado (es weather tornado fallback, ES-MORE draft)
