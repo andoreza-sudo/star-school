@@ -259,7 +259,7 @@ function fyRound3() {
       say: `Round ${n} to the nearest ${names[i]}.`, ans: String(ans), label: `round ${n} to ${p}`,
       hint: stepsStory([`Find the ${plc[p]} place in ${fyComma(n)}. It holds the ${keep}.`,
         `Look at the digit just to its right, in the ${below[p]} place. It is ${nxt == 8 ? 'an' : 'a'} ${nxt}.`,
-        `Is ${nxt} 5 or more? Then add 1 to the ${keep} and make every digit after it 0. Is it less than 5? Then the ${keep} stays.`])};
+        `Is ${nxt} five or more? Then add 1 to the ${keep} and make every digit after it 0. Is it less than 5? Then the ${keep} stays.`])};
   }
 }
 
@@ -948,7 +948,7 @@ function vlRound4() {
       say: `Round ${n} to the nearest ${nm}.`, ans, label: `round ${n} to ${nm}`,
       hint: stepsStory([`Find the ${keep ? vlPlaceName[-keep] : 'ones'} place in ${n}. It holds the ${keepDig}.`,
         `Look at the digit just to its right, in the ${vlPlaceName[-(keep + 1)]} place. It is ${fdig == 8 ? 'an' : 'a'} ${fdig}.`,
-        `Is ${fdig} 5 or more? Then add 1 to the ${keepDig}. Is it less than 5? Then the ${keepDig} stays. Drop every digit after it.`])});
+        `Is ${fdig} five or more? Then add 1 to the ${keepDig}. Is it less than 5? Then the ${keepDig} stays. Drop every digit after it.`])});
   }
 }
 
@@ -1297,12 +1297,12 @@ function ccMeas6() {
   const f = rnd();
   const maxOf = a => ({max: Math.max(4, String(a).length)});
   if (f < .35) { // two steps
-    const [b, m, s, k1, k2, bn, sn, lo, hi] = pick(CC_TWO), n = R(lo, hi), mid = n * k1, ans = mid * k2;
+    const [b, m, s, k1, k2, bn, sn, lo, hi] = pick(CC_TWO), n = R(lo, hi), mid = n * k1, ans = mid * k2, D = (c, u) => u == 'day' && c != 1 ? 'days' : u; // RELC-WORDS M5
     return {kind: 'num', eq: 'value', ...maxOf(ans),
-      html: `<div class="sub">Change to the smaller unit.</div><div class="eq">${n} ${b} = ${SLOT} ${s}</div>`,
+      html: `<div class="sub">Change to the smaller unit.</div><div class="eq">${n} ${D(n, b)} = ${SLOT} ${s}</div>`,
       say: `${n} ${bn} is how many ${sn}?`, ans: String(ans),
-      hint: ccHint([['', 'Two steps:', `${b} to ${m}, then ${m} to ${s}. 1 ${b} = ${k1} ${m}. 1 ${m} = ${k2} ${s}.`],
-        ['', 'Step 1:', `${n} ${b} = ${n} × ${k1} = ${mid} ${m}.`], ['', 'Step 2:', `${mid} ${m} = ${mid} × ${k2} = ?`]]),
+      hint: ccHint([['', 'Two steps:', `${b} to ${m}, then ${m} to ${s}. 1 ${b} = ${k1} ${D(k1, m)}. 1 ${m} = ${k2} ${s}.`],
+        ['', 'Step 1:', `${n} ${D(n, b)} = ${n} × ${k1} = ${mid} ${D(mid, m)}.`], ['', 'Step 2:', `${mid} ${D(mid, m)} = ${mid} × ${k2} = ?`]]),
       label: `meas6 ${n} ${b} to ${s}`};
   }
   const [b, s, k, bn, sn, metric] = pick(CC_ONE), dec = metric && rnd() < .7;
@@ -2225,8 +2225,7 @@ function galFact3() {
   for (;;) {
     a = R(2, 36); b = R(2, 36);
     if (a == b) continue;
-    // AUDIT-MATH: a story about the greatest number of teams never has the answer 1. The bare question keeps a pair with GCF 1 twice as
-    // often (2 in 10, was 1 in 10), so "the GCF can be 1" is asked about as often as before (one draw a pair, as before). RELA-YOUNG: .86, about 1 in 10
+    // AUDIT-MATH: a story about the most teams never has the answer 1; the bare question keeps GCF 1 pairs (RELA-YOUNG: .86, about 1 in 10)
     if (gcf ? (skyGcd(a, b) == 1 && rnd() < (word ? 1 : .86)) : (galLcm(a, b) > 144 || (galLcm(a, b) == Math.max(a, b) && rnd() < .9))) continue;
     break;
   }
@@ -2396,7 +2395,7 @@ function galStory9() {
       hint: skyHint([['', 'Write an equation:', `Let ${v} be the number shared. ${v} ÷ ${a} = ${b}.`], ['', 'Undo the dividing:', `Multiply both sides by ${a}. ${b} × ${a} = ?`]]), label: `story9 eq div ${a} ${b}`});
   }
   // money: a pen costs $a more than a pencil
-  // AUDIT-MATH: a difference under a dollar was said "0 dollars and 65 cents": it is a dollar more instead (the same draws, no new words)
+  // AUDIT-MATH: no difference under a dollar ("0 dollars and 65 cents"): it is a dollar more
   const pa0 = 5 * R(5, 50), pa = pa0 < 100 ? pa0 + 100 : pa0, pn = pa + 5 * R(20, 80), th = pick([['pen', 'pencil'], ['book', 'card'], ['hat', 'scarf']]);
   const text = `A ${th[0]} costs ${skyMoney(pa)} more than a ${th[1]}. The ${th[0]} costs ${skyMoney(pn)}. How much does the ${th[1]} cost?`;
   const sub = stepsSub(((pn) / 100).toFixed(2), (pa / 100).toFixed(2));
@@ -2571,7 +2570,7 @@ function genBank(id,lv,o={}){
   const s0=o.s!=null?o.s:bankSeed();
   // KINDS2: items of the new forms (BANKNEW) are drawn by their share, with one more seeded draw after the usual choice
   const nw=i=>typeof BANKNEW!='undefined'&&BANKNEW.includes(items[i].form);
-  const all=bankYoung(items,items.map((it,i)=>i).filter(i=>items[i].lv==lv&&bankCan(items[i]))),old=all.filter(i=>!nw(i)),cands=old.length?old:all;
+  const all=bankYoung(items,items.map((it,i)=>i).filter(i=>items[i].lv==lv&&!items[i].off&&bankCan(items[i]))),old=all.filter(i=>!nw(i)),cands=old.length?old:all;
   if(!cands.length)throw new Error('bank '+id+' has no usable item at level '+lv);
   let bi=o.bi!=null?o.bi:bankChoose(id,cands,s0);
   if(o.bi==null&&old.length&&old.length<all.length){
@@ -4189,8 +4188,8 @@ function k2Art(q0, lv) {
   const bins = ws.map(w => ({v: w, l: w}));
   return k2Sort({bins, items, html: `<div class="sub">${esc(ws[0])} or ${esc(ws[1])}? Sort the words.</div>`,
     say: `Which words go with ${ws[0]}, and which go with ${ws[1]}?`,
-    hint: pl ? 'Los goes with boy words, las with girl words. Think of el or la for one of them first.'
-      : 'Words that end in -o are usually boy words. Words that end in -a are usually girl words.', label: k2Lab(bins, items)});
+    hint: pl ? 'Los goes with el words, las with la words. Think of el or la for one of them first.'
+      : 'Words that end in -o are usually el words. Words that end in -a are usually la words.', label: k2Lab(bins, items)});
 }
 // es_ser 2 (estar): the forms of ser and of estar
 const K2SER = ['soy', 'eres', 'es'], K2ESTAR = ['estoy', 'estás', 'está', 'están'];
@@ -4795,7 +4794,7 @@ function k2Frame(q0, lv) {
   if ((m = /^(\d+) and \? make 10$/.exec(l))) {
     const f = +m[1];
     return k2Make(q0, {model: 'frame', m: {total: 10, fixed: f}, ans: 10 - f, ansSay: `${f} and ${10 - f} make 10`, speak: true,
-      html: pkTxt(`There are ${f}. Put in more to make 10.`), say: `There ${f == 1 ? 'is' : 'are'} ${qN(f, 'counter')}. Put in more counters to make 10.`, hint: 'Fill every empty box. Count how many you put in.'});
+      html: pkTxt(`There ${f == 1 ? 'is' : 'are'} ${f}. Put in more to make 10.`), say: `There ${f == 1 ? 'is' : 'are'} ${qN(f, 'counter')}. Put in more counters to make 10.`, hint: 'Fill every empty box. Count how many you put in.'});
   }
   if ((m = /^10 and (\d+)$/.exec(l)) || (m = /^10 \+ \? = (\d+)$/.exec(l))) {
     const add = m[0].includes('?') ? +m[1] - 10 : +m[1], tot = 10 + add;
@@ -4830,7 +4829,7 @@ function k2B10(q0, lv) {
 // coins 1-3, 5: the amount (or the change) in the purse, by any coins
 const K2COINS = {1: [5, 1], 2: [10, 5, 1], 3: [25, 10, 5, 1], 5: [25, 10, 5, 1]};
 function k2Coins(q0, lv) {
-  const t = +q0.ans, T = K2COINS[lv];
+  const t = /\./.test(q0.ans) ? Math.round(q0.ans * 100) : +q0.ans, T = K2COINS[lv]; // RELC-WORDS M6: change typed in dollars
   if (!Number.isInteger(t) || t < 1 || mmSum(mmGreedy(T, t)) > 12) return null;
   const ch = /^change/.test(q0.label);
   return k2Make(q0, {model: 'coins', m: {types: T}, ans: t, ansSay: `${t} cents`, label: ch ? q0.label : `make ${t}c`,
@@ -4909,10 +4908,9 @@ function k2DecShade(q0) {
 }
 
 // ---- KINDS2-D find the mistake (spec 2.5): a worked example of the stop's fact with one wrong step; kind tap, each step a .tp line ----
-// A family gives the problem, its steps and the mistakes a child might make; build(mis) writes the steps with that one mistake (null:
-// none). Column sums (add, sub) keep every other step right; chains (multiply, divide, decimals, fractions, order of operations,
-// equations) go on from the wrong number, so every later step is right for what was written and only one step is wrong. The steps
-// before the mistake are the right ones (checked here), the answer is the wrong step's index, and the spoken answer reads the right step.
+// A family gives the problem, its steps and a child's likely mistakes; build(mis) writes the steps with that one mistake (null: none).
+// Column sums keep every other step right; chains go on from the wrong number, so only one step is wrong. The answer is the wrong
+// step's index, and the spoken answer reads the right step.
 // tap gets the same() the newer kinds have: the engine's own comparison (the tapped data-v is the answer)
 // AUDIT-MATH M3: q.alt lists other taps that are right too: the closing "So ..." line of a worked example, when the mistake before it
 // makes that line false as written (So 46 − 29 = 27). The keyed step stays q.ans: it is the one marked and read out.
@@ -5526,7 +5524,8 @@ function k2WhyArt(q) {
     if (!n) return null;
     w[`${m[1] == 'los' ? 'las' : 'los'} ${m[2]}`] = `${n[0]} is an ${n[3]} word, so more than one takes ${m[1]}.`;
     for (const c of q.choices) if (c.v !== q.ans && c.v.startsWith(m[1] + ' ')) w[c.v] = c.v == `${m[1]} ${n[0]}` ? 'More than one: the word needs a new ending too.'
-      : /[aeiouáéíóú]$/.test(n[0]) ? `${n[0]} ends in a vowel: just add -s.` : `${n[0]} ends in a consonant: add -es.`;
+      : /[aeiouáéíóú]$/.test(n[0]) ? `${n[0]} ends in a vowel: just add -s.` : /z$/.test(n[0]) ? `${n[0]} ends in z: change z to c and add -es.`
+      : /[áéíóú]\S$/.test(n[0]) ? `${n[0]}: add -es, and the accent goes away.` : `${n[0]} ends in a consonant: add -es.`;
     return w;
   }
   if ((m = /^(el|la|un|una) (\S+[oa])$/.exec(q.label))) {

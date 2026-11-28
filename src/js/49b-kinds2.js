@@ -665,8 +665,8 @@ function k2Art(q0, lv) {
   const bins = ws.map(w => ({v: w, l: w}));
   return k2Sort({bins, items, html: `<div class="sub">${esc(ws[0])} or ${esc(ws[1])}? Sort the words.</div>`,
     say: `Which words go with ${ws[0]}, and which go with ${ws[1]}?`,
-    hint: pl ? 'Los goes with boy words, las with girl words. Think of el or la for one of them first.'
-      : 'Words that end in -o are usually boy words. Words that end in -a are usually girl words.', label: k2Lab(bins, items)});
+    hint: pl ? 'Los goes with el words, las with la words. Think of el or la for one of them first.'
+      : 'Words that end in -o are usually el words. Words that end in -a are usually la words.', label: k2Lab(bins, items)});
 }
 // es_ser 2 (estar): the forms of ser and of estar
 const K2SER = ['soy', 'eres', 'es'], K2ESTAR = ['estoy', 'estás', 'está', 'están'];
@@ -1271,7 +1271,7 @@ function k2Frame(q0, lv) {
   if ((m = /^(\d+) and \? make 10$/.exec(l))) {
     const f = +m[1];
     return k2Make(q0, {model: 'frame', m: {total: 10, fixed: f}, ans: 10 - f, ansSay: `${f} and ${10 - f} make 10`, speak: true,
-      html: pkTxt(`There are ${f}. Put in more to make 10.`), say: `There ${f == 1 ? 'is' : 'are'} ${qN(f, 'counter')}. Put in more counters to make 10.`, hint: 'Fill every empty box. Count how many you put in.'});
+      html: pkTxt(`There ${f == 1 ? 'is' : 'are'} ${f}. Put in more to make 10.`), say: `There ${f == 1 ? 'is' : 'are'} ${qN(f, 'counter')}. Put in more counters to make 10.`, hint: 'Fill every empty box. Count how many you put in.'});
   }
   if ((m = /^10 and (\d+)$/.exec(l)) || (m = /^10 \+ \? = (\d+)$/.exec(l))) {
     const add = m[0].includes('?') ? +m[1] - 10 : +m[1], tot = 10 + add;
@@ -1306,7 +1306,7 @@ function k2B10(q0, lv) {
 // coins 1-3, 5: the amount (or the change) in the purse, by any coins
 const K2COINS = {1: [5, 1], 2: [10, 5, 1], 3: [25, 10, 5, 1], 5: [25, 10, 5, 1]};
 function k2Coins(q0, lv) {
-  const t = +q0.ans, T = K2COINS[lv];
+  const t = /\./.test(q0.ans) ? Math.round(q0.ans * 100) : +q0.ans, T = K2COINS[lv]; // RELC-WORDS M6: change typed in dollars
   if (!Number.isInteger(t) || t < 1 || mmSum(mmGreedy(T, t)) > 12) return null;
   const ch = /^change/.test(q0.label);
   return k2Make(q0, {model: 'coins', m: {types: T}, ans: t, ansSay: `${t} cents`, label: ch ? q0.label : `make ${t}c`,
@@ -1385,10 +1385,9 @@ function k2DecShade(q0) {
 }
 
 // ---- KINDS2-D find the mistake (spec 2.5): a worked example of the stop's fact with one wrong step; kind tap, each step a .tp line ----
-// A family gives the problem, its steps and the mistakes a child might make; build(mis) writes the steps with that one mistake (null:
-// none). Column sums (add, sub) keep every other step right; chains (multiply, divide, decimals, fractions, order of operations,
-// equations) go on from the wrong number, so every later step is right for what was written and only one step is wrong. The steps
-// before the mistake are the right ones (checked here), the answer is the wrong step's index, and the spoken answer reads the right step.
+// A family gives the problem, its steps and a child's likely mistakes; build(mis) writes the steps with that one mistake (null: none).
+// Column sums keep every other step right; chains go on from the wrong number, so only one step is wrong. The answer is the wrong
+// step's index, and the spoken answer reads the right step.
 // tap gets the same() the newer kinds have: the engine's own comparison (the tapped data-v is the answer)
 // AUDIT-MATH M3: q.alt lists other taps that are right too: the closing "So ..." line of a worked example, when the mistake before it
 // makes that line false as written (So 46 − 29 = 27). The keyed step stays q.ans: it is the one marked and read out.
@@ -2002,7 +2001,8 @@ function k2WhyArt(q) {
     if (!n) return null;
     w[`${m[1] == 'los' ? 'las' : 'los'} ${m[2]}`] = `${n[0]} is an ${n[3]} word, so more than one takes ${m[1]}.`;
     for (const c of q.choices) if (c.v !== q.ans && c.v.startsWith(m[1] + ' ')) w[c.v] = c.v == `${m[1]} ${n[0]}` ? 'More than one: the word needs a new ending too.'
-      : /[aeiouáéíóú]$/.test(n[0]) ? `${n[0]} ends in a vowel: just add -s.` : `${n[0]} ends in a consonant: add -es.`;
+      : /[aeiouáéíóú]$/.test(n[0]) ? `${n[0]} ends in a vowel: just add -s.` : /z$/.test(n[0]) ? `${n[0]} ends in z: change z to c and add -es.`
+      : /[áéíóú]\S$/.test(n[0]) ? `${n[0]}: add -es, and the accent goes away.` : `${n[0]} ends in a consonant: add -es.`;
     return w;
   }
   if ((m = /^(el|la|un|una) (\S+[oa])$/.exec(q.label))) {

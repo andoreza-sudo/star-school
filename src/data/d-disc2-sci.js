@@ -74,7 +74,7 @@ A cactus stores water in its thick stem. This helps it live in the ___.|desert|o
 A giraffe's long neck helps it ___.|reach leaves high in trees|swim fast;dig holes;hide in snow|adapt|giraffe,🦒
 A stick insect looks like a twig. This helps it ___.|hide from hungry animals|sing loudly;swim fast;dig holes|adapt
 A duck's webbed feet help it ___.|swim|climb trees;dig holes;run fast|adapt|duck,🦆
-The shape of a bird's beak depends on ___.|the food it eats|its color;its age;the weather|adapt
+A bird's beak is shaped to fit ___.|the food it eats|its color;its age;the weather|adapt
 A body part or habit that helps a living thing survive where it lives is called ___.|adaptation|invention;accident;illness|adapt
 Birds that fly far away for the winter to find food and warmth are ___.|migrating|hibernating;camouflaging;hatching|adapt
 A bear sleeps through the cold winter in a den. This is called ___.|hibernation|migration;camouflage;germination|adapt
@@ -102,7 +102,7 @@ Bees carry a yellow dust from flower to flower. It is called ___.|pollen|sap;see
 Seeds can be spread by wind, by water or by ___.|animals|rocks;shadows;sunlight|plantfn
 A dandelion seed floats away on the wind. This helps the plant ___.|spread its seeds|make food;drink water;stay warm|plantfn
 Plants need light, water and air. Which of these does a plant NOT need?|chocolate|sunlight;water;air|plantfn
-Fossils are the traces of living things from ___.|long ago|yesterday;next year;this week|fossils||Think of animals like dinosaurs and mammoths. Did they live this year, or many thousands of years before today?
+Fossils are the traces of living things from ___.|long ago|yesterday;next year;this week|fossils||Think of dinosaurs and woolly mammoths. Did they live this year, or long, long before your great-great-grandparents were born?
 Where would you most likely find a fossil?|in a layer of rock|on a tree branch;in a bird's nest;in a puddle|fossils
 Which part of an animal is most likely to become a fossil?|a bone|its fur;its skin;its voice|fossils
 Scientists who study fossils are called ___.|paleontologists|astronomers;chemists;meteorologists|fossils
@@ -167,7 +167,7 @@ The ribs protect the ___.|heart and lungs|brain;feet;eyes|body
 Tiny air sacs in the lungs let oxygen pass into the ___.|blood|bones;stomach;brain|body
 A trait you get from your parents is called ___.|inherited|learned;lost;bought|traits
 Which trait is inherited?|eye color|riding a bike;speaking Spanish;knowing a song|traits
-Which is a learned behavior?|riding a bike|having curly hair;eye color;skin color|traits
+Which is a learned behavior?|riding a bike|having curly hair;eye color;freckles|traits
 The instructions for traits are carried in ___.|genes|bones;muscles;nerves|traits
 A baby gets genes from ___ of its parents.|both|only one;neither;a friend|traits
 Can a scar from a cut be passed on to a child?|no|yes;always;only if the scar is big|traits
@@ -190,7 +190,7 @@ Snow forms when water in clouds freezes into ___.|ice crystals|raindrops;vapor;f
 A raindrop falls from a cloud because ___ pulls it down.|gravity|wind;the Moon;the Sun|watercycle
 Tiny pieces of rock mixed with bits of dead plants and animals make ___.|soil|lava;ice;metal|rocks
 Rocks are made of one or more ___.|minerals|bones;cloth;plastic|rocks
-Which of these is the hardest mineral?|diamond|chalk;gold;talc|rocks
+Which of these is the hardest mineral?|diamond|quartz;gold;talc|rocks
 The dark top layer of soil, full of plant food, is the ___.|topsoil|bedrock;gravel;clay|rocks
 The solid rock far under the soil layers is called ___.|bedrock|topsoil;gravel;sand|rocks
 Which kind of soil holds water best?|clay|sand;gravel;pebbles|rocks
@@ -259,7 +259,7 @@ Which layer of Earth is the thickest?|the mantle|the crust;the outer core;the in
 The outer core is made of hot, liquid ___.|metal|water;ice;sand|plates
 Scientists use a ___ to record earthquakes.|seismograph|thermometer;barometer;telescope|plates
 The spot on the ground right above where an earthquake starts is the ___.|epicenter|crater;core;summit|plates
-Long ago the continents were joined in one huge landmass called ___.|Pangaea|Atlantis;Eurasia;Antarctica|plates
+Long ago the continents were joined in one huge landmass called ___.|Pangaea|Laurasia;Eurasia;Antarctica|plates
 Melted rock that flows out of a volcano onto the ground is called ___.|lava|magma;soot;ore|plates
 Rock that forms when melted rock cools and hardens is ___.|igneous|sedimentary;metamorphic;fossil|rockcycle
 Rock that forms when layers of sediment are pressed together is ___.|sedimentary|igneous;metamorphic;volcanic|rockcycle
@@ -329,8 +329,8 @@ When a solid turns into a liquid, it ___.|melts|freezes;condenses;evaporates|sta
 When a liquid turns into a solid, it ___.|freezes|melts;boils;evaporates|states
 When a liquid turns into a gas, it ___.|evaporates|freezes;melts;hardens|states
 When a gas cools and turns into a liquid, it ___.|condenses|melts;burns;breaks|states
-Water freezes at ___.|0 degrees Celsius|100 degrees Celsius;50 degrees Celsius;10 degrees Celsius|states
-Water boils at ___.|100 degrees Celsius|0 degrees Celsius;50 degrees Celsius;10 degrees Celsius|states
+Water freezes at ___.|0 degrees Celsius (32 °F)|100 degrees Celsius (212 °F);50 degrees Celsius;10 degrees Celsius|states
+Water boils at ___.|100 degrees Celsius (212 °F)|0 degrees Celsius (32 °F);50 degrees Celsius;10 degrees Celsius|states
 Anything that has mass and takes up space is called ___.|matter|energy;light;sound|states
 Which one is NOT matter?|light|air;water;a rock|states
 Which of these is a gas?|the air in a bike tire|a rubber tire;water;sand|states

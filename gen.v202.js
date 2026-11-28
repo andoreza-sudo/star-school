@@ -1810,7 +1810,7 @@ function genData1() {
     const most = form == 'most', want = most ? Math.max(...vals) : Math.min(...vals), a = vals.indexOf(want);
     return {kind: 'choice', html: `${g}<div class="sub">Which has the ${most ? 'most' : 'least'}?</div>`, say: `Which has the ${most ? 'most' : 'least'}?`,
       ans: names[a], after: `${names[a]} has the ${most ? 'most' : 'least'}`, choices: names.map(x => ({l: x, v: x})),
-      label: `data ${form}: ${gist}`, hint: {k: 'text', s: `Count each row. The row with the ${most ? 'longest' : 'shortest'} line wins.`}};
+      label: `data ${form}: ${gist}`, hint: {k: 'text', s: most ? 'Count each row. The row with the longest line wins.' : 'The row with the shortest line has the fewest.'}};
   }
   const j = pick([0, 1, 2].filter(x => x != i));
   if (form == 'more') {
@@ -1989,9 +1989,10 @@ function genBayCoins5() {
     return {kind: 'num', html: `${art}<p class="story">${esc(t)}</p><div class="eq" style="font-size:.7em">${SLOT}¢</div>`, say: t, auto: true,
       ans: String(100 - p), label: `change from 100 for ${p}`, hint: BAY.txt(`Count up from ${p} to 100. How many cents is that?`)};
   }
-  const d = R(1, 4), p = d * 100 + 50, t = `${ex} ${it} costs $${d}.50. You pay 5 dollars. How many cents do you get back?`;
-  return {kind: 'num', html: `${art}<p class="story">${esc(t)}</p><div class="eq" style="font-size:.7em">${SLOT}¢</div>`,
-    say: `${ex} ${it} costs ${qN(d, 'dollar')} and 50 cents. You pay 5 dollars. How many cents do you get back?`, auto: true, ans: String(500 - p),
+  // RELC-WORDS M6 (owner, 2026-11-28): the change from 5 dollars is asked and typed in dollars ($1.50; 1.5 is right too: eq value)
+  const d = R(1, 4), p = d * 100 + 50, t = `${ex} ${it} costs $${d}.50. You pay 5 dollars. How much change do you get back?`;
+  return {kind: 'num', pad: 'dec', eq: 'value', max: 4, html: `${art}<p class="story">${esc(t)}</p><div class="eq" style="font-size:.7em">$${SLOT}</div>`,
+    say: `${ex} ${it} costs ${qN(d, 'dollar')} and 50 cents. You pay 5 dollars. How much change do you get back?`, auto: true, ans: ((500 - p) / 100).toFixed(2),
     label: `change from 500 for ${p}`, hint: BAY.txt(`Count up from $${d}.50 to the next dollar, then on to $5.00. Add the two jumps.`)};
 }
 
@@ -2287,7 +2288,7 @@ const SENT_UN=[
   ['I see a red kite.','PVDJN'],['We like to play.','PVTV'],['I can jump high.','PXVA'],['She can run fast.','PXVA'],
   ['Ben has a new bike.','MVDJN'],['Mia sees a rainbow.','MVDN'],['They can see the stars.','PXVDN'],['He ate a big lunch.','PVDJN'],
   ['We sat on the rug.','PVRDN'],['The frog can hop far.','DNXVA'],['Dad made a big cake.','MVDJN'],['Please wash your hands.','FVDN'],
-  ['Look at the moon!','VRDN'],['Put on your hat.','VADN'],['We are very happy.','PCYJ'],['Mom is very kind.','MCYJ'],
+  ['Look at the moon!','VRDN'],['My hat is on the bed.','DNCRDN'],['We are very happy.','PCYJ'],['Mom is very kind.','MCYJ'],
   ['Our class is fun.','DNCJ'],['The dog ran to me.','DNVRO'],['The bird sang for us.','DNVRO'],['They will come home.','PXVA'],
   ['I will help you.','PXVO'],['We can help Dad.','PXVM'],['She is my best friend.','PCDJN'],['It is a sunny day.','PCDJN'],
   ['The grass is green.','DNCJ'],['I love my red hat.','PVDJN'],['We have a new pet.','PVDJN'],['Birds can fly high.','NXVA'],
@@ -2538,8 +2539,8 @@ function fracLine() {
   const max = two ? 2 : 1;
   return {kind: 'num', pad: 'frac', eq: 'value',
     html: `${VIZ.numLine({max, step: 1 / d, den: d, labels: Array.from({length: max + 1}, (_, k) => k), marks: [n / d]})}`
-      + `<div class="sub">What fraction is marked?</div><div class="eq">${SLOT_FRAC}</div>`,
-    say: `The line from 0 to ${max} is cut into ${d * max} equal jumps. What fraction is marked?`, ans: `${n}/${d}`,
+      + `<div class="sub">The line goes from 0 to ${max}. Each whole is cut into ${d} equal jumps. What fraction is marked?</div><div class="eq">${SLOT_FRAC}</div>`,
+    say: `The line goes from 0 to ${max}. Each whole is cut into ${d} equal jumps. What fraction is marked?`, ans: `${n}/${d}`,
     hint: {k: 'text', s: `Count the jumps from 0 to the dot. That is the top number. Each jump is ${fcSay(1, d)}, so the bottom number is ${d}.`},
     label: `frac read ${n}/${d}${two ? ' to 2' : ''}`};
 }
@@ -3070,10 +3071,10 @@ function genEsArt(lv){const N=ES_GRAM.nouns,regular=N.filter(n=>/[oa]$/.test(n[0
     return{kind:'choice',cls:'wide',say:`More than one ${n[1]}! How do you say the ${enPlural(n[1])}?`,after:right,afterLang:'es',
       html:`<div class="emo">${picFor(esArtOf(n[0]),n[2]).repeat(2)}</div>${gSub(`More than one! How do you say “the ${esc(enPlural(n[1]))}”?`)}`,
       ans:right,choices:opts.map(x=>({l:x,v:x})),
-      hint:{k:'text',s:'Many things: change the ending (a vowel at the end takes -s, a consonant takes -es, and z changes to c: lápiz, lápices), and use the small word that goes with boy words or girl words.'},label:`${right} (plural)`}}
+      hint:{k:'text',s:'Many things: change the ending (a vowel at the end takes -s, a consonant takes -es, and z changes to c: lápiz, lápices), and use los for el words, las for la words.'},label:`${right} (plural)`}}
   const n=pick(regular),a=lv==2?(n[3]=='el'?'un':'una'):n[3],ch=lv==2?['un','una']:['el','la'],
-    hint=(/o$/.test(n[0])?'This word ends in -o. Words that end in -o are usually “boy” words (masculine).':'This word ends in -a. Words that end in -a are usually “girl” words (feminine).')
-      +(lv==2?' The word for “a” has a boy form and a girl form too.':'');
+    hint=(/o$/.test(n[0])?'This word ends in -o. Words that end in -o are usually “el” words (masculine).':'This word ends in -a. Words that end in -a are usually “la” words (feminine).')
+      +(lv==2?' The word for “a” has an el form and a la form too.':'');
   return{kind:'choice',cls:'syms',lang:'es',auto:'must',say:n[0],after:a+' '+n[0],afterLang:'es',
     html:`<div class="emo">${picFor(esArtOf(n[0]),n[2])}</div><div class="sent">${SLOT} ${esc(n[0])}</div>${gSub(`“${lv==2?'a':'the'} ${esc(n[1])}”: which word goes in the blank?`)}`,
     ans:a,choices:ch.map(x=>({l:x,v:x})),hint:{k:'text',s:hint},label:`${a} ${n[0]}`}}

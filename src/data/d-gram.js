@@ -296,7 +296,7 @@ GR(9,'sentences','A complete sentence names who or what and tells what happens, 
  ['Which is a complete sentence?','The bus stopped.','The bus at the corner.','Stopping at the corner.'],
  ['Which is a complete sentence?','Kids play outside.','Playing outside.','Kids in the yard.']]),
 GR(9,'sentences','A fragment is missing a subject, a verb or a finished thought. Read each one alone: which one leaves you waiting for more?','wide',[
- ['Which is a fragment?','Under the old bridge.','Trolls live under bridges.','The bridge is old.'],
+ ['Which is a fragment?','Under the old bridge.','Ducks live under bridges.','The bridge is old.'],
  ['Which is a fragment?','Because it was late.','It was late.','We went home.'],
  ['Which is a fragment?','Running down the hill.','She ran down the hill.','The hill is steep.'],
  ['Which is a fragment?','My best friend Sam.','Sam is my best friend.','Sam lives nearby.'],
@@ -332,7 +332,7 @@ GR(9,'who or whom','One word does the action and one receives it. Replace the bl
  ['___ is calling you?','Who','Whom','Whose'],['With ___ did you go?','whom','who','whose'],
  ['___ wants some pizza?','Who','Whom','Whose'],['For ___ is this gift?','whom','who','whose']]),
 GR(9,'clear pronouns','A pronoun must point to one clear noun. If it could mean two people, or nothing at all, say the name again.','wide',[
- ['Which is clear?','Tim told Ben that Tim was late.','Tim told Ben he was late.','He told Ben he was late.'],
+ ['Which is clear?','Tim said to Ben, \'I was late.\'','Tim told Ben he was late.','He told Ben he was late.'],
  ['Which is clear?','Mia told Ann that Ann won.','Mia told Ann she won.','She told Ann she won.'],
  ['Which is clear?','Pam hugged Kay, and Kay smiled.','Pam hugged Kay, and she smiled.','She hugged Kay, and she smiled.'],
  ['Which is clear?','Ben called Sam, and Ben was late.','Ben called Sam, and he was late.','He called Sam, and he was late.'],

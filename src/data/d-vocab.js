@@ -320,7 +320,8 @@ function vocBuild() {
     const sib = p == 'un' ? 'dis' : p == 'dis' ? 'un' : '';
     const rest = P4.filter(x => x != p && x != sib);
     const d = [...(sib ? [sib] : []), ...rest.slice(i % rest.length), ...rest.slice(0, i % rest.length)].slice(0, 3);
-    out.push(VOC_IT(4, 'prefix', `___${b} = ${m}. Which start piece?`, p, d, ''));
+    // RELC-WORDS R1 (owner, 2026-11-28): read as words, not "blankfair equals"
+    out.push(Object.assign(VOC_IT(4, 'prefix', `___ ${b} means ${m}. Which start piece?`, p, d, ''), {say: `Which start piece makes a word that means ${m}?`}));
   });
   // level 5 suffixes
   const S5 = ['ful', 'less', 'ly', 'er', 'est', 'able'];
@@ -688,11 +689,14 @@ mild,warm,hot,scorching|Which word means the hottest?|Which word means the least
 small,big,huge,gigantic|Which word means the biggest?|Which word means the smallest?
 stroll,walk,jog,sprint|Which word means the fastest way to move?|Which word means the slowest way to move?
 whisper,talk,shout,scream|Which word means the loudest way to speak?|Which word means the quietest way to speak?
-okay,good,great,fantastic|Which word shows the best?|Which word shows the least good?
+okay,good,great,fantastic|Which word means the very best?|Which word means just a little good?
 mist,drizzle,rain,downpour|Which word means the heaviest rain?|Which word means the lightest rain?
 breeze,wind,gale,hurricane|Which word means the strongest wind?|Which word means the gentlest wind?
 dim,bright,brilliant,blinding|Which word means the brightest light?|Which word means the faintest light?
 few,some,many,countless|Which word means the greatest amount?|Which word means the smallest amount?`;
+// RELC-WORDS R4 (owner, 2026-11-28): sleepy or tired, which is less? Never asked (genBank skips an item marked off); the item keeps its
+// place so a saved review item (q.bk.bi) still finds its own item
+const VOC_OFF = ['Which word shows the LEAST tiredness?'];
 
 function vocBuildB() {
   const out = [];
@@ -721,11 +725,17 @@ function vocBuildB() {
   });
   VOC_ROWS(VOC_L9W).forEach(([w, a, d]) => it(9, 'word roots', `What does *${w}* mean?`, a, d.split(',')));
   // level 10: analogies, then the strongest and the weakest word of a set
-  VOC_ROWS(VOC_L10A).forEach(([q, a, d]) => it(10, 'analogies', q, a, d.split(',')));
+  // RELC-WORDS R2 (owner, 2026-11-28): "glove : hand :: sock : ?" is said "Glove is to hand as sock is to what?"
+  VOC_ROWS(VOC_L10A).forEach(([q, a, d]) => {
+    it(10, 'analogies', q, a, d.split(','));
+    const [x, y, z] = q.split(/ :: | : /);
+    out[out.length - 1].say = `${x[0].toUpperCase() + x.slice(1)} is to ${y} as ${z} is to what?`;
+  });
   VOC_ROWS(VOC_L10S).forEach(([w, top, low]) => {
     const ws = w.split(',');
     it(10, 'shades of meaning', top, ws[3], ws.slice(0, 3), VOC_HINT_B[10.1]);
     it(10, 'shades of meaning', low, ws[0], ws.slice(1), VOC_HINT_B[10.1]);
+    if (VOC_OFF.includes(low)) out[out.length - 1].off = 1;
   });
   return out;
 }

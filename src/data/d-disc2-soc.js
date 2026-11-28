@@ -463,7 +463,7 @@ The Statue of Liberty holds a ___ in her raised hand.|torch|book;flag;sword|symb
 A red eight-sided sign on a street corner tells drivers to ___.|stop|go fast;sing;honk|symbols
 ^A national anthem is a ___ about a country.|song|map;game;rule|symbols
 Which one is a United States symbol?|the bald eagle|a kangaroo;a panda;a lion|symbols
-The White House is where the President lives and ___.|works|swims;sleeps only;plays ball|symbols
+The White House is where the President lives and ___.|works|swims;grows corn;plays ball|symbols
 ^Washington, D.C. is the ___ of the United States.|capital|farm;lake;biggest city|symbols
 Which is a need?|food|fancy sneakers;a video game;a toy|needswants
 Which is a want?|a new toy|water;a home;warm winter clothes|needswants

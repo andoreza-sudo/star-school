@@ -370,7 +370,7 @@ privilege|Having a pet is a privilege.
 pronounce|Can you pronounce that long word?
 restaurant|We ate dinner at the restaurant.
 schedule|My schedule is full on Tuesday.
-sincerely|Sincerely, your friend, Sam.
+sincerely|I signed my letter Sincerely, Sam.
 temperature|The temperature dropped overnight.
 vocabulary|She learns new vocabulary every week.
 awkward|He felt awkward at the dance.
