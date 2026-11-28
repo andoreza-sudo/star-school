@@ -39,7 +39,10 @@ const TOTAL_WARN=2000000,TOTAL_FAIL=3000000,CACHE_FAIL=15000000; // R-03: 4.5 MB
 // short files): 9.0 -> 9.5 MB, warn raised in proportion 7.995 -> 8.439 MB
 // owner decision 2026-11-27: read-along stories and new Spanish words (REC-198: the STORIES-7 stories, questions, spoken lines and word taps
 // in audio/story, and the DEEP-15 Spanish words): 9.5 -> 12.0 MB, warn raised in proportion 8.439 -> 10.66 MB
-const AUDIO_WARN=10660000,AUDIO_FAIL=12000000,AUDIO_FILE_FAIL=40000;
+// owner decision 2026-11-28 ("we can change the size to 30 mb"; total offline download, start-up unchanged): the whole app, every
+// precached code file plus every recording, under APP_FAIL = 30 MB; the audio 12 -> 24 MB (the code precached is about 6 MB today),
+// warn raised in proportion 10.66 -> 21.32 MB. The 3.0 MB start-up limit and the 15 MB code ceiling are unchanged.
+const AUDIO_WARN=21320000,AUDIO_FAIL=24000000,AUDIO_FILE_FAIL=40000,APP_FAIL=30000000;
 const BUILD_VER=(BUILD_PY.match(/^VER = '(v\d+)'/m)||[])[1];
 const DATA_FILE='data.'+BUILD_VER+'.js'; // the built data file at the repo root (tools/build.py)
 const PART_FILES=PARTS.map(p=>p.stem+'.'+BUILD_VER+'.js'); // A11b: the built part files, in PARTS order
@@ -8160,7 +8163,11 @@ run('code split A11b (and data file split A11)',()=>{
   np.forEach((b,i)=>{if(b>PART_FAIL)p.push(PART_FILES[i]+' is '+b+' bytes, over the '+PART_FAIL+' limit');else if(b>PART_WARN)w.push(PARTS[i].stem+' over '+PART_WARN)});
   if(nt>TOTAL_FAIL)p.push('loaded at start, index.html + '+START_FILES.join(' + ')+' is '+nt+' bytes, over the '+TOTAL_FAIL+' limit');else if(nt>TOTAL_WARN)w.push('start-up total over '+TOTAL_WARN);
   if(nc>CACHE_FAIL)p.push('precached, index.html + '+FILES.join(' + ')+' is '+nc+' bytes, over the '+CACHE_FAIL+' limit');
-  return{problems:p,note:PART_FILES.map((f,i)=>f+' '+Math.round(np[i]/1000)+' KB').join(', ')+', '+DATA_FILE+' '+Math.round(nd/1000)+' KB, at start '+Math.round(nt/1000)+' KB, precached '+Math.round(nc/1000)+' KB'+
+  // the whole offline app (owner decision 2026-11-28): the code precached plus every recording in audio/
+  const aud=d=>fs.existsSync(d)?fs.readdirSync(d).reduce((a,f)=>{const q=path.join(d,f),st=fs.statSync(q);return a+(st.isDirectory()?aud(q):/\.(ogg|mp3|m4a|opus)$/.test(f)?st.size:0)},0):0;
+  const na=aud(path.join(ROOT,'audio'));
+  if(nc+na>APP_FAIL)p.push('the whole app, code '+nc+' + audio '+na+' bytes, is over the '+APP_FAIL+' limit');
+  return{problems:p,note:PART_FILES.map((f,i)=>f+' '+Math.round(np[i]/1000)+' KB').join(', ')+', '+DATA_FILE+' '+Math.round(nd/1000)+' KB, at start '+Math.round(nt/1000)+' KB, precached '+Math.round(nc/1000)+' KB, whole app with audio '+Math.round((nc+na)/1000)+' KB'+
     ' ('+moved.length+' src files in parts)'+(w.length?'  WARN: '+w.join(', '):'')};
 });
 

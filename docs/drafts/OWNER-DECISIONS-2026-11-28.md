@@ -35,3 +35,9 @@ were approved in chat), and seven small fixes:
 5. acorn in place of fork (already in v203, RELC-WORDS)
 6. "My hat is on the bed." (already in v203, RELC-WORDS)
 7. Science Lab coal line: "Coal, oil and gas took a very, very long time to form underground. Once we burn them, they are gone for good."
+
+## Size limits (2026-11-28)
+
+The owner: "We can change the size to 30 mb", then chose "Total to 30 MB" (keep start-up at 2.5 MB). tools/test.js: the whole offline
+app (every precached code file plus every recording) fails over 30,000,000 bytes (APP_FAIL, new); the audio limit 12 -> 24 MB (warn
+10.66 -> 21.32 MB, in proportion). Unchanged: start-up 2.5 MB, index.html 1,000,000 bytes, the 15 MB code ceiling.
