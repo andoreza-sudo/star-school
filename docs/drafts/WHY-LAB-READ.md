@@ -1,6 +1,6 @@
 # Science Lab (grade 3): proposed "why" lines
 
-status: reviewed owner 2026-11-28 (all 279 review items approved, no notes)
+status: reviewed owner 2026-11-28 (all 279 review items approved, no notes; question and answer columns updated for the approved wording fixes D3 and D11, lines unchanged)
 
 Sample for owner approval. One spoken `after` line for every choice item of the Discover world `d_lab`
 (Science Lab, `g:3`, `src/js/42-paths.js`): `sci_life` 2, `sci_earth` 2, `sci_phys` 2, `geo_us` 1, `geo_world` 2.
@@ -59,7 +59,7 @@ Written by hand: 273 lines + 4 templates + 2 fixed lines. At about 3 KB of audio
 | 25 | A giraffe's long neck helps it ___. | reach leaves high in trees | A long neck lets a giraffe reach leaves high in trees, where most other animals cannot reach. |
 | 26 | A stick insect looks like a twig. This helps it ___. | hide from hungry animals | Looking like a twig is a kind of hiding. Birds and other hungry animals pass right by without seeing it. |
 | 27 | A duck's webbed feet help it ___. | swim | Webbed feet work like paddles. The skin between the toes pushes lots of water, so the duck can swim. |
-| 28 | The shape of a bird's beak depends on ___. | the food it eats | A beak is a tool for eating. Strong, thick beaks crack seeds, and long, thin beaks sip nectar from flowers. |
+| 28 | A bird's beak is shaped to fit ___. | the food it eats | A beak is a tool for eating. Strong, thick beaks crack seeds, and long, thin beaks sip nectar from flowers. |
 | 29 | A body part or habit that helps a living thing survive where it lives is called ___. | adaptation | An adaptation is a body part or habit that helps a living thing survive, like thick fur in the cold. |
 | 30 | Birds that fly far away for the winter to find food and warmth are ___. | migrating | Migrating means traveling far when the seasons change. Many birds fly south to find food and warmth in winter. |
 | 31 | A bear sleeps through the cold winter in a den. This is called ___. | hibernation | In hibernation, a bear's body slows way down. It can rest all winter, when food is hard to find. |
@@ -178,8 +178,8 @@ Written by hand: 273 lines + 4 templates + 2 fixed lines. At about 3 KB of audio
 | 6 | When a liquid turns into a solid, it ___. | freezes | Taking heat away slows a liquid's tiny pieces until they lock together. That is freezing, like water into ice. |
 | 7 | When a liquid turns into a gas, it ___. | evaporates | Heat gives a liquid's tiny pieces enough energy to fly off into the air. That is evaporating. |
 | 8 | When a gas cools and turns into a liquid, it ___. | condenses | When a gas cools, its pieces slow down and come together as drops. That is condensing. |
-| 9 | Water freezes at ___. | 0 degrees Celsius | Water freezes at 0 degrees Celsius, which is 32 degrees Fahrenheit. Below that, puddles turn to ice. |
-| 10 | Water boils at ___. | 100 degrees Celsius | Water boils at 100 degrees Celsius, or 212 degrees Fahrenheit. At that heat, it bubbles and turns into steam. |
+| 9 | Water freezes at ___. | 0 degrees Celsius (32 °F) | Water freezes at 0 degrees Celsius, which is 32 degrees Fahrenheit. Below that, puddles turn to ice. |
+| 10 | Water boils at ___. | 100 degrees Celsius (212 °F) | Water boils at 100 degrees Celsius, or 212 degrees Fahrenheit. At that heat, it bubbles and turns into steam. |
 | 11 | Anything that has mass and takes up space is called ___. | matter | Matter is anything that has mass and takes up space. Rocks, water and even air are matter. |
 | 12 | Which one is NOT matter? | light | Light has no mass and takes up no space, so it is not matter. Air, water and rocks are matter. |
 | 13 | Which of these is a gas? | the air in a bike tire | The air inside a tire is a gas. It spreads out to fill the whole tire. |

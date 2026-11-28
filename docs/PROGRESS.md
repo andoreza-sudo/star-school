@@ -552,6 +552,39 @@ Things noticed while working that are outside the current chunk. One line each, 
 - **Checks**: node tools/test.js in 3 shards: 250 of 250 checks pass. Smoke --seg core, P2-18, P2-24, P2-22, P2-23, P2-32, P2-34, P2-35, R-01r, R-01s, R-01d, R-01m, P2-04, P2-12, P2-37, KINDS2-A, KINDS2-C, KINDS2-D, ES-AUDIO, HINT-01, TEACH-5S: smoke OK (no console errors, no network requests).
 
 
+### WHY-LAB: Science Lab's approved "why" lines switched on (v202, 2026-11-28, Claude; branch relC-why from 46f347a, not merged)
+- **What**: every choice item of the five Science Lab stops (d_lab, grade 3: sci_life 2, sci_earth 2, sci_phys 2, geo_us 1, geo_world 2)
+  gets its owner-approved line from docs/drafts/WHY-LAB-READ.md (reviewed owner 2026-11-28), word for word, as `q.after`: said after the
+  cheer on a right answer, and in place of the plain answer after the second miss (50-round.js). Tablet voice, no recordings.
+- **How**: src/data/d-why-lab.js in the lazy part `teaches` (the Discover map loads it; build.py PARTS). `DWHY(id, item, q)`, called at
+  the end of bankBuild (37-bank.js, one guarded line), finds the line by skill and level, then the exact question text (272 hand lines,
+  2 fixed lines); the 162 geo_us 1 table rows fill their row type's template (capitals 48, states 28, regions 39, borders 47) from the
+  row's question and answer. Sort, match, order and mark items, other stops and other worlds get nothing; no data row changed. Before the
+  part loads DWHY is undefined and the question is the same, with no line. Review, Mixed Practice, boss rounds and check-ins rebuild
+  the same question (bankRebuild), so an item drawn there from these banks carries its line.
+- **Wait for the line**: `q.aw` (0.4 s a word, less 1.5 s) is added to the wait before the next question (50-round.js, both paths), so a
+  22-word line is not cut off by the next question (with "Read questions out loud" on, the next prompt would hush it after 2.6 s).
+- **Held back, for the owner**: sci_earth 2 #33 (coal, oil and gas: "nonrenewable"). Its approved line says the fuels took "millions of
+  years" to form: the words CONTENT-01 keeps out of the app (the owner had the coal question itself reworded for them, see the P2-37
+  notes). That one item keeps the plain answer until the owner gives new words. 436 items have a line.
+- **Sizes**: teaches.v202.js 203,960 -> 247,397 (+43,437). index.html 999,570 -> 999,605 (+35, the q.aw waits); gen2 unchanged at
+  399,965 (the DWHY line paid for by two shorter comments in 37-bank.js); start-up 2,490,104.
+- **Tests changed**: the KINDS2 mix K2.off pins of sci_life2, sci_earth2, sci_phys2, geo_world2, geo_us1 (tools/lib/kinds2-seeds.json) set
+  again: with DWHY giving no line the check passes with the old hashes (run), so only q.after / q.aw changed; WHY-LAB checks every
+  question is the same without them. AUD-DISC-W's old-text list now names W3's old mark sentence in full ("A compass rose shows north,
+  south, east and west."): the approved why line "A compass rose shows north, south, east and west, so you can tell which way to go."
+  starts with the same words. Smoke R-01d waits for the round to move on from the Grids & Climate question (it now waits for its
+  line) instead of a fixed 800 ms.
+- **New checks**: test.js "WHY-LAB" (the approved file read independently: every approved line on exactly one item, word for word;
+  templates filled from DISC_ST; every Science Lab choice item has its line but the held one; at most 22 words; none on any other
+  bank, level, world or form; the held line nowhere in the source; every question the same without the part; seeded draws of all five
+  stops with K2 on and off, bankRebuild keeps the line; no line on other Discover stops; not in a start-up file). Smoke "WHY-LAB": a 3rd
+  grader's Discover map loads the part, a Life Cycles & Food round by real taps: the line is the last thing said after a right
+  answer and the question is still up 2.7 s later; after two wrong taps the line is said and the plain answer is not; none on other kinds
+  or Nature Trail (fails with the 50-round changes taken out).
+- **Checks**: test.js all 263 checks pass (3 shards and the timed shard). Smoke WHY-LAB, core, P1-08, P5-02, P5-03, P2-37, R-01d,
+  EN-PRAISE, CHECK-IN, KINDS2-A, TEACH-5S, DEEP-15 pass.
+
 ### RELA-FIX: two smoke failures after the merges (tests only; v200, 2026-11-28, Claude; branch claude/beautiful-rubin-1urk3d)
 - **TEACH-5S** ("Cannot read properties of undefined (reading 'sk')" in LS.record, then the step timed out): no app bug. The test set `S.grade` by hand (0, then 5 for El or La?). The app changes a grade only by setGrade (esRefit) or a reload (switching child), and the part teaches rebuilds NODES.es (deep15Apply, DEEP15_ON 1) for the grade it finds: it loaded while the test's grade was 0, so NODES.es became the RELA-YOUNG Kindergarten cut, and the 5th grader's es_art1 (not on the cut) had no stop, so record() found none. The test now grades by `setGrade(gr)` like the app (step 1 and the lesson loop); every assertion is as before.
 - **R-01s**: the feelings learn card check looked for 'cansado / cansada'; RELA-UI (owner approved) shows two forms on two lines with no slash. It now checks a card whose text is exactly the two lines cansado and cansada around one `<br>`, and that no learn card shows a slash.
