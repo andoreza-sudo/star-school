@@ -10605,10 +10605,13 @@ async function main() {
       const hintBox = await dp.evaluate(() => { const r = document.querySelector('#hint').getBoundingClientRect(); return r.bottom <= innerHeight && r.top >= 0; });
       if (!s.grid || !s.grid.in || !/\(0, 0\)/.test(s.hint) || !hintBox || s.bq < 18) bad.push('grid with hint: ' + JSON.stringify(s));
       await shot('grid-hint');
+      await dp.evaluate(() => { window.__gq = G.q; });
       await tapRight();
       notes.push('grid ' + Math.round(s.grid ? s.grid.w : 0) + ' px wide with the hint open, question ' + s.bq + ' px');
-      // the review's phone item: the frogs, hint open (after the round has moved on from the grid question)
-      await dp.waitForTimeout(800);
+      // the review's phone item: the frogs, hint open (after the round has moved on from the grid question; WHY-LAB: a Science Lab
+      // question now waits for its why line, q.aw, so this waits for the next question instead of a fixed 800 ms)
+      await dp.waitForFunction(() => G.q !== window.__gq && !G.lock, null, { timeout: 20000 });
+      await dp.waitForTimeout(300);
       await show('sci_life', 3, 201);
       await dp.waitForTimeout(300);
       await tapWrong();
@@ -17238,6 +17241,78 @@ async function main() {
       if (bad.length) fail('DEEP-15 deeper Discover and Spanish:\n  ' + bad.slice(0, 30).join('\n  '));
       else step('DEEP-15: the gate off adds nothing to the Discover map; on: a 1st grader taps Discover, the map loads the part and opens on Discovery Garden, a round of Seeds & Plants by real taps, then the Spanish Toys stop (learn screen, a round); stars under sci_plant1 and es_toy1 (' +
         notes.join(', ') + '); 48 px, no sideways scroll, no console errors, no network requests');
+    }
+
+    if (seg('WHY-LAB')) {
+      // WHY-LAB (owner approved 2026-11-28): Science Lab's why lines. A 3rd grader opens the Discover map (which loads part teaches, so DWHY is
+      // there), then plays a round of Life Cycles & Food by real taps: a choice question's line is said after the cheer on a right answer (the
+      // next question waits for it: q.aw), and after a second miss it is said in place of "The answer is ..."; a sort, match, order or mark
+      // question has none. Then a Nature Trail stop (another world) has no line.
+      const bad = [], ta = await openApp(browser, { fixture: 'midway', width: 380, height: 780 }), pg = ta.page;
+      let note = '';
+      try {
+        await pg.waitForSelector('.game[data-p="disc"]', { timeout: 10000 });
+        await pg.evaluate(() => { S.grade = 3; S.unlockAll = true; save(); home(); });
+        await pg.waitForSelector('.game[data-p="disc"]');
+        await pg.click('.game[data-p="disc"]');
+        await pg.waitForFunction(() => partReady('teaches') && typeof DWHY == 'function' && document.querySelector('#map'), null, { timeout: 30000 });
+        await d15Wait(pg);
+        await pg.evaluate(() => {
+          window.__said = []; const o = window.say;
+          window.say = function (t) { window.__said.push(String(t)); return o.apply(this, arguments); };
+        });
+        let right = null, miss = null, other = 0, n = 0;
+        // a round draws sort, match, order and mark items too: play rounds (up to 3) until both cases were met
+        for (let round = 0; round < 3 && (!right || !miss); round++) {
+          await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(e => e.remove()); if (G) G.dead = true; start('disc', NODES.disc.findIndex(n => nid(n) === 'sci_life2')); });
+          await pg.waitForSelector('#prompt', { timeout: 10000 });
+          for (let guard = 0; guard < 60; guard++) {
+            const st = await pg.evaluate(() => document.querySelector('#fin') ? 'fin' : (G && G.q && !G.lock ? 'ask' : 'none'));
+            if (st === 'fin') break;
+            if (st === 'none') { await pg.waitForTimeout(150); continue; }
+            const q = await pg.evaluate(() => { window.__q = G.q; window.__said = []; return { kind: G.q.kind, after: G.q.after || null, aw: G.q.aw || 0, sk: G.q.sk, lv: G.q.lv, ans: String(G.q.ans), vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null, retry: !!G.retry }; });
+            // a round may also ask a Challenge question of the next level or a review item of another stop (P1-08, P5-02): no line there
+            const lab = q.sk === 'sci_life' && q.lv === 2;
+            if (!lab) { if (q.after) bad.push(q.sk + ' ' + q.lv + ' (not Science Lab) has a why line: ' + q.after); }
+            else if (q.kind !== 'choice') { other++; if (q.after) bad.push('a ' + q.kind + ' question has a why line: ' + q.after); }
+            else if (!q.after) bad.push('a choice question with no why line');
+            if (lab && q.kind === 'choice' && q.after && !q.retry && !right) {
+              // a right answer: the line is said after the cheer, and the question is still on screen 2.7 s later (it waits q.aw for the line)
+              await arm(pg, [[2700, () => ({ same: G.q === window.__q, said: window.__said.slice() })]]);
+              await answer(pg);
+              const [v] = await snaps(pg);
+              if (v.said[v.said.length - 1] !== q.after) bad.push('right answer: the last thing said is not the line: ' + JSON.stringify(v.said));
+              if (q.aw > 1500 && !v.same) bad.push('right answer: the next question came before the line could end (q.aw ' + q.aw + ')');
+              right = q.after;
+            } else if (lab && q.kind === 'choice' && q.after && !q.retry && !miss && q.vals.length > 2) {
+              // two wrong taps: the line instead of the plain answer (K.spoken)
+              const wrong = q.vals.map((v, i) => [v, i]).filter(x => x[0] !== q.ans).map(x => x[1]);
+              await pg.click(`.ch[data-i="${wrong[0]}"]`);
+              await pg.waitForFunction(() => G.tries === 1, null, { timeout: 5000 });
+              await arm(pg, [[300, () => ({ said: window.__said.slice(), lock: G.lock, same: G.q === window.__q, spoken: String(KIND[G.q.kind].spoken(G.q)) })]]);
+              await pg.click(`.ch[data-i="${wrong[1]}"]`);
+              const [v] = await snaps(pg);
+              if (!v.lock || !v.same) bad.push('second miss: the answer was not shown');
+              if (!v.said.includes(q.after)) bad.push('second miss: the line was not said: ' + JSON.stringify(v.said));
+              if (v.said.includes(v.spoken)) bad.push('second miss: the plain answer ("' + v.spoken + '") was said as well as the line');
+              miss = q.after;
+            } else await answer(pg);
+            n++;
+            await pg.waitForFunction(() => document.querySelector('#fin') || (G && G.q !== window.__q), null, { timeout: 20000 });
+          }
+          await endWait(pg, 10000);
+        }
+        if (!right || !miss) bad.push('3 rounds had no ' + (!right ? 'right answer' : 'second miss') + ' on a question with a line');
+        // another world: Nature Trail (sci_life 1) has no line
+        const nt = await pg.evaluate(() => { const qs = []; for (let s = 1; s <= 40; s++) qs.push(genQ('sci_life', 1, s)); return qs.filter(q => q.after).length; });
+        if (nt) bad.push(nt + ' Nature Trail questions have a why line');
+        note = n + ' answers, ' + other + ' sort, match, order or mark questions; heard "' + String(right).slice(0, 40) + '..." and "' + String(miss).slice(0, 40) + '..."';
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of ta.errors) bad.push(e);
+      for (const u of ta.network) bad.push('network request: ' + u);
+      await ta.ctx.close();
+      if (bad.length) fail('WHY-LAB Science Lab why lines:\n  ' + bad.slice(0, 20).join('\n  '));
+      else step('WHY-LAB: a 3rd grader\'s Discover map loads the why lines; a Life Cycles & Food round by real taps: the line said after the cheer on a right answer (the next question waits for it) and in place of "The answer is" after a second miss; none on other kinds or Nature Trail (' + note + '); no console errors, no network requests');
     }
 
     for (const u of network) fail('network request: ' + u);

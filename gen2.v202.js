@@ -2525,8 +2525,8 @@ function bankBuild(id,it,pass){
   if(Array.isArray(it.d)&&it.d.some(Array.isArray)){why={};it=Object.assign({},it,{d:it.d.map(x=>Array.isArray(x)?(why[x[0]]=x[1],x[0]):x)})}
   const form=it.form||'choice';
   let pic0;const pic=it.em?`<div class="bpic bem">${picFor(it.em[0],it.em[1])}</div>`:it.pic&&ICONS[it.pic]?`<div class="bpic">${ico(it.pic,64)}</div>`
-    :it.grid?`<div class="bpic bgrid">${VIZ.coordGrid(it.grid)}</div>`:typeof DPIC=='function'&&!pass&&(pic0=DPIC(id,it,form))?`<div class="bpic">${pic0}</div>`:''; // R-01d: the grid the coordinate question talks about
-  // RELB-MAPS: DPIC (d-art-h.js, part teaches) draws a map or diagram for some Discover items; until the part loads, none
+    :it.grid?`<div class="bpic bgrid">${VIZ.coordGrid(it.grid)}</div>`:typeof DPIC=='function'&&!pass&&(pic0=DPIC(id,it,form))?`<div class="bpic">${pic0}</div>`:''; // R-01d: the grid the question talks about
+  // part teaches, none until it loads: DPIC (d-art-h.js, RELB-MAPS) a Discover map or diagram, DWHY (d-why-lab.js) q.after
   let q;
   if(form=='spell'){
     const w=it.a,abc='abcdefghijklmnoprstuw';
@@ -2541,7 +2541,7 @@ function bankBuild(id,it,pass){
       html:`${pic}<div class="bq">${esc(it.q)}</div><div class="bsent">${esc(it.sent)}</div>`};
   }
   else if(form!='choice'&&form!='wide')q=BANKF[form](it,id,pic);
-  // a word longer than 7 letters does not fit a half-width button at 380 px ("remember", "basketball"): such items get one choice per row
+  // a word over 7 letters does not fit a half-width button at 380 px ("basketball"): one choice per row
   // R-01d: picture answers (cp): a 2 x 2 grid of pictures (3 in a row when there are 3), each with its word under it
   else if(it.cp&&form=='choice'&&!pass){const xs=shuffle([it.a,...it.d]);
     q={kind:'choice',cls:'pics bpics'+(xs.length==3?' n3':''),ans:it.a,choices:xs.map(x=>({v:x,l:bankPicCh(x,it.cp[x]),h:true})),
@@ -2559,6 +2559,7 @@ function bankBuild(id,it,pass){
   if(it.topic)q.topic=it.topic;
   if(pass)q.ctx={title:pass.title,text:pass.text};
   if(why&&q.kind=='choice'&&typeof K2!='undefined'&&!K2.off)k2WhySet(q,why);
+  if(typeof DWHY=='function')DWHY(id,it,q);
   return q;
 }
 
