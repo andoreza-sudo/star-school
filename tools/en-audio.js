@@ -407,24 +407,58 @@ async function storyMain(dry, wantWords) {
   return failed;
 }
 
-/* REC-WHY (owner decision 2026-11-29, docs/drafts/OWNER-DECISIONS-2026-11-28.md "Recordings"; audio budget 24 MB): the live Discover "why"
-   lines (q.after, set by DWHY in src/data/d-why.js, part teaches) and the Canyon Trail and Volcano Ridge question lines (DISC-46: q.say of
-   every item of src/data/d-disc46.js, as the Hear it button says it), in the app's recorded voice instead of the tablet's.
-   Voice: no Discover question or why line is recorded anywhere yet (Discover is the tablet's voice everywhere), so the teacher voice luna
-   at the older pet's speed 1.0 (REC-ALL's TEACH_SPEED_BIG), in its own folder audio/disc/.
+/* REC-WHY (owner decisions 2026-11-29, docs/drafts/OWNER-DECISIONS-2026-11-28.md "Recordings": record them; audio budget 24 MB, then 33 MB):
+   the live Discover "why" lines (q.after, set by DWHY in src/data/d-why.js, part teaches) and the Canyon Trail and Volcano Ridge question
+   lines (DISC-46: q.say of every item of src/data/d-disc46.js, what the Hear it button says), in the app's recorded voice, not the tablet's.
+   Voice: no Discover question or why line was recorded anywhere (Discover was the tablet's voice everywhere), so the teacher voice luna at
+   the older pet's speed 1.0 (REC-ALL's TEACH_SPEED_BIG), in its own folder audio/disc/.
    collectDisc() builds every bank question the way the app does (bankBuild, with DEEP-15 and DISC-46 added whatever their gates say, as
    REC-198 did): every q.after DWHY gives is a why line (the geo_us templates filled per row, each its own line), so the why lines of
    Discovery Garden, Canyon Trail and Volcano Ridge are picked up as soon as their approved lines are added to d-why.js.
-     node tools/en-audio.js --disc --dry   the lines per group, characters and projected bytes, and the all-audio total that would make
-   REC-WHY stops (exit 1) when the projected all-audio total passes DISC_LIMIT (owner instruction 2026-11-29: 23,000,000 bytes, a margin
-   under AUDIO_FAIL). 2026-11-29 the dry run projected about 26.5 MB, so nothing was recorded and the app side (a lazily loaded manifest
-   in teaches, say() finding it, sw.js caching audio/disc) was not built: see docs/PROGRESS.md REC-WHY. */
+   File names: discH (src/js/52z-discaudio.js, the app's own function) of recipe, voice and text, so the manifest src/data/d-disc-audio.js
+   (EN_DISC, in the lazy part teaches) lists only names and the app finds a line's file by hashing it (no 150 KB of text keys).
+     node tools/en-audio.js --disc --dry   lines per group, characters, projected bytes and the all-audio total it would make
+     node tools/en-audio.js --disc         record the lines without a file (a rerun resumes: files already made are skipped), check each with
+                                           speech to text, write the manifest, delete files no line uses
+   It stops before recording (exit 1) when the projected all-audio total passes AUDIO_FAIL less DISC_MARGIN. */
 const DISC_DIR = 'audio/disc/', DISC_VOICE = TEACH_VOICE, DISC_SPEED = TEACH_SPEED_BIG;
 const DISC_FORMAT = 'xai-tts en wav24k speed1 trim opus16k-mono ogg disc v1';
-const DISC_LIMIT = 23000000;
+const DISC_MANIFEST = path.join(SRC, 'data', 'd-disc-audio.js');
+const DISC_MARGIN = 500000; // coordinator instruction 2026-11-29: stop when the projection comes within 500,000 bytes of AUDIO_FAIL
 // bytes a character, measured 2026-11-29 on 12 lines of these groups recorded in luna at speed 1.0 (113,479 bytes for 880 characters,
 // file overhead included; the REC-2 lines at speed 1.0 fit 120 a character plus 596 a file)
 const DISC_BPC = 129;
+// lines the speech to text check rejected in all 3 takes: they stay the tablet's voice (filled in from the recording run)
+const DISC_NO_REC = new Set([]);
+// the speech to text check for these lines: norm() knows the numbers 0 to 10 only, and these lines say 13, 384,000, 1776 and 78 percent,
+// which speech to text writes in words ("thirteen", "seventeen seventy six") or with % (REC-WHY run 2026-11-29: 15 right recordings
+// failed on that alone). So every number of the line and of what was heard is written in words first (a year from 1100 to 1999 also
+// the way it is said, "seventeen seventy six"; July 4 also "fourth"), and the line passes when one way of saying it is near enough.
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const words99 = n => n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : '');
+const words999 = n => n < 100 ? words99(n) : ONES[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + words99(n % 100) : '');
+const numWords = n => n < 1000 ? words999(n) : n < 1e6 ? words999(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? ' ' + words999(n % 1000) : '') : String(n);
+const ORD = { one: 'first', two: 'second', three: 'third', four: 'fourth', five: 'fifth' };
+function sayings(t) {
+  let out = [String(t).replace(/%/g, ' percent')];
+  for (const m of [...new Set(String(t).match(/\d[\d,]*/g) || [])]) {
+    const n = +m.replace(/,/g, ''), w = [numWords(n)];
+    if (n >= 1100 && n <= 1999 && n % 100) w.push(words99(Math.floor(n / 100)) + ' ' + words99(n % 100));
+    if (ORD[numWords(n)]) w.push(ORD[numWords(n)]);
+    out = out.flatMap(s => w.map(x => s.split(m).join(' ' + x + ' ')));
+  }
+  return out;
+}
+function discCheck(j, file) {
+  const heard = VA.stt(file, LANG);
+  if (heard == null) return null; // speech to text not reachable: keep the file (the test checks size and format)
+  const hs = sayings(heard).map(norm);
+  for (const b of sayings(j.text).map(norm)) if (hs.some(a => dist(a, b) <= Math.max(2, Math.floor(b.length / 10)))) return null;
+  return 'heard "' + heard + '"';
+}
+const discH = Function(fs.readFileSync(path.join(SRC, 'js', '52z-discaudio.js'), 'utf8') + ';return discH')();
+const discFileOf = k => discH(DISC_FORMAT + '\n' + DISC_VOICE + '\n' + k);
 // collectDisc(ctx?) -> Map key -> {text, from: [group]}; group 'why: <world>' or 'question: <world>'
 function collectDisc(ctx) {
   ctx = ctx || E.loadApp();
@@ -436,22 +470,33 @@ function collectDisc(ctx) {
     for(const id in BANK)(BANK[id]||[]).forEach((it,i)=>{if(it.off)return;const q=bankWith(i+1,()=>bankBuild(id,it)),at=w[id+' '+it.lv]||id+' '+it.lv;
       if(q.after&&!q.afterLang)o.push([q.after,'why: '+at]);if(d46.has(id))o.push([q.say,'question: '+at])});return o})()`);
   const lines = new Map();
-  for (const [t, from] of rows) { const k = enKey(t); if (!lines.has(k)) lines.set(k, { text: k, from: [] }); lines.get(k).from.push(from); }
+  for (const [t, from] of rows) { const k = enKey(t); if (!k || DISC_NO_REC.has(k)) continue; if (!lines.has(k)) lines.set(k, { text: k, from: [] }); lines.get(k).from.push(from); }
   return lines;
 }
-const discFileOf = k => VA.fileOf(DISC_FORMAT, DISC_VOICE, k);
+function discManifest(files) {
+  return '/* ---------- REC-WHY: the recorded Discover lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --disc) ----------\n'
+    + '   The Discover why lines and the DISC-46 question lines -> ' + DISC_DIR + '<file>' + EXT + ' (xAI text to speech, English, the voice ' + DISC_VOICE + ', speed ' + DISC_SPEED + ',\n'
+    + '   Opus 16 kbps mono). A file is named discH(recipe, voice, text) (52z-discaudio.js); h lists them. ' + files.length + ' lines. */\n'
+    + 'const EN_DISC=discMan({dir:' + JSON.stringify(DISC_DIR) + ',ext:' + JSON.stringify(EXT) + ',voice:' + JSON.stringify(DISC_VOICE) + ',f:' + JSON.stringify(DISC_FORMAT)
+    + ',h:' + JSON.stringify(files.slice().sort().join(' ')) + '});\n';
+}
 async function discMain(dry) {
   const lines = collectDisc(), dir = path.join(ROOT, DISC_DIR), all = [...lines.values()];
   const todo = all.filter(o => !fs.existsSync(path.join(dir, discFileOf(o.text) + EXT))), groups = {};
   for (const o of todo) { const g = groups[o.from[0]] || (groups[o.from[0]] = [0, 0]); g[0]++; g[1] += o.text.length; }
   for (const g of Object.keys(groups).sort()) console.log(`  ${g}: ${groups[g][0]} lines, ${groups[g][1]} characters, about ${groups[g][1] * DISC_BPC} bytes`);
-  const chars = todo.reduce((s, o) => s + o.text.length, 0), est = chars * DISC_BPC, now = audioTotal();
+  const chars = todo.reduce((s, o) => s + o.text.length, 0), est = chars * DISC_BPC, now = audioTotal(), lim = audioFail() - DISC_MARGIN;
   console.log(`Discover lines (REC-WHY): ${all.length}, to record ${todo.length}, ${chars} characters, about ${est} bytes (voice ${DISC_VOICE}, speed ${DISC_SPEED});`
-    + ` all audio ${now} -> about ${now + est} bytes (stop over ${DISC_LIMIT}, budget ${audioFail()})`);
-  if (now + est > DISC_LIMIT) { console.log(`stopped: the projected all-audio total ${now + est} is over ${DISC_LIMIT}; nothing recorded`); return ['over ' + DISC_LIMIT]; }
+    + ` all audio ${now} -> about ${now + est} bytes (stop over ${lim}, budget ${audioFail()})`);
+  if (now + est > lim) { console.log(`stopped: the projected all-audio total ${now + est} is over ${lim}; nothing recorded`); return ['over ' + lim]; }
   if (dry) return [];
-  console.log('stopped: the app side of REC-WHY (manifest, say(), sw.js) is not built yet; nothing recorded');
-  return ['not built'];
+  const jobs = all.map(o => ({ text: o.text, voice: DISC_VOICE, file: discFileOf(o.text) }));
+  const { failed } = await VA.record(jobs, { dir: DISC_DIR, ext: EXT, lang: LANG, speed: DISC_SPEED, dry, check: discCheck });
+  const have = all.filter(o => fs.existsSync(path.join(dir, discFileOf(o.text) + EXT))).map(o => discFileOf(o.text));
+  fs.writeFileSync(DISC_MANIFEST, discManifest(have));
+  const keep = new Set(have.map(f => f + EXT)), [gone, bytes] = VA.prune(DISC_DIR, EXT, keep);
+  console.log(`Discover manifest: ${have.length} of ${all.length} lines, ${fs.statSync(DISC_MANIFEST).size} bytes; audio: ${keep.size} files, ${bytes} bytes; removed ${gone} old files; all audio ${audioTotal()} bytes (budget ${audioFail()})`);
+  return failed;
 }
 
 // collect(ctx?) -> Map key -> {text, kind, from:[where], lit}
@@ -517,5 +562,5 @@ async function main() {
   if ((await storyMain(false, process.argv.includes('--words'))).length) process.exitCode = 1; // REC-198: then the stories
 }
 
-module.exports = { collectDisc, discFileOf, DISC_DIR, DISC_FORMAT, DISC_LIMIT, collect, fileOf, enKey, DIR, EXT, FORMAT, VOICES, GROUPS, collectStory, storyFileOf, storyTimes, estTimes, storyOk, wordKey, STORY_DIR, STORY_VOICE, STORY_FORMAT, STORY_MARGIN, ST7_SAID, collectTeach, teachFileOf, teachStart, teachStartText, TEACH_DIR, TEACH_VOICE, TEACH_FORMAT, TEACH_FORMAT_BIG, TEACH_GROUPS, NR_LIT, NR_GEN, NR_NEW, NR_FROM };
+module.exports = { collectDisc, discFileOf, discH, DISC_DIR, DISC_FORMAT, DISC_VOICE, DISC_MARGIN, DISC_NO_REC, collect, fileOf, enKey, DIR, EXT, FORMAT, VOICES, GROUPS, collectStory, storyFileOf, storyTimes, estTimes, storyOk, wordKey, STORY_DIR, STORY_VOICE, STORY_FORMAT, STORY_MARGIN, ST7_SAID, collectTeach, teachFileOf, teachStart, teachStartText, TEACH_DIR, TEACH_VOICE, TEACH_FORMAT, TEACH_FORMAT_BIG, TEACH_GROUPS, NR_LIT, NR_GEN, NR_NEW, NR_FROM };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

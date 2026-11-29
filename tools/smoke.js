@@ -11177,12 +11177,12 @@ async function main() {
         // more (one failing file would fail the install): after activation, when the page asks (a few seconds after the start, when idle),
         // 40 at a time; so this waits until the cache holds them all (SW-AUDIO: one file failing)
         const a1 = await p1.evaluate(async () => {
-          await partsLoad(['teach', 'teach12', 'teachrd']); // REC-ALL: the teacher manifest is in teach12 (on demand, with every lesson), not the data file; REC-198: the story manifest in teachrd
+          await partsLoad(['teach', 'teach12', 'teachrd', 'teaches']); // REC-ALL: the teacher manifest is in teach12 (on demand, with every lesson), not the data file; REC-198: the story manifest in teachrd; REC-WHY: the Discover manifest (EN_DISC, file names only) in teaches
           const want = [...new Set(Object.values(ES_AUDIO.lines).map(m => m[0] + ES_AUDIO.ext).concat(Object.values(EN_AUDIO.lines).flatMap(m => m[1].map(f => f + EN_AUDIO.ext)),
             Object.values(EN_TEACH.lines).map(f => f + EN_TEACH.ext),
             // REC-198 (owner decision 2026-11-27): the recorded STORIES-7 stories, their questions and spoken lines, and the word taps (audio/story,
             // ST7A and ST7S in d-story-audio.js), which sw.js caches with the others
-            Object.values(ST7A).map(a => a.f), Object.values(ST7S.lines).concat(Object.values(ST7S.w)).map(f => f + ST7S.ext)))]; // EN-PRAISE: the English recordings too; TEACH-4: the teacher lines
+            Object.values(ST7A).map(a => a.f), Object.values(ST7S.lines).concat(Object.values(ST7S.w)).map(f => f + ST7S.ext), EN_DISC.h.split(' ').map(f => f + EN_DISC.ext)))]; // EN-PRAISE: the English recordings too; TEACH-4: the teacher lines
           const t0 = Date.now();let have = new Set();
           while (Date.now() - t0 < 90000) {
             const c = await caches.open('starschool-audio');have = new Set((await c.keys()).map(r => r.url.split('/').pop()));
@@ -11340,6 +11340,18 @@ async function main() {
         const audio2 = served.slice(n0).filter(u => /^audio\//.test(u));
         if (w2.have.length !== AF.length || !w2.have.includes(BAD) || audio2.filter(u => u === BAD).length < 1 || audio2.some(u => u !== BAD)) bad.push('the later open: ' + w2.have.length + ' of ' + AF.length + ', fetched ' + audio2.length + ' recordings: ' + audio2.slice(0, 5).join(' '));
         else notes.push('the next open fetched only that file (' + w2.s + ' s): ' + w2.have.length + ' of ' + AF.length);
+        // REC-WHY: the Discover recordings are cached too; a Range request for one is answered from the cache (206, the server not asked),
+        // and say() of a why line, once the Discover parts are in, plays it (audio/disc/), not the tablet's voice
+        const nd = AF.filter(u => /^audio\/disc\//.test(u)).length, n3 = served.length;
+        const s3 = await p2.evaluate(async () => { await partsLoad(['teach', 'teach12', 'teachrd', 'teaches']);
+          let w = null;for (let s = 1; s < 200 && !w; s++) w = genQ('sci_earth', 2, s).after || null;
+          const f = EN_DISC.lines[esKey(w)], r = await fetch('audio/disc/' + f + '.ogg', { headers: { Range: 'bytes=0-99' } });
+          const got = [];HTMLMediaElement.prototype.play = function () { got.push(this.getAttribute('src') || this.src); setTimeout(() => this.dispatchEvent(new Event('ended')), 200); return Promise.resolve(); };
+          ENA.off = false; S.cheerV = 'mix'; hush(); say(w); await new Promise(r => setTimeout(r, 500)); return { w, f, status: r.status, len: (await r.arrayBuffer()).byteLength, got }; });
+        const disc3 = served.slice(n3).filter(u => /^audio\/disc\//.test(u));
+        if (!nd || !w2.have.some(u => /^audio\/disc\//.test(u)) || s3.status !== 206 || s3.len !== 100 || disc3.length || !s3.got.some(u => u.endsWith('audio/disc/' + s3.f + '.ogg')))
+          bad.push('the Discover recordings (REC-WHY): ' + JSON.stringify({ nd, s3, served: disc3.slice(0, 3) }));
+        else notes.push(nd + ' Discover recordings cached; a Range request answered 206 from the cache; "' + s3.w.slice(0, 30) + '..." played ' + s3.f + '.ogg');
         await p2.close();
       } catch (e) {
         bad.push(e.message.split('\n')[0]);
@@ -17249,7 +17261,7 @@ async function main() {
       // Life Cycles & Food (3rd grade), Living Things (K, every prompt read aloud), Earth & Space (5th grade). A choice question's line is
       // said after the cheer on a right answer (the next question waits for it: q.aw), and after a second miss it is said in place of
       // "The answer is ..."; a sort, match, order or mark question has none. Then the stops of the other worlds have no line.
-      const bad = [], ta = await openApp(browser, { fixture: 'midway', width: 380, height: 780 }), pg = ta.page, notes = [];
+      const bad = [], ta = await openApp(browser, { fixture: 'midway', width: 380, height: 780 }), pg = ta.page, notes = [], recs = [];
       try {
         await pg.waitForSelector('.game[data-p="disc"]', { timeout: 10000 });
         await pg.evaluate(() => { S.grade = 3; S.unlockAll = true; save(); home(); });
@@ -17260,6 +17272,15 @@ async function main() {
         await pg.evaluate(() => {
           window.__said = []; const o = window.say;
           window.say = function (t) { window.__said.push(String(t)); return o.apply(this, arguments); };
+          // REC-WHY: play() of every <audio> is logged (src and line) and ends 400 ms later, so the recording a line plays can be checked
+          window.__played = [];
+          HTMLMediaElement.prototype.play = function () {
+            const src = this.getAttribute('src') || this.src, el = this;
+            window.__played.push({ src, t: this.dataset && this.dataset.say });
+            setTimeout(() => { if ((el.getAttribute('src') || el.src) === src) el.dispatchEvent(new Event('ended')); }, 400);
+            return Promise.resolve();
+          };
+          ENA.off = false; S.voice = true; delete S.cheerV; save();
         });
         for (const [sid, sk, lv, gr] of [['sci_life2', 'sci_life', 2, 3], ['sci_life1', 'sci_life', 1, 0], ['sci_earth3', 'sci_earth', 3, 5]]) {
           await pg.evaluate(g => setGrade(g), gr);
@@ -17282,10 +17303,15 @@ async function main() {
               else if (!q.after) bad.push(sid + ': a choice question with no why line');
               if (on && q.kind === 'choice' && q.after && !q.retry && !right) {
                 // a right answer: the line is said after the cheer, and the question is still on screen 2.7 s later (it waits q.aw for the line)
-                await arm(pg, [[2700, () => ({ same: G.q === window.__q, said: window.__said.slice() })]]);
+                await pg.evaluate(() => { window.__played = []; });
+                await arm(pg, [[2700, () => ({ same: G.q === window.__q, said: window.__said.slice(), played: window.__played.slice(), want: EN_DISC.lines[esKey(window.__q.after)] })]]);
                 await answer(pg);
                 const [v] = await snaps(pg);
                 if (v.said[v.said.length - 1] !== q.after) bad.push(sid + ' right answer: the last thing said is not the line: ' + JSON.stringify(v.said));
+                // REC-WHY: the line plays its recording (audio/disc/), not the tablet's voice
+                const rec = v.played.find(x => x.t === q.after);
+                if (!v.want || !rec || !rec.src.endsWith('audio/disc/' + v.want + '.ogg')) bad.push(sid + ' right answer: the line did not play its recording: ' + JSON.stringify({ want: v.want, played: v.played }));
+                else recs.push(rec.src.split('/').pop());
                 if (q.aw > 1500 && !v.same) bad.push(sid + ' right answer: the next question came before the line could end (q.aw ' + q.aw + ')');
                 right = q.after;
               } else if (on && q.kind === 'choice' && q.after && !q.retry && !miss && q.vals.length > 2) {
@@ -17317,7 +17343,60 @@ async function main() {
       for (const u of ta.network) bad.push('network request: ' + u);
       await ta.ctx.close();
       if (bad.length) fail('WHY-LAB Discover why lines:\n  ' + bad.slice(0, 20).join('\n  '));
-      else step('WHY-LAB: a 3rd grader\'s Discover map loads the why lines; a stop of Science Lab, Nature Trail (K) and Star Observatory by real taps: the line said after the cheer on a right answer (the next question waits for it) and in place of "The answer is" after a second miss; none on other kinds or other worlds (' + notes.join('; ') + '); no console errors, no network requests');
+      else step('WHY-LAB: a 3rd grader\'s Discover map loads the why lines; a stop of Science Lab, Nature Trail (K) and Star Observatory by real taps: the line said after the cheer on a right answer (the next question waits for it) and in place of "The answer is" after a second miss; none on other kinds or other worlds (' + notes.join('; ') + '); REC-WHY: each right-answer line played its recording (' + recs.join(', ') + '); no console errors, no network requests');
+    }
+
+    if (seg('DISC-46')) {
+      // DISC-46 with REC-WHY (owner decision 2026-11-29: the Canyon Trail and Volcano Ridge questions in the recorded voice): a 4th grader
+      // opens the Discover map (part teaches: the worlds and EN_DISC), taps a Canyon Trail stop, then Hear it: the question plays its
+      // recording (audio/disc/, the file EN_DISC names for q.say), not the tablet's voice; the same for a 6th grader on Volcano Ridge.
+      // With "Tablet voice" (Cheer voices) the same tap is the tablet's voice and plays no file.
+      const bad = [], ta = await openApp(browser, { fixture: 'midway', width: 380, height: 780 }), pg = ta.page, notes = [];
+      try {
+        await pg.waitForSelector('.game[data-p="disc"]', { timeout: 10000 });
+        await pg.evaluate(() => { S.grade = 4; S.unlockAll = true; save(); home(); });
+        await pg.waitForSelector('.game[data-p="disc"]');
+        await pg.click('.game[data-p="disc"]');
+        await pg.waitForFunction(() => partReady('teaches') && typeof EN_DISC == 'object' && document.querySelector('#map'), null, { timeout: 30000 });
+        await d15Wait(pg);
+        await pg.evaluate(() => {
+          window.__lg = [];
+          speechSynthesis.getVoices = () => [{ lang: 'en-US', name: 'en-US' }];
+          window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+          speechSynthesis.speak = u => { __lg.push({ k: 'speak', t: u.text }); setTimeout(() => { u.onend && u.onend(); }, 300); };
+          HTMLMediaElement.prototype.play = function () {
+            const src = this.getAttribute('src') || this.src, el = this;
+            __lg.push({ k: 'play', src, t: this.dataset && this.dataset.say });
+            setTimeout(() => { if ((el.getAttribute('src') || el.src) === src) el.dispatchEvent(new Event('ended')); }, 300);
+            return Promise.resolve();
+          };
+          ENA.off = false; S.voice = true; delete S.cheerV; save();
+        });
+        for (const [sid, gr, w] of [['sci_enr1', 4, 'Canyon Trail'], ['sci_web1', 6, 'Volcano Ridge'], ['sci_enr1', 4, 'tts']]) {
+          await pg.evaluate(([g, w]) => { setGrade(g); if (w == 'tts') S.cheerV = 'tts'; save(); }, [gr, w]);
+          await pg.evaluate(id => { document.querySelectorAll('.ovl').forEach(e => e.remove()); if (G) G.dead = true; start('disc', NODES.disc.findIndex(n => nid(n) === id)); }, sid);
+          await pg.waitForSelector('#spk', { timeout: 10000 });
+          await pg.waitForTimeout(800); // a question read aloud on its own would play first; this round reads on a tap only (grade 4 and up)
+          const q = await pg.evaluate(() => { hush(); __lg = []; return { say: G.q.say, sk: G.q.sk, want: EN_DISC.lines[esKey(G.q.say)] || null }; });
+          await pg.click('#spk');
+          await pg.waitForTimeout(600);
+          const lg = await pg.evaluate(() => __lg.slice());
+          if (q.sk !== sid.replace(/\d$/, '')) bad.push(sid + ': the round asked ' + q.sk);
+          if (w == 'tts') {
+            if (lg.some(x => x.k == 'play') || !lg.some(x => x.k == 'speak' && x.t === q.say)) bad.push('Tablet voice: Hear it should be the tablet\'s voice: ' + JSON.stringify(lg));
+            else notes.push('Tablet voice: spoken, no file');
+            continue;
+          }
+          const rec = lg.find(x => x.k == 'play' && x.t === q.say);
+          if (!q.want || !rec || !rec.src.endsWith('audio/disc/' + q.want + '.ogg') || lg.some(x => x.k == 'speak')) bad.push(w + ' (' + sid + '): Hear it did not play the recording of "' + q.say + '": ' + JSON.stringify({ want: q.want, lg }));
+          else notes.push(w + ': "' + q.say.slice(0, 40) + '..." played ' + q.want + '.ogg');
+        }
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of ta.errors) bad.push(e);
+      for (const u of ta.network) bad.push('network request: ' + u);
+      await ta.ctx.close();
+      if (bad.length) fail('DISC-46 recorded questions:\n  ' + bad.slice(0, 20).join('\n  '));
+      else step('DISC-46 (REC-WHY): Hear it on a Canyon Trail stop (4th grade) and a Volcano Ridge stop (6th grade) plays the question\'s recording from audio/disc/ (' + notes.join('; ') + '); no console errors, no network requests');
     }
 
     for (const u of network) fail('network request: ' + u);

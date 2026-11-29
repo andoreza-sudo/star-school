@@ -1,7 +1,7 @@
 /* ---------- WHY: the Discover "why" lines of Nature Trail (d_nature, Pre-K and K), Science Lab (d_lab, grade 3) and Star Observatory
    (d_cosmos, grade 5), part teaches (the Discover map loads it). Made from docs/drafts/WHY-NATURE-READ.md, WHY-LAB-READ.md and
    WHY-COSMOS-READ.md (each: reviewed owner 2026-11-28, every line approved as written; the coal line of sci_earth 2 #33 in the words
-   approved 2026-11-28), each line and template word for word. Spoken by the tablet's voice (no recordings: owner decision 2026-11-28).
+   approved 2026-11-28), each line and template word for word. Recorded (REC-WHY, owner decision 2026-11-29: audio/disc/, EN_DISC).
    DWHY(id, item, q) (called by bankBuild, 37-bank.js, for every bank question) sets q.after, the line the round says after the answer
    (50-round.js: after the cheer on a right answer; in place of "The answer is ..." after the second miss), and q.aw, the extra time
    before the next question so the line is heard to its end. Only the choice items of the fifteen stops of the three worlds get a line,
