@@ -171,6 +171,9 @@ hints.<VER>.js    v182: the Practice mistake hints (HINT-01), src/js/39m-mist.js
                   LAZY: a Practice round loads it as it starts (hintsWarm in 50-round.js, from newG); check() shows the generic hint until it is in
                   (PERS-01: the story themes 39p-pers.js, 39q-persw.js; ASK-01: the Ask the pet menu 39r-ask.js and its reviewed words 39s-askw.js,
                   loaded by the Ask button beside the pet; 39t-askon.js, the count of reviewed questions, stays in index.html)
+discwhy.<VER>.js  SPLIT-WHY (v203): the Discover why lines of all six worlds, src/data/d-why.js (DWHY, which bankBuild calls), then  var DISCWHY_VER='<VER>';
+                  LAZY: the Discover map loads it beside teaches (drawMap in 46-home.js); until it is in, a question has no why line. Out of teaches,
+                  which passed its 400 KB warning with them (WHY-3); the recorded lines' manifest (EN_DISC) stays in teaches
 sprint.<VER>.js   RELA-SIZE (v200): the Find my level quiz (src/js/45-placement.js) and the Fact Sprint screens (57-fluency.js), then  var SPRINT_VER='<VER>';
                   LAZY: the tap that opens one loads it first (partThen in 90-app.js; no waiting screen, and nothing opens if the child went elsewhere);
                   what start-up reads (45a-place.js, 57a-flu.js) is in gen; their CSS stays in index.html
@@ -215,7 +218,7 @@ The rule lives in one place, `PARTS` in `tools/build.py`: a file stem and a regu
 - `games3` (G-BB2, v164): Block Builder (`60-blocks.js`, `60-game-blocks.css`) and its WebGL renderer `61-bb-gl.js`, moved out of `games` when that
   file passed its 400 KB warning (games 419 -> 263 KB). LAZY like the other two, loaded after games2; the games2 rule skips `60-game-blocks.css` by name.
 
-Loaded on demand (P6-02): `LAZY` in `tools/build.py` (`('bt', 'games', 'rally', 'games2', 'games3', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate')`) names the parts that index.html does not load at start, and
+Loaded on demand (P6-02): `LAZY` in `tools/build.py` (`('bt', 'games', 'rally', 'games2', 'games3', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')`) names the parts that index.html does not load at start, and
 `LAZY_PARTS` in `src/js/90-app.js` is the same list (the A11b and P6-02 checks compare them). They are built, stamped and precached like
 the others. `partsThen(stems, go)` (90-app.js) is the one way in: when those parts are in it runs `go()` at once; otherwise it draws
 "Getting the games ready..." (a Back button and a drawn disc; `#partwait`), adds one plain `<script src="<stem>.<VER>.js">` per part, one
@@ -252,8 +255,9 @@ How it fits together:
   data file warn 1 MB / fail 2 MB. P6-02: **loaded at start** (index.html + the start-up parts + the data file) warn 2 MB / fail 3.0 MB;
   **precached** (every built file, the LAZY parts too) fail 4.5 MB (R-03 raised it from 3.6 MB for the game updates; the all-files limit G-04a raised from 3.0 to 3.3 MB for `games2`, G-01b to 3.6 MB for the Block Builder journey; with the
   games on demand, 3.0 MB holds again for what loads at start; ES-AUDIO raised it to 3.4 MB for the recordings' 28 KB manifest in the data file).
-  ES-AUDIO: **audio** (`audio/es/*.ogg`, the recorded Spanish, and since EN-PRAISE `audio/en/*.ogg`, the recorded encouragement) is its
-  own budget: warn 10.66 MB / fail 12 MB in all (owner decision 2026-11-27: from 8.439 / 9.5 MB, for the read-along stories (REC-198:
+  ES-AUDIO: **audio** (`audio/es/*.ogg`, the recorded Spanish, and since EN-PRAISE `audio/en/*.ogg`, the recorded encouragement; REC-WHY: `audio/disc/*.ogg`, the Discover why lines and DISC-46 questions) is its
+  own budget: warn 29.31 MB / fail 33 MB in all, and the whole app (every precached code file plus every recording) fails over 40 MB
+  (owner decision 2026-11-29, "Raise to 40 MB total", for the recorded Discover lines; 2026-11-28: 24 / 30 MB, "we can change the size to 30 mb"; before that warn 10.66 / fail 12 MB, owner decision 2026-11-27: from 8.439 / 9.5 MB, for the read-along stories (REC-198:
   audio/story, the STORIES-7 stories, questions, spoken lines and word taps) and the new DEEP-15 Spanish words; owner decision 2026-11-24 (D2): from 7.995 / 9.0 MB to 8.439 / 9.5 MB, for the Spanish sort chips and the wrong forms the Spanish lessons read aloud; EN-PRAISE raised it from 2.5 / 3.0 MB to 4.0 / 4.5 MB; REC-ALL, owner decision 2026-11-24, to
   7.55 / 8.5 MB for every lesson line in the pet's recorded voice; REC-2, owner decision 2026-11-24 (9.0 MB), to 7.995 / 9.0 MB for the warm-up
   lines and the Explore lines of grade 3 and up), 40 KB a file

@@ -60,7 +60,9 @@ The launch plan with budget and marketing is the Claude Docs artifact "Star Scho
 - Agents never edit hashes, thresholds, KNOWN lists, fixtures or expected values just to pass. A design change that changes an
   expected value is listed with its reason. Budget changes need the owner (start-up 2.5 MB, index.html 1,000,000 bytes, code
   precache 15 MB, audio 12 MB, teacher lines 1500: REC-2, owner decision 2026-11-24 (9.0 MB); audio 9.5 MB: owner decision 2026-11-24 (D2);
-  audio 12 MB: owner decision 2026-11-27, read-along stories and new Spanish words).
+  audio 12 MB: owner decision 2026-11-27, read-along stories and new Spanish words; audio 24 MB and the whole app with audio 30 MB:
+  owner decision 2026-11-28, "we can change the size to 30 mb", start-up stays 2.5 MB; audio 33 MB and the whole app 40 MB: owner decision
+  2026-11-29, "Raise to 40 MB total", for the recorded Discover why lines and DISC-46 questions).
 - Kill only processes whose working directory is your own worktree; never `pkill node`.
 - A command blocked by a permission or safety check is reported, not re-sent another way.
 - Push releases only to the session's own `claude/…` branch (this session: `claude/beautiful-rubin-1urk3d`); release by PR to

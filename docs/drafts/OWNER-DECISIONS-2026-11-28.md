@@ -35,3 +35,29 @@ were approved in chat), and seven small fixes:
 5. acorn in place of fork (already in v203, RELC-WORDS)
 6. "My hat is on the bed." (already in v203, RELC-WORDS)
 7. Science Lab coal line: "Coal, oil and gas took a very, very long time to form underground. Once we burn them, they are gone for good."
+
+## Size limits (2026-11-28)
+
+The owner: "We can change the size to 30 mb", then chose "Total to 30 MB" (keep start-up at 2.5 MB). tools/test.js: the whole offline
+app (every precached code file plus every recording) fails over 30,000,000 bytes (APP_FAIL, new); the audio limit 12 -> 24 MB (warn
+10.66 -> 21.32 MB, in proportion). Unchanged: start-up 2.5 MB, index.html 1,000,000 bytes, the 15 MB code ceiling.
+
+## Recordings (2026-11-29)
+
+The owner said "Yes" to recording, in the app's recorded voice instead of the tablet's: the live Discover why lines (Science Lab,
+Nature Trail, Star Observatory), the why lines of Discovery Garden, Canyon Trail and Volcano Ridge once approved, and the Canyon
+Trail and Volcano Ridge question lines (DISC-46, read by the tablet voice since 2026-11-27). Estimated about 11 MB, within the
+24 MB audio limit.
+
+## Size limits raised again (2026-11-29)
+
+The recording dry run projected about 15 MB for the approved Discover lines (more than the 11 MB first estimated). The owner chose
+"Raise to 40 MB total": the whole app (code precached plus every recording) fails over 40,000,000 bytes; the audio limit 24 -> 33 MB
+(warn 29.31 MB). Start-up 2.5 MB, index.html 1,000,000 bytes and the 15 MB code ceiling unchanged.
+
+## Review page, fourth batch (approved 2026-11-29)
+
+Every item approved on the page, no notes: the why lines of Discovery Garden (134, WHY-GARDEN-READ.md), Canyon Trail (117,
+WHY-CANYON-READ.md) and Volcano Ridge (125, WHY-RIDGE-READ.md), and two fixes: "Long ago, people cooked over a fire. Today many
+people cook on a ___." (was "in a"), and the Star Observatory axis line "Earth's axis is tilted about 23.5 degrees. The tilt keeps
+pointing the same way all year, which gives us seasons." (was 23). All of them are to be recorded too (decision of 2026-11-29).

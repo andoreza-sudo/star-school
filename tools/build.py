@@ -2,7 +2,7 @@ import base64, json, os, re, sys
 # Build: python3 tools/build.py   (run from anywhere; writes index.html, bt/games/data.<VER>.js, sw.js, manifest.json, icons to the repo root)
 # (BRAND, v193: the icons are copied from docs/brand/icons/, drawn by tools/brand-icons.js; the build no longer needs Pillow)
 # Bump VER on every release so tablets pick up the update.
-VER = 'v203'
+VER = 'v204'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = ROOT
 F = os.path.join(ROOT, 'tools', 'fonts', 'andika-latin-%s-normal.woff2')
@@ -258,12 +258,13 @@ PARTS = [
     ('teach12', r'(52e-words|52f-bench|52g-drafted|d-teach-audio)\.js'),  # TEACH-2b: the grade 1-2 lessons (drafted words, their workbench pieces, their scripts): after teach, so the teach part stays under 150 KB
     ('teach35', r'(52h-words|52i-bench35|52j-lessons35|52n-bench3b|52o-lessons3b)\.js|(52h-teach35|52n-teach3b)\.css'),  # TEACH-3: the grade 3-5 lessons (their reviewed words, workbench, Check me, scripts): after teach12, which they build on; TEACH-3b: the grade 3-5 lessons TEACH-3 left out, and their models
     ('teachrd', r'(52k-words4|52l-bench4|52m-lessons4|52p-lessons4b|52q-bench5r|52r-lessons5r|52w-story7d|52x-story7|d-story-audio)\.js|(52k-teach4|52q-teach5r|52x-story7)\.css'),  # STORIES-7: the decodable mini-stories and their reader (52w, 52x; gated by STORY7_ON); REC-198: their recordings' manifest (d-story-audio.js: ST7A, ST7S); READ-SHAPES (v184): the reading lesson shapes 52q/52r; TEACH-4: the reading lessons (K to 2) and the Pre-K lessons of Tiny Town and ABC Beach (their reviewed words, workbench, Check me, scripts): after teach35; the reading map loads it with teach and teach12, the math map too for a Pre-K child
-    ('teaches', r'(52s-bench5s|52s-words5|52t-lessons5s|52y-deep15|d-deep15|d-art-g|d-art-h|52z-esmore|d-es-more|52z-disc46|d-disc46|d-why)\.js|(52s-teach5s|52z-dpic)\.css'),  # WHY-LAB, WHY-2: the approved Discover why lines of Nature Trail, Science Lab and Star Observatory (d-why.js: DWHY, which bankBuild calls; until the part loads, no line); RELB-MAPS: the Discover maps and diagrams (d-art-h.js, 52z-dpic.css); ES-MORE: the drafted Spanish weather and feelings words (52z-esmore.js, d-es-more.js; gated by ESMORE_ON); DISC-46: the drafted Discover worlds for grades 4 and 6 (52z-disc46.js and its data, d-disc46.js; gated by DISC46_ON); DEEP-15: the drafted Discover and Spanish items (52y-deep15.js and its data, d-deep15.js; gated by DEEP15_ON), which the same two maps load; TEACH-5S (v187): the Spanish and Discover lessons (their shapes, reviewed words and scripts): after teachrd, whose shapes they build on; the Spanish and Discover maps load it with teach, teach12 and teachrd
+    ('teaches', r'(52s-bench5s|52s-words5|52t-lessons5s|52y-deep15|d-deep15|d-art-g|d-art-h|52z-esmore|d-es-more|52z-disc46|d-disc46|52z-discaudio|d-disc-audio)\.js|(52s-teach5s|52z-dpic)\.css'),  # REC-WHY: the recorded Discover lines' manifest (d-disc-audio.js: EN_DISC, by hash; 52z-discaudio.js: discH, discMan); RELB-MAPS: the Discover maps and diagrams (d-art-h.js, 52z-dpic.css); ES-MORE: the drafted Spanish weather and feelings words (52z-esmore.js, d-es-more.js; gated by ESMORE_ON); DISC-46: the drafted Discover worlds for grades 4 and 6 (52z-disc46.js and its data, d-disc46.js; gated by DISC46_ON); DEEP-15: the drafted Discover and Spanish items (52y-deep15.js and its data, d-deep15.js; gated by DEEP15_ON), which the same two maps load; TEACH-5S (v187): the Spanish and Discover lessons (their shapes, reviewed words and scripts): after teachrd, whose shapes they build on; the Spanish and Discover maps load it with teach, teach12 and teachrd
     ('teach6', r'(52u-bench6|52v-lessons6)\.js|52u-teach6\.css'),  # TEACH-6M (v188): the grade 6 math lessons (their models and scripts; their reviewed words are in teach35's 52h-words.js, as they are lsDraft3 lessons): after teach35, whose helpers they use; the math map loads it with teach, teach12 and teach35 for a 5th grader up
     ('petage', r'17b-pet-age\.js'),  # PET-AGE2: the older kid and grown-up pet drawings (grades 3-6); petAgeWarm loads it, the little one is drawn until then
     ('hints', r'(39m-mist|39n-hintw|39p-pers|39q-persw|39r-ask|39s-askw|39u-stage|39v-qpet)\.js|(39p-pers|39r-ask|39u-stage|39v-qpet)\.css'),  # v182: the Practice mistake hints (HINT-01: the engine and its reviewed words), off the start-up path; a Practice round loads it (hintsWarm in 50-round.js), the generic hint shows until then. PERS-01 (v185): the interest themes' reviewed words (39q-persw.js) and their picker (39p-pers.js, .css) ride along: until the part is in, story problems are the default ones. ASK-01 (v186): the Ask the pet menu (39r-ask.js, .css) and its reviewed words (39s-askw.js); Home and the map load the part when the Ask button is tapped. RELB-PET (v200): the pet in the Practice card (39v-qpet.js, .css)
     ('gate', r'(41b-pin|41c-kidpw|41d-parent)\.js|(41b-pin|41c-kidpw|41d-parent)\.css'),  # RC-1 (v188): the Grown-ups PIN pad and the children's picture passwords, loaded when asked for (NAV.quiz, the picker); PARENT-11: the report card's Parent corner and certificate (behind the PIN, so the part is in; report() loads it if not)
     ('sprint', r'(45-placement|57-fluency)\.js'),  # RELA-SIZE (v200): the Find my level quiz (PLACE, placeApply, its screens) and the Fact Sprint screens, off the start-up path (start-up was over 2.5 MB after RELA-UI, RELA-YOUNG and RELA-PICS); a tap loads it first (partThen in 90-app.js: Home, the Learn hub, the daily mission, the Find my level card and Grown-ups row); their CSS stays in index.html
+    ('discwhy', r'd-why\.js'),  # WHY-LAB, WHY-2, WHY-3: the approved Discover why lines of all six worlds (d-why.js: DWHY, which bankBuild calls; until the part loads, no line). SPLIT-WHY (v203): out of teaches (410 KB with them, over its 400 KB warning); the Discover map loads it beside teaches (drawMap in 46-home.js)
 ]
 # P6-02: parts that index.html does NOT load at start (no <script> tag): partsThen() in src/js/90-app.js (LAZY_PARTS, the same list,
 # checked by tools/test.js) loads them the first time they are needed (the Game Room). sw.js still precaches every part, so they work offline.
@@ -278,7 +279,8 @@ PARTS = [
 # RC-1: gate (the Grown-ups PIN pad, the picture passwords), loaded by NAV.quiz, Grown-ups and the "Who is playing?" picker when asked for.
 # STORIES-7: teachrd also carries the decodable mini-stories and their reader; a Stories stop on the reading map loads it with teach and teach12.
 # RELA-SIZE: sprint (the Find my level quiz and the Fact Sprint screens), loaded by the tap that opens one (partThen, 90-app.js); start-up was over 2.5 MB again.
-LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint')
+# SPLIT-WHY: discwhy (the Discover why lines, d-why.js), loaded by the Discover map beside teaches.
+LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')
 def part_of(name):
     return next((stem for stem, rx in PARTS if re.fullmatch(rx, name)), None)
 def cat(sub, ext, part=None):
@@ -349,7 +351,8 @@ json.dump({"name": "Whistlestop", "short_name": "Whistlestop", "start_url": "./"
 # AUDIO lists 'es/<file>' then 'en/<file>' (file names are hashes that differ between the two: each recipe is part of its hash).
 # TEACH-4: and the pet's recorded teacher lines, audio/teach/*.ogg (tools/en-audio.js; src/data/d-teach-audio.js), the same way and cache.
 # REC-198: and the recorded stories of STORIES-7, audio/story/*.ogg (tools/en-audio.js --story; src/data/d-story-audio.js), the same way and cache.
-AUDIO = [d + '/' + n for d in ('es', 'en', 'teach', 'story') if os.path.isdir(os.path.join(ROOT, 'audio', d))
+# REC-WHY: and the recorded Discover lines, audio/disc/*.ogg (tools/en-audio.js --disc; src/data/d-disc-audio.js), the same way and cache.
+AUDIO = [d + '/' + n for d in ('es', 'en', 'teach', 'story', 'disc') if os.path.isdir(os.path.join(ROOT, 'audio', d))
          for n in sorted(os.listdir(os.path.join(ROOT, 'audio', d))) if n.endswith('.ogg')]
 AUDIO_BYTES = sum(os.path.getsize(os.path.join(ROOT, 'audio', n)) for n in AUDIO)
 # Service worker. Cache name and precache list carry VER, so one release's index.html, part files and data file are cached and replaced together.
@@ -387,7 +390,7 @@ const fillAudio=()=>filling||(filling=caches.open(A).then(async c=>{const have=n
 self.addEventListener('message',e=>{if(e.data==='audio')e.waitUntil(fillAudio());if(e.data==='hush')hushT=Date.now()+HUSH_MS});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
  const rg=e.request.headers.get('range');
- if(rg&&/\\/audio\\/e[ns]\\/|\\/audio\\/teach\\/|\\/audio\\/story\\//.test(e.request.url)){e.respondWith(caches.match(e.request.url,{ignoreSearch:true}).then(r=>r?r.arrayBuffer().then(b=>{const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[],n=b.byteLength,s=m[1]?+m[1]:0,t=m[2]?Math.min(+m[2],n-1):n-1;
+ if(rg&&/\\/audio\\/e[ns]\\/|\\/audio\\/teach\\/|\\/audio\\/story\\/|\\/audio\\/disc\\//.test(e.request.url)){e.respondWith(caches.match(e.request.url,{ignoreSearch:true}).then(r=>r?r.arrayBuffer().then(b=>{const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[],n=b.byteLength,s=m[1]?+m[1]:0,t=m[2]?Math.min(+m[2],n-1):n-1;
   return new Response(b.slice(s,t+1),{status:206,headers:{'Content-Type':r.headers.get('Content-Type')||'audio/ogg','Content-Range':'bytes '+s+'-'+t+'/'+n,'Content-Length':String(t-s+1)}})}):onDemand(e.request)));return}
  if(e.request.mode==='navigate'&&!/\\/(index\\.html)?$/.test(new URL(e.request.url).pathname)){const net=fetch(e.request),own=()=>caches.match(e.request,{ignoreSearch:true});e.waitUntil(net.catch(()=>{}));
   e.respondWith(new Promise(ok=>{let done=0;const fin=r=>{if(!done&&r){done=1;ok(r)}},t=setTimeout(()=>own().then(fin),NAV_MS);
@@ -406,4 +409,4 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
 for f in ('privacy.html', 'icon-192.png'):
     shutil.copyfile(os.path.join(ROOT, f), os.path.join(ROOT, 'site', f))
 print(os.listdir(OUT), os.path.getsize(OUT + '/index.html'), [os.path.getsize(OUT + '/' + f) for f in FILES])
-print('audio (ES-AUDIO, EN-PRAISE, TEACH-4 and REC-198, not loaded at start, precached by sw.js): %d files, %d bytes (budget: tools/test.js AUDIO_FAIL)' % (len(AUDIO), AUDIO_BYTES))
+print('audio (ES-AUDIO, EN-PRAISE, TEACH-4, REC-198 and REC-WHY, not loaded at start, precached by sw.js): %d files, %d bytes (budget: tools/test.js AUDIO_FAIL)' % (len(AUDIO), AUDIO_BYTES))
