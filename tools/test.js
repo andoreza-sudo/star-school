@@ -20083,7 +20083,7 @@ run('release 1.0 P6-05',()=>{
     if(!ab.includes(need))p.push('About does not say: '+need);
   if(!/id="ab-rel">1\.0\.0</.test(r.about)||!/id="ab-build">__VER__</.test(r.about))p.push('About must show the release and the build');
   if(/#[0-9a-fA-F]{3,8}\b|[\u{1F300}-\u{1FAFF}]/u.test(r.about))p.push('About uses a raw colour or an emoji');
-  const css=rs('css/48-setup-grown-care.css'),ci=css.indexOf('P6-05 About Whistlestop');
+  const css=rs('css/36b-grown.css'),ci=css.indexOf('P6-05 About Whistlestop'); // ROOM-CSS (v204): About's rules moved with the Grown-ups screens from 48-setup-grown-care.css to 36b-grown.css (part gate)
   if(ci<0||/#[0-9a-fA-F]{3,8}\b/.test(css.slice(ci)))p.push('About CSS must use tokens only (no raw colours)');
   // the licence files
   const ofl=path.join(ROOT,'LICENSES','OFL-Andika.txt');
@@ -20394,7 +20394,7 @@ run('navigation: one way Home NAV-01',()=>{
     if(!/if \(typeof PIN != 'undefined'\) return PIN\.gate\(go\);\s*return partLoad\('gate'\)\.then\(ok => \{\s*if \(ok && typeof PIN != 'undefined'\) return PIN\.gate\(go\);/.test(SRCJ['41-nav.js']))p.push('NAV.quiz does not go through the PIN');
     // the question (now only the first entry before a PIN is set): from 6 x 6 to 9 x 9, a wrong answer does not open Grown-ups
     const qz=SRCJ['41-nav.js'].slice(SRCJ['41-nav.js'].indexOf('  askQ(then) {'));
-    if(!/R\(6, 9\), b = R\(6, 9\)/.test(qz)||!/inp\.value\.trim\(\) === String\(a \* b\)\) \{ s\.close\(\); go2\(\)/.test(qz))p.push('the grown-ups question'); // PLAY-01: a right answer opens go2
+    if(!/R\(6, 9\), b = R\(6, 9\)/.test(qz)||!/inp\.value\.normalize\('NFKC'\)\.replace\(\/\\D\/g, ''\) === String\(a \* b\)\) \{ s\.close\(\); go2\(\)/.test(qz))p.push('the grown-ups question'); // PLAY-01: a right answer opens go2; owner report 2026-11-29: any typed digits count (spaces, commas, full-width), was .trim()
   }catch(e){p.push('the helpers could not run: '+String(e.message||e).split('\n')[0])}
   // the light end: GH.end({light: true}) is NAV.light, a banner (not an .ovl card) with the same three choices, Next by itself after 2 s
   const lt=SRCJ['41-nav.js'].slice(SRCJ['41-nav.js'].indexOf('  light(o = {}) {'),SRCJ['41-nav.js'].indexOf('  // ---- Grown-ups gate'));

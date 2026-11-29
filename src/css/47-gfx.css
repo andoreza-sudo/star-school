@@ -66,8 +66,6 @@
 .gx-best .ic{color:var(--star-shade);margin-bottom:2px}
 .gx-list .games{gap:var(--s-4);max-width:640px;margin:0 auto}
 .gx-lead{margin:var(--s-1) auto var(--s-4);max-width:36ch;text-align:center;font-size:var(--fs-3);font-weight:700;color:var(--ink-2)}
-.gx-note{display:flex;align-items:center;justify-content:center;gap:var(--s-2);margin:var(--s-5) auto 0;font-size:var(--fs-2);color:var(--ink-2)}
-.gx-note .ic{flex:none;color:var(--play)}
 @media (max-width:480px){.pathcard.gx-card{gap:var(--s-3);padding:var(--s-3)}}
 /* menu top bar: back, a coloured badge, the title */
 .gx-ttl{display:flex;align-items:center;gap:var(--s-2)}
@@ -88,11 +86,6 @@
 .gx-disc.rec{animation:rw-pop var(--t-xl) var(--spring) both}
 .gx-end .rw-rays{position:absolute;left:50%;top:-30px;width:300px;height:300px;margin-left:-150px;opacity:.7;pointer-events:none}
 .rw-card p.gx-best{margin:0 0 var(--s-2);font-weight:700}
-.gx-week{display:flex;justify-content:center;margin:var(--s-2) 0}
-.gx-spark{display:block;max-width:100%}
-.gx-sl{fill:none;stroke:var(--math);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.5}
-.gx-sd{fill:var(--surface);stroke:var(--math);stroke-width:2}
-.gx-sn{fill:var(--star);stroke:var(--star-shade);stroke-width:2}
 .rw-card p.gx-earn{display:flex;align-items:center;justify-content:center;gap:var(--s-2);margin:var(--s-2) 0 0;font-weight:700;color:var(--ink)}
 .gx-earn .ic{flex:none;color:var(--play)}
 .gx-earn .ic.ic-coin{color:var(--star-shade)}

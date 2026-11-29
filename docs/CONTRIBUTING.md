@@ -141,14 +141,14 @@ gen.<VER>.js      question generators, part 1 (A11c): src/js/23-viz, 30-gen-math
                   limit; loaded at start, so every caller has them); MERGE-186 (ROOM 2): 45-placement, 50-say, 50-say-cmp, 50-say-corner,
                   57-fluency (placement, Say it! and its sound check and listening corner, Fact Sprint: JS only, their CSS stays in
                   index.html; index.html 999 -> 930 KB); RELA-SIZE: of placement and Fact Sprint only what start-up reads is here
-                  (45a-place, 57a-flu), then  var GEN_VER='<VER>';
+                  (45a-place, 57a-flu); ROOM-CSS (v204): 48-shop, 54-race, 56-petcare (Pet Shop, Speed Race, Pet Care: JS only), then  var GEN_VER='<VER>';
                   Rule for anything moved here: index.html's code may call it only inside functions that run after start-up (view()
                   calls stopFlu behind typeof, so the A11 Try again screen works without gen)
 gen2.<VER>.js     question generators, part 2 (A11c): src/js/35-gen-math-upper, 36-gen-phonics, 37-bank, 37-comp, 39b-steps,
                   then  var GEN2_VER='<VER>';
 bt.<VER>.js       Brain Teaser puzzle types: a <style> with src/css/NN-bt-*.css, then src/js/NN-bt-*.js, then  var BT_VER='<VER>';
 games.<VER>.js    the Game Room: src/js/62-hill, 64-gtimer, 66-colornum, 68-lowpoly, 70-art, 72-shapes, 59-game-hub (and their CSS
-                  48-game-hub, 60-game-blocks), then  var GAMES_VER='<VER>';
+                  40-games-room (ROOM-CSS: Coloring, Color by Number, Shapes, once in 40-games.css), 48-game-hub, 61-hill), then  var GAMES_VER='<VER>';
 rally.<VER>.js    G-RALLY2: Star Rally on its own (src/js/63-game-race.js, src/css/49-game-race.css), then  var RALLY_VER='<VER>'; loads after games, before games2
 games2.<VER>.js   the newer Game Room games (G-04a on): every other src/js/NN-game-*.js and src/css/NN-game-*.css (63-game-race since G-02b, 65-game-snack, 67-game-skyhop, 49-game-race, 49-game-snack, 49-game-skyhop),
                   then  var GAMES2_VER='<VER>';
@@ -164,7 +164,9 @@ teach6.<VER>.js   TEACH-6M: the grade 6 math lessons, src/js/52u-bench6 (their m
                   (whose helpers it uses), loaded by the math map for a 5th grader up (teachWarm) and by a grade 6 lesson stop (lsParts)
 gate.<VER>.js     RC-1 (v188): the Grown-ups PIN pad and Forgot PIN? (src/js/41b-pin.js) and the children's picture passwords (41c-kidpw.js), with their
                   CSS; LAZY: NAV.quiz, Grown-ups and the "Who is playing?" picker load it when asked for (if it cannot load, NAV.quiz falls back to
-                  the old question, with an App log line)
+                  the old question, with an App log line). ROOM-CSS (v204): also the Grown-ups screens' CSS, src/css/36-report.css and 36b-grown.css
+                  (the cards, the report card, backup, About, the Children card, the listening corner, the Unlock card and sheet, the table):
+                  every way into Grown-ups is the PIN, which loads gate first; grown() and report() ask for it too (gwCss, 80-grown.js)
 petage.<VER>.js   PET-AGE2: the older kid and grown-up pet drawings, src/js/17b-pet-age.js (PET_AGED), then  var PETAGE_VER='<VER>';
                   LAZY: Home loads it for a grade 3+ child (petAgeWarm in 17-pets-svg.js), the little one is drawn until it is in
 hints.<VER>.js    v182: the Practice mistake hints (HINT-01), src/js/39m-mist.js and the generated 39n-hintw.js, then  var HINTS_VER='<VER>';
@@ -176,7 +178,8 @@ discwhy.<VER>.js  SPLIT-WHY (v203): the Discover why lines of all six worlds, sr
                   which passed its 400 KB warning with them (WHY-3); the recorded lines' manifest (EN_DISC) stays in teaches
 sprint.<VER>.js   RELA-SIZE (v200): the Find my level quiz (src/js/45-placement.js) and the Fact Sprint screens (57-fluency.js), then  var SPRINT_VER='<VER>';
                   LAZY: the tap that opens one loads it first (partThen in 90-app.js; no waiting screen, and nothing opens if the child went elsewhere);
-                  what start-up reads (45a-place.js, 57a-flu.js) is in gen; their CSS stays in index.html
+                  what start-up reads (45a-place.js, 57a-flu.js) is in gen; ROOM-CSS (v204): the CSS only those screens use is here too
+                  (src/css/45-placement.css, 57-fluency.css); the Home card's and the Grown-ups row's stay in index.html (39-place.css)
 data.<VER>.js     src/data/*.js in filename order (not the ones a part takes: d-teach-audio.js, teach12; the Brain Teaser data, bt), then the last line  var DATA_VER='<VER>';
 sw.js             cache 'starschool-<VER>', precaches ./, index.html, gen/gen2/bt/games/games2/data.<VER>.js (the LAZY ones too), manifest.json, icons;
                   (install waits for these only); ES-AUDIO: cache 'starschool-audio' (kept across releases) gets every audio/es, en, teach

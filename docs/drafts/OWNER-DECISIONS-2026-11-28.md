@@ -61,3 +61,11 @@ Every item approved on the page, no notes: the why lines of Discovery Garden (13
 WHY-CANYON-READ.md) and Volcano Ridge (125, WHY-RIDGE-READ.md), and two fixes: "Long ago, people cooked over a fire. Today many
 people cook on a ___." (was "in a"), and the Star Observatory axis line "Earth's axis is tilted about 23.5 degrees. The tilt keeps
 pointing the same way all year, which gives us seasons." (was 23). All of them are to be recorded too (decision of 2026-11-29).
+
+## Independent review follow-ups (2026-11-29)
+
+The owner approved: the privacy policy line "Children never see a price or a way to pay. Buying happens only in the Grown-ups area,
+behind your PIN." (was "...never see a price or a purchase prompt...", which the free sample's "Grown-ups: unlock everything"
+button contradicted; effective date now November 29, 2026); the Play title "Whistlestop: Math & Reading" (27 characters; the old
+32-character title is over Play's 30), used on the privacy pages, the landing page and in the setup docs; and asked for a harder
+PIN reset to be proposed (recovery code at setup, a visible 24-hour wait without it, PIN again on Erase everything and Delete a child).

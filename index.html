@@ -377,14 +377,6 @@ button.stat:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px var(--li
 .switch>input:disabled+.sw{opacity:.45}
 .switch>input:disabled~span{color:var(--ink-3)}
 
-/* ---- table: <div class="tblw"><table class="tbl"> (zebra rows, sticky header; td.n for numbers) ---- */
-.tblw{overflow:auto;border:2px solid var(--line);border-radius:var(--r-btn);background:var(--surface)}
-.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-2);line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums;text-align:left}
-.tbl th{position:sticky;top:0;z-index:1;padding:var(--s-2) var(--s-3);background:var(--surface-2);color:var(--ink-2);font-weight:700;white-space:nowrap;
-  border-bottom:2px solid var(--line)}
-.tbl td{padding:var(--s-2) var(--s-3)}
-.tbl tbody tr:nth-child(even) td{background:var(--paper)}
-.tbl :is(th,td).n{text-align:right}
 
 /* ---- empty state: .blank > .bi (icon disc) + p (one line) + one action ---- */
 .blank{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-6) var(--s-4);text-align:center}
@@ -550,7 +542,10 @@ h2{font-size:24px;margin:18px 4px 10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 .art{display:inline-block;vertical-align:-.125em;color:var(--ink)}
-.online-note{font-size:var(--fs-1);color:var(--ink-2);text-align:right;padding:0 var(--s-3) var(--s-1)}
+/* P5-06 print: the whole page (ROOM-CSS: from 36-report.css, now in part gate; for every page, as before) */
+@media print{
+  html,body,#app,.scroll{height:auto!important;overflow:visible!important;display:block!important;background:var(--surface)!important;animation:none!important}
+}
 /* GL-01: the speed box (src/js/19b-fps.js), for grown-ups: small, in the bottom left corner, never in the way of a tap */
 .fpsbox{position:fixed;left:4px;bottom:4px;z-index:9999;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;line-height:1.3;font-weight:700;padding:2px 6px;border-radius:6px;opacity:.88;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Object art palette (DESIGN_SYSTEM.md 6.5; drawings in src/js/16-art-*.js). Every role maps to an --ill-* token in 00-tokens.css.
@@ -1024,89 +1019,6 @@ html.notext .pktxt{display:none}
 .ab-l{display:flex;align-items:center;justify-content:center;font-size:calc(clamp(36px,9vmin,72px)*var(--k));font-weight:700;color:var(--ink);min-width:1.1em}
 .choices.clps .ch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);min-height:var(--tap-pk)}
 .clp{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-1);font-size:var(--fs-5);color:var(--star-shade)}
-/* P5-06 Grown-ups report card (82-report.js). Tokens only; every class starts with rp-. */
-.rp-entry{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
-.rp-entry .btn{display:inline-flex;align-items:center;gap:var(--s-2);min-height:var(--tap)}
-.rp-entry .small{flex:1 1 180px}
-.rp-noprint .btn{min-height:var(--tap);min-width:var(--tap)}
-.rp-head{padding:var(--s-2) var(--s-1) 0}
-.rp-t{font-size:var(--fs-5);font-weight:700;line-height:var(--lh-5);overflow-wrap:anywhere}
-.rp-card{overflow-wrap:anywhere}
-.rp-h2{margin:0 0 var(--s-3);font-size:var(--fs-4);line-height:var(--lh-4)}
-.rp-h3{margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-3)}
-.rp-p{margin:var(--s-3) 0 0;line-height:var(--lh-2)}
-.rp-p0{margin:0 0 var(--s-3)}
-.rp-key{margin-top:var(--s-3)}
-.rp-empty{background:var(--surface-2);border:2px dashed var(--line);border-radius:var(--r-btn);padding:var(--s-3) var(--s-4);
-  color:var(--ink-2);line-height:var(--lh-2)}
-.rp-card .rp-empty{margin:0}
-/* this week / last week */
-.rp-wrow{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-2);margin-bottom:var(--s-3)}
-.rp-wl{grid-column:1/-1;font-weight:700;color:var(--ink-2)}
-.rp-cell{background:var(--surface-2);border-radius:var(--r-btn);padding:var(--s-2);min-width:0;overflow-wrap:normal;box-shadow:inset 0 3px 0 var(--line)}
-.rp-h{font-size:var(--fs-1);color:var(--ink-3)}
-.rp-n{font-size:var(--fs-5);font-weight:700;line-height:var(--lh-5)}
-.rp-cell .small{font-size:var(--fs-1)}
-/* 14-day chart */
-/* two weeks of 7 bars (viewBox 168 wide): side by side when both fit at 196 px or more, else one above the other; at 196 px a
-   12-unit label draws at 14 px (the smoke step P5-06 measures every label at 360x740 and 1024x600) */
-.rp-chart{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);max-width:576px}
-.rp-wc{flex:1 1 196px;min-width:196px;max-width:280px}
-.rp-svg{display:block;width:100%;height:auto}
-.rp-b0 rect{fill:var(--ink-3)}
-.rp-b1 rect{fill:var(--brand)}
-.rp-b0 rect.z,.rp-b1 rect.z{fill:var(--line)}
-.rp-v{font-size:12px;font-weight:700;fill:var(--ink)}
-.rp-l{font-size:12px;fill:var(--ink-3)}
-.rp-l.now{fill:var(--ink);font-weight:700}
-.rp-base{stroke:var(--line);stroke-width:2}
-.rp-wk{font-size:var(--fs-1);color:var(--ink-2);font-weight:700;text-align:center}
-/* by subject */
-.rp-sub{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-1) 0}
-.rp-sn{flex:0 0 96px;font-weight:700}
-.rp-sbar{flex:1;height:14px;background:var(--surface-2);border-radius:var(--r-pill);overflow:hidden}
-.rp-sbar i{display:block;height:100%;background:var(--brand);border-radius:var(--r-pill)}
-.rp-sm{flex:0 0 64px;text-align:right;font-size:var(--fs-2)}
-/* where they are working */
-.rp-path,.rp-st{margin-bottom:var(--s-4)}
-.rp-ph{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s-2);flex-wrap:wrap}
-.rp-g{display:flex;gap:3px;margin:var(--s-2) 0}
-.rp-gc{flex:1;min-width:0;text-align:center;font-size:var(--fs-1);color:var(--ink-3)}
-.rp-gc i{display:block;height:14px;border-radius:var(--r-chip);background:var(--surface-2);border:2px solid var(--line);margin-bottom:var(--s-1)}
-.rp-gc.on i{background:var(--brand);border-color:var(--brand)}
-.rp-gc.on{color:var(--ink)}
-.rp-gc.pick i{border-color:var(--ink);border-width:3px}
-.rp-gc.pick{font-weight:700;color:var(--ink)}
-.rp-bar1{height:14px;background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-pill);overflow:hidden;margin:var(--s-2) 0}
-.rp-bar1 i{display:block;height:100%;background:var(--es)}
-/* mastery by strand */
-.rp-bar{display:flex;height:16px;border-radius:var(--r-pill);overflow:hidden;border:2px solid var(--line);margin:var(--s-2) 0;background:var(--surface-2)}
-.rp-bar i{display:block;height:100%}
-.rp-bar .m{background:var(--good-ink)}
-.rp-bar .p{background:var(--good)}
-.rp-bar .l{background:var(--try)}
-.rp-bar .n{background:var(--surface-2)}
-/* lists */
-.rp-list{margin:0;padding-left:var(--s-5)}
-.rp-list li{margin-bottom:var(--s-3);line-height:var(--lh-2)}
-.rp-tag{display:inline-block;background:var(--brand-tint);color:var(--ink);font-size:var(--fs-1);font-weight:700;border-radius:var(--r-pill);padding:0 var(--s-2)}
-.rp-ex{display:inline-block;background:var(--try-tint);color:var(--ink);border-radius:var(--r-chip);padding:0 var(--s-2);margin-right:var(--s-1)}
-.rp-pin{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-2)} /* G-FEEL2: Practise this next */
-.rp-subj{list-style:none;margin:0 0 var(--s-3);padding:0}
-.rp-subj li{margin-bottom:var(--s-2);line-height:var(--lh-2)}
-.rp-fr{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4);padding:var(--s-2) 0;border-bottom:2px solid var(--line)}
-.rp-fr b{flex:1 1 100%}
-.rp-str{display:flex;align-items:center;gap:var(--s-3)}
-.rp-fl{color:var(--play)}
-@media (max-width:480px){.rp-wrow{grid-template-columns:repeat(2,1fr)}.rp-t{font-size:var(--fs-4)}.rp-n{font-size:var(--fs-4)}.rp-sn{flex-basis:78px}}
-/* print: plain white page, no buttons, all cards in one flow */
-@media print{
-  html,body,#app,.scroll{height:auto!important;overflow:visible!important;display:block!important;background:var(--surface)!important;animation:none!important}
-  .rp-noprint{display:none!important}
-  .rp-scroll{padding:0!important}
-  .rp-card{break-inside:avoid;box-shadow:none!important;border:2px solid var(--line)}
-  .rp-bar,.rp-sbar,.rp-gc i,.rp-b0 rect,.rp-b1 rect{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
 /* P1-04 kinds: match, tap, spell. Tokens only (see 00-tokens.css). */
 
 /* match: two columns of tap-to-pair buttons */
@@ -1206,7 +1118,7 @@ html.notext .pktxt{display:none}
 @media (orientation:portrait) and (max-height:900px){
   .qs.s-disc .choices.wide .choice.ch{font-size:clamp(18px,2.9vh,24px);padding:6px var(--s-6);min-height:var(--tap);line-height:1.2}
 }
-/* Placement quiz "Find my level" (P1-07): home card, Grown-ups row, quiz dots, result. Tokens only. */
+/* Placement quiz "Find my level" (P1-07): home card, Grown-ups row. Tokens only. The quiz itself: 45-placement.css (part sprint). */
 .pl-card{background:var(--brand-tint);border-radius:var(--r-card);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0 0;color:var(--ink)}
 .pl-ct{display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-3);line-height:var(--lh-3);color:var(--ink)}
 .pl-ct .ic{color:var(--brand);flex:none}
@@ -1217,28 +1129,8 @@ html.notext .pktxt{display:none}
 .pl-pe{display:grid;place-items:center;line-height:1;color:var(--c,var(--brand))}
 .pl-grown{margin-top:var(--s-3)}
 .pl-grown .small{margin-top:var(--s-1)}
-.pl-in{max-width:560px;margin:0 auto}
-.pl-in .rowh{flex-wrap:wrap;justify-content:center}
-.pl-big{position:relative;display:grid;place-items:center;width:112px;height:112px;margin:0 auto var(--s-2);border-radius:34px;color:var(--surface);
-  background:linear-gradient(var(--hi),var(--hi-0) 60%) var(--c,var(--brand));box-shadow:inset 0 -6px 0 var(--c-shade,var(--brand-shade)),0 6px 0 var(--ledge-soft)}
-.pl-tg{position:absolute;right:-10px;bottom:-8px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--star);color:var(--try-ink);
-  box-shadow:inset 0 0 0 3px var(--surface),0 3px 0 var(--star-shade)}
-.pl-done{display:grid;place-items:center;width:112px;height:112px;margin:0 auto var(--s-2);border-radius:50%;line-height:1;color:var(--star-ink);
-  background:var(--star-tint);--ic2:var(--star-tint);box-shadow:inset 0 0 0 4px var(--star),0 6px 0 var(--star-shade)}
-.pl-res{display:inline-flex;align-items:center;gap:var(--s-3);font-size:var(--fs-5);font-weight:700;background:var(--surface);color:var(--ink);font-family:var(--font-display);
-  border-radius:var(--r-card);padding:var(--s-3) var(--s-5);box-shadow:var(--shadow);margin:var(--s-2) 0}
-.pl-skip{display:flex;align-items:center;justify-content:center;gap:var(--s-1);color:var(--ink-2)}
-.pl-skip .ic{color:var(--good);flex:none}
-.pl-dots{display:flex;gap:var(--s-2);align-items:center}
-.pl-dot{width:18px;height:18px;border-radius:var(--r-pill);background:var(--line);transition:transform var(--t) var(--ease)}
-.pl-dot.now{background:var(--brand-tint);box-shadow:inset 0 0 0 3px var(--brand)}
-.pl-dot.on{background:var(--brand)}
 .pl-tag{display:flex;align-items:center;gap:var(--s-1);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);white-space:nowrap}
 .pl-tag .ic{color:var(--c,var(--brand))}
-.pl-res .wbadge{width:48px;height:48px}
-.pl-res .wbadge .ic{width:28px;height:28px}
-.pl-pick{outline:4px solid var(--brand);outline-offset:2px}
-.fb.pl-fb{color:var(--brand)}
 @media (max-width:420px){.pl-card{padding:var(--s-3)}}
 .btn.pl-x{min-height:var(--tap);min-width:var(--tap);display:inline-flex;align-items:center;justify-content:center;gap:var(--s-1)}
 /* P2-08 step hints (CURRICULUM M-hints). Markup: hintSteps in 39-hints.js wraps one step of a builder in 39b-steps.js:
@@ -1444,36 +1336,17 @@ html.notext .pktxt{display:none}
 .lvhead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:18px;color:#fff;font-size:20px;text-shadow:0 2px 4px #0006;margin-top:8px}
 .lvstars{font-size:56px;margin:4px 0 8px}.lvstar{display:inline-block;filter:grayscale(1) opacity(.3);transform:scale(.6)}.lvstar.on{animation:lvpop .5s both;filter:none}
 @keyframes lvpop{0%{transform:scale(0) rotate(-60deg)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
-.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:18px;text-align:left}.mrow .ge{font-size:30px}.mrow .gt{font-weight:700;font-size:19px;flex:1}.mrow>div{display:flex;gap:6px;flex-wrap:wrap;width:100%}.mrow .btn{flex:1;background:#fff;font-size:var(--fs-2)}
 .chip.eshard .sw{background:repeating-linear-gradient(45deg,#e7e5e4,#e7e5e4 4px,#fafaf9 4px,#fafaf9 8px)}.chip.eshard.found .sw{background:var(--cc)}.chip.eshard small{font-size:var(--fs-2);font-weight:700}
-.chip.wide b{font-size:var(--fs-2);white-space:nowrap}.cbdh{margin:14px 4px 4px;font-size:18px}
-.stwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;padding:4px 6px 8px}
-.stcv{background:#fff;border-radius:16px;box-shadow:0 4px 14px #0003;overflow:hidden;touch-action:none;flex:none}.stcv svg{display:block;width:100%;height:100%}.stcv.neon{background:#05010f}.stcv canvas{display:block;width:100%;height:100%;touch-action:none}
-.stbar{width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px}.stmodes,.stpals,.stcols{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.stmodes .btn,.stpals .btn{background:#fff;font-size:var(--fs-2);padding:6px 10px;min-width:var(--tap);min-height:var(--tap)}.stmodes .btn.on,.stpals .btn.on{background:#fde047;box-shadow:0 0 0 3px #ca8a04 inset}
-.stc{width:var(--tap);height:var(--tap);border-radius:50%;padding:0;background:var(--cc)!important;box-shadow:0 0 0 2px #0002 inset,0 2px 4px #0003}.stc.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #111;transform:scale(1.1)}
-.stcols .stc{width:var(--tap);height:var(--tap)}.dot{display:inline-block;border-radius:50%;background:#111;vertical-align:middle}
-.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}.sttile{padding:5px;background:#fff;border-radius:16px;aspect-ratio:1;overflow:hidden}.sttile svg,.sttile img{width:100%;height:100%;display:block;border-radius:12px}
-.sttabs{flex-wrap:wrap}
-@media (orientation:landscape) and (max-height:700px){.stwrap{flex-direction:row;align-items:flex-start;justify-content:center}.stbar{width:230px;flex:none;overflow-y:auto;max-height:100%;padding:var(--s-2)}.stcols .stc{width:var(--tap);height:var(--tap)}}
+.chip.wide b{font-size:var(--fs-2);white-space:nowrap}
+.dot{display:inline-block;border-radius:50%;background:#111;vertical-align:middle}
 .ptlines{display:flex;flex-direction:column;font-size:var(--fs-2);font-weight:600;color:#57534e;margin-top:4px;gap:1px}.ptlines .neg{color:#b91c1c}.pthint{margin-top:6px;font-size:var(--fs-2);color:#7c3aed;font-weight:700}
 .ptrules{margin-top:14px;line-height:1.6}.ptrules b{color:#b45309}.ptrules div b{float:right}
-.tipcard{background:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;font-size:var(--fs-2);box-shadow:0 2px 6px #0001;line-height:1.4}
-.cbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
-.cbitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;font-size:16px}.cbitem img{width:96px;height:96px;border-radius:10px;image-rendering:pixelated;box-shadow:0 2px 6px #0002}
-.cbwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 10px 12px;min-height:0}
-.cbcv{flex:none;touch-action:none}.cbcv canvas{display:block;border-radius:10px;box-shadow:0 4px 14px #0002;touch-action:none;background:#fff}
-.cbpal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px}
 .chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;min-width:64px;font-size:18px}.chip .sw{width:34px;height:34px;border-radius:50%;background:var(--cc);border:3px solid #0002}
 .chip small{font-size:var(--fs-2);color:var(--ink-3)}.chip.on{outline:4px solid #3b82f6;transform:translateY(-3px)}
-.cbpal.fp .chip{min-width:52px;padding:6px}
-@media (orientation:landscape){.cbwrap{flex-direction:row;justify-content:center;align-items:center}.cbpal{flex-direction:column;flex-wrap:wrap;max-height:calc(100vh - 80px);max-width:240px;align-content:flex-start}.cbpal.fp{flex-direction:row;max-width:200px}}
 .endcard{background:#fff;color:var(--ink);border-radius:26px;padding:18px 22px;max-width:560px;width:92vw;text-align:center;box-shadow:0 10px 40px #0006;animation:spin .5s cubic-bezier(.5,1.6,.5,1)}
+/* colour-by-shape (72-shapes.js); its other rules: 40-games-room.css (part games) */
+.shwrap path{cursor:pointer;transition:fill .2s}
 .endstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.endstats div{background:#f5f5f4;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column}.endstats b{font-size:22px}.endstats span{font-size:var(--fs-2);color:var(--ink-3)}
-.shthumb{width:100px;height:100px;border-radius:10px;box-shadow:0 2px 6px #0002;background:#fff}
-/* P6-02: the drop-shadow filter (0 4px 6px #0003) was repainted with every fill; the svg is an opaque rounded box, so it is the same shadow as a box-shadow */
-.shwrap svg{width:100%;height:100%;display:block;border-radius:12px;background:#fff;box-shadow:0 4px 6px #0003,0 4px 14px #0002;touch-action:none}
-.shwrap path{cursor:pointer;transition:fill .2s}.shl{font-family:Andika,sans-serif;font-weight:700;fill:#78716c;pointer-events:none}.shl.on{fill:#1d4ed8}
-.popfill{animation:popf .35s}@keyframes popf{50%{opacity:.6}}
 /* Pet rig (P4-05; DESIGN_SYSTEM.md 6.2). Drawing: src/js/17-pets-svg.js. Tokens only; animates transform and opacity only.
    Palette roles (--pc-*): shared ones on .pet-svg, body colours per pet on .pet-k-<kind>. */
 .pet-svg{width:1.7em;height:1.7em;display:block;overflow:visible;margin:-.2em -.18em -.1em;
@@ -2061,15 +1934,7 @@ html.calm .rw-burst{display:none}
   .spk-mic,.spk-lis{width:80px;height:80px}
   .spk-card:has(.long) .spk-pic{font-size:40px}
   .spk-card:has(.long) :is(.spk-mic,.spk-lis){width:72px;height:72px}}
-/* S-SPK2: the Grown-ups listening corner (50-say-corner.js) and the star message on Home. Tokens only. */
-.lc-list{display:flex;flex-direction:column;gap:var(--s-2)}
-.lc-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-card);background:var(--surface-2)}
-.lc-w{display:flex;flex-direction:column;flex:1 1 160px;min-width:0}
-.lc-b{display:flex;flex-wrap:wrap;gap:var(--s-2)}
-.lc-w b{font-size:var(--fs-4);color:var(--es-shade);overflow-wrap:anywhere}
-.lc-w small{font-size:var(--fs-2);color:var(--ink-2)}
-.lc-star.on{background:var(--star-tint);color:var(--ink)}
-.lc-star.on .ic{color:var(--star-shade)}
+/* S-SPK2: the star message on Home. Tokens only (the listening corner: 36b-grown.css, part gate). */
 .hm-gstar{display:flex;align-items:center;gap:var(--s-3);margin-bottom:var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-card);
   background:var(--star-tint);color:var(--ink);box-shadow:inset 0 0 0 2px var(--star)}
 .hm-gstar p{margin:0;font-size:var(--fs-3);font-weight:700}
@@ -2272,22 +2137,10 @@ html.calm .rw-burst{display:none}
 @media (max-height:620px) and (orientation:landscape){.scroll.pf-who{gap:var(--s-3);padding-top:var(--s-3)}.pf-t{font-size:var(--fs-5)}
   .pf-stage{height:clamp(110px,34vh,200px)}}
 
-/* ---- Grown-ups: the Children card, and the rows of a backup of all children ---- */
-.pf-list{display:grid;gap:var(--s-2);margin:0 0 var(--s-4)}
-.pf-row{display:flex;align-items:center;gap:var(--s-3);min-height:var(--tap);padding:var(--s-2) var(--s-2) var(--s-2) var(--s-3);
-  border-radius:var(--r-btn);background:var(--surface-2);text-align:left}
-.pf-row.me{background:var(--brand-tint)}
+/* ---- Grown-ups Children card: the place picture, before 46-home.css so .sc-* win (the rest: 36b-grown.css, part gate) ---- */
 .pf-av{position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center;width:56px;height:56px;border-radius:16px;
   overflow:hidden;background:linear-gradient(var(--ill-blue-1),var(--ill-aqua-1) 75%)}
 .pf-av .pet-svg{display:block;width:54px;height:54px}
-.pf-rt{flex:1;min-width:0;display:grid;gap:2px}
-.pf-rt b{font-size:var(--fs-3);line-height:1.25;overflow-wrap:anywhere}
-.pf-rt>span{display:flex;align-items:center;gap:var(--s-1);color:var(--ink-2)}
-.pf-ra{flex:none;display:flex;gap:var(--s-2)}
-.pf-rt>.tag.pf-now{display:inline-flex;justify-self:start;margin-top:2px;color:var(--surface)}
-.sheet .pf-list{margin:0 0 var(--s-4)}
-.sheet .sh-art.pf-dz{background:var(--surface-2);color:var(--danger)}
-.sheet .gw-f{margin:0 0 var(--s-4);text-align:left}
 /* Home (P4-08; DESIGN_SYSTEM.md 9 row 2). Markup in src/js/46-home.js home(). Tokens only; animates transform and opacity only. */
 
 /* ---- top bar: logo, sound, grown-ups gear ---- */
@@ -2601,8 +2454,6 @@ html.calm .btn.lsn.cur::after{animation:none}
 .gx-best .ic{color:var(--star-shade);margin-bottom:2px}
 .gx-list .games{gap:var(--s-4);max-width:640px;margin:0 auto}
 .gx-lead{margin:var(--s-1) auto var(--s-4);max-width:36ch;text-align:center;font-size:var(--fs-3);font-weight:700;color:var(--ink-2)}
-.gx-note{display:flex;align-items:center;justify-content:center;gap:var(--s-2);margin:var(--s-5) auto 0;font-size:var(--fs-2);color:var(--ink-2)}
-.gx-note .ic{flex:none;color:var(--play)}
 @media (max-width:480px){.pathcard.gx-card{gap:var(--s-3);padding:var(--s-3)}}
 /* menu top bar: back, a coloured badge, the title */
 .gx-ttl{display:flex;align-items:center;gap:var(--s-2)}
@@ -2623,11 +2474,6 @@ html.calm .btn.lsn.cur::after{animation:none}
 .gx-disc.rec{animation:rw-pop var(--t-xl) var(--spring) both}
 .gx-end .rw-rays{position:absolute;left:50%;top:-30px;width:300px;height:300px;margin-left:-150px;opacity:.7;pointer-events:none}
 .rw-card p.gx-best{margin:0 0 var(--s-2);font-weight:700}
-.gx-week{display:flex;justify-content:center;margin:var(--s-2) 0}
-.gx-spark{display:block;max-width:100%}
-.gx-sl{fill:none;stroke:var(--math);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.5}
-.gx-sd{fill:var(--surface);stroke:var(--math);stroke-width:2}
-.gx-sn{fill:var(--star);stroke:var(--star-shade);stroke-width:2}
 .rw-card p.gx-earn{display:flex;align-items:center;justify-content:center;gap:var(--s-2);margin:var(--s-2) 0 0;font-weight:700;color:var(--ink)}
 .gx-earn .ic{flex:none;color:var(--play)}
 .gx-earn .ic.ic-coin{color:var(--star-shade)}
@@ -2782,7 +2628,8 @@ html.calm .tr-arr.go,html.calm .tr-sdi.pulse,html.calm .tr-sdi.hop,html.calm .tr
 @media (prefers-reduced-motion:reduce){.tr-arr.go,.tr-sdi.pulse,.tr-sdi.hop,.tr-dn.pop,.tr-star{animation:none}}
 /* P4-12 setup (first run), Grown-ups (+ the report card's frame) and Pet Care (DESIGN_SYSTEM 9 rows 1 and 6). Tokens only; motion
    is transform/opacity (calm mode and reduced motion stop it in 20-base.css, and hide the care sparkles). Markup: 46-home.js setup(),
-   80-grown.js grown() and GW, 82-report.js report(), 48-shop.js stageHTML(), 56-petcare.js care() and careFx(). */
+   80-grown.js grown() and GW, 82-report.js report(), 48-shop.js stageHTML(), 56-petcare.js care() and careFx().
+   The Grown-ups rules: 36b-grown.css (part gate). */
 
 /* ---- text field: a white well with an icon (setup and Grown-ups) ---- */
 .fld{display:flex;align-items:center;gap:var(--s-2);min-height:var(--tap-primary);padding:0 var(--s-4) 0 var(--s-3);border-radius:var(--r-btn);
@@ -2832,79 +2679,6 @@ html.calm .tr-arr.go,html.calm .tr-sdi.pulse,html.calm .tr-sdi.hop,html.calm .tr
 @media (max-height:620px){.center.su{gap:var(--s-3);padding-top:var(--s-3)}.su .su-logo{font-size:var(--fs-5)}.su-logo .wl-mk{width:48px;height:48px}
   .su-step{padding:var(--s-3) var(--s-4) var(--s-4)}.su .gx-pet .gx-pp{width:70px;height:70px;font-size:44px}}
 
-/* ---- Grown-ups: a calm page of cards; two columns on a wide screen ---- */
-.scroll.gw{padding:var(--s-2) var(--s-4) var(--s-7)}
-.gw-cols{max-width:760px;margin:0 auto}
-@media (min-width:900px){.gw-cols{max-width:1180px;columns:2;column-gap:var(--s-5)}}
-.gw-top .gw-tb{background:linear-gradient(var(--hi),var(--hi-0) 60%) var(--ink-2);box-shadow:inset 0 -3px 0 var(--ink)}
-.gw-top .btn.sm:not(.icon){margin-left:auto}
-.gw-card{display:block;break-inside:avoid;margin:0 0 var(--s-4);padding:var(--s-4) var(--s-5) var(--s-5);border-radius:var(--r-card);background:var(--surface);
-  color:var(--ink);font-size:var(--fs-2);line-height:var(--lh-2);text-align:left;overflow-wrap:normal;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}
-.gw-h{display:flex;align-items:center;gap:var(--s-3);margin:0 0 var(--s-2);font-family:var(--font-display);font-size:var(--fs-4);font-weight:700;line-height:1.25;color:var(--ink)}
-.gw-h>span:last-of-type{min-width:0}
-.gw-hi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--brand-tint);color:var(--brand)}
-.gw-hi:is(.s-math,.s-read,.s-es,.s-disc,.s-bt,.s-play){background:var(--c-tint);color:var(--c-shade)}
-.gw-hi.gw-dz{background:var(--surface-2);color:var(--danger)}
-.gw-sub{margin:0 0 var(--s-3);color:var(--ink-2)}
-.gw-p{margin:0;color:var(--ink-2)}
-.gw-h3{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-3);line-height:1.3}
-.gw-h3 .gw-n{margin-left:auto;font-size:var(--fs-1);font-weight:400;color:var(--ink-3);white-space:nowrap}
-.gw-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-2)}
-.gw-stats.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--s-2)}
-.gw-st{display:grid;justify-items:center;gap:2px;min-width:0;padding:var(--s-2) var(--s-1);border-radius:var(--r-btn);background:var(--surface-2);text-align:center}
-.gw-st b{font-size:var(--fs-4);line-height:1.15;font-variant-numeric:tabular-nums}
-.gw-st span{font-size:var(--fs-1);line-height:1.2;color:var(--ink-3)}
-.gw-path{display:grid;grid-template-columns:auto minmax(64px,108px) minmax(0,1fr) auto;align-items:center;gap:var(--s-2) var(--s-3);margin:var(--s-2) 0}
-.gw-pi{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--c-tint);color:var(--c)}
-.gw-pn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gw-path b{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
-.gw-warn{display:flex;align-items:flex-start;gap:var(--s-2);margin:var(--s-3) 0;padding:var(--s-2) var(--s-3);border-radius:var(--r-btn);
-  background:var(--try-tint);color:var(--try-ink);font-weight:700}
-.gw-note{display:flex;align-items:flex-start;gap:var(--s-2);margin:var(--s-2) 0;color:var(--ink-2);font-weight:700}
-.gw-note .ic{flex:none;color:var(--brand)}
-.gw-f{display:grid;gap:var(--s-1);margin:0 0 var(--s-3)}
-.gw-fl{font-weight:700;color:var(--ink-2)}
-.gw-help{font-size:var(--fs-1);color:var(--ink-3)}
-.gw .fld input{font-size:var(--fs-3)}
-.gw .grades{margin:0 0 var(--s-3)}
-.gw .pl-grown{margin:var(--s-3) 0;padding:var(--s-3) var(--s-4);border-radius:var(--r-btn);background:var(--surface-2)}
-.gw .pl-sub{box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft)}
-.gw-sw{display:grid;gap:var(--s-1);margin:var(--s-2) 0 var(--s-3)}
-.gw-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);margin:var(--s-3) 0}
-.gw-rl{flex:1 1 130px;font-weight:700;color:var(--ink-2)}
-.gw-seg>button{padding:0 var(--s-3);font-size:var(--fs-3);font-variant-numeric:tabular-nums}
-#gw-hcas .gw-seg{flex-wrap:wrap;border-radius:var(--r-card)}
-.gw-btns{display:flex;flex-wrap:wrap;gap:var(--s-2)}
-.gw .btn.ghost.gw-risk,.gw .btn.ghost.gw-risk .ic,.gw .btn.icon.gw-del .ic{color:var(--danger)}
-.gw-vr{margin-top:var(--s-3);padding-top:var(--s-1);border-top:2px solid var(--line)}
-.gw-vr .gw-h3{margin-top:var(--s-2)}
-.gw-vr .gw-sub{margin:calc(-1 * var(--s-1)) 0 var(--s-1);font-size:var(--fs-1)}
-.gw-vl{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) 0;border-bottom:2px solid var(--surface-2)}
-.gw-vl .vtxt{flex:1;display:flex;align-items:center;gap:var(--s-2);min-width:0;font-size:var(--fs-2)}
-.gw-vl .vtxt>span{min-width:0}
-.gw .btn.rec{flex:none}
-.gw .btn.rec .ic{color:var(--danger)}
-.gw .btn.rec.is-rec{background:var(--read-tint);color:var(--read-shade)}
-.gw-tbl{max-height:min(60vh,480px)}
-.gw-tbl td:first-child{min-width:150px}
-.gw-tbl td.tr{min-width:150px;font-size:var(--fs-1);color:var(--ink-2)}
-.gw-tbl td .ic{vertical-align:-.25em}
-.gw-det>summary{min-height:var(--tap);margin:0;cursor:pointer;list-style:none}
-.gw-det>summary::-webkit-details-marker{display:none}
-.gw-det .chev{margin-left:auto;color:var(--ink-3);transition:transform var(--t) var(--ease)}
-.gw-det[open] .chev{transform:rotate(90deg)}
-.gw-log{display:grid;gap:var(--s-1);margin-top:var(--s-2);font-size:var(--fs-1);color:var(--ink-2);overflow-wrap:anywhere}
-.gw-log b{margin-right:var(--s-1);color:var(--ink)}
-.gw-errs{margin:var(--s-1) 0 0;padding-left:var(--s-5)}
-.gw-errs span{color:var(--ink-3)}
-.gw-bad{color:var(--danger);font-weight:700}
-.gw-card.rp-entry{display:block}
-.gw-card.rp-entry .btn{min-height:var(--tap)}
-/* the report card screen in the same frame */
-.rp-scroll.gw>*{max-width:760px;margin-left:auto;margin-right:auto}
-.rp-online .online-note{max-width:760px;margin:0 auto;text-align:right}
-.rp-card .rp-h2{margin-bottom:var(--s-3)}
-
 /* ---- Pet Care: the pet on its drawn place, meters and snacks in cards; two columns on a wide landscape screen ---- */
 .stage.gx-stage{justify-content:flex-end}
 .stage.gx-stage.sc-meadow{background:linear-gradient(var(--ill-blue-1),var(--ill-aqua-1) 75%)}
@@ -2936,27 +2710,6 @@ html.calm .pc-fx{display:none}
 @keyframes pc-up{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
   15%{opacity:1;transform:translate(calc(-50% + var(--x) * .15),calc(-50% + var(--y) * .15)) scale(1.1)}70%{opacity:1}
   100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.8)}}
-/* P5-07 backup card and the load summary sheet */
-.gw-bk{display:grid;gap:var(--s-3)}
-.gw-bkrow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);margin:0 0 var(--s-3)}
-.gw-bk .gw-bkrow{margin:0}
-.gw-bkrow .online-note{flex:1 1 180px;min-width:0;padding:0;text-align:left}
-#bk-msg:empty{display:none}
-#bk-msg .gw-warn{margin:0}
-.gw-bks{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-1) var(--s-4);margin:var(--s-3) 0;text-align:left}
-.gw-bks dt{color:var(--ink-3)}
-.gw-bks dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-
-/* ---- P6-05 About Whistlestop (Grown-ups) ---- */
-.wl-top.ab-logo{justify-content:flex-start;margin:0 0 var(--s-3);font-size:var(--fs-5)}.ab-logo .wl-mk{width:48px;height:48px}
-#ab-priv{text-decoration:none}
-.ab-ver{margin:var(--s-2) 0;font-size:var(--fs-2)}
-.ab-lic-line{margin:var(--s-1) 0}
-.ab-det>summary{display:flex;align-items:center;gap:var(--s-2);min-height:var(--tap);cursor:pointer;list-style:none;font-weight:700;color:var(--ink)}
-.ab-det>summary::-webkit-details-marker{display:none}
-.ab-det .chev{margin-left:auto;color:var(--ink-3);transition:transform var(--t) var(--ease)}
-.ab-det[open] .chev{transform:rotate(90deg)}
-.ab-ofl{margin:var(--s-2) 0 0;padding:var(--s-3);max-height:16em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:var(--r-btn);background:var(--surface-2);color:var(--ink-2);font:inherit;font-size:var(--fs-1);line-height:1.5}
 /* Brain Teasers (P3-01): hub, level strip, play frame and win card. Tokens only; motion is transform and opacity. */
 .bt-hub .games{max-width:640px}
 .bt-top3{display:flex;flex-direction:column;gap:var(--s-4);margin:0 auto}
@@ -3077,7 +2830,8 @@ html.calm .burst,html.calm .rw-burst,html.calm .fly,html.calm .pc-fx{display:non
 
 /* the question's streak and star chips keep their width from 9 to 10, so the track beside them does not jump */
 .qtop .stat b{display:inline-block;min-width:2ch;text-align:center}
-/* PLAY-01: the free sample's locked content and the Unlock Whistlestop card (src/js/89-play.js). Tokens only; 48 px targets. */
+/* PLAY-01: the free sample's locked content and the Unlock Whistlestop card (src/js/89-play.js). Tokens only; 48 px targets.
+   The Grown-ups card and sheet: 36b-grown.css (part gate). */
 .pl-kid{text-align:center}
 .pl-kid p{margin:0 0 var(--s-4);font-size:var(--fs-4);line-height:var(--lh-4);color:var(--ink)}
 .pl-lk{display:inline-grid;place-items:center;width:72px;height:72px;margin:var(--s-2) 0;border-radius:50%;background:var(--surface-2);color:var(--ink-3);
@@ -3088,16 +2842,6 @@ html.calm .burst,html.calm .rw-burst,html.calm .fly,html.calm .pc-fx{display:non
 .btn.plgu.pl-band{position:absolute;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap}
 .btn.plgu.pl-band:active{transform:translateX(-50%) translateY(3px)}
 .pl-row{display:flex;justify-content:center;margin:var(--s-5) var(--s-4) var(--s-2)}
-.pl-sh{text-align:left}
-.pl-sh h2{text-align:center}
-.sheet .pl-sh .gw-sub{margin:0 0 var(--s-2);font-size:var(--fs-2)}
-.pl-price,.sheet .pl-price{margin:0 0 var(--s-1);font-family:var(--font-display);font-size:var(--fs-5);font-weight:700;line-height:var(--lh-5);color:var(--ink)}
-.pl-inc{list-style:none;margin:var(--s-3) 0;padding:0;display:grid;gap:var(--s-2)}
-.pl-inc li{display:flex;align-items:flex-start;gap:var(--s-2);color:var(--ink-2);font-weight:700}
-.pl-inc .ic{flex:none}
-.pl-msg,.sheet .pl-msg{min-height:1.45em;margin:var(--s-2) 0;color:var(--ink);font-weight:700}
-.pl-btns .btn{min-height:var(--tap)}
-.pl-sh .pl-btns{margin-bottom:var(--s-2)}
 /* sample fix: the free sample's last lock (its 6th stop), in the unlock's star colours */
 .btn.node.lock.pl-end{background:var(--star-tint);color:var(--ink);box-shadow:inset 0 0 0 3px var(--star),0 3px 0 var(--star-shade)}
 .pl-es{position:absolute;right:-6px;top:-6px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--star);color:var(--ink)}
@@ -3117,7 +2861,7 @@ const pick=a=>a[Math.floor(rnd()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='starschool-v2';
-const BUILD='v204'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v204 in index.html only; the Grown-ups screens are in gen)
+const BUILD='v205'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v205 in index.html only; the Grown-ups screens are in gen)
 const RELEASE='1.0.0'; // P6-05: the release number parents see (Home footer, Grown-ups > About). VER (tools/build.py) stays the build stamp and bumps every chunk.
 const LATEST=11; // newest save schema version = MIGRATIONS.length (ROADMAP section 9)
 let S,SAVE_RAW=null,SAVE_CORRUPT=false,SAVE_FAILED=false;
@@ -3346,7 +3090,7 @@ function save(){if(SAVE_HOLD||SAVE_OFF)return;try{localStorage.setItem(SKEY,JSON
 function logErr(msg){
   try{
     const a=Array.isArray(S.err)?S.err:(S.err=[]);
-    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v204'});
+    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v205'});
     if(a.length>20)a.splice(0,a.length-20);
     save();
   }catch(e){}
@@ -7365,7 +7109,7 @@ const NAV = {
       `${UI.btn('Cancel', { kind: 'ghost', wide: true, id: 'gwno' })}</div></div>`);
     const inp = s.el.querySelector('#gwans');
     const go = () => {
-      if (inp.value.trim() === String(a * b)) { s.close(); go2(); return; }
+      if (inp.value.normalize('NFKC').replace(/\D/g, '') === String(a * b)) { s.close(); go2(); return; }
       SFX.wrong();
       s.el.querySelector('#gwmsg').textContent = 'Not quite. Ask a grown-up!';
       inp.value = '';
@@ -8470,7 +8214,7 @@ function home(first){
   <div class="scroll hm" id="hs">${hmSaveWarn()}${hmGift()}<div class="hm-cols">
    <div class="hm-col">${spkStarHTML()}${hmHero()}${hmPlace()}<h2 class="hm-h">${ico('target', 26)}<span>Today's missions</span></h2>${hmMissions()}<h2 class="hm-h">${ico('calendar', 26)}<span>Today</span></h2>${hmToday()}${hmDaily()}</div>
    <div class="hm-col"><h2 class="hm-h">${ico('map', 26)}<span>Pick a game!</span></h2>${hmPaths()}${hmActs()}</div></div>
-   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v204)</span></p></div>`);
+   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v205)</span></p></div>`);
   NAV.bar('home');NAV.mapFrom='home';music(true);petAgeWarm(); // NAV-01: the picture bar (Home lit); a map's Back comes back here. PET-AGE2: grade 3+ loads the grown-up pet drawings
   const pet=$('#pet');if(pet)pet.onclick=()=>{anim(pet,'jump');SFX.giggle();const r=pet.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'heart');
     if(S.voice)say(pick(stage()==0?['Crack crack! Earn stars to hatch me!','I am almost ready to hatch!']:[`Hi ${S.name}!`,`Let's go on an adventure!`,`I love stars!`,`You're my best friend!`,`Pick a game!`]))};
@@ -9257,122 +9001,6 @@ const TRK = {
   spoken: q => TR.name(q),
   validate: q => TR.qProblems(q),
 };
-/* ---------- pet shop (stageHTML: the stage Pet Care draws, 56-petcare.js) ---------- */
-// P4-12: the stage is the scene Home draws for the shop place (HM_SCENE, 46-home.js), so no emoji props; sc-<id> sets its sky
-function stageHTML(sc,title,sub,sticky){const id=HM_SCENE[sc[0]]?sc[0]:'meadow';return`<div class="stage gx-stage sc-${id} ${id=='space'?'dark':''} ${sticky?'sticky':''}" id="stage">
-  <svg class="gx-scene" viewBox="0 0 160 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${HM_SCENE[id]()}</svg>
-  <div class="petbig ${petAura()}" id="pet">${petHTML()}</div><div class="hname">${title}</div>${sub?`<div class="htxt">${sub}</div>`:''}</div>`}
-
-/* ---- P4-07 Pet Shop (DESIGN_SYSTEM 6.4; CSS 43-shop.css): a stage with the pet wearing what is tried on, an info bar with one
-   action, tabs, cards with drawn items (17-wear.js). Owned: a tap puts it on / takes it off; not owned: a tap tries it on, Buy asks
-   first (a sheet). Saved data as before: S.coins, S.owned[id] = 1, S.wear.hat / .toy / .scene = id. ---- */
-let shopTab = 'hat', shopSel = null; // the open tab, and the item being tried on (null: what the pet wears)
-// a tab's items: [id, price] (+ 'boss' for a prize hat the child won); scenes [id, price, emoji, css, name]
-const shopItems = t => t == 'hat' ? SHOP.hat.concat(BPRIZE.filter(h => S.owned[h]).map(h => [h, 0, 'boss'])) : SHOP[t];
-const shopName = (t, it) => t == 'scene' ? it[4] : wearName(it[0]);
-const shopOwn = it => !!S.owned[it[0]] || it[1] == 0 || ['hat', 'toy', 'scene'].some(k => S.wear[k] == it[0]); // a free place (the meadow) and what the pet wears are yours
-const shopOn = (t, id) => t == 'scene' ? (S.wear.scene || 'meadow') == id : S.wear[t] == id;
-// an item's picture: the drawing, or the place as a small scene
-const shopPic = (t, id, size) => t == 'scene' ? `<span class="ps-scn sc-${esc(id)}">${hmScene(id)}</span>` : wearPic(id, size);
-
-function shop() {
-  const t = shopTab, items = shopItems(t), it = shopSel && items.find(x => x[0] == shopSel), w = S.wear;
-  const arrive = !$('.ps'); // AUDIO-12: arriving, not a redraw after a tap
-  const pv = { hat: w.hat, toy: w.toy, scene: w.scene };
-  if (it) pv[t] = it[0];
-  const pet = petSVG(S.pet, stage(), 'happy', { hat: wearOf(pv.hat), toy: wearOf(pv.toy), react: true });
-  // the info bar: the item tried on, what it costs or that it is the child's, and one action (#psact)
-  let info;
-  if (!it) info = `<div class="ps-it"><div class="ps-itt"><b>${esc(petN())}</b><span>Tap an item to try it on!</span></div></div>`;
-  else {
-    const nm = esc(shopName(t, it)), on = shopOn(t, it[0]), own = shopOwn(it), need = it[1] - S.coins;
-    const line = on ? (t == 'scene' ? `${esc(petN())} lives here now.` : `${esc(petN())} is wearing it.`) : own ? 'It is yours.'
-      : `${ico('coin', 22, 'ic-coin')}<span>${it[1]} coins</span>`;
-    const act = on ? (t == 'scene' ? '' : UI.btn('Take it off', { icon: 'close', id: 'psact' }))
-      : own ? UI.btn('Put it on', { kind: 'primary', icon: 'check', id: 'psact' })
-      : need > 0 ? UI.btn(`Need ${need} more`, { icon: 'coin', id: 'psact', cls: 'ps-short' })
-      : UI.btn('Buy', { kind: 'primary', icon: 'bag', id: 'psact' });
-    info = `<div class="ps-it"><span class="ps-itp">${shopPic(t, it[0], '48px')}</span><div class="ps-itt"><b>${nm}</b>` +
-      `<span class="ps-line">${line}</span></div>${act}</div>`;
-  }
-  const tabs = [['hat', 'hat', 'Hats'], ['toy', 'teddy', 'Toys'], ['scene', 'image', 'Places']].map(([k, ic, l]) =>
-    `<button class="btn sm tab ps-tab${k == t ? ' on' : ''}" data-t="${k}" aria-pressed="${k == t}">${ico(ic, 26)}<span>${l}</span></button>`).join('');
-  const cards = items.map(x => {
-    const id = x[0], own = shopOwn(x), on = shopOn(t, id), nm = shopName(t, x);
-    const tag = on ? `<span class="ps-tag on">${ico('check', 18)}On</span>` : x[2] == 'boss' ? `<span class="ps-tag ps-prize">${ico('crown', 18)}Prize</span>`
-      : own ? `<span class="ps-tag">Yours</span>` : `<span class="ps-pr${S.coins < x[1] ? ' short' : ''}">${ico('coin', 22, 'ic-coin')}<b>${x[1]}</b></span>`;
-    const say = nm + (on ? ', on' : own ? ', yours' : ', ' + x[1] + ' coins');
-    return `<button class="btn item ps-card${own ? ' own' : ''}${on ? ' wear' : ''}${id == shopSel ? ' sel' : ''}" data-id="${esc(id)}" ` +
-      `aria-label="${esc(say)}"><span class="ps-pic">${shopPic(t, id, '64px')}</span><span class="ps-nm">${esc(nm)}</span>${tag}</button>`;
-  }).join('');
-  view(`<div class="top tbar gx-mtop s-play">${UI.ibtn('back', 'Back', { size: 'sm', id: 'back' })}` +
-    `<div class="ttl gx-ttl"><span class="gx-tb">${ico('bag', 24)}</span><span>Pet Shop</span></div>${UI.chip('coin', S.coins, { id: 'coinc', aria: 'Coins' })}</div>
-  <div class="scroll ps-scroll"><div class="ps"><div class="ps-hold"><div class="ps-stage sc-${esc(pv.scene || 'meadow')}" id="stage">${hmScene(pv.scene)}` +
-    `<div class="petbig rig" id="pet"><span class="petwrap">${pet}</span></div></div>${info}</div>` +
-    `<div class="ps-shelf"><div class="tabs ps-tabs">${tabs}</div><div class="shopgrid ps-grid">${cards}</div></div></div></div>`);
-  NAV.bar('pet');
-  if (arrive && !it) nrSay('Tap an item to try it on!', '.ps', 600); // AUDIO-12: the info bar's line, for a non-reader (12-speech.js)
-  $('#back').onclick = () => { shopSel = null; home(true); };
-  $$('.tab').forEach(b => b.onclick = () => { shopTab = b.dataset.t; shopSel = null; SFX.pop(1); shop(); });
-  $$('.item').forEach(b => b.onclick = () => shopTap(b));
-  const a = $('#psact');
-  if (a) a.onclick = () => {
-    if (!shopOn(t, it[0]) && !shopOwn(it)) return shopBuy(it, a);
-    shopWear(it[0]);
-  };
-}
-
-// a card: owned -> put on / take off; not owned -> try it on (the pet wears it on the stage until another tap)
-function shopTap(b) {
-  const id = b.dataset.id, it = shopItems(shopTab).find(x => x[0] == id);
-  if (!it) return;
-  if (shopOwn(it)) return shopWear(id);
-  shopSel = id;
-  SFX.pop(4);
-  shop();
-  anim($('#pet'), 'jump');
-}
-
-// put an owned item on, or take it off when it is on (a place stays: the pet always has one)
-function shopWear(id) {
-  const t = shopTab;
-  if (t == 'scene') { S.owned[id] = 1; S.wear.scene = id; shopSel = id; }
-  else if (S.wear[t] == id) { S.wear[t] = ''; shopSel = null; }
-  else { S.wear[t] = id; shopSel = id; }
-  save();
-  SFX.pop(2);
-  shop();
-  anim($('#pet'), 'jump');
-  if (S.voice && Math.random() < .5) say(pick(['I love it!', 'So cool!', 'Thank you!', 'Looking good!']));
-}
-
-// buy: not enough coins says how many more; else a sheet asks first ("Yes, buy it" #psyes / "Not now" #psno)
-function shopBuy(it, btn) {
-  const t = shopTab, need = it[1] - S.coins, nm = shopName(t, it);
-  if (need > 0) { SFX.wrong(); anim(btn, 'sad'); fbSay(`Need ${need} more coins! Finish a round to earn some.`); return; }
-  SFX.pop(3);
-  const sh = UI.sheet(`<div class="ps-sheet"><div class="ps-big">${shopPic(t, it[0], '120px')}</div>` +
-    `<h2>Buy the ${esc(nm.toLowerCase())}?</h2><p>It costs ${it[1]} coins. You will have ${S.coins - it[1]} left.</p>` +
-    `<div class="acts">${UI.btn('Yes, buy it', { kind: 'primary', size: 'lg', wide: true, icon: 'bag', id: 'psyes' })}` +
-    `${UI.btn('Not now', { wide: true, id: 'psno' })}</div></div>`);
-  sh.el.querySelector('#psno').onclick = () => sh.close();
-  sh.el.querySelector('#psyes').onclick = () => {
-    sh.close();
-    if (S.coins < it[1] || S.owned[it[0]]) return; // a double tap
-    S.coins -= it[1];
-    S.owned[it[0]] = 1;
-    if (t == 'scene') S.wear.scene = it[0]; else S.wear[t] = it[0];
-    shopSel = it[0];
-    save();
-    SFX.coin(0); setTimeout(() => SFX.coin(4), 120); setTimeout(() => SFX.chime(), 260);
-    shop();
-    const c = $('#coinc');
-    if (c) { c.classList.add('bump'); }
-    anim($('#pet'), 'jump');
-    RW.burst($('#stage'), 22);
-    if (S.voice) say(pick(['I love it!', 'So cool!', 'Thank you!', 'Looking good!']));
-  };
-}
 /* ---------- question kinds (P1-02) ---------- */
 /* A question is a plain object made by a generator (via genQ). Fields every kind uses:
      kind   'num' | 'choice' | 'build' | 'multi' | 'order' | 'match' | 'tap' | 'spell' | 'trace'   picks the entry in KIND below
@@ -10722,56 +10350,6 @@ function actQEnd(first,again){try{ACT.qEnd(first,again,ACT.now())}catch(e){}}
 function actRound(){try{ACT.round()}catch(e){}}
 function actFlu(sec){try{ACT.flu(sec)}catch(e){}}
 if(typeof document!='undefined')document.addEventListener('visibilitychange',()=>{try{ACT.vis(ACT.hidden(),ACT.now())}catch(e){}});
-/* ---------- Fact Race (called Speed Race until G-02, which added the racing game Star Rally; ids and S.race unchanged) ---------- */
-let RC=null;
-function stopRace(){if(RC){clearInterval(RC.iv);RC=null}}
-const passedAny=(p,sk,lv)=>NODES[p].some((n,i)=>n.sk==sk&&n.lv>=lv&&passed(p,i));
-const RACES={math:['➕','Math Facts','Add and take away, fast!'],sight:['👀','Sight Words','Hear it, tap it!'],es:['🌮','Spanish Words','Escucha y toca!']};
-// P4-18: drawn race badges and colours (the emoji in RACES stay as data)
-const RACE_GX={math:['path-math','math'],sight:['eye','read'],es:['path-es','es']};
-// audit v195: a timed race of written sums is for grade 1 up, as Fact Sprint (FLU.on): no Home tile or Learn card for Pre-K and K
-const raceOn=()=>gradeOf()>=1;
-function raceMenu(){S.race=S.race||{};
-  view(`<div class="top tbar gx-mtop s-play">${UI.ibtn('back','Back',{size:'sm',id:'back'})}<div class="ttl gx-ttl"><span class="gx-tb">${ico('bolt',24)}</span><span>Fact Race</span></div></div>
-  <div class="scroll gx-list"><p class="gx-lead">How many can you get in 60 seconds? Beat your best score!</p>
-  <div class="games">${Object.entries(RACES).map(([k,[e,t,d]])=>GFX.card({cls:'game',attrs:`data-r="${k}"`,p:RACE_GX[k][1],icon:RACE_GX[k][0],title:t,sub:esc(d),
-    side:`<span class="gx-best">${ico('trophy',22)}<b>${S.race[k]||0}</b></span>`})).join('')}</div></div>`);
-  NAV.bar('learn');$('#back').onclick=()=>NAV.back();$$('[data-r]').forEach(b=>b.onclick=()=>race(b.dataset.r))}
-function raceQ(cat){
-  if(cat=='math'){const big=passedAny('math','add',1),sub=passedAny('math','sub',1)&&coin(),mx=big?18:10;
-    if(sub){const a=R(2,mx),b=R(Math.max(0,a-9),Math.min(a,9));return{kind:'num',html:`<div class="eq">${a} − ${b} = ${SLOT}</div>`,ans:String(a-b),say:''}}
-    const a=R(0,Math.min(9,mx)),b=R(0,Math.min(9,mx-a));return{kind:'num',html:`<div class="eq">${a} + ${b} = ${SLOT}</div>`,ans:String(a+b),say:''}}
-  if(cat=='sight'){const lv=passedAny('read','sight',3)?3:passedAny('read','sight',2)?2:1;return genQ('sight',lv)}
-  const sets=Object.keys(SPN).filter(k=>passedAny('es','es_'+k,1));return genQ('es_'+(sets.length?pick(sets):pick(['color','num'])),1)}
-// R-01b: coins come with the race that pays game time (the first race of the day in a category with 5 or more right, ptRace), so
-// they are capped per day like the game time: half a coin per right answer, +5 for a new record. Other races pay nothing.
-const raceCoins=(sc,rec,ps)=>ps?Math.floor(sc/2)+(rec&&sc>0?5:0):0;
-function race(cat){S.race=S.race||{};const best=S.race[cat]||0;
-  const ar=cat=='sight'?'read':cat=='es'?'es':'math';
-  view(`${GFX.speedTop(ar,'rbar',1,UI.chip('bolt',0,{id:'rsc',aria:'Right answers'})+UI.chip('trophy',best,{aria:'Best'}))}<div class="play qs s-${ar}" id="rplay"></div>`);
-  RC={cat,score:0,left:60,iv:0,lock:false,typed:''};
-  NAV.wire('quit',{hold:on=>{if(RC)RC.held=on},leave:stopRace}); // NAV-01: the clock holds while Go Home? is open
-  const rq=()=>{if(!RC)return;const q=raceQ(cat);RC.q=q;RC.typed='';RC.lock=false;
-    $('#rplay').innerHTML=`<div class="qarea"><div class="prompt" id="prompt">${q.html}</div></div><div class="inp">${KIND[q.kind].render(q)}</div>`;
-    fit();if(q.auto)say(q.say,null,q.lang=='es'?'es':null);esQFix(q);
-    UI.hear(); // P6-01
-    $$('[data-sayes]').forEach(b=>b.onclick=()=>say(b.dataset.sayes,b,'es'));
-    // same input as a round; race pads take 3 digits, answer as soon as the right number is typed, and stay quiet
-    KIND[q.kind].bind(q,RC,ans,{max:3,auto:true,quiet:true})};
-  const ans=(v,el)=>{if(!RC||RC.lock)return;RC.lock=true;const q=RC.q;
-    if(String(v)===String(q.ans)){RC.score++;SFX.right(RC.score%10);UI.setChip($('#rsc'),RC.score);if(el)el.classList.add('right');KIND[q.kind].right(q);setTimeout(rq,250)}
-    else{SFX.wrong();if(el)el.classList.add('wrong');KIND[q.kind].reveal(q);setTimeout(rq,800)}};
-  setTimeout(()=>{fb('Ready… GO!','zap');SFX.fanfare();rq()},300);
-  // R-01b: the clock stops while the app is hidden. (audit v195: this note sat inside the next line and cut off its gauge and tick)
-  RC.iv=setInterval(()=>{if(!RC||document.hidden||RC.held)return;RC.left--;GFX.bar($('#rbar'),RC.left/60);if(RC.left<=5&&RC.left>0)SFX.tick();
-    if(RC.left<=0){const sc=RC.score,rec=sc>best;stopRace();if(rec)S.race[cat]=sc;const ps=ptRace(cat,sc),coins=raceCoins(sc,rec,ps);S.coins+=coins;if(ps)ptEarn(ps);save();
-      rec&&sc>0?(SFX.fanfare(),confetti(40)):SFX.chime();
-      const o=GFX.endCard({rec:rec&&sc>0,title:`${sc} in 60 seconds!`,best:`Your best: ${best}`,
-        earn:ps?`${ico('coin',28,'ic-coin')}<span>+${coins}</span>${ico('ticket',28)}<span>+1 min of game time</span>`:sc>=5?`<span>Free practice: the first race each day pays</span>`:'<span>Get 5 right to earn coins and game time</span>',
-        btns:NAV.end3({again:'ragain',home:'rhome'})}); // NAV-01
-      document.body.appendChild(o);if(S.voice)say(rec&&sc>0?`New record! ${sc}!`:`You got ${sc}!`);
-      o.querySelector('#ragain').onclick=()=>{o.remove();race(cat)};o.querySelector('#rhome').onclick=()=>{o.remove();home()}}},1000)}
-
 /* Daily missions v2 (P5-08). Three missions a day, drawn from a pool that fits the child, the same all day, new at local midnight.
    Saved in S.day.m = [{k, p, d}] (kind, subject path for the kinds that need one, d = 1 when done). S.day is replaced by day() at the
    first call on a new day, so the missions start again then without a migration. A missing or damaged list is drawn again.
@@ -11104,82 +10682,6 @@ function streakCal(off){
   $('#stcp').onclick=()=>streakCal(off+1);
   $('#stcn').onclick=()=>streakCal(off-1);
 }
-/* ---------- pet care ---------- */
-function careTick(){const c=S.care||(S.care={food:70,clean:70,fun:70,t:Date.now(),gift:''});const h=(Date.now()-c.t)/36e5;
-  if(h>0){c.food=Math.max(0,c.food-h*4);c.clean=Math.max(0,c.clean-h*3);c.fun=Math.max(0,c.fun-h*5);c.t=Date.now()}return c}
-const SNACKS=[['🍎',3,25],['🍪',5,40],['🍕',8,60],['🎂',15,100]];
-const SNACK_W=['apple','cookie','pizza','cake']; // P4-18: snack pictures go through picFor (object art where it exists)
-
-/* P4-12: the care actions' feedback is drawn, in the pets' style (shade, base moved toward the light, a white glint): hearts and
-   sparkles for a snack, soap bubbles for the bath, stars for play. Pieces rise from the pet and fade (keyframes pc-up in
-   src/css/48-setup-grown-care.css, transform and opacity only). With reduced motion or calm mode nothing is drawn; the pet's own
-   reaction, the sound and the meters still show what happened. */
-const PC_C = h => `var(--ill-${h})`;
-const PC_FX = {
-  heart: `<path fill="${PC_C('pink-3')}" d="M12 21C5.5 16.5 2.5 13 2.5 9A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 9.5 2.1C21.5 13 18.5 16.5 12 21Z"/>` +
-    `<path fill="${PC_C('pink-2')}" d="M11.4 19.6C5.4 15.4 2.6 12.3 2.6 8.7A4.3 4.3 0 0 1 11.4 6.6a4.3 4.3 0 0 1 8.8 2.1C20.2 12.3 17.4 15.4 11.4 19.6Z"/>` +
-    `<ellipse cx="7.4" cy="8.6" rx="2" ry="1.4" fill="${PC_C('white')}" opacity=".85" transform="rotate(-35 7.4 8.6)"/>`,
-  star: `<path fill="${PC_C('yellow-2')}" stroke="${PC_C('yellow-2')}" stroke-width="2" stroke-linejoin="round" d="M12 3L14.7 9.3L21.5 9.9L16.4 14.4L17.9 21.1L12 17.6L6.1 21.1L7.6 14.4L2.5 9.9L9.3 9.3Z"/>` +
-    `<path fill="${PC_C('yellow')}" d="M11.6 2.6L14.2 8.6L20.6 9.2L15.7 13.5L17.1 19.8L11.6 16.5L6.1 19.8L7.5 13.5L2.6 9.2L9 8.6Z"/>` +
-    `<circle cx="9.6" cy="10.4" r="1.3" fill="${PC_C('white')}"/>`,
-  bubble: `<circle cx="12" cy="12" r="9.6" fill="${PC_C('aqua-1')}" fill-opacity=".5" stroke="${PC_C('aqua-2')}" stroke-width="1.4"/>` +
-    `<path fill="none" stroke="${PC_C('white')}" stroke-width="2" stroke-linecap="round" d="M6.6 10.4A5.8 5.8 0 0 1 10.6 6.3"/>` +
-    `<circle cx="16" cy="15.6" r="1.4" fill="${PC_C('white')}" opacity=".8"/>`,
-  spark: `<path fill="${PC_C('yellow-1')}" stroke="${PC_C('yellow-2')}" stroke-width=".8" stroke-linejoin="round" d="M12 2.5L14 10L21.5 12L14 14L12 21.5L10 14L2.5 12L10 10Z"/>`,
-};
-const PC_KIND = {food: ['heart', 'spark'], bath: ['bubble', 'bubble', 'spark'], play: ['star', 'spark']};
-function careFx(kind, n = 9) {
-  const pet = $('#pet');
-  if (!pet || document.documentElement.classList.contains('calm')) return;
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const p = pet.getBoundingClientRect(), set = PC_KIND[kind] || PC_KIND.play;
-  const box = document.createElement('div'); // on the body: care() redraws the screen 1.3 s after an action, the pieces fly on
-  box.className = 'pc-fx k-' + kind;
-  box.setAttribute('aria-hidden', 'true');
-  box.style.left = Math.round(p.left + p.width / 2) + 'px';
-  box.style.top = Math.round(p.top + p.height * .45) + 'px';
-  let h = '';
-  for (let i = 0; i < n; i++) {
-    const a = -Math.PI / 2 + (Math.random() - .5) * 2.4, d = 50 + Math.random() * 70, s = i % 3 ? 22 : 34;
-    h += `<i style="--x:${Math.round(Math.cos(a) * d)}px;--y:${Math.round(Math.sin(a) * d - (kind == 'bath' ? 12 : 0))}px;--d:${i * 50}ms;` +
-      `width:${s}px;height:${s}px"><svg viewBox="0 0 24 24">${PC_FX[set[i % set.length]]}</svg></i>`;
-  }
-  box.innerHTML = h;
-  document.body.appendChild(box);
-  setTimeout(() => box.remove(), 1700);
-}
-
-// G-FEEL2: the meters never make a child feel guilty. What is shown runs from 30% (a saved 0) to 100% (a saved 100), so a pet left
-// for days shows about a third full, never empty, and every snack still moves the meter. The saved numbers are not changed (display
-// only): the decay, the snack sizes, "full" and the daily gift at 80 work exactly as before.
-const PC_LOW=30;
-const pcShow=v=>Math.round(PC_LOW+(100-PC_LOW)*Math.max(0,Math.min(100,+v||0))/100);
-// the line over the pet: friendly words, never "hungry" or "needs"
-function pcMood(c,pn){
-  if(c.food<30)return `${pn} could use a snack!`;
-  if(c.clean<30)return `${pn} would love a bath!`;
-  if(c.fun<30)return `${pn} would like to play!`;
-  return Math.min(c.food,c.clean,c.fun)>=80?`${pn} is super happy!`:`${pn} is doing great!`;
-}
-// Pet Care (P4-18 icons and meters; P4-12 drawn stage and feedback, card layout, two columns on a wide landscape screen)
-function care(){const c=careTick();save();const pn=esc(petN()),sc=sceneOf(),arrive=!$('.pc'); // AUDIO-12: arriving, not the redraw after a snack
-  const mood=pcMood(c,pn);
-  const bar=(l,icon,v,k)=>{const n=pcShow(v);return `<div class="cbar gx-cbar ${k}"><span class="gx-ci">${ico(icon,26)}</span><span class="gx-cl">${l}</span>${UI.meter(n/100,{label:l+' '+n+'%'})}<b>${n}%</b></div>`};
-  view(`<div class="top tbar gx-mtop s-play">${UI.ibtn('back','Back',{size:'sm',id:'back'})}<div class="ttl gx-ttl"><span class="gx-tb">${ico('paw',24)}</span><span>Pet Care</span></div>${UI.chip('coin',S.coins,{id:'coinc',aria:'Coins'})}</div>
-  <div class="scroll pc"><div class="pc-l">${stageHTML(sc,mood,'',false)}</div><div class="pc-r">
-  <div class="pc-card gx-care">${bar('Food','food',c.food,'k-food')}${bar('Clean','bath',c.clean,'k-clean')}${bar('Fun','ball',c.fun,'k-fun')}</div>
-  <h2 class="gx-h">${ico('food',26)}<span>Snacks</span></h2><div class="shopgrid gx-snacks">${SNACKS.map(([e,cost,v],i)=>`<button class="btn item gx-snack" data-f="${i}" aria-label="${SNACK_W[i]}, ${cost} coins"><span class="gx-sp">${picFor(SNACK_W[i],e)}</span><div class="gx-price">${ico('coin',22,'ic-coin')}<b>${cost}</b></div></button>`).join('')}</div>
-  <div class="actions gx-acts2"><button class="btn act gx-act" id="bath"><span class="gx-ai">${ico('bath',34)}</span>Bath time (free)</button><button class="btn act gx-act" id="play"><span class="gx-ai">${ico('ball',34)}</span>Play (free)</button></div></div></div>`);
-  NAV.bar('pet');$('#back').onclick=()=>home();
-  if(arrive)nrSay(pcMood(c,petN()),'.pc',600); // AUDIO-12: the line over the pet, for a non-reader (12-speech.js)
-  const pet=$('#pet');
-  const done=()=>{c.t=Date.now();if(Math.min(c.food,c.clean,c.fun)>=80&&c.gift!==today()){c.gift=today();S.coins+=5;
-    setTimeout(()=>{SFX.fanfare();RW.burst(document.body,28);UI.toast(`${petN()} gave you 5 coins!`,'good',2000,'gift')},900)}save();setTimeout(care,1300)};
-  $$('[data-f]').forEach(b=>b.onclick=()=>{const[e,cost,v]=SNACKS[+b.dataset.f];if(c.food>=100){fbSay(`${petN()} is full!`);anim(pet,'sad');return}
-    if(S.coins<cost){SFX.wrong();anim(b,'sad');fbSay(`Need ${cost-S.coins} more coins!`);return}
-    S.coins-=cost;c.food=Math.min(100,c.food+v);SFX.chomp();anim(pet,'jump');careFx('food');if(S.voice)say(pick(['Yum yum!','Delicious!','Thank you!','Mmm!']));done()});
-  $('#bath').onclick=()=>{c.clean=100;SFX.splash();anim(pet,'sad');careFx('bath',11);if(S.voice)say(pick(['Splish splash!','So clean!','Bubbles!']));done()};
-  $('#play').onclick=()=>{c.fun=Math.min(100,c.fun+30);SFX.giggle();anim(pet,'jump');careFx('play');setTimeout(()=>anim(pet,'jump'),550);if(S.voice)say(pick(['Wheee!','Again! Again!','That was fun!']));done()}}
 /* ---------- play time ---------- */
 /* Game time rules (P5-09). The bank (S.pt.bank, seconds) fills from learning and is spent in the Game Room.
    Earning: ptCalc() for a finished round, a Daily Review, a test, a boss and (g.bt) a solved puzzle. Each result has `lines`,
@@ -11758,7 +11260,7 @@ const BT = {
   },
   // P6-03: the type's code is in (BT.reg checked make/mount/solve), and no bt file of another release ran (that one is refused, see
   // partLoad). In tools/test.js the source runs without the built stamps, so there a type with its code counts as loaded.
-  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v204'); },
+  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v205'); },
   // P6-03: start reading bt.<VER>.js once the screen on show is painted (the hub, a level strip), so the tap that opens a puzzle
   // seldom waits. Nothing happens when it is in, or while it loads; a file that cannot be read is tried again by BT.start.
   warm() {
@@ -12396,12 +11898,12 @@ function appFiles() {
 }
 // P6-02: the start-up files only; the parts in LAZY_PARTS load later (partsThen below)
 function dataReady() {
-  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v204');
+  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v205');
 }
 // the Try again screen and one line in the App log: for the start-up files, or (P6-02) for the parts in stems that did not load on demand
 function dataMissing(stems) {
-  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v204')
-    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v204)');
+  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v205')
+    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v205)');
   const again = UI.btn('Try again', { kind: 'primary', size: 'lg', icon: 'replay', id: 'dataretry' });
   view(`<div class="scroll" id="datamiss"><div class="wl-top">${UI.logo('', true, false)}</div>${UI.empty('download', 'Whistlestop needs to finish updating. Connect to the internet, then tap Try again.', again)}</div>`);
   $('#dataretry').onclick = () => location.reload();
@@ -12423,15 +11925,15 @@ const GAME_PARTS = ['games', 'rally', 'games2', 'games3']; // the Game Room's pa
 const partsAsked = {};
 function partReady(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  return !!f && f[1] === 'v204';
+  return !!f && f[1] === 'v205';
 }
 function partLoad(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  if (!f || f[1] === 'v204') return Promise.resolve(!!f);
+  if (!f || f[1] === 'v205') return Promise.resolve(!!f);
   if (f[1] !== null) return Promise.resolve(false); // a file of another release ran: refused
   return partsAsked[stem] || (partsAsked[stem] = new Promise(res => {
     const s = document.createElement('script');
-    s.src = stem + '.v204.js';
+    s.src = stem + '.v205.js';
     s.onload = () => { delete partsAsked[stem]; res(partReady(stem)); };
     s.onerror = () => { delete partsAsked[stem]; s.remove(); res(false); };
     document.body.appendChild(s);
@@ -12463,9 +11965,9 @@ function partThen(stem, go) {
   partLoad(stem).then(ok => { if (at && !at.isConnected) return; if (ok) go(); else dataMissing([stem]); });
 }
 </script>
-<script src="gen.v204.js"></script>
-<script src="gen2.v204.js"></script>
-<script src="data.v204.js"></script>
+<script src="gen.v205.js"></script>
+<script src="gen2.v205.js"></script>
+<script src="data.v205.js"></script>
 <script>
 if (dataReady()) {
   loadClips();

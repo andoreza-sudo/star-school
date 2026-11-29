@@ -310,6 +310,7 @@ function report() {
   let m;
   try {m = REP.data()} catch (e) {m = null}
   NAV.gwK = 1; // RC-2: a grown-up screen: the grown-up session goes on
+  gwCss(); // ROOM-CSS: its CSS is in the part gate (80-grown.js)
   view(`<div class="top tbar adult gw-top rp-noprint">${UI.ibtn('back', 'Back', {size: 'sm', id: 'back'})}`
     + `<div class="ttl gx-ttl"><span class="gx-tb gw-tb">${ico('chart', 24)}</span><span>Report card</span></div>`
     + `${UI.btn('Print', {size: 'sm', icon: 'doc', id: 'rp-print'})}</div>`
