@@ -54,3 +54,10 @@ Trail and Volcano Ridge question lines (DISC-46, read by the tablet voice since 
 The recording dry run projected about 15 MB for the approved Discover lines (more than the 11 MB first estimated). The owner chose
 "Raise to 40 MB total": the whole app (code precached plus every recording) fails over 40,000,000 bytes; the audio limit 24 -> 33 MB
 (warn 29.31 MB). Start-up 2.5 MB, index.html 1,000,000 bytes and the 15 MB code ceiling unchanged.
+
+## Review page, fourth batch (approved 2026-11-29)
+
+Every item approved on the page, no notes: the why lines of Discovery Garden (134, WHY-GARDEN-READ.md), Canyon Trail (117,
+WHY-CANYON-READ.md) and Volcano Ridge (125, WHY-RIDGE-READ.md), and two fixes: "Long ago, people cooked over a fire. Today many
+people cook on a ___." (was "in a"), and the Star Observatory axis line "Earth's axis is tilted about 23.5 degrees. The tilt keeps
+pointing the same way all year, which gives us seasons." (was 23). All of them are to be recorded too (decision of 2026-11-29).
