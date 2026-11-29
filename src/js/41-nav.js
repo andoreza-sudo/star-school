@@ -167,7 +167,7 @@ const NAV = {
       `${UI.btn('Cancel', { kind: 'ghost', wide: true, id: 'gwno' })}</div></div>`);
     const inp = s.el.querySelector('#gwans');
     const go = () => {
-      if (inp.value.trim() === String(a * b)) { s.close(); go2(); return; }
+      if (inp.value.replace(/\D/g, '') === String(a * b)) { s.close(); go2(); return; }
       SFX.wrong();
       s.el.querySelector('#gwmsg').textContent = 'Not quite. Ask a grown-up!';
       inp.value = '';

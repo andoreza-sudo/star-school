@@ -165,7 +165,7 @@ const PIN = {
       `<p class="nv-msg" id="pfmsg" role="status"></p><div class="acts">${UI.btn('Check', { kind: 'primary', size: 'lg', wide: true, icon: 'check', id: 'pfgo' })}` +
       `${UI.btn('Cancel', { kind: 'ghost', wide: true, id: 'pfno' })}</div></div>`);
     const go = () => {
-      const ok = qs.every(([a, b], i) => s.el.querySelector('#pfa' + i).value.trim() === String(a * b));
+      const ok = qs.every(([a, b], i) => s.el.querySelector('#pfa' + i).value.normalize('NFKC').replace(/\D/g, '') === String(a * b)); // any digits a keyboard types (commas, spaces, full-width) count
       if (ok) {
         s.close();
         const r0 = PIN.get().r; // an earlier reset nobody has seen yet is shown now
