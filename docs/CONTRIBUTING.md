@@ -252,7 +252,7 @@ How it fits together:
   data file warn 1 MB / fail 2 MB. P6-02: **loaded at start** (index.html + the start-up parts + the data file) warn 2 MB / fail 3.0 MB;
   **precached** (every built file, the LAZY parts too) fail 4.5 MB (R-03 raised it from 3.6 MB for the game updates; the all-files limit G-04a raised from 3.0 to 3.3 MB for `games2`, G-01b to 3.6 MB for the Block Builder journey; with the
   games on demand, 3.0 MB holds again for what loads at start; ES-AUDIO raised it to 3.4 MB for the recordings' 28 KB manifest in the data file).
-  ES-AUDIO: **audio** (`audio/es/*.ogg`, the recorded Spanish, and since EN-PRAISE `audio/en/*.ogg`, the recorded encouragement) is its
+  ES-AUDIO: **audio** (`audio/es/*.ogg`, the recorded Spanish, and since EN-PRAISE `audio/en/*.ogg`, the recorded encouragement; REC-WHY: `audio/disc/*.ogg`, the Discover why lines and DISC-46 questions) is its
   own budget: warn 29.31 MB / fail 33 MB in all, and the whole app (every precached code file plus every recording) fails over 40 MB
   (owner decision 2026-11-29, "Raise to 40 MB total", for the recorded Discover lines; 2026-11-28: 24 / 30 MB, "we can change the size to 30 mb"; before that warn 10.66 / fail 12 MB, owner decision 2026-11-27: from 8.439 / 9.5 MB, for the read-along stories (REC-198:
   audio/story, the STORIES-7 stories, questions, spoken lines and word taps) and the new DEEP-15 Spanish words; owner decision 2026-11-24 (D2): from 7.995 / 9.0 MB to 8.439 / 9.5 MB, for the Spanish sort chips and the wrong forms the Spanish lessons read aloud; EN-PRAISE raised it from 2.5 / 3.0 MB to 4.0 / 4.5 MB; REC-ALL, owner decision 2026-11-24, to

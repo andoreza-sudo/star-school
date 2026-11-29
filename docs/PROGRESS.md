@@ -540,6 +540,53 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### REC-WHY: the Discover why lines and the Canyon Trail and Volcano Ridge questions in the recorded teacher voice (v203, 2026-11-29, Claude; branch relE-rec from 4cba319, not merged)
+- **Why**: docs/drafts/OWNER-DECISIONS-2026-11-28.md "Recordings" (2026-11-29): the live Discover why lines (Science Lab, Nature Trail, Star
+  Observatory) and the DISC-46 question lines in the app's recorded voice instead of the tablet's. A first dry run (commit ae0f9b1) projected
+  about 26.5 MB of audio, over the 23 MB stop line of the 24 MB budget, and stopped; the owner then raised the limits (d712781, merged here:
+  audio 33 MB, whole app 40 MB) and the coordinator asked for all 1,437 lines at the normal bitrate.
+- **Voice**: no Discover question or why line was recorded anywhere (Discover was the tablet's voice everywhere), so the teacher voice luna at
+  the older pet's speed 1.0 (REC-ALL's TEACH_SPEED_BIG), Opus 16 kbps mono, folder audio/disc/.
+- **Tool**: `node tools/en-audio.js --disc [--dry]` (collectDisc, discMain). It builds every bank question as the app does (bankBuild, DEEP-15 and
+  DISC-46 added whatever their gates say): every q.after from DWHY is a why line (each filled geo_us template its own line) and q.say of every
+  DISC-46 item (what Hear it says) a question line, so the Discovery Garden, Canyon Trail and Volcano Ridge why lines are collected as soon as
+  they are added to d-why.js (test.js REC-WHY then fails on an unexpected group until they are recorded). It stops before recording when the
+  projected all-audio total passes AUDIO_FAIL less 500,000 (32,500,000 now; 129 bytes a character, measured on 12 sample lines). Files already
+  made are skipped, so a rerun resumes. Spoken text is the approved text exactly; no line needed a spoken form (numbers, degrees, "St." and
+  "a.m." are read right by the voice, as speech to text confirmed).
+- **Speech to text check**: the first run passed 1,422 and rejected 15, all for one reason: norm() knows the numbers 0 to 10 only, and those
+  lines say 13, 18, 48, 50, 78 percent, 384,000, 1776 ("heard: seventeen seventy six"). discCheck writes every number of the line and of what
+  was heard in words (a year also as said, July 4 also "fourth", % as "percent") and passes when one way is near enough. The 15 were recorded
+  again and passed. **No line is left on the tablet's voice** (DISC_NO_REC is empty).
+- **Recorded**: 1,437 lines, 115,114 characters, 15,215,531 bytes (largest file 19.9 KB): why Nature Trail 337 (338 items, two share a line),
+  Science Lab 437, Star Observatory 341; questions Canyon Trail 158, Volcano Ridge 164. **All audio 11,669,066 -> 26,884,597 bytes** (budget
+  33,000,000); whole app with audio 32.8 MB (limit 40 MB).
+- **Manifest, lazy, hash-keyed**: 1,437 text keys would be about 150 KB and teaches is limited to 400 KB, so src/data/d-disc-audio.js (EN_DISC,
+  17,121 bytes) lists only the file names, and a file is named discH(recipe, voice, text): a 53-bit hash in src/js/52z-discaudio.js, which the
+  tool reads from the app so both compute the same name. discMan gives EN_DISC.lines as a Proxy: a text's name when the manifest has it. Both
+  files are in the lazy part teaches (build.py PARTS), loaded by the Discover and Spanish maps; never at start.
+- **say()** (12-speech.js, start-up): tchM(t) picks EN_DISC for a line it holds, else EN_TEACH / EN_TEACH0 as before; tchSay passes that
+  manifest on (it.m), so esaPlay takes the file from audio/disc/. So a recorded Discover line plays like a teacher line: queued behind the cheer,
+  the tablet's voice if the file fails (never tried again this session), with ENA.off, "Tablet voice", no Opus, or before teaches loads.
+  index.html 999,602 -> 999,763; start-up 2,499,333 -> 2,499,494 (limit 2,500,000). teaches 333,298 -> 352,115.
+- **Service worker**: build.py lists audio/disc in AF (cached after activation with the others) and its Range rule answers audio/disc from the
+  cache. 4,864 recordings in all.
+- **Tests**: new test.js "recorded Discover lines REC-WHY" (every collected line recorded, the hash of its text, found by EN_DISC by text, no
+  stray file, mono Ogg Opus, the five groups and no other, at least 1,437 lines, all audio under AUDIO_FAIL; discH the same in app and tool;
+  manifest and functions only in teaches, under 25 KB; sw.js AF and Range rule; say() in a stand-in browser: a why line and a DISC-46 question
+  play their files, a teacher line still EN_TEACH's, the tablet's voice for a line not recorded, ENA.off, Tablet voice, a failed file and
+  before teaches). Smoke WHY-LAB now checks each right-answer line plays its audio/disc file; new smoke segment DISC-46 (Hear it on Canyon Trail
+  at grade 4 and Volcano Ridge at grade 6 plays the question's recording; with Tablet voice no file); SW-AUDIO checks the Discover files are
+  cached, a Range request is answered 206 from the cache and a why line plays its file. **Expected values changed**: TEACH-4's and REC-198's
+  all-audio totals count audio/disc too; smoke P6-02's list of the recordings the worker must cache includes EN_DISC's files (it compared
+  "have === want", and the cache now holds the Discover files too). P3-15's word harvest leaves d-disc-audio.js out as it does the other manifests (a base-36 file name is "eter",
+  which made "tree" two words). No threshold, hash, KNOWN list or fixture changed. CONTRIBUTING 3.3 and the d-why.js header say the lines are
+  recorded.
+- **Checks**: `bash tools/check.sh`: build, contrast, token guard, test-1, test-2, 10 smoke shards (389 steps), a11y, perf, sizes pass; test-t
+  failed P3-15 only (the harvest above), fixed, and P3-15 passes. `--seg WHY-LAB,DISC-46,SW-AUDIO` OK (each played an audio/disc file);
+  `--seg EN-PRAISE,TEACH-4,STORIES-7,core,DEEP-15,P6-02` OK after the P6-02 list change. test.js REC-WHY, ES-AUDIO, EN-PRAISE, TEACH-4,
+  REC-198, AUDIO-12, A11b, A11c, sizes, WHY-LAB, DISC-46, TEACH-5S, DEEP-15, the service worker checks: pass.
+
 ### WHY-2: Nature Trail's and Star Observatory's approved "why" lines, the coal line, four question fixes (v203, 2026-11-28, Claude; branch relD-why from 0d9f228, not merged)
 - **Why**: docs/drafts/OWNER-DECISIONS-2026-11-28.md, "Review page, third batch": the owner approved the Nature Trail lines (338,
   docs/drafts/WHY-NATURE-READ.md), the Star Observatory lines (341, docs/drafts/WHY-COSMOS-READ.md), the Science Lab coal line and the

@@ -13421,11 +13421,12 @@ run('word search and unscramble P3-15',()=>{
   const DATAB=fs.existsSync(path.join(ROOT,DATA_FILE))?fs.readFileSync(path.join(ROOT,DATA_FILE),'utf8'):'';
   // every word the app's lists hold: all the data files and the word lists of 20-words.js (sentences, passages, riddles too)
   // ES-AUDIO: not the recordings' manifest (its text is in d-es*.js already; its hex file names are not words); REC-ALL: nor the teacher
-  // manifest, for the same reason (its 1289 hex file names spell "eeb" and the like; its lines are lesson text, not word lists)
+  // manifest, for the same reason (its 1289 hex file names spell "eeb" and the like; its lines are lesson text, not word lists); REC-WHY: nor
+  // the Discover manifest d-disc-audio.js (its 1437 base-36 file names are not words: one is "eter")
   // CONTENT-01: the rude lists are kept in ROT13 in the source; harvest them decoded, as the words they were before
   const unrotH=x=>x.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
   const decRude=t=>t.replace(/unrot\('([^']*)'\)/g,(m,x)=>unrotH(x)).replace(/  rude: \(s =>[\s\S]*?\n  more:/,m=>m.replace(/'([^']*)'/g,(q,x)=>"'"+unrotH(x)+"'"));
-  const HARVEST=decRude(fs.readdirSync(path.join(SRC,'data')).filter(n=>n!=='d-es-audio.js'&&n!=='d-teach-audio.js'&&n!=='d-teach-start.js'&&n!=='d-story-audio.js').map(n=>fs.readFileSync(path.join(SRC,'data',n),'utf8')).join(' ')+fs.readFileSync(path.join(SRC,'js','20-words.js'),'utf8'));
+  const HARVEST=decRude(fs.readdirSync(path.join(SRC,'data')).filter(n=>n!=='d-es-audio.js'&&n!=='d-teach-audio.js'&&n!=='d-teach-start.js'&&n!=='d-story-audio.js'&&n!=='d-disc-audio.js').map(n=>fs.readFileSync(path.join(SRC,'data',n),'utf8')).join(' ')+fs.readFileSync(path.join(SRC,'js','20-words.js'),'utf8'));
   const body=function(HARVEST){
     const out=[],bad=m=>{if(out.length<40&&!out.includes(m))out.push(m)};
     const J=JSON.stringify,days=['2026-6-1','2026-6-2','2026-6-3','2026-6-4','2026-6-5'];
@@ -23112,7 +23113,7 @@ run('recorded teacher lines TEACH-4',()=>{
   for(const f of files){const b=fs.readFileSync(path.join(dir,f));total+=b.length;big=Math.max(big,b.length);if(!used.has(f))p.push(EA.TEACH_DIR+f+' is not in the manifest');
     const h=b.indexOf('OpusHead');if(b.slice(0,4).toString()!=='OggS'||h<0||h>80||b[h+9]!==1)p.push(EA.TEACH_DIR+f+' is not mono Ogg Opus');
     if(b.length<600||b.length>AUDIO_FILE_FAIL)p.push(EA.TEACH_DIR+f+' is '+b.length+' bytes')}
-  const sum=d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).reduce((s,f)=>s+fs.statSync(path.join(ROOT,d,f)).size,0):0,all=sum('audio/es')+sum('audio/en')+total+sum('audio/story'); // REC-198: and the recorded stories
+  const sum=d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).reduce((s,f)=>s+fs.statSync(path.join(ROOT,d,f)).size,0):0,all=sum('audio/es')+sum('audio/en')+total+sum('audio/story')+sum('audio/disc'); // REC-198: and the recorded stories; REC-WHY: and the Discover lines
   if(all>AUDIO_FAIL)p.push('the recordings are '+all+' bytes, over the '+AUDIO_FAIL+' limit');
   // 2. the lines are the app's: the little pet's own lines, the end card, the reasons, the batch 4 instructions, and (REC-ALL) every lesson's fixed
   //    sentences at every age; never a digit; no cheer twice
@@ -26858,7 +26859,7 @@ run('recorded stories and new Spanish words REC-198',()=>{
   for(const f of files){const b=fs.readFileSync(path.join(dir,f));bytes+=b.length;if(!used.has(f))p.push(EA.STORY_DIR+f+' is not in the manifest');
     if(!opus(b))p.push(EA.STORY_DIR+f+' is not mono Ogg Opus');if(b.length<600||b.length>AUDIO_FILE_FAIL)p.push(EA.STORY_DIR+f+' is '+b.length+' bytes (600 to '+AUDIO_FILE_FAIL+')')}
   // 4. the budget: all the audio under AUDIO_FAIL; the word taps only with STORY_MARGIN of it left
-  const sum=d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).reduce((s,f)=>s+fs.statSync(path.join(ROOT,d,f)).size,0):0,all=['es','en','teach','story'].reduce((s,d)=>s+sum('audio/'+d),0);
+  const sum=d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).reduce((s,f)=>s+fs.statSync(path.join(ROOT,d,f)).size,0):0,all=['es','en','teach','story','disc'].reduce((s,d)=>s+sum('audio/'+d),0);
   if(all>AUDIO_FAIL)p.push('all the recordings are '+all+' bytes, over the '+AUDIO_FAIL+' limit');
   if(nW&&all>AUDIO_FAIL-EA.STORY_MARGIN)p.push('the word taps are recorded with less than '+EA.STORY_MARGIN+' bytes of the budget left ('+all+')');
   // 5. the build: the manifest rides in teachrd (not at start); sw.js fills every story file after install and answers a Range request from its cache
@@ -26878,6 +26879,62 @@ run('recorded stories and new Spanish words REC-198',()=>{
     S2("hush();S.cheerV='mix';ENA.off=true");log.length=0;S2(`st7Say(${JSON.stringify(q)})`);if(log.join()!=='speak '+q)p.push('ENA.off: '+log.join(' | '))}
   catch(e){p.push('st7Say could not be run: '+String(e.stack||e).split('\n').slice(0,2).join(' | '))}
   return{problems:p,note:d15.length+' DEEP-15 Spanish words recorded; '+Object.keys(M.A).length+' of '+stories.length+' stories (word times: '+(Object.keys(M.A).length-est)+' from speech to text, '+est+' estimated), '+Object.keys(M.S.lines).length+' lines, '+nW+' of '+words.size+' words; '+files.length+' files, '+Math.round(bytes/1000)+' KB; all audio '+all+' bytes (budget '+AUDIO_FAIL+', '+(AUDIO_FAIL-all)+' left)'};
+});
+
+// ---- REC-WHY: the Discover why lines and the DISC-46 question lines in the recorded teacher voice (owner decisions 2026-11-29; audio 33 MB) ----
+// tools/en-audio.js --disc collects them as the app builds them (q.after from DWHY, q.say of the DISC-46 items) and records them in luna at
+// speed 1.0, audio/disc/; the manifest EN_DISC (src/data/d-disc-audio.js, part teaches) lists file names only, found by discH of the text
+run('recorded Discover lines REC-WHY: every why line and DISC-46 question recorded, a lazy hash-keyed manifest, say() plays it',()=>{
+  const p=[],EA=require('./en-audio.js'),E=require('./es-audio.js'),vm=require('vm'),rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),dir=path.join(ROOT,EA.DISC_DIR);
+  const ctx=E.loadApp(),lines=EA.collectDisc(ctx),M=vm.runInContext('typeof EN_DISC=="undefined"?null:EN_DISC',ctx),files=fs.existsSync(dir)?fs.readdirSync(dir).sort():[];
+  if(!M)return{problems:['no EN_DISC: run node tools/en-audio.js --disc']};
+  if(M.dir!==EA.DISC_DIR||M.voice!==EA.DISC_VOICE||M.f!==EA.DISC_FORMAT||M.ext!=='.ogg')p.push('EN_DISC: dir '+M.dir+', voice '+M.voice+', recipe '+M.f);
+  // the tool names files with the app's own hash
+  for(const t of ['A tree is alive.','Ünïcode — “quotes”',''])if(vm.runInContext('discH('+JSON.stringify(t)+')',ctx)!==EA.discH(t))p.push('discH differs between the app and the tool for '+JSON.stringify(t));
+  // 1. every line collected has its file (the hash of its recipe, voice and text) and EN_DISC finds it by its text; no other file
+  const groups={},used=new Set();let total=0,big=0;
+  for(const [k,o] of lines){const g=o.from[0];groups[g]=(groups[g]||0)+1;const f=M.lines[k];
+    if(!f){p.push('no recording for "'+k+'" ('+g+'): run node tools/en-audio.js --disc');continue}
+    if(f!==EA.discFileOf(k))p.push('"'+k+'": file '+f+' is not the hash of its text');else if(!files.includes(f+'.ogg'))p.push(EA.DISC_DIR+f+'.ogg is missing');else used.add(f+'.ogg')}
+  if(M.n!==lines.size)p.push('EN_DISC lists '+M.n+' files for '+lines.size+' lines');
+  for(const f of files){const b=fs.readFileSync(path.join(dir,f));total+=b.length;big=Math.max(big,b.length);if(!used.has(f))p.push(EA.DISC_DIR+f+' is not in the manifest');
+    const h=b.indexOf('OpusHead');if(b.slice(0,4).toString()!=='OggS'||h<0||h>80||b[h+9]!==1)p.push(EA.DISC_DIR+f+' is not mono Ogg Opus');
+    if(b.length<600||b.length>AUDIO_FILE_FAIL)p.push(EA.DISC_DIR+f+' is '+b.length+' bytes')}
+  // 2. the groups: the three live worlds' why lines and both DISC-46 worlds' questions (REC-WHY 2026-11-29: 1,437 lines less those held back),
+  //    and every choice item of those worlds with a line has it recorded (checked above line by line)
+  const want=['why: Nature Trail','why: Science Lab','why: Star Observatory','question: Canyon Trail','question: Volcano Ridge'];
+  for(const g of want)if(!(groups[g]>100))p.push('group '+g+': '+(groups[g]||0)+' lines');
+  for(const g in groups)if(!want.includes(g))p.push('an unexpected group (a new world\'s why lines? record them with the owner\'s go-ahead): '+g+' '+groups[g]);
+  if(lines.size+EA.DISC_NO_REC.size<1437)p.push(lines.size+' lines (+'+EA.DISC_NO_REC.size+' held back), want 1437 or more');
+  const sum=d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).reduce((s,f)=>s+fs.statSync(path.join(ROOT,d,f)).size,0):0,all=['es','en','teach','story','disc'].reduce((s,d)=>s+sum('audio/'+d),0);
+  if(all>AUDIO_FAIL)p.push('the recordings are '+all+' bytes, over the '+AUDIO_FAIL+' limit');
+  // 3. the build: the manifest and its two functions ride in the lazy part teaches, never at start; sw.js precaches every file and answers a Range request
+  for(const f of ['52z-discaudio.js','d-disc-audio.js'])if(partOf(f)!=='teaches'||!LAZY.includes('teaches'))p.push(f+' is not in the lazy part teaches');
+  for(const f of ['index.html',...START_FILES])if(/const EN_DISC=|function discMan/.test(rd(f)))p.push(f+' (start-up) carries the Discover manifest');
+  const tf='teaches.'+BUILD_VER+'.js';if(!rd(tf).includes('const EN_DISC=discMan(')||(rd(tf).match(/const EN_DISC=discMan\(/g)||[]).length!==1)p.push(tf+' does not carry EN_DISC once');
+  const mb=fs.statSync(path.join(SRC,'data','d-disc-audio.js')).size;if(mb>25000)p.push('src/data/d-disc-audio.js is '+mb+' bytes (want at most 25,000: names only)');
+  const sw=rd('sw.js'),af=((sw.match(/const AF=\[([^\]]*)\]/)||[])[1]||'').split(',').filter(Boolean).map(s=>s.replace(/'/g,'')).filter(u=>u.startsWith('./'+EA.DISC_DIR));
+  if(JSON.stringify(af)!==JSON.stringify(files.map(f=>'./'+EA.DISC_DIR+f)))p.push('sw.js AF does not list exactly the '+files.length+' Discover recordings ('+af.length+')');
+  if(!/\\\/audio\\\/disc\\\//.test(sw))p.push('sw.js: a Range request for a Discover recording is not answered from the cache');
+  // 4. say() in a stand-in browser: a why line and a DISC-46 question play their file; a teacher line still plays EN_TEACH's; the tablet's voice
+  //    with recordings off, for "Tablet voice", when the file fails, for a line not recorded, and before teaches loads (EN_DISC undefined)
+  const R=t=>vm.runInContext(t,ctx),w=R("(()=>{for(let s=1;s<200;s++){const q=genQ('sci_life',2,s);if(q.after)return q.after}})()"),dq=[...lines.keys()].find(k=>lines.get(k).from[0]=='question: Canyon Trail');
+  const log=[];class FakeAudio{constructor(){this.dataset={}}canPlayType(t){return/opus/.test(t)?'probably':''}play(){log.push('play '+this.src);return Promise.resolve()}pause(){}}
+  const env={Audio:FakeAudio,window:{speechSynthesis:1},SpeechSynthesisUtterance:function(t){this.text=t},speechSynthesis:{getVoices:()=>[{lang:'en-US'}],speak:u=>{log.push('speak '+u.text);setTimeout(()=>u.onend&&u.onend(),0)},cancel(){},speaking:false,pending:false}};
+  try{const s=E.loadApp(null,env),S2=t=>vm.runInContext(t,s),pl=k=>'play '+M.dir+M.lines[k]+M.ext;S2("S.voice=true;CLIPS=[];ENA.t=0");
+    for(const k of [w,dq]){S2('hush()');log.length=0;S2('say('+JSON.stringify(k)+')');if(log.join('|')!==pl(k))p.push('say() of "'+k+'": '+log.join(' | '))}
+    S2('hush()');log.length=0;S2("say('Can you fix it?')");if(!/^play audio\/teach\//.test(log.join('|')))p.push('a teacher line with EN_DISC loaded: '+log.join(' | '));
+    S2('hush()');log.length=0;S2("say('A line nobody recorded, said by the tablet.')");if(log.join('|')!=='speak A line nobody recorded, said by the tablet.')p.push('a line not recorded: '+log.join(' | '));
+    S2('ENA.off=true;hush()');log.length=0;S2('say('+JSON.stringify(w)+')');if(log.join()!=='speak '+w)p.push('ENA.off: '+log.join(' | '));S2('ENA.off=false');
+    S2("S.cheerV='tts';hush()");log.length=0;S2('say('+JSON.stringify(w)+')');if(log.join()!=='speak '+w)p.push('Tablet voice: '+log.join(' | '));S2("S.cheerV='mix'");
+    S2('hush()');log.length=0;S2('say('+JSON.stringify(w)+')');S2('ESA.au').onerror();if(log.pop()!=='speak '+w)p.push('a failed file did not fall back to the voice: '+log.join(' | '));
+    S2('hush()');log.length=0;S2('say('+JSON.stringify(w)+')');if(log.join()!=='speak '+w)p.push('after a failed file, the line again: '+log.join(' | '));
+  }catch(e){p.push('say() could not be run: '+String(e.stack||e).split('\n').slice(0,2).join(' | '))}
+  try{const s0=E.loadApp(E.appSource().replace('const EN_DISC=','const EN_DISC_NOT_LOADED='),env),S0=t=>vm.runInContext(t,s0);S0("S.voice=true;CLIPS=[];ENA.t=0");
+    log.length=0;S0('say('+JSON.stringify(w)+')');if(log.join('|')!=='speak '+w)p.push('before teaches: '+log.join(' | '))}
+  catch(e){p.push('say() before teaches could not be run: '+String(e.stack||e).split('\n').slice(0,2).join(' | '))}
+  if(!/if\(q\.after\)say\(q\.after,null,q\.afterLang\)/.test(rd('src/js/50-round.js'))||!/\$\('#spk'\)\.onclick=e=>say\(q\.say,/.test(rd('src/js/50-round.js')))p.push('50-round.js no longer says q.after and q.say through say()');
+  return{problems:p,note:lines.size+' lines ('+Object.entries(groups).map(([g,n])=>g+' '+n).join(', ')+'), '+EA.DISC_NO_REC.size+' held back, '+files.length+' files, '+total+' bytes, largest '+Math.round(big/100)/10+' KB; manifest '+mb+' bytes; all audio '+all+' bytes (budget '+AUDIO_FAIL+')'};
 });
 
 
