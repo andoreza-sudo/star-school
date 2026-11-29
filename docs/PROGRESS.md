@@ -540,6 +540,35 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### REC-WHY: the Discover why lines and the DISC-46 questions, dry run only: over the 23 MB stop line, nothing recorded (v203, 2026-11-29, Claude; branch relE-rec from 4cba319, not merged)
+- **Why**: docs/drafts/OWNER-DECISIONS-2026-11-28.md "Recordings" (2026-11-29): record the live Discover why lines (Science Lab, Nature Trail,
+  Star Observatory) and the Canyon Trail and Volcano Ridge question lines in the app's recorded voice; audio budget 24 MB. Instruction for this
+  chunk: dry run first, and stop if the projected all-audio total passes 23,000,000 bytes.
+- **Voice chosen**: no Discover question or why line is recorded anywhere (EN_TEACH has none; Discover is the tablet's voice everywhere), so the
+  teacher voice luna at the older pet's speed 1.0 (REC-ALL's TEACH_SPEED_BIG), folder audio/disc/.
+- **Tool**: `node tools/en-audio.js --disc --dry` (collectDisc, discMain). It builds every bank question as the app does (bankBuild, DEEP-15 and
+  DISC-46 added whatever their gates say): every q.after from DWHY is a why line (filled geo_us templates each their own line), and q.say of
+  every DISC-46 item (what Hear it says) is a question line. So the why lines of Discovery Garden, Canyon Trail and Volcano Ridge are picked up as
+  soon as their approved lines are in d-why.js. It stops (exit 1) when the projection passes DISC_LIMIT = 23,000,000. Bytes a character: 129,
+  measured on 12 sample lines (3 per group) recorded with luna at speed 1.0 into the scratch folder only (113,479 bytes / 880 characters; every
+  sample passed speech to text); the REC-2 speed-1.0 files fit 120 a character plus 596 a file, the same total within 1%.
+- **Dry run** (1,437 lines, 115,114 characters, about 14,849,706 bytes): why Nature Trail 337 lines (338 items, two share a line), 19,449
+  characters, ~2.51 MB; why Science Lab 437, 41,032, ~5.29 MB; why Star Observatory 341, 34,281, ~4.42 MB; questions Canyon Trail 158, 9,643,
+  ~1.24 MB; questions Volcano Ridge 164, 10,709, ~1.38 MB. All audio 11,669,066 -> about 26,518,772 bytes: over the 23,000,000 stop line and
+  over AUDIO_FAIL (24,000,000); the whole app (code precached 5.93 MB) would be about 32.4 MB, over APP_FAIL (30,000,000). The owner's
+  estimate of about 11 MB was low: the why lines are long (85 characters on average).
+- **So, for the owner**: nothing recorded, no manifest, no app change (say(), sw.js, the teaches part untouched). Choices: (a) raise the audio
+  budget to about 27 MB and the whole app to about 33 MB (and more for the Discovery Garden, Canyon Trail and Volcano Ridge why lines later,
+  roughly 2.5 to 3 MB a world); (b) record part, within 11.3 MB of room: Nature Trail + Science Lab + both DISC-46 worlds (~10.4 MB), or
+  Nature Trail + Star Observatory + DISC-46 (~9.6 MB), or Science Lab + Star Observatory (~9.7 MB); (c) a lower Opus bitrate for these lines
+  (12 kbps: about 11.1 MB, all audio about 22.8 MB, a little less clear).
+- **Plan for the app side once a choice is made** (checked, not built): the manifest cannot hold the full text keys in teaches (1,437 keys are
+  about 150 KB; teaches is at 333 KB of its 400 KB limit, TEACH-5S checks it), so it would list only the file names, named by a short hash the
+  browser can compute from the line, with a lines Proxy that looks a text up by its hash; tchM() in 12-speech.js (index.html, 398 bytes left)
+  would pick that manifest for a line it holds (about 80 bytes); build.py AUDIO and the sw.js Range rule would add audio/disc.
+- **Checks**: test.js ES-AUDIO, EN-PRAISE, TEACH-4 (4), REC-198, AUDIO-12 (2), A11b sizes, A11c, size, WHY-LAB, DISC-46, the service worker
+  checks: 25 of 25 pass. No threshold, hash, KNOWN list, fixture or expected value changed; no build needed (no src change).
+
 ### WHY-2: Nature Trail's and Star Observatory's approved "why" lines, the coal line, four question fixes (v203, 2026-11-28, Claude; branch relD-why from 0d9f228, not merged)
 - **Why**: docs/drafts/OWNER-DECISIONS-2026-11-28.md, "Review page, third batch": the owner approved the Nature Trail lines (338,
   docs/drafts/WHY-NATURE-READ.md), the Star Observatory lines (341, docs/drafts/WHY-COSMOS-READ.md), the Science Lab coal line and the
