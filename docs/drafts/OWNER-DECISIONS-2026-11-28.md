@@ -41,3 +41,10 @@ were approved in chat), and seven small fixes:
 The owner: "We can change the size to 30 mb", then chose "Total to 30 MB" (keep start-up at 2.5 MB). tools/test.js: the whole offline
 app (every precached code file plus every recording) fails over 30,000,000 bytes (APP_FAIL, new); the audio limit 12 -> 24 MB (warn
 10.66 -> 21.32 MB, in proportion). Unchanged: start-up 2.5 MB, index.html 1,000,000 bytes, the 15 MB code ceiling.
+
+## Recordings (2026-11-29)
+
+The owner said "Yes" to recording, in the app's recorded voice instead of the tablet's: the live Discover why lines (Science Lab,
+Nature Trail, Star Observatory), the why lines of Discovery Garden, Canyon Trail and Volcano Ridge once approved, and the Canyon
+Trail and Volcano Ridge question lines (DISC-46, read by the tablet voice since 2026-11-27). Estimated about 11 MB, within the
+24 MB audio limit.
