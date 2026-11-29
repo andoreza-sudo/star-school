@@ -17,7 +17,7 @@ Fixed values used below:
 |------|-------|
 | Information page | `https://whistlestoplearning.com/` (`site/landing.html`; `www.` redirects to it) |
 | The app | `https://app.whistlestoplearning.com/` |
-| Play title | Whistlestop: Kids Math & Reading |
+| Play title | Whistlestop: Math & Reading |
 | TWA start URL | `https://app.whistlestoplearning.com/?src=play` |
 | Package name | `com.whistlestoplearning.app` (**proposed**: confirm it before the first upload; it can never change after that. If you pick another, change `PLAY.PKG` in `src/js/03-play.js` and `package_name` in `.well-known/assetlinks.json`, then rebuild and redeploy) |
 | In-app product | `unlock_all`, one-time, 9.99 USD |
@@ -75,7 +75,7 @@ and goes in the Play listing as the contact e-mail.
 ### 3. Play Console: create the app (Families, ages, content rating)
 1. You need a Google Play developer account and, to sell anything, a **payments profile** (in Play Console, find the payments
    profile under Setup).
-2. Create the app: name **Whistlestop: Kids Math & Reading**, default language English (United States), **App**, **Free** (the
+2. Create the app: name **Whistlestop: Math & Reading**, default language English (United States), **App**, **Free** (the
    unlock is an in-app product), and accept the declarations.
 3. In Play Console, find **App content** (under Policy) and fill in each part:
    - **Privacy policy**: `https://whistlestoplearning.com/privacy.html` (replace `DEVELOPER_NAME` in it first, see the table).
@@ -169,7 +169,7 @@ Play Console says so on its dashboard if it applies.
 
 ### 10. Store listing
 In Play Console, find the **main store listing**:
-- App name: Whistlestop: Kids Math & Reading. Short and full description: say "Free to try, one-time unlock"; no ads, no accounts,
+- App name: Whistlestop: Math & Reading. Short and full description: say "Free to try, one-time unlock"; no ads, no accounts,
   works offline.
 - Icon 512 x 512 (`docs/brand/store/icon-512.png`: 32-bit, full bleed, no transparency; not the app's own `icon-512.png`, whose corners
   are transparent), the feature graphic (`docs/brand/store/feature-1024x500.png`), phone and tablet screenshots from `node tools/shots.js` (and
