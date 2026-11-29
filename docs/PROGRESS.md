@@ -540,6 +540,26 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### MERGE-WHY3: relF-why merged onto REC-WHY; why lines in their own lazy part; the 377 new Discover lines recorded (v203, 2026-11-29, Claude)
+- **Merge**: relF-why (WHY-3) onto relE-rec (REC-WHY, 2ba6527). d-why.js keeps WHY-3's tables for all six worlds and header, with REC-WHY's
+  "Recorded" note; build.py keeps REC-WHY's manifest files in teaches and audio/disc in AUDIO and sw.js; smoke WHY-LAB keeps both sides
+  (WHY-3's six stops, REC-WHY's check that each right-answer line plays its audio/disc file) and REC-WHY's DISC-46 segment; both log entries
+  below kept. Generated files rebuilt (tools/build.py).
+- **SPLIT-WHY**: with every world's lines teaches would be 410,113 bytes (warning 400,000). d-why.js is now the lazy part **discwhy** (last in
+  PARTS, LAZY and LAZY_PARTS; appFiles lists DISCWHY_VER); the map hooks (46-home.js, after d46Warm) load it for the Discover map beside
+  teaches (`if(p=='disc')partLoad('discwhy')`). DWHY is standalone; until the part is in a question has no line, as before teaches loaded. The
+  recordings' manifest EN_DISC stays in teaches (Hear it on a DISC-46 stop needs only teaches). Sizes: teaches 227,192, discwhy 187,591;
+  index.html 999,763 -> 999,944 (limit 1,000,000); start-up 2,499,494 -> 2,499,689 (limit 2,500,000).
+- **Recorded** (owner decisions 2026-11-29; `node tools/en-audio.js --disc --dry` projected 31,333,549, stop line 32,500,000): 377 lines,
+  34,488 characters: why Discovery Garden 134, Canyon Trail 117, Volcano Ridge 125, and the changed Star Observatory axis line (23.5
+  degrees); the old 23-degree recording was removed by the tool. Speech to text: 0 failed, **no line left on the tablet's voice**. Manifest
+  1,813 lines, 21,474 bytes; audio/disc 1,813 files, 19,706,133 bytes. **All audio 26,884,597 -> 31,375,199** (budget 33,000,000; over
+  AUDIO_WARN 29,310,000, a note only); 5,240 recordings.
+- **Tests changed** (part layout and recording counts, each with a comment): LAZY / appFiles / NOT_GAME lists in test.js and smoke.js
+  (P6-02, A11b; test PARTS and appFiles orders; smoke A11's and P6-02's lazy-part lists and part counts) gain discwhy; WHY-LAB's d-why.js part check reads discwhy and that the Discover map loads it; REC-WHY's groups are the
+  eight (six worlds' why lines, two worlds' questions), at least 1,813 lines; smoke SW-AUDIO's say() of a why line loads discwhy too.
+  CONTRIBUTING 3.3 lists discwhy. No threshold, hash, KNOWN list or fixture changed.
+
 ### REC-WHY: the Discover why lines and the Canyon Trail and Volcano Ridge questions in the recorded teacher voice (v203, 2026-11-29, Claude; branch relE-rec from 4cba319, not merged)
 - **Why**: docs/drafts/OWNER-DECISIONS-2026-11-28.md "Recordings" (2026-11-29): the live Discover why lines (Science Lab, Nature Trail, Star
   Observatory) and the DISC-46 question lines in the app's recorded voice instead of the tablet's. A first dry run (commit ae0f9b1) projected
@@ -586,6 +606,32 @@ Things noticed while working that are outside the current chunk. One line each, 
   failed P3-15 only (the harvest above), fixed, and P3-15 passes. `--seg WHY-LAB,DISC-46,SW-AUDIO` OK (each played an audio/disc file);
   `--seg EN-PRAISE,TEACH-4,STORIES-7,core,DEEP-15,P6-02` OK after the P6-02 list change. test.js REC-WHY, ES-AUDIO, EN-PRAISE, TEACH-4,
   REC-198, AUDIO-12, A11b, A11c, sizes, WHY-LAB, DISC-46, TEACH-5S, DEEP-15, the service worker checks: pass.
+### WHY-3: Discovery Garden's, Canyon Trail's and Volcano Ridge's approved "why" lines, the stove question, the axis line (v203, 2026-11-29, Claude; branch relF-why from 9b9467e, not merged)
+- **Why**: docs/drafts/OWNER-DECISIONS-2026-11-28.md, "Review page, fourth batch" (approved 2026-11-29): the why lines of Discovery Garden
+  (134, docs/drafts/WHY-GARDEN-READ.md), Canyon Trail (117, WHY-CANYON-READ.md) and Volcano Ridge (125, WHY-RIDGE-READ.md), and two fixes.
+- **What**: WHY-LAB's mechanism, unchanged (DWHY code untouched), for the last three Discover worlds: src/data/d-why.js (lazy part teaches)
+  gains 18 DWHY_T tables, one per stop: d_garden (DEEP-15: sci_plant, sci_wx, sci_rock, sci_mach, civ_past, civ_work level 1) and d_canyon /
+  d_ridge (DISC-46: sci_enr, sci_lite, sci_shape, sci_part, civ_gov4, civ_reg; sci_web, sci_deep, sci_storm, sci_wres, civ_river, civ_class
+  level 1). Every choice item of the 18 stops gets its approved line word for word as `q.after` with its wait `q.aw`, keyed by skill, level and
+  the exact question (no question repeats within these stops, so no question#answer keys). Generated from the three files and checked row by
+  row against the data rows (all 376 questions and answers equal, in order). Every Discover world now has its lines (33 stops). Sort, match and
+  order items get none. Line text kept stable for relE-rec (tools/en-audio.js --disc, hash-keyed): nothing recorded here, audio/ untouched.
+- **Fixes (B)**: (1) d-deep15.js:188 "Long ago, people cooked over a fire. Today many people cook on a ___." (was "in a"; lazy part teaches,
+  +0 bytes); the Garden line's key, the WHY-GARDEN-READ.md question column (status line and "items worth a look" note) and DEEP15-READ.md D136
+  follow. (2) Star Observatory sci_earth 3 axis line: "Earth's axis is tilted about 23.5 degrees. The tilt keeps pointing the same way all
+  year, which gives us seasons." (was 23); WHY-COSMOS-READ.md row 63 updated, noted in its status line and its note, owner approval 2026-11-29.
+- **Sizes**: teaches.v203.js 333,298 -> 391,223 (+57,925; warning 400,000; no split needed). Start-up unchanged 2,499,333 (index.html 999,602,
+  gen 378,301, gen2 399,938, data 721,492).
+- **Tests changed**: KINDS2 mix K2.off pin sci_earth3 6af36b714a31 -> ac0e7d4d27ba (tools/lib/kinds2-seeds.json, comment in test.js): with
+  the old axis line put back and everything else kept, the check passes with 6af36b714a31 (run). The new stops have no pins.
+- **Checks extended**: test.js "WHY-LAB" reads all six approved files: every approved line on exactly one item, word for word; at most 16
+  words in Discovery Garden, 22 in Canyon Trail and Volcano Ridge; every choice item of the 33 stops has its line (d_garden 134, d_canyon 117,
+  d_ridge 125); none elsewhere; seeded draws with K2 on and off; bankRebuild keeps the line; the question the same without the part; the axis
+  line is the owner's words in OWNER-DECISIONS (fourth batch). Mutation run: a changed Garden line and a changed Ridge question both fail it.
+  Smoke "WHY-LAB" also plays Seeds & Plants (1st grade), Energy at Work (4th) and Food Webs & Balance (6th) by real taps.
+- **Checks run**: test.js 3 shards: all pass after the one re-pin (the only failure before it); WHY-LAB, KINDS2 mix, CONTENT-01, DEEP-15,
+  DISC-46, R-01d, P2-36, P2-37, AUD-DISC, AUD-DISC-W, RELB-MAPS, size and code split checks pass. Smoke WHY-LAB, DEEP-15, R-01d: smoke OK
+  (no console errors, no network requests). There is no DISC-46 smoke segment.
 
 ### WHY-2: Nature Trail's and Star Observatory's approved "why" lines, the coal line, four question fixes (v203, 2026-11-28, Claude; branch relD-why from 0d9f228, not merged)
 - **Why**: docs/drafts/OWNER-DECISIONS-2026-11-28.md, "Review page, third batch": the owner approved the Nature Trail lines (338,

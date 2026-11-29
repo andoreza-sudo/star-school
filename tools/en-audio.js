@@ -408,7 +408,7 @@ async function storyMain(dry, wantWords) {
 }
 
 /* REC-WHY (owner decisions 2026-11-29, docs/drafts/OWNER-DECISIONS-2026-11-28.md "Recordings": record them; audio budget 24 MB, then 33 MB):
-   the live Discover "why" lines (q.after, set by DWHY in src/data/d-why.js, part teaches) and the Canyon Trail and Volcano Ridge question
+   the live Discover "why" lines (q.after, set by DWHY in src/data/d-why.js, part discwhy) and the Canyon Trail and Volcano Ridge question
    lines (DISC-46: q.say of every item of src/data/d-disc46.js, what the Hear it button says), in the app's recorded voice, not the tablet's.
    Voice: no Discover question or why line was recorded anywhere (Discover was the tablet's voice everywhere), so the teacher voice luna at
    the older pet's speed 1.0 (REC-ALL's TEACH_SPEED_BIG), in its own folder audio/disc/.

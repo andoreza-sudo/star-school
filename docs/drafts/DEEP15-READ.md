@@ -218,7 +218,7 @@ World: **Discovery Garden**, after Nature Trail. Grade 1 and 2 children start he
 | D133 | Long ago, people washed clothes by hand on a ___. | washboard | washing machine; dishwasher; vacuum |  | Chores long ago. |
 | D134 | Which of these is from long ago? | a horse-drawn wagon | a tablet computer; a cell phone; a video game |  | Telling old things from new ones. |
 | D135 | Which one did people NOT have long ago? | cell phones | candles; horses; books | Candles, horses and books are very old. Which one needs a battery and a signal? | Telling old things from new ones. Candles, horses and books were all around long ago. |
-| D136 | Long ago, people cooked over a fire. Today many people cook in a ___. | microwave oven | washboard; candle; icebox |  | Then and now. The wrong answers are long-ago things. |
+| D136 | Long ago, people cooked over a fire. Today many people cook on a ___. | microwave oven | washboard; candle; icebox |  | Then and now. The wrong answers are long-ago things. |
 | D137 | Long ago, people used a spinning wheel to make ___. | yarn | bread; soap; paper |  | A spinning wheel twists wool or cotton into yarn and thread. |
 | D138 | Long ago, there were no big supermarkets. Many families got food by ___. | growing it on a farm | ordering it on a computer; driving to a big store; using a vending machine |  | Farm life long ago. |
 | D139 | What did children play long ago that children still play today? | tag | tablet games; phone games; online games |  | Some things stay the same over time (D2.His.2.K-2). |

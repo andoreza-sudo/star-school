@@ -2525,7 +2525,7 @@ function bankBuild(id,it,pass){
   const form=it.form||'choice';
   let pic0;const pic=it.em?`<div class="bpic bem">${picFor(it.em[0],it.em[1])}</div>`:it.pic&&ICONS[it.pic]?`<div class="bpic">${ico(it.pic,64)}</div>`
     :it.grid?`<div class="bpic bgrid">${VIZ.coordGrid(it.grid)}</div>`:typeof DPIC=='function'&&!pass&&(pic0=DPIC(id,it,form))?`<div class="bpic">${pic0}</div>`:''; // R-01d: the grid the question talks about
-  // part teaches, none until it loads: DPIC (d-art-h.js, RELB-MAPS) a Discover map or diagram, DWHY (d-why.js) q.after
+  // part teaches, none until it loads: DPIC (d-art-h.js, RELB-MAPS) a Discover map or diagram, DWHY (d-why.js, part discwhy) q.after
   let q;
   if(form=='spell'){
     const w=it.a,abc='abcdefghijklmnoprstuw';

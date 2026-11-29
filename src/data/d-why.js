@@ -1,10 +1,12 @@
-/* ---------- WHY: the Discover "why" lines of Nature Trail (d_nature, Pre-K and K), Science Lab (d_lab, grade 3) and Star Observatory
-   (d_cosmos, grade 5), part teaches (the Discover map loads it). Made from docs/drafts/WHY-NATURE-READ.md, WHY-LAB-READ.md and
-   WHY-COSMOS-READ.md (each: reviewed owner 2026-11-28, every line approved as written; the coal line of sci_earth 2 #33 in the words
-   approved 2026-11-28), each line and template word for word. Recorded (REC-WHY, owner decision 2026-11-29: audio/disc/, EN_DISC).
+/* ---------- WHY: the Discover "why" lines of Nature Trail (d_nature, Pre-K and K), Science Lab (d_lab, grade 3), Star Observatory
+   (d_cosmos, grade 5) and (WHY-3) Discovery Garden (d_garden, grades 1-2; DEEP-15), Canyon Trail (d_canyon, grade 4) and Volcano Ridge
+   (d_ridge, grade 6; DISC-46), part discwhy (SPLIT-WHY: the Discover map loads it beside teaches). Made from docs/drafts/WHY-NATURE-READ.md, WHY-LAB-READ.md,
+   WHY-COSMOS-READ.md (reviewed owner 2026-11-28; the coal line of sci_earth 2 #33 in the words approved 2026-11-28, the axis line of
+   sci_earth 3 in those of 2026-11-29), WHY-GARDEN-READ.md, WHY-CANYON-READ.md and WHY-RIDGE-READ.md (reviewed owner 2026-11-29), each line
+   and template word for word. Recorded (REC-WHY, owner decision 2026-11-29: audio/disc/, EN_DISC).
    DWHY(id, item, q) (called by bankBuild, 37-bank.js, for every bank question) sets q.after, the line the round says after the answer
    (50-round.js: after the cheer on a right answer; in place of "The answer is ..." after the second miss), and q.aw, the extra time
-   before the next question so the line is heard to its end. Only the choice items of the fifteen stops of the three worlds get a line,
+   before the next question so the line is heard to its end. Only the choice items of the 33 stops of the six worlds get a line,
    by skill and level, then the exact question text (question#answer where a stop asks one question with several answers: "Which
    one is alive?"); the geo_us 1 rows built from the state tables (d-disc2-soc.js) fill their row type's template from the row's
    question and answer. Nature Trail's "(grade 1+)" rows (RELA-YOUNG) have their line for the 1st graders who meet them. Sort, match,
@@ -760,7 +762,7 @@ Earth spins once on its axis about every ___.|Earth spins once on its axis about
 Earth travels once around the Sun in about ___.|Earth travels once around the Sun in about 365 days. That trip is one year.
 Day and night are caused by Earth's ___.|Day and night are caused by Earth's rotation. As Earth spins, your side turns toward the Sun, then away.
 The seasons are caused mainly by Earth's ___ as it travels around the Sun.|The seasons come mainly from Earth's tilt. The half tipped toward the Sun gets more direct sunlight and has summer.
-Earth's axis is tilted about ___ degrees.|Earth's axis is tilted about 23 degrees. The tilt keeps pointing the same way all year, which gives us seasons.
+Earth's axis is tilted about ___ degrees.|Earth's axis is tilted about 23.5 degrees. The tilt keeps pointing the same way all year, which gives us seasons.
 When it is summer in the Northern Hemisphere, it is ___ in the Southern Hemisphere.|Earth's tilt tips one hemisphere toward the Sun while the other tips away. So northern summer is southern winter.
 Earth spins in one direction, so the Sun seems to rise in the ___.|Earth spins from west to east, so the Sun seems to rise in the east and set in the west.
 A year is about 365 and a quarter days, so every four years we add a ___.|Four extra quarter days add up to one whole day, so every four years we add a leap day, February 29.
@@ -980,7 +982,402 @@ Competition between businesses often leads to ___.|Businesses compete to win sho
 A market is any place where buyers and ___ meet.|A market is any place where buyers and sellers meet, from a farm stand to a website.
 Very few of a rare stamp exist and many people want one. Its price is ___.|Very few rare stamps exist and many people want one, so its price is high.
 A shop has too many winter coats left in spring. It may ___ the price to sell them.|A shop with too many coats in spring may lower the price, so shoppers buy them before warm weather.
-Which would make the price of gas go up?|Less gas being supplied while drivers still need it would make the price go up.`
+Which would make the price of gas go up?|Less gas being supplied while drivers still need it would make the price go up.`,
+  // WHY-3: Discovery Garden (d_garden, grades 1-2), Canyon Trail (d_canyon, grade 4), Volcano Ridge (d_ridge, grade 6)
+  'sci_plant 1': `
+Most plants start out as a tiny ___.|Most plants start as a tiny seed. A baby plant waits inside it.
+A seed is planted and watered. What grows out of it first?|A tiny root comes out first. It reaches down to drink water and hold on.
+A young plant that has just come up out of the soil is called a ___.|A seedling is a young plant that just came up out of the soil.
+What does a bean plant grow from?|A bean plant grows from a bean seed planted in the soil.
+Many plants grow flowers. What can a flower make?|A flower makes seeds. Those seeds can grow into new plants.
+A seedling gets water and sunlight for many days. What happens?|With water and sunlight, a seedling grows taller day by day.
+What do plants need to live and grow?|Plants need water and sunlight. Roots drink the water, and leaves catch the light.
+A plant is kept in a dark closet for many days. What will happen to it?|Without light, a plant cannot make its food. It turns pale and weak.
+A plant gets no water for a long time. What happens?|Without water, a plant wilts and droops. Its leaves and stem go soft.
+Water goes into a plant through its ___.|Roots soak up water from the soil and send it up into the plant.
+Plants need light. Where would a plant grow best?|A plant grows best by a sunny window, where lots of light comes in.
+Two plants get the same water. One sits in the sun and one sits in a dark cupboard. Which grows better?|The one in the sun grows better. Plants need light to make their food.
+Plants growing too close together have a hard time. What do they need more of?|Plants need space. Packed too close, they must share the water, light and soil.
+Plants make their own food. What do they use to make it?|Leaves use sunlight, air and water to make food for the plant.
+When you eat a carrot, which part of the plant are you eating?|A carrot is the root. It grows down under the ground.
+When you eat lettuce, which part of the plant are you eating?|Lettuce is the leaves of the plant. We eat its big green leaves.
+When you eat a peanut, you are eating a plant's ___.|A peanut is a seed. Plant one, and a peanut plant can grow.
+An apple is the ___ of an apple tree.|An apple is the fruit of an apple tree. It holds the seeds inside.
+A pea pod holds the plant's ___.|A pea pod holds the plant's seeds. Each little pea is a seed.
+A dandelion seed has a fluffy top. What carries it far away?|The wind carries a dandelion seed far away. Its fluffy top helps it float.
+A burr is a seed with tiny hooks. How does it travel?|A burr's tiny hooks stick to animal fur. The animal carries it to a new place.
+A coconut can float. How can a coconut seed get to a new island?|A coconut floats on water. The sea can carry it to a new island.
+A squirrel buries acorns and forgets some. What can a forgotten acorn do?|An acorn is an oak seed. A forgotten acorn can grow into an oak tree.
+Bees visit flowers. What do they carry from flower to flower that helps make seeds?|Bees carry pollen from flower to flower. Pollen helps flowers make seeds.`,
+  'sci_wx 1': `
+Which tool tells you how hot or cold it is outside?|A thermometer tells how hot or cold it is outside.
+The red line in a thermometer goes up. What does that mean?|When it is getting warmer, the red line in a thermometer goes up.
+A rain gauge is a tool that measures ___.|A rain gauge catches rain, so it measures how much rain fell.
+A windsock is flapping straight out. What does that tell you?|A windsock flaps straight out when it is windy. Strong wind fills it up.
+A forecast tells us ___.|A forecast tells us what the weather will probably be, like rain or sun tomorrow.
+The forecast says it will rain all day. What should you take outside?|An umbrella keeps you dry when the forecast says rain all day.
+The forecast says it will be very cold and snowy. What should you wear?|A warm coat and mittens keep you warm on a cold, snowy day.
+You hear thunder outside. What should you do?|Thunder means lightning is near. Go inside a building to stay safe.
+Why is it not safe to stand under a tall tree in a thunderstorm?|Lightning can hit tall things, like trees. A building is a safer place to be.
+A tornado warning comes on the radio. Where is the safest place to go?|Go to the lowest floor, away from windows. Strong wind can break glass.
+A tornado is a ___.|A tornado is a spinning funnel of wind that reaches down from a storm cloud.
+A hurricane is a giant storm that forms over ___.|A hurricane forms over warm ocean water. The warm water gives the storm its power.
+What happens to a puddle on a hot, sunny day?|The hot sun warms the water, so the puddle dries up into the air.
+You stand in bright sun, then you step under a big leafy tree. Where do you feel cooler?|You feel cooler in the shade. The leafy tree blocks the sun's light.
+Sunlight shines on a rock all afternoon. How does the rock feel?|Sunlight warms what it shines on, so the rock feels warm.
+Which season usually has the most hours of daylight?|Summer has the most hours of daylight. The sun sets late on summer evenings.
+In winter, the sun usually sets ___ than in summer.|In winter, the sun sets earlier than in summer, so the days are shorter.
+What happens in the sky every single day?|Every day, the sun rises in the morning and sets in the evening.
+The Moon seems to change shape. About how long does it take to show all its shapes?|The Moon shows all its shapes in about a month. Then it starts again.
+Where does the sun come up in the morning?|The sun comes up in the east every morning and goes down in the west.
+A thunderstorm is coming. What do the clouds look like?|Storm clouds are tall and dark. They are full of rain.
+Hail is ___.|Hail is balls of ice that fall from storm clouds, even on a warm day.
+A person whose job is to study the weather is a ___.|A meteorologist studies the weather and tells us the forecast.`,
+  'sci_rock 1': `
+Sand is made of tiny pieces of ___.|Sand is made of tiny pieces of rock, broken down by water and wind.
+Which one is the hardest?|A pebble is a small rock, so it is the hardest one.
+A very big rock is called a ___.|A very big rock is called a boulder. It is too big to lift.
+A small, smooth, round rock from a river is a ___.|A pebble is a small, smooth, round rock, like the ones in a river.
+Why are rocks in a river often smooth and round?|Moving water rubs river rocks for a long time. Their sharp edges wear away.
+What is soil good for?|Soil is good for growing plants. Roots hold on and get water there.
+Which animal makes soil better by digging tunnels in it?|An earthworm digs tunnels in soil. The tunnels let air and water reach the roots.
+Which kind of soil is sticky and can be shaped like dough when it is wet?|Clay is sticky when it is wet, so you can shape it like dough.
+You pour water on dry sand. What happens?|Sand has lots of tiny spaces, so water soaks in quickly.
+Fossils are often found inside ___.|Fossils are often found inside rock. They are shapes and bones from long ago.
+Which of these is NOT made of rock?|A wooden bench is made of wood from trees, not rock.
+Which material would make the best window?|Glass makes the best window because you can see right through it.
+Which material is best for a warm winter hat?|Wool is soft and thick, so a wool hat keeps your head warm.
+Which would keep you dry in the rain?|Rain cannot soak through plastic, so a plastic raincoat keeps you dry.
+Which would make the strongest walls for a house?|Bricks are hard and strong, so they make the strongest walls.
+Which material bends and stretches easily?|Rubber bends and stretches easily, then goes back to its shape.
+Most of the water on Earth is in the ___.|Most of Earth's water is in the oceans. Oceans cover most of the globe.
+An earthquake shakes the ground for a few seconds. That is a ___ change to the land.|An earthquake is a quick change. It shakes the land in just seconds.
+A river slowly carves a deep canyon. How long does that take?|Carving a deep canyon takes a very long time. Water wears rock away bit by bit.
+Wind blows sand against a rock for many years. What happens to the rock?|Blowing sand rubs the rock, so it slowly wears away.
+How can a farmer stop wind from blowing away soil?|Plant rows of trees. They block the wind, so it cannot blow the soil away.
+Rain is washing a hill of dirt away. What can help hold the dirt in place?|Planting grass helps. Grass roots hold the dirt in place when it rains.`,
+  'sci_mach 1': `
+Which simple machine is a slanted surface that helps move things up?|A ramp is a slanted surface. It helps you move heavy things up.
+It is easier to push a heavy box up a ___ than to lift it straight up.|Pushing a box up a ramp takes a smaller push than lifting it straight up.
+A wheel turns on a rod. What is the rod called?|The rod a wheel turns on is called an axle.
+A seesaw is a kind of ___.|A seesaw is a lever. It tips up and down on a middle point.
+A rope on a flagpole goes over a small wheel at the top. That wheel is a ___.|That little wheel is a pulley. Pull the rope down, and the flag goes up.
+An ax splits wood. Its sharp blade is a ___.|An ax blade is a wedge. Its thin, sharp edge pushes the wood apart.
+Which simple machine is like a ramp wrapped around a pole?|A screw is like a ramp wrapped around a pole. Its ridges wind round and round.
+Wagons and bikes are easy to move because they have ___.|Wheels roll, so wagons and bikes are easy to move.
+A doorknob is a kind of ___.|A doorknob is a wheel and axle. Turning the knob turns the rod inside.
+A slide at the playground is shaped like a ___.|A slide is shaped like a ramp. It slants from high to low.
+A shovel helps you lift dirt. It works like a ___.|A shovel works like a lever. You push down on the handle to lift the dirt.
+A doorstop is pushed under a door to hold it open. A doorstop is a ___.|A doorstop is a wedge. Its thin end slides under the door and holds it.
+A jar lid twists on and off. The ridges on the lid work like a ___.|A jar lid's ridges work like a screw. They twist to hold the lid tight.
+Simple machines help us by making work ___.|Simple machines make work easier, like a ramp for a heavy box.
+You push a toy car softly, then hard. When does it go farther?|It goes farther after the hard push. A hard push makes the car go faster.
+A ball rolls toward you and you push it back. What happens?|A push can change which way a ball moves, so it goes back the other way.
+Pulling a sled on snow is easier than on grass. Why?|Snow is smooth and slippery, so a sled slides easily. Grass rubs and slows it.
+A shopping cart full of food is harder to push than an empty one. Why?|A full cart is heavier. Heavier things need a bigger push to move.
+Which takes the smallest push to move?|A toy car with wheels rolls easily, so it takes the smallest push.
+A magnet pulls on which one?|A magnet pulls on some metals, like a steel paper clip.
+What makes a swing go higher?|A bigger push makes a swing go higher.
+Two ramps go up to the same step: a long, gentle ramp and a short, steep ramp. Which one is easier to push a wagon up?|The longer, gentle ramp is easier. It needs a smaller push than the steep one.`,
+  'civ_past 1': `
+Long ago, before electric lights, people lit their homes with ___.|Before electric lights, people lit their homes with candles.
+Long ago, before cars, many people traveled on land by ___.|Before cars, many people traveled on land by horse and wagon.
+Long ago, people sent messages far away by writing ___.|Long ago, people wrote letters. The mail carried them far away.
+Long ago, people kept food cold in an icebox. Today we use a ___.|Today a refrigerator keeps food cold. Long ago, an icebox used a big block of ice.
+Long ago, many children went to a school with ___.|Many schools long ago had just one room. Children of all grades learned together.
+Long ago, people washed clothes by hand on a ___.|Long ago, people scrubbed clothes by hand on a bumpy washboard.
+Which of these is from long ago?|A horse-drawn wagon is from long ago, before cars and buses.
+Which one did people NOT have long ago?|People long ago did not have cell phones. Phones like that are new.
+Long ago, people cooked over a fire. Today many people cook on a ___.|Today many people cook on a stove instead of over a fire.
+Long ago, people used a spinning wheel to make ___.|A spinning wheel twists wool into yarn. People made clothes from the yarn.
+Long ago, there were no big supermarkets. Many families got food by ___.|Many families long ago got food by growing it on their own farm.
+What did children play long ago that children still play today?|Children played tag long ago, and they still play it today.
+Which is true about life long ago and today?|Some things changed, like lights and cars. Some stayed the same, like families and play.
+Which word means the time that already happened?|The past is the time that already happened, like yesterday.
+Which word means the time that has not happened yet?|The future is the time that has not happened yet, like tomorrow.
+The time that is happening right now is called the ___.|The present is right now, the time that is happening today.
+A timeline puts events in order by ___.|A timeline puts events in order by when they happened, from first to last.
+A calendar helps us keep track of ___.|A calendar helps us keep track of days, weeks and months.
+How many days are in one week?|One week has seven days, from Sunday to Saturday.
+Many photos from long ago are in ___.|Many old photos are black and white. Most cameras back then could not show colors.
+Which of these can show the history of your family?|Old photos and letters show how your family lived long ago.
+A museum is a place where we can see ___.|A museum keeps things from long ago, so we can see them and learn.`,
+  'civ_work 1': `
+Things people make or grow to sell, like bread and shoes, are called ___.|Bread and shoes are goods. Goods are things people make or grow to sell.
+Jobs people do to help others, like fixing teeth or cutting hair, are called ___.|Fixing teeth and cutting hair are services. A worker does a job for you.
+Which of these is a good you can buy?|A loaf of bread is a good. You can hold it and take it home.
+Which of these is a service someone does for you?|A haircut is a service. A worker does the job for you.
+A mail carrier brings letters to your home. That job is a ___.|Bringing the mail is a service. The mail carrier does a job for you.
+A farmer who grows apples to sell is a ___.|A farmer who grows apples to sell is a producer. Producers make or grow goods.
+A person who buys and uses goods is called a ___.|A consumer buys and uses goods, like a family buying apples.
+What does a factory do?|A factory makes goods, like toys, cars and shoes.
+A farmer grows wheat. A baker uses the wheat to make ___.|Wheat is ground into flour, and a baker uses the flour to make bread.
+Who fixes leaky pipes and sinks?|A plumber fixes leaky pipes and sinks with tools like a wrench.
+Who flies an airplane?|A pilot flies an airplane and keeps it safe in the sky.
+Who cooks meals in a restaurant?|A chef cooks meals in a restaurant kitchen.
+Who fixes cars when they break?|A mechanic fixes cars when they break.
+Who builds things out of wood, like tables and shelves?|A carpenter builds things out of wood, like tables and shelves, with a saw and hammer.
+Most grown-ups work at jobs to ___.|Most grown-ups work to earn money. They use it to buy what they need.
+You want a bike, but it costs more than you have. What can you do?|Save your money a little at a time, and soon you can buy the bike.
+A place that keeps money safe is a ___.|A bank keeps money safe until people need it.
+Giving something to get something else back is called ___.|Giving something to get something back is trading, like swapping a sticker for a ball.
+The amount of money something costs is its ___.|The price is how much money something costs.
+Coins and paper bills are kinds of ___.|Coins and paper bills are money. People use them to buy things.
+Where do people go to buy food?|People buy food at a grocery store, like milk, bread and apples.`,
+  'sci_enr 1': `
+Two balls are the same size. One rolls fast and one rolls slowly. Which has more energy?|The fast ball has more energy. The faster something moves, the more energy of motion it has.
+A bike speeds up as it goes down a hill. What happens to its energy of motion?|As the bike goes faster down the hill, its energy of motion gets bigger. More speed means more energy.
+A bowling ball hits the pins and they fly apart. What did the ball pass to the pins?|The rolling ball passed its energy to the pins. That energy is what sends them flying apart.
+A crash at high speed does more damage than a crash at low speed. Why?|The fast car has more energy, so it hits much harder. More speed means more energy, and more damage.
+Two toy cars bump into each other. Which of these is made when they bump?|When things bump, some of their energy turns into sound. That is why you hear a click or a clunk.
+A soccer ball is kicked harder than before. What happens?|A harder kick gives the ball more energy, so it moves faster.
+When you rub your hands together quickly, they get ___.|Rubbing makes friction, and friction turns your motion into heat. That is why your hands get warm.
+A doorbell button is pushed. The electricity is changed into ___.|Pushing the button sends electricity to the bell, and the bell changes it into sound you can hear.
+Electric energy travels from a power plant to your home through ___.|Electricity travels through wires. Power lines carry it from the power plant all the way to the outlets in your home.
+A calculator has a small solar panel. The panel turns ___ into electricity.|A solar panel turns light into electricity. That is why a calculator works best in a bright room.
+A toy car with a battery rolls across the floor. The battery's stored energy became ___.|The battery's stored energy became motion. It ran a little motor that turned the wheels.
+How does the sound of a bell travel to your ears?|The bell shakes the air, and those vibrations in the air travel to your ears as sound.
+You hold a cup of hot cocoa. Which way does the heat move?|Heat always moves from warmer things to cooler things, so it moves from the hot cup to your hands.
+Which one changes electricity into sound?|A speaker changes electricity into sound. Its parts shake back and forth to make sound waves in the air.
+Coal, oil and natural gas formed from the remains of plants and animals that lived ___.|Coal, oil and natural gas formed from plants and animals that lived long ago, buried and squeezed deep underground.
+Why are coal and oil called nonrenewable?|Coal and oil take a very long time to form, so once we burn them up, nature cannot make more soon.
+Which energy source will not run out?|Sunlight will not run out. The Sun shines every day, so it is a renewable energy source.
+A dam on a river uses moving ___ to make electricity.|A dam uses moving water. The rushing water spins machines called turbines, and they make electricity.
+Burning fuels like coal and oil can make the air ___.|Burning coal and oil sends smoke and gases into the air, and that makes the air dirty.
+Which is a way to save energy at home?|Turning off lights you are not using saves energy. A light that is off uses no electricity at all.`,
+  'sci_lite 1': `
+A toy boat floats on a pond. A wave passes by. What does the boat do?|The boat bobs up and down. A wave moves through the water, but the water and the boat mostly stay in place.
+How tall a wave is, from its resting level to its top, is called its ___.|A wave's amplitude is how tall it is, measured from its resting level up to its top.
+Two waves are the same height. The one with tops farther apart has a longer ___.|The wave with tops farther apart has a longer wavelength. Wavelength is the distance from one top to the next.
+Big ocean waves carry ___ energy than small ripples.|Big ocean waves carry more energy than small ripples. Taller waves push harder on anything they hit.
+A loud drum beat and a soft drum beat: which sound wave has a bigger amplitude?|The loud beat has a bigger amplitude. A harder hit makes taller sound waves, and taller sound waves sound louder.
+Over many years, ocean waves can slowly wear away a ___.|Waves crash against a rocky cliff again and again. Over many years they slowly wear the rock away.
+Sound is made when something ___.|Sound is made when something vibrates. The quick back and forth shaking sends sound waves through the air.
+You can see a book because light bounces off it and enters your ___.|Light bounces off the book and enters your eyes. That is how you see it.
+In a completely dark room, can you see a red ball?|No, because no light reaches your eyes. You only see the ball when light bounces off it and travels to you.
+Which surface reflects light best?|A smooth mirror reflects light best. Its smooth, shiny surface bounces light straight back without scattering it.
+Light travels in ___ lines.|Light travels in straight lines. That is why it cannot bend around corners to reach you.
+A shadow forms when an object ___ light.|A shadow forms when an object blocks light. The dark spot is where the light cannot reach.
+Light passes easily through ___.|Light passes easily through clear glass. That is why windows are made of it.
+You see lightning before you hear its thunder. Why?|Light travels much faster than sound, so you see the lightning flash first and hear the thunder later.
+Long ago people sent messages over wires as long and short clicks. This was ___.|Morse code sent messages as long and short clicks. Each letter had its own pattern of dots and dashes.
+A computer stores pictures and words as patterns of ___.|A computer stores pictures and words as patterns of numbers, using just two digits, zero and one.
+A light that blinks on and off in a pattern can send a ___.|A blinking light can send a message. Each pattern of long and short flashes stands for a letter or word.
+A drum pattern can carry a message far away because sound ___.|Sound travels through the air, so drum beats can carry a message to people far away.
+When you send a text, your words travel as a ___.|Your text travels as a coded signal. The phone turns your words into a pattern, and another phone turns it back.`,
+  'sci_shape 1': `
+A river cuts deeper and deeper into rock. Over a very long time it can make a ___.|A river carries sand and stones that scrape its bed. Over a very long time, the river can cut a deep canyon.
+Water seeps into a crack in a rock and freezes. What happens to the crack?|The crack gets wider. Water grows bigger when it freezes, so the ice pushes the rock apart.
+A tree's roots grow into a crack in a rock. Over time the roots can ___.|The roots can split the rock. As they grow thicker, they push hard on the sides of the crack.
+Rocks that tumble along a fast stream for a long time become ___.|They become smooth and round. Bumping and rubbing against other rocks wears off their sharp edges.
+Strong winds blow sand against a rock for many years. What happens to the rock?|The rock wears down. Blowing sand scrapes it a little at a time, like sandpaper.
+A heavy rain washes soil off a bare hillside. This is ___.|That is erosion: rain carrying soil away. Bare ground has no plant roots to hold the soil in place.
+Where a river slows down and enters the sea, it drops sand and mud. This can build a ___.|That builds a delta. The slow water drops its sand and mud, and they pile up into new land.
+In rock layers that have not been moved, which one is usually the oldest?|The bottom layer is usually the oldest, because it settled first and the newer layers piled on top.
+A rock layer holds fossils of ferns that need a lot of rain. What was the place like when that layer formed?|The place was wet and green. Ferns that need a lot of rain could only have grown there if it was rainy.
+Rock layers are like pages in a history book because they show ___.|Rock layers show what happened in the past, layer by layer, like pages you can read from the bottom up.
+A layer with fish fossils lies under a layer with fossils of land plants. What changed?|Water turned into dry land. The lower fish layer is older, so the sea came first and the land plants later.
+Scientists who study rocks and the history of Earth are called ___.|Geologists study rocks and the history of Earth. They read rock layers and fossils to learn what happened long ago.
+On a map of the world, earthquakes and volcanoes are not spread out evenly. How are most of them found?|Most are found in long belts, along the edges of the giant slabs of rock that make up Earth's surface.
+A flood warning is given for your town. What is the safest thing to do?|Moving to higher ground is safest, because floodwater collects in low places. Never walk or drive through it.
+Engineers build some buildings to sway a little in an earthquake so they ___.|Buildings that sway a little bend instead of breaking, so they do not fall down when the ground shakes.
+A levee is a high bank of earth built along a river to ___.|A levee keeps floods out of towns. The high bank of earth holds the river back when the water rises.
+Scientists watch a volcano for small earthquakes and gas. These can be signs that it may ___.|Small earthquakes and gas mean melted rock is moving under the volcano, so it may erupt soon.
+A landslide is most likely on a ___.|A steep hill after heavy rain. Soaked soil gets heavy and slippery, and on a steep slope it can slide down.
+Planting trees on a bare hillside helps stop ___.|Tree roots hold the soil in place, so planting trees stops soil from washing away in the rain.`,
+  'sci_part 1': `
+A rose has sharp thorns on its stem. How do the thorns help the rose?|The thorns keep animals from eating the rose. A sharp poke teaches a hungry animal to leave it alone.
+A turtle's hard shell helps it ___.|A turtle's hard shell keeps it safe from predators. It can pull in its head and legs to hide.
+A flower's bright colors and sweet smell help bring ___ to it.|Bright colors and sweet smells bring bees and butterflies. They sip nectar and carry pollen from flower to flower.
+An eagle's sharp, curved claws help it ___.|An eagle's sharp, curved claws, called talons, grab and hold its food so it cannot get away.
+A fish uses its fins to ___.|A fish uses its fins to steer and swim. Fins help it turn, stop and stay balanced in the water.
+A porcupine's sharp quills help it ___.|A porcupine's sharp quills protect it. An animal that gets poked by them learns to stay away.
+A duck's feathers are coated with oil. This keeps the duck ___.|The oil keeps the duck dry in the water, because water rolls right off oily feathers.
+Which part inside your body is a muscle that keeps working even while you sleep?|The heart is a muscle that keeps working, even while you sleep, pumping blood all around your body.
+Fish take in oxygen from the water with their ___.|Fish take in oxygen with their gills. Water flows over the gills, and they pull oxygen out of it.
+Your skeleton gives your body its shape and ___.|Your skeleton gives your body shape and support. Without bones, your body would flop like a rag doll.
+Tiny tubes inside a plant's stem carry ___ up from the roots to the leaves.|Tiny tubes in the stem carry water up from the roots to the leaves, a bit like drinking straws.
+Muscles move your bones by ___.|Muscles move bones by pulling on them. A muscle gets shorter and tugs the bone along with it.
+Your stomach helps your body ___.|Your stomach helps break down food. It squeezes and mixes the food with juices so your body can use it.
+Your skull protects your ___.|Your skull protects your brain. It is a hard, bony case around the brain, like a helmet.
+You touch a hot pan and pull your hand away fast. What carried the message?|Your nerves carried the message. They send signals between your hand and your brain and spinal cord in a flash.
+Where does your body make sense of what your eyes see?|Your brain makes sense of what your eyes see. Your eyes take in light and send messages to the brain.
+A rabbit hears a twig snap and runs away. Which sense warned it?|Hearing warned the rabbit. Its big ears picked up the sound of the twig, so it ran.
+An owl hunts at night. What helps it find mice in the dark?|Sharp hearing helps an owl hunt in the dark. It can hear a mouse moving even when it cannot see it.
+You smell smoke and leave the room. Your brain used a message from your ___.|Your nose sensed the smoke and sent a message to your brain, so you knew to leave the room.
+A snake flicks its tongue in and out to ___.|A snake flicks its tongue to smell the air. The tongue picks up smells and brings them into its mouth.`,
+  'civ_gov4 1': `
+Who signs bills to make them state laws?|The governor signs bills to make them state laws. The governor leads the state, the way a mayor leads a city.
+The group of elected people who make the laws for a state is the state ___.|The state legislature is the group of elected people who make the laws for the state.
+A state's capital city is where ___.|A state's capital is where lawmakers and the governor work. It is not always the biggest city in the state.
+Who decides if someone broke a state law?|Courts and judges decide if someone broke a state law. They listen to both sides and follow the law.
+Every state has its own constitution. It is a plan for ___.|A state's constitution is a plan for how its government works. It lists the jobs and the rules for leaders.
+State governments use tax money to pay for things like ___.|States use tax money to pay for things everyone shares, like highways and parks.
+Each state sends people to Congress in Washington, D.C. Congress makes laws for ___.|Congress makes laws for the whole country. People from every state work together in Washington, D.C.
+In many cities, the group that makes local laws is the ___.|In many cities, the city council makes the local laws. Its members are chosen by people who live there.
+Which service is usually run by a city or town?|Trash and recycling pickup is usually run by a city or town, because it is a service close to home.
+Most states are divided into smaller areas called ___.|Most states are divided into smaller areas called counties. Each county has its own local government.
+A school board makes decisions about ___.|A school board makes decisions about the public schools in its area, like what to teach and how to spend money.
+A town's public library is paid for mostly by ___.|A public library is paid for mostly by local taxes, money that people in the town pay to share services.
+People in a town want a new park. Who should they ask?|They should ask their city council. The council makes decisions about local things, like parks.
+Which job belongs to the national government, not a state or a town?|Printing money is a job for the national government, so the same dollars work everywhere in the country.
+Which is usually done by a state government?|A state government gives out driver's licenses. Each state sets its own driving rules and tests.
+A mayor leads a city. A governor leads a state. Who leads the whole country?|The President leads the whole country, the way a governor leads a state and a mayor leads a city.
+Citizens choose their governor by ___.|Citizens choose their governor by voting in an election. The person with the most votes wins.
+A town, a state and the nation each have a government. This means people follow ___.|People follow laws from all three: town, state and nation. Each government makes laws for its own area.
+Why do towns have their own governments?|Towns have their own governments to take care of local needs, like streets, parks and fire stations.`,
+  'civ_reg 1': `
+The Midwest has flat land and rich soil. It is known for growing ___.|The Midwest grows corn and wheat. Its flat land and rich soil are just right for big farms.
+The Southwest has many deserts. Its weather is mostly ___.|The Southwest has mostly hot and dry weather. Deserts get very little rain.
+The Rocky Mountains run through the ___ region.|The Rocky Mountains run through the West, a region of tall mountains, wide valleys and big open spaces.
+Many of the oldest cities in the United States, like Boston, are in the ___.|Many of the oldest cities, like Boston, are in the Northeast, where many early English settlers built towns by the sea.
+Florida, in the Southeast, is famous for growing ___.|Florida's warm, sunny weather is just right for growing oranges, so the Southeast is famous for them.
+The Pacific Ocean is along the coast of the ___ region.|The Pacific Ocean is along the coast of the West region, on the far left side of the map.
+Which region has much of the Great Plains, with its many farms and ranches?|Much of the Great Plains is in the Midwest. Its wide, flat grassland is just right for farms and ranches.
+Why do many people in the Northeast work in fishing and shipping?|The Northeast is next to the Atlantic Ocean, so many people there work in fishing and shipping.
+Which region is most often hit by hurricanes in late summer and fall?|The Southeast is most often hit by hurricanes. They grow over warm ocean water in late summer and fall.
+Water, trees and soil are ___ resources.|Water, trees and soil are natural resources, because they come from nature, not from people.
+A doctor's skills and knowledge are a ___ resource.|A doctor's skills and knowledge are a human resource: what a person knows how to do.
+A tractor a farmer uses to grow crops is a ___ resource.|A tractor is a capital resource, a tool people made to help make other things, like crops.
+A sawmill turns logs into boards. The logs come from which natural resource?|The logs come from trees, a natural resource. The sawmill cuts the trees into boards for building.
+Which one is a human resource?|A teacher's skill at teaching is a human resource, because it is something a person knows how to do.
+Why can't every place make everything it needs?|Places have different resources, like soil, water or trees, so no place can make everything it needs.
+Florida grows oranges and Idaho grows potatoes. How can people in each state get both?|By trading, each state sells what it grows well and buys what it cannot grow, so people get both.
+Goods a country buys from other countries are called ___.|Imports are goods a country buys from other countries. Think of "im-" as bringing goods in.
+Goods a country sells to other countries are called ___.|Exports are goods a country sells to other countries. Think of "ex-" as sending goods out.
+When a region makes a lot of one thing it does well, it is ___.|That is specializing: making a lot of one thing a region does well, then trading for other things.
+Trucks, trains and ships help trade because they ___.|Trucks, trains and ships carry goods between cities and states, so things made in one place reach another.`,
+  'sci_web 1': `
+In an energy pyramid, which level has the most energy?|The producers at the bottom hold the most energy. Plants capture it from sunlight, and each level above gets only part.
+About how much of the energy at one level of an energy pyramid passes up to the next level?|Only about 10 percent of the energy passes up a level. The rest is used for living or lost as heat.
+Most of the energy at each level is not passed up. Where does it go?|Animals use most of their energy to move, grow and stay warm, so it is used for living and lost as heat.
+Why are there fewer hawks than mice in a field?|Less energy reaches the top level, so a field can feed many mice but only a few hawks that hunt them.
+A bear eats berries, fish and insects. This makes it ___.|An omnivore eats both plants and animals. Berries are plants, and fish and insects are animals, so the bear is an omnivore.
+Fungi and bacteria break down dead things and return nutrients to the soil. They are ___.|Decomposers break down dead plants and animals. Fungi and bacteria return the nutrients to the soil so new plants can use them.
+In a food web, an arrow points from the grass to the grasshopper. What does the arrow show?|Food web arrows show which way the energy flows. Here it flows from the grass into the grasshopper that eats it.
+A tick feeds on a dog's blood and harms the dog. This relationship is ___.|In parasitism, one living thing gains and the other is harmed. The tick feeds on the dog, and the dog is hurt.
+A bird builds a nest in a tree. The bird is helped and the tree is not affected. This is ___.|In commensalism, one side is helped and the other is not affected. The bird gets a home, and the tree is unchanged.
+Bees get nectar from flowers and carry pollen between them. Both are helped. This is ___.|In mutualism, both sides gain. Bees get food from the nectar, and flowers get their pollen carried so they can make seeds.
+An owl hunts and eats a mouse. In this relationship the owl is the ___.|A predator hunts and eats other animals. The owl is the predator, and the mouse it catches is its prey.
+In parasitism, the living thing that is harmed is called the ___.|The host is the living thing a parasite feeds on or lives in. The parasite gains, and the host is harmed.
+Sea otters eat sea urchins, and sea urchins eat kelp. What happens to the kelp if the otters disappear?|Without otters, sea urchins multiply and munch the kelp, so it gets eaten away. One predator protects the whole kelp forest.
+Anything that keeps a population from growing larger, like a shortage of food or space, is a ___.|A limiting factor keeps a population from growing larger. When food or space runs short, not every animal can survive.
+The largest population an area can support over time is its ___.|Carrying capacity is the largest population an area can support over time, set by how much food, water and space it has.
+A dry summer leaves little grass on a prairie. What will likely happen to the number of prairie dogs?|Less grass means less food, so the number of prairie dogs will likely go down. Food is a limiting factor.
+Deer have plenty of food and no wolves nearby. Their population will likely ___.|With plenty of food and no wolves hunting them, more deer survive and have young, so the population will grow.
+Two kinds of birds want the same few nesting holes in old trees. What are they competing for?|Nesting holes are safe places to live and raise young, so the birds are competing for shelter.
+Wolves were brought back to a park and began hunting elk there. Over time the number of elk ___.|Wolves hunted the elk, so more elk were eaten than before, and over time the number of elk went down.
+Which is a non-living factor that can limit a population?|Water is not alive, but every living thing needs it, so the amount of water is a non-living limiting factor.`,
+  'sci_deep 1': `
+As you go deeper inside Earth, the temperature ___.|Earth keeps great heat deep inside, so the temperature goes up as you go deeper. Deep mines feel hot for this reason.
+The stiff outer shell made of the crust and the very top of the mantle is the ___.|The lithosphere is the stiff, rocky shell made of the crust and the top of the mantle. Lithos means stone in Greek.
+The soft, slowly flowing part of the mantle that the plates ride on is the ___.|The asthenosphere is hot, soft rock in the upper mantle. It flows very slowly, so the stiff plates can ride on top.
+The inner core is hotter than the outer core, but it is solid. Why?|The pressure there is so great that the metal is squeezed solid, even though the inner core is hotter.
+Earth's core is made mostly of the metals iron and ___.|Earth's core is mostly iron and nickel. These heavy metals sank to the center when Earth was young and very hot.
+How do scientists learn about Earth's deep layers, where no one has ever been?|No one can dig that deep, so scientists study earthquake waves. The waves bend and change speed in each layer.
+Which part of Earth do we live on?|We live on the crust, Earth's thin, rocky outer layer. Compared with the whole Earth, it is thinner than an apple's skin.
+Heat from deep inside Earth makes mantle rock flow in slow loops called ___.|Hot mantle rock rises, cools and sinks again in slow loops called convection currents. They help move Earth's plates.
+Along the mid-ocean ridge, plates pull apart and new ___ forms.|At the mid-ocean ridge, melted rock rises into the gap as the plates pull apart, and it cools into new seafloor.
+A deep ocean trench forms where one plate ___.|A deep ocean trench forms where one plate sinks under another, bending the seafloor down into a long, deep valley.
+The Hawaiian Islands formed as a plate moved slowly over a ___.|At a hot spot, melted rock rises from deep below. As the plate slid over it, a chain of islands formed.
+The Himalaya Mountains are still growing taller because two plates are ___.|The plate carrying India keeps pushing together with the plate carrying Asia, so the land crumples up and the Himalaya keep growing.
+Earth's plates move very slowly, about as fast as ___.|Plates move a few centimeters a year, about as fast as your fingernails grow. Over a very long time, that adds up.
+In East Africa, the land is slowly splitting as two plates pull apart. This makes a long ___.|When two plates pull apart, the land between them sinks and makes a long rift valley, like the one in East Africa.
+Hot, melted rock rising up from the mantle can break through the crust and form a ___.|When melted rock, called magma, breaks through the crust, it builds a volcano. Once it pours out, it is called lava.
+An earthquake under the ocean can push up a giant wave called a ___.|When an undersea earthquake jerks the seafloor up, it lifts the water above and starts a giant wave called a tsunami.
+If you feel an earthquake indoors, what should you do?|Drop, cover and hold on keeps you low and shields your head from falling things, away from glass that may break.
+The point deep underground where an earthquake begins is the ___.|The focus is the spot deep underground where the rocks first slip. The epicenter is on the surface right above it.
+Most earthquakes happen when rocks along a ___ suddenly slip.|A fault is a crack where blocks of rock meet. Stress builds up until the rocks suddenly slip, and the ground shakes.
+Why do people use bendable steel frames for buildings in places with many earthquakes?|Steel frames can flex, so they bend instead of breaking when the ground shakes. Stiff, brittle walls are more likely to crack.
+Scientists cannot yet predict the exact day of an earthquake, but they can ___.|Most earthquakes happen along faults and plate edges, so scientists can map where earthquakes are likely and people can build safer there.`,
+  'sci_storm 1': `
+A huge body of air with about the same temperature and moisture all through it is called ___.|An air mass is a huge body of air that takes on the temperature and moisture of the land or sea below.
+An air mass that forms over the warm Gulf of Mexico, also called the Gulf of America, is ___.|Air that sits over warm sea water picks up heat and water vapor, so that air mass is warm and humid.
+The boundary where two different air masses meet is called a ___.|A front is the boundary where two different air masses meet. The weather often changes quickly as a front passes.
+A cold front moves in fast. What weather often comes with it?|A fast cold front shoves warm air up quickly, which builds thunderstorms. Then cooler air moves in behind it.
+When a warm front passes, the weather usually becomes ___.|At a warm front, warm air slides in to replace cooler air, so after it passes, the weather usually becomes warmer.
+In winter, an air mass from northern Canada brings ___ weather.|Air over northern Canada sits on cold, snowy land far from warm seas, so it brings cold, dry weather.
+Wind blows from areas of ___.|Air spreads from where it is packed tight to where it is not, so wind blows from high pressure to low pressure.
+A high-pressure system usually brings ___.|In a high-pressure system, air sinks and warms, which keeps clouds from forming. So it usually brings clear, fair weather.
+In a low-pressure system, air rises and cools and forms ___.|Rising air cools, and the water vapor in it condenses into tiny droplets. That is how a low-pressure system forms clouds.
+A falling barometer reading often means ___.|A falling barometer means air pressure is dropping as a low moves in, so stormy weather is often coming.
+Hurricanes form over ___.|Hurricanes form over warm ocean water. Warm, moist air rises from the sea and gives the storm its energy.
+Why does a hurricane get weaker when it moves over land?|Over land, a hurricane loses its supply of warm, moist air from the ocean, so it runs low on energy and weakens.
+The calm center of a hurricane is called the ___.|The eye is the calm center of a hurricane. Air sinks there and skies can clear, while the strongest winds circle it.
+A spinning column of air that reaches from a thunderstorm down to the ground is a ___.|A tornado is a spinning column of air reaching from a thunderstorm down to the ground. It is narrow but very strong.
+You see lightning and count 10 seconds before the thunder. About how far away is the storm?|Sound travels about a mile in five seconds, so 10 seconds before the thunder means the storm is about 2 miles away.
+Scientists who study and forecast the weather are called ___.|Meteorologists study the air and forecast the weather. Geologists study rocks, astronomers study space, and botanists study plants.
+A blizzard is a storm with strong winds and ___.|A blizzard brings strong winds and lots of blowing snow, so it becomes very hard to see far.
+Over most of the United States, weather usually moves from ___.|Winds high above most of the United States blow from west to east, and they carry the weather along that way too.
+The jet stream is a band of very fast wind ___.|The jet stream is a band of very fast wind high up in the atmosphere. It helps steer storms across the country.
+On a sunny afternoon at the beach, a cool wind often blows from the sea toward the land. Why?|The land heats up faster than the water, so warm air rises over the land and cooler sea air flows in.
+Moist air rises up the side of a tall mountain and drops rain. The other side of the mountain is often ___.|The air drops its rain rising up one side, so the far side is often dry. This is called a rain shadow.
+A warm ocean current called the Gulf Stream flows up the East Coast and across the Atlantic. It makes the places it passes ___.|The Gulf Stream carries warm water from the south and warms the air above, so places it passes are milder in winter.`,
+  'sci_wres 1': `
+All the land that drains into one river or lake is called a ___.|A watershed is all the land that drains into one river or lake. Rain falling anywhere on it ends up there.
+Rain soaks into the ground and fills spaces in rock and sand. This water is called ___.|Rain that soaks in and fills spaces in rock and sand is groundwater. Water that flows over the surface is runoff.
+A layer of rock or sand underground that holds lots of water is called ___.|An aquifer is underground rock or sand full of tiny spaces that hold water. Wells pump water up from aquifers.
+Most of the fresh water on Earth is frozen in ___.|About two thirds of Earth's fresh water is frozen in glaciers and ice caps, mostly in Antarctica and Greenland.
+About how much of Earth's water is fresh water?|Almost all of Earth's water is salty ocean. Only 3 percent or less is fresh, and most of that is frozen.
+Pollution dumped into a stream far upstream can harm people who live ___.|Water carries pollution along as it flows, so waste dumped upstream can harm people who live downstream.
+People pump water out of an aquifer faster than rain can refill it. The water table will ___.|If water is pumped out faster than rain can refill the aquifer, the water table will drop, and wells may run dry.
+Oil and natural gas formed from tiny ocean plants and animals buried long ago. So they are often found where ___.|Oil and gas come from sea life buried long ago, so they are found where ancient seas once were, even under deserts.
+Why do some countries have lots of oil while others have almost none?|Oil formed only where conditions were right: lots of buried sea life, plus heat and pressure for a very long time.
+Rich farm soil is often found near rivers because floods leave behind ___.|When rivers flood, they spread fresh mud full of nutrients over the land. That rich soil helps crops grow well.
+Metal ores, like iron and copper, are dug out of the ground in a ___.|Metal ores are rocks that hold metal, so they are dug out of the ground in a mine, not pumped from wells.
+A resource that people use faster than nature can replace it will ___.|If people use a resource faster than nature can replace it, the supply shrinks until it will run low or run out.
+Wind farms are often built on open plains and coasts because ___.|Open plains and coasts have few hills or trees to block the wind, so the wind is strong and steady there.
+Fertilizer washing off farms into a lake can cause ___.|Fertilizer feeds algae too, so too much algae grows. When it dies and rots, it can use up the oxygen fish need.
+Cutting down a whole forest on a hillside can lead to ___.|Tree roots hold soil in place. Without them, rain washes the soil down the hill, causing more soil erosion.
+Which choice helps protect a river's water?|Storm drains often flow straight into rivers without cleaning, so keeping chemicals out of storm drains helps protect the water.
+Farmers plant rows across a slope, not up and down it, to ___.|Rows across a slope act like little walls. They slow water and save soil, so rain cannot race downhill carrying it off.
+A city's treatment plant takes in river water and ___.|A treatment plant lets dirt settle, filters the water and kills germs. It cleans river water so it is safe to drink.
+Planting new trees where a forest was cut down is called ___.|Re- means again, so reforestation means planting new trees to grow a forest again where one was cut down.
+A city builds bike lanes and better buses. This helps ___.|When more people bike or ride the bus, fewer cars burn gasoline, and that helps cut air pollution from cars.`,
+  'civ_river 1': `
+The name Mesopotamia means "the land between the ___."|Mesopotamia comes from Greek words meaning the land between the rivers. It lay between the Tigris and the Euphrates.
+Mesopotamia grew up between which two rivers?|Mesopotamia grew up between the Tigris and the Euphrates, two rivers in what is now Iraq. Their water let farmers grow crops.
+Ancient Egypt grew up along the ___ River.|Ancient Egypt grew up along the Nile River. Most of Egypt is desert, so people lived close to its water.
+Every year the Nile flooded and left behind ___.|Each yearly flood spread rich, dark soil over the riverbanks. Farmers planted in it once the water went down.
+Early Chinese civilization began along the Yellow River, also called the ___.|Huang He means Yellow River in Chinese. Its water carries yellow silt, which gives the river its color and its name.
+Why did early farmers dig canals from rivers?|Canals carried river water to bring water to their fields, so crops could grow even far from the river.
+The ancient cities of Harappa and Mohenjo-daro were along the ___ River.|Harappa and Mohenjo-daro were cities of the Indus River valley, in what is now Pakistan. The river watered their farms.
+The Yellow River was sometimes called "China's Sorrow" because ___.|The Yellow River flooded often and sometimes changed course. Its floods could destroy farms and towns, so it was called China's Sorrow.
+The people of Sumer, in Mesopotamia, wrote by pressing marks into wet clay. This writing is called ___.|Cuneiform means wedge-shaped. Sumerian writers pressed a cut reed into wet clay, making little wedge marks that hardened as it dried.
+Ancient Egyptians wrote with picture signs called ___.|Hieroglyphs were picture signs. Some stood for whole words and others for sounds, so Egyptians could write down anything.
+Egyptians wrote on sheets made from a reed plant called ___.|Papyrus is a reed that grew along the Nile. Egyptians pressed its stems into sheets, and our word paper comes from papyrus.
+Hammurabi, a king of Babylon, is famous for writing down a set of ___.|Hammurabi had his laws carved in stone for people to see. Written laws meant everyone could know the same rules.
+Which invention from ancient Mesopotamia helped carts and potters?|The wheel was invented in ancient Mesopotamia. Potters spun clay on wheels, and wheels on carts made heavy loads easier to move.
+Why did early people begin to write?|Early people began to write to keep records of crops, trade and laws. Writing held more than anyone could remember.
+The great pyramids of Egypt were built as ___.|The great pyramids were built as tombs for pharaohs. Their huge size showed how powerful these rulers were.
+A ruler of ancient Egypt was called a ___.|A pharaoh was a ruler of ancient Egypt. Pharaohs led the government, collected taxes and ordered great building projects.
+When farmers grew more food than they needed, they had a ___.|A surplus is extra, more than people need. With surplus food, farmers could store it or trade it for other goods.
+Because not everyone had to farm, some people could work as ___.|Surplus food meant not everyone had to farm, so some people could work as potters, weavers and traders.
+Having different people do different jobs is called ___.|Specialization means people do different jobs and grow skilled at one thing. Then they trade for what they do not make.
+Early cities built walls around them mostly for ___.|Thick walls kept out raiders and wild animals, so early cities built walls around them mostly for protection.
+The streets of Mohenjo-daro were laid out in a grid, and many houses had ___.|Mohenjo-daro had covered drains along its streets, and many houses had drains for waste water. It was very well planned.
+People in Mesopotamia built tall stepped towers of mud brick called ___.|Ziggurats were tall stepped towers at the center of Mesopotamian cities. Their mud bricks were made from river clay.`,
+  'civ_class 1': `
+Ancient Greece was made up of many independent ___.|Mountains and seas split Greece into small areas, so it grew into many independent city-states, each with its own government.
+In Athens, citizens voted on laws themselves. This was an early form of ___.|Democracy means rule by the people. In Athens, citizens voted on laws themselves, an early form of democracy.
+In ancient Athens, who could vote?|In Athens, only free men who were citizens could vote. Women, enslaved people and people from other places could not.
+The Olympic Games began in ancient ___.|The Olympic Games began in ancient Greece, at Olympia. Athletes from many city-states came to run, wrestle and race.
+Sparta was a Greek city-state known for its strong ___.|Sparta trained its boys to be soldiers from a young age, so it was known for its strong army.
+Greek thinkers like Socrates asked questions to search for truth. They are called ___.|Philosopher means lover of wisdom in Greek. Philosophers like Socrates asked questions to search for truth.
+Many English words, like "telephone" and "geography", come from ___ words.|Tele means far and phone means sound in Greek, so telephone comes from Greek words. Geo, in geography, means earth.
+Before it had emperors, Rome was a republic. In a republic, citizens ___.|In a republic, citizens elect leaders to make decisions for them. The United States is a republic too.
+The Roman Senate was a group of leaders who ___.|The Roman Senate was a group of leaders who advised and helped make laws. Our word senate comes from it.
+Romans built stone channels called ___ to carry water to their cities.|Aqueducts were stone channels that sloped gently downhill, so gravity carried water from far away into Roman cities.
+The language of ancient Rome was ___.|The language of ancient Rome was Latin. Spanish, French and Italian grew from it, and English borrowed many Latin words.
+Roman roads were so well built that ___.|Romans built roads in deep layers of stone and gravel, so some are still used today, about two thousand years later.
+The Romans were skilled builders who used arches and ___.|Roman concrete was made with volcanic ash, which made it very strong. With arches and concrete, Romans built bridges, domes and aqueducts.
+Many English words come from Latin. Which English word comes from the Latin word "aqua," meaning water?|Aqua means water, and an aquarium is a tank of water for fish. So aquarium comes from the Latin word aqua.
+Paper was first made in ancient ___.|Paper was first made in ancient China, from plant fibers and rags beaten into pulp and dried in thin sheets.
+The Silk Road was a set of routes for ___.|The Silk Road was a set of routes for trade between China and the West. Silk, spices and ideas traveled along it.
+The Great Wall of China was built mainly to ___.|The Great Wall was built mainly to protect against invaders from the north. Guards in its towers watched for raiders.
+Silk is a soft cloth made from the threads of ___.|Silkworms spin cocoons from one long, fine thread. Workers unwind silkworm cocoons and weave the thread into soft silk cloth.
+The Chinese thinker Confucius taught that people should ___.|Confucius, a Chinese thinker, taught that people should respect their families and act kindly, so homes and towns would be peaceful.
+A family of rulers in China, like the Han, was called a ___.|A dynasty is a family of rulers, with power passed from parent to child. The Han dynasty ruled China about 400 years.`
 };
 // geo_us 1, the rows built from tables: [question pattern, the slot its answer fills, why template]
 const DWHY_P = [

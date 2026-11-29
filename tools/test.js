@@ -8032,7 +8032,7 @@ run('mazes P3-08',()=>{
 run('code split A11b (and data file split A11)',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   if(!BUILD_VER)return{problems:['no VER in tools/build.py']};
-  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)');
+  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // SPLIT-WHY: discwhy, last (part layout)
   const FILES=[...PART_FILES,DATA_FILE];
   for(const f of ['index.html',...FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))p.push(f+' not built; run python3 tools/build.py first');
   if(p.length)return{problems:p};
@@ -8042,7 +8042,7 @@ run('code split A11b (and data file split A11)',()=>{
   const tags=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map(m=>({attrs:m[1],src:(m[1].match(/src="([^"]*)"/)||[])[1],body:m[2]}));
   const srcs=tags.filter(t=>t.src!==undefined).map(t=>t.src),n=START_FILES.length+2;
   // P6-03: bt joined the LAZY parts (the puzzle code loads when a puzzle opens; "performance P6-03")
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings
   if(JSON.stringify(srcs)!==JSON.stringify(START_FILES))p.push('index.html loads '+JSON.stringify(srcs)+', expected exactly '+JSON.stringify(START_FILES));
   if(tags.length!==n||tags[0].src!==undefined||tags[n-1].src!==undefined||START_FILES.some((f,i)=>tags[i+1].src!==f))p.push('index.html scripts are not code, '+START_FILES.join(', ')+', boot');
   else if(!/dataReady\(\)/.test(tags[n-1].body)||!/home\(true\)/.test(tags[n-1].body))p.push('boot script does not check dataReady() before home(true)');
@@ -8220,7 +8220,7 @@ run('parts split A11c',()=>{
       for(const [k,sk,lv] of [['math','add',1],['math','mult',1],['math','frac',3],['read','abc',1],['read','sound',1],['es','es_color',1],['disc','sci_life',1]]){
         try{const q=genQ(sk,lv,7);qs[k+':'+sk]=!!(q&&q.html&&q.sk===sk)}catch(e){qs[k+':'+sk]=String(e)}}
       return{ready:dataReady(),files,qs}})()`,ctx);
-    const stems=['gen','gen2','bt','games','rally','games2','games3','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','data']; // RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints
+    const stems=['gen','gen2','bt','games','rally','games2','games3','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','data']; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints
     if(JSON.stringify(r.files.map(f=>f[0]))!==JSON.stringify(stems))p.push('appFiles() lists '+JSON.stringify(r.files.map(f=>f[0]))+', expected '+stems.join());
     if(!r.ready||r.files.some(f=>f[1]!==BUILD_VER))p.push('a part is not '+BUILD_VER+': '+JSON.stringify(r.files));
     for(const [k,v] of Object.entries(r.qs))if(v!==true)p.push('question '+k+' did not build from the loaded files: '+v);
@@ -8657,8 +8657,8 @@ run('performance P6-02',()=>{
   const html=rd('index.html'),sw=rd('sw.js'),files=Object.fromEntries([...START_FILES,...LAZY_FILES].map(f=>[f,rd(f)]));
   // 1. what loads at start: index.html names only the start-up files; the games parts are LAZY, in build.py and in 90-app.js alike
   // P6-03: so is bt (the puzzle code, BT.start loads it: the check "performance P6-03"); the Game Room asks only for GAME_PARTS
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY));
-  const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint']; // RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY));
+  const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy']; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's
   const GAME_FILES=LAZY_FILES.filter((f,i)=>!NOT_GAME.includes(LAZY[i])),parts_=on=>LAZY.map(x=>String(!NOT_GAME.includes(x)&&on)).join(); // parts_(true): the games in, bt, teach and teach12 (TEACH-1/2b, the math map's) and petage not
   const gp=(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8').match(/const GAME_PARTS = (\[[^\]]*\]);/)||[])[1];
   if(!gp||gp.replace(/'/g,'"').replace(/\s/g,'')!==JSON.stringify(LAZY.filter(x=>!NOT_GAME.includes(x))))p.push('GAME_PARTS in 90-app.js ('+gp+') is not LAZY without bt, teach, teach12, teach35, teachrd, teaches, teach6, petage and hints');
@@ -19080,7 +19080,7 @@ run('snack stand G-04a',()=>{
   notes.push(o.svg.length+' drawings, '+shapes+' shapes, tokens only');
   // 12. plumbing: the games2 part, stopped by view(), the test hook off, the game-time rules, the shared chrome
   if(partOf('65-game-snack.js')!=='games2'||partOf('49-game-snack.css')!=='games2')p.push('Snack Stand must ship in games2.'+BUILD_VER+'.js');
-  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files);
+  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout)
   if(!/if\(typeof snStop=='function'\)snStop\(\)/.test(rd('js/40-view.js')))p.push('view() must stop the day (snStop)');
   if(o.dev!=='{"fast":1}')p.push('SN_DEV test hook must be off: '+o.dev);
   // AUDIO-12: the no-game-time toast is fbSay (fb, and said for non-readers); the "AUDIO-12" check forbids a bare fb(ptWhyNot())
@@ -20811,6 +20811,8 @@ run('KINDS2 mix: kind share per stop, Pre-K and K rules, seed stability, K2.off 
       // lines and the coal line taken out and the four rows given their old text, all eleven give their old hashes again (5087f5d3248c,
       // a58662a865d3, e4956fe59639, 3f183f2b048f, 2a7ea6082362, 80e5071b8041, 2964f8de0343, b7a7d474598e, 821b73a3c04b, 86dc5e935dc1,
       // 31f438e97f6b))
+      // (WHY-3, owner approved 2026-11-29, set sci_earth3 again, ac0e7d4d27ba: its axis why line now says "about 23.5 degrees" (was 23);
+      // with the old line put back and every other change kept, it gives 6af36b714a31 again (run). The Garden, Canyon and Ridge stops have no pin)
       K2.off=true;
       try{for(const id in F.off){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/),a=[];for(let s=1;s<=150;s++)a.push(JSON.stringify(genQ(sk,+lv,s)));
         const h=require('crypto').createHash('md5').update(a.join('\\n')).digest('hex').slice(0,12);if(h!==F.off[id])bad(id+' with K2.off is not the v169 stop ('+h+')')}}
@@ -26421,22 +26423,30 @@ run('Discover pictures RELB-MAPS: map and diagrams in the part teaches, never th
   return{problems:p,note:JSON.stringify(r.cnt)};
 });
 
-// WHY-LAB, WHY-2: the owner-approved Discover "why" lines of Nature Trail (d_nature, Pre-K and K; docs/drafts/WHY-NATURE-READ.md), Science Lab
-// (d_lab, grade 3; WHY-LAB-READ.md) and Star Observatory (d_cosmos, grade 5; WHY-COSMOS-READ.md). DWHY (src/data/d-why.js, lazy part teaches)
-// gives q.after to every choice item of the fifteen stops: hand lines by the exact question (question and answer where a stop asks one question
+// WHY-LAB, WHY-2, WHY-3: the owner-approved Discover "why" lines of Nature Trail (d_nature, Pre-K and K; docs/drafts/WHY-NATURE-READ.md), Science Lab
+// (d_lab, grade 3; WHY-LAB-READ.md), Star Observatory (d_cosmos, grade 5; WHY-COSMOS-READ.md) and (WHY-3, owner approved 2026-11-29) Discovery
+// Garden (d_garden, grades 1-2, DEEP-15; WHY-GARDEN-READ.md), Canyon Trail (d_canyon, grade 4) and Volcano Ridge (d_ridge, grade 6, both DISC-46;
+// WHY-CANYON-READ.md, WHY-RIDGE-READ.md). DWHY (src/data/d-why.js, lazy part teaches) gives q.after to every choice item of the 33 stops: hand lines by the exact question (question and answer where a stop asks one question
 // with several answers), and the geo_us 1 table rows from four templates. Every approved line is attached to exactly one item, word for word;
-// at most 14 words in Nature Trail, 22 in the others; Nature Trail's "(grade 1+)" rows are its RELA-YOUNG g1 items; none on another stop,
+// at most 14 words in Nature Trail, 16 in Discovery Garden, 22 in the others; Nature Trail's "(grade 1+)" rows are its RELA-YOUNG g1 items; none on another stop,
 // level, world or form; without the part the question is the same, with no line (and no extra wait, q.aw). The coal line of sci_earth 2 #33
-// (held back by WHY-LAB for CONTENT-01) is the one the owner approved on 2026-11-28 (OWNER-DECISIONS-2026-11-28.md item 7)
-run('WHY-LAB: Discover why lines of Nature Trail, Science Lab and Star Observatory, every approved line on exactly one item, none elsewhere, lazy-load safe',()=>{
+// (held back by WHY-LAB for CONTENT-01) is the one the owner approved on 2026-11-28 (OWNER-DECISIONS-2026-11-28.md item 7); the axis line of
+// sci_earth 3 the one approved on 2026-11-29 (fourth batch)
+run('WHY-LAB: Discover why lines of Nature Trail, Discovery Garden, Science Lab, Canyon Trail, Star Observatory and Volcano Ridge, every approved line on exactly one item, none elsewhere, lazy-load safe',()=>{
   const p=[],bad=m=>{if(p.length<60&&!p.includes(m))p.push(m)},rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   const src=rd('src/data/d-why.js');
   const DOCS=[{f:'WHY-NATURE-READ.md',w:'d_nature',max:14,want:{'sci_life 1':95,'sci_earth 1':62,'sci_phys 1':51,'geo_world 1':65,'civ 1':65},g1:30},
     {f:'WHY-LAB-READ.md',w:'d_lab',max:22,want:{'sci_life 2':63,'sci_earth 2':65,'sci_phys 2':72,'geo_world 2':73,'geo_us 1':2},g1:0},
-    {f:'WHY-COSMOS-READ.md',w:'d_cosmos',max:22,want:{'sci_life 3':61,'sci_earth 3':73,'sci_phys 3':73,'geo_us 2':60,'civ 2':74},g1:0}];
-  if(partOf('d-why.js')!=='teaches'||!LAZY.includes('teaches'))bad('d-why.js is not in the lazy part teaches');
+    {f:'WHY-COSMOS-READ.md',w:'d_cosmos',max:22,want:{'sci_life 3':61,'sci_earth 3':73,'sci_phys 3':73,'geo_us 2':60,'civ 2':74},g1:0},
+    {f:'WHY-GARDEN-READ.md',w:'d_garden',max:16,want:{'sci_plant 1':24,'sci_wx 1':23,'sci_rock 1':22,'sci_mach 1':22,'civ_past 1':22,'civ_work 1':21},g1:0},
+    {f:'WHY-CANYON-READ.md',w:'d_canyon',max:22,want:{'sci_enr 1':20,'sci_lite 1':19,'sci_shape 1':19,'sci_part 1':20,'civ_gov4 1':19,'civ_reg 1':20},g1:0},
+    {f:'WHY-RIDGE-READ.md',w:'d_ridge',max:22,want:{'sci_web 1':20,'sci_deep 1':21,'sci_storm 1':22,'sci_wres 1':20,'civ_river 1':22,'civ_class 1':20},g1:0}];
+  const WORLDS=DOCS.map(d=>d.w),NSTOP=DOCS.reduce((a,d)=>a+Object.keys(d.want).length,0); // 33 stops
+  // SPLIT-WHY: the why lines moved from teaches (over its 400 KB warning with them) to their own lazy part discwhy, which the Discover map loads beside teaches
+  if(partOf('d-why.js')!=='discwhy'||!LAZY.includes('discwhy'))bad('d-why.js is not in the lazy part discwhy');
+  if(!/if\(p=='disc'\)partLoad\('discwhy'\)/.test(rd('src/js/46-home.js')))bad('the Discover map does not load discwhy (drawMap, 46-home.js)');
   for(const f of ['index.html',...START_FILES])if(rd(f).includes('DWHY_T'))bad('the why lines are in the start-up file '+f);
-  if(!rd(LAZY_FILES[LAZY.indexOf('teaches')]).includes('DWHY_T'))bad('the built part teaches has no why lines (run tools/build.py)');
+  if(!rd(LAZY_FILES[LAZY.indexOf('discwhy')]).includes('DWHY_T'))bad('the built part discwhy has no why lines (run tools/build.py)');
   if(/magic|evolution|millions of years/i.test(src))bad('d-why.js has a banned word (CONTENT-01)');
   // the approved files: one table per stop; WHY-LAB-READ.md also the geo_us 1 templates, the {where} words and the two fixed lines
   const H={},T=[],W={},MAX={},WOF={};let nG1=0;
@@ -26451,17 +26461,22 @@ run('WHY-LAB: Discover why lines of Nature Trail, Science Lab and Star Observato
     for(const k in d.want)if((H[k]||[]).length!==d.want[k])bad(d.f+' '+k+': '+(H[k]||[]).length+' approved lines, the file says '+d.want[k]);
     if(g1!==d.g1)bad(d.f+': '+g1+' rows marked (grade 1+), not '+d.g1);nG1+=g1}
   const nH=Object.values(H).reduce((a,x)=>a+x.length,0);
-  if(nH!==338+275+341||T.length!==4||Object.keys(W).length!==5)bad('read '+nH+' hand lines, '+T.length+' templates, '+Object.keys(W).length+' regions (954, 4, 5)');
+  if(nH!==338+275+341+134+117+125||T.length!==4||Object.keys(W).length!==5)bad('read '+nH+' hand lines, '+T.length+' templates, '+Object.keys(W).length+' regions (1330, 4, 5)');
   for(const k in H)for(const x of H[k])if(x[2].split(/\s+/).length>MAX[k])bad(k+' "'+x[0]+'": over '+MAX[k]+' words');
   // B: the coal line is the owner's own words of 2026-11-28, in the approved file and in d-why.js
   const coal=(rd('docs/drafts/OWNER-DECISIONS-2026-11-28.md').match(/^7\. Science Lab coal line: "(.*)"$/m)||[])[1];
   const cx=(H['sci_earth 2']||[]).find(y=>/^Coal, oil and natural gas cannot be made again/.test(y[0]));
   if(!coal||!cx||cx[2]!==coal||!src.includes(coal))bad('the coal line is not the one approved on 2026-11-28: '+(cx&&cx[2]));
-  const r=JSON.parse(eval(js+`;(function(H,T,W,MAX,WOF){
+  // WHY-3 B: the axis line of sci_earth 3 is the owner's words of 2026-11-29 (fourth batch), in the approved file and in d-why.js
+  const axis=(rd('docs/drafts/OWNER-DECISIONS-2026-11-28.md').match(/the Star Observatory axis line "(Earth's axis[^"]*)"/)||[])[1];
+  const ax=(H['sci_earth 3']||[]).find(y=>/^Earth's axis is tilted about/.test(y[0]));
+  if(!axis||!ax||ax[2]!==axis.replace(/\s+/g,' ')||!src.includes(ax[2]))bad('the axis line is not the one approved on 2026-11-29: '+(ax&&ax[2]));
+  const r=JSON.parse(eval(js+`;(function(H,T,W,MAX,WOF,WORLDS,NSTOP){
     const out=[],use={},ON={},tUse={},per={},NAME={NE:'Northeast',SE:'Southeast',MW:'Midwest',SW:'Southwest',W:'West'};
     try{if(DEEP15_ON&&!D15F){deep15Apply();D15F=1}}catch(e){out.push('deep15Apply threw '+e)}
-    for(const w of PATHS.disc.worlds)if(['d_nature','d_lab','d_cosmos'].includes(w.id))for(const n of w.nodes){const k=n[0]+' '+n[1];if(ON[k])out.push(k+' is in two of the worlds');ON[k]=w.id;if(WOF[k]!==w.id)out.push(k+' ('+w.id+') has no approved file')}
-    if(Object.keys(ON).length!==15)out.push(Object.keys(ON).length+' stops in the three worlds');
+    try{if(DISC46_ON&&!D46F)disc46Apply()}catch(e){out.push('disc46Apply threw '+e)}
+    for(const w of PATHS.disc.worlds)if(WORLDS.includes(w.id))for(const n of w.nodes){const k=n[0]+' '+n[1];if(ON[k])out.push(k+' is in two of the worlds');ON[k]=w.id;if(WOF[k]!==w.id)out.push(k+' ('+w.id+') has no approved file')}
+    if(Object.keys(ON).length!==NSTOP)out.push(Object.keys(ON).length+' stops in the six worlds, not '+NSTOP);
     const byN={},byC={};DISC_ST.trim().split('\\n').map(x=>x.split('|')).forEach(f=>{byN[f[1]]=f;byC[f[2]]=f});
     const fill=(t,v)=>t.split('{').map((s,i)=>{if(!i)return s;const j=s.indexOf('}');return v[s.slice(0,j)]+s.slice(j+1)}).join('');
     // the line an item should get, worked out here from the approved files and DISC_ST (not with DWHY's own code)
@@ -26480,7 +26495,7 @@ run('WHY-LAB: Discover why lines of Nature Trail, Science Lab and Star Observato
     for(const id in BANK)BANK[id].forEach((it,i)=>{
       const k=id+' '+it.lv,f=it.form||'choice',on=!!(ON[k]&&SK[id]&&SK[id].area=='disc'&&(f=='choice'||f=='wide'));
       // every item of every bank: DWHY alone says nothing outside the choice items of the three worlds
-      const fq={kind:'choice'};DWHY(id,it,fq);if(!on&&(fq.after||fq.aw!=null))out.push(id+' '+i+' ('+k+', '+f+'): a why line outside the three worlds');
+      const fq={kind:'choice'};DWHY(id,it,fq);if(!on&&(fq.after||fq.aw!=null))out.push(id+' '+i+' ('+k+', '+f+'): a why line outside the six worlds');
       if(!ON[k]||!SK[id]||SK[id].area!='disc')return;
       seen++;
       let q,q0;try{q=bankWith(7+i,()=>bankBuild(id,it));DWHY=undefined;q0=bankWith(7+i,()=>bankBuild(id,it))}catch(e){out.push(id+' '+i+': '+e);return}finally{DWHY=D}
@@ -26503,13 +26518,13 @@ run('WHY-LAB: Discover why lines of Nature Trail, Science Lab and Star Observato
         if((f=='choice'||f=='wide')!==!!q.after)out.push(k+' seed '+s+' grade '+gr+' ('+f+'): '+(q.after?'a line on a '+f+' item':'no line'));
         if(bankRebuild(q.bk).after!==q.after)out.push(k+' seed '+s+': bankRebuild changes the line')}}}finally{K2.off=false;S.grade=g0}}
     // no other Discover stop gets one
-    for(const n of NODES.disc){if(n.sk=='boss'||ON[n.sk+' '+n.lv])continue;for(let s=1;s<=20;s++)if(genQ(n.sk,n.lv,s).after)out.push(n.sk+' '+n.lv+': a why line outside the three worlds')}
+    for(const n of NODES.disc){if(n.sk=='boss'||ON[n.sk+' '+n.lv])continue;for(let s=1;s<=20;s++)if(genQ(n.sk,n.lv,s).after)out.push(n.sk+' '+n.lv+': a why line outside the six worlds')}
     return JSON.stringify({out,lines,seen,kinds,tUse,per});
-  })(${JSON.stringify(H)},${JSON.stringify(T)},${JSON.stringify(W)},${JSON.stringify(MAX)},${JSON.stringify(WOF)})`));
+  })(${JSON.stringify(H)},${JSON.stringify(T)},${JSON.stringify(W)},${JSON.stringify(MAX)},${JSON.stringify(WOF)},${JSON.stringify(WORLDS)},${NSTOP})`));
   r.out.forEach(bad);
-  const want={d_nature:338,d_lab:273+2+162,d_cosmos:341};
+  const want={d_nature:338,d_lab:273+2+162,d_cosmos:341,d_garden:134,d_canyon:117,d_ridge:125};
   for(const w in want)if(r.per[w]!==want[w])bad(w+': '+r.per[w]+' items with a line, not '+want[w]);
-  return{problems:p,note:r.lines+' items with a line of '+r.seen+' items of the three worlds '+JSON.stringify(r.per)+'; rows by template '+JSON.stringify(r.tUse)+'; kinds drawn '+JSON.stringify(r.kinds)};
+  return{problems:p,note:r.lines+' items with a line of '+r.seen+' items of the six worlds '+JSON.stringify(r.per)+'; rows by template '+JSON.stringify(r.tUse)+'; kinds drawn '+JSON.stringify(r.kinds)};
 });
 
 run('DISC-46: Discover worlds for grades 4 and 6, the gate, answerable items, lazy load',()=>{
@@ -26902,10 +26917,12 @@ run('recorded Discover lines REC-WHY: every why line and DISC-46 question record
     if(b.length<600||b.length>AUDIO_FILE_FAIL)p.push(EA.DISC_DIR+f+' is '+b.length+' bytes')}
   // 2. the groups: the three live worlds' why lines and both DISC-46 worlds' questions (REC-WHY 2026-11-29: 1,437 lines less those held back),
   //    and every choice item of those worlds with a line has it recorded (checked above line by line)
-  const want=['why: Nature Trail','why: Science Lab','why: Star Observatory','question: Canyon Trail','question: Volcano Ridge'];
+  //    WHY-3 + SPLIT-WHY (owner approved 2026-11-29): Discovery Garden's, Canyon Trail's and Volcano Ridge's why lines recorded too (376 lines,
+  //    and the changed axis line): 1,813 lines, eight groups (counts describing the recordings, not a threshold)
+  const want=['why: Nature Trail','why: Discovery Garden','why: Science Lab','why: Canyon Trail','why: Star Observatory','why: Volcano Ridge','question: Canyon Trail','question: Volcano Ridge'];
   for(const g of want)if(!(groups[g]>100))p.push('group '+g+': '+(groups[g]||0)+' lines');
   for(const g in groups)if(!want.includes(g))p.push('an unexpected group (a new world\'s why lines? record them with the owner\'s go-ahead): '+g+' '+groups[g]);
-  if(lines.size+EA.DISC_NO_REC.size<1437)p.push(lines.size+' lines (+'+EA.DISC_NO_REC.size+' held back), want 1437 or more');
+  if(lines.size+EA.DISC_NO_REC.size<1813)p.push(lines.size+' lines (+'+EA.DISC_NO_REC.size+' held back), want 1813 or more');
   const sum=d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).reduce((s,f)=>s+fs.statSync(path.join(ROOT,d,f)).size,0):0,all=['es','en','teach','story','disc'].reduce((s,d)=>s+sum('audio/'+d),0);
   if(all>AUDIO_FAIL)p.push('the recordings are '+all+' bytes, over the '+AUDIO_FAIL+' limit');
   // 3. the build: the manifest and its two functions ride in the lazy part teaches, never at start; sw.js precaches every file and answers a Range request

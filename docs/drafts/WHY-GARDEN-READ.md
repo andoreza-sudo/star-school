@@ -1,6 +1,6 @@
 # Discovery Garden (grades 1-2): proposed "why" lines
 
-status: reviewed owner 2026-11-29 (every line approved on the review page, no notes)
+status: reviewed owner 2026-11-29 (every line approved on the review page, no notes; question column of `civ_past` 1 #9 updated for the approved fix of 2026-11-29, "cook on a ___", line unchanged)
 
 status: draft for owner review (not yet reviewed)
 
@@ -36,7 +36,7 @@ Written by hand: 134 lines, no templates. At about 3 KB of audio per short line,
   sees the `change` hint, but the report files it under land changes. Topic `soil` or `rocks` would not fit either; a note only.
 - `sci_mach` 14: "Simple machines help us by making work ___. / easier" is the usual grade 1-2 wording. Strictly, a machine makes a job take a smaller
   push, not less work. The line keeps the item's wording ("make work easier").
-- `civ_past` 9: "Today many people cook in a ___. / stove": people cook *on* a stove (or in an oven). The line says "on a stove".
+- `civ_past` 9: "Today many people cook in a ___. / stove": people cook *on* a stove (or in an oven). The line says "on a stove". Done (owner approved 2026-11-29, fourth batch): the item now reads "Today many people cook on a ___."
 - `civ_past` 20: "Many photos from long ago are in ___. / black and white": true; the line says "most cameras back then", since some early color photos exist.
 - `sci_wx` 16 and 17 (most daylight in summer; the sun sets earlier in winter) hold for the northern half of the world, where the app's
   users are; the lines say the same.
@@ -164,7 +164,7 @@ Written by hand: 134 lines, no templates. At about 3 KB of audio per short line,
 | 6 | Long ago, people washed clothes by hand on a ___. | washboard | Long ago, people scrubbed clothes by hand on a bumpy washboard. |
 | 7 | Which of these is from long ago? | a horse-drawn wagon | A horse-drawn wagon is from long ago, before cars and buses. |
 | 8 | Which one did people NOT have long ago? | cell phones | People long ago did not have cell phones. Phones like that are new. |
-| 9 | Long ago, people cooked over a fire. Today many people cook in a ___. | stove | Today many people cook on a stove instead of over a fire. |
+| 9 | Long ago, people cooked over a fire. Today many people cook on a ___. | stove | Today many people cook on a stove instead of over a fire. |
 | 10 | Long ago, people used a spinning wheel to make ___. | yarn | A spinning wheel twists wool into yarn. People made clothes from the yarn. |
 | 11 | Long ago, there were no big supermarkets. Many families got food by ___. | growing it on a farm | Many families long ago got food by growing it on their own farm. |
 | 12 | What did children play long ago that children still play today? | tag | Children played tag long ago, and they still play it today. |
