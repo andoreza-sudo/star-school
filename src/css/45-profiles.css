@@ -27,19 +27,7 @@
 @media (max-height:620px) and (orientation:landscape){.scroll.pf-who{gap:var(--s-3);padding-top:var(--s-3)}.pf-t{font-size:var(--fs-5)}
   .pf-stage{height:clamp(110px,34vh,200px)}}
 
-/* ---- Grown-ups: the Children card, and the rows of a backup of all children ---- */
-.pf-list{display:grid;gap:var(--s-2);margin:0 0 var(--s-4)}
-.pf-row{display:flex;align-items:center;gap:var(--s-3);min-height:var(--tap);padding:var(--s-2) var(--s-2) var(--s-2) var(--s-3);
-  border-radius:var(--r-btn);background:var(--surface-2);text-align:left}
-.pf-row.me{background:var(--brand-tint)}
+/* ---- Grown-ups Children card: the place picture, before 46-home.css so .sc-* win (the rest: 36b-grown.css, part gate) ---- */
 .pf-av{position:relative;flex:none;display:flex;align-items:flex-end;justify-content:center;width:56px;height:56px;border-radius:16px;
   overflow:hidden;background:linear-gradient(var(--ill-blue-1),var(--ill-aqua-1) 75%)}
 .pf-av .pet-svg{display:block;width:54px;height:54px}
-.pf-rt{flex:1;min-width:0;display:grid;gap:2px}
-.pf-rt b{font-size:var(--fs-3);line-height:1.25;overflow-wrap:anywhere}
-.pf-rt>span{display:flex;align-items:center;gap:var(--s-1);color:var(--ink-2)}
-.pf-ra{flex:none;display:flex;gap:var(--s-2)}
-.pf-rt>.tag.pf-now{display:inline-flex;justify-self:start;margin-top:2px;color:var(--surface)}
-.sheet .pf-list{margin:0 0 var(--s-4)}
-.sheet .sh-art.pf-dz{background:var(--surface-2);color:var(--danger)}
-.sheet .gw-f{margin:0 0 var(--s-4);text-align:left}

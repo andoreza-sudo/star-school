@@ -80,7 +80,11 @@ function persGrown(){const go=()=>{if(typeof persCard=='function')persCard($('#g
 // Storage is per address, so a backup carries it; Load a backup needs setup and a PIN first on a fresh install.
 const MOVED_LINE='We moved to app.whistlestoplearning.com, and the app is now called Whistlestop. To keep progress: 1. Tap Save a backup (or Save all children) under Backup below. 2. Open app.whistlestoplearning.com in Chrome and finish setting up there first (any name and grade: the backup replaces it). 3. Open Grown-ups there, choose a PIN, tap Load a backup, pick the file and tap Yes, replace (each further child: Add as a new child). 4. When the progress is there, remove the old icon (the one that opens this address) from the home screen: press and hold it, then Uninstall or Remove.';
 function gwMoved(h=location.hostname){return h==='andoreza-sudo.github.io'?`<p class="gw-note" id="gw-moved" role="status">${ico('info',22)}<span>${MOVED_LINE}</span></p>`:''}
-function grown(){let armed=false;
+// ROOM-CSS (v204): the Grown-ups screens' CSS (36-report.css, 36b-grown.css) is in the lazy part gate. Every way in is the Grown-ups PIN
+// (NAV.quiz), which loads gate first, so it is in; a call that finds it missing (the PIN's old-question fallback) asks for it: the
+// screen as drawn takes its styles when the part has loaded
+function gwCss(){if(typeof partReady=='function'&&!partReady('gate'))partLoad('gate')}
+function grown(){let armed=false;gwCss();
   const rows=[...new Set(Object.values(NODES).flat().map(n=>n.sk))].filter(id=>SK[id]).map(id=>{const p=P(id),s=SK[id],acc=p.t?Math.round(p.c/p.t*100)+'%':'–';
     const tricky=Object.values(p.miss).sort((a,b)=>b.tot-a.tot).slice(0,3).map(m=>esc(m.q.label)).join('<br>');
     return`<tr><td>${ico(icoSk(id),'1.2em','ic-'+s.area)} ${s.t}</td><td class="n">${p.r}</td><td class="n">${acc}</td><td class="tr">${tricky}</td></tr>`}).join('');

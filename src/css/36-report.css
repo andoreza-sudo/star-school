@@ -1,4 +1,6 @@
-/* P5-06 Grown-ups report card (82-report.js). Tokens only; every class starts with rp-. */
+/* P5-06 Grown-ups report card (82-report.js). Tokens only; every class starts with rp-.
+   ROOM-CSS (v204): in the lazy part gate (tools/build.py PARTS), which the Grown-ups PIN loads before Grown-ups and the report card
+   draw (36b-grown.css says how); the print rule for the whole page (html, body, #app, .scroll) stays in index.html (20-base.css). */
 .rp-entry{display:flex;align-items:center;gap:var(--s-3);flex-wrap:wrap}
 .rp-entry .btn{display:inline-flex;align-items:center;gap:var(--s-2);min-height:var(--tap)}
 .rp-entry .small{flex:1 1 180px}
@@ -75,7 +77,6 @@
 @media (max-width:480px){.rp-wrow{grid-template-columns:repeat(2,1fr)}.rp-t{font-size:var(--fs-4)}.rp-n{font-size:var(--fs-4)}.rp-sn{flex-basis:78px}}
 /* print: plain white page, no buttons, all cards in one flow */
 @media print{
-  html,body,#app,.scroll{height:auto!important;overflow:visible!important;display:block!important;background:var(--surface)!important;animation:none!important}
   .rp-noprint{display:none!important}
   .rp-scroll{padding:0!important}
   .rp-card{break-inside:avoid;box-shadow:none!important;border:2px solid var(--line)}

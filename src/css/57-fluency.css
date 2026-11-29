@@ -1,0 +1,10 @@
+/* ROOM-CSS (v204): the Fact Sprint screens' own rules (57-fluency.js: the note under the sets, the week's sparkline), out of
+   47-gfx.css (index.html) into the lazy part sprint, which every way in loads first (partThen('sprint', ...): Home, the Learn hub,
+   the daily mission). Same rules, same order. */
+.gx-note{display:flex;align-items:center;justify-content:center;gap:var(--s-2);margin:var(--s-5) auto 0;font-size:var(--fs-2);color:var(--ink-2)}
+.gx-note .ic{flex:none;color:var(--play)}
+.gx-week{display:flex;justify-content:center;margin:var(--s-2) 0}
+.gx-spark{display:block;max-width:100%}
+.gx-sl{fill:none;stroke:var(--math);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.5}
+.gx-sd{fill:var(--surface);stroke:var(--math);stroke-width:2}
+.gx-sn{fill:var(--star);stroke:var(--star-shade);stroke-width:2}
