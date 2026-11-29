@@ -1,6 +1,6 @@
 # Star Observatory (grade 5): proposed "why" lines
 
-status: reviewed owner 2026-11-28 (all lines approved in chat: "I approved all on your list"; answer column of `sci_earth` 3 #63 and `geo_us` 2 #20 updated for the approved fixes of 2026-11-28, OWNER-DECISIONS-2026-11-28.md items 3 and 4, lines unchanged)
+status: reviewed owner 2026-11-28 (all lines approved in chat: "I approved all on your list"; answer column of `sci_earth` 3 #63 and `geo_us` 2 #20 updated for the approved fixes of 2026-11-28, OWNER-DECISIONS-2026-11-28.md items 3 and 4, lines unchanged; the `sci_earth` 3 #63 line says "about 23.5 degrees", owner approved 2026-11-29, fourth batch)
 
 status: draft for owner review (style as approved in `docs/drafts/WHY-LAB-READ.md`)
 
@@ -161,7 +161,7 @@ no templates. At about 3 KB of audio per short line, 341 lines is roughly 1.0 MB
 | 60 | Earth travels once around the Sun in about ___. | 365 days | Earth travels once around the Sun in about 365 days. That trip is one year. |
 | 61 | Day and night are caused by Earth's ___. | rotation | Day and night are caused by Earth's rotation. As Earth spins, your side turns toward the Sun, then away. |
 | 62 | The seasons are caused mainly by Earth's ___ as it travels around the Sun. | tilt | The seasons come mainly from Earth's tilt. The half tipped toward the Sun gets more direct sunlight and has summer. |
-| 63 | Earth's axis is tilted about ___ degrees. | 23.5 | Earth's axis is tilted about 23 degrees. The tilt keeps pointing the same way all year, which gives us seasons. |
+| 63 | Earth's axis is tilted about ___ degrees. | 23.5 | Earth's axis is tilted about 23.5 degrees. The tilt keeps pointing the same way all year, which gives us seasons. |
 | 64 | When it is summer in the Northern Hemisphere, it is ___ in the Southern Hemisphere. | winter | Earth's tilt tips one hemisphere toward the Sun while the other tips away. So northern summer is southern winter. |
 | 65 | Earth spins in one direction, so the Sun seems to rise in the ___. | east | Earth spins from west to east, so the Sun seems to rise in the east and set in the west. |
 | 66 | A year is about 365 and a quarter days, so every four years we add a ___. | leap day | Four extra quarter days add up to one whole day, so every four years we add a leap day, February 29. |
@@ -399,5 +399,5 @@ no templates. At about 3 KB of audio per short line, 341 lines is roughly 1.0 MB
 
 - `geo_us` 2, Mississippi item: the answer reads "Gulf of Mexico, also called Gulf of America"; the house wording is "... also called **the** Gulf of America". The why lines use the house wording. Done (owner approved 2026-11-28): the answer now reads "... also called the Gulf of America".
 - `sci_earth` 3, "The Sun is at its highest point in the sky around noon": true for solar noon; under daylight saving time clocks read about 1 p.m. The why line says "midday, around noon".
-- `sci_earth` 3, "Earth's axis is tilted about 23 degrees": the usual textbook figure is 23.5 (23.4 now); "about 23" is acceptable but could read 23.5. Done (owner approved 2026-11-28): the answer is 23.5 (wrong choices 90, 45, 10); the approved line, unchanged, still says "about 23 degrees".
+- `sci_earth` 3, "Earth's axis is tilted about 23 degrees": the usual textbook figure is 23.5 (23.4 now); "about 23" is acceptable but could read 23.5. Done (owner approved 2026-11-28): the answer is 23.5 (wrong choices 90, 45, 10); the approved line, unchanged, still says "about 23 degrees". Done (owner approved 2026-11-29, fourth batch): the line now says "about 23.5 degrees".
 - No other factual problems found. Denali is given as "Denali, also called Mount McKinley" in the items, and the why lines keep that pairing.
