@@ -42,7 +42,9 @@ const TOTAL_WARN=2000000,TOTAL_FAIL=3000000,CACHE_FAIL=15000000; // R-03: 4.5 MB
 // owner decision 2026-11-28 ("we can change the size to 30 mb"; total offline download, start-up unchanged): the whole app, every
 // precached code file plus every recording, under APP_FAIL = 30 MB; the audio 12 -> 24 MB (the code precached is about 6 MB today),
 // warn raised in proportion 10.66 -> 21.32 MB. The 3.0 MB start-up limit and the 15 MB code ceiling are unchanged.
-const AUDIO_WARN=21320000,AUDIO_FAIL=24000000,AUDIO_FILE_FAIL=40000,APP_FAIL=30000000;
+// owner decision 2026-11-29 ("Raise to 40 MB total": record every Discover why line and the DISC-46 questions): the whole app 30 -> 40 MB,
+// the audio 24 -> 33 MB, warn raised in proportion 21.32 -> 29.31 MB. Start-up, index.html and the 15 MB code ceiling unchanged.
+const AUDIO_WARN=29310000,AUDIO_FAIL=33000000,AUDIO_FILE_FAIL=40000,APP_FAIL=40000000;
 const BUILD_VER=(BUILD_PY.match(/^VER = '(v\d+)'/m)||[])[1];
 const DATA_FILE='data.'+BUILD_VER+'.js'; // the built data file at the repo root (tools/build.py)
 const PART_FILES=PARTS.map(p=>p.stem+'.'+BUILD_VER+'.js'); // A11b: the built part files, in PARTS order

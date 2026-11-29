@@ -48,3 +48,9 @@ The owner said "Yes" to recording, in the app's recorded voice instead of the ta
 Nature Trail, Star Observatory), the why lines of Discovery Garden, Canyon Trail and Volcano Ridge once approved, and the Canyon
 Trail and Volcano Ridge question lines (DISC-46, read by the tablet voice since 2026-11-27). Estimated about 11 MB, within the
 24 MB audio limit.
+
+## Size limits raised again (2026-11-29)
+
+The recording dry run projected about 15 MB for the approved Discover lines (more than the 11 MB first estimated). The owner chose
+"Raise to 40 MB total": the whole app (code precached plus every recording) fails over 40,000,000 bytes; the audio limit 24 -> 33 MB
+(warn 29.31 MB). Start-up 2.5 MB, index.html 1,000,000 bytes and the 15 MB code ceiling unchanged.
