@@ -20083,7 +20083,7 @@ run('release 1.0 P6-05',()=>{
     if(!ab.includes(need))p.push('About does not say: '+need);
   if(!/id="ab-rel">1\.0\.0</.test(r.about)||!/id="ab-build">__VER__</.test(r.about))p.push('About must show the release and the build');
   if(/#[0-9a-fA-F]{3,8}\b|[\u{1F300}-\u{1FAFF}]/u.test(r.about))p.push('About uses a raw colour or an emoji');
-  const css=rs('css/48-setup-grown-care.css'),ci=css.indexOf('P6-05 About Whistlestop');
+  const css=rs('css/36b-grown.css'),ci=css.indexOf('P6-05 About Whistlestop'); // ROOM-CSS (v204): About's rules moved with the Grown-ups screens from 48-setup-grown-care.css to 36b-grown.css (part gate)
   if(ci<0||/#[0-9a-fA-F]{3,8}\b/.test(css.slice(ci)))p.push('About CSS must use tokens only (no raw colours)');
   // the licence files
   const ofl=path.join(ROOT,'LICENSES','OFL-Andika.txt');

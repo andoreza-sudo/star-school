@@ -60,4 +60,7 @@ h2{font-size:24px;margin:18px 4px 10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 .art{display:inline-block;vertical-align:-.125em;color:var(--ink)}
-.online-note{font-size:var(--fs-1);color:var(--ink-2);text-align:right;padding:0 var(--s-3) var(--s-1)}
+/* P5-06 print: the whole page (ROOM-CSS: from 36-report.css, now in part gate; for every page, as before) */
+@media print{
+  html,body,#app,.scroll{height:auto!important;overflow:visible!important;display:block!important;background:var(--surface)!important;animation:none!important}
+}

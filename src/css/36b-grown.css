@@ -1,0 +1,142 @@
+/* ROOM-CSS (v204): the Grown-ups screens (80-grown.js grown() and GW, 82-report.js report()'s frame, 81-backup.js, About), out of
+   48-setup-grown-care.css (index.html) into the lazy part gate. Every way into Grown-ups goes through the Grown-ups PIN (NAV.quiz,
+   41-nav.js), which loads gate before Grown-ups draws; grown() and report() also ask for it (gwCss, 80-grown.js) if it is not in.
+   Same rules, same order; with 36-report.css they come before the gate's own CSS (41b-pin.css ...), as they did. */
+/* ---- table (from 10-components.css; only Grown-ups has one): <div class="tblw"><table class="tbl"> (zebra rows, sticky header; td.n for numbers) ---- */
+.tblw{overflow:auto;border:2px solid var(--line);border-radius:var(--r-btn);background:var(--surface)}
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-2);line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums;text-align:left}
+.tbl th{position:sticky;top:0;z-index:1;padding:var(--s-2) var(--s-3);background:var(--surface-2);color:var(--ink-2);font-weight:700;white-space:nowrap;
+  border-bottom:2px solid var(--line)}
+.tbl td{padding:var(--s-2) var(--s-3)}
+.tbl tbody tr:nth-child(even) td{background:var(--paper)}
+.tbl :is(th,td).n{text-align:right}
+/* the "connect first" note by a download (88-online.js onlineNote; from 20-base.css): only Grown-ups screens show it */
+.online-note{font-size:var(--fs-1);color:var(--ink-2);text-align:right;padding:0 var(--s-3) var(--s-1)}
+/* S-SPK2 (from 42-say.css): the Grown-ups listening corner (50-say-corner.js). Tokens only. */
+.lc-list{display:flex;flex-direction:column;gap:var(--s-2)}
+.lc-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-card);background:var(--surface-2)}
+.lc-w{display:flex;flex-direction:column;flex:1 1 160px;min-width:0}
+.lc-b{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.lc-w b{font-size:var(--fs-4);color:var(--es-shade);overflow-wrap:anywhere}
+.lc-w small{font-size:var(--fs-2);color:var(--ink-2)}
+.lc-star.on{background:var(--star-tint);color:var(--ink)}
+.lc-star.on .ic{color:var(--star-shade)}
+/* ---- Grown-ups (from 45-profiles.css): the Children card, its sheets, and the rows of a backup of all children (.pf-av, the
+   place picture, stays in 45-profiles.css, before the place backgrounds) ---- */
+.pf-list{display:grid;gap:var(--s-2);margin:0 0 var(--s-4)}
+.pf-row{display:flex;align-items:center;gap:var(--s-3);min-height:var(--tap);padding:var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  border-radius:var(--r-btn);background:var(--surface-2);text-align:left}
+.pf-row.me{background:var(--brand-tint)}
+.pf-rt{flex:1;min-width:0;display:grid;gap:2px}
+.pf-rt b{font-size:var(--fs-3);line-height:1.25;overflow-wrap:anywhere}
+.pf-rt>span{display:flex;align-items:center;gap:var(--s-1);color:var(--ink-2)}
+.pf-ra{flex:none;display:flex;gap:var(--s-2)}
+.pf-rt>.tag.pf-now{display:inline-flex;justify-self:start;margin-top:2px;color:var(--surface)}
+.sheet .pf-list{margin:0 0 var(--s-4)}
+.sheet .sh-art.pf-dz{background:var(--surface-2);color:var(--danger)}
+.sheet .gw-f{margin:0 0 var(--s-4);text-align:left}
+/* ---- Grown-ups: a calm page of cards; two columns on a wide screen ---- */
+.scroll.gw{padding:var(--s-2) var(--s-4) var(--s-7)}
+.gw-cols{max-width:760px;margin:0 auto}
+@media (min-width:900px){.gw-cols{max-width:1180px;columns:2;column-gap:var(--s-5)}}
+.gw-top .gw-tb{background:linear-gradient(var(--hi),var(--hi-0) 60%) var(--ink-2);box-shadow:inset 0 -3px 0 var(--ink)}
+.gw-top .btn.sm:not(.icon){margin-left:auto}
+.gw-card{display:block;break-inside:avoid;margin:0 0 var(--s-4);padding:var(--s-4) var(--s-5) var(--s-5);border-radius:var(--r-card);background:var(--surface);
+  color:var(--ink);font-size:var(--fs-2);line-height:var(--lh-2);text-align:left;overflow-wrap:normal;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}
+.gw-h{display:flex;align-items:center;gap:var(--s-3);margin:0 0 var(--s-2);font-family:var(--font-display);font-size:var(--fs-4);font-weight:700;line-height:1.25;color:var(--ink)}
+.gw-h>span:last-of-type{min-width:0}
+.gw-hi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--brand-tint);color:var(--brand)}
+.gw-hi:is(.s-math,.s-read,.s-es,.s-disc,.s-bt,.s-play){background:var(--c-tint);color:var(--c-shade)}
+.gw-hi.gw-dz{background:var(--surface-2);color:var(--danger)}
+.gw-sub{margin:0 0 var(--s-3);color:var(--ink-2)}
+.gw-p{margin:0;color:var(--ink-2)}
+.gw-h3{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-3);line-height:1.3}
+.gw-h3 .gw-n{margin-left:auto;font-size:var(--fs-1);font-weight:400;color:var(--ink-3);white-space:nowrap}
+.gw-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-2)}
+.gw-stats.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:var(--s-2)}
+.gw-st{display:grid;justify-items:center;gap:2px;min-width:0;padding:var(--s-2) var(--s-1);border-radius:var(--r-btn);background:var(--surface-2);text-align:center}
+.gw-st b{font-size:var(--fs-4);line-height:1.15;font-variant-numeric:tabular-nums}
+.gw-st span{font-size:var(--fs-1);line-height:1.2;color:var(--ink-3)}
+.gw-path{display:grid;grid-template-columns:auto minmax(64px,108px) minmax(0,1fr) auto;align-items:center;gap:var(--s-2) var(--s-3);margin:var(--s-2) 0}
+.gw-pi{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--c-tint);color:var(--c)}
+.gw-pn{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gw-path b{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
+.gw-warn{display:flex;align-items:flex-start;gap:var(--s-2);margin:var(--s-3) 0;padding:var(--s-2) var(--s-3);border-radius:var(--r-btn);
+  background:var(--try-tint);color:var(--try-ink);font-weight:700}
+.gw-note{display:flex;align-items:flex-start;gap:var(--s-2);margin:var(--s-2) 0;color:var(--ink-2);font-weight:700}
+.gw-note .ic{flex:none;color:var(--brand)}
+.gw-f{display:grid;gap:var(--s-1);margin:0 0 var(--s-3)}
+.gw-fl{font-weight:700;color:var(--ink-2)}
+.gw-help{font-size:var(--fs-1);color:var(--ink-3)}
+.gw .fld input{font-size:var(--fs-3)}
+.gw .grades{margin:0 0 var(--s-3)}
+.gw .pl-grown{margin:var(--s-3) 0;padding:var(--s-3) var(--s-4);border-radius:var(--r-btn);background:var(--surface-2)}
+.gw .pl-sub{box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft)}
+.gw-sw{display:grid;gap:var(--s-1);margin:var(--s-2) 0 var(--s-3)}
+.gw-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);margin:var(--s-3) 0}
+.gw-rl{flex:1 1 130px;font-weight:700;color:var(--ink-2)}
+.gw-seg>button{padding:0 var(--s-3);font-size:var(--fs-3);font-variant-numeric:tabular-nums}
+#gw-hcas .gw-seg{flex-wrap:wrap;border-radius:var(--r-card)}
+.gw-btns{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.gw .btn.ghost.gw-risk,.gw .btn.ghost.gw-risk .ic,.gw .btn.icon.gw-del .ic{color:var(--danger)}
+.gw-vr{margin-top:var(--s-3);padding-top:var(--s-1);border-top:2px solid var(--line)}
+.gw-vr .gw-h3{margin-top:var(--s-2)}
+.gw-vr .gw-sub{margin:calc(-1 * var(--s-1)) 0 var(--s-1);font-size:var(--fs-1)}
+.gw-vl{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) 0;border-bottom:2px solid var(--surface-2)}
+.gw-vl .vtxt{flex:1;display:flex;align-items:center;gap:var(--s-2);min-width:0;font-size:var(--fs-2)}
+.gw-vl .vtxt>span{min-width:0}
+.gw .btn.rec{flex:none}
+.gw .btn.rec .ic{color:var(--danger)}
+.gw .btn.rec.is-rec{background:var(--read-tint);color:var(--read-shade)}
+.gw-tbl{max-height:min(60vh,480px)}
+.gw-tbl td:first-child{min-width:150px}
+.gw-tbl td.tr{min-width:150px;font-size:var(--fs-1);color:var(--ink-2)}
+.gw-tbl td .ic{vertical-align:-.25em}
+.gw-det>summary{min-height:var(--tap);margin:0;cursor:pointer;list-style:none}
+.gw-det>summary::-webkit-details-marker{display:none}
+.gw-det .chev{margin-left:auto;color:var(--ink-3);transition:transform var(--t) var(--ease)}
+.gw-det[open] .chev{transform:rotate(90deg)}
+.gw-log{display:grid;gap:var(--s-1);margin-top:var(--s-2);font-size:var(--fs-1);color:var(--ink-2);overflow-wrap:anywhere}
+.gw-log b{margin-right:var(--s-1);color:var(--ink)}
+.gw-errs{margin:var(--s-1) 0 0;padding-left:var(--s-5)}
+.gw-errs span{color:var(--ink-3)}
+.gw-bad{color:var(--danger);font-weight:700}
+.gw-card.rp-entry{display:block}
+.gw-card.rp-entry .btn{min-height:var(--tap)}
+/* the report card screen in the same frame */
+.rp-scroll.gw>*{max-width:760px;margin-left:auto;margin-right:auto}
+.rp-online .online-note{max-width:760px;margin:0 auto;text-align:right}
+.rp-card .rp-h2{margin-bottom:var(--s-3)}
+
+/* P5-07 backup card and the load summary sheet */
+.gw-bk{display:grid;gap:var(--s-3)}
+.gw-bkrow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);margin:0 0 var(--s-3)}
+.gw-bk .gw-bkrow{margin:0}
+.gw-bkrow .online-note{flex:1 1 180px;min-width:0;padding:0;text-align:left}
+#bk-msg:empty{display:none}
+#bk-msg .gw-warn{margin:0}
+.gw-bks{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-1) var(--s-4);margin:var(--s-3) 0;text-align:left}
+.gw-bks dt{color:var(--ink-3)}
+.gw-bks dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+
+/* ---- P6-05 About Whistlestop (Grown-ups) ---- */
+.wl-top.ab-logo{justify-content:flex-start;margin:0 0 var(--s-3);font-size:var(--fs-5)}.ab-logo .wl-mk{width:48px;height:48px}
+#ab-priv{text-decoration:none}
+.ab-ver{margin:var(--s-2) 0;font-size:var(--fs-2)}
+.ab-lic-line{margin:var(--s-1) 0}
+.ab-det>summary{display:flex;align-items:center;gap:var(--s-2);min-height:var(--tap);cursor:pointer;list-style:none;font-weight:700;color:var(--ink)}
+.ab-det>summary::-webkit-details-marker{display:none}
+.ab-det .chev{margin-left:auto;color:var(--ink-3);transition:transform var(--t) var(--ease)}
+.ab-det[open] .chev{transform:rotate(90deg)}
+.ab-ofl{margin:var(--s-2) 0 0;padding:var(--s-3);max-height:16em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:var(--r-btn);background:var(--surface-2);color:var(--ink-2);font:inherit;font-size:var(--fs-1);line-height:1.5}
+/* PLAY-01 (from 89-play.css): the Unlock Whistlestop card in Grown-ups and its sheet, which opens only after the Grown-ups PIN */
+.pl-sh{text-align:left}
+.pl-sh h2{text-align:center}
+.sheet .pl-sh .gw-sub{margin:0 0 var(--s-2);font-size:var(--fs-2)}
+.pl-price,.sheet .pl-price{margin:0 0 var(--s-1);font-family:var(--font-display);font-size:var(--fs-5);font-weight:700;line-height:var(--lh-5);color:var(--ink)}
+.pl-inc{list-style:none;margin:var(--s-3) 0;padding:0;display:grid;gap:var(--s-2)}
+.pl-inc li{display:flex;align-items:flex-start;gap:var(--s-2);color:var(--ink-2);font-weight:700}
+.pl-inc .ic{flex:none}
+.pl-msg,.sheet .pl-msg{min-height:1.45em;margin:var(--s-2) 0;color:var(--ink);font-weight:700}
+.pl-btns .btn{min-height:var(--tap)}
+.pl-sh .pl-btns{margin-bottom:var(--s-2)}

@@ -1,0 +1,28 @@
+/* ROOM-CSS (v204): the Game Room's own rules, out of 40-games.css (index.html) into the lazy part games (tools/build.py PARTS), which
+   gameRoom() loads before any of these screens draws (partsThen(GAME_PARTS), 58-playtime.js): Color by Number's rows (66-colornum.js),
+   the Art Studio (70-art.js), the coloring book and Shapes (72-shapes.js), Star Rally's shape labels (rally loads after games).
+   The same rules in the same order; they come after index.html's CSS, and no later index.html rule styles these elements. Still
+   40-games.css's rules, not yet moved to tokens (their raw colours are as before; tools/check.sh's colour guard leaves 40-games* alone). */
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:18px;text-align:left}.mrow .ge{font-size:30px}.mrow .gt{font-weight:700;font-size:19px;flex:1}.mrow>div{display:flex;gap:6px;flex-wrap:wrap;width:100%}.mrow .btn{flex:1;background:#fff;font-size:var(--fs-2)}
+.cbdh{margin:14px 4px 4px;font-size:18px}
+.stwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;padding:4px 6px 8px}
+.stcv{background:#fff;border-radius:16px;box-shadow:0 4px 14px #0003;overflow:hidden;touch-action:none;flex:none}.stcv svg{display:block;width:100%;height:100%}.stcv.neon{background:#05010f}.stcv canvas{display:block;width:100%;height:100%;touch-action:none}
+.stbar{width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px}.stmodes,.stpals,.stcols{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.stmodes .btn,.stpals .btn{background:#fff;font-size:var(--fs-2);padding:6px 10px;min-width:var(--tap);min-height:var(--tap)}.stmodes .btn.on,.stpals .btn.on{background:#fde047;box-shadow:0 0 0 3px #ca8a04 inset}
+.stc{width:var(--tap);height:var(--tap);border-radius:50%;padding:0;background:var(--cc)!important;box-shadow:0 0 0 2px #0002 inset,0 2px 4px #0003}.stc.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #111;transform:scale(1.1)}
+.stcols .stc{width:var(--tap);height:var(--tap)}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}.sttile{padding:5px;background:#fff;border-radius:16px;aspect-ratio:1;overflow:hidden}.sttile svg,.sttile img{width:100%;height:100%;display:block;border-radius:12px}
+.sttabs{flex-wrap:wrap}
+@media (orientation:landscape) and (max-height:700px){.stwrap{flex-direction:row;align-items:flex-start;justify-content:center}.stbar{width:230px;flex:none;overflow-y:auto;max-height:100%;padding:var(--s-2)}.stcols .stc{width:var(--tap);height:var(--tap)}}
+.tipcard{background:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;font-size:var(--fs-2);box-shadow:0 2px 6px #0001;line-height:1.4}
+.cbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.cbitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;font-size:16px}.cbitem img{width:96px;height:96px;border-radius:10px;image-rendering:pixelated;box-shadow:0 2px 6px #0002}
+.cbwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 10px 12px;min-height:0}
+.cbcv{flex:none;touch-action:none}.cbcv canvas{display:block;border-radius:10px;box-shadow:0 4px 14px #0002;touch-action:none;background:#fff}
+.cbpal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px}
+.cbpal.fp .chip{min-width:52px;padding:6px}
+@media (orientation:landscape){.cbwrap{flex-direction:row;justify-content:center;align-items:center}.cbpal{flex-direction:column;flex-wrap:wrap;max-height:calc(100vh - 80px);max-width:240px;align-content:flex-start}.cbpal.fp{flex-direction:row;max-width:200px}}
+.shthumb{width:100px;height:100px;border-radius:10px;box-shadow:0 2px 6px #0002;background:#fff}
+/* P6-02: the drop-shadow filter (0 4px 6px #0003) was repainted with every fill; the svg is an opaque rounded box, so it is the same shadow as a box-shadow */
+.shwrap svg{width:100%;height:100%;display:block;border-radius:12px;background:#fff;box-shadow:0 4px 6px #0003,0 4px 14px #0002;touch-action:none}
+.shl{font-family:Andika,sans-serif;font-weight:700;fill:#78716c;pointer-events:none}.shl.on{fill:#1d4ed8}
+.popfill{animation:popf .35s}@keyframes popf{50%{opacity:.6}}
