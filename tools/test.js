@@ -21024,6 +21024,53 @@ run('GFX-JUICE JFX v2: spring, hit-pause, spinning bits, calm count, part',()=>{
   return{problems:r};
 });
 
+// HERO-BB: Block Builder's living world (src/js/61b-bb-hero.js, games3 part) without a screen: the sea, the shore and the far rocks
+// round the world (a sea of clouds for sky worlds), water at the world's edge with no side, the light of day and night, dust only
+// when motion is on, the landing sound's note climbing block by block, the picture-first tool bar, and the part
+run('HERO-BB Block Builder living world: sea and shore, light, dust, sounds, tool bar, part',()=>{
+  const r=eval(js+`;(()=>{const bad=[];
+    const kinds=m=>{const k=new Set();for(let n=7;n<m.v.length;n+=8)k.add(m.v[n]);return k};
+    const fin=m=>m.v.length%8===0&&m.v.every(Number.isFinite)&&m.i.every(q=>q<m.v.length/8);
+    const A=BBH.around(bbGen('island',7),'island');
+    if(A.sea!==1||!kinds(A.m.t).has(5)||!kinds(A.m.o).has(7))bad.push('an island should stand in a sea with a sea bed');
+    if(!fin(A.m.o)||!fin(A.m.t))bad.push('the sea mesh is not whole');
+    const F=BBH.around(bbFlat(),'flat'),shore=F.m.o.i.length/6-1;
+    if(shore<40)bad.push('a flat world should get a shore and far rocks round it: '+shore+' faces');
+    let out=0;for(let n=0;n<F.m.o.v.length;n+=8){const x=F.m.o.v[n],y=F.m.o.v[n+1];if(F.m.o.v[n+7]===0&&x>0&&x<BW&&y>0&&y<BD)out++}
+    if(out)bad.push('the shore reaches into the world: '+out+' corners');
+    const K=BBH.around(bbGen('sky',4),'sky');if(K.sea!==0||!kinds(K.m.t).has(6)||K.m.o.i.length)bad.push('a sky world should float over a sea of clouds only');
+    const w=bbGen('island',7),a=bbGlMesh(w,0,0,-1,0),b=bbGlMesh(w,0,0,-1,1);
+    if(!(b.t.i.length<a.t.i.length))bad.push('water at the edge of a world in the sea should show no side: '+[a.t.i.length,b.t.i.length]);
+    if(JSON.stringify(bbGlMesh(bbFlat(),1,1,-1,1))!==JSON.stringify(bbGlMesh(bbFlat(),1,1)))bad.push('the sea changed a chunk with no water');
+    const E=bbMake(bbFlat(),null);E.size(660,460,1);E.home();E.sky=['sky','sky-1'];
+    const d=BBH.look(E,0),n=BBH.look(E,1),lum=c=>c[0]+c[1]+c[2];
+    if(!(lum(n.tint[1])<lum(d.tint[1])&&lum(n.tint[0])<lum(d.tint[0])&&lum(n.water[0])<lum(d.water[0])))bad.push('night should be darker than day');
+    if(!(d.tint[1][0]>d.tint[1][2]&&d.tint[0][2]>d.tint[0][0]))bad.push('the sun should be warm and the shade cool');
+    const c0=S.calm,FX={parts:[]},H=BBH.fx(E,FX);
+    S.calm=false;H.land(5,5,1,3);const on=FX.parts.length;H.burst(5,5,1,3);const on2=FX.parts.length-on;
+    S.calm=true;FX.parts.length=0;H.land(5,5,1,3);H.burst(5,5,1,3);const off=FX.parts.length;S.calm=c0;
+    if(!(on>=6&&on2>=8)||off)bad.push('dust and chips: '+on+' and '+on2+' with motion on, '+off+' in calm mode (want none)');
+    const t0=tone,n0=noise,s0=S.sound,calls=[];tone=(...q)=>calls.push(q);noise=()=>{};S.sound=1;
+    const a1=BBH.thock(1,1),a2=BBH.thock(1,1),a3=BBH.thock(1,1);tone=t0;noise=n0;S.sound=s0;
+    if(!(a2===a1+1&&a3===a2+1)||!calls.length)bad.push('the landing note should climb with each block built in a row: '+[a1,a2,a3]);
+    if(typeof document=='undefined'&&BBH.pal(E)!==null)bad.push('no pet without a page');
+    return bad})()`);
+  const rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),h=rd('js/61b-bb-hero.js'),src=rd('js/60-blocks.js'),css=rd('css/60-game-blocks.css').replace(/\/\*[\s\S]*?\*\//g,'');
+  if(partOf('61b-bb-hero.js')!=='games3')r.push('61b-bb-hero.js must ship in games3 (PARTS)');
+  const gf=LAZY_FILES[LAZY.indexOf('games3')];if(!gf||!fs.existsSync(path.join(ROOT,gf))||!fs.readFileSync(path.join(ROOT,gf),'utf8').includes('const BBH ='))r.push('the built part games3 has no BBH (run tools/build.py)');
+  if(/#[0-9a-fA-F]{3,8}\b(?![\w-])|rgba?\(\s*\d|hsla?\(/.test(h))r.push('61b-bb-hero.js: a raw colour');
+  if(/\p{Extended_Pictographic}/u.test(h)||/\bimport\b|require\(/.test(h))r.push('61b-bb-hero.js: emoji or a library');
+  // the tool bar: every tool button 64 px and up; the camera's four keep their ids and spoken names as round buttons on the scene
+  if(!/\.bb-tb\{[^}]*min-width:64px;min-height:64px/.test(css)||!/\.bb-tb\.bb-fab\{[^}]*width:64px;height:64px/.test(css))r.push('tool buttons should be 64 px and up');
+  for(const [id,name] of [['bbrl','Turn left'],['bbrr','Turn right'],['bbzi','Zoom in'],['bbzo','Zoom out']])if(!new RegExp("bbTB\\('"+id+"', '\\w+', '\\w+', \\{ aria: '"+name+"'[^}]*fab: 1 \\}").test(src))r.push('the camera button #'+id+' should be a round scene button named "'+name+'"');
+  for(const id of ['bbm-build','bbm-break','bbm-stamp','bbm-paint','bbundo','bbredo','bbboom','bbmore'])if(!src.includes("bbTB('"+id+"'"))r.push('the tool #'+id+' is gone');
+  // the sky is markup; nothing in it moves by itself (no endless CSS loop): the game's loop drifts it, and not in calm mode (bbCalm
+  // is calm mode or reduced motion)
+  if(!/\$\{BBH\.sky\(E\)\}/.test(src)||!/if \(!still && !skyStill && [^\n]*BBH\.skyTick\(/.test(src)||!/const still = bbCalm\(\);/.test(src))r.push('the sky should be BBH.sky, drifted by the frame loop and still in calm mode and with reduced motion');
+  const sky=css.slice(css.indexOf('.bb-sky{'));if(/@keyframes|animation\s*:|infinite/.test(sky))r.push('60-game-blocks.css: the sky must not move by itself (no keyframes)');
+  return{problems:r,note:'61b-bb-hero.js '+Buffer.byteLength(h)+' bytes'};
+});
+
 // ---- KINDS2 batch B (docs/KINDS2-SPEC.md 2.3, 3, 6): the line kind ----
 // K2_LINE: the stops switched to line and the share planned (spec 3; cnt 1 and 4 at 40%, not 30%: 30% leaves the number pad at 70%).
 // K2_OFF0: md5 (12 hex) of JSON.stringify(genQ(sk, lv, s)) for s = 1..150, ART emptied, of the stops batches B and C switch, from the
