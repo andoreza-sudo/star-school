@@ -23611,6 +23611,24 @@ run('teach: review fixes, the model never shows the answer, no homophone tiles, 
 
 // ---- PLAY-01: the Google Play app: the free sample, Play mode, the grown-up gate, the purchase (mocked Google Play), saves ----
 // ---- PLAY-01c: api/ack.js answers (Fable re-review): a 400/404 or an unknown purchaseState must never read as "cancelled" ----
+// ---- FIX-PLAYUI (owner report 2026-11-30): in the Play app every tap showed Chrome's "To exit full screen, drag from the top..." toast:
+//      90-app.js asked for full screen on every pointerup unless display-mode was fullscreen. Now only in a browser tab (not the Play app,
+//      PLAY.on, nor an installed app, isApp: standalone or fullscreen), and at most once per page load. Run by behaviour: the handler from
+//      the source, with a stub document, matchMedia and PLAY ----
+run('app FIX-PLAYUI: full screen is asked for once, only in a browser tab, never in the Play app or an installed app',()=>{
+  const p=[],app=fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8');
+  const m=app.match(/\nlet fsAsked=false;\n(document\.addEventListener\('pointerup',[\s\S]*?,true\);)/);
+  if(!m)return{problems:['90-app.js: no once-only pointerup full-screen handler (let fsAsked=false; document.addEventListener(\'pointerup\', ...))']};
+  const isAppSrc=(app.match(/const isApp=(\(\)=>[^;]*);/)||[])[1];if(!isAppSrc)return{problems:['90-app.js: no isApp']};
+  const trial=(mode,playOn,taps)=>{let fn=null,asks=0;
+    const document={fullscreenElement:null,documentElement:{requestFullscreen:o=>{asks++;return Promise.resolve()}},addEventListener:(t,f)=>{if(t==='pointerup')fn=f}};
+    const matchMedia=q=>({matches:mode!=='browser'&&q.split(',').some(x=>x.includes('display-mode: '+mode))});
+    new Function('document','matchMedia','navigator','PLAY','const isApp='+isAppSrc+';let fsAsked=false;'+m[1])(document,matchMedia,{},{on:playOn});
+    for(let i=0;i<taps;i++)fn();return asks};
+  const t=[['browser',false,1],['standalone',false,0],['fullscreen',false,0],['browser',true,0],['standalone',true,0]];
+  for(const[mode,on,want]of t){const n=trial(mode,on,5);if(n!==want)p.push(mode+(on?' (Play app)':'')+': 5 taps asked for full screen '+n+' times (want '+want+')')}
+  return{problems:p};
+});
 run('play PLAY-01c: the acknowledgement endpoint never reads an error as cancelled, acknowledges only a paid purchase once, caches the OAuth token',()=>{
   const out=require('child_process').execFileSync(process.execPath,[path.join(__dirname,'lib','ack-check.js')],{encoding:'utf8'});
   const r=JSON.parse(out.trim().split('\n').pop()),want={nf:'502 get 404',br:'502 get 400',p0:'200 purchased',acks0:1,p0a:'200 purchased',acks1:1,
@@ -23769,6 +23787,19 @@ run('play PLAY-01: free sample (5 stops of the grade\'s start world), Play mode,
   mode(true,false);owned=[{itemId:PLAY.SKU,purchaseToken:'t0'}];log.length=0;await PLAY.prepare();
   if(!PLAY.own||log.some(x=>/^pr|show/.test(x)))bad.push('already owned at the sheet: '+log);
   mode(true,false);owned=[];pay='owned-error';await prep();await go(PLAY.buy,'owned','already owned (Play answers with an error)');pay='ok';
+  // FIX-PLAYUI (owner report 2026-11-30): the open sheet, drawn before the unlock, said "Unlocked. Thank you!" but kept its "Free now"
+  //    line. After a purchase, and after a restore found as the sheet opens, the sheet keeps no .pl-free line (and incHTML none once own)
+  {const fakeRoot=()=>{const el=sl=>({sel:sl,textContent:'',disabled:false,removed:false,remove(){this.removed=true}}),m={};
+      for(const k of['#plprice','#plbuy','#plrest','#plmsg','#plno span','#pllaunch'])m[k]=el(k);const free=el('.pl-free');
+      return{m,free,querySelector:sl=>m[sl]&&!m[sl].removed?m[sl]:null,querySelectorAll:sl=>sl==='.pl-free'?(free.removed?[]:[free]):sl.split(',').map(x=>m[x]).filter(x=>x&&!x.removed)}};
+    const tick=()=>new Promise(r=>setImmediate(r));
+    if(!/class="[^"]*pl-free/.test((mode(true,false),PLAY.incHTML()))||/pl-free|Free now/.test((PLAY.setOwn(true),PLAY.incHTML())))bad.push('incHTML: the Free now line is not marked .pl-free, or shows once unlocked');
+    mode(true,false);owned=[];pay='ok';const r1=fakeRoot();PLAY.bind(r1);await PLAY.prep.p;for(let i=0;i<5;i++)await tick();
+    if(r1.free.removed)bad.push('the sheet dropped its Free now line before any purchase');
+    r1.m['#plbuy'].onclick();for(let i=0;i<10;i++)await tick();
+    if(!PLAY.own||r1.m['#plprice'].textContent!=='Unlocked. Thank you!'||!r1.free.removed)bad.push('after a purchase the sheet still shows the Free now line: '+JSON.stringify({own:PLAY.own,price:r1.m['#plprice'].textContent,free:!r1.free.removed}));
+    mode(true,false);owned=[{itemId:PLAY.SKU,purchaseToken:'t0'}];const r2=fakeRoot();PLAY.bind(r2);await PLAY.prep.p;for(let i=0;i<10;i++)await tick();
+    if(!PLAY.own||!r2.free.removed)bad.push('after a restore as the sheet opens it still shows the Free now line');owned=[]}
   // restore, nothing found, a list that is not a list
   mode(true,false);owned=[{itemId:PLAY.SKU,purchaseToken:'t0'}];await go(()=>PLAY.restore(),'owned','restore');if(!PLAY.own)bad.push('restore did not unlock');
   mode(true,false);owned=[];await go(()=>PLAY.restore(),'none','restore with nothing bought');if(PLAY.own)bad.push('restore with nothing bought unlocked');

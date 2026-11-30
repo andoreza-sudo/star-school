@@ -15222,6 +15222,8 @@ async function main() {
           await pg.waitForFunction(() => PLAY.own && /unlocked for every child/.test(document.querySelector('#plmsg').textContent), null, { timeout: 5000 })
             .catch(() => bad.push(at + 'the purchase did not unlock'));
           const by = await pg.evaluate(() => ({ log: window.__pl.log.join(), st: JSON.parse(localStorage.getItem(PLAY.KEY)), done: document.querySelector('#plno').textContent }));
+          // FIX-PLAYUI (owner report 2026-11-30): once bought, the open sheet no longer says what is free now
+          if (await pg.evaluate(() => /Free now/.test(document.querySelector('#plsheet').textContent))) bad.push(at + 'after the purchase the sheet still shows the Free now line');
           if (by.log !== 'pr unlock_all,show,complete success,post tok1 unlock_all' || by.st.own !== 1 || !(by.st.ackd || []).includes('tok1') || !/Done/.test(by.done))
             bad.push(at + 'the purchase: ' + JSON.stringify(by));
           await vwait(pg, 500);
@@ -15257,6 +15259,7 @@ async function main() {
             await pg.waitForFunction(() => PLAY.own && document.querySelector('#plmsg') && /already has the unlock/.test(document.querySelector('#plmsg').textContent), null, { timeout: 5000 })
               .catch(() => bad.push(at + how + ': the reinstall was not restored as the sheet opened'));
             if (await pg.evaluate(() => window.__pl.log.some(x => /^pr|show/.test(x)))) bad.push(at + how + ': restore started a payment');
+            if (await pg.evaluate(() => /Free now/.test(document.querySelector('#plsheet').textContent))) bad.push(at + how + ': after the restore the sheet still shows the Free now line'); // FIX-PLAYUI
             await pg.click('#plno');
             await pg.waitForFunction(() => document.querySelector('#ab-ed') && document.querySelector('#ab-ed').textContent === 'Unlocked on Google Play', null, { timeout: 8000 })
               .catch(() => bad.push(at + how + ': Grown-ups did not redraw as unlocked'));

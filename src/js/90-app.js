@@ -3,8 +3,12 @@ const isApp=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if($('.hero')&&$('#map'))home(true)});
 addEventListener('appinstalled',()=>{installEvt=null});
+/* FIX-PLAYUI (owner report 2026-11-30): full screen is asked for only in a browser tab, once per page load (the first tap). Never in the
+   Play app (PLAY.on) or an installed app (isApp: standalone or fullscreen), which already fill the screen: there the request only made
+   Chrome show "To exit full screen, drag from the top..." at every tap. Was: on every tap unless display-mode was fullscreen. */
+let fsAsked=false;
 document.addEventListener('pointerup',()=>{const d=document.documentElement;
-  if(!document.fullscreenElement&&d.requestFullscreen&&!matchMedia('(display-mode: fullscreen)').matches)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
+  if(fsAsked||PLAY.on||isApp()||document.fullscreenElement||!d.requestFullscreen)return;fsAsked=true;d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* v194 fix2: sw.js caches the recordings after it is active, when asked (swAudio: a message 'audio'), never at install: a few seconds after
    the start, when the browser is idle (not against the first paint), again when a new worker takes over, and on every later open, until
