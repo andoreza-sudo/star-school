@@ -131,6 +131,9 @@
   font-size:var(--fs-3);font-weight:700;line-height:1.3;color:var(--ink);text-align:left}
 .gh-line .ic{flex:none;color:var(--c-shade)}
 .gh-end .gh-acts{position:relative;display:flex;flex-direction:column;gap:var(--s-3);margin-top:var(--s-4)}
+/* GFX-JUICE: a card taller than the screen scrolls under its choices, which stay in view at its foot (Snack Stand's at 1024x600) */
+.gh-end .gh-acts{position:sticky;bottom:calc(var(--s-5) * -1);z-index:1;margin-bottom:calc(var(--s-5) * -1);padding:var(--s-2) 0 var(--s-5);
+  background:var(--surface);box-shadow:0 -12px 10px -4px var(--surface)}
 .gh-acts .btn.lg{padding-left:var(--s-4);padding-right:var(--s-4)}
 @media (max-width:480px){.gh-stats.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-acts .btn.lg{font-size:var(--fs-4)}
   .rw-card p.gh-line{font-size:var(--fs-2)}}
@@ -141,6 +144,9 @@
   .gh-end>.gh-epic.made{height:auto;aspect-ratio:1}.gh-epic.made>*{height:auto;width:88%}
   .gh-end .gh-acts{flex-direction:row;flex-wrap:wrap;justify-content:center}
   .gh-end .gh-acts .btn{flex:1 1 150px;white-space:nowrap}.gh-end .gh-acts .btn.lg{flex-basis:100%;font-size:var(--fs-4)}
+  .gh-end .gh-acts{bottom:calc(var(--s-4) * -1);margin-bottom:calc(var(--s-4) * -1);padding-bottom:var(--s-4);margin-top:var(--s-3)}
+  .gh-end .nv-end3 .btn.nv-eb{min-height:72px}.gh-end .nv-extra .btn{min-height:48px}
+  .rw-card.gh-end h1{margin-bottom:var(--s-1)}.gh-stats{margin:var(--s-1) 0 var(--s-2)}.rw-card p.gh-line{margin-top:var(--s-1);font-size:var(--fs-2)}
 }
 
 /* the hub on phones and in short landscape */
@@ -169,6 +175,12 @@
 @keyframes jfx-bump{40%{transform:scale(1.18)}}
 html.calm .jfx-fly{display:none}
 @media (prefers-reduced-motion:reduce){.jfx-fly{display:none}.jfx-bump{animation:none}}
+/* GFX-JUICE: kit v2's bit canvas over every screen (JFX.pop; it is never touched and holds nothing in calm mode), and a number counting
+   up (JFX.count): its real text keeps its place (and is what a screen reader hears), see-through, with the count drawn over it */
+.jfx-ov{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:70;pointer-events:none}
+.jfx-cnt{position:relative;-webkit-text-fill-color:transparent}
+.jfx-cnt::after{content:attr(data-n);position:absolute;left:0;right:0;top:0;-webkit-text-fill-color:currentcolor;text-align:center;white-space:nowrap}
+html.calm .jfx-ov{display:none}
 /* ---- G-MOVES (v188): a boss's screen (GH.boss) and the new move card (GH.moveNew). Tokens only; nothing moves but the press. ---- */
 .gh-boss{display:flex;flex-direction:column;gap:var(--s-4);max-width:640px;width:100%;margin:0 auto;padding:var(--s-3) var(--s-4) var(--s-7)}
 .gh-bcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s-4);padding:var(--s-4);border-radius:var(--r-hero);

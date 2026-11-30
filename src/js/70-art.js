@@ -173,7 +173,29 @@ const artCalm=()=>S.calm||(typeof matchMedia=='function'&&matchMedia('(prefers-r
 function artSparkle(el,then){if(artCalm()||!el){then();return}const r=el.getBoundingClientRect(),o=document.createElement('div');o.className='art-spk';o.setAttribute('aria-hidden','true');
   o.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;const C=['y','y1','p1','c1','w'];
   o.innerHTML=Array.from({length:14},(_,i)=>{const x=8+((i*37)%84),y=6+((i*53)%86),z=10+(i%4)*7;return`<svg class="art" viewBox="-10 -10 20 20" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:${(i%7)*60}ms">${aSp(0,0,9,C[i%5])}</svg>`}).join('');
-  document.body.appendChild(o);SFX.chime();setTimeout(()=>{o.remove();then()},900)}
+  document.body.appendChild(o);SFX.chime();if(typeof JFX!='undefined'){JFX.pulse(el,.05);JFX.pop(r.left+r.width/2,r.top+r.height*.4,'confetti');JFX.buzz(20)} // GFX-JUICE: the picture pops, confetti
+  setTimeout(()=>{o.remove();then()},900)}
+/* GFX-JUICE: a tap's fill spreads out from the finger: the old colours stay on copies of the pieces in a see-through layer over the page,
+   clipped to outside a circle that grows from the tap over 0.38 s, then the layer goes (only that small layer is redrawn each frame).
+   A soft note rises through a scale with each fill in a row, a few sparkles, a tick of buzz; no spreading or sparkles in calm mode.
+   svg: the page; ids: the pieces filled (data-i); olds: their fills before; pt: the tap in the picture's units (null: from cx, cy) */
+let ART_SN=0,ART_ST=0,ART_FC=0;
+function artFillFx(svg,ids,olds,pt,cx,cy){const t=performance.now();if(t-ART_ST>2000)ART_SN=0;ART_ST=t;if(typeof JFX=='undefined')return false;
+  JFX.note(ART_SN++%12,{type:'sine',vol:.1,d:.22,root:67});JFX.buzz(6);const box=svg&&svg.parentNode;if(artCalm()||!box||!svg.isConnected)return true;JFX.pop(cx,cy,'sparkle',4);
+  const NS='http://www.w3.org/2000/svg',id='afc'+(++ART_FC),vb=svg.viewBox&&svg.viewBox.baseVal,X=vb?vb.x:0,Y=vb?vb.y:0,W=vb&&vb.width?vb.width:300,H=vb&&vb.height?vb.height:300;
+  const sb=svg.getBoundingClientRect(),bb=box.getBoundingClientRect();if(!pt)pt=[X+(cx-sb.left)/(sb.width||1)*W,Y+(cy-sb.top)/(sb.height||1)*H];
+  const ov=document.createElementNS(NS,'svg'),cp=document.createElementNS(NS,'clipPath'),cpp=document.createElementNS(NS,'path');
+  ov.setAttribute('viewBox',`${X} ${Y} ${W} ${H}`);ov.setAttribute('aria-hidden','true');
+  ov.style.cssText=`position:absolute;left:${sb.left-bb.left}px;top:${sb.top-bb.top}px;width:${sb.width}px;height:${sb.height}px;pointer-events:none;will-change:transform`;
+  cp.id=id;cpp.setAttribute('clip-rule','evenodd');cp.appendChild(cpp);ov.appendChild(cp);
+  ids.forEach((i,k)=>{const p=svg.querySelector(`path[data-i="${i}"]`);if(!p||olds[k]==null)return;p.classList.remove('popfill');const c=p.cloneNode(false);
+    c.removeAttribute('data-i');c.removeAttribute('class');c.setAttribute('fill',olds[k]);c.setAttribute('clip-path',`url(#${id})`);ov.appendChild(c)});
+  if(getComputedStyle(box).position=='static')box.style.position='relative';box.appendChild(ov);
+  const R=Math.max(...[[X,Y],[X+W,Y],[X,Y+H],[X+W,Y+H]].map(([a,b])=>Math.hypot(a-pt[0],b-pt[1]))),D=380,F=n=>n.toFixed(1);let t0=0;
+  const f=ts=>{if(!t0)t0=ts;const u=Math.min(1,(ts-t0)/D),r=Math.max(.1,R*(1-Math.pow(1-u,3)));
+    cpp.setAttribute('d',`M${X-9} ${Y-9}H${X+W+9}V${Y+H+9}H${X-9}ZM${F(pt[0]-r)} ${F(pt[1])}a${F(r)} ${F(r)} 0 1 0 ${F(2*r)} 0a${F(r)} ${F(r)} 0 1 0 ${F(-2*r)} 0Z`);
+    if(u<1&&ov.isConnected)requestAnimationFrame(f);else ov.remove()};
+  f(performance.now());return true}
 // the finished picture in a frame with a shine
 const artFrame=h=>`<div class="art-frame">${h}<span class="art-shine" aria-hidden="true"></span></div>`;
 function artEnd(res,o){const lines=[];if(res.opened)lines.push(['gift',`The <b>${esc(res.opened.n)}</b> pack is open!`]);
@@ -216,9 +238,11 @@ function artPage(key){const regs=artRegs(key),st=stS(),it=st.items[key]||{f:{}},
   const paintOne=(i,v)=>{const p=svg.querySelector(`path[data-i="${i}"]`);if(!p)return;if(v)fills[i]=v;else delete fills[i];
     const defs=new Set([...svg.querySelectorAll('defs > *')].map(e=>e.id));defs.out=[];p.setAttribute('fill',regs[i].fix&&!v?regs[i].fix:fillVal(v,defs));if(defs.out.length)svg.querySelector('defs').insertAdjacentHTML('beforeend',defs.out.join(''));
     p.classList.remove('popfill');void p.getBBox();p.classList.add('popfill')};
-  const tap=(t,sw)=>{const i=+t.dataset.i,v=mode=='e'?null:mode+':'+col,grp=mirror?regs.map((r,j)=>r.g==regs[i].g?j:-1).filter(j=>j>=0):[i];
+  const tap=(t,sw,at)=>{const i=+t.dataset.i,v=mode=='e'?null:mode+':'+col,grp=mirror?regs.map((r,j)=>r.g==regs[i].g?j:-1).filter(j=>j>=0):[i];
+    const olds=sw?null:grp.map(j=>{const p=svg.querySelector(`path[data-i="${j}"]`);return p&&p.getAttribute('fill')});
     undo.push(grp.map(j=>[j,fills[j]||null]));if(undo.length>60)undo.shift();grp.forEach(j=>paintOne(j,v));
-    if(sw){if(!tap.lt||performance.now()-tap.lt>60){tap.lt=performance.now();tone(500+((i*37)%9)*60,.05,0,'sine',.07)}}else if(mode=='s'||mode=='r'){SFX.chime()}else tone(380+((i*37)%9)*70,.09,0,'sine',.12);clearTimeout(tap.pt);tap.pt=setTimeout(persist,250)};
+    if(sw){if(!tap.lt||performance.now()-tap.lt>60){tap.lt=performance.now();tone(500+((i*37)%9)*60,.05,0,'sine',.07)}}else if(mode=='s'||mode=='r'){SFX.chime();if(at)artFillFx(svg,grp,olds,toSvg(at[0],at[1]),at[0],at[1])}
+    else if(!(at&&artFillFx(svg,grp,olds,toSvg(at[0],at[1]),at[0],at[1])))tone(380+((i*37)%9)*70,.09,0,'sine',.12);clearTimeout(tap.pt);tap.pt=setTimeout(persist,250)};
   // pointer: tap = fill, drag = paint many, pinch = zoom
   const ptrs=new Map();let start=null,pinch=null;
   const toSvg=(cx,cy)=>{const b=svg.getBoundingClientRect();return[vb[0]+(cx-b.left)/b.width*vb[2],vb[1]+(cy-b.top)/b.height*vb[3]]};
@@ -228,7 +252,7 @@ function artPage(key){const regs=artRegs(key),st=stS(),it=st.items[key]||{f:{}},
     if(pinch&&ptrs.size==2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),k=Math.max(.12,Math.min(1,pinch.vb[2]*pinch.d/d/300)),sz=300*k,bb=svg.getBoundingClientRect(),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;vb=[pinch.c[0]-(mx-bb.left)/bb.width*sz,pinch.c[1]-(my-bb.top)/bb.height*sz,sz,sz];clampVB();setVB();return}
     if(start&&ptrs.size==1){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.hypot(dx,dy)>8&&!start.mv){start.mv=1;start.done=new Set();const t0=start.t.closest&&start.t.closest('path[data-i]');if(t0){start.done.add(t0.dataset.i);tap(t0,1)}}
       if(start.mv){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#stsvg path[data-i]');if(t&&!start.done.has(t.dataset.i)){start.done.add(t.dataset.i);tap(t,1)}}}});
-  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(start&&!start.mv&&ptrs.size==0){const t=start.t.closest&&start.t.closest('path');if(t)tap(t)}if(ptrs.size==0)start=null};
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(start&&!start.mv&&ptrs.size==0){const t=start.t.closest&&start.t.closest('path');if(t)tap(t,0,[start.x,start.y])}if(ptrs.size==0)start=null};
   w.addEventListener('pointerup',up);w.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);start=null;pinch=null});
   w.addEventListener('wheel',e=>{e.preventDefault();const c=toSvg(e.clientX,e.clientY),k=Math.max(.12,Math.min(1,vb[2]*(e.deltaY>0?1.15:.87)/300)),sz=300*k;vb=[c[0]-(c[0]-vb[0])*sz/vb[2],c[1]-(c[1]-vb[1])*sz/vb[3],sz,sz];clampVB();setVB()},{passive:false});
   function clampVB(){vb[0]=Math.max(0,Math.min(300-vb[2],vb[0]));vb[1]=Math.max(0,Math.min(300-vb[3],vb[1]))}
