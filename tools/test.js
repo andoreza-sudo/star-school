@@ -8032,7 +8032,7 @@ run('mazes P3-08',()=>{
 run('code split A11b (and data file split A11)',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   if(!BUILD_VER)return{problems:['no VER in tools/build.py']};
-  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout)
+  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout)
   const FILES=[...PART_FILES,DATA_FILE];
   for(const f of ['index.html',...FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))p.push(f+' not built; run python3 tools/build.py first');
   if(p.length)return{problems:p};
@@ -8042,7 +8042,7 @@ run('code split A11b (and data file split A11)',()=>{
   const tags=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map(m=>({attrs:m[1],src:(m[1].match(/src="([^"]*)"/)||[])[1],body:m[2]}));
   const srcs=tags.filter(t=>t.src!==undefined).map(t=>t.src),n=START_FILES.length+2;
   // P6-03: bt joined the LAZY parts (the puzzle code loads when a puzzle opens; "performance P6-03")
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings
   if(JSON.stringify(srcs)!==JSON.stringify(START_FILES))p.push('index.html loads '+JSON.stringify(srcs)+', expected exactly '+JSON.stringify(START_FILES));
   if(tags.length!==n||tags[0].src!==undefined||tags[n-1].src!==undefined||START_FILES.some((f,i)=>tags[i+1].src!==f))p.push('index.html scripts are not code, '+START_FILES.join(', ')+', boot');
   else if(!/dataReady\(\)/.test(tags[n-1].body)||!/home\(true\)/.test(tags[n-1].body))p.push('boot script does not check dataReady() before home(true)');
@@ -8220,7 +8220,7 @@ run('parts split A11c',()=>{
       for(const [k,sk,lv] of [['math','add',1],['math','mult',1],['math','frac',3],['read','abc',1],['read','sound',1],['es','es_color',1],['disc','sci_life',1]]){
         try{const q=genQ(sk,lv,7);qs[k+':'+sk]=!!(q&&q.html&&q.sk===sk)}catch(e){qs[k+':'+sk]=String(e)}}
       return{ready:dataReady(),files,qs}})()`,ctx);
-    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','data']; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints
+    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','data']; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints
     if(JSON.stringify(r.files.map(f=>f[0]))!==JSON.stringify(stems))p.push('appFiles() lists '+JSON.stringify(r.files.map(f=>f[0]))+', expected '+stems.join());
     if(!r.ready||r.files.some(f=>f[1]!==BUILD_VER))p.push('a part is not '+BUILD_VER+': '+JSON.stringify(r.files));
     for(const [k,v] of Object.entries(r.qs))if(v!==true)p.push('question '+k+' did not build from the loaded files: '+v);
@@ -8657,7 +8657,7 @@ run('performance P6-02',()=>{
   const html=rd('index.html'),sw=rd('sw.js'),files=Object.fromEntries([...START_FILES,...LAZY_FILES].map(f=>[f,rd(f)]));
   // 1. what loads at start: index.html names only the start-up files; the games parts are LAZY, in build.py and in 90-app.js alike
   // P6-03: so is bt (the puzzle code, BT.start loads it: the check "performance P6-03"); the Game Room asks only for GAME_PARTS
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY));
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY));
   const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy']; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's
   const GAME_FILES=LAZY_FILES.filter((f,i)=>!NOT_GAME.includes(LAZY[i])),parts_=on=>LAZY.map(x=>String(!NOT_GAME.includes(x)&&on)).join(); // parts_(true): the games in, bt, teach and teach12 (TEACH-1/2b, the math map's) and petage not
   const gp=(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8').match(/const GAME_PARTS = (\[[^\]]*\]);/)||[])[1];
@@ -18415,6 +18415,60 @@ run('pet rig in the games GFX-PET',()=>{
   return{problems:p,note:'petrig '+(pf&&fs.existsSync(path.join(ROOT,pf))?fs.statSync(path.join(ROOT,pf)).size:0)+' bytes'};
 });
 
+// ---- HERO-HILL: Hill Climb's art (src/js/62c-hill-art.js, its own lazy part hillart, loaded with the Game Room) ----
+// Every world has its own backdrop (the kinds of its four ranges and the things standing on them differ from every other world's:
+// no recolours), its own roadside things and ground; colours are token roles and mixes of them; the drive, its 3D look, the menu
+// and the garage draw with it; the camera's step back and the suspension are off in calm mode.
+run('Hill Climb art HERO-HILL',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),src=rd('js/62c-hill-art.js'),code=src.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|[^:'"`])\/\/[^\n]*/g,'$1'),tok=rd('css/00-tokens.css');
+  if(partOf('62c-hill-art.js')!=='hillart'||!LAZY.includes('hillart'))p.push('62c-hill-art.js should be the lazy part hillart');
+  if(!/const GAME_PARTS = \[[^\]]*'hillart'/.test(rd('js/90-app.js')))p.push('the Game Room (GAME_PARTS) should load hillart');
+  const pf=LAZY_FILES[LAZY.indexOf('hillart')];let size=0;
+  if(!pf||!fs.existsSync(path.join(ROOT,pf)))p.push('the built part hillart is missing (run tools/build.py)');
+  else{size=fs.statSync(path.join(ROOT,pf)).size;if(size>160000)p.push('hillart is '+size+' bytes (keep the art under 160 KB)');if(!fs.readFileSync(path.join(ROOT,pf),'utf8').includes('const HART'))p.push('the built part hillart has no HART')}
+  if(/#[0-9a-fA-F]{3,8}\b/.test(code)||/\b(rgb|rgba|hsl|hsla)\((?!\$\{)/.test(code))p.push('62c-hill-art.js: a raw colour (use roles and HART.mx)');
+  if(/\p{Extended_Pictographic}/u.test(src)||/magic|spell|evolution/i.test(src))p.push('62c-hill-art.js: emoji or a banned word');
+  if(/new Image|\.src\s*=|fetch\(|XMLHttpRequest/.test(code))p.push('62c-hill-art.js: the art is drawn by code, no files');
+  if(/requestAnimationFrame|setInterval|setTimeout/.test(code))p.push('62c-hill-art.js: the art must not move by itself (the callers own motion and calm mode)');
+  function T(){
+    const bad=[],seen=new Set(),keep=hcC;
+    hcC=r=>{seen.add(r);return'#808080'};
+    try{
+      const ids=HCW.map(W=>W.id),sig=[],things=new Set();
+      HCW.forEach((W,wi)=>{const A=HART.scene(wi,'day');
+        if(!A||A.L.length!==4)return bad.push(W.id+': 4 ranges wanted');
+        if(!(A.sky.length>=4)||!A.hz||!A.gr||!A.gr.k)bad.push(W.id+': sky, haze and ground');
+        if(!A.L.every((l,i)=>l.y>0&&l.y<1&&l.a>0&&(!i||l.y>A.L[i-1].y)&&l.h<=(i?A.L[i-1].h:1)))bad.push(W.id+': the ranges should come nearer and clearer, far to near');
+        const prs=A.L.flatMap(l=>(l.pr||[]).map(q=>q[0]));prs.forEach(k=>things.add(k));
+        sig.push(A.L.map(l=>l.k).join()+'|'+[...new Set(prs)].sort().join()+'|'+A.gr.k);
+        const rs=HART.RS[W.id];if(!rs||rs.length!==8)bad.push(W.id+': 8 roadside things');else rs.forEach(q=>things.add(q[0]));
+        for(const wx of ['dusk','night','rain','snow','ash','dust']){const B=HART.scene(wi,wx);if(!B||B.L.length!==4)bad.push(W.id+' '+wx+': no scene')}});
+      for(let a=0;a<sig.length;a++)for(let b=a+1;b<sig.length;b++){if(sig[a]===sig[b])bad.push(ids[a]+' and '+ids[b]+' have the same ranges, things and ground (a recolour)');
+        const ra=HART.RS[ids[a]].map(q=>q[0]),rb=HART.RS[ids[b]].map(q=>q[0]);if(ra.filter(k=>rb.includes(k)).length>2)bad.push(ids[a]+' and '+ids[b]+' share their roadside things')}
+      if(new Set(sig.map(s=>s.split('|')[0])).size<6)bad.push('the worlds should have their own kinds of ranges: '+sig.map(s=>s.split('|')[0]).join(' / '));
+      if(things.size<30)bad.push('only '+things.size+' kinds of things in the worlds');
+      for(const r of seen){if(typeof r!='string'||r[0]=='#')continue;if(!/^(sc-[a-z0-9-]+|[a-z][0-9]?)$/.test(r)||!HC_HUE[r[0]]&&!r.startsWith('sc-'))bad.push('colour role '+r)}
+      return{bad,roles:[...seen].filter(r=>typeof r=='string'&&r[0]!='#'),things:things.size}
+    }finally{hcC=keep}
+  }
+  const o=(()=>eval(js+';('+T.toString()+')()'))();
+  p.push(...o.bad);
+  for(const ro of o.roles){const t=ro.startsWith('sc-')?'--'+ro:'--ill-'+({r:'red',o:'orange',y:'yellow',g:'green',c:'aqua',b:'blue',v:'purple',p:'pink',n:'brown',t:'tan',s:'skin',m:'cream',e:'grey',w:'white',k:'ink'})[ro[0]]+(ro[1]?'-'+ro[1]:'');if(!tok.includes(t+':'))p.push('62c-hill-art.js: colour role '+ro+' is not a token')}
+  // the drive, its 3D look, the menu and the garage draw with it
+  const hill=rd('js/62-hill.js'),hg=rd('js/62b-hill-gl.js'),css=rd('css/61-hill.css');
+  if(!/HART\.back\(R,H\)/.test(hill)||!/function hcStrip\(R,H,q,camX\)\{return HART\.strip\(R,H,q,camX\)\}/.test(hill)||!/function hcChunk\(R,H,k\)\{return HART\.chunk\(R,H,k\)\}/.test(hill)||!/function hcFore\(R,H,camX\)\{return HART\.fore\(R,H,camX\)\}/.test(hill))p.push('62-hill.js: the backdrop, the road and the foreground should be HART\'s');
+  if(!/GLX\.tex\(R, 'lay' \+ L\.i, c\)/.test(hg)||!/GLX\.tex\(R, 'fore', c\)/.test(hg)||!/HART\.props\(H\.wi, H\.wx\)/.test(hg))p.push('62b-hill-gl.js: the 3D look should show HART\'s strips, foreground and roadside things');
+  if(!/data-pic="w:\$\{k\}"/.test(hill)||!/data-pic="s:\$\{w\}:\$\{i\}"/.test(hill)||!/data-pic="h:\$\{w\}"/.test(hill)||!/HART\.shop\(c\)/.test(hill))p.push('the menu needs its pictures (worlds, stages, the hero) and the garage its workshop');
+  if(!/\.hc-hero\{/.test(css)||!/\.hc-sp canvas\{/.test(css))p.push('61-hill.css: the picture-first menu');
+  // calm mode: a steady camera, no hanging wheels or leaning body, no landing dust
+  if(!/glOn&&!H\.calm\?1-\.15\*u/.test(hill)||!/dn=H\.calm\?0:1/.test(hill)||!/H\.pit\+=\(\(H\.calm\|\|/.test(hill)||!/function hcLandFx\(H,v\)\{if\(H\.calm\|\|!H\.ui\)return;/.test(hill))p.push('62-hill.js: the new motion should be off in calm mode');
+  // a slow tablet: bits and bolts are copied 1:1 (no scaled copies in the frame), the 2D car is one picture
+  if(!/HART\.bitAt\(R,kd,d\.c,r\*2\)/.test(hill)||!/HART\.turn\(R,'nut',40,40,/.test(hill)||!/function hcCarPic\(/.test(hill))p.push('62-hill.js: bits, bolts and the 2D car should be 1:1 copies');
+  // stage 1 has a jump
+  if(!/\['m1','First Hills',\['flag'\],\[\['bolts',20\],\['stop'\]\],'day','[^']*\bk\d/.test(hill))p.push('First Hills should have a jump');
+  return{problems:[...new Set(p)].slice(0,40),note:'hillart '+size+' bytes, '+o.things+' kinds of things'};
+});
+
 // ---- G-HC3: Hill Climb runs at game speed on a slow tablet, today's drive and the daily road, music, buzz, garage level 2
 //      (src/js/62-hill.js, src/css/61-hill.css). The smoke step "// G-HC3" plays it by touch.
 run('Hill Climb daily drive and garage level 2 G-HC3',()=>{
@@ -19111,7 +19165,7 @@ run('snack stand G-04a',()=>{
   notes.push(o.svg.length+' drawings, '+shapes+' shapes, tokens only');
   // 12. plumbing: the games2 part, stopped by view(), the test hook off, the game-time rules, the shared chrome
   if(partOf('65-game-snack.js')!=='games2'||partOf('49-game-snack.css')!=='games2')p.push('Snack Stand must ship in games2.'+BUILD_VER+'.js');
-  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout)
+  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout)
   if(!/if\(typeof snStop=='function'\)snStop\(\)/.test(rd('js/40-view.js')))p.push('view() must stop the day (snStop)');
   if(o.dev!=='{"fast":1}')p.push('SN_DEV test hook must be off: '+o.dev);
   // AUDIO-12: the no-game-time toast is fbSay (fb, and said for non-readers); the "AUDIO-12" check forbids a bare fb(ptWhyNot())

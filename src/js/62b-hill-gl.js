@@ -12,9 +12,9 @@
      on the front face (z = ZF, the world's dirt texture, darker further down); a verge behind the road to -ZV with the world's
      roadside things (trees, cacti, pines ...) standing on it in two rows; water or lava in gaps, fords and under bridges; bridges
      as plank boxes on posts; rocks as lit slabs. One mesh per chunk and kind, made once.
-   - Behind: the sky (a screen gradient, stars at night), the sun, moon or Earth and the clouds, then the ranges of the 2D look as
-     meshes far back in z (real parallax), shaded by their slopes with a light rim and haze toward the sky at their feet; snow on
-     the peaks; trees on the near hills. In front: the foreground tufts and stones (z > ZF).
+   - Behind (HERO-HILL): the 2D look's own backdrop, HART's strips (62c-hill-art.js), as three textures on screen quads at the far
+     end of the depth range: the sky with the two far ranges, the sun and the clouds over it, the hills, the near hills, each
+     moving at its own parallax; the depth test skips what the ground hides. In front: the foreground strip, another texture.
    - The car: its 2D body art (the paint, toppers and the child's pet) as a stack of slices through the body's depth, darker
      inside, so it has sides; four wheels as lit cylinders with the rim art on their caps; crates as lit boxes; a soft shadow.
    Draw calls stay low (about 25), nothing is allocated per frame (one sprite batch refilled; matrices reused). Colours are the
@@ -61,95 +61,26 @@ function hcGlPace(H, dt) {
   return false;
 }
 const hgC = (G, role) => G.col[role] || (G.col[role] = GLX.rgb(hcC(role)));
+// a colour role in the drive's light (HART's scene: the weather tints everything), as [r, g, b] in 0..1
+const hgT = (G, role) => G.col['t' + role] || (G.col['t' + role] = G.A.tone(role).map(v => v / 255));
 // mvp = VP x (translate (x, y, z), turn a about z); M keeps the model matrix (for the lit program's normals)
 function hgMVP(G, x, y, z, a) { GLX.model(G.mm, x, y, z, a || 0); for (let i = 0; i < 16; i++) G.M[i] = G.mm[i]; GLX.mul(G.tmp, G.VP, G.mm); G.mvp.set(G.tmp); return G.mvp; }
-// the screen height of the 2D look's range at layer position t (hcStrip's ridge)
-const hgRidge = (L, t, Hh, sc) => L.props ? Hh * L.yb - (Math.sin(t * L.f1) * 55 + Math.sin(t * L.f2 + 1) * 25) * sc : Hh * L.yb - (Math.abs(Math.sin(t * L.f1)) * L.amp + Math.sin(t * L.f2) * L.amp * .25) * sc;
-// the layers of the 2D look (hcLayers) and the hazy range behind them, far to near
-function hgLayers(Wd, portrait) {
-  const ls = hcLayers(Wd, portrait), out = [], pre = ls[0][9];
-  if (pre) out.push({ par: .042, col: ls[0][1], yb: pre[0], amp: pre[1], f1: pre[2], f2: pre[3], alpha: pre[4], haze: [.15, .55] });
-  for (const [par, col, yb, amp, f1, f2, cap, alpha, props] of ls) out.push({ par, col, yb, amp, f1, f2, cap, alpha, props, haze: par < .1 ? [.12, .5] : par < .3 ? [0, .35] : [0, .12] });
-  return out;
-}
-// the roadside things of a world as a texture: four variants side by side (cells of 140 x 170 units at 1.6 pixels a unit)
-function hgPropTex(G, Wd) {
-  if (G.props !== undefined) return G.props;
-  if (!Wd.prop) return G.props = null;
-  const A = 1.6, cw = 140, chh = 170, c = hcCan(cw * A * 4, chh * A), x = c.getContext('2d');
-  for (let v = 0; v < 4; v++) hcProp(x, Wd.prop, (v + .5) * cw * A, chh * A - 3, 1.15 * A, v);
-  return G.props = { c, cw, chh };
-}
-// a range as a mesh: rows from the ridge (light rim) down past the screen's foot, haze toward the sky colour at the foot
-function hgLayerMesh(G, H, L, t0, t1) {
-  const R = G.R, sc = G.sc, Hh = G.Hh, cy0 = Hh * G.base - HGL.E * sc + HGL.LAY * sc, par = L.par, Z = HGL.D - HGL.D / par, X0 = t0 / par, o = [], sp = [];
-  const col = hgC(G, L.col), sky = hgC(G, G.skyCols[1]), wh = hgC(G, 'w'), rim = G.dark ? .1 : .3, a = L.alpha;
-  // the foot: as low as the 2D look's strip (the nearest range reaches the bottom of the screen)
-  const P = (t, sy, z = 0) => [t / par - X0, (cy0 - sy) / (sc * par), Z + z], foot = L.props ? Hh * 1.25 : Math.min(Hh * 1.25, Hh * L.yb + L.amp * .25 * sc + 60 * sc + HGL.LAY * sc), dt = 8 / sc;
-  const C4 = (c, al) => [c[0], c[1], c[2], al];
-  let prev = null;
-  for (let t = t0; t <= t1 + dt; t += dt) {
-    const sy = hgRidge(L, t, Hh, sc), sl = (hgRidge(L, t + dt, Hh, sc) - hgRidge(L, t - dt, Hh, sc)) / 16, lit = 1 + Math.max(-1, Math.min(1, -sl)) * .2;
-    const base = GLX.mulc(col, lit), top0 = Hh * L.yb - L.amp * sc, hz = y => L.haze[0] + (L.haze[1] - L.haze[0]) * Math.max(0, Math.min(1, (y - top0) / Math.max(1, foot - top0)));
-    const rows = [[sy, C4(GLX.mix(base, wh, rim), a)], [sy + 3 * sc, C4(base, a)], [sy + (foot - sy) * .4, C4(GLX.mix(col, sky, hz(sy + (foot - sy) * .4)), a)], [foot, C4(GLX.mix(col, sky, L.haze[1]), a)]].map(([y, c]) => [P(t, y), c]);
-    if (prev) for (let r = 0; r < 3; r++) GLX.quad(o, 'grad', prev[r + 1][0], rows[r + 1][0], rows[r][0], prev[r][0], prev[r + 1][1], rows[r + 1][1], rows[r][1], prev[r][1]);
-    prev = rows;
-  }
-  // snow on the peaks (the 2D look's caps)
-  if (L.cap) for (let t = t0 + dt; t < t1; t += dt) {
-    const y = hgRidge(L, t, Hh, sc);
-    if (y < hgRidge(L, t - dt, Hh, sc) && y <= hgRidge(L, t + dt, Hh, sc) && y < Hh * L.yb - L.amp * .75 * sc) {
-      const w = [wh[0], wh[1], wh[2], 1];
-      o.push(...P(t - 20, y + 18 * sc, .5), ...w, ...P(t + 20, y + 18 * sc, .5), ...w, ...P(t, y, .5), ...w);
-    }
-  }
-  // trees on the near hills
-  const PT = L.props && hgPropTex(G, HCW[H.wi]);
-  if (PT) for (let i = Math.floor(t0 / 150) - 1; i < t1 / 150 + 1; i++) {
-    const t = i * 150 + ((i * 73) % 60);
-    if ((i * 7) % 3 == 0) continue;
-    const sy = hgRidge(L, t, Hh, sc), v = ((i % 4) + 4) % 4, s = .8 / par, w = PT.cw * s, h = PT.chh * s, b = P(t, sy, 1), x = b[0], y = b[1] - 4 * s;
-    GLX.quad(sp, 'spr', [x - w / 2, y, b[2]], [x + w / 2, y, b[2]], [x + w / 2, y + h, b[2]], [x - w / 2, y + h, b[2]], [.85, .85, .9, 1], 0, 0, 0, [[v / 4, 1], [(v + 1) / 4, 1], [(v + 1) / 4, 0], [v / 4, 0]]);
-  }
-  if (L.m) GLX.free(R, L.m);
-  if (L.sp) GLX.free(R, L.sp);
-  L.m = GLX.arr(R, 'grad', o); L.sp = GLX.arr(R, 'spr', sp); L.t0 = t0; L.t1 = t1; L.X0 = X0; L.Z = Z;
-}
-// the foreground strip (hcFore): stones and tufts at the foot of the screen, nearer than the road (z > ZF)
-function hgForeMesh(G, H, L, t0, t1) {
-  const R = G.R, sc = G.sc, Hh = G.Hh, cy0 = Hh * G.base - HGL.E * sc - 0, par = 1.25, Z = HGL.D - HGL.D / par, X0 = t0 / par, o = [], Wd = HCW[H.wi];
-  const P = (t, sy) => [t / par - X0, (cy0 - sy) / (sc * par), Z], k = hgC(G, 'k'), dk = [k[0], k[1], k[2], G.dark ? .35 : .2], tuft = hgC(G, Wd.id == 'snow' ? 'w2' : Wd.top2), wh = hgC(G, 'w');
-  const grass = Wd.id == 'meadow' || Wd.id == 'jungle' || Wd.id == 'snow', bot = Hh + 2;
-  for (let i = Math.floor(t0 / 90) - 1; i < t1 / 90 + 1; i++) {
-    const hsh = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
-    if (hsh < .3) continue;
-    const t = i * 90 + hsh * 50, r = (14 + hsh * 20) * sc, c = P(t, bot + r * .2);
-    for (let s = 0; s < 8; s++) {
-      const a0 = Math.PI * s / 8, a1 = Math.PI * (s + 1) / 8, p0 = P(t + Math.cos(a0) * r * 1.4 / sc, bot + r * .2 - Math.sin(a0) * r), p1 = P(t + Math.cos(a1) * r * 1.4 / sc, bot + r * .2 - Math.sin(a1) * r);
-      o.push(...c, ...dk, ...p0, ...dk, ...p1, ...dk);
-    }
-    if (grass) for (let q = -2; q <= 2; q++) {
-      const bx = t + q * r * .45 / sc, ty = bot - r * (.7 - Math.abs(q) * .14) - 0, w = [tuft[0], tuft[1], tuft[2], 1];
-      o.push(...P(bx - 3, bot - r * .25), ...w, ...P(bx + 3, bot - r * .25), ...w, ...P(bx + q * 2, ty), ...w);
-    } else { const w = [wh[0], wh[1], wh[2], .18], cx = t - r * .4 / sc, cyy = bot - r * .55; for (let s = 0; s < 6; s++) { const a0 = s / 6 * 6.283, a1 = (s + 1) / 6 * 6.283; o.push(...P(cx, cyy), ...w, ...P(cx + Math.cos(a0) * r * .35 / sc, cyy + Math.sin(a0) * r * .18), ...w, ...P(cx + Math.cos(a1) * r * .35 / sc, cyy + Math.sin(a1) * r * .18), ...w); } }
-  }
-  if (L.m) GLX.free(R, L.m);
-  L.m = GLX.arr(R, 'grad', o); L.t0 = t0; L.t1 = t1; L.X0 = X0; L.Z = Z; L.par = par;
-}
+// the roadside things of the world as a texture: HART's 8 cells (4 big things, 4 small)
+function hgPropTex(G, H) { return G.props !== undefined ? G.props : (G.props = HART.props(H.wi, H.wx)); }
 // a ground chunk (HGL.CW units from x0 = k CW): road, front face, verge, water, bridges, rocks, roadside things
 function hgChunk(G, H, k) {
   let ch = G.ch.get(k);
   if (ch) return ch;
   const R = G.R, C = H.C, Wd = HCW[H.wi], x0 = k * HGL.CW, x1 = x0 + HGL.CW, ZF = HGL.ZF, ZB = HGL.ZB, ZV = HGL.ZV, L = GLX.SUN;
   const gH = w0 => { const i = hcIx(C, w0); if (C.fl[i] & 4) { const b = C.bridges.find(q => w0 >= q.x0 && w0 <= q.x1); if (b) { const u = Math.min(1, (w0 - b.x0) / 40, (b.x1 - w0) / 40); return b.y - 90 * Math.max(0, u); } } return hcH(C, w0); };
-  const top = hgC(G, Wd.top), top2 = hgC(G, Wd.top2), dirt = hgC(G, Wd.dirt), sky = hgC(G, G.skyCols[1]), wh = hgC(G, 'w');
+  const top = hgT(G, Wd.top), top2 = hgT(G, Wd.top2), dirt = hgT(G, Wd.dirt), sky = G.hz, wh = hgC(G, 'w'), hsh = v => { const q = Math.sin(v * 127.1) * 43758.5453; return q - Math.floor(q); };
   const g = [], f = [], l = [], nr = [], sp = [], xs = [], ys = [], cs = [], lit = [];
   let lo = 1e9;
   for (let w0 = x0 - 10; w0 <= x1 + 10; w0 += 10) {
     const y = gH(w0), i = hcIx(C, w0), sl = (gH(w0 + 10) - gH(w0 - 10)) / 20, nl = Math.hypot(sl, 1), d = Math.max(0, (-sl * L[0] + L[1]) / nl);
     const so = C.sk[i] && !(C.fl[i] & 1) ? SOFT[HC_SK[C.sk[i]]] : null;
     xs.push(w0 - x0); ys.push(y); lit.push((.7 + .3 * d) / .92);
-    cs.push(C.fl[i] & 5 ? GLX.mulc(dirt, 1.05) : so ? hgC(G, so.c) : top);
+    cs.push(C.fl[i] & 5 ? GLX.mulc(dirt, 1.05) : so ? hgT(G, so.c) : top);
     lo = Math.min(lo, y);
   }
   const n = xs.length, A1 = c => [c[0], c[1], c[2], 1];
@@ -168,13 +99,15 @@ function hgChunk(G, H, k) {
       const [z0, h0] = vr[r], [z1, h1] = vr[r + 1];
       GLX.quad(g, 'grad', [xa, ya, z0], [xb, yb, z0], [xb, yb, z1], [xa, ya, z1], A1(GLX.mix(va, sky, h0)), A1(GLX.mix(vb, sky, h0)), A1(GLX.mix(vb, sky, h1)), A1(GLX.mix(va, sky, h1)));
     }
-    // the front face: the grass edge, a dark line, then the earth (textured), darker further down
-    const ea = GLX.mulc(cs[i], .8), eb = GLX.mulc(cs[i + 1], .8), ln = GLX.mulc(top2, .8);
-    GLX.quad(g, 'grad', [xa, ya - 14, ZF], [xb, yb - 14, ZF], [xb, yb, ZF], [xa, ya, ZF], A1(ea), A1(eb), A1(eb), A1(ea));
-    GLX.quad(g, 'grad', [xa, ya - 18, ZF], [xb, yb - 18, ZF], [xb, yb - 14, ZF], [xa, ya - 14, ZF], A1(ln));
-    const U = x => (x + x0) / 154, V = y => -y / 154, fr = [[0, 18, .98], [1, 120, .8], [2, 700, .55]];
-    for (let r = 0; r < 3; r++) {
-      const ta = ya - fr[r][1], tb = yb - fr[r][1], ba = r < 2 ? ya - fr[r + 1][1] : bot, bb = r < 2 ? yb - fr[r + 1][1] : bot, k0 = fr[r][2], k1 = r < 2 ? fr[r + 1][2] : .45;
+    // the front face: the road's lit edge, a thick darker lip with drips along its foot, then the earth (textured) in bands that
+    // follow the road and darken further down
+    const ea = GLX.mulc(cs[i], .9), eb = GLX.mulc(cs[i + 1], .9), ln = GLX.mulc(GLX.mix(top2, [0, 0, 0], .12), .86), gap = C.fl[hcIx(C, xa + x0)] & 5;
+    GLX.quad(g, 'grad', [xa, ya - 9, ZF], [xb, yb - 9, ZF], [xb, yb, ZF], [xa, ya, ZF], A1(ea), A1(eb), A1(GLX.mix(eb, wh, .2)), A1(GLX.mix(ea, wh, .2)));
+    if (!gap) { GLX.quad(g, 'grad', [xa, ya - 21, ZF], [xb, yb - 21, ZF], [xb, yb - 9, ZF], [xa, ya - 9, ZF], A1(ln));
+      const r = 4 + hsh(xa + x0) * 7, l1 = A1(ln); g.push(xa, ya - 20, ZF + .3, ...l1, xb, yb - 20, ZF + .3, ...l1, (xa + xb) / 2, (ya + yb) / 2 - 20 - r, ZF + .3, ...l1); }
+    const U = x => (x + x0) / 154, V = y => -y / 154, fr = [[gap ? 9 : 20, .98], [48, .9], [62, 1.06], [82, .84], [118, .7], [156, .78], [320, .56], [700, .46]];
+    for (let r = 0; r < fr.length; r++) {
+      const ta = ya - fr[r][0], tb = yb - fr[r][0], last = r == fr.length - 1, ba = last ? bot : ya - fr[r + 1][0], bb = last ? bot : yb - fr[r + 1][0], k0 = fr[r][1], k1 = last ? .4 : fr[r + 1][1];
       GLX.quad(f, 'spr', [xa, ba, ZF], [xb, bb, ZF], [xb, tb, ZF], [xa, ta, ZF], [k1, k1, k1, 1], [k1, k1, k1, 1], [k0, k0, k0, 1], [k0, k0, k0, 1], [[U(xa), V(ba)], [U(xb), V(bb)], [U(xb), V(tb)], [U(xa), V(ta)]]);
     }
     // grass blades along the front edge
@@ -184,7 +117,7 @@ function hgChunk(G, H, k) {
     }
   }
   // water (or lava) in the gaps, fords and under bridges: a top face and a front face down to the ground
-  const wcol = hgC(G, Wd.water), wtop = hgC(G, Wd.pit == 'lava' ? 'y' : Wd.pit == 'crater' ? 'e3' : 'c1'), wt = GLX.mix(wcol, wtop, .3);
+  const wcol = hgT(G, Wd.water), wtop = hgT(G, Wd.pit == 'lava' ? 'y' : Wd.pit == 'crater' ? 'e3' : 'c1'), wt = GLX.mix(wcol, wtop, .3);
   const pool = (a, b, lvl) => {
     if (b < x0 - 20 || a > x1 + 20) return;
     const xa = Math.max(a, x0 - 10) - x0, xb = Math.min(b, x1 + 10) - x0;
@@ -204,7 +137,7 @@ function hgChunk(G, H, k) {
   for (const fd of C.fords) pool(fd.x0, fd.x1, fd.y);
   // bridges: planks on a deck, posts and rails on both sides. The near side's posts and rail go in their own mesh (nr), drawn after
   // the car so the car stays in front of them (FIX3: the near rail at z = ZF - 10 is nearer than the car and drew over its lower body)
-  const n2 = hgC(G, 'n2'), nn = hgC(G, 'n'), n3 = hgC(G, 'n3');
+  const n2 = hgT(G, 'n2'), nn = hgT(G, 'n'), n3 = hgT(G, 'n3');
   for (const b of C.bridges) {
     if (b.x1 < x0 - 30 || b.x0 > x1 + 30) continue;
     const a = b.x0 - x0, e = b.x1 - x0;
@@ -218,31 +151,36 @@ function hgChunk(G, H, k) {
     }
   }
   // rocks: the 2D look's half ellipse as a lit slab
-  const rk = hgC(G, Wd.space ? 'e' : 'e2'), rk2 = hgC(G, Wd.space ? 'e1' : 'e');
+  const rk = hgT(G, Wd.space ? 'e' : Wd.id == 'volcano' ? 'k2' : 'e2'), rk2 = hgT(G, Wd.space ? 'e1' : Wd.id == 'volcano' ? 'e3' : 'e');
   for (const r of C.rocks) {
     if (r.x1 < x0 - 40 || r.x0 > x1 + 40) continue;
     const bx = (r.x0 + r.x1) / 2 - x0, rw = (r.x1 - r.x0) / 2 * 1.05, rh = r.h + 3, pts = [];
     for (let s = 0; s <= 10; s++) { const a = Math.PI * s / 10; pts.push([bx + Math.cos(a) * rw, r.y - 12 + Math.sin(a) * (rh + 12)]); }
     GLX.extrude(l, pts, -ZB + 14, ZF - 14, rk, rk2, rk);
   }
-  // roadside things on the verge, in two rows
-  const PT = hgPropTex(G, Wd);
+  // roadside things: big ones on the verge in two rows, small ones (bushes, flowers, stones) just behind the road
+  const PT = hgPropTex(G, H);
   if (PT) {
     const put = (w0, z, v, s) => {
-      const y = gH(w0) - 3, w = PT.cw * s, h = PT.chh * s, x = w0 - x0, tint = GLX.mix([1, 1, 1], sky, Math.min(.4, -z / ZV * .25));
-      GLX.quad(sp, 'spr', [x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z], [tint[0], tint[1], tint[2], 1], 0, 0, 0, [[v / 4, 1], [(v + 1) / 4, 1], [(v + 1) / 4, 0], [v / 4, 0]]);
+      const y = gH(w0) - 3, w = PT.cw * s, h = PT.chh * s, x = w0 - x0, tint = GLX.mix([1, 1, 1], sky, Math.min(.4, -z / ZV * .3)), n = PT.n;
+      GLX.quad(sp, 'spr', [x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z], [tint[0], tint[1], tint[2], 1], 0, 0, 0, [[v / n, 1], [(v + 1) / n, 1], [(v + 1) / n, 0], [v / n, 0]]);
     };
+    for (let i = Math.floor(x0 / 170); i < x1 / 170; i++) {
+      if ((i * 7) % 3 == 0) continue;
+      const w0 = i * 170 + ((i * 41) % 70);
+      if (w0 < x0 || w0 >= x1 || (C.fl[hcIx(C, w0)] | C.fl[hcIx(C, w0 - 50)] | C.fl[hcIx(C, w0 + 50)]) & 1) continue;
+      put(w0, -ZV + 70 + ((i * 29) % 90), ((i % 4) + 4) % 4, 1.1);
+    }
     for (let i = Math.floor((x0 - 120) / 230); i < (x1 + 120) / 230; i++) {
       if ((i * 13) % 5 < 2) continue;
       const w0 = i * 230 + ((i * 57) % 90);
       if (w0 < x0 || w0 >= x1 || w0 < 200 || C.fl[hcIx(C, w0)] || C.fl[hcIx(C, w0 + 60)] || C.fl[hcIx(C, w0 - 60)]) continue;
       put(w0, -ZB - 45, (((i + 3) % 4) + 4) % 4, 1);
     }
-    for (let i = Math.floor(x0 / 170); i < x1 / 170; i++) {
-      if ((i * 7) % 3 == 0) continue;
-      const w0 = i * 170 + ((i * 41) % 70);
-      if (w0 < x0 || w0 >= x1 || C.fl[hcIx(C, w0)] & 1) continue;
-      put(w0, -ZV + 70 + ((i * 29) % 90), ((i % 4) + 4) % 4, 1.1);
+    for (let i = Math.floor(x0 / 97); i < x1 / 97; i++) {
+      const w0 = i * 97 + hsh(i + .21) * 60;
+      if (hsh(i + .22) < .4 || w0 < x0 || w0 >= x1 || w0 < 120 || C.fl[hcIx(C, w0)] || C.sk[hcIx(C, w0)]) continue;
+      put(w0, -ZB - 6 - hsh(i + .3) * 22, 4 + Math.floor(hsh(i + .23) * 4), .8 + hsh(i + .24) * .3);
     }
   }
   ch = { k, x0, g: GLX.arr(R, 'grad', g), f: GLX.arr(R, 'spr', f), l: GLX.arr(R, 'lit', l), nr: GLX.arr(R, 'lit', nr), sp: GLX.arr(R, 'spr', sp) };
@@ -256,7 +194,7 @@ function hgCar(G, H) {
   const R = G.R, V = VEH[H.veh] || VEH.jeep, bike = H.veh == 'bike', w = [], c = [], s = [], tyre = hgC(G, 'k2'), tread = GLX.mulc(hgC(G, 'k2'), .8), half = bike ? 4 : 7;
   const pts = []; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; pts.push([Math.cos(a) * V.R, Math.sin(a) * V.R]); }
   GLX.extrude(w, pts, -half, half, tyre, tread, tyre);
-  const cn = hgC(G, 'n'), cn3 = hgC(G, 'n3'), cp = { jeep: [-44, -18], buggy: [-30, -12], monster: [-50, -30], bike: [-26, -20], tractor: [14, -26], bus: [-30, -50] }[H.veh] || [-40, -18];
+  const cn = hgC(G, 'n'), cn3 = hgC(G, 'n3'), cp = { jeep: [-46, -27], buggy: [-30, -12], monster: [-50, -30], bike: [-26, -20], tractor: [14, -26], bus: [-30, -50] }[H.veh] || [-40, -18];
   for (let i = 0; i < 3; i++) { const ox = cp[0] + (i == 2 ? 9 : i * 18), oy = cp[1] - (i == 2 ? 17 : 0) - 17; GLX.box(c, ox, -(oy + 17), -9, ox + 17, -oy, 9, cn, GLX.mix(cn, cn3, .5)); }
   GLX.quad(s, 'spr', [-58, 0, -36], [58, 0, -36], [58, 0, 36], [-58, 0, 36], [1, 1, 1, 1], 0, 0, 0, [[0, 0], [1, 0], [1, 1], [0, 1]]);
   if (G.car) for (const m of [G.car.w, G.car.c, G.car.s]) GLX.free(R, m);
@@ -275,16 +213,6 @@ function hgCrop(c) {
   } catch (e) {}
   return c._crop = b;
 }
-// the sun (or the moon, or the Earth) as a small texture: the 2D look's shapes (hcSun) round the middle of the canvas
-function hgSunTex(G, R2, wx, Wd) {
-  if (G.sun !== undefined) return G.sun;
-  const sc = R2.sc, r = 40 * sc * 1.6, c = hcCan(r * 2 + 4, r * 2 + 4), x = c.getContext('2d'), m = c.width / 2;
-  if (Wd.space) { const er = 34 * sc; x.fillStyle = hcC('b'); x.beginPath(); x.arc(m, m, er, 0, 7); x.fill(); x.fillStyle = hcC('g'); x.beginPath(); x.ellipse(m - er * .3, m - er * .2, er * .35, er * .5, .4, 0, 7); x.ellipse(m + er * .4, m + er * .3, er * .3, er * .25, 0, 0, 7); x.fill(); return G.sun = { c, x: .8, y: .17 }; }
-  if (R2.dark) { x.fillStyle = hcC('m'); x.beginPath(); x.arc(m, m, 26 * sc, 0, 7); x.fill(); x.fillStyle = hcC(R2.skyCols[0]); x.beginPath(); x.arc(m + 10 * sc, m - 6 * sc, 24 * sc, 0, 7); x.fill(); return G.sun = { c, x: .82, y: .15 }; }
-  if (wx == 'rain' || wx == 'ash') return G.sun = null;
-  const r0 = 40 * sc; x.fillStyle = hcA(wx == 'dusk' ? 'o1' : 'y1', .5); x.beginPath(); x.arc(m, m, r0 * 1.6, 0, 7); x.fill(); x.fillStyle = hcC(wx == 'dusk' ? 'o' : 'y'); x.beginPath(); x.arc(m, m, r0, 0, 7); x.fill();
-  return G.sun = { c, x: .84, y: .14 };
-}
 // a soft round shadow (darkest in the middle)
 function hgShadow(G) {
   if (G.shc) return G.shc;
@@ -292,14 +220,6 @@ function hgShadow(G) {
   g.addColorStop(0, hcA('k', .9)); g.addColorStop(.6, hcA('k', .5)); g.addColorStop(1, hcA('k', 0));
   x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   return G.shc = c;
-}
-// the sky as a screen mesh: the gradient and, at night or in space, the stars
-function hgSky(G) {
-  const R = G.R, W = G.W, Hh = G.Hh, o = [], a = hgC(G, G.skyCols[0]), b = hgC(G, G.skyCols[1]), A = c => [c[0], c[1], c[2], 1];
-  GLX.quad(o, 'grad', [0, 0, 0], [W, 0, 0], [W, Hh, 0], [0, Hh, 0], A(a), A(a), A(b), A(b));
-  if (G.dark) { const w = hgC(G, 'w'); for (let t = 0; t < W * 2; t += 23) { const h = Math.abs(Math.sin(t * 12.9898) * 43758.5453) % 1; if (h > .5) continue; const x = t / 2, y = h * 2 * Hh * .55, z = (1 + (h * 6 | 0) % 3 * .5) * G.dpr, c = [w[0], w[1], w[2], Math.min(1, .4 + h)]; GLX.quad(o, 'grad', [x, y, 0], [x + z, y, 0], [x + z, y + z, 0], [x, y + z, 0], c); } }
-  if (G.sky) GLX.free(R, G.sky);
-  G.sky = GLX.arr(R, 'grad', o);
 }
 // one frame of the 3D look; false when it cannot draw (the 2D look draws this frame instead). A failure drops to the 2D look for
 // the drive and is kept in the app log (Grown-ups), never shown to the child.
@@ -311,31 +231,28 @@ function hgFrame(H, W, Hh, dpr, sh) {
   if (!G || G.off) return false;
   const R = G.R, gl = R.gl;
   if (R.lost || gl.isContextLost()) { hcGlDrop(H, 'lost'); return false; }
-  const Wd = HCW[H.wi], wx = H.wx || 'day', R2 = hcRC(H, W, Hh, dpr), sc = R2.sc, D = HGL.D, T = H.calm ? 0 : H.t;
-  if (G.W !== W || G.Hh !== Hh || !G.lays) {
-    // a new screen size: new layers, sky and textures (the chunks are in world units and stay)
-    G.W = W; G.Hh = Hh; G.sc = sc; G.base = R2.base; G.dark = R2.dark; G.skyCols = R2.skyCols; G.dpr = dpr;
-    if (G.lays) for (const L of G.lays.concat(G.fore || [])) { GLX.free(R, L.m); GLX.free(R, L.sp); }
-    G.lays = hgLayers(Wd, R2.portrait); G.fore = [{}]; G.sun = undefined;
-    hgSky(G);
-    G.fq = 0;
+  const Wd = HCW[H.wi], R2 = hcRC(H, W, Hh, dpr), sc = R2.sc, zs = sc * (H.zm || 1), D = HGL.D, T = H.calm ? 0 : H.t;
+  if (G.W !== W || G.Hh !== Hh || !G.A) {
+    // a new screen size: the strips and sprites are made again by the 2D cache (hcRC); the chunks are in world units and stay
+    G.W = W; G.Hh = Hh; G.sc = sc; G.base = R2.base; G.A = R2.A; G.hz = R2.A.hz.map(v => v / 255); G.dpr = dpr;
+    G.fq = 0; G.maxT = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
     G.SCR.set(GLX.screen(W, Hh, .99995)); G.SCR2.set(GLX.screen(W, Hh, .9999));
   }
   if (G.fq !== G.q) { GLX.fit(G.cv, { dpr: 1.5, px: 1e6, q: G.q }); G.fq = G.q; }
   const cv = G.cv;
   gl.viewport(0, 0, cv.width, cv.height);
   const cx = (H.w1.x + H.w2.x) / 2, cy = (H.w1.y + H.w2.y) / 2, ang = hcAng(H), ex = H.camX + HGL.EX, ey = H.camY + HGL.E;
-  const px = W * .38 + HGL.EX * sc + sh, py = Hh * R2.base - HGL.E * sc + sh;
-  GLX.side(W, Hh, sc, D, 0, 0, px, py, HGL.near, HGL.far, G.VP); G.VP32.set(G.VP);
+  // HERO-HILL: the camera's step back at speed (H.zm, hcDraw) is the side view's scale about the camera's point
+  const px = W * .38 + HGL.EX * zs + sh, py = Hh * R2.base - HGL.E * zs + sh;
+  GLX.side(W, Hh, zs, D, 0, 0, px, py, HGL.near, HGL.far, G.VP); G.VP32.set(G.VP);
   const B = G.B, O = G.O;
-  if (G.y0 == null) G.y0 = H.camY;
   R.draws = 0;
-  const sk = hgC(G, G.skyCols[1]);
+  const sk = G.hz;
   gl.clearColor(sk[0], sk[1], sk[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   // ---- the ground (depth on) ----
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
-  const s0 = D / (D + HGL.ZV), xa = ex - px / (sc * s0) - 20, xb = ex + (W - px) / (sc * s0) + 20, dirt = GLX.tex(R, 'dirt' + H.wi, texFor(H.wi), true);
-  const PT = hgPropTex(G, Wd), ptex = PT && GLX.tex(R, 'props', PT.c), ka = Math.floor(xa / HGL.CW), kb = Math.floor(xb / HGL.CW);
+  const s0 = D / (D + HGL.ZV), xa = ex - px / (zs * s0) - 20, xb = ex + (W - px) / (zs * s0) + 20, dirt = GLX.tex(R, 'dirt' + H.wi, texFor(H.wi), true);
+  const PT = hgPropTex(G, H), ptex = PT && GLX.tex(R, 'props', PT.c), ka = Math.floor(xa / HGL.CW), kb = Math.floor(xb / HGL.CW);
   let near = false; // a bridge's near rail in view (drawn after the car)
   for (let k = ka; k <= kb; k++) {
     const ch = hgChunk(G, H, k), mvp = hgMVP(G, ch.x0 - ex, -ey, 0);
@@ -348,21 +265,23 @@ function hgFrame(H, W, Hh, dpr, sh) {
   // ---- the car (it blinks while it starts again) ----
   if (H.crashT <= 0 || Math.floor(H.crashT * 8) % 2) {
     const K = hgCar(G, H), V = VEH[H.veh] || VEH.jeep, lift = H.R + 6, bx = cx - Math.sin(ang) * lift, by = cy + Math.cos(ang) * lift, gy = hcH(H.C, cx);
+    // the body leans on its springs (H.pit: it squats on the gas, dips on the brake); the wheels hang lower in the air (H.sus)
+    const ab = ang - (H.pit || 0), su = H.sus || [0, 0];
     // the shadow on the road
     gl.enable(gl.BLEND); gl.depthMask(false);
-    const dist = Math.max(0, (cy - gy) * sc), al = Math.max(.08, .5 - dist / 400);
+    const dist = Math.max(0, (cy - gy) * sc), al = Math.max(.1, .6 - dist / 400);
     O.sh.tex = GLX.tex(R, 'shadow', hgShadow(G)); O.sh.T[3] = al;
     GLX.draw(R, K.s, hgMVP(G, cx - ex, gy + 2 - ey, 0, hcSlope(H.C, cx)), O.sh);
     gl.depthMask(true); gl.disable(gl.BLEND);
-    const wh = hcSpr(R2, 'wh' + H.veh + H.paint + (H.rim || ''), V.R * sc * 2 + 8 * sc, V.R * sc * 2 + 8 * sc, (y, w, h) => wheel(y, w / 2, h / 2, 0, sc, 0, 0, 0, H.paint, V.R, H.rim)), wtex = GLX.tex(R, 'wheel', wh), ws = wh.width / sc;
-    const c0 = Math.cos(ang), s0b = Math.sin(ang), wyo = V.R + 6;
+    const wh = hcSpr(R2, 'wh' + H.veh + H.paint + (H.rim || ''), V.R * sc * 2 + 12 * sc, V.R * sc * 2 + 12 * sc, (y, w, h) => wheel(y, w / 2, h / 2, 0, sc, 0, 0, 0, H.paint, V.R, H.rim)), wtex = GLX.tex(R, 'wheel', wh), ws = wh.width / sc;
+    const c0 = Math.cos(ang), s0b = Math.sin(ang), wy0 = V.R + 6;
     // the wheels on one side (z): lit cylinders, then the rim art on their caps (darker on the far side)
     const wheelsAt = z => {
       gl.disable(gl.BLEND);
-      for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot; GLX.draw(R, K.w, hgMVP(G, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z, -rot), O.tyre); }
+      for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot, wyo = wy0 + su[j]; GLX.draw(R, K.w, hgMVP(G, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z, -rot), O.tyre); }
       gl.enable(gl.BLEND);
       const t = z < 0 ? O.far : GLX.ONE;
-      for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot; GLX.bq(B, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z + K.half + .3, ws, ws, -rot, 0, 0, 1, 1, t); }
+      for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot, wyo = wy0 + su[j]; GLX.bq(B, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z + K.half + .3, ws, ws, -rot, 0, 0, 1, 1, t); }
       GLX.bflush(R, B, G.VP32, wtex, O.cut);
     };
     if (K.wz) wheelsAt(-K.wz);
@@ -374,76 +293,76 @@ function hgFrame(H, W, Hh, dpr, sh) {
     gl.enable(gl.BLEND); gl.depthMask(false);
     const NS = H.veh == 'bike' ? 3 : 7, tn = O.tn;
     for (let i = 0; i < NS; i++) { const u = i / (NS - 1), z = -K.body + 2 * K.body * u; tn[0] = tn[1] = tn[2] = i == NS - 1 ? 1 : .5 + .25 * u; GLX.bq(B, bxc, byc, z, bw, bh, 0, cr[0] / W0, cr[1] / H0, cr[2] / W0, cr[3] / H0, tn); }
-    GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), btex);
-    // GFX-PET: the driver (the pet rig, drawn into a small canvas of the window each frame, as the 2D look draws it) in front of the
-    // slices, then the body's front layer (window frames, lights) over it
+    GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), btex);
+    // GFX-PET: the driver (the pet rig, drawn into a small canvas of its box each frame, as the 2D look draws it) in front of the
+    // slices, then the body's front layer (doors, window frames, lights) over it
     if (body.front) {
       if (H.rig && H.rig.ready) {
-        const [cx, cy, r] = body.seat, dc = G.dc || (G.dc = hcCan(8, 8)), w = Math.ceil(r * 3.4 * sc), h = Math.ceil(r * 2.6 * sc);
+        const sb = hcSeatBox(body.seat), dc = G.dc || (G.dc = hcCan(8, 8)), w = Math.ceil((sb[2] - sb[0]) * sc), h = Math.ceil((sb[3] - sb[1]) * sc);
         // drawn and uploaded every other frame (30 a second is plenty for a face this size; a texture upload is the costly part)
         const fresh = dc.width != w || dc.height != h;
         if (fresh || (G.dcN = (G.dcN || 0) + 1) % 2) {
           if (fresh) { dc.width = w; dc.height = h; } else dc.getContext('2d').clearRect(0, 0, w, h);
           const dx = dc.getContext('2d');
-          dx.save(); dx.translate(-(cx - r * 1.7) * sc, -(cy - r * 1.9) * sc); hcDriverDraw(dx, body, H.rig, sc); dx.restore();
+          dx.save(); dx.translate(-sb[0] * sc, -sb[1] * sc); hcDriverDraw(dx, body, H.rig, sc); dx.restore();
           dc._dirty = true;
         }
-        GLX.bq(B, cx * (1 + .08 * q), -(cy - r * .6) * (1 - .15 * q) + H.bob - (bh0 - bh) / 2, K.body + .4, w / sc, h / sc, 0, 0, 0, 1, 1, GLX.ONE);
-        GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), GLX.tex(R, 'driver', dc));
+        GLX.bq(B, (sb[0] + sb[2]) / 2 * (1 + .08 * q), -(sb[1] + sb[3]) / 2 * (1 - .15 * q) + H.bob - (bh0 - bh) / 2, K.body + .4, w / sc, h / sc, 0, 0, 0, 1, 1, GLX.ONE);
+        GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), GLX.tex(R, 'driver', dc));
       }
       const F = body.front;
       GLX.bq(B, (F.width / 2 - F.ox) / sc * (1 + .08 * q), (F.oy - F.height / 2) / sc * (1 - .15 * q) + H.bob - (bh0 - bh) / 2, K.body + .8, F.width / sc * (1 + .08 * q), F.height / sc * (1 - .15 * q), 0, 0, 0, 1, 1, GLX.ONE);
-      GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), GLX.tex(R, 'bodyf', F));
+      GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), GLX.tex(R, 'bodyf', F));
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    if (H.crates) { O.crates.n = H.crates * 36; GLX.draw(R, K.c, hgMVP(G, bx - ex, by - ey, 0, ang), O.crates); }
+    if (H.crates) { O.crates.n = H.crates * 36; GLX.draw(R, K.c, hgMVP(G, bx - ex, by - ey, 0, ab), O.crates); }
     wheelsAt(K.wz);
-    if (near) {
+    {
       // FIX3: the car's outline (body slices, wheels, crates) into the depth buffer at the nearest depth, no colour, so the near rail
-      // drawn next stays behind the car whatever its z (the body slices are see-through and write no depth when they are drawn)
+      // drawn next stays behind the car whatever its z (the body slices are see-through and write no depth when they are drawn).
+      // HERO-HILL: on every frame, with the body's front layer and the driver's box, so the backdrop's strips (drawn last, at the
+      // far end of the depth range) never draw over the car
       gl.colorMask(false, false, false, false); gl.depthRange(0, 0);
+      if (body.front) { const F = body.front; GLX.bq(B, (F.width / 2 - F.ox) / sc, (F.oy - F.height / 2) / sc + H.bob, K.body, F.width / sc, F.height / sc, 0, 0, 0, 1, 1, GLX.ONE); O.sil.tex = GLX.tex(R, 'bodyf', F); GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), O.sil.tex, O.sil);
+        if (G.dc && H.rig && H.rig.ready) { const sb = hcSeatBox(body.seat); GLX.bq(B, (sb[0] + sb[2]) / 2, -(sb[1] + sb[3]) / 2 + H.bob, K.body, G.dc.width / sc, G.dc.height / sc, 0, 0, 0, 1, 1, GLX.ONE); O.sil.tex = GLX.tex(R, 'driver', G.dc); GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), O.sil.tex, O.sil); } }
       for (let i = 0; i < NS; i++) { const u = i / (NS - 1), z = -K.body + 2 * K.body * u; GLX.bq(B, bxc, byc, z, bw, bh, 0, cr[0] / W0, cr[1] / H0, cr[2] / W0, cr[3] / H0, GLX.ONE); }
-      O.sil.tex = btex; GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), btex, O.sil);
-      if (H.crates) GLX.draw(R, K.c, hgMVP(G, bx - ex, by - ey, 0, ang), O.crates);
-      for (const z of K.wz ? [-K.wz, K.wz] : [0]) for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot; GLX.draw(R, K.w, hgMVP(G, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z, -rot), O.tyre); }
+      O.sil.tex = btex; GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), btex, O.sil);
+      if (H.crates) GLX.draw(R, K.c, hgMVP(G, bx - ex, by - ey, 0, ab), O.crates);
+      for (const z of K.wz ? [-K.wz, K.wz] : [0]) for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot, wyo = wy0 + su[j]; GLX.draw(R, K.w, hgMVP(G, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z, -rot), O.tyre); }
       gl.depthRange(0, 1); gl.colorMask(true, true, true, true);
     }
   }
   // the bridges' near posts and rails: in front of the deck and the water, behind the car
   if (near) for (let k = ka; k <= kb; k++) { const ch = hgChunk(G, H, k); if (ch.nr) GLX.draw(R, ch.nr, hgMVP(G, ch.x0 - ex, -ey, 0), O.lit); }
-  // ---- behind, drawn after the ground and the car so the depth test skips what they hide (a cheap GPU pays per pixel):
-  //      the ranges near to far, the sky (at the far end of the depth range), then the sun and the clouds just in front of it ----
-  gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
-  const vs = Math.max(-Hh * .08, Math.min(Hh * .08, (H.camY - G.y0) * sc * .12));
-  for (let i = G.lays.length - 1; i >= 0; i--) if (G.lays[i].alpha >= 1) hgRange(G, H, G.lays[i], ex, px, vs);
-  const SCR = G.SCR, SCR2 = G.SCR2;
-  GLX.draw(R, G.sky, SCR);
-  // the see-through hazy range over the sky, then the sun and clouds over both
-  gl.enable(gl.BLEND); gl.depthMask(false);
-  for (const L of G.lays) if (L.alpha < 1) hgRange(G, H, L, ex, px, vs);
-  gl.enable(gl.BLEND);
-  const sun = hgSunTex(G, R2, wx, Wd);
-  if (sun) { const s = sun.c.width; GLX.bq(B, W * sun.x, Hh * sun.y, 0, s, s, 0, 0, 1, 1, 0, GLX.ONE); GLX.bflush(R, B, SCR2, GLX.tex(R, 'sun', sun.c)); }
-  const ct = O.cloud, cl = R2.cloud;
-  ct[3] = wx == 'night' ? .25 : .9;
-  if (!Wd.space) for (let i = 0; i < 5; i++) { const x = ((i * 420 - H.camX * .08 * sc - T * 12 * dpr) % (W + 300) + W + 300) % (W + 300) - 150, y = Hh * (.06 + (i % 3) * .08); GLX.bq(B, x + cl.width / 2, y + cl.height / 2, 0, cl.width, cl.height, 0, 0, 1, 1, 0, ct); }
-  GLX.bflush(R, B, SCR2, GLX.tex(R, 'cloud', cl));
+  // ---- behind, drawn after the ground and the car so the depth test skips what they hide (a cheap GPU pays per pixel): HART's
+  //      strips back to front as screen quads at the far end of the depth range (each strip is one period plus a screen wide, so
+  //      one quad shows it at any camera place), the sun and the clouds over the sky's strip ----
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND);
+  const SCR = G.SCR;
+  for (const L of R2.lay) {
+    const l = hcStrip(R2, H, L, H.camX), c = L.c;
+    if (c.width > G.maxT) { hcGlDrop(H, 'size'); return false; }
+    GLX.bq(B, W / 2, L.top + c.height / 2, 0, W, c.height, 0, -l / c.width, 1, (W - l) / c.width, 0, GLX.ONE);
+    if (L.sky) gl.disable(gl.BLEND); // the sky's strip is opaque: no blending for the biggest quad
+    GLX.bflush(R, B, SCR, GLX.tex(R, 'lay' + L.i, c));
+    gl.enable(gl.BLEND);
+    if (!L.sky) continue;
+    const sun = R2.sun === undefined ? (R2.sun = HART.sun(R2.A, sc)) : R2.sun;
+    if (sun) { GLX.bq(B, W * sun.x, Hh * sun.y, 0, sun.c.width, sun.c.height, 0, 0, 1, 1, 0, GLX.ONE); GLX.bflush(R, B, SCR, GLX.tex(R, 'sun', sun.c)); }
+    const cl = HART.clouds(R2);
+    if (cl) {
+      const ct = O.cloud, cw = cl.c.width, chh = cl.c.height; ct[3] = cl.al;
+      for (let i = 0; i < 5; i++) { const a = cl.at[i], p = hcCloudAt(H, R2, a, i, T); GLX.bq(B, p[0] + a[2] / 2, p[1] + a[3] / 2, 0, a[2], a[3], 0, a[0] / cw, (a[1] + a[3]) / chh, (a[0] + a[2]) / cw, a[1] / chh, ct); }
+      GLX.bflush(R, B, SCR, GLX.tex(R, 'cloud', cl.c));
+    }
+  }
   gl.depthMask(true);
-  // ---- in front: the foreground tufts and stones ----
-  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
-  const F = G.fore[0], ftl = ex * 1.25 - px / sc, ftr = ex * 1.25 + (W - px) / sc;
-  if (!F.m || ftl < F.t0 || ftr > F.t1) hgForeMesh(G, H, F, ftl - W * .6 / sc, ftr + W * .6 / sc);
-  GLX.draw(R, F.m, hgMVP(G, F.X0 - ex, 0, 0));
+  // ---- in front: the foreground strip (plants and stones nearer than the road) ----
+  gl.disable(gl.DEPTH_TEST);
+  { const l = hcFore(R2, H, H.camX), c = R2.fore.c; GLX.bq(B, W / 2, Hh - c.height / 2, 0, W, c.height, 0, -l / c.width, 1, (W - l) / c.width, 0, GLX.ONE); GLX.bflush(R, B, SCR, GLX.tex(R, 'fore', c)); }
   gl.disable(gl.BLEND);
   G.frames++;
   return true;
-}
-// a range: its mesh (made again when the view has moved past it) and the trees on it
-function hgRange(G, H, L, ex, px, vs) {
-  const R = G.R, gl = R.gl, sc = G.sc, W = G.W, tl = ex * L.par - px / sc, tr = ex * L.par + (W - px) / sc;
-  if (!L.m && !L.sp || tl < L.t0 || tr > L.t1) hgLayerMesh(G, H, L, tl - W * .6 / sc, tr + W * .6 / sc);
-  GLX.draw(R, L.m, hgMVP(G, L.X0 - ex, -vs * (L.par / .35) / (sc * L.par), 0));
-  if (L.sp) { const was = gl.isEnabled(gl.BLEND); gl.enable(gl.BLEND); G.O.cut.tex = GLX.tex(R, 'props', G.props.c); GLX.draw(R, L.sp, G.mvp, G.O.cut); if (!was) gl.disable(gl.BLEND); }
 }
 // in the 3D look the 2D layer names the soft patches (the 2D look paints the names into its ground chunks)
 function hcGlLabels(x, H, SX, SY, left, right, sc) {

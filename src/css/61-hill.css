@@ -93,6 +93,28 @@
 .hc-t2 canvas{width:120px;height:72px}.hc-t2 b{font-size:var(--fs-2)}
 .hc-t2.on{box-shadow:inset 0 0 0 3px var(--good),0 3px 0 var(--ledge-soft)}.hc-t2.lock{opacity:.75}
 .hc-dayt span,.hc-dayt small{font-weight:400}.hc-menu .hc-day{margin:var(--s-3) 0 0}
+/* ---- HERO-HILL: a picture-first menu and a workshop for the garage (the pictures are HART's canvases) ---- */
+.hc-hero{position:relative;border-radius:var(--r-hero);overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft)}
+.hc-heroc{display:block;width:100%;height:auto;aspect-ratio:128/23;min-height:112px;object-fit:cover;object-position:12% 60%}
+.hc-herob{display:grid;grid-template-columns:1fr;gap:var(--s-2);padding:var(--s-3)}
+@media (min-width:700px){.hc-herob{grid-template-columns:minmax(0,1fr) minmax(260px,auto);align-items:center}}
+.hc-menu .hc-herob #hcgo{margin:0}
+.hc-wt{position:relative;align-items:stretch;gap:0;padding:0;overflow:hidden;min-height:96px;background:var(--surface)}
+.hc-wt canvas{display:block;width:100%;height:56px;object-fit:cover}
+.hc-wt b{padding:var(--s-1) var(--s-2) 0}.hc-wt span{padding:0 var(--s-2) var(--s-1)}
+.hc-wt.lock canvas{opacity:.45}
+.hc-stages{grid-template-columns:1fr 1fr}
+@media (min-width:700px){.hc-stages{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1100px){.hc-stages{grid-template-columns:repeat(5,1fr)}}
+.hc-stg{display:flex;flex-direction:column;align-items:stretch;gap:var(--s-1);padding:0 0 var(--s-2);overflow:hidden}
+.hc-sp{position:relative;display:block}.hc-sp canvas{display:block;width:100%;height:auto;aspect-ratio:12/5}
+.hc-sp .hc-sn{position:absolute;left:var(--s-2);top:var(--s-2);box-shadow:0 0 0 3px var(--surface)}
+.hc-sp .rate{position:absolute;right:var(--s-1);bottom:var(--s-1);padding:2px var(--s-1);border-radius:var(--r-pill);background:var(--surface)}
+.hc-stg .hc-sb{padding:0 var(--s-2)}.hc-stg.lock .hc-sp canvas{opacity:.5}
+.hc-dw{position:relative;overflow:hidden}.hc-dw canvas{position:absolute;right:0;top:0;width:46%;height:100%;object-fit:cover;opacity:.9}
+.hc-dw>.ic,.hc-dw>span{position:relative}.hc-dw>span{padding:2px var(--s-2);border-radius:var(--r-chip);background:var(--surface)}
+.hc-show{padding:0 0 var(--s-2);overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft)}
+.hc-show canvas{display:block;width:100%;height:auto}
 /* G-MOVES (v188): the Hop button above Gas (a real button, its own touch), the rival on the progress bar, the rival run card on the menu */
 .hc-hop{position:absolute;right:14px;bottom:calc(26px + clamp(72px,10vw,88px));opacity:.75;width:clamp(72px,12vw,96px);height:clamp(72px,12vw,96px);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;border-radius:50%;background:var(--play-shade);color:var(--surface);

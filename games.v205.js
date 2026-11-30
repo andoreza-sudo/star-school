@@ -1,6 +1,6 @@
 /* Whistlestop games v205. BUILT by tools/build.py from 40-games-room.css, 48-game-hub.css, 61-hill.css, 59-game-hub.js, 59b-fx.js, 60-gl.js, 62-hill.js, 62b-hill-gl.js, 64-gtimer.js, 66-colornum.js, 68-lowpoly.js, 70-art.js, 72-shapes.js: never edit by hand.
    index.html v205 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v205.js. */
-(function(){var s=document.createElement('style');s.id='css-games';s.textContent="/* ROOM-CSS (v204): the Game Room's own rules, out of 40-games.css (index.html) into the lazy part games (tools/build.py PARTS), which\n   gameRoom() loads before any of these screens draws (partsThen(GAME_PARTS), 58-playtime.js): Color by Number's rows (66-colornum.js),\n   the Art Studio (70-art.js), the coloring book and Shapes (72-shapes.js), Star Rally's shape labels (rally loads after games).\n   The same rules in the same order; they come after index.html's CSS, and no later index.html rule styles these elements. Still\n   40-games.css's rules, not yet moved to tokens (their raw colours are as before; tools/check.sh's colour guard leaves 40-games* alone). */\n.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:18px;text-align:left}.mrow .ge{font-size:30px}.mrow .gt{font-weight:700;font-size:19px;flex:1}.mrow>div{display:flex;gap:6px;flex-wrap:wrap;width:100%}.mrow .btn{flex:1;background:#fff;font-size:var(--fs-2)}\n.cbdh{margin:14px 4px 4px;font-size:18px}\n.stwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;padding:4px 6px 8px}\n.stcv{background:#fff;border-radius:16px;box-shadow:0 4px 14px #0003;overflow:hidden;touch-action:none;flex:none}.stcv svg{display:block;width:100%;height:100%}.stcv.neon{background:#05010f}.stcv canvas{display:block;width:100%;height:100%;touch-action:none}\n.stbar{width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px}.stmodes,.stpals,.stcols{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.stmodes .btn,.stpals .btn{background:#fff;font-size:var(--fs-2);padding:6px 10px;min-width:var(--tap);min-height:var(--tap)}.stmodes .btn.on,.stpals .btn.on{background:#fde047;box-shadow:0 0 0 3px #ca8a04 inset}\n.stc{width:var(--tap);height:var(--tap);border-radius:50%;padding:0;background:var(--cc)!important;box-shadow:0 0 0 2px #0002 inset,0 2px 4px #0003}.stc.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #111;transform:scale(1.1)}\n.stcols .stc{width:var(--tap);height:var(--tap)}\n.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}.sttile{padding:5px;background:#fff;border-radius:16px;aspect-ratio:1;overflow:hidden}.sttile svg,.sttile img{width:100%;height:100%;display:block;border-radius:12px}\n.sttabs{flex-wrap:wrap}\n@media (orientation:landscape) and (max-height:700px){.stwrap{flex-direction:row;align-items:flex-start;justify-content:center}.stbar{width:230px;flex:none;overflow-y:auto;max-height:100%;padding:var(--s-2)}.stcols .stc{width:var(--tap);height:var(--tap)}}\n.tipcard{background:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;font-size:var(--fs-2);box-shadow:0 2px 6px #0001;line-height:1.4}\n.cbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}\n.cbitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;font-size:16px}.cbitem img{width:96px;height:96px;border-radius:10px;image-rendering:pixelated;box-shadow:0 2px 6px #0002}\n.cbwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 10px 12px;min-height:0}\n.cbcv{flex:none;touch-action:none}.cbcv canvas{display:block;border-radius:10px;box-shadow:0 4px 14px #0002;touch-action:none;background:#fff}\n.cbpal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px}\n.cbpal.fp .chip{min-width:52px;padding:6px}\n@media (orientation:landscape){.cbwrap{flex-direction:row;justify-content:center;align-items:center}.cbpal{flex-direction:column;flex-wrap:wrap;max-height:calc(100vh - 80px);max-width:240px;align-content:flex-start}.cbpal.fp{flex-direction:row;max-width:200px}}\n.shthumb{width:100px;height:100px;border-radius:10px;box-shadow:0 2px 6px #0002;background:#fff}\n/* P6-02: the drop-shadow filter (0 4px 6px #0003) was repainted with every fill; the svg is an opaque rounded box, so it is the same shadow as a box-shadow */\n.shwrap svg{width:100%;height:100%;display:block;border-radius:12px;background:#fff;box-shadow:0 4px 6px #0003,0 4px 14px #0002;touch-action:none}\n.shl{font-family:Andika,sans-serif;font-weight:700;fill:#78716c;pointer-events:none}.shl.on{fill:#1d4ed8}\n.popfill{animation:popf .35s}@keyframes popf{50%{opacity:.6}}\n/* Game Room hub and shared game chrome (P4-16; src/js/59-game-hub.js; DESIGN_SYSTEM.md 9 row 8). Ships in games.<VER>.js (A11b),\n   after index.html's own CSS. Tokens only; motion is transform/opacity. The hub: a fair scene with the game-time ticket, a drawn\n   card per registered game, how to earn more. Every game screen: one top bar .gh-top (back or pause, badge and name, tools, chips,\n   the time chip, sound), the pause sheet .gh-sheet and the end card .gh-end. Game canvases are not restyled. */\n\n/* ---- the hub ---- */\n.gh-room{display:flex;flex-direction:column;flex:1;min-height:0}\n.gh-scroll{padding:var(--s-1) var(--s-4) var(--s-7)}\n.gh-hero{position:relative;height:220px;max-width:1040px;margin:0 auto var(--s-5);border-radius:var(--r-hero);overflow:hidden;\n  background:linear-gradient(var(--sc-sky-1),var(--sc-sky) 62%,var(--sc-green) 63%);box-shadow:inset 0 0 0 2px var(--wash),0 5px 0 var(--sc-green-2)}\n.gh-scene{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}\n.gh-tk{position:absolute;left:50%;bottom:14px;width:min(300px,82%);aspect-ratio:300/104;transform:translateX(-50%)}\n.gh-tks{position:absolute;inset:0;display:block;width:100%;height:100%}\n.gh-tkt{position:absolute;left:34%;right:5%;top:13%;bottom:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  text-align:center;line-height:1;color:var(--ink)}\n.gh-tkt b{font-family:var(--font-display);font-size:var(--fs-7);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}\n.gh-tkt span{margin-top:var(--s-1);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);white-space:nowrap}\n.gh-hero.off .gh-tkt b{color:var(--ink-3)}\n.gh-why{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);margin:0 auto var(--s-6);text-align:center}\n.gh-why .btn.lg{padding-left:var(--s-5);padding-right:var(--s-5)}\n@media (max-width:480px){.gh-why .btn.lg{font-size:var(--fs-4)}}\n.gh-why.on{margin-bottom:var(--s-4)}\n.gh-why p{max-width:34ch;margin:0;font-size:var(--fs-3);font-weight:700;line-height:1.35;color:var(--ink-2)}\n\n/* a card per game: the drawn picture on its backdrop, the name and one line, the play disc */\n.gh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:var(--s-5);max-width:1040px;margin:0 auto}\n.gh-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3);\n  padding:var(--s-3) var(--s-3) var(--s-4);border:0;border-radius:var(--r-hero);background:var(--surface);color:var(--ink);font:inherit;\n  text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 2px var(--line),0 6px 0 var(--ledge-soft),0 12px 18px var(--drop);\n  transition:transform var(--t-fast) var(--ease)}\n.gh-card:active,.gh-card.is-press{transform:translateY(4px)}\n.gh-card{--c-fill:var(--c);--c-ledge:var(--c-shade)}\n.gh-card.s-play{--c-fill:var(--play-shade);--c-ledge:var(--play-deep)}\n.gh-pic{position:relative;grid-column:1/-1;display:block;height:150px;border-radius:var(--r-card);overflow:hidden;\n  background:linear-gradient(var(--gh-a),var(--gh-b));box-shadow:inset 0 -4px 0 var(--shadow-ink)}\n.gh-art{display:block;width:100%;height:100%}\n.gh-info{min-width:0;padding:0 0 0 var(--s-2)}\n.gh-name{display:block;font-family:var(--font-display);font-size:var(--fs-5);font-weight:700;line-height:1.15;color:var(--ink)}\n.gh-sub{display:flex;flex-wrap:wrap;gap:2px var(--s-3);margin-top:var(--s-1);font-size:var(--fs-2);line-height:1.35;color:var(--ink-2)}\n.gh-sub>span{display:inline-flex;align-items:center;gap:var(--s-1)}\n.gh-sub b{color:var(--ink)}\n.gh-sub .ic{flex:none;color:var(--star-shade)}\n.gh-go{display:grid;place-items:center;width:64px;height:64px;margin-right:var(--s-1);border-radius:50%;color:var(--surface);\n  background:linear-gradient(var(--hi),var(--hi-0) 60%) var(--c-fill,var(--c));box-shadow:inset 0 2px 0 var(--hi),0 5px 0 var(--c-ledge,var(--c-shade))}\n.gh-go .ic{width:30px;height:30px;margin-left:3px}\n.gh-flag{position:absolute;left:var(--s-3);bottom:var(--s-3);display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-3) var(--s-1) var(--s-2);\n  border-radius:var(--r-pill);background:var(--surface);color:var(--ink);font-size:var(--fs-2);font-weight:700;line-height:1.2;\n  box-shadow:0 3px 0 var(--ledge-soft)}\n.gh-flag .ic{flex:none;color:var(--play)}\n.gh-card:is(.need,.lock) .gh-pic::after{content:'';position:absolute;inset:0;background:var(--wash)}\n.gh-card:is(.need,.lock) .gh-flag{z-index:1}\n.gh-card:is(.need,.lock) .gh-go{background:var(--surface-2);color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft)}\n.gh-card.lock{cursor:default}\n.gh-card.lock .gh-go .ic{margin-left:0}\n\n/* how to earn more game time */\n.gh-earn{max-width:1040px;margin:var(--s-7) auto 0;padding:var(--s-5);border-radius:var(--r-card);background:var(--surface);\n  box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft)}\n.gh-earn h2{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-4);font-family:var(--font-display);font-size:var(--fs-4);line-height:1.2;color:var(--ink)}\n.gh-earn h2 .ic{flex:none;color:var(--play);--ic2:var(--surface)}\n.gh-earn ul{display:grid;gap:var(--s-2) var(--s-6);margin:0;padding:0;list-style:none}\n.gh-earn li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);font-size:var(--fs-3);line-height:1.3;color:var(--ink)}\n.gh-ei{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--play-tint);color:var(--play-shade);--ic2:var(--play-tint)}\n.gh-earn li b{color:var(--play-shade);text-align:right}\n.gh-earn p{margin:var(--s-4) 0 0;font-size:var(--fs-2);line-height:1.4;color:var(--ink-2)}\n@media (min-width:860px){.gh-earn ul{grid-template-columns:1fr 1fr}}\n\n/* ---- the shared top bar ---- */\n.gh-top .gh-ttl{display:flex;align-items:center;gap:var(--s-2)}\n.gh-tb{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:var(--surface);\n  background:linear-gradient(var(--hi),var(--hi-0) 60%) var(--c);box-shadow:inset 0 -3px 0 var(--c-shade)}\n.gh-tb .ic{width:26px;height:26px}\n.gh-tt{display:flex;flex-direction:column;min-width:0;line-height:1.15}\n.gh-gn,.gh-gs{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.gh-tt.two .gh-gn{font-size:var(--fs-2);color:var(--c-shade)}\n.gh-tt.two .gh-gs{font-size:var(--fs-4);color:var(--ink)}\n.gh-tools{display:flex;flex:none;gap:var(--s-2)}\n.gh-top .btn.icon.on{background:var(--brand-tint);box-shadow:inset 0 0 0 2px var(--brand),0 4px 0 var(--brand-shade)}\n.gh-top #gpause .ic{color:var(--c-shade)}\n.gh-top .stat.gh-up{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 2px var(--try),0 3px 0 var(--try)}\n.gh-top .stat.gh-up .ic{color:var(--try-ink);--ic2:var(--try-tint)}\n.gh-top .stat.gh-st .ic{color:var(--c-shade)}\n.gh-top .stat.gh-nut .ic{color:var(--star-shade);--ic2:var(--star-tint)}\n@media (max-width:480px){\n  .gh-tb{width:40px;height:40px;border-radius:12px}.gh-tb .ic{width:24px;height:24px}\n  .gh-top.gh-wrap{flex-wrap:wrap}.gh-wrap .gh-tools{order:9;flex-basis:100%;justify-content:flex-end}\n  .gh-top:not(.gh-mtop):not(.gh-hud) .gh-tb{display:none}\n  .gh-tt.two .gh-gs{font-size:var(--fs-3)}\n}\n/* over a full-screen canvas (Hill Climb): no paper behind; the name shows where there is room */\n.gh-top.gh-hud{position:absolute;left:0;right:0;top:0;z-index:2;min-height:0;padding:var(--s-2) var(--s-3);background:none}\n.gh-hud .gh-ttl{flex:0 1 auto;padding:var(--s-1) var(--s-3) var(--s-1) var(--s-1);border-radius:var(--r-pill);background:var(--surface);\n  box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}\n.gh-hud .gh-ttl .gh-gn{font-size:var(--fs-4)}\n.gh-hud .stat{flex:none;min-height:44px;padding:0 var(--s-3) 0 var(--s-1);font-size:var(--fs-3)}\n.gh-hud .stat .ic{width:28px;height:28px}\n.gh-hud .stat.gh-dist{flex:0 1 auto;min-width:0;padding-left:var(--s-3)}\n.gh-hud .gh-dist b{overflow:hidden;text-overflow:ellipsis}\n@media (max-width:719px){.gh-hud .gh-ttl{display:none}}\n@media (max-width:480px){.gh-top.gh-hud{gap:var(--s-1);padding:var(--s-2)}.gh-hud .stat{padding:0 var(--s-2) 0 2px}.gh-hud .stat .ic{width:24px;height:24px}\n}\n\n/* ---- the pause sheet ---- */\n.gh-sheet{text-align:center}\n.gh-scpic{position:relative;height:128px;margin:0 0 var(--s-4);border-radius:var(--r-card);overflow:hidden;background:linear-gradient(var(--gh-a),var(--gh-b))}\n.gh-sheet .gh-acts{display:flex;flex-direction:column;gap:var(--s-3)}\n@media (max-height:520px){.gh-scpic{height:84px;margin-bottom:var(--s-2)}.sheet .gh-sheet p{margin-bottom:var(--s-3)}}\n\n/* ---- the end card ---- */\n.ovl.gh-ovl{z-index:65}\n.gh-end{max-width:480px;padding:var(--s-5);overflow-y:auto;overscroll-behavior:contain}\n.gh-epic{position:relative;height:clamp(88px,20vh,140px);border-radius:var(--r-card);overflow:hidden;background:linear-gradient(var(--gh-a),var(--gh-b));\n  box-shadow:inset 0 -4px 0 var(--shadow-ink)}\n.gh-epic.made{display:grid;place-items:center;height:clamp(120px,26vh,200px);background:var(--surface-2)}\n.gh-epic.made>*{width:auto;height:88%;max-width:88%;aspect-ratio:1;border-radius:var(--r-btn);background:var(--surface);\n  box-shadow:0 4px 0 var(--ledge-soft)}\n.gh-epic.made img{image-rendering:pixelated}\n.gh-end .rw-rays{top:-40px}\n.rw-card p.gh-ename{position:relative;margin:var(--s-3) 0 0;font-size:var(--fs-2);font-weight:700;color:var(--c-shade)}\n.rw-card.gh-end h1{margin-top:0}\n.gh-estars{position:relative;margin:0 0 var(--s-2)}\n.rw-card p.gh-etag{position:relative;margin:0 0 var(--s-2)}\n.gh-stats{position:relative;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:var(--s-2);margin:var(--s-2) 0 var(--s-3)}\n.gh-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s-2) var(--s-1);border-radius:var(--r-btn);background:var(--surface-2)}\n.gh-stat .ic{color:var(--c-shade)}\n.gh-stat .ic.ic-coin{color:var(--star-shade);--ic2:var(--star-tint)}\n.gh-stat b{font-family:var(--font-display);font-size:var(--fs-4);line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}\n.gh-stat span{font-size:var(--fs-2);line-height:1.2;color:var(--ink-2)}\n.gh-extra{position:relative;margin:var(--s-2) 0 var(--s-3)}\n.rw-card p.gh-line{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--s-2);margin:var(--s-2) 0 0;\n  font-size:var(--fs-3);font-weight:700;line-height:1.3;color:var(--ink);text-align:left}\n.gh-line .ic{flex:none;color:var(--c-shade)}\n.gh-end .gh-acts{position:relative;display:flex;flex-direction:column;gap:var(--s-3);margin-top:var(--s-4)}\n/* GFX-JUICE: a card taller than the screen scrolls under its choices, which stay in view at its foot (Snack Stand's at 1024x600) */\n.gh-end .gh-acts{position:sticky;bottom:calc(var(--s-5) * -1);z-index:1;margin-bottom:calc(var(--s-5) * -1);padding:var(--s-2) 0 var(--s-5);\n  background:var(--surface);box-shadow:0 -12px 10px -4px var(--surface)}\n.gh-acts .btn.lg{padding-left:var(--s-4);padding-right:var(--s-4)}\n@media (max-width:480px){.gh-stats.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-acts .btn.lg{font-size:var(--fs-4)}\n  .rw-card p.gh-line{font-size:var(--fs-2)}}\n@media (max-height:620px) and (orientation:landscape){\n  .gh-end{max-width:780px;display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);column-gap:var(--s-5);align-content:start;padding:var(--s-4)}\n  .gh-end>*{grid-column:2}\n  .gh-end>.gh-epic{grid-column:1;grid-row:1/span 12;align-self:center;height:auto;min-height:0;aspect-ratio:240/120}\n  .gh-end>.gh-epic.made{height:auto;aspect-ratio:1}.gh-epic.made>*{height:auto;width:88%}\n  .gh-end .gh-acts{flex-direction:row;flex-wrap:wrap;justify-content:center}\n  .gh-end .gh-acts .btn{flex:1 1 150px;white-space:nowrap}.gh-end .gh-acts .btn.lg{flex-basis:100%;font-size:var(--fs-4)}\n  .gh-end .gh-acts{bottom:calc(var(--s-4) * -1);margin-bottom:calc(var(--s-4) * -1);padding-bottom:var(--s-4);margin-top:var(--s-3)}\n  .gh-end .nv-end3 .btn.nv-eb{min-height:72px}.gh-end .nv-extra .btn{min-height:48px}\n  .rw-card.gh-end h1{margin-bottom:var(--s-1)}.gh-stats{margin:var(--s-1) 0 var(--s-2)}.rw-card p.gh-line{margin-top:var(--s-1);font-size:var(--fs-2)}\n}\n\n/* the hub on phones and in short landscape */\n@media (max-width:480px){\n  .gh-scroll{padding:var(--s-1) var(--s-3) var(--s-7)}\n  .gh-hero{height:196px}\n  .gh-tk{width:min(256px,76%);bottom:10px}\n  .gh-tkt b{font-size:var(--fs-6)}\n  .gh-pic{height:132px}\n  .gh-name{font-size:var(--fs-4)}\n  .gh-go{width:56px;height:56px}.gh-go .ic{width:26px;height:26px}\n  .gh-earn{padding:var(--s-4)}.gh-earn li{font-size:var(--fs-2)}\n}\n@media (max-height:620px) and (orientation:landscape){\n  .gh-hero{height:196px;margin-bottom:var(--s-4)}\n  .gh-tk{width:min(256px,40%);bottom:10px}\n  .gh-tkt b{font-size:var(--fs-6)}\n  .gh-pic{height:118px}\n}\n\n/* GFX-1: the juice kit (59b-fx.js): a star, coin or bolt flying to its counter chip, and the chip's bump when it lands */\n.jfx-fly{position:fixed;left:0;top:0;z-index:60;width:28px;height:28px;pointer-events:none;color:var(--star-shade);--ic2:var(--star-tint);\n  transition:transform var(--t-xl) var(--ease),opacity var(--t-xl) var(--ease);will-change:transform}\n.jfx-fly .ic{width:28px;height:28px}\n.jfx-bump{animation:jfx-bump var(--t-slow) var(--spring)}\n@keyframes jfx-bump{40%{transform:scale(1.18)}}\nhtml.calm .jfx-fly{display:none}\n@media (prefers-reduced-motion:reduce){.jfx-fly{display:none}.jfx-bump{animation:none}}\n/* GFX-JUICE: kit v2's bit canvas over every screen (JFX.pop; it is never touched and holds nothing in calm mode), and a number counting\n   up (JFX.count): its real text keeps its place (and is what a screen reader hears), see-through, with the count drawn over it */\n.jfx-ov{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:70;pointer-events:none}\n.jfx-cnt{position:relative;-webkit-text-fill-color:transparent}\n.jfx-cnt::after{content:attr(data-n);position:absolute;left:0;right:0;top:0;-webkit-text-fill-color:currentcolor;text-align:center;white-space:nowrap}\nhtml.calm .jfx-ov{display:none}\n/* ---- G-MOVES (v188): a boss's screen (GH.boss) and the new move card (GH.moveNew). Tokens only; nothing moves but the press. ---- */\n.gh-boss{display:flex;flex-direction:column;gap:var(--s-4);max-width:640px;width:100%;margin:0 auto;padding:var(--s-3) var(--s-4) var(--s-7)}\n.gh-bcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s-4);padding:var(--s-4);border-radius:var(--r-hero);\n  background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 6px 0 var(--ledge-soft)}\n.gh-bpic{position:relative;width:132px;height:132px;border-radius:var(--r-card);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.gh-face{display:block;width:100%;height:100%}\n.gh-bwon{position:absolute;right:-6px;top:-10px;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;\n  background:var(--star-tint);color:var(--ink);box-shadow:0 3px 0 var(--ledge-soft)}\n.gh-bsay{min-width:0}\n.gh-bsay h1{margin:0 0 var(--s-1);font-family:var(--font-display);font-size:var(--fs-6);line-height:1.1;color:var(--ink)}\n.gh-bsay p{margin:0 0 var(--s-2);font-size:var(--fs-4);font-weight:700;line-height:1.3;color:var(--ink-2)}\n.gh-blist{display:flex;flex-direction:column;gap:var(--s-2);margin:0;padding:0;list-style:none}\n.gh-blist li{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-btn);background:var(--surface-2);\n  font-size:var(--fs-3);font-weight:700;line-height:1.3;color:var(--ink)}\n.gh-blist .ic{flex:none;color:var(--c-shade)}\n@media (max-width:480px){.gh-bcard{grid-template-columns:1fr;justify-items:center;text-align:center}.gh-bpic{width:112px;height:112px}}\n.gh-mvb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);max-width:1040px;margin:0 auto var(--s-4);\n  padding:var(--s-3);border-radius:var(--r-card);background:var(--star-tint);color:var(--ink);box-shadow:inset 0 0 0 2px var(--star-shade)}\n.gh-mvi{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--surface);color:var(--c-shade)}\n.gh-mvt{min-width:0}\n.gh-mvt h2{margin:0;font-family:var(--font-display);font-size:var(--fs-5);line-height:1.15;color:var(--ink)}\n.gh-mvt p{margin:var(--s-1) 0 0;font-size:var(--fs-3);font-weight:700;line-height:1.3;color:var(--ink-2)}\n@media (max-width:480px){.gh-mvb{grid-template-columns:auto minmax(0,1fr)}.gh-mvb .btn{grid-column:1/-1}}\n/* ---------- 4x4 Hill Climb (G-HC2): the drive's HUD and pedals, the menu (worlds, stages, distance drive), the garage. Tokens only. ---------- */\n.hc{position:fixed;inset:0;touch-action:none;background:var(--ill-ink)}.hc canvas{position:absolute;inset:0;width:100%;height:100%}\n/* second HUD row under the top bar: a thick fuel gauge and the distance (never cut) with a track to the flag */\n.hc-hud2{position:absolute;left:0;right:0;top:64px;z-index:2;display:flex;gap:var(--s-2);padding:0 var(--s-3);pointer-events:none;align-items:center}\n.hc-fuel{display:flex;align-items:center;gap:var(--s-1);flex:0 1 220px;min-width:132px;padding:var(--s-1) var(--s-3) var(--s-1) var(--s-1);border-radius:var(--r-pill);\n  background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}\n.hc-fuel .ic{flex:none;color:var(--ill-red-2)}\n.hc-gauge{flex:1;height:20px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}\n.hc-gauge i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,var(--ill-orange),var(--ill-green));transition:transform var(--t-fast) linear}\n.hc-fuel.low .hc-gauge i{background:var(--ill-red)}.hc-fuel.low{animation:hc-low 1s infinite}\n@keyframes hc-low{50%{opacity:.55}}\n.hc-prog{flex:1 1 auto;min-width:0;max-width:420px;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);\n  background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}\n.hc-prog b{flex:none;font-size:var(--fs-3);white-space:nowrap;font-variant-numeric:tabular-nums}\n.hc-track{position:relative;flex:1;min-width:24px;height:12px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.hc-track #hcpb{position:absolute;inset:0;border-radius:var(--r-pill);transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--ill-green),var(--ill-yellow))}\n.hc-tick{position:absolute;top:-4px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--ill-orange-2)}\n.hc-bestm{position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:var(--ill-yellow);box-shadow:0 0 0 2px var(--ill-brown-3);display:none}\n@media (max-width:480px){.hc-hud2{top:60px;padding:0 var(--s-2);gap:var(--s-1)}.hc-fuel{min-width:116px}.hc-prog{padding:var(--s-1) var(--s-2)}}\n.pedal{position:absolute;bottom:14px;width:clamp(72px,10vw,88px);height:clamp(72px,10vw,88px);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  color:var(--surface);font-weight:700;box-shadow:inset 0 0 0 3px var(--surface),0 4px 0 var(--shadow-ink);pointer-events:none;opacity:.6;transition:transform var(--t-fast) var(--ease)}\n/* GFX-1 lighter controls: round, see-through, symbol only (the touch is still the whole half of the screen) */\n.pedal .ic{width:44px;height:44px}.pedal small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;font-size:var(--fs-3)}\n.pedal.brake{left:14px;background:var(--danger-shade)}.pedal.gas{right:14px;background:var(--good-ink)}.pedal.on{transform:translateY(4px) scale(.96);opacity:.9}\n.hcmsg{position:absolute;left:50%;top:118px;transform:translateX(-50%);z-index:3;background:var(--surface);color:var(--ink);border-radius:var(--r-card);padding:var(--s-2) var(--s-4);\n  font-size:var(--fs-4);font-weight:700;text-align:center;width:max-content;max-width:min(92vw,560px);opacity:0;transition:opacity var(--t) linear;pointer-events:none;box-shadow:0 4px 0 var(--ledge-soft)}\n.hcmsg.on{opacity:1}\n.hcpop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.4);font-size:clamp(26px,6vw,44px);font-weight:700;color:var(--ill-yellow);\n  text-shadow:0 3px 0 var(--ill-brown-3),0 0 10px var(--shadow-ink);opacity:0;pointer-events:none;white-space:nowrap}\n.hcpop.on{animation:hcpop 1.4s ease-in-out}@keyframes hcpop{15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(.9)}}\n.hccombo{position:absolute;right:14px;top:120px;font-size:var(--fs-4);font-weight:700;color:var(--surface);background:var(--danger-shade);padding:var(--s-1) var(--s-3);border-radius:var(--r-chip);opacity:0;transition:opacity var(--t-fast) linear}\n.hccombo.on{opacity:1}\n/* ---- the menu ---- */\n.hc-menu h2{margin:var(--s-5) 0 var(--s-2)}\n.hc-goal{display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);border-radius:var(--r-card);background:var(--star-tint);color:var(--ink);box-shadow:inset 0 0 0 2px var(--star)}\n.hc-goal .ic{flex:none;color:var(--star-ink)}.hc-goal p{margin:0;font-size:var(--fs-3)}.hc-goal b{display:block;font-size:var(--fs-2);color:var(--star-ink)}\n.hc-wtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin:var(--s-3) 0}\n@media (min-width:760px){.hc-wtabs{grid-template-columns:repeat(6,1fr)}}\n.hc-wt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:var(--s-2) var(--s-3);text-align:left;background:linear-gradient(160deg,var(--hc-a),var(--hc-b));color:var(--ink)}\n.hc-wt b{font-size:var(--fs-2);line-height:1.15}.hc-wt span{display:flex;align-items:center;gap:2px;font-size:var(--fs-2)}\n.hc-wt.on{box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--ledge-soft)}.hc-wt.lock{opacity:.7}.hc-wt .ic{color:var(--star-ink)}\n.hc-world{padding:var(--s-3);border-radius:var(--r-hero);background:linear-gradient(180deg,var(--hc-a),var(--hc-b))}\n.hc-wh{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);margin-bottom:var(--s-2)}.hc-wh h2{margin:0}\n.hc-stages{display:grid;grid-template-columns:1fr;gap:var(--s-2)}\n@media (min-width:700px){.hc-stages{grid-template-columns:1fr 1fr}}\n.hc-stg{display:grid;grid-template-columns:44px 1fr auto;gap:var(--s-2);align-items:center;padding:var(--s-2) var(--s-3);text-align:left;background:var(--surface);color:var(--ink)}\n.hc-stg.cur{box-shadow:inset 0 0 0 3px var(--play),0 3px 0 var(--ledge-soft)}.hc-stg.lock{opacity:.6}\n.hc-sn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--play-shade);color:var(--surface);font-size:var(--fs-4);font-weight:700}\n.hc-stg.lock .hc-sn{background:var(--surface-2);color:var(--ink-3)}\n.hc-sb{display:flex;flex-direction:column;gap:2px;min-width:0}.hc-sb>b{font-size:var(--fs-3)}\n.hc-prof{display:block;width:100%;max-width:220px;height:30px}\n.hc-gl,.hc-ms span{display:flex;align-items:center;gap:var(--s-1);font-size:var(--fs-2);color:var(--ink-2)}\n.hc-ms{display:flex;flex-direction:column;gap:0}.hc-ms .ok{color:var(--good-ink)}.hc-gl .ic,.hc-ms .ic{flex:none}\n.hc-menu #hcgo{margin:var(--s-4) 0 var(--s-3)}\n.hc-note{margin:0 0 var(--s-2);font-size:var(--fs-2);color:var(--ink-2)}\n.hc-dist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--s-2)}\n.hc-dw{display:flex;align-items:center;gap:var(--s-2);min-height:56px;padding:var(--s-2) var(--s-3);text-align:left;background:linear-gradient(160deg,var(--hc-a),var(--hc-b));color:var(--ink)}\n.hc-dw span{display:flex;flex-direction:column}.hc-dw small,.hc-gar small,.hc-veh small,.hc-up small{font-size:var(--fs-2);color:var(--ink-2)}\n.hc-gar{display:flex;align-items:center;gap:var(--s-3);width:100%;padding:var(--s-2) var(--s-3);text-align:left;background:var(--surface);color:var(--ink)}\n.hc-gar canvas{width:120px;height:72px;flex:none}.hc-gar>span{flex:1;display:flex;flex-direction:column}\n.hc-tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-2)}\n.hc-tips li{display:flex;gap:var(--s-2);align-items:flex-start;font-size:var(--fs-2)}.hc-tips .ic{flex:none;color:var(--play-shade)}\n/* ---- the garage ---- */\n.hc-show{display:flex;flex-direction:column;align-items:center;padding:var(--s-3);border-radius:var(--r-hero);background:linear-gradient(180deg,var(--sc-sky),var(--sc-sun))}\n.hc-show canvas{width:min(420px,88vw);height:auto}.hc-show b{font-size:var(--fs-5)}\n.hc-ups{display:flex;flex-direction:column;gap:var(--s-2)}\n.hc-up{display:grid;grid-template-columns:40px 1fr auto;gap:var(--s-3);align-items:center;padding:var(--s-3);border-radius:var(--r-card);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line)}\n.hc-up>.ic{color:var(--play-shade)}.hc-up>span{display:flex;flex-direction:column;gap:2px;min-width:0}\n.hc-up .hc-num{display:flex;align-items:center;flex-wrap:wrap;gap:2px;color:var(--ink)}\n.hc-pips{display:flex;gap:4px;margin-top:2px}.hc-pips i{width:22px;height:8px;border-radius:4px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}.hc-pips i.on{background:var(--play)}\n.hc-max{font-size:var(--fs-2);color:var(--good-ink)}\n.hc-vehs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s-2)}\n.hc-veh{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s-2);background:var(--surface);color:var(--ink);text-align:center}\n.hc-veh canvas{width:150px;height:90px}.hc-veh.on{box-shadow:inset 0 0 0 3px var(--good),0 3px 0 var(--ledge-soft)}\n.hc-vc{display:flex;align-items:center;gap:2px;font-size:var(--fs-2);font-weight:700}\n.hc-paints{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:var(--s-2)}\n.hc-paint{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-2);padding:var(--s-2) 4px;background:var(--surface);color:var(--ink)}\n.hc-paint>span{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--shadow-ink)}.hc-paint.on{box-shadow:inset 0 0 0 3px var(--good),0 3px 0 var(--ledge-soft)}\n/* ---- G-HC3: the save-for line, today's drive, garage level 2 ---- */\n.hc-save{display:flex;gap:var(--s-2);align-items:center;margin:var(--s-2) 0 0;padding:var(--s-2) var(--s-4);border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  font-size:var(--fs-2);box-shadow:inset 0 0 0 2px var(--star-tint),0 3px 0 var(--ledge-soft)}\n.hc-save .ic{flex:none;color:var(--star-ink)}\n.hc-day{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:var(--s-3);align-items:center;width:100%;min-height:88px;margin-top:var(--s-3);padding:var(--s-3);\n  text-align:left;background:var(--star-tint);color:var(--ink);box-shadow:inset 0 0 0 3px var(--star),0 4px 0 var(--ledge-soft)}\n.hc-day:active{transform:translateY(4px)}\n.hc-daydisc{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--star-tint);color:var(--star-ink);--ic2:var(--star-tint)}\n.hc-day.done .hc-daydisc{color:var(--good-ink)}.hc-day.done{box-shadow:inset 0 0 0 3px var(--good),0 4px 0 var(--ledge-soft)}\n.hc-dayt{display:flex;flex-direction:column;gap:2px;min-width:0}.hc-dayt b{font-size:var(--fs-3)}.hc-dayt span{font-size:var(--fs-2)}\n.hc-dayt small{font-size:var(--fs-2);color:var(--ink-2)}\n.hc-t2h{margin:var(--s-3) 0 var(--s-2);font-size:var(--fs-3)}\n.hc-t2s{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--s-2)}\n.hc-t2{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s-2);background:var(--surface);color:var(--ink);text-align:center}\n.hc-t2 canvas{width:120px;height:72px}.hc-t2 b{font-size:var(--fs-2)}\n.hc-t2.on{box-shadow:inset 0 0 0 3px var(--good),0 3px 0 var(--ledge-soft)}.hc-t2.lock{opacity:.75}\n.hc-dayt span,.hc-dayt small{font-weight:400}.hc-menu .hc-day{margin:var(--s-3) 0 0}\n/* G-MOVES (v188): the Hop button above Gas (a real button, its own touch), the rival on the progress bar, the rival run card on the menu */\n.hc-hop{position:absolute;right:14px;bottom:calc(26px + clamp(72px,10vw,88px));opacity:.75;width:clamp(72px,12vw,96px);height:clamp(72px,12vw,96px);\n  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;border-radius:50%;background:var(--play-shade);color:var(--surface);\n  font:inherit;font-weight:700;box-shadow:0 5px 0 var(--shadow-ink);touch-action:none;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.hc-hop:active{transform:translateY(4px)}\n.hc-hop small{font-size:var(--fs-2);line-height:1}\n/* the rival's dot rides on a box as wide as the track, moved by transform (translateX(n%) is n% of the track) */\n.hc-rvw{position:absolute;inset:0;pointer-events:none;will-change:transform}\n.hc-rv{position:absolute;left:0;top:-6px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--ill-purple);box-shadow:0 0 0 3px var(--surface)}\n.hc-boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;margin-top:var(--s-3);padding:var(--s-2) var(--s-3);\n  text-align:left;min-height:72px}\n.hc-boss.lock{opacity:.75}\n.hc-bface{display:block;width:60px;height:60px}\n.hc-bt{display:flex;flex-direction:column;min-width:0}\n.hc-bt small{font-size:var(--fs-2);color:var(--ink-2);font-weight:700}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+(function(){var s=document.createElement('style');s.id='css-games';s.textContent="/* ROOM-CSS (v204): the Game Room's own rules, out of 40-games.css (index.html) into the lazy part games (tools/build.py PARTS), which\n   gameRoom() loads before any of these screens draws (partsThen(GAME_PARTS), 58-playtime.js): Color by Number's rows (66-colornum.js),\n   the Art Studio (70-art.js), the coloring book and Shapes (72-shapes.js), Star Rally's shape labels (rally loads after games).\n   The same rules in the same order; they come after index.html's CSS, and no later index.html rule styles these elements. Still\n   40-games.css's rules, not yet moved to tokens (their raw colours are as before; tools/check.sh's colour guard leaves 40-games* alone). */\n.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;border-radius:18px;text-align:left}.mrow .ge{font-size:30px}.mrow .gt{font-weight:700;font-size:19px;flex:1}.mrow>div{display:flex;gap:6px;flex-wrap:wrap;width:100%}.mrow .btn{flex:1;background:#fff;font-size:var(--fs-2)}\n.cbdh{margin:14px 4px 4px;font-size:18px}\n.stwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0;padding:4px 6px 8px}\n.stcv{background:#fff;border-radius:16px;box-shadow:0 4px 14px #0003;overflow:hidden;touch-action:none;flex:none}.stcv svg{display:block;width:100%;height:100%}.stcv.neon{background:#05010f}.stcv canvas{display:block;width:100%;height:100%;touch-action:none}\n.stbar{width:100%;max-width:640px;display:flex;flex-direction:column;gap:6px}.stmodes,.stpals,.stcols{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.stmodes .btn,.stpals .btn{background:#fff;font-size:var(--fs-2);padding:6px 10px;min-width:var(--tap);min-height:var(--tap)}.stmodes .btn.on,.stpals .btn.on{background:#fde047;box-shadow:0 0 0 3px #ca8a04 inset}\n.stc{width:var(--tap);height:var(--tap);border-radius:50%;padding:0;background:var(--cc)!important;box-shadow:0 0 0 2px #0002 inset,0 2px 4px #0003}.stc.on{box-shadow:0 0 0 3px #fff,0 0 0 6px #111;transform:scale(1.1)}\n.stcols .stc{width:var(--tap);height:var(--tap)}\n.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}.sttile{padding:5px;background:#fff;border-radius:16px;aspect-ratio:1;overflow:hidden}.sttile svg,.sttile img{width:100%;height:100%;display:block;border-radius:12px}\n.sttabs{flex-wrap:wrap}\n@media (orientation:landscape) and (max-height:700px){.stwrap{flex-direction:row;align-items:flex-start;justify-content:center}.stbar{width:230px;flex:none;overflow-y:auto;max-height:100%;padding:var(--s-2)}.stcols .stc{width:var(--tap);height:var(--tap)}}\n.tipcard{background:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;font-size:var(--fs-2);box-shadow:0 2px 6px #0001;line-height:1.4}\n.cbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}\n.cbitem{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;font-size:16px}.cbitem img{width:96px;height:96px;border-radius:10px;image-rendering:pixelated;box-shadow:0 2px 6px #0002}\n.cbwrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 10px 12px;min-height:0}\n.cbcv{flex:none;touch-action:none}.cbcv canvas{display:block;border-radius:10px;box-shadow:0 4px 14px #0002;touch-action:none;background:#fff}\n.cbpal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px}\n.cbpal.fp .chip{min-width:52px;padding:6px}\n@media (orientation:landscape){.cbwrap{flex-direction:row;justify-content:center;align-items:center}.cbpal{flex-direction:column;flex-wrap:wrap;max-height:calc(100vh - 80px);max-width:240px;align-content:flex-start}.cbpal.fp{flex-direction:row;max-width:200px}}\n.shthumb{width:100px;height:100px;border-radius:10px;box-shadow:0 2px 6px #0002;background:#fff}\n/* P6-02: the drop-shadow filter (0 4px 6px #0003) was repainted with every fill; the svg is an opaque rounded box, so it is the same shadow as a box-shadow */\n.shwrap svg{width:100%;height:100%;display:block;border-radius:12px;background:#fff;box-shadow:0 4px 6px #0003,0 4px 14px #0002;touch-action:none}\n.shl{font-family:Andika,sans-serif;font-weight:700;fill:#78716c;pointer-events:none}.shl.on{fill:#1d4ed8}\n.popfill{animation:popf .35s}@keyframes popf{50%{opacity:.6}}\n/* Game Room hub and shared game chrome (P4-16; src/js/59-game-hub.js; DESIGN_SYSTEM.md 9 row 8). Ships in games.<VER>.js (A11b),\n   after index.html's own CSS. Tokens only; motion is transform/opacity. The hub: a fair scene with the game-time ticket, a drawn\n   card per registered game, how to earn more. Every game screen: one top bar .gh-top (back or pause, badge and name, tools, chips,\n   the time chip, sound), the pause sheet .gh-sheet and the end card .gh-end. Game canvases are not restyled. */\n\n/* ---- the hub ---- */\n.gh-room{display:flex;flex-direction:column;flex:1;min-height:0}\n.gh-scroll{padding:var(--s-1) var(--s-4) var(--s-7)}\n.gh-hero{position:relative;height:220px;max-width:1040px;margin:0 auto var(--s-5);border-radius:var(--r-hero);overflow:hidden;\n  background:linear-gradient(var(--sc-sky-1),var(--sc-sky) 62%,var(--sc-green) 63%);box-shadow:inset 0 0 0 2px var(--wash),0 5px 0 var(--sc-green-2)}\n.gh-scene{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}\n.gh-tk{position:absolute;left:50%;bottom:14px;width:min(300px,82%);aspect-ratio:300/104;transform:translateX(-50%)}\n.gh-tks{position:absolute;inset:0;display:block;width:100%;height:100%}\n.gh-tkt{position:absolute;left:34%;right:5%;top:13%;bottom:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  text-align:center;line-height:1;color:var(--ink)}\n.gh-tkt b{font-family:var(--font-display);font-size:var(--fs-7);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}\n.gh-tkt span{margin-top:var(--s-1);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);white-space:nowrap}\n.gh-hero.off .gh-tkt b{color:var(--ink-3)}\n.gh-why{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);margin:0 auto var(--s-6);text-align:center}\n.gh-why .btn.lg{padding-left:var(--s-5);padding-right:var(--s-5)}\n@media (max-width:480px){.gh-why .btn.lg{font-size:var(--fs-4)}}\n.gh-why.on{margin-bottom:var(--s-4)}\n.gh-why p{max-width:34ch;margin:0;font-size:var(--fs-3);font-weight:700;line-height:1.35;color:var(--ink-2)}\n\n/* a card per game: the drawn picture on its backdrop, the name and one line, the play disc */\n.gh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,272px),1fr));gap:var(--s-5);max-width:1040px;margin:0 auto}\n.gh-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s-3);\n  padding:var(--s-3) var(--s-3) var(--s-4);border:0;border-radius:var(--r-hero);background:var(--surface);color:var(--ink);font:inherit;\n  text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 2px var(--line),0 6px 0 var(--ledge-soft),0 12px 18px var(--drop);\n  transition:transform var(--t-fast) var(--ease)}\n.gh-card:active,.gh-card.is-press{transform:translateY(4px)}\n.gh-card{--c-fill:var(--c);--c-ledge:var(--c-shade)}\n.gh-card.s-play{--c-fill:var(--play-shade);--c-ledge:var(--play-deep)}\n.gh-pic{position:relative;grid-column:1/-1;display:block;height:150px;border-radius:var(--r-card);overflow:hidden;\n  background:linear-gradient(var(--gh-a),var(--gh-b));box-shadow:inset 0 -4px 0 var(--shadow-ink)}\n.gh-art{display:block;width:100%;height:100%}\n.gh-info{min-width:0;padding:0 0 0 var(--s-2)}\n.gh-name{display:block;font-family:var(--font-display);font-size:var(--fs-5);font-weight:700;line-height:1.15;color:var(--ink)}\n.gh-sub{display:flex;flex-wrap:wrap;gap:2px var(--s-3);margin-top:var(--s-1);font-size:var(--fs-2);line-height:1.35;color:var(--ink-2)}\n.gh-sub>span{display:inline-flex;align-items:center;gap:var(--s-1)}\n.gh-sub b{color:var(--ink)}\n.gh-sub .ic{flex:none;color:var(--star-shade)}\n.gh-go{display:grid;place-items:center;width:64px;height:64px;margin-right:var(--s-1);border-radius:50%;color:var(--surface);\n  background:linear-gradient(var(--hi),var(--hi-0) 60%) var(--c-fill,var(--c));box-shadow:inset 0 2px 0 var(--hi),0 5px 0 var(--c-ledge,var(--c-shade))}\n.gh-go .ic{width:30px;height:30px;margin-left:3px}\n.gh-flag{position:absolute;left:var(--s-3);bottom:var(--s-3);display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-3) var(--s-1) var(--s-2);\n  border-radius:var(--r-pill);background:var(--surface);color:var(--ink);font-size:var(--fs-2);font-weight:700;line-height:1.2;\n  box-shadow:0 3px 0 var(--ledge-soft)}\n.gh-flag .ic{flex:none;color:var(--play)}\n.gh-card:is(.need,.lock) .gh-pic::after{content:'';position:absolute;inset:0;background:var(--wash)}\n.gh-card:is(.need,.lock) .gh-flag{z-index:1}\n.gh-card:is(.need,.lock) .gh-go{background:var(--surface-2);color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft)}\n.gh-card.lock{cursor:default}\n.gh-card.lock .gh-go .ic{margin-left:0}\n\n/* how to earn more game time */\n.gh-earn{max-width:1040px;margin:var(--s-7) auto 0;padding:var(--s-5);border-radius:var(--r-card);background:var(--surface);\n  box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft)}\n.gh-earn h2{display:flex;align-items:center;gap:var(--s-2);margin:0 0 var(--s-4);font-family:var(--font-display);font-size:var(--fs-4);line-height:1.2;color:var(--ink)}\n.gh-earn h2 .ic{flex:none;color:var(--play);--ic2:var(--surface)}\n.gh-earn ul{display:grid;gap:var(--s-2) var(--s-6);margin:0;padding:0;list-style:none}\n.gh-earn li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);font-size:var(--fs-3);line-height:1.3;color:var(--ink)}\n.gh-ei{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--play-tint);color:var(--play-shade);--ic2:var(--play-tint)}\n.gh-earn li b{color:var(--play-shade);text-align:right}\n.gh-earn p{margin:var(--s-4) 0 0;font-size:var(--fs-2);line-height:1.4;color:var(--ink-2)}\n@media (min-width:860px){.gh-earn ul{grid-template-columns:1fr 1fr}}\n\n/* ---- the shared top bar ---- */\n.gh-top .gh-ttl{display:flex;align-items:center;gap:var(--s-2)}\n.gh-tb{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;color:var(--surface);\n  background:linear-gradient(var(--hi),var(--hi-0) 60%) var(--c);box-shadow:inset 0 -3px 0 var(--c-shade)}\n.gh-tb .ic{width:26px;height:26px}\n.gh-tt{display:flex;flex-direction:column;min-width:0;line-height:1.15}\n.gh-gn,.gh-gs{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.gh-tt.two .gh-gn{font-size:var(--fs-2);color:var(--c-shade)}\n.gh-tt.two .gh-gs{font-size:var(--fs-4);color:var(--ink)}\n.gh-tools{display:flex;flex:none;gap:var(--s-2)}\n.gh-top .btn.icon.on{background:var(--brand-tint);box-shadow:inset 0 0 0 2px var(--brand),0 4px 0 var(--brand-shade)}\n.gh-top #gpause .ic{color:var(--c-shade)}\n.gh-top .stat.gh-up{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 2px var(--try),0 3px 0 var(--try)}\n.gh-top .stat.gh-up .ic{color:var(--try-ink);--ic2:var(--try-tint)}\n.gh-top .stat.gh-st .ic{color:var(--c-shade)}\n.gh-top .stat.gh-nut .ic{color:var(--star-shade);--ic2:var(--star-tint)}\n@media (max-width:480px){\n  .gh-tb{width:40px;height:40px;border-radius:12px}.gh-tb .ic{width:24px;height:24px}\n  .gh-top.gh-wrap{flex-wrap:wrap}.gh-wrap .gh-tools{order:9;flex-basis:100%;justify-content:flex-end}\n  .gh-top:not(.gh-mtop):not(.gh-hud) .gh-tb{display:none}\n  .gh-tt.two .gh-gs{font-size:var(--fs-3)}\n}\n/* over a full-screen canvas (Hill Climb): no paper behind; the name shows where there is room */\n.gh-top.gh-hud{position:absolute;left:0;right:0;top:0;z-index:2;min-height:0;padding:var(--s-2) var(--s-3);background:none}\n.gh-hud .gh-ttl{flex:0 1 auto;padding:var(--s-1) var(--s-3) var(--s-1) var(--s-1);border-radius:var(--r-pill);background:var(--surface);\n  box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}\n.gh-hud .gh-ttl .gh-gn{font-size:var(--fs-4)}\n.gh-hud .stat{flex:none;min-height:44px;padding:0 var(--s-3) 0 var(--s-1);font-size:var(--fs-3)}\n.gh-hud .stat .ic{width:28px;height:28px}\n.gh-hud .stat.gh-dist{flex:0 1 auto;min-width:0;padding-left:var(--s-3)}\n.gh-hud .gh-dist b{overflow:hidden;text-overflow:ellipsis}\n@media (max-width:719px){.gh-hud .gh-ttl{display:none}}\n@media (max-width:480px){.gh-top.gh-hud{gap:var(--s-1);padding:var(--s-2)}.gh-hud .stat{padding:0 var(--s-2) 0 2px}.gh-hud .stat .ic{width:24px;height:24px}\n}\n\n/* ---- the pause sheet ---- */\n.gh-sheet{text-align:center}\n.gh-scpic{position:relative;height:128px;margin:0 0 var(--s-4);border-radius:var(--r-card);overflow:hidden;background:linear-gradient(var(--gh-a),var(--gh-b))}\n.gh-sheet .gh-acts{display:flex;flex-direction:column;gap:var(--s-3)}\n@media (max-height:520px){.gh-scpic{height:84px;margin-bottom:var(--s-2)}.sheet .gh-sheet p{margin-bottom:var(--s-3)}}\n\n/* ---- the end card ---- */\n.ovl.gh-ovl{z-index:65}\n.gh-end{max-width:480px;padding:var(--s-5);overflow-y:auto;overscroll-behavior:contain}\n.gh-epic{position:relative;height:clamp(88px,20vh,140px);border-radius:var(--r-card);overflow:hidden;background:linear-gradient(var(--gh-a),var(--gh-b));\n  box-shadow:inset 0 -4px 0 var(--shadow-ink)}\n.gh-epic.made{display:grid;place-items:center;height:clamp(120px,26vh,200px);background:var(--surface-2)}\n.gh-epic.made>*{width:auto;height:88%;max-width:88%;aspect-ratio:1;border-radius:var(--r-btn);background:var(--surface);\n  box-shadow:0 4px 0 var(--ledge-soft)}\n.gh-epic.made img{image-rendering:pixelated}\n.gh-end .rw-rays{top:-40px}\n.rw-card p.gh-ename{position:relative;margin:var(--s-3) 0 0;font-size:var(--fs-2);font-weight:700;color:var(--c-shade)}\n.rw-card.gh-end h1{margin-top:0}\n.gh-estars{position:relative;margin:0 0 var(--s-2)}\n.rw-card p.gh-etag{position:relative;margin:0 0 var(--s-2)}\n.gh-stats{position:relative;display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:var(--s-2);margin:var(--s-2) 0 var(--s-3)}\n.gh-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s-2) var(--s-1);border-radius:var(--r-btn);background:var(--surface-2)}\n.gh-stat .ic{color:var(--c-shade)}\n.gh-stat .ic.ic-coin{color:var(--star-shade);--ic2:var(--star-tint)}\n.gh-stat b{font-family:var(--font-display);font-size:var(--fs-4);line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}\n.gh-stat span{font-size:var(--fs-2);line-height:1.2;color:var(--ink-2)}\n.gh-extra{position:relative;margin:var(--s-2) 0 var(--s-3)}\n.rw-card p.gh-line{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--s-2);margin:var(--s-2) 0 0;\n  font-size:var(--fs-3);font-weight:700;line-height:1.3;color:var(--ink);text-align:left}\n.gh-line .ic{flex:none;color:var(--c-shade)}\n.gh-end .gh-acts{position:relative;display:flex;flex-direction:column;gap:var(--s-3);margin-top:var(--s-4)}\n/* GFX-JUICE: a card taller than the screen scrolls under its choices, which stay in view at its foot (Snack Stand's at 1024x600) */\n.gh-end .gh-acts{position:sticky;bottom:calc(var(--s-5) * -1);z-index:1;margin-bottom:calc(var(--s-5) * -1);padding:var(--s-2) 0 var(--s-5);\n  background:var(--surface);box-shadow:0 -12px 10px -4px var(--surface)}\n.gh-acts .btn.lg{padding-left:var(--s-4);padding-right:var(--s-4)}\n@media (max-width:480px){.gh-stats.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.gh-acts .btn.lg{font-size:var(--fs-4)}\n  .rw-card p.gh-line{font-size:var(--fs-2)}}\n@media (max-height:620px) and (orientation:landscape){\n  .gh-end{max-width:780px;display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);column-gap:var(--s-5);align-content:start;padding:var(--s-4)}\n  .gh-end>*{grid-column:2}\n  .gh-end>.gh-epic{grid-column:1;grid-row:1/span 12;align-self:center;height:auto;min-height:0;aspect-ratio:240/120}\n  .gh-end>.gh-epic.made{height:auto;aspect-ratio:1}.gh-epic.made>*{height:auto;width:88%}\n  .gh-end .gh-acts{flex-direction:row;flex-wrap:wrap;justify-content:center}\n  .gh-end .gh-acts .btn{flex:1 1 150px;white-space:nowrap}.gh-end .gh-acts .btn.lg{flex-basis:100%;font-size:var(--fs-4)}\n  .gh-end .gh-acts{bottom:calc(var(--s-4) * -1);margin-bottom:calc(var(--s-4) * -1);padding-bottom:var(--s-4);margin-top:var(--s-3)}\n  .gh-end .nv-end3 .btn.nv-eb{min-height:72px}.gh-end .nv-extra .btn{min-height:48px}\n  .rw-card.gh-end h1{margin-bottom:var(--s-1)}.gh-stats{margin:var(--s-1) 0 var(--s-2)}.rw-card p.gh-line{margin-top:var(--s-1);font-size:var(--fs-2)}\n}\n\n/* the hub on phones and in short landscape */\n@media (max-width:480px){\n  .gh-scroll{padding:var(--s-1) var(--s-3) var(--s-7)}\n  .gh-hero{height:196px}\n  .gh-tk{width:min(256px,76%);bottom:10px}\n  .gh-tkt b{font-size:var(--fs-6)}\n  .gh-pic{height:132px}\n  .gh-name{font-size:var(--fs-4)}\n  .gh-go{width:56px;height:56px}.gh-go .ic{width:26px;height:26px}\n  .gh-earn{padding:var(--s-4)}.gh-earn li{font-size:var(--fs-2)}\n}\n@media (max-height:620px) and (orientation:landscape){\n  .gh-hero{height:196px;margin-bottom:var(--s-4)}\n  .gh-tk{width:min(256px,40%);bottom:10px}\n  .gh-tkt b{font-size:var(--fs-6)}\n  .gh-pic{height:118px}\n}\n\n/* GFX-1: the juice kit (59b-fx.js): a star, coin or bolt flying to its counter chip, and the chip's bump when it lands */\n.jfx-fly{position:fixed;left:0;top:0;z-index:60;width:28px;height:28px;pointer-events:none;color:var(--star-shade);--ic2:var(--star-tint);\n  transition:transform var(--t-xl) var(--ease),opacity var(--t-xl) var(--ease);will-change:transform}\n.jfx-fly .ic{width:28px;height:28px}\n.jfx-bump{animation:jfx-bump var(--t-slow) var(--spring)}\n@keyframes jfx-bump{40%{transform:scale(1.18)}}\nhtml.calm .jfx-fly{display:none}\n@media (prefers-reduced-motion:reduce){.jfx-fly{display:none}.jfx-bump{animation:none}}\n/* GFX-JUICE: kit v2's bit canvas over every screen (JFX.pop; it is never touched and holds nothing in calm mode), and a number counting\n   up (JFX.count): its real text keeps its place (and is what a screen reader hears), see-through, with the count drawn over it */\n.jfx-ov{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:70;pointer-events:none}\n.jfx-cnt{position:relative;-webkit-text-fill-color:transparent}\n.jfx-cnt::after{content:attr(data-n);position:absolute;left:0;right:0;top:0;-webkit-text-fill-color:currentcolor;text-align:center;white-space:nowrap}\nhtml.calm .jfx-ov{display:none}\n/* ---- G-MOVES (v188): a boss's screen (GH.boss) and the new move card (GH.moveNew). Tokens only; nothing moves but the press. ---- */\n.gh-boss{display:flex;flex-direction:column;gap:var(--s-4);max-width:640px;width:100%;margin:0 auto;padding:var(--s-3) var(--s-4) var(--s-7)}\n.gh-bcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s-4);padding:var(--s-4);border-radius:var(--r-hero);\n  background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 6px 0 var(--ledge-soft)}\n.gh-bpic{position:relative;width:132px;height:132px;border-radius:var(--r-card);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.gh-face{display:block;width:100%;height:100%}\n.gh-bwon{position:absolute;right:-6px;top:-10px;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;\n  background:var(--star-tint);color:var(--ink);box-shadow:0 3px 0 var(--ledge-soft)}\n.gh-bsay{min-width:0}\n.gh-bsay h1{margin:0 0 var(--s-1);font-family:var(--font-display);font-size:var(--fs-6);line-height:1.1;color:var(--ink)}\n.gh-bsay p{margin:0 0 var(--s-2);font-size:var(--fs-4);font-weight:700;line-height:1.3;color:var(--ink-2)}\n.gh-blist{display:flex;flex-direction:column;gap:var(--s-2);margin:0;padding:0;list-style:none}\n.gh-blist li{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-btn);background:var(--surface-2);\n  font-size:var(--fs-3);font-weight:700;line-height:1.3;color:var(--ink)}\n.gh-blist .ic{flex:none;color:var(--c-shade)}\n@media (max-width:480px){.gh-bcard{grid-template-columns:1fr;justify-items:center;text-align:center}.gh-bpic{width:112px;height:112px}}\n.gh-mvb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);max-width:1040px;margin:0 auto var(--s-4);\n  padding:var(--s-3);border-radius:var(--r-card);background:var(--star-tint);color:var(--ink);box-shadow:inset 0 0 0 2px var(--star-shade)}\n.gh-mvi{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--surface);color:var(--c-shade)}\n.gh-mvt{min-width:0}\n.gh-mvt h2{margin:0;font-family:var(--font-display);font-size:var(--fs-5);line-height:1.15;color:var(--ink)}\n.gh-mvt p{margin:var(--s-1) 0 0;font-size:var(--fs-3);font-weight:700;line-height:1.3;color:var(--ink-2)}\n@media (max-width:480px){.gh-mvb{grid-template-columns:auto minmax(0,1fr)}.gh-mvb .btn{grid-column:1/-1}}\n/* ---------- 4x4 Hill Climb (G-HC2): the drive's HUD and pedals, the menu (worlds, stages, distance drive), the garage. Tokens only. ---------- */\n.hc{position:fixed;inset:0;touch-action:none;background:var(--ill-ink)}.hc canvas{position:absolute;inset:0;width:100%;height:100%}\n/* second HUD row under the top bar: a thick fuel gauge and the distance (never cut) with a track to the flag */\n.hc-hud2{position:absolute;left:0;right:0;top:64px;z-index:2;display:flex;gap:var(--s-2);padding:0 var(--s-3);pointer-events:none;align-items:center}\n.hc-fuel{display:flex;align-items:center;gap:var(--s-1);flex:0 1 220px;min-width:132px;padding:var(--s-1) var(--s-3) var(--s-1) var(--s-1);border-radius:var(--r-pill);\n  background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}\n.hc-fuel .ic{flex:none;color:var(--ill-red-2)}\n.hc-gauge{flex:1;height:20px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}\n.hc-gauge i{display:block;height:100%;transform-origin:left;background:linear-gradient(90deg,var(--ill-orange),var(--ill-green));transition:transform var(--t-fast) linear}\n.hc-fuel.low .hc-gauge i{background:var(--ill-red)}.hc-fuel.low{animation:hc-low 1s infinite}\n@keyframes hc-low{50%{opacity:.55}}\n.hc-prog{flex:1 1 auto;min-width:0;max-width:420px;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);\n  background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}\n.hc-prog b{flex:none;font-size:var(--fs-3);white-space:nowrap;font-variant-numeric:tabular-nums}\n.hc-track{position:relative;flex:1;min-width:24px;height:12px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.hc-track #hcpb{position:absolute;inset:0;border-radius:var(--r-pill);transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--ill-green),var(--ill-yellow))}\n.hc-tick{position:absolute;top:-4px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--ill-orange-2)}\n.hc-bestm{position:absolute;top:-5px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:var(--ill-yellow);box-shadow:0 0 0 2px var(--ill-brown-3);display:none}\n@media (max-width:480px){.hc-hud2{top:60px;padding:0 var(--s-2);gap:var(--s-1)}.hc-fuel{min-width:116px}.hc-prog{padding:var(--s-1) var(--s-2)}}\n.pedal{position:absolute;bottom:14px;width:clamp(72px,10vw,88px);height:clamp(72px,10vw,88px);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;\n  color:var(--surface);font-weight:700;box-shadow:inset 0 0 0 3px var(--surface),0 4px 0 var(--shadow-ink);pointer-events:none;opacity:.6;transition:transform var(--t-fast) var(--ease)}\n/* GFX-1 lighter controls: round, see-through, symbol only (the touch is still the whole half of the screen) */\n.pedal .ic{width:44px;height:44px}.pedal small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;font-size:var(--fs-3)}\n.pedal.brake{left:14px;background:var(--danger-shade)}.pedal.gas{right:14px;background:var(--good-ink)}.pedal.on{transform:translateY(4px) scale(.96);opacity:.9}\n.hcmsg{position:absolute;left:50%;top:118px;transform:translateX(-50%);z-index:3;background:var(--surface);color:var(--ink);border-radius:var(--r-card);padding:var(--s-2) var(--s-4);\n  font-size:var(--fs-4);font-weight:700;text-align:center;width:max-content;max-width:min(92vw,560px);opacity:0;transition:opacity var(--t) linear;pointer-events:none;box-shadow:0 4px 0 var(--ledge-soft)}\n.hcmsg.on{opacity:1}\n.hcpop{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.4);font-size:clamp(26px,6vw,44px);font-weight:700;color:var(--ill-yellow);\n  text-shadow:0 3px 0 var(--ill-brown-3),0 0 10px var(--shadow-ink);opacity:0;pointer-events:none;white-space:nowrap}\n.hcpop.on{animation:hcpop 1.4s ease-in-out}@keyframes hcpop{15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(.9)}}\n.hccombo{position:absolute;right:14px;top:120px;font-size:var(--fs-4);font-weight:700;color:var(--surface);background:var(--danger-shade);padding:var(--s-1) var(--s-3);border-radius:var(--r-chip);opacity:0;transition:opacity var(--t-fast) linear}\n.hccombo.on{opacity:1}\n/* ---- the menu ---- */\n.hc-menu h2{margin:var(--s-5) 0 var(--s-2)}\n.hc-goal{display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) var(--s-4);border-radius:var(--r-card);background:var(--star-tint);color:var(--ink);box-shadow:inset 0 0 0 2px var(--star)}\n.hc-goal .ic{flex:none;color:var(--star-ink)}.hc-goal p{margin:0;font-size:var(--fs-3)}.hc-goal b{display:block;font-size:var(--fs-2);color:var(--star-ink)}\n.hc-wtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin:var(--s-3) 0}\n@media (min-width:760px){.hc-wtabs{grid-template-columns:repeat(6,1fr)}}\n.hc-wt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:64px;padding:var(--s-2) var(--s-3);text-align:left;background:linear-gradient(160deg,var(--hc-a),var(--hc-b));color:var(--ink)}\n.hc-wt b{font-size:var(--fs-2);line-height:1.15}.hc-wt span{display:flex;align-items:center;gap:2px;font-size:var(--fs-2)}\n.hc-wt.on{box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--ledge-soft)}.hc-wt.lock{opacity:.7}.hc-wt .ic{color:var(--star-ink)}\n.hc-world{padding:var(--s-3);border-radius:var(--r-hero);background:linear-gradient(180deg,var(--hc-a),var(--hc-b))}\n.hc-wh{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2);margin-bottom:var(--s-2)}.hc-wh h2{margin:0}\n.hc-stages{display:grid;grid-template-columns:1fr;gap:var(--s-2)}\n@media (min-width:700px){.hc-stages{grid-template-columns:1fr 1fr}}\n.hc-stg{display:grid;grid-template-columns:44px 1fr auto;gap:var(--s-2);align-items:center;padding:var(--s-2) var(--s-3);text-align:left;background:var(--surface);color:var(--ink)}\n.hc-stg.cur{box-shadow:inset 0 0 0 3px var(--play),0 3px 0 var(--ledge-soft)}.hc-stg.lock{opacity:.6}\n.hc-sn{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--play-shade);color:var(--surface);font-size:var(--fs-4);font-weight:700}\n.hc-stg.lock .hc-sn{background:var(--surface-2);color:var(--ink-3)}\n.hc-sb{display:flex;flex-direction:column;gap:2px;min-width:0}.hc-sb>b{font-size:var(--fs-3)}\n.hc-prof{display:block;width:100%;max-width:220px;height:30px}\n.hc-gl,.hc-ms span{display:flex;align-items:center;gap:var(--s-1);font-size:var(--fs-2);color:var(--ink-2)}\n.hc-ms{display:flex;flex-direction:column;gap:0}.hc-ms .ok{color:var(--good-ink)}.hc-gl .ic,.hc-ms .ic{flex:none}\n.hc-menu #hcgo{margin:var(--s-4) 0 var(--s-3)}\n.hc-note{margin:0 0 var(--s-2);font-size:var(--fs-2);color:var(--ink-2)}\n.hc-dist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:var(--s-2)}\n.hc-dw{display:flex;align-items:center;gap:var(--s-2);min-height:56px;padding:var(--s-2) var(--s-3);text-align:left;background:linear-gradient(160deg,var(--hc-a),var(--hc-b));color:var(--ink)}\n.hc-dw span{display:flex;flex-direction:column}.hc-dw small,.hc-gar small,.hc-veh small,.hc-up small{font-size:var(--fs-2);color:var(--ink-2)}\n.hc-gar{display:flex;align-items:center;gap:var(--s-3);width:100%;padding:var(--s-2) var(--s-3);text-align:left;background:var(--surface);color:var(--ink)}\n.hc-gar canvas{width:120px;height:72px;flex:none}.hc-gar>span{flex:1;display:flex;flex-direction:column}\n.hc-tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-2)}\n.hc-tips li{display:flex;gap:var(--s-2);align-items:flex-start;font-size:var(--fs-2)}.hc-tips .ic{flex:none;color:var(--play-shade)}\n/* ---- the garage ---- */\n.hc-show{display:flex;flex-direction:column;align-items:center;padding:var(--s-3);border-radius:var(--r-hero);background:linear-gradient(180deg,var(--sc-sky),var(--sc-sun))}\n.hc-show canvas{width:min(420px,88vw);height:auto}.hc-show b{font-size:var(--fs-5)}\n.hc-ups{display:flex;flex-direction:column;gap:var(--s-2)}\n.hc-up{display:grid;grid-template-columns:40px 1fr auto;gap:var(--s-3);align-items:center;padding:var(--s-3);border-radius:var(--r-card);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line)}\n.hc-up>.ic{color:var(--play-shade)}.hc-up>span{display:flex;flex-direction:column;gap:2px;min-width:0}\n.hc-up .hc-num{display:flex;align-items:center;flex-wrap:wrap;gap:2px;color:var(--ink)}\n.hc-pips{display:flex;gap:4px;margin-top:2px}.hc-pips i{width:22px;height:8px;border-radius:4px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}.hc-pips i.on{background:var(--play)}\n.hc-max{font-size:var(--fs-2);color:var(--good-ink)}\n.hc-vehs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s-2)}\n.hc-veh{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s-2);background:var(--surface);color:var(--ink);text-align:center}\n.hc-veh canvas{width:150px;height:90px}.hc-veh.on{box-shadow:inset 0 0 0 3px var(--good),0 3px 0 var(--ledge-soft)}\n.hc-vc{display:flex;align-items:center;gap:2px;font-size:var(--fs-2);font-weight:700}\n.hc-paints{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:var(--s-2)}\n.hc-paint{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:var(--fs-2);padding:var(--s-2) 4px;background:var(--surface);color:var(--ink)}\n.hc-paint>span{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--shadow-ink)}.hc-paint.on{box-shadow:inset 0 0 0 3px var(--good),0 3px 0 var(--ledge-soft)}\n/* ---- G-HC3: the save-for line, today's drive, garage level 2 ---- */\n.hc-save{display:flex;gap:var(--s-2);align-items:center;margin:var(--s-2) 0 0;padding:var(--s-2) var(--s-4);border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  font-size:var(--fs-2);box-shadow:inset 0 0 0 2px var(--star-tint),0 3px 0 var(--ledge-soft)}\n.hc-save .ic{flex:none;color:var(--star-ink)}\n.hc-day{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:var(--s-3);align-items:center;width:100%;min-height:88px;margin-top:var(--s-3);padding:var(--s-3);\n  text-align:left;background:var(--star-tint);color:var(--ink);box-shadow:inset 0 0 0 3px var(--star),0 4px 0 var(--ledge-soft)}\n.hc-day:active{transform:translateY(4px)}\n.hc-daydisc{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--star-tint);color:var(--star-ink);--ic2:var(--star-tint)}\n.hc-day.done .hc-daydisc{color:var(--good-ink)}.hc-day.done{box-shadow:inset 0 0 0 3px var(--good),0 4px 0 var(--ledge-soft)}\n.hc-dayt{display:flex;flex-direction:column;gap:2px;min-width:0}.hc-dayt b{font-size:var(--fs-3)}.hc-dayt span{font-size:var(--fs-2)}\n.hc-dayt small{font-size:var(--fs-2);color:var(--ink-2)}\n.hc-t2h{margin:var(--s-3) 0 var(--s-2);font-size:var(--fs-3)}\n.hc-t2s{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--s-2)}\n.hc-t2{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--s-2);background:var(--surface);color:var(--ink);text-align:center}\n.hc-t2 canvas{width:120px;height:72px}.hc-t2 b{font-size:var(--fs-2)}\n.hc-t2.on{box-shadow:inset 0 0 0 3px var(--good),0 3px 0 var(--ledge-soft)}.hc-t2.lock{opacity:.75}\n.hc-dayt span,.hc-dayt small{font-weight:400}.hc-menu .hc-day{margin:var(--s-3) 0 0}\n/* ---- HERO-HILL: a picture-first menu and a workshop for the garage (the pictures are HART's canvases) ---- */\n.hc-hero{position:relative;border-radius:var(--r-hero);overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft)}\n.hc-heroc{display:block;width:100%;height:auto;aspect-ratio:128/23;min-height:112px;object-fit:cover;object-position:12% 60%}\n.hc-herob{display:grid;grid-template-columns:1fr;gap:var(--s-2);padding:var(--s-3)}\n@media (min-width:700px){.hc-herob{grid-template-columns:minmax(0,1fr) minmax(260px,auto);align-items:center}}\n.hc-menu .hc-herob #hcgo{margin:0}\n.hc-wt{position:relative;align-items:stretch;gap:0;padding:0;overflow:hidden;min-height:96px;background:var(--surface)}\n.hc-wt canvas{display:block;width:100%;height:56px;object-fit:cover}\n.hc-wt b{padding:var(--s-1) var(--s-2) 0}.hc-wt span{padding:0 var(--s-2) var(--s-1)}\n.hc-wt.lock canvas{opacity:.45}\n.hc-stages{grid-template-columns:1fr 1fr}\n@media (min-width:700px){.hc-stages{grid-template-columns:repeat(3,1fr)}}\n@media (min-width:1100px){.hc-stages{grid-template-columns:repeat(5,1fr)}}\n.hc-stg{display:flex;flex-direction:column;align-items:stretch;gap:var(--s-1);padding:0 0 var(--s-2);overflow:hidden}\n.hc-sp{position:relative;display:block}.hc-sp canvas{display:block;width:100%;height:auto;aspect-ratio:12/5}\n.hc-sp .hc-sn{position:absolute;left:var(--s-2);top:var(--s-2);box-shadow:0 0 0 3px var(--surface)}\n.hc-sp .rate{position:absolute;right:var(--s-1);bottom:var(--s-1);padding:2px var(--s-1);border-radius:var(--r-pill);background:var(--surface)}\n.hc-stg .hc-sb{padding:0 var(--s-2)}.hc-stg.lock .hc-sp canvas{opacity:.5}\n.hc-dw{position:relative;overflow:hidden}.hc-dw canvas{position:absolute;right:0;top:0;width:46%;height:100%;object-fit:cover;opacity:.9}\n.hc-dw>.ic,.hc-dw>span{position:relative}.hc-dw>span{padding:2px var(--s-2);border-radius:var(--r-chip);background:var(--surface)}\n.hc-show{padding:0 0 var(--s-2);overflow:hidden;background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft)}\n.hc-show canvas{display:block;width:100%;height:auto}\n/* G-MOVES (v188): the Hop button above Gas (a real button, its own touch), the rival on the progress bar, the rival run card on the menu */\n.hc-hop{position:absolute;right:14px;bottom:calc(26px + clamp(72px,10vw,88px));opacity:.75;width:clamp(72px,12vw,96px);height:clamp(72px,12vw,96px);\n  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;border-radius:50%;background:var(--play-shade);color:var(--surface);\n  font:inherit;font-weight:700;box-shadow:0 5px 0 var(--shadow-ink);touch-action:none;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.hc-hop:active{transform:translateY(4px)}\n.hc-hop small{font-size:var(--fs-2);line-height:1}\n/* the rival's dot rides on a box as wide as the track, moved by transform (translateX(n%) is n% of the track) */\n.hc-rvw{position:absolute;inset:0;pointer-events:none;will-change:transform}\n.hc-rv{position:absolute;left:0;top:-6px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--ill-purple);box-shadow:0 0 0 3px var(--surface)}\n.hc-boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;margin-top:var(--s-3);padding:var(--s-2) var(--s-3);\n  text-align:left;min-height:72px}\n.hc-boss.lock{opacity:.75}\n.hc-bface{display:block;width:60px;height:60px}\n.hc-bt{display:flex;flex-direction:column;min-width:0}\n.hc-bt small{font-size:var(--fs-2);color:var(--ink-2);font-weight:700}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- Game Room hub and shared game chrome (P4-16; DESIGN_SYSTEM.md 9 row 8; CSS src/css/48-game-hub.css) ----------
    Lives in games.<VER>.js (A11b) and loads before the games (60-blocks ... 72-shapes, NN-game-*.js), so a game file may call GH.reg()
    while it loads. gameRoom() (58-playtime.js, index.html) calls GH.hub() inside a tap, never while loading.
@@ -971,7 +971,7 @@ const SOFT={mud:{grip:.38,drag:.996,c:'n3',c2:'n2',label:'MUD'},sand:{grip:.5,dr
 // stop (G-FEEL1: stop at the lookout, piece L). A hidden star for the star mission sits low in a dip just past a jump (ease off to drop onto it).
 // weather: day | dusk | night | rain | snow | ash | dust. Pieces (metres; 1 m = 20 px), see hcCourse.
 const HC_ST=[
-  [['m1','First Hills',['flag'],[['bolts',20],['stop']],'day','f12 $5 h30,2.5 f6 $6 h36,3.5 L6 f8 c w48,1,4 $8 f6 F h44,4.5 $5 f8 h30,2 $4 f12'],
+  [['m1','First Hills',['flag'],[['bolts',20],['stop']],'day','f12 $5 h30,2.5 f6 k1.6 $5 f14 h36,3.5 L6 f8 c w48,1,4 $8 f6 F h44,5.2 $5 f8 v26,2 $4 f12'],
    ['m2','Muddy Puddles',['flag'],[['time',19],['stop']],'day','f12 m18 $5 f22 h40,4 c f6 m26 v34,2 $6 f10 u22,4 $5 L5 f12 d26,4 m18 $5 f20 F w42,1.2,3 $6 f12'],
    ['m3','Over the Pond',['flag'],[['star'],['nocrash']],'day','f12 $5 h30,3 f8 b26 $8 f10 c o16 $4 f12 A f2 p4 $4 f10 h40,5 $6 f6 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f9 $5 f12'],
    ['m4','Farm Delivery',['cargo',3],[['crates'],['stop']],'dusk','f14 $5 h40,3 f10 c w44,1,3 $6 f10 b22 $5 f8 h44,4 c F L6 f12 v36,2.5 $6 f12 u22,3 $5 f16'],
@@ -1341,7 +1341,7 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
       for(const px of C.pads)if(p.x>=px&&p.x<=px+60&&H.boostT<=0){H.boostT=.9;if(ui){hcPop('Zoom!');HSND.trick(1)}}
       p.px=p.x-tx*vt;p.py=p.y-ty*vt;p.rot+=vt/R*(gas&&H.acc>trac?1.6:1)}
     else p.rot+=(p.x-p.px)/R*.99}
-  if(landV>200){H.bobV+=Math.min(landV,900)*.06/(1+H.susp*.15);if(ui&&!H.calm)H.sq=Math.min(1,landV/700);if(landV>380&&ui)HSND.land(landV)}
+  if(landV>200){H.bobV+=Math.min(landV,900)*.06/(1+H.susp*.15);if(ui&&!H.calm)H.sq=Math.min(1,landV/700);if(landV>380&&ui)HSND.land(landV);if(ui)hcLandFx(H,landV)}
   if(H.crates&&landV>H.drop+A.soft&&H.safeT<=0)hcCrate(H);
   let tq=0;const ang=hcAng(H),cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2,slopeB=hcSlopeL(C,cx,20);
   if(ground==0){tq=((gas?4.6:0)-(brk?4.6:0))*A.air;H.air+=dt}
@@ -1403,16 +1403,26 @@ function hcParts(H,dt){const g=HCW[H.wi].g;for(const d of H.parts){d.x+=d.vx*dt;
   if(H.jp&&H.jp.length){for(const d of H.jp){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy-=g*dt*d.g;d.l-=dt}H.jp=H.jp.filter(d=>d.l>0)}
   for(const p of H.pops){p.l-=dt;p.y+=60*dt}H.pops=H.pops.filter(p=>p.l>0)}
 // dust, smoke, splashes and the engine note (only on screen)
-function hcFx(H,gas,ang,cx,cy,sp,wet){const C=H.C,Wd=HCW[H.wi],soft=hcSoftAt(C,H.w1.x);
+// HERO-HILL: what a world's ground throws up: [bit kind, colour, gravity, extra bit kind, its colour]
+const HC_BITS={meadow:['clod','n',1,'blade','g'],desert:['puff','t',.3,'clod','y2'],jungle:['clod','n2',1,'blade','g2'],snow:['puff','w',.25,'flake','w'],volcano:['puff','e3',.2,'spark','o'],moon:['puff','e1',.05,'clod','e2'],city:['puff','e2',.3,'spark','y']};
+function hcFx(H,gas,ang,cx,cy,sp,wet){const C=H.C,Wd=HCW[H.wi],soft=hcSoftAt(C,H.w1.x),B=HC_BITS[Wd.id]||HC_BITS.meadow;
   if(H.eng){const t=ac().currentTime,band=H.maxV/4,gear=Math.min(3,Math.floor(sp/band)),inG=Math.min(1,(sp-gear*band)/band);if(gear!=H.gear){if(gear>(H.gear||0))HSND.shift();H.gear=gear}const f=H.eng.base*(1+inG*.9+gear*.12)+(gas?H.eng.base*.25:0)+H.slip*30;H.eng.o.frequency.setTargetAtTime(f,t,.05);H.eng.o2.frequency.setTargetAtTime(f/2,t,.05);H.eng.g.gain.setTargetAtTime(gas?.032:.014,t,.12);H.eng.f.frequency.setTargetAtTime(gas?650+inG*300:340,t,.1)}
   if(H.parts.length>120)return;
-  if(gas&&H.w1.g&&Math.random()<(.22+H.slip*.5))H.parts.push({x:H.w1.x-14,y:hcH(C,H.w1.x)+6,vx:-60-Math.random()*120,vy:60+Math.random()*120,l:.7,c:soft?soft.c2:Wd.dirt,s:4+Math.random()*4,g:1});
-  if(gas&&Math.random()<.3)H.parts.push({x:cx-Math.cos(ang)*64,y:cy-Math.sin(ang)*64+30,vx:-20,vy:20,l:.8,c:'e',s:6,g:-.2,smoke:1});
-  if(H.trail&&sp>40&&Math.random()<.08){const d=hcTrailBit(H.trail,H.tri=(H.tri||0)+1);H.parts.push({x:cx-Math.cos(ang)*58+Math.sin(ang)*20,y:cy-Math.sin(ang)*58+20,vx:-30-Math.random()*40,vy:30+Math.random()*50,l:.9,c:d.c,s:d.s,g:d.g,star:d.star})}
-  if(wet&&sp>60&&Math.random()<.5)H.parts.push({x:H.w2.x+10,y:cy-10,vx:-40+Math.random()*120,vy:120+Math.random()*120,l:.6,c:'c1',s:4,g:1})}
+  const gy=hcH(C,H.w1.x)+6;
+  if(gas&&H.w1.g&&Math.random()<(.2+H.slip*.5)){const ex=Math.random()<.4;H.parts.push({x:H.w1.x-14,y:gy,vx:-60-Math.random()*130,vy:60+Math.random()*130,l:.7,c:soft?soft.c2:ex?B[4]:B[1],k:soft?'clod':ex?B[3]:B[0],s:3.4+Math.random()*3.6,g:ex?1:B[2],tw:Math.random()-.5})}
+  if(gas&&H.w1.g&&sp>60&&Math.random()<.16)H.parts.push({x:H.w1.x-18,y:gy+4,vx:-30-Math.random()*40,vy:16+Math.random()*24,l:.75,c:soft?soft.c2:B[0]=='clod'?'m3':B[1],k:'puff',s:4+Math.random()*3,g:-.03});
+  // a skid: dust from both wheels while braking at speed
+  if(H.brake&&sp>120&&(H.w1.g||H.w2.g)&&Math.random()<.4){const w=Math.random()<.5?H.w1:H.w2;if(w.g)H.parts.push({x:w.x+8,y:hcH(C,w.x)+5,vx:40+Math.random()*60,vy:20+Math.random()*30,l:.6,c:B[0]=='clod'?'m3':B[1],k:'puff',s:4+Math.random()*3,g:-.02})}
+  if(gas&&Math.random()<.24)H.parts.push({x:cx-Math.cos(ang)*72,y:cy-Math.sin(ang)*72+30,vx:-20,vy:20,l:.8,c:'e',s:5,g:-.2,smoke:1});
+  if(H.trail&&sp>40&&Math.random()<.08){const d=hcTrailBit(H.trail,H.tri=(H.tri||0)+1);H.parts.push({x:cx-Math.cos(ang)*58+Math.sin(ang)*20,y:cy-Math.sin(ang)*58+20,vx:-30-Math.random()*40,vy:30+Math.random()*50,l:.9,c:d.c,s:d.s,g:d.g,star:d.star,k:d.ring?'ring':'dot'})}
+  if(wet&&sp>60&&Math.random()<.5)H.parts.push({x:H.w2.x+10,y:cy-10,vx:-40+Math.random()*120,vy:120+Math.random()*120,l:.6,c:'c1',k:'drop',s:4,g:1})}
+// a landing: dust (snow, ash, sand) pushed out to both sides of each wheel; harder landings push more. Not in calm mode
+function hcLandFx(H,v){if(H.calm||!H.ui)return;const C=H.C,Wd=HCW[H.wi],B=HC_BITS[Wd.id]||HC_BITS.meadow,n=v>520?4:v>340?3:2,k=Math.min(1.5,v/420);
+  for(const w of[H.w1,H.w2])for(let i=0;i<n;i++){const d=i%2?1:-1;H.parts.push({x:w.x+d*10,y:hcH(C,w.x)+4,vx:d*(50+Math.random()*90)*k,vy:14+Math.random()*30,l:.5+Math.random()*.3,c:B[0]=='clod'?'m3':B[1],k:'puff',s:4+Math.random()*3*k,g:-.02})}
+  if(v>340)for(let i=0;i<3;i++)H.parts.push({x:H.w1.x+Math.random()*H.L,y:hcH(C,H.w1.x)+8,vx:(Math.random()-.5)*220,vy:130+Math.random()*150,l:.7,c:B[4],k:B[3],s:3.4,g:1,tw:1})}
 function hcTrick(H,name,b){H.combo=H.comboT>0?H.combo+1:1;H.comboT=4;const mult=Math.min(4,H.combo),got=b*mult;H.bolts+=got;if(!H.ui)return;hcPop(`${name}! Plus ${got}`);
   const c=$('#hcc');if(c){c.textContent=mult>1?`Combo x${mult}`:'';c.classList.toggle('on',mult>1)}HSND.trick(mult)}
-function hcCrate(H){if(!H.crates)return;H.crates--;if(H.ui){const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2;for(let i=0;i<10;i++)H.parts.push({x:cx-20,y:cy+40,vx:(Math.random()-.5)*300,vy:150+Math.random()*250,l:1,c:['n','n2','y'][i%3],s:4+Math.random()*4,g:1});SFX.hit();
+function hcCrate(H){if(!H.crates)return;H.crates--;if(H.ui){const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2;for(let i=0;i<10;i++)H.parts.push({x:cx-20,y:cy+40,vx:(Math.random()-.5)*300,vy:150+Math.random()*250,l:1,c:['n','n2','y'][i%3],k:'clod',tw:1,s:4+Math.random()*4,g:1});SFX.hit();
   hcPop(H.crates?`A crate fell off! ${H.crates} left`:'All the crates fell off!')}
   if(!H.crates&&H.crashT<=0){H.crashT=1.2;H.crashes++;H.why='cargo';if(H.ui)hcMsg('Back to the checkpoint to load up again. Land softly!',2400)}}
 // R-03 A4: a short buzz on a crash and on landing a flip (buzz() in 10-sfx.js: the Grown-ups Buzz switch, never in Calm mode)
@@ -1426,7 +1436,7 @@ function hcCrash(H,why){if(H.crates)hcCrate(H);H.crashT=1.5;H.crashes++;
   // Auto driving help: several crashes between two checkpoints turn the help up by one for the rest of the drive
   if(H.auto&&H.as<3&&++H.cpCr>=HC_AS_CR){H.as++;H.A=HC_AS[H.as];H.asUp++;H.cpCr=0;H.saves=Math.max(H.saves,H.A.save);if(H.ui)hcPop('More driving help on!')}H.why=why;H.combo=0;if(!H.calm)H.shake=.4;if(!H.ui)return;hcBuzz(25);
   const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2,pk=HCW[H.wi].pit;
-  if(why=='pit'&&pk!='crater'){pk=='lava'?(hs()&&(noise(.5,0,.3,400,100),tone(90,.4,0,'sawtooth',.1,40))):HSND.crash(1);for(let i=0;i<26;i++)H.parts.push({x:cx,y:cy,vx:(Math.random()-.5)*320,vy:150+Math.random()*260,l:1,c:pk=='lava'?['o','y','r'][i%3]:'c1',s:5+Math.random()*4,g:1})}
+  if(why=='pit'&&pk!='crater'){pk=='lava'?(hs()&&(noise(.5,0,.3,400,100),tone(90,.4,0,'sawtooth',.1,40))):HSND.crash(1);for(let i=0;i<26;i++)H.parts.push({x:cx,y:cy,vx:(Math.random()-.5)*320,vy:150+Math.random()*260,l:1,c:pk=='lava'?['o','y','r'][i%3]:'c1',k:pk=='lava'?'spark':'drop',s:5+Math.random()*4,g:1})}
   else{HSND.crash();for(let i=0;i<12;i++)H.parts.push({x:cx,y:cy+20,vx:(Math.random()-.5)*260,vy:120+Math.random()*200,l:1,c:'y',s:5,g:.6,star:1})}
   hcMsg(why=='pit'?(pk=='lava'?'Too hot! Go fast up the ramp to jump the lava.':pk=='crater'?'Into the crater! Go faster up the ramp.':'Splash! Go fast up the ramp to jump the water.')+' Back to the checkpoint.':'Flipped! Ease off the gas on steep hills. Back to the checkpoint.',2200);
   if(S.voice)say(why=='pit'?'Splash! Go faster to jump!':'Oops! Ease off the gas!')}
@@ -1581,32 +1591,42 @@ function hcWin(){const H=HC;if(!H||H.shown)return;H.shown=true;H.over=true;H.res
 
 /* ---- the menu: next goal, worlds and their stages, the distance drive, the garage, driving help (on: Auto, off: none) ---- */
 let hcMW=null; // the world shown on the menu
-function hcProfile(s,w){const C=hcCourse(s,w),W=HCW[w],N=60,ys=[];for(let i=0;i<=N;i++)ys.push(hcH(C,C.fin*i/N));const lo=Math.min(...ys),hi=Math.max(...ys,lo+60),
-  Y=v=>(34-(v-lo)/(hi-lo)*26).toFixed(1),d='M0 40L'+ys.map((v,i)=>(i*120/N).toFixed(1)+' '+Y(v)).join('L')+'L120 40Z';
-  const pits=C.pits.map(p=>`<rect x="${(p.x0/C.fin*120).toFixed(1)}" y="${Y(p.y)}" width="${Math.max(1.5,(p.x1-p.x0)/C.fin*120).toFixed(1)}" height="6" fill="var(${hcTok(W.water)})"/>`).join('');
-  return`<svg class="hc-prof" viewBox="0 0 120 40" aria-hidden="true"><path d="${d}" fill="var(${hcTok(W.top)})"/>${pits}<path d="M116 ${Y(ys[N])}V${(+Y(ys[N])-12).toFixed(1)}l-7 3l7 3" fill="var(--ill-red)" stroke="var(--ill-ink)" stroke-width="1"/></svg>`}
+// HERO-HILL: the menu's pictures (HART: a world's scene, a stage's own hills in its weather, the child's car on the road), drawn a
+// few a frame after the screen is up and kept (HC_PICS), so a world tab tapped again costs nothing
+const HC_PICS=new Map();
+function hcPics(){const todo=[...document.querySelectorAll('canvas[data-pic]')];HC_PIC=null;
+  const draw=c=>{const k=c.dataset.pic+'/'+c.width+'/'+(S.pet||'')+garageS().veh+garageS().paint,x=c.getContext&&c.getContext('2d');if(!x)return;let p=HC_PICS.get(k);
+    if(!p){const[kind,a,b]=c.dataset.pic.split(':');p=hcCan(c.width,c.height);
+      if(kind=='w')HART.thumb(p,+a,{});else if(kind=='s')HART.stage(p,+a,HC_ST[+a][+b]);
+      else{HART.thumb(p,+a,{zoom:250,ry:.8,up:0});const gs=garageS(),V=VEH[gs.veh],z=p.height/250*1.08,g=hcPicRig(()=>{HC_PICS.delete(k);if(c.isConnected)draw(c)});
+        drawVehicle(p.getContext('2d'),gs.veh,p.width*.2,p.height*.8-Math.sin(1+ +a)*p.height*.035-5*z-V.R*z-(V.R+6)*z,0,z,hcC(gs.paint)||hcC('r'),0,0,0,{rim:gs.rim,top:gs.top});if(g&&!g.ready)p._wait=1}
+      if(!p._wait){if(HC_PICS.size>60)HC_PICS.clear();HC_PICS.set(k,p)}}
+    x.clearRect(0,0,c.width,c.height);x.drawImage(p,0,0)};
+  const step=()=>{for(let n=0;n<3&&todo.length;n++){const c=todo.shift();if(c.isConnected)try{draw(c)}catch(e){}}if(todo.length)requestAnimationFrame(step)};step()}
 function hcHubLine(){const gs=garageS();return`<span>${ico('star',18)}<b>${hcTot()}</b> of ${hcMax()} stars</span><span>${ico('nut',18)}<b>${gs.bolts}</b> bolts</span>`}
 function garage(){const gs=garageS(),ng=hcNextGoal(),day=hcDay(),DW=HCW[day.wi];if(hcMW==null||!hcWOpen(hcMW)||hcMW>=HC_ST.length)hcMW=ng.w;const w=hcMW,W=HCW[w],left=ptLeft();
   const nextI=ng.w==w&&ng.i!=null?ng.i:HC_ST[w].findIndex((s,i)=>hcSOpen(w,i)&&hcStars(s[0])<3);const pi=nextI<0?0:nextI,ps=HC_ST[w][pi];
   view(`${GH.top('hill',{chips:`<span class="stat gh-nut" aria-label="Bolts">${ico('nut',32)}<b>${gs.bolts}</b></span>`})}
   <div class="scroll hc-menu">
-  <div class="hc-goal" id="hcnext">${ico('target',32)}<p><b>Next goal</b> ${esc(ng.t)}</p></div>
+  <div class="hc-hero"><canvas class="hc-heroc" width="1280" height="230" data-pic="h:${w}" aria-hidden="true"></canvas>
+   <div class="hc-herob"><div class="hc-goal" id="hcnext">${ico('target',32)}<p><b>Next goal</b> ${esc(ng.t)}</p></div>
+   ${UI.btn(`Play stage ${pi+1}: ${ps[1]}`,{kind:'primary',size:'lg',icon:'play',id:'hcgo',wide:true})}</div></div>
   <p class="hc-save" id="hcsave">${ico('nut',24)}<span>${esc(hcSaveLine())}</span></p>
   <div class="hc-wtabs" role="group" aria-label="Worlds">${HC_ST.map((_,k)=>{const ok=hcWOpen(k);return`<button class="btn hc-wt${k==w?' on':''}${ok?'':' lock'}" data-w="${k}" aria-pressed="${k==w}" style="--hc-a:var(--${HCW[k].sky[0]});--hc-b:var(--${HCW[k].sky[1]})">
-    <b>${esc(HCW[k].n)}</b><span>${ok?ico('star',18)+hcWStars(k)+'/15':ico('lock',18)+HC_NEED[k]+' stars'}</span></button>`}).join('')}</div>
+    <canvas width="240" height="132" data-pic="w:${k}" aria-hidden="true"></canvas><b>${esc(HCW[k].n)}</b><span>${ok?ico('star',18)+hcWStars(k)+'/15':ico('lock',18)+HC_NEED[k]+' stars'}</span></button>`}).join('')}</div>
   <section class="hc-world" style="--hc-a:var(--${W.sky[0]});--hc-b:var(--${W.sky[1]})"><div class="hc-wh"><h2>${esc(W.n)}</h2>${UI.chip('star',`${hcWStars(w)}/15`,{aria:'Stars in this world'})}</div>
   <div class="hc-stages">${HC_ST[w].map((s,i)=>{const ok=hcSOpen(w,i),n=hcStars(s[0]),b=gs.st[s[0]]||0;return`<button class="btn hc-stg${ok?'':' lock'}${i==pi?' cur':''}" data-stg="${i}" aria-label="${esc(`Stage ${i+1}, ${s[1]}: ${ok?n+' of 3 stars':'locked'}`)}">
-    <span class="hc-sn">${ok?i+1:ico('lock',24)}</span><span class="hc-sb"><b>${esc(s[1])}</b>${hcProfile(s,w)}
+    <span class="hc-sp"><canvas width="360" height="150" data-pic="s:${w}:${i}" aria-hidden="true"></canvas><span class="hc-sn">${ok?i+1:ico('lock',24)}</span>${UI.stars(n,3,22)}</span>
+    <span class="hc-sb"><b>${esc(s[1])}</b>
     <span class="hc-gl">${ico(HC_GIC[s[2][0]],20)}${esc(hcGoalText(s))}</span>
     <span class="hc-ms">${s[3].map((m,k)=>`<span class="${b>>(k+1)&1?'ok':''}">${ico(b>>(k+1)&1?'check':HC_MIC[m[0]],18)}${esc(hcMisText(m))}</span>`).join('')}</span></span>
-    ${UI.stars(n,3,22)}</button>`}).join('')}</div>${hcBossCard(w)}</section>
-  ${UI.btn(`Play stage ${pi+1}: ${ps[1]}`,{kind:'primary',size:'lg',icon:'play',id:'hcgo',wide:true})}
+    </button>`}).join('')}</div>${hcBossCard(w)}</section>
   ${UI.sw('Driving help: keeps the car level and brings balloons (how much: Grown-ups)',hcEasy(),'hceasy')}
   <button class="btn hc-day${day.done?' done':''}" id="hcday">
     <span class="hc-daydisc">${ico(day.done?'check-circle':'sparkle',32)}</span><span class="hc-dayt"><b>Today's drive: ${esc(DW.n)}</b><span>${esc(day.label)}</span>
     <small>${day.done?'Done today! A new drive comes tomorrow.':`Gold flag at ${day.goal} m: plus ${HC_DAY_BONUS} bolts the first time today.`}</small></span>${ico('play',32)}</button>
   <h2>Distance drive</h2><p class="hc-note">Go as far as you can. A new road every day. Fuel cans get further apart. Your best is a flag on the road.</p>
-  <div class="hc-dist">${HCW.map((D,k)=>hcWOpen(k)?`<button class="btn hc-dw" data-st="${D.id}" style="--hc-a:var(--${D.sky[0]});--hc-b:var(--${D.sky[1]})">${ico('ruler',24)}<span><b>${esc(D.n)}</b><small>${gs.best[D.id]?'Best '+gs.best[D.id]+' m':'No best yet'}</small></span></button>`:'').join('')}</div>
+  <div class="hc-dist">${HCW.map((D,k)=>hcWOpen(k)?`<button class="btn hc-dw" data-st="${D.id}" style="--hc-a:var(--${D.sky[0]});--hc-b:var(--${D.sky[1]})"><canvas width="240" height="132" data-pic="w:${k}" aria-hidden="true"></canvas>${ico('ruler',24)}<span><b>${esc(D.n)}</b><small>${gs.best[D.id]?'Best '+gs.best[D.id]+' m':'No best yet'}</small></span></button>`:'').join('')}</div>
   <h2>Garage</h2><button class="btn hc-gar" id="hcgar"><canvas width="160" height="96" data-vc="${gs.veh}" aria-hidden="true"></canvas><span><b>${esc(VEH[gs.veh].n)}</b><small>Vehicles, upgrades and paint</small></span>${ico('chevron-right',28)}</button>
   <h2>How to drive</h2><ul class="hc-tips">
    <li>${ico('chevron-right',24)}<span>Hold <b>Gas</b> (right side) to go. Hold <b>Brake</b> (left side) to slow down and back up.</span></li>
@@ -1614,7 +1634,7 @@ function garage(){const gs=garageS(),ng=hcNextGoal(),day=hcDay(),DW=HCW[day.wi];
    ${hcHopOpen()?`<li>${ico('arrow-up',24)}<span>Tap <b>Hop</b> to jump over bumps and logs.</span></li>`:''}
    <li>${ico('pin',24)}<span>A flip or an empty tank starts again at the last checkpoint. Nothing is lost.</span></li>
    <li>${ico('nut',24)}<span>Bolts buy vehicles and upgrades in the garage. Stars open new stages and worlds.</span></li></ul></div>`);
-  GH.wire({back:gameRoom});
+  GH.wire({back:gameRoom});hcPics();
   $$('[data-vc]').forEach(hcVehPic);
   $$('[data-w]').forEach(b=>b.onclick=()=>{const k=+b.dataset.w;if(!hcWOpen(k)){SFX.wrong();fb(`Win ${HC_NEED[k]-hcTot()} more stars to open ${HCW[k].n}.`,'warn long',2600);return}SFX.pop(1);hcMW=k;garage()});
   const play=(k,i)=>{if(ptLeft()<=0){SFX.wrong();fbSay(ptWhyNot(),'warn long',3000);return}SFX.whoosh();hcStart(k,i)};
@@ -1633,13 +1653,16 @@ function hcBossCard(w){if(w>=HC_BOSS.length)return'';const B=HC_BOSS[w],ok=hcBos
     <small>${ok?(r.w?'You won! Race again any time.':esc(B[4])):`Win a star on ${esc(HC_ST[w][HC_SPW-1][1])} first.`}</small></span>${ico(ok?r.w?'crown':'play':'lock',32)}</button>`}
 // the old levels screen: now the menu with a world picked
 function hcLevels(w=0){hcMW=typeof w=='number'?w:Math.max(0,HCW.findIndex(W=>W.id==w));if(hcMW>=HC_ST.length)hcMW=0;garage()}
-function hcVehPic(c){const x=c.getContext&&c.getContext('2d');if(!x)return;const P=hcPetSpr();if(P&&!P.c&&P.p&&!c._wait){c._wait=1;P.p.then(()=>{if(c.isConnected)hcVehPic(c)})}const V=VEH[c.dataset.vc],gs=garageS(),w=c.width,h=c.height,s=Math.min(.62*w/160,.62*h/96);x.clearRect(0,0,w,h);
-  x.fillStyle=hcC('g2');x.fillRect(0,h-12*h/96,w,12*h/96);drawVehicle(x,c.dataset.vc,w/2,h-12*h/96-V.R*s-(V.R+6)*s,0,s,hcC(gs.paint)||hcC('r'),0,0,0,{rim:gs.rim,top:gs.top})}
+function hcVehPic(c){const x=c.getContext&&c.getContext('2d');if(!x)return;const g=hcPicRig(()=>{$$('[data-vc]').forEach(hcVehPic)}),P=g?null:hcPetSpr();if(P&&!P.c&&P.p&&!c._wait){c._wait=1;P.p.then(()=>{if(c.isConnected)hcVehPic(c)})}
+  const V=VEH[c.dataset.vc],gs=garageS(),w=c.width,h=c.height,dec={rim:gs.rim,top:gs.top},paint=hcC(gs.paint)||hcC('r');x.clearRect(0,0,w,h);
+  // HERO-HILL: the garage's big picture is a workshop with the car on the lift; the cards stand theirs on a soft floor
+  if(c.dataset.shop){const p=HART.shop(c),s=Math.min(p.s*1.85,w*.5/(V.L+80));drawVehicle(x,c.dataset.vc,p.x,p.y-V.R*s-(V.R+6)*s,0,s,paint,0,0,0,dec);return}
+  const s=Math.min(.62*w/160,.62*h/96);HART.stand(x,w,h);drawVehicle(x,c.dataset.vc,w/2,h-12*h/96-V.R*s-(V.R+6)*s,0,s,paint,0,0,0,dec)}
 // what an upgrade does, in numbers a child can compare
 function hcUpLine(k,lv){const a=hcSpec(garageS().veh,{[k]:lv});return k=='engine'?`Top speed ${Math.round(a.maxV/20*3.6)} km/h`:k=='tires'?`Grip ${Math.round(a.grip*100)}`:k=='susp'?`Crates stay on up to ${Math.round(a.drop/10)} bumps`:`One tank: ${Math.round(a.tankSec)} s of gas`}
-function hcGarage(){const gs=garageS();
+function hcGarage(fit){const gs=garageS();HC_PIC=null;
   view(`${GH.top('hill',{sub:'Garage',chips:`<span class="stat gh-nut" aria-label="Bolts">${ico('nut',32)}<b>${gs.bolts}</b></span>`})}
-  <div class="scroll hc-menu"><div class="hc-show"><canvas width="420" height="230" data-vc="${gs.veh}" role="img" aria-label="${esc(VEH[gs.veh].n)}"></canvas><b>${esc(VEH[gs.veh].n)}</b></div>
+  <div class="scroll hc-menu"><div class="hc-show"><canvas width="${innerWidth<700?720:1200}" height="${innerWidth<700?440:384}" data-shop="1" data-vc="${gs.veh}" role="img" aria-label="${esc(VEH[gs.veh].n)}"></canvas><b>${esc(VEH[gs.veh].n)}</b></div>
   <h2>Upgrades</h2><div class="hc-ups">${UPG.map(([k,n,ic,d])=>{const lv=gs.up[k],cost=UPCOST[lv];return`<div class="hc-up">${ico(ic,32)}<span><b>${n}</b><small>${d}</small>
     <small class="hc-num">${esc(hcUpLine(k,lv))}${lv<5?' '+ico('arrow-right',16)+' '+esc(hcUpLine(k,lv+1).replace(/^[A-Za-z ]+?(\d)/,'$1')):''}</small>
     <span class="hc-pips" role="img" aria-label="Level ${lv} of 5">${[0,1,2,3,4].map(i=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span></span>
@@ -1659,7 +1682,9 @@ function hcGarage(){const gs=garageS();
     if(r=='short')return short(b,it[3]);
     if(r=='bought'){SFX.fanfare();confetti(20)}else SFX.pop(2);again()});
   const short=(b,cost)=>{SFX.wrong();anim(b,'sad');fb(`Need ${cost-gs.bolts} more bolts!`,'warn')};
-  const again=()=>{const y=$('.scroll').scrollTop;hcGarage();$('.scroll').scrollTop=y};
+  // HERO-HILL: a new part is fitted with a little pop of the car on its lift and a few sparkles (JFX: none in calm mode)
+  const again=()=>{const y=$('.scroll').scrollTop;hcGarage(1);$('.scroll').scrollTop=y};
+  if(fit&&typeof JFX!='undefined'&&JFX.pulse){const sc=$('.hc-show canvas');try{JFX.pulse(sc,.12);const b=sc.getBoundingClientRect();if(b.bottom>80)JFX.pop(b.left+b.width/2,b.top+b.height*.6,'sparkle',8)}catch(e){}}
   $$('[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v,V=VEH[k];if(!gs.vehs[k]){if(gs.bolts<V.cost)return short(b,V.cost);gs.bolts-=V.cost;gs.vehs[k]=1;SFX.fanfare();confetti(30)}else SFX.pop(2);gs.veh=k;save();again()});
   $$('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up;hcBuyUp(k)?(SFX.fanfare(),confetti(16),again()):short(b,UPCOST[gs.up[k]])});
   $$('[data-pc]').forEach(b=>b.onclick=()=>{const c=b.dataset.pc,cost=PAINTS.find(x=>x[0]==c)[2];if(!gs.paints[c]){if(gs.bolts<cost)return short(b,cost);gs.bolts-=cost;gs.paints[c]=1;SFX.chime()}else SFX.pop(2);gs.paint=c;save();again()})}
@@ -1687,14 +1712,21 @@ function hcPetSpr(){try{return typeof hopPetSprite=='function'&&typeof S!='undef
 // GFX-PET: while hcBody cuts a vehicle in two (HC_CUT set) the driver's place is kept and what is drawn before it becomes the back
 // layer; what follows (window frames, lights, decals) is the front layer, so the animated pet (PETRIG) sits between the two
 let HC_CUT=null;
-function hcHead(x,cx,cy,r,paint){if(HC_CUT){const c=x.canvas,b=hcCan(c.width,c.height);b.getContext('2d').drawImage(c,0,0);x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();HC_CUT.back=b;HC_CUT.seat=[cx,cy,r];return}
-  const P=hcPetSpr();if(P&&P.c){x.save();x.beginPath();x.rect(cx-r*1.7,cy-r*1.9,r*3.4,r*2.6);x.clip();x.drawImage(P.c,cx-r*1.55,cy-r*1.45,r*3.1,r*3.1);x.restore();return}
+function hcHead(x,cx,cy,r,paint,clip){if(HC_CUT){const c=x.canvas,b=hcCan(c.width,c.height);b.getContext('2d').drawImage(c,0,0);x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();HC_CUT.back=b;HC_CUT.seat=[cx,cy,r,clip];return}
+  const q=clip||hcSeatBox([cx,cy,r]),g=HC_PIC;
+  if(g&&g.ready){x.save();x.beginPath();x.rect(q[0],q[1],q[2]-q[0],q[3]-q[1]);x.clip();g.draw(x,cx,cy+r*1.9,r*4.4);x.restore();return}
+  const P=hcPetSpr();if(P&&P.c){x.save();x.beginPath();x.rect(q[0],q[1],q[2]-q[0],q[3]-q[1]);x.clip();x.drawImage(P.c,cx-r*1.55,cy-r*1.45,r*3.1,r*3.1);x.restore();return}
   hcHelmet(x,cx,cy,r,paint)}
+// HERO-HILL: the driver's box in body units: a closed cab gives its window (clip), an open car shows head and shoulders above the door
+const hcSeatBox=st=>st[3]||[st[0]-st[2]*1.9,st[1]-st[2]*2.8,st[0]+st[2]*1.9,st[1]+st[2]*.7];
+// the pet rig of the still pictures (the garage, the menu): made when a picture is first drawn, a steady pose
+let HC_PIC=null;
+function hcPicRig(then){if(typeof PETRIG=='undefined'||typeof S=='undefined'||!S.pet)return null;if(!HC_PIC){try{const g=HC_PIC=PETRIG.make({px:150});g.p.then(()=>{if(HC_PIC!==g)return;g.set('steer',0);g.look(1,0);g.update(.4,true);then&&then()})}catch(e){HC_PIC=null}}return HC_PIC}
 function hcHelmet(x,cx,cy,r,paint){x.fillStyle=hcC('s');x.beginPath();x.arc(cx,cy+r*.2,r*.7,0,7);x.fill();x.fillStyle=hcSh(paint,-.15);x.beginPath();x.arc(cx,cy,r,Math.PI*1.05,Math.PI*1.95);x.lineTo(cx+r*.95,cy-r*.05);x.lineTo(cx-r*.95,cy-r*.05);x.fill();
   x.fillStyle=hcC('w');x.beginPath();x.ellipse(cx-r*.35,cy-r*.55,r*.22,r*.12,-.5,0,7);x.fill();x.fillStyle=hcC('k');x.beginPath();x.arc(cx+r*.12,cy+r*.15,r*.1,0,7);x.arc(cx+r*.42,cy+r*.15,r*.1,0,7);x.fill();
   x.strokeStyle=hcC('k');x.lineWidth=r*.1;x.beginPath();x.arc(cx+r*.27,cy+r*.35,r*.2,.3,2.6);x.stroke()}
 // G-HC3: where a topper's pole stands on each vehicle (body units)
-const HC_TOPA={jeep:[-50,-18],buggy:[-44,-10],monster:[-54,-30],bike:[-30,-2],tractor:[-40,-66],bus:[-60,-50]};
+const HC_TOPA={jeep:[-50,-27],buggy:[-44,-10],monster:[-54,-30],bike:[-30,-2],tractor:[-40,-66],bus:[-60,-50]};
 // dec: the garage level 2 look {rim, top} (optional)
 function drawVehicle(x,type,sx,sy,ang,sc,paint,rot1,rot2,bob,dec){const V=VEH[type]||VEH.jeep,hw=V.L/2,wy=V.R+6;
   x.save();x.translate(sx,sy);x.rotate(-ang);x.scale(sc,sc);x.translate(0,bob||0);x.textAlign='center';x.textBaseline='middle';
@@ -1704,44 +1736,37 @@ function drawVehicle(x,type,sx,sy,ang,sc,paint,rot1,rot2,bob,dec){const V=VEH[ty
   if(type=='buggy'){
     x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2;x.beginPath();x.moveTo(-50,4);x.lineTo(-44,-10);x.lineTo(30,-12);x.lineTo(54,-2);x.lineTo(50,6);x.closePath();x.fill();x.stroke();
     x.strokeStyle=hcC('k2');x.lineWidth=3.5;x.beginPath();x.moveTo(-36,-10);x.lineTo(-24,-40);x.lineTo(8,-40);x.lineTo(24,-12);x.moveTo(-24,-40);x.lineTo(-6,-12);x.stroke();
-    hcHead(x,-8,-24,9,paint);x.fillStyle=hcC('w');x.font='bold 11px sans-serif';x.fillText('7',22,-3);x.fillStyle=hcC('y1');rr(x,48,-4,6,5,2);x.fill();
+    hcHead(x,-8,-27,11.5,paint);x.fillStyle=hcC('w');x.font='bold 11px sans-serif';x.fillText('7',22,-3);x.fillStyle=hcC('y1');rr(x,48,-4,6,5,2);x.fill();
     x.fillStyle=hcC('e3');x.fillRect(-58,-14,10,4);x.fillRect(-54,-14,3,12)}
   else if(type=='monster'){
     x.fillStyle=hcC('k2');rr(x,-48,-4,96,10,3);x.fill();
-    x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2.2;x.beginPath();x.moveTo(-62,-6);x.lineTo(-62,-24);x.quadraticCurveTo(-62,-30,-54,-30);x.lineTo(-26,-30);x.lineTo(-16,-56);x.lineTo(18,-56);x.lineTo(32,-30);x.lineTo(56,-28);x.quadraticCurveTo(64,-26,64,-18);x.lineTo(64,-6);x.closePath();x.fill();x.stroke();
-    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(-12,-32);x.lineTo(-6,-51);x.lineTo(14,-51);x.lineTo(25,-32);x.closePath();x.fill();
-    hcHead(x,6,-40,9,paint);
+    x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2.2;x.beginPath();x.moveTo(-62,-6);x.lineTo(-62,-24);x.quadraticCurveTo(-62,-30,-54,-30);x.lineTo(-26,-30);x.lineTo(-18,-64);x.lineTo(20,-64);x.lineTo(34,-30);x.lineTo(56,-28);x.quadraticCurveTo(64,-26,64,-18);x.lineTo(64,-6);x.closePath();x.fill();x.stroke();
+    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(-14,-32);x.lineTo(-9,-59);x.lineTo(16,-59);x.lineTo(27,-32);x.closePath();x.fill();
+    hcHead(x,6,-44,11.5,paint,[-14,-59,27,-32]);
     x.fillStyle=hcC('y');x.beginPath();x.moveTo(-50,-20);x.lineTo(-36,-26);x.lineTo(-40,-18);x.lineTo(-28,-22);x.lineTo(-44,-12);x.lineTo(-40,-19);x.closePath();x.fill();
-    x.fillStyle=hcC('y1');rr(x,59,-24,6,7,2);x.fill();x.fillStyle=hcC('e1');for(let i=0;i<4;i++){x.beginPath();x.arc(-14+i*9,-60,2.4,0,7);x.fill()}}
+    x.fillStyle=hcC('y1');rr(x,59,-24,6,7,2);x.fill();x.fillStyle=hcC('e1');for(let i=0;i<4;i++){x.beginPath();x.arc(-12+i*9,-68,2.4,0,7);x.fill()}}
   else if(type=='bike'){
     x.strokeStyle=hcC('k2');x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(-hw,wy);x.lineTo(-10,-6);x.lineTo(14,-8);x.lineTo(hw,wy);x.moveTo(14,-8);x.lineTo(22,-26);x.lineTo(14,-30);x.stroke();x.lineCap='butt';
     x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2;x.beginPath();x.moveTo(-22,-6);x.lineTo(-6,-16);x.lineTo(16,-18);x.lineTo(22,-8);x.lineTo(8,0);x.lineTo(-16,2);x.closePath();x.fill();x.stroke();
     x.beginPath();x.moveTo(-hw-6,6);x.quadraticCurveTo(-hw,-6,-hw+14,-4);x.lineTo(-hw+8,6);x.closePath();x.fill();x.beginPath();x.moveTo(hw-12,-2);x.quadraticCurveTo(hw,-6,hw+4,6);x.lineTo(hw-6,4);x.closePath();x.fill();
     x.fillStyle=hcC('k');rr(x,-24,-20,20,6,3);x.fill();
     x.strokeStyle=hcC('b3');x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(-12,-20);x.lineTo(-4,-36);x.lineTo(12,-28);x.moveTo(-12,-20);x.lineTo(2,-8);x.stroke();x.lineCap='butt';
-    hcHead(x,-3,-45,11,paint);x.fillStyle=hcC('w');rr(x,-18,-14,14,10,2);x.fill();x.fillStyle=hcC('k');x.font='bold 9px sans-serif';x.fillText('1',-11,-9);x.fillStyle=hcC('y1');rr(x,22,-28,5,6,2);x.fill()}
+    hcHead(x,-3,-47,12.5,paint);x.fillStyle=hcC('w');rr(x,-18,-14,14,10,2);x.fill();x.fillStyle=hcC('k');x.font='bold 9px sans-serif';x.fillText('1',-11,-9);x.fillStyle=hcC('y1');rr(x,22,-28,5,6,2);x.fill()}
   else if(type=='tractor'){
     x.fillStyle=hcC('k2');rr(x,-40,-6,84,8,3);x.fill();
     x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2;x.beginPath();x.moveTo(-12,-2);x.lineTo(-12,-28);x.lineTo(38,-26);x.quadraticCurveTo(48,-24,48,-14);x.lineTo(48,-2);x.closePath();x.fill();x.stroke();
     x.fillStyle=hcSh(paint,-.35);for(let i=0;i<4;i++)x.fillRect(16+i*7,-22,3,14);
     x.strokeStyle=hcC('k2');x.lineWidth=3.5;x.beginPath();x.moveTo(-42,-4);x.lineTo(-42,-64);x.lineTo(-8,-64);x.lineTo(-8,-4);x.stroke();x.fillStyle=hcSh(paint,-.2);rr(x,-46,-68,42,6,3);x.fill();
-    x.fillStyle=hcA('c1',.6);x.fillRect(-40,-60,30,30);hcHead(x,-25,-40,10,paint);
+    x.fillStyle=hcA('c1',.6);x.fillRect(-40,-60,30,30);hcHead(x,-25,-44,12,paint,[-41,-62,-9,-28]);
     x.fillStyle=hcC('e3');x.fillRect(28,-46,5,20);x.fillStyle=hcC('k2');x.fillRect(27,-48,7,4);x.fillStyle=hcC('y1');rr(x,44,-20,6,7,2);x.fill()}
   else if(type=='bus'){
     const yb=x.createLinearGradient(0,-50,0,8);yb.addColorStop(0,hcC('y1'));yb.addColorStop(.5,hcC('y'));yb.addColorStop(1,hcC('y2'));x.fillStyle=yb;x.strokeStyle=hcC('n3');x.lineWidth=2;
     x.beginPath();x.moveTo(-68,6);x.lineTo(-68,-42);x.quadraticCurveTo(-68,-50,-60,-50);x.lineTo(56,-50);x.quadraticCurveTo(64,-50,66,-42);x.lineTo(70,-20);x.lineTo(70,6);x.closePath();x.fill();x.stroke();
     x.fillStyle=paint;x.fillRect(-68,-14,138,5);x.fillStyle=hcC('k');x.fillRect(-68,-4,138,3);
     for(let i=0;i<6;i++){x.fillStyle=hcC('c1');rr(x,-62+i*19,-44,15,16,3);x.fill();if(i%2==0){x.fillStyle=hcC(['s','s2','s3'][i/2]);x.beginPath();x.arc(-54.5+i*19,-33,4.5,0,7);x.fill()}}
-    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(52,-44);x.lineTo(62,-44);x.lineTo(66,-24);x.lineTo(52,-24);x.closePath();x.fill();hcHead(x,58,-32,6,paint);
+    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(46,-46);x.lineTo(62,-46);x.lineTo(67,-22);x.lineTo(46,-22);x.closePath();x.fill();hcHead(x,57,-33,8.4,paint,[46,-46,67,-22]);
     x.fillStyle=hcC('k');x.font='bold 7px sans-serif';x.fillText('SCHOOL BUS',0,-20);x.fillStyle=hcC('y1');rr(x,66,-14,5,7,2);x.fill();x.fillStyle=hcC('r');rr(x,-70,-40,4,8,2);x.fill();x.fillStyle=hcC('r2');x.fillRect(-72,-30,4,10)}
-  else{
-    x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2;
-    x.beginPath();x.moveTo(-58,4);x.lineTo(-58,-12);x.quadraticCurveTo(-58,-18,-50,-18);x.lineTo(-24,-18);x.lineTo(-16,-42);x.lineTo(16,-42);x.lineTo(28,-18);x.lineTo(52,-16);x.quadraticCurveTo(60,-14,60,-6);x.lineTo(60,4);x.closePath();x.fill();x.stroke();
-    x.fillStyle=hcSh(paint,-.45);rr(x,-56,-2,114,8,3);x.fill();x.fillStyle=hcA('w',.5);rr(x,-48,-15,22,3,1.5);x.fill();rr(x,32,-13,16,3,1.5);x.fill();
-    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(-12,-20);x.lineTo(-7,-37);x.lineTo(12,-37);x.lineTo(22,-20);x.closePath();x.fill();
-    hcHead(x,5,-28,9.5,paint);
-    x.strokeStyle=hcC('k2');x.lineWidth=3;x.beginPath();x.moveTo(-24,-18);x.lineTo(-16,-46);x.lineTo(16,-46);x.lineTo(28,-18);x.stroke();
-    x.fillStyle=hcC('y1');rr(x,55,-12,6,7,2);x.fill();x.fillStyle=hcC('r');rr(x,-60,-12,4,7,2);x.fill();x.fillStyle=hcC('e2');rr(x,-64,-4,10,4,2);x.fill()}
+  else HART.jeep(x,paint);
   if(dec&&dec.top){const a=HC_TOPA[type]||HC_TOPA.jeep;hcTopper(x,a[0],a[1],1,dec.top)}
   x.restore();
   if(rot1==null)return; // the body only (the drive's cached sprite)
@@ -1760,33 +1785,20 @@ function hcTrailBit(id,i){
   return{c:['r','o','y','g','b','v'][i%6],s:5,g:-.05}}
 function wheel(x,sx,sy,ang,sc,ox,oy,rot,paint,R=21,rim){const c=Math.cos(-ang),s=Math.sin(-ang),px=sx+(ox*c-oy*s)*sc,py=sy+(ox*s+oy*c)*sc,r=R*sc;
   x.save();x.translate(px,py);x.rotate(rot);
-  x.fillStyle=hcC('k');x.beginPath();x.arc(0,0,r,0,7);x.fill();x.fillStyle=hcC('k2');x.beginPath();x.arc(0,0,r*.82,0,7);x.fill();
-  x.fillStyle=hcC('k');const nb=Math.round(R*.7);for(let i=0;i<nb;i++){x.save();x.rotate(i*2*Math.PI/nb);rr(x,-2.8*sc,-r-1.6*sc,5.6*sc,4.6*sc,1.4*sc);x.fill();x.restore()}
+  // HERO-HILL: chunky lugs, a lit sidewall, a rim that sits deep in the tyre
+  x.fillStyle=hcC('k');const nb=Math.round(R*.56);for(let i=0;i<nb;i++){x.save();x.rotate(i*2*Math.PI/nb);rr(x,-3.6*sc,-r-2.2*sc,7.2*sc,6*sc,1.8*sc);x.fill();x.restore()}
+  x.beginPath();x.arc(0,0,r,0,7);x.fill();x.fillStyle=hcC('k2');x.beginPath();x.arc(0,0,r*.86,0,7);x.fill();
+  x.strokeStyle=hcA('e3',.55);x.lineWidth=1.3*sc;x.beginPath();x.arc(0,0,r*.74,0,7);x.stroke();x.fillStyle=hcC('k');x.beginPath();x.arc(0,0,r*.6,0,7);x.fill();
   if(rim=='spoke'){x.strokeStyle=hcC('e1');x.lineWidth=2*sc;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;x.moveTo(Math.cos(a)*r*.2,Math.sin(a)*r*.2);x.lineTo(Math.cos(a)*r*.78,Math.sin(a)*r*.78)}x.stroke()}
   if(rim=='rainbow'){const cs=['r','o','y','g','b','v'];for(let i=0;i<6;i++){x.fillStyle=hcC(cs[i]);x.beginPath();x.moveTo(0,0);x.arc(0,0,r*.6,i*Math.PI/3,(i+1)*Math.PI/3);x.closePath();x.fill()}}
-  else{x.fillStyle=rim=='gold'||rim=='starrim'?hcC('y2'):paint||hcC('e');x.beginPath();x.arc(0,0,r*.5,0,7);x.fill()}
+  else{x.fillStyle=rim=='gold'||rim=='starrim'?hcC('y2'):paint||hcC('e');x.beginPath();x.arc(0,0,r*.53,0,7);x.fill();x.fillStyle=hcA('w',.28);x.beginPath();x.arc(0,0,r*.53,0,7);x.arc(0,0,r*.44,0,7,true);x.fill()}
   x.fillStyle=hcC(rim=='gold'?'y':rim=='rainbow'?'w':'e1');x.beginPath();x.arc(0,0,r*(rim=='rainbow'?.22:.38),0,7);x.fill();
   if(rim=='starrim')hcStarD(x,0,0,r*.36);
-  else{x.fillStyle=hcC(rim=='gold'?'y3':'e3');for(let i=0;i<5;i++){x.beginPath();x.arc(Math.cos(i*1.256)*r*.23,Math.sin(i*1.256)*r*.23,1.5*sc,0,7);x.fill()}}x.restore()}
-/* ground texture per world (drawn once) */
-const TEX={};
-function texFor(wi){if(TEX[wi])return TEX[wi];const W=HCW[wi],c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),r=rng(wi*99+7);
-  x.fillStyle=hcC(W.dirt);x.fillRect(0,0,128,128);x.fillStyle=hcC('k');
-  for(let i=0;i<90;i++){x.globalAlpha=.05+r()*.12;x.beginPath();x.ellipse(r()*128,r()*128,2+r()*6,1.5+r()*4,r()*3,0,7);x.fill()}
-  x.fillStyle=hcC('w');for(let i=0;i<40;i++){x.globalAlpha=.05+r()*.1;x.beginPath();x.arc(r()*128,r()*128,1+r()*2.5,0,7);x.fill()}
-  x.globalAlpha=1;return TEX[wi]=c}
-function hcProp(x,type,px,py,s,i){
-  if(type=='tree'){const h=(46+(i*37)%26)*s;x.fillStyle=hcC('n2');x.fillRect(px-3*s,py-h*.38,6*s,h*.4);x.fillStyle=hcC(i%2?'g2':'g3');x.beginPath();x.arc(px,py-h*.62,h*.3,0,7);x.arc(px-h*.18,py-h*.5,h*.22,0,7);x.arc(px+h*.18,py-h*.5,h*.22,0,7);x.fill();x.fillStyle=hcC('g');x.beginPath();x.arc(px-h*.08,py-h*.7,h*.14,0,7);x.fill()}
-  else if(type=='cactus'){const h=(40+(i*29)%24)*s;x.fillStyle=hcC('g3');rr(x,px-5*s,py-h,10*s,h,5*s);x.fill();rr(x,px-16*s,py-h*.7,8*s,h*.32,4*s);x.fill();rr(x,px-16*s,py-h*.46,14*s,7*s,3.5*s);x.fill();rr(x,px+8*s,py-h*.82,8*s,h*.36,4*s);x.fill();rr(x,px+2*s,py-h*.52,14*s,7*s,3.5*s);x.fill()}
-  else if(type=='pine'){const h=(52+(i*31)%26)*s;x.fillStyle=hcC('n2');x.fillRect(px-3*s,py-h*.2,6*s,h*.22);for(let k=0;k<3;k++){const yy=py-h*(.2+k*.25),ww=h*(.32-k*.07);x.fillStyle=hcC('g3');x.beginPath();x.moveTo(px-ww,yy);x.lineTo(px,yy-h*.36);x.lineTo(px+ww,yy);x.fill();x.fillStyle=hcC('w');x.beginPath();x.moveTo(px-ww*.4,yy-h*.22);x.lineTo(px,yy-h*.36);x.lineTo(px+ww*.4,yy-h*.22);x.fill()}}
-  else if(type=='palm'){const h=(70+(i*31)%30)*s,b=(i%2?1:-1)*12*s;x.strokeStyle=hcC('n2');x.lineWidth=6*s;x.lineCap='round';x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+b,py-h*.6,px+b*.6,py-h);x.stroke();x.lineCap='butt';
-    x.fillStyle=hcC(i%2?'g3':'g2');for(let k=0;k<6;k++){const a=k*1.05+.3;x.beginPath();x.moveTo(px+b*.6,py-h);x.quadraticCurveTo(px+b*.6+Math.cos(a)*h*.35,py-h-Math.sin(a)*h*.25-8*s,px+b*.6+Math.cos(a)*h*.5,py-h+h*.12);x.quadraticCurveTo(px+b*.6+Math.cos(a)*h*.25,py-h-4*s,px+b*.6,py-h);x.fill()}}
-  else if(type=='deadtree'){const h=(44+(i*23)%20)*s;x.strokeStyle=hcC('k');x.lineWidth=4*s;x.beginPath();x.moveTo(px,py);x.lineTo(px,py-h);x.moveTo(px,py-h*.6);x.lineTo(px-h*.3,py-h*.9);x.moveTo(px,py-h*.45);x.lineTo(px+h*.28,py-h*.75);x.stroke()}
-  else if(type=='lamp'){x.strokeStyle=hcC('k2');x.lineWidth=3*s;x.beginPath();x.moveTo(px,py);x.lineTo(px,py-60*s);x.lineTo(px+12*s,py-60*s);x.stroke();x.fillStyle=hcC('y');x.beginPath();x.arc(px+12*s,py-57*s,4*s,0,7);x.fill()}
-  else if(type=='antenna'){x.strokeStyle=hcC('e1');x.lineWidth=3*s;x.beginPath();x.moveTo(px,py);x.lineTo(px,py-50*s);x.stroke();x.fillStyle=hcC('r');x.beginPath();x.arc(px,py-52*s,4*s,0,7);x.fill()}}
-// a little flag on a pole (checkpoints: done = green)
-function hcFlag(x,px,py,sc,col,lab){x.strokeStyle=hcC('e1');x.lineWidth=4*sc;x.beginPath();x.moveTo(px,py);x.lineTo(px,py-90*sc);x.stroke();x.fillStyle=hcC(col);x.beginPath();x.moveTo(px,py-90*sc);x.lineTo(px+40*sc,py-78*sc);x.lineTo(px,py-66*sc);x.fill();
-  if(lab){x.fillStyle=hcC('w');x.strokeStyle=hcC('k');x.lineWidth=3*sc;x.font=`bold ${14*sc}px sans-serif`;x.strokeText(lab,px+20*sc,py-102*sc);x.fillText(lab,px+20*sc,py-102*sc)}}
+  else{x.fillStyle=hcC(rim=='gold'?'y3':'e3');for(let i=0;i<5;i++){x.beginPath();x.arc(Math.cos(i*1.256)*r*.23,Math.sin(i*1.256)*r*.23,1.7*sc,0,7);x.fill()}x.fillStyle=hcC(rim=='gold'?'y1':'w');x.beginPath();x.arc(0,0,r*.09,0,7);x.fill()}x.restore()}
+/* HERO-HILL: the pictures are HART's (62c-hill-art.js, the hillart part): the earth's texture, the roadside things, the flags */
+function texFor(wi){return HART.tex(wi,HC&&HC.wi==wi?HC.wx:'day')}
+// a little flag on a pole (checkpoints: done = green); its cloth waves, never in calm mode
+function hcFlag(x,px,py,sc,col,lab){HART.flag(x,px,py,sc,col,lab,HC&&!HC.calm?HC.t:0)}
 const HC_WX={day:null,dusk:['sc-dusk','sc-peach'],night:['sc-night','sc-night-1'],rain:['sc-stone','sc-blue'],snow:['sc-stone-2','sc-sky-1'],ash:['sc-rose-2','sc-stone'],dust:['sc-sand-2','sc-sun']};
 /* ---- the renderer (G-HC2, R-03 H1): on a software canvas the cost is the pixels touched each frame, so almost nothing is drawn
    as shapes per frame. Cached per drive and screen size (H.rc): the sky with its sun, moon or Earth and stars (copied only down to
@@ -1806,86 +1818,21 @@ const hcCan=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,
 function hcLayers(Wd,portrait){const a=portrait?1.45:1;
   return[[.07,Wd.far2,.5,130*a,.0028,.009,Wd.snowcap,1,0,[portrait?.4:.44,portrait?150:110,.0021,.007,.45]],
     [.18,Wd.far,.56,90*a,.0039,.012,Wd.id=='snow',1,0],[.35,Wd.mid,.6,64,.005,.013,0,1,1]]}
-function hcRC(H,W,Hh,dpr){let R=H.rc;if(R&&R.W===W&&R.Hh===Hh)return R;
-  const Wd=HCW[H.wi],portrait=Hh>W,sc=Math.min(Hh/470,W/(portrait?400:620))*1.05,wx=H.wx||'day',dark=wx=='night'||!!Wd.space;
-  R=H.rc={W,Hh,dpr,sc,portrait,base:portrait?.66:.62,dark,lay:hcLayers(Wd,portrait).map(l=>({l,c:null,t0:0})),chunks:new Map(),spr:{}};
-  // the sky is painted into the farthest layer's strip (it starts at the top of the screen); the sun, moon or Earth are drawn each frame
-  const cols=HC_WX[wx]||Wd.sky;R.lay[0].sky=cols;R.skyCols=cols;
-  // a cloud sprite
-  R.fore={c:null,t0:0};
-  const cl=hcCan(140*sc,60*sc),y=cl.getContext('2d');y.fillStyle=hcC(wx=='rain'||wx=='ash'?'e1':'w');y.beginPath();for(const[ox,oy,r]of[[30,34,22],[58,24,26],[86,30,24],[110,36,18],[64,40,22]]){y.moveTo((ox+r)*sc,oy*sc);y.arc(ox*sc,oy*sc,r*sc,0,7)}y.fill();R.cloud=cl;
+function hcRC(H,W,Hh,dpr){let R=H.rc;if(R&&R.W===W&&R.Hh===Hh)return R;const old=R;
+  // HERO-HILL: a bigger car on the screen (the camera looks further ahead instead: hcDraw); the strips are HART's: [0] the sky with
+  // the two far ranges, [1] the hills, [2] the near hills, each at hcLayers' own parallax, one period plus a screen wide
+  const Wd=HCW[H.wi],portrait=Hh>W,sc=Math.min(Hh/410,W/(portrait?350:540))*1.05,wx=H.wx||'day';
+  R=H.rc={W,Hh,dpr,sc,portrait,base:portrait?.66:.64,lay:hcLayers(Wd,portrait).map((l,i)=>({l,i,par:l[0],sky:i==0,c:null,top:0})),chunks:new Map(),spr:{},fore:{c:null}};
+  R.skyCols=HC_WX[wx]||Wd.sky;HART.back(R,H);if(old)HART.rescale(old,R); // a step of the pixel scale keeps the pictures (scaled)
   return R}
-// a layer strip: twice the screen wide, cropped to the layer's band; t0 is the layer position at its left edge
-function hcStrip(R,H,q,camX){const [par,col,yb,amp,f1,f2,cap,alpha,props,pre]=q.l,sc=R.sc,W=R.W,Hh=R.Hh;
-  const left=(q.t0-camX*par)*sc;if(q.c&&left<=0&&left+q.c.width>=W)return left;
-  q.t0=camX*par-(W*.5)/sc;const top=q.sky?0:Math.max(0,Math.floor(Hh*yb-amp*1.3*sc-(props?90*sc:0))),bot=q.bot=props?Hh:Math.min(Hh,Math.ceil(Hh*yb+amp*.25*sc+60*sc));q.top=top;
-  const c=q.c&&q.c.width===Math.ceil(W*2)&&q.c.height===Math.max(1,bot-top)?q.c:hcCan(W*2,bot-top),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
-  if(q.sky){const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,hcC(q.sky[0]));g.addColorStop(1,hcC(q.sky[1]));x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
-    if(R.dark){x.fillStyle=hcC('w');for(let t=Math.ceil(q.t0/23)*23;t<q.t0+c.width/sc;t+=23){const hsh=Math.abs(Math.sin(t*12.9898)*43758.5453)%1;if(hsh>.5)continue;x.globalAlpha=.4+hsh;const z=(1+(hsh*6|0)%3*.5)*R.dpr;x.fillRect((t-q.t0)*sc,hsh*2*Hh*.55,z,z)}x.globalAlpha=1}}
-  if(pre){const [yb2,amp2,g1,g2,al2]=pre,ph=new Path2D();ph.moveTo(0,c.height);for(let sx=0;sx<=c.width+12;sx+=8){const t=q.t0*.6+sx/sc;ph.lineTo(sx,Hh*yb2-(Math.abs(Math.sin(t*g1))*amp2+Math.sin(t*g2)*amp2*.25)*sc)}
-    ph.lineTo(c.width,c.height);ph.closePath();x.globalAlpha=al2;x.fillStyle=hcC(col);x.fill(ph);x.globalAlpha=1;
-    const hz2=x.createLinearGradient(0,Hh*yb2-amp2*sc,0,c.height);hz2.addColorStop(0,hcA(R.skyCols[1],.15));hz2.addColorStop(1,hcA(R.skyCols[1],.55));x.fillStyle=hz2;x.fill(ph)}
-  const yf=props?(t=>Hh*yb-(Math.sin(t*f1)*55+Math.sin(t*f2+1)*25)*sc):(t=>Hh*yb-(Math.abs(Math.sin(t*f1))*amp+Math.sin(t*f2)*amp*.25)*sc);
-  const pts=[],path=new Path2D();path.moveTo(0,c.height);
-  for(let sx=0;sx<=c.width+12;sx+=8){const y=yf(q.t0+sx/sc)-top;pts.push([sx,y]);path.lineTo(sx,y)}path.lineTo(c.width,c.height);path.closePath();
-  x.globalAlpha=alpha;x.fillStyle=hcC(col);x.fill(path);x.globalAlpha=1;
-  // depth: the farther the layer, the more it fades toward the sky near its foot; a light rim along the ridge
-  const sk=R.skyCols[1],y0=Math.max(0,Math.min(c.height-1,Hh*yb-amp*sc-top)),hz=x.createLinearGradient(0,y0,0,c.height);
-  hz.addColorStop(0,hcA(sk,par<.1?.12:0));hz.addColorStop(1,hcA(sk,par<.1?.5:par<.3?.35:.12));x.fillStyle=hz;x.fill(path);
-  x.strokeStyle=hcA('w',R.dark?.12:.3);x.lineWidth=2.5*sc;x.beginPath();pts.forEach(([px,py],i)=>i?x.lineTo(px,py+1.2*sc):x.moveTo(px,py+1.2*sc));x.stroke();
-  if(cap){x.fillStyle=hcC('w');for(let i=1;i<pts.length-1;i++){const[px,py]=pts[i];if(py<pts[i-1][1]&&py<=pts[i+1][1]&&py+top<Hh*yb-amp*.75*sc){x.beginPath();x.moveTo(px-20*sc,py+18*sc);x.lineTo(px,py);x.lineTo(px+20*sc,py+18*sc);x.fill()}}}
-  if(props){const Wd=HCW[H.wi];for(let i=Math.floor(q.t0/150)-1;i<(q.t0+c.width/sc)/150+1;i++){const t=i*150+((i*73)%60);if((i*7)%3==0)continue;hcProp(x,Wd.prop,(t-q.t0)*sc,yf(t)-top,sc*.8,i)}
-    x.fillStyle=hcC('k');x.globalAlpha=.08;x.fillRect(0,c.height*.55,c.width,c.height*.45);x.globalAlpha=1}
-  q.c=c;return(q.t0-camX*par)*sc}
-// G-HC3: the foreground strip: tufts, stones and mounds at the bottom edge, passing faster than the road (twice the screen wide,
-// drawn again only when the camera has moved past it)
-function hcFore(R,H,camX){const q=R.fore,sc=R.sc,W=R.W,Hh=R.Hh,par=1.25,Wd=HCW[H.wi];
-  const left=(q.t0-camX*par)*sc;if(q.c&&left<=0&&left+q.c.width>=W)return left;
-  q.t0=camX*par-(W*.5)/sc;const bh=Math.ceil(Math.min(Hh*.12,64*sc)),c=q.c&&q.c.width===Math.ceil(W*2)&&q.c.height===bh?q.c:hcCan(W*2,bh),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
-  const grass=Wd.id=='meadow'||Wd.id=='jungle',dark=hcA('k',R.dark?.35:.2),tuft=hcC(Wd.top2);
-  for(let i=Math.floor(q.t0/90)-1;i<(q.t0+c.width/sc)/90+1;i++){const hsh=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;if(hsh<.3)continue;const px=(i*90+hsh*50-q.t0)*sc,r=(14+hsh*20)*sc;
-    x.fillStyle=dark;x.beginPath();x.ellipse(px,c.height+r*.2,r*1.4,r,0,Math.PI,0);x.fill();
-    if(grass||Wd.id=='snow'){x.fillStyle=Wd.id=='snow'?hcC('w2'):tuft;for(let k=-2;k<=2;k++){const bx=px+k*r*.45,ty=c.height-r*(.7-Math.abs(k)*.14);x.beginPath();x.moveTo(bx-3*sc,c.height-r*.25);x.lineTo(bx+k*2*sc,ty);x.lineTo(bx+3*sc,c.height-r*.25);x.fill()}}
-    else{x.fillStyle=hcA('w',.18);x.beginPath();x.ellipse(px-r*.4,c.height-r*.55,r*.35,r*.18,-.3,0,7);x.fill()}}
-  q.c=c;return(q.t0-camX*par)*sc}
-// a ground chunk: everything on the road that never moves, drawn once
-function hcChunk(R,H,k){let ch=R.chunks.get(k);if(ch)return ch;const C=H.C,Wd=HCW[H.wi],sc=R.sc,x0=k*HC_CW,x1=x0+HC_CW;
-  const gH=w0=>{const i=hcIx(C,w0);if(C.fl[i]&4){const b=C.bridges.find(q=>w0>=q.x0&&w0<=q.x1);if(b){const u=Math.min(1,(w0-b.x0)/40,(b.x1-w0)/40);return b.y-90*Math.max(0,u)}}return hcH(C,w0)};
-  let lo=1e9,hi=-1e9;for(let w0=x0-40;w0<=x1+40;w0+=10){const v=hcH(C,w0);lo=Math.min(lo,gH(w0),v);hi=Math.max(hi,v)}
-  const top=hi+180,bot=lo-240,c=hcCan(HC_CW*sc+2,(top-bot)*sc),x=c.getContext('2d'),X=w0=>(w0-x0)*sc,Y=y=>(top-y)*sc,DY=34*sc,hd=DY/2;
-  const pts=[];for(let w0=x0-30;w0<=x1+30;w0+=5)pts.push([X(w0),Y(gH(w0)),w0]);
-  x.beginPath();x.moveTo(pts[0][0],c.height+2);for(const[px,py]of pts)x.lineTo(px,py+hd);x.lineTo(pts[pts.length-1][0],c.height+2);x.closePath();
-  const pat=x.createPattern(texFor(H.wi),'repeat');try{pat.setTransform(new DOMMatrix().translateSelf(-x0*sc,top*sc).scaleSelf(sc*1.2,sc*1.2))}catch(e){}x.fillStyle=pat;x.fill();
-  x.fillStyle=hcC('k');x.globalAlpha=.12;x.fillRect(0,Y(lo)-20*sc,c.width,c.height);x.globalAlpha=1;
-  const wcol=hcC(Wd.water),wtop=hcC(Wd.pit=='lava'?'y':Wd.pit=='crater'?'e3':'c1');
-  const pool=(a,b,t,u)=>{if(b<x0-40||a>x1+40)return;x.fillStyle=wcol;x.fillRect(X(a),Y(t),(b-a)*sc,(t-u)*sc);x.strokeStyle=wtop;x.lineWidth=3*sc;x.beginPath();x.moveTo(X(a),Y(t));x.lineTo(X(b),Y(t));x.stroke();
-    x.fillStyle=hcA('w',.35);for(let w0=a+14;w0<b-10;w0+=46)x.fillRect(X(w0),Y(t)+5*sc,18*sc,2*sc)};
-  for(const p of C.pits)if(Wd.pit!='crater')pool(p.x0+4,p.x1-4,p.y-p.d*.5,p.y-p.d);
-  for(const b of C.bridges)pool(b.x0+20,b.x1-20,b.y-60,b.y-95);
-  x.lineJoin='round';const road=(w,col,dy)=>{x.lineWidth=w;x.strokeStyle=col;x.beginPath();let pen=false;for(const[px,py,w0]of pts){if(C.fl[hcIx(C,w0)]&5){pen=false;continue}pen?x.lineTo(px,py+dy):x.moveTo(px,py+dy);pen=true}x.stroke()};
-  // GFX-1: stones and pebbles in the earth (lit from the top left), then a dark lip just under the road so the top reads as a ledge
-  {const st=hcC(Wd.space?'e1':'e2'),hi=hcA('w',.35),sh=hcA('k',.18);for(let w0=Math.ceil((x0-40)/37)*37;w0<x1+40;w0+=37){const hs=Math.abs(Math.sin(w0*.0731)*43758.5453)%1;if(hs<.35)continue;
-    const gy=hcH(C,w0),d=30+hs*hs*170,r=(4+hs*9)*sc,px=X(w0+hs*20),py=Y(gy-d);if(py>c.height+r)continue;
-    x.fillStyle=sh;x.beginPath();x.ellipse(px+r*.2,py+r*.25,r*1.15,r*.8,0,0,7);x.fill();x.fillStyle=st;x.beginPath();x.ellipse(px,py,r*1.1,r*.75,0,0,7);x.fill();x.fillStyle=hi;x.beginPath();x.ellipse(px-r*.35,py-r*.3,r*.4,r*.22,-.3,0,7);x.fill()}}
-  road(DY+7*sc,hcA('k',.28),4*sc);
-  road(DY,hcC(Wd.top),0);road(5*sc,hcA('w',.45),-hd+2*sc);road(3*sc,hcC(Wd.top2),hd);
-  for(const s of C.soft){if(s.x1<x0-30||s.x0>x1+30)continue;const so=SOFT[s.k];x.strokeStyle=hcC(so.c);x.lineWidth=DY*.9;x.beginPath();let pen=false;for(let w0=Math.max(s.x0,x0-30);w0<=Math.min(s.x1,x1+30);w0+=6){if(C.fl[hcIx(C,w0)]&1){pen=false;continue}const py=Y(hcH(C,w0));pen?x.lineTo(X(w0),py):x.moveTo(X(w0),py);pen=true}x.stroke();
-    x.fillStyle=hcC(so.c2);for(let w0=s.x0+20;w0<s.x1;w0+=45)if(w0>x0-20&&w0<x1+20){x.beginPath();x.arc(X(w0),Y(hcH(C,w0))-4*sc,3.4*sc,0,7);x.fill()}
-    const mx=(s.x0+s.x1)/2;if(mx>=x0&&mx<x1){x.fillStyle=hcC(s.k=='ice'?'b3':'w');x.font=`bold ${13*sc}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(so.label,X(mx),Y(hcH(C,mx)+46))}}
-  for(const f of C.fords)pool(f.x0,f.x1,f.y,f.y-30);
-  for(const b of C.bridges){if(b.x1<x0-30||b.x0>x1+30)continue;x.fillStyle=hcC('n2');x.fillRect(X(b.x0),Y(b.y)-hd*.4,(b.x1-b.x0)*sc,hd*.9);x.fillStyle=hcC('n');for(let w0=b.x0;w0<b.x1;w0+=24)x.fillRect(X(w0)+1,Y(b.y)-hd*.4,22*sc-2,hd*.5);
-    x.strokeStyle=hcC('n3');x.lineWidth=4*sc;const n=Math.max(1,Math.round((b.x1-b.x0)/120));for(let j=0;j<=n;j++){const w0=b.x0+(b.x1-b.x0)*j/n;x.beginPath();x.moveTo(X(w0),Y(b.y)+hd*.5);x.lineTo(X(w0),Y(b.y)-46*sc);x.stroke()}
-    x.lineWidth=2*sc;x.beginPath();x.moveTo(X(b.x0),Y(b.y)-42*sc);x.quadraticCurveTo(X((b.x0+b.x1)/2),Y(b.y)-30*sc,X(b.x1),Y(b.y)-42*sc);x.stroke()}
-  for(const r of C.rocks){if(r.x1<x0-40||r.x0>x1+40)continue;const bx=X((r.x0+r.x1)/2),by=Y(r.y),rw=(r.x1-r.x0)/2*sc,rh=r.h*sc;x.fillStyle=hcC(Wd.space?'e':'e2');x.beginPath();x.ellipse(bx,by,rw*1.05,rh+3*sc,0,Math.PI,0);x.fill();
-    x.fillStyle=hcC(Wd.space?'e1':'e');x.beginPath();x.ellipse(bx-rw*.25,by-rh*.45,rw*.45,rh*.4,0,0,7);x.fill();if(Wd.id=='snow'){x.fillStyle=hcC('w');x.beginPath();x.ellipse(bx,by-rh*.85,rw*.6,rh*.25,0,Math.PI,0);x.fill()}}
-  if(Wd.id=='meadow'||Wd.id=='jungle'){x.fillStyle=hcC(Wd.top2);for(let w0=Math.ceil((x0-10)/22)*22;w0<x1+10;w0+=22){if(C.fl[hcIx(C,w0)]||C.sk[hcIx(C,w0)])continue;const px=X(w0),py=Y(hcH(C,w0))-hd+2*sc,t=(8+(Math.abs(Math.sin(w0*.37))*9))*sc;
-    x.beginPath();x.moveTo(px-4*sc,py);x.lineTo(px+((w0/22)%2?2:-2)*sc,py-t);x.lineTo(px+1*sc,py);x.lineTo(px+5*sc,py-t*.65);x.lineTo(px+5*sc,py);x.fill()}}
-  if(Wd.prop)for(let i=Math.floor((x0-120)/230);i<(x1+120)/230;i++){if((i*13)%5<2)continue;const w0=i*230+((i*57)%90);if(w0<200||C.fl[hcIx(C,w0)]||C.fl[hcIx(C,w0+60)]||C.fl[hcIx(C,w0-60)])continue;hcProp(x,Wd.prop,X(w0),Y(hcH(C,w0))-hd+2*sc,sc*1.15,i+3)}
-  ch={c,top,bot};R.chunks.set(k,ch);
-  for(const kk of R.chunks.keys())if(kk<k-6||kk>k+6)R.chunks.delete(kk);
-  return ch}
+// a layer strip (HART.strip): made once, placed for the camera; q.top moves a little with the camera's height
+function hcStrip(R,H,q,camX){return HART.strip(R,H,q,camX)}
+// G-HC3: the foreground strip: the world's plants and stones at the bottom edge, passing faster than the road (HART.fore)
+function hcFore(R,H,camX){return HART.fore(R,H,camX)}
+// a ground chunk: everything on the road that never moves, drawn once (HART.chunk)
+function hcChunk(R,H,k){return HART.chunk(R,H,k)}
 // small sprites (drawn once per screen size): a soft dot per colour, a bolt, a fuel can, the car body and its wheel
-function hcDot(R,col){const k='d'+col;if(R.spr[k])return R.spr[k];const c=hcCan(32,32),x=c.getContext('2d');x.fillStyle=hcC(col);x.beginPath();x.arc(16,16,15,0,7);x.fill();return R.spr[k]=c}
+function hcDot(R,col){return HART.bit(R,'dot',col)}
 function hcSpr(R,k,w,h,draw){if(R.spr[k])return R.spr[k];const c=hcCan(w,h);draw(c.getContext('2d'),c.width,c.height);return R.spr[k]=c}
 // the car body; GFX-PET: with the rig, the back layer (.front: the front layer, .seat: the driver's [x, y, r] in body units)
 function hcBody(R,H){const rig=typeof PETRIG!='undefined',P=rig?null:hcPetSpr(),k='body'+H.veh+H.paint+(H.top||'')+(P&&P.c?1:0)+(rig?'r':'');if(R.spr[k])return R.spr[k];const V=VEH[H.veh]||VEH.jeep,sc=R.sc,w=(V.L+160)*sc,h=170*sc;
@@ -1905,22 +1852,36 @@ function hcDriver(H,R,dt){const b=hcBody(R,H),st=b.seat;if(!st||typeof PETRIG=='
   g.look(1,air?.5:-Math.max(-.6,Math.min(.6,ang*1.5)));g.update(dt,H.calm);return g}
 // the driver between the body's two layers, in the body's frame (canvas pixels, origin at the body's origin): a little bigger than
 // the old still picture, so head and shoulders fill the window and its face reads
-function hcDriverDraw(x,b,g,sc){const[cx,cy,r]=b.seat;x.save();x.beginPath();x.rect((cx-r*1.7)*sc,(cy-r*1.9)*sc,r*3.4*sc,r*2.6*sc);x.clip();g.draw(x,cx*sc,(cy+r*1.9)*sc,r*4.4*sc);x.restore()}
-// the sun (or the moon, or the Earth seen from the Moon) and the clouds, just after the sky
-function hcSun(x,R,wx,Wd){const H=HC,W=R.W,Hh=R.Hh,sc=R.sc,T=H.calm?0:H.t;
-  if(Wd.space){const ex=W*.8,ey=Hh*.17,er=34*sc;x.fillStyle=hcC('b');x.beginPath();x.arc(ex,ey,er,0,7);x.fill();x.fillStyle=hcC('g');x.beginPath();x.ellipse(ex-er*.3,ey-er*.2,er*.35,er*.5,.4,0,7);x.ellipse(ex+er*.4,ey+er*.3,er*.3,er*.25,0,0,7);x.fill();return}
-  if(R.dark){x.fillStyle=hcC('m');x.beginPath();x.arc(W*.82,Hh*.15,26*sc,0,7);x.fill();x.fillStyle=hcC(R.skyCols[0]);x.beginPath();x.arc(W*.82+10*sc,Hh*.15-6*sc,24*sc,0,7);x.fill()}
-  else if(wx!='rain'&&wx!='ash'){const sx0=W*.84,sy0=Hh*.14,r0=40*sc;x.fillStyle=hcA(wx=='dusk'?'o1':'y1',.5);x.beginPath();x.arc(sx0,sy0,r0*1.6,0,7);x.fill();x.fillStyle=hcC(wx=='dusk'?'o':'y');x.beginPath();x.arc(sx0,sy0,r0,0,7);x.fill()}
-  x.globalAlpha=wx=='night'?.25:.9;for(let i=0;i<5;i++){const px=((i*420-H.camX*.08*sc-T*12*R.dpr)%(W+300)+W+300)%(W+300)-150;x.drawImage(R.cloud,Math.round(px),Math.round(Hh*(.06+(i%3)*.08)))}x.globalAlpha=1}
+function hcDriverDraw(x,b,g,sc){const[cx,cy,r]=b.seat,q=hcSeatBox(b.seat);x.save();x.beginPath();x.rect(q[0]*sc,q[1]*sc,(q[2]-q[0])*sc,(q[3]-q[1])*sc);x.clip();g.draw(x,cx*sc,(cy+r*1.9)*sc,r*4.4*sc);x.restore()}
+// HERO-HILL: the 2D look's car as one picture: the body's back layer, the driver, the front layer, put together every other frame
+// (copies 1:1 and the rig's parts at 30 a second), so a frame turns one picture with the car's tilt, not three
+function hcCarPic(R,H,body,sc){if(!body.front)return body;let c=R.carc;if(!c||c.width!=body.width||c.height!=body.height||R.carB!==body){c=R.carc=hcCan(body.width,body.height);R.carB=body;R.carN=0}
+  if(R.carN++%2)return c;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(body,0,0);
+  if(H.rig&&H.rig.ready){x.save();x.translate(body.ox,body.oy);hcDriverDraw(x,body,H.rig,sc);x.restore()}x.drawImage(body.front,0,0);return c}
+// the sun with its glow (or the moon, or the Earth seen from the Moon) and the drifting clouds, just after the sky's strip
+function hcSun(x,R,wx,Wd){const H=HC,W=R.W,Hh=R.Hh,sc=R.sc,T=H.calm?0:H.t,sn=R.sun===undefined?(R.sun=HART.sun(R.A,sc)):R.sun;
+  if(sn)x.drawImage(sn.c,Math.round(W*sn.x-sn.c.width/2),Math.round(Hh*sn.y-sn.c.height/2));
+  const cl=HART.clouds(R);if(!cl)return;x.globalAlpha=cl.al;
+  for(let i=0;i<5;i++){const a=cl.at[i],p=hcCloudAt(H,R,a,i,T);x.drawImage(cl.c,a[0],a[1],a[2],a[3],Math.round(p[0]),Math.round(p[1]),a[2],a[3])}x.globalAlpha=1}
+// where cloud i (a: its box in the clouds' canvas) is at time T: each drifts at its own speed and moves a little with the camera
+const hcCloudAt=(H,R,a,i,T)=>{const sp=R.W+a[2]+60*R.sc;return[(((i*.23+.07)*sp-H.camX*(.03+(i%2)*.025)*R.sc-T*(5+(i%3)*4)*R.dpr)%sp+sp)%sp-a[2],R.Hh*(.03+((i*7)%5)*.05)]};
 function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2,ang=hcAng(H);
   if(Math.abs(x.canvas.width-x.canvas.clientWidth*dpr)>2)H.size();
-  const R=hcRC(H,W,Hh,dpr),sc=R.sc,sp=H.speed||0,T=H.calm?0:H.t;
-  if(H.camX==null){H.camX=cx;H.camY=cy}
-  H.camX+=(cx+W*.1/sc-H.camX)*.09;H.camY+=(cy+30-H.camY)*.07;if(H.shake>0)H.shake-=1/60;
-  const sh=H.shake>0&&!H.calm?Math.round((Math.random()-.5)*14*H.shake*dpr):0;
-  const SX=wxp=>(wxp-H.camX)*sc+W*.38+sh,SY=wy=>Hh*R.base-(wy-H.camY)*sc+sh,WX=sx=>(sx-W*.38)/sc+H.camX;H.sk=sc;H.sx0=W*.38+sh;H.sy0=Hh*R.base+sh;
-  {const now=performance.now(),fdt=H.lastF?(now-H.lastF)/1000:0;H.lastF=now;if(typeof JFX!='undefined'){H.fxp=H.fxp||JFX.pool(30);H.fxp.frame(fdt);H.pcap=H.fxp.cap}
-   const gas=!!H.gas;if(gas&&!H.gas0&&(H.speed||0)<80&&!H.calm)H.ant=.16;H.gas0=gas;H.ant=Math.max(0,(H.ant||0)-fdt);hcDriver(H,R,fdt)}
+  const R=hcRC(H,W,Hh,dpr),sc=R.sc,sp=H.speed||0,T=H.calm?0:H.t,glOn=!!(H.gl&&!H.gl.off);
+  if(H.camX==null){H.camX=cx;H.camY=cy;H.zm=1;H.ld=0;H.pit=0;H.sus=[0,0,0,0]}
+  const now=performance.now(),fdt=H.lastF?Math.min(.1,(now-H.lastF)/1000):0,f60=fdt*60;H.lastF=now;
+  // HERO-HILL: the camera looks further ahead the faster the car goes; the 3D look also steps back a little at speed and in the
+  // air (the 2D look copies its cached pictures 1:1, so it keeps its scale). Calm mode: a steady camera
+  {const u=Math.min(1,sp/(H.maxV*1.05));H.ld+=((H.calm?.35:u)-H.ld)*Math.min(1,.04*f60);H.zm+=((glOn&&!H.calm?1-.15*u-(H.air>.3?.04:0):1)-H.zm)*Math.min(1,.035*f60)}
+  H.camX+=(cx+W*(.07+.13*H.ld)/sc-H.camX)*Math.min(1,.09*f60);H.camY+=(cy+30-H.camY)*Math.min(1,.07*f60);if(H.shake>0)H.shake-=1/60;
+  const sh=H.shake>0&&!H.calm?Math.round((Math.random()-.5)*14*H.shake*dpr):0,zm=glOn?H.zm:1,zs=sc*zm;
+  const SX=wxp=>(wxp-H.camX)*sc+W*.38+sh,SY=wy=>Hh*R.base-(wy-H.camY)*sc+sh,WX=sx=>(sx-W*.38)/zs+H.camX;H.sk=zs;H.sx0=W*.38+sh;H.sy0=Hh*R.base+sh;
+  {if(typeof JFX!='undefined'){H.fxp=H.fxp||JFX.pool(30);H.fxp.frame(fdt);H.pcap=H.fxp.cap}
+   const gas=!!H.gas;if(gas&&!H.gas0&&(H.speed||0)<80&&!H.calm)H.ant=.16;H.gas0=gas;H.ant=Math.max(0,(H.ant||0)-fdt);hcDriver(H,R,fdt);
+   // the suspension, drawing only: each wheel hangs down in the air and springs back on the ground; the body squats on the gas
+   // and dips on the brake (H.pit). None of it in calm mode
+   const su=H.sus,dn=H.calm?0:1;for(let j=0;j<2;j++){const wh=j?H.w2:H.w1,tg=wh.g?0:6*dn;su[j+2]+=((tg-su[j])*170-su[j+2]*15)*fdt;su[j]=Math.max(-4,Math.min(8,su[j]+su[j+2]*fdt))}
+   H.pit+=((H.calm||!(H.w1.g||H.w2.g)?0:H.brake&&sp>40?.055:H.gas&&H.fuel>0?-.04*(1-Math.min(1,sp/H.maxV)*.6):0)-H.pit)*Math.min(1,.14*f60)}
   // GL-01: the 3D look draws the sky, ranges, ground and car on its own canvas; this one is cleared and carries the rest
   const gl=!!(H.gl&&!H.gl.off&&hcGlFrame(H,W,Hh,dpr,sh)),left=WX(0)-80,right=WX(W)+80;
   if(typeof FPS!='undefined')FPS.tag=gl?'3D':'2D'; // GL-01: the speed box says which look is drawing
@@ -1929,62 +1890,65 @@ function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w
   // sky, clouds, parallax strips
   for(const q of R.lay){const l=hcStrip(R,H,q,H.camX);x.drawImage(q.c,Math.round(l),q.top);if(q.sky)hcSun(x,R,wx,Wd)}
   // the ground: cached chunks, and plain earth under them
-  const dirt=hcC(Wd.dirt2);
+  const dirt=HART.css(HART.mx(R.A.tone(Wd.dirt),'k',.5));
   for(let k=Math.floor(WX(0)/HC_CW);k<=Math.floor(WX(W)/HC_CW);k++){const ch=hcChunk(R,H,k),px=Math.round(SX(k*HC_CW)),py=Math.round(SY(ch.top));x.drawImage(ch.c,px,py);
     const yb=py+ch.c.height;if(yb<Hh){x.fillStyle=dirt;x.fillRect(px,yb-1,ch.c.width,Hh-yb+1)}}}
   x.textAlign='center';x.textBaseline='middle';
+  // the 3D look's step back: the small things on this canvas are drawn through the same zoom, about the camera's point
+  if(zm!==1)x.setTransform(zm,0,0,zm,(W*.38+sh)*(1-zm),(Hh*R.base+sh)*(1-zm));
   if(gl)hcGlLabels(x,H,SX,SY,left,right,sc);
   // checkpoints, the finish, the best
   C.cps.forEach((cpx,k)=>{if(!k||cpx<left||cpx>right)return;hcFlag(x,SX(cpx),SY(hcH(C,cpx)),sc,k<=H.cpi?'g':'o',C.endless?Math.round((cpx-60)/20)+' m':'')});
   if(H.best>5){const bx=60+H.best*20;if(bx>left&&bx<right)hcFlag(x,SX(bx),SY(hcH(C,bx)),sc*1.2,'y','Best')}
   if(H.dayX&&H.dayX>left&&H.dayX<right)hcFlag(x,SX(H.dayX),SY(hcH(C,H.dayX)),sc*1.3,H.dayHit?'g':'y','Today');
-  if(C.fin!=null&&C.fin>left&&C.fin<right+200){const fin=hcSpr(R,'fin',120*sc,200*sc,(y,w,h)=>{const s=sc,px=w/2,ht=150*s;y.fillStyle=hcC('e1');y.fillRect(px-50*s,h-ht,8*s,ht);y.fillRect(px+42*s,h-ht,8*s,ht);
-      for(let r=0;r<2;r++)for(let c=0;c<10;c++){y.fillStyle=hcC((r+c)%2?'k':'w');y.fillRect(px-50*s+c*10*s,h-ht-20*s+r*10*s,10*s,10*s)}
-      y.fillStyle=hcC('r');rr(y,px-46*s,h-ht-48*s,92*s,26*s,6*s);y.fill();y.fillStyle=hcC('w');y.font=`bold ${17*s}px sans-serif`;y.textAlign='center';y.textBaseline='middle';y.fillText('FINISH',px,h-ht-35*s)});
-    x.drawImage(fin,Math.round(SX(C.fin)-fin.width/2),Math.round(SY(hcH(C,C.fin))-fin.height))}
+  if(C.fin!=null&&C.fin>left&&C.fin<right+200){const fin=HART.spr(R,'gate',150,220);x.drawImage(fin,Math.round(SX(C.fin)-fin.width/2),Math.round(SY(hcH(C,C.fin))-fin.height))}
   // pick-ups
-  const can=hcSpr(R,'fuel',56*sc,56*sc,(y,w,h)=>{const px=w/2,py=h/2,s=sc;y.fillStyle=hcA('y',.35);y.beginPath();y.arc(px,py,26*s,0,7);y.fill();y.fillStyle=hcC('r2');rr(y,px-12*s,py-14*s,24*s,30*s,4*s);y.fill();
-    y.fillStyle=hcC('y');y.font=`bold ${14*s}px sans-serif`;y.textAlign='center';y.textBaseline='middle';y.fillText('F',px,py+2*s);y.strokeStyle=hcC('r3');y.lineWidth=3*s;y.beginPath();y.moveTo(px-6*s,py-14*s);y.lineTo(px-6*s,py-20*s);y.lineTo(px+6*s,py-20*s);y.stroke()});
-  for(let k=0;k<C.fuel.length;k++){const fx=C.fuel[k];if(fx<left||fx>right||H.took.has('f'+k))continue;x.drawImage(can,Math.round(SX(fx)-can.width/2),Math.round(SY(hcH(C,fx)+H.R+22+Math.sin(T*3)*4)-can.height/2))}
+  const can=HART.spr(R,'can',60,60);
+  for(let k=0;k<C.fuel.length;k++){const fx=C.fuel[k];if(fx<left||fx>right||H.took.has('f'+k))continue;x.drawImage(can,Math.round(SX(fx)-can.width/2),Math.round(SY(hcH(C,fx)+H.R+24+Math.sin(T*3)*4)-can.height/2))}
   if(H.A.ball)for(let k=0;k<C.balloons.length;k++){const bx=C.balloons[k];if(bx<left||bx>right||H.took.has('a'+k))continue;hcBalloons(x,SX(bx),SY(hcH(C,bx)+60+Math.sin(T*2)*6),sc)}
-  for(const z of C.looks){if(z.x1<left||z.x0>right)continue;const on=H.stopped,lk=hcSpr(R,'look'+(on?1:0),120*sc,120*sc,(y,w,h)=>{const s=sc,px=w/2;y.fillStyle=hcC('n2');y.fillRect(px-4*s,h-70*s,8*s,70*s);
-      y.fillStyle=hcC(on?'g3':'b2');rr(y,px-52*s,h-112*s,104*s,44*s,8*s);y.fill();y.fillStyle=hcC('w');y.font=`bold ${16*s}px sans-serif`;y.textAlign='center';y.textBaseline='middle';y.fillText('LOOKOUT',px,h-90*s)});
-    x.fillStyle=hcA(on?'g':'b',.35);for(let q=z.x0;q<z.x1;q+=20){const a=SX(q),b=SY(hcH(C,q)),c=SX(q+12),d=SY(hcH(C,q+12));x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineTo(c,d+6*sc);x.lineTo(a,b+6*sc);x.fill()}
+  for(const z of C.looks){if(z.x1<left||z.x0>right)continue;const on=H.stopped,lk=HART.spr(R,'sign',130,130,on);
+    x.fillStyle=hcA(on?'g':'b',.4);for(let q=z.x0;q<z.x1;q+=20){const a=SX(q),b=SY(hcH(C,q)),c=SX(q+12),d=SY(hcH(C,q+12));x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineTo(c,d+6*sc);x.lineTo(a,b+6*sc);x.fill()}
     const mx=(z.x0+z.x1)/2;x.drawImage(lk,Math.round(SX(mx)-lk.width/2),Math.round(SY(hcH(C,mx))-lk.height))}
-  for(let k=0;k<C.stars.length;k++){const s=C.stars[k];if(s.x<left||s.x>right||H.took.has('s'+k))continue;hcStarD(x,SX(s.x),SY(s.y),18*sc*(1+Math.sin(T*4)*.08))}
-  for(const px of C.pads){if(px<left||px>right)continue;x.fillStyle=hcC('o');for(let j=0;j<3;j++){const ax=SX(px+j*20),ay=SY(hcH(C,px+j*20));x.beginPath();x.moveTo(ax,ay-14*sc);x.lineTo(ax+12*sc,ay-8*sc);x.lineTo(ax,ay-2*sc);x.fill()}}
-  const nut=hcSpr(R,'nut',28*sc,28*sc,(y,w,h)=>{const px=w/2,py=h/2,s=sc;y.fillStyle=hcC('y');y.strokeStyle=hcC('y3');y.lineWidth=2.5*s;y.beginPath();for(let q=0;q<6;q++){const a=q*1.047+.5;y[q?'lineTo':'moveTo'](px+Math.cos(a)*11*s,py+Math.sin(a)*11*s)}y.closePath();y.fill();y.stroke();
-    y.fillStyle=hcC('y3');y.beginPath();y.arc(px,py,4*s,0,7);y.fill();y.fillStyle=hcA('w',.7);y.beginPath();y.arc(px-4*s,py-4*s,2*s,0,7);y.fill()});
-  for(let j=Math.max(0,H.ci-3);j<C.coins.length;j++){const o=C.coins[j];if(o.x>right)break;if(o.x<left||H.took.has(j))continue;x.drawImage(nut,Math.round(SX(o.x)-nut.width/2),Math.round(SY(o.y)+Math.sin(T*4+j)*3*sc-nut.height/2))}
+  for(let k=0;k<C.stars.length;k++){const s=C.stars[k];if(s.x<left||s.x>right||H.took.has('s'+k))continue;const st=HART.spr(R,'star',60,60),z=1+Math.sin(T*4)*.08;x.drawImage(st,SX(s.x)-st.width*z/2,SY(s.y)-st.height*z/2,st.width*z,st.height*z)}
+  for(const px of C.pads){if(px<left||px>right)continue;for(let j=0;j<3;j++){const ax=SX(px+j*20),ay=SY(hcH(C,px+j*20)),u=H.calm?1:.55+.45*Math.sin(T*9-j*1.3);x.fillStyle=hcA('y1',.5*u);x.beginPath();x.moveTo(ax-3*sc,ay-18*sc);x.lineTo(ax+16*sc,ay-8*sc);x.lineTo(ax-3*sc,ay+2*sc);x.fill();x.fillStyle=hcC('o');x.beginPath();x.moveTo(ax,ay-14*sc);x.lineTo(ax+12*sc,ay-8*sc);x.lineTo(ax,ay-2*sc);x.fill()}}
+  // bolts: gold nuts that turn as they hover (still in calm mode); each step of the turn is its own sprite, copied 1:1
+  for(let j=Math.max(0,H.ci-3);j<C.coins.length;j++){const o=C.coins[j];if(o.x>right)break;if(o.x<left||H.took.has(j))continue;const nut=HART.turn(R,'nut',40,40,H.calm?0:Math.floor(T*7+j*1.3)%6);x.drawImage(nut,Math.round(SX(o.x)-nut.width/2),Math.round(SY(o.y)+Math.sin(T*4+j)*3*sc-nut.height/2))}
   if(H.pops.length){x.fillStyle=hcC('y');x.strokeStyle=hcC('n3');x.lineWidth=3*sc;x.font=`bold ${16*sc}px sans-serif`;for(const p of H.pops){x.globalAlpha=Math.min(1,p.l*2);x.strokeText('+1',SX(p.x),SY(p.y));x.fillText('+1',SX(p.x),SY(p.y))}x.globalAlpha=1}
-  for(let pi=0,pn=H.parts.length+(H.jp?H.jp.length:0);pi<pn;pi++){const d=pi<H.parts.length?H.parts[pi]:H.jp[pi-H.parts.length];x.globalAlpha=Math.max(0,Math.min(1,d.l*1.4))*(d.smoke?.5:1);if(d.star)hcStarD(x,SX(d.x),SY(d.y),7*sc);else{const r=(d.smoke?d.s+(.8-d.l)*18:d.s)*sc;x.drawImage(hcDot(R,d.c),SX(d.x)-r,SY(d.y)-r,r*2,r*2)}}x.globalAlpha=1;
+  // bits: shaped and lit (HART.bitAt: each kept at a few sizes and copied 1:1): puffs grow as they fade
+  for(let pi=0,pn=H.parts.length+(H.jp?H.jp.length:0);pi<pn;pi++){const d=pi<H.parts.length?H.parts[pi]:H.jp[pi-H.parts.length];x.globalAlpha=Math.max(0,Math.min(1,d.l*1.6))*(d.smoke?.55:1);if(d.star)hcStarD(x,SX(d.x),SY(d.y),7*sc);
+    else{const kd=d.k||(d.smoke?'puff':'dot'),r=(kd=='puff'?d.s*1.5+(.8-Math.min(.8,d.l))*(d.smoke?20:26):d.s*1.3)*sc,b=HART.bitAt(R,kd,d.c,r*2);x.drawImage(b,Math.round(SX(d.x)-b.width/2),Math.round(SY(d.y)-b.height/2))}}x.globalAlpha=1;
   if(H.boss)hcRivalDraw(x,R,H,SX,SY,sc,left,right,T); // G-MOVES: the rival (both looks draw it here, behind the car)
   // the car from its sprites (it blinks while it starts again); in the 3D look only its balloons are drawn here
   if(gl){if(H.ballT>0&&(H.crashT<=0||Math.floor(H.crashT*8)%2)){const lift=H.R+6,bx=SX(cx)-Math.sin(ang)*lift*sc,by=SY(cy)-Math.cos(ang)*lift*sc;hcBalloons(x,bx,by-90*sc,sc,bx,by-40*sc)}}
-  else if(H.crashT<=0||Math.floor(H.crashT*8)%2){const dist=Math.max(0,(cy-hcH(C,cx))*sc);x.globalAlpha=Math.max(.05,.25-dist/600);x.drawImage(hcDot(R,'k'),SX(cx)-64*sc,SY(hcH(C,cx))-5*sc,128*sc,14*sc);x.globalAlpha=1;
+  else if(H.crashT<=0||Math.floor(H.crashT*8)%2){const dist=Math.max(0,(cy-hcH(C,cx))*sc),V=VEH[H.veh]||VEH.jeep,sd=hcSpr(R,'shd'+H.veh,(V.L+70)*sc,22*sc,(y,w,h)=>y.drawImage(HART.bit(R,'puff','k'),0,0,w,h));x.globalAlpha=Math.max(.12,.55-dist/420);x.drawImage(sd,Math.round(SX(cx)-sd.width/2),Math.round(SY(hcH(C,cx))-9*sc));x.globalAlpha=1;
     const lift=H.R+6,bx=SX(cx)-Math.sin(ang)*lift*sc,by=SY(cy)-Math.cos(ang)*lift*sc;
     if(H.ballT>0)hcBalloons(x,bx,by-90*sc,sc,bx,by-40*sc);
-    const body=hcBody(R,H);x.save();x.translate(bx,by);x.rotate(-ang);x.translate(0,-H.bob*sc);{const q=H.sq||0;if(q)x.scale(1+.08*q,1-.15*q);if(H.ant>0)x.rotate(-.05*Math.sin(H.ant/.16*Math.PI))}x.drawImage(body,-body.ox,-body.oy);
-    if(body.front){if(H.rig&&H.rig.ready)hcDriverDraw(x,body,H.rig,sc);x.drawImage(body.front,-body.ox,-body.oy)}
-    if(H.crates){x.scale(sc,sc);const cp={jeep:[-44,-18],buggy:[-30,-12],monster:[-50,-30],bike:[-26,-20],tractor:[14,-26],bus:[-30,-50]}[H.veh]||[-40,-18];
-      for(let i=0;i<H.crates;i++){const ox=cp[0]+(i==2?9:i*18),oy=cp[1]-(i==2?17:0)-17;x.fillStyle=hcC('n');x.strokeStyle=hcC('n3');x.lineWidth=2;x.fillRect(ox,oy,17,17);x.strokeRect(ox,oy,17,17);x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+17,oy+17);x.moveTo(ox+17,oy);x.lineTo(ox,oy+17);x.stroke()}}
+    const body=hcBody(R,H),q=H.sq||0,su=H.sus;x.save();x.translate(bx,by);x.rotate(-ang);x.save();x.translate(0,-H.bob*sc);x.rotate(H.pit);{if(q)x.scale(1+.08*q,1-.15*q);if(H.ant>0)x.rotate(-.05*Math.sin(H.ant/.16*Math.PI))}x.drawImage(hcCarPic(R,H,body,sc),-body.ox,-body.oy);
+    if(H.crates){x.scale(sc,sc);const cp={jeep:[-46,-27],buggy:[-30,-12],monster:[-50,-30],bike:[-26,-20],tractor:[14,-26],bus:[-30,-50]}[H.veh]||[-40,-18];
+      for(let i=0;i<H.crates;i++){const ox=cp[0]+(i==2?9:i*18),oy=cp[1]-(i==2?17:0)-17;x.fillStyle=hcC('n');x.strokeStyle=hcC('n3');x.lineWidth=2;x.fillRect(ox,oy,17,17);x.strokeRect(ox,oy,17,17);x.fillStyle=hcA('w',.3);x.fillRect(ox+1,oy+1,15,3);x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+17,oy+17);x.moveTo(ox+17,oy);x.lineTo(ox,oy+17);x.stroke()}}
     x.restore();
-    const V=VEH[H.veh]||VEH.jeep,wr=V.R*sc,wh=hcSpr(R,'wh'+H.veh+H.paint+(H.rim||''),wr*2+8*sc,wr*2+8*sc,(y,w,h)=>wheel(y,w/2,h/2,0,sc,0,0,0,H.paint,V.R,H.rim)),c0=Math.cos(-ang),s0=Math.sin(-ang),wy=V.R+6;
-    [[-V.L/2,H.w1.rot],[V.L/2,H.w2.rot]].forEach(([ox,rot])=>{const px=bx+(ox*c0-wy*s0)*sc,py=by+(ox*s0+wy*c0)*sc;x.save();x.translate(px,py);x.rotate(rot);x.drawImage(wh,-wh.width/2,-wh.height/2);x.restore()})}
+    // the wheels on their springs: they hang lower in the air and flatten a little under the load of a landing
+    const wr=V.R*sc,wh=hcSpr(R,'wh'+H.veh+H.paint+(H.rim||''),wr*2+12*sc,wr*2+12*sc,(y,w,h)=>wheel(y,w/2,h/2,0,sc,0,0,0,H.paint,V.R,H.rim)),wy=V.R+6,fl=H.calm?0:.035+.11*q;
+    [[-V.L/2,H.w1.rot,su[0]],[V.L/2,H.w2.rot,su[1]]].forEach(([ox,rot,dz])=>{x.save();x.translate(ox*sc,(wy+dz+V.R*fl)*sc);x.scale(1+fl*.7,1-fl);x.rotate(rot+ang);x.drawImage(wh,-wh.width/2,-wh.height/2);x.restore()});
+    x.restore()}
+  if(zm!==1)x.setTransform(1,0,0,1,0,0);
   // the foreground strip (in front of the earth at the bottom)
   if(!gl){const l=hcFore(R,H,H.camX);x.drawImage(R.fore.c,Math.round(l),Hh-R.fore.c.height)}
   // weather: one path a frame
   if(wx=='rain'||wx=='snow'||wx=='ash'||wx=='dust'){const n=wx=='rain'?70:50,fall=wx=='rain'?520:wx=='dust'?30:90,drift=wx=='dust'?-260:-40;x.fillStyle=x.strokeStyle=hcC(wx=='ash'?'e3':wx=='dust'?'t':'w');x.globalAlpha=wx=='rain'?.55:.8;x.lineWidth=1.5*dpr;x.beginPath();
-    for(let i=0;i<n;i++){const px=(((i*97.3+T*drift*dpr-H.camX*sc*.6)%W)+W)%W,py=(((i*61.7+T*fall*dpr)%Hh)+Hh)%Hh;if(wx=='rain'){x.moveTo(px,py);x.lineTo(px-3*dpr,py+12*dpr)}else x.rect(px,py,3*dpr,3*dpr)}
+    for(let i=0;i<n;i++){const px=(((i*97.3+T*drift*dpr-H.camX*sc*.6)%W)+W)%W,py=(((i*61.7+T*fall*dpr)%Hh)+Hh)%Hh;if(wx=='rain'){x.moveTo(px,py);x.lineTo(px-3*dpr,py+12*dpr)}else{const z=(2+(i%3))*dpr;x.rect(px,py,z,z)}}
     wx=='rain'?x.stroke():x.fill();x.globalAlpha=1}
+  // embers rising over the volcano (a few squares in one path; still in calm mode)
+  if(R.A.embers&&wx!='rain'){x.fillStyle=hcC('o1');x.globalAlpha=.8;x.beginPath();for(let i=0;i<16;i++){const px=(((i*137.3-T*(14+i%5*6)*dpr-H.camX*sc*.2)%W)+W)%W,py=Hh-(((i*83.1+T*(26+i%4*9)*dpr)%(Hh*.8))+Hh*.8)%(Hh*.8),z=(1.6+(i%3))*dpr;x.rect(px+Math.sin(T*2+i)*6*dpr,py,z,z)}x.fill();x.globalAlpha=1}
   // night: the dark is one shape with holes for the headlights and the glow round the car
-  if(wx=='night'){const vx=SX(cx),vy=SY(cy)-20*sc,dx=Math.cos(ang),dy=-Math.sin(ang),L1=520*sc,s2=.42;x.fillStyle=hcA('sc-night',.72);x.beginPath();x.rect(0,0,W,Hh);
-    x.moveTo(vx+dx*30*sc,vy+dy*30*sc);x.lineTo(vx+(dx*Math.cos(s2)-dy*Math.sin(s2))*L1,vy+(dy*Math.cos(s2)+dx*Math.sin(s2))*L1);x.lineTo(vx+(dx*Math.cos(-s2)-dy*Math.sin(-s2))*L1,vy+(dy*Math.cos(-s2)+dx*Math.sin(-s2))*L1);x.closePath();
-    x.moveTo(vx+110*sc,vy);x.arc(vx,vy,110*sc,0,7);x.fill('evenodd');x.fillStyle=hcA('sc-night',.3);x.beginPath();x.moveTo(vx+110*sc,vy);x.arc(vx,vy,110*sc,0,7);x.fill()}
-  // speedometer
-  const gr=Math.min(W,Hh)*.085,gx=W/2,gy=Hh-gr*.55-10*dpr,spd=Math.round(sp/20*3.6),fr=Math.min(1,sp/(H.maxV*1.15));
-  x.fillStyle=hcA('k',.65);x.beginPath();x.arc(gx,gy,gr,Math.PI,0);x.fill();x.lineWidth=gr*.12;x.strokeStyle=hcC(sp/H.maxV>.85?'r':'g');x.beginPath();x.arc(gx,gy,gr*.82,Math.PI,Math.PI+Math.PI*fr);x.stroke();
-  x.fillStyle=hcC('w');x.font=`bold ${gr*.38}px sans-serif`;x.fillText(spd,gx,gy-gr*.28);x.font=`${gr*.18}px sans-serif`;x.fillText('km/h',gx,gy-gr*.02);
+  if(wx=='night'){const vx=W*.38+sh+(cx-H.camX)*zs,vy=Hh*R.base+sh-(cy-H.camY)*zs-20*zs,dx=Math.cos(ang),dy=-Math.sin(ang),L1=520*zs,s2=.42;x.fillStyle=hcA('sc-night',.62);x.beginPath();x.rect(0,0,W,Hh);
+    x.moveTo(vx+dx*30*zs,vy+dy*30*zs);x.lineTo(vx+(dx*Math.cos(s2)-dy*Math.sin(s2))*L1,vy+(dy*Math.cos(s2)+dx*Math.sin(s2))*L1);x.lineTo(vx+(dx*Math.cos(-s2)-dy*Math.sin(-s2))*L1,vy+(dy*Math.cos(-s2)+dx*Math.sin(-s2))*L1);x.closePath();
+    x.moveTo(vx+120*zs,vy);x.arc(vx,vy,120*zs,0,7);x.fill('evenodd');x.fillStyle=hcA('sc-night',.26);x.beginPath();x.moveTo(vx+120*zs,vy);x.arc(vx,vy,120*zs,0,7);x.fill()}
+  // speedometer: the dial is a sprite (HART.dial); the needle, the lit part of the band and the number are drawn each frame
+  const gr=Math.round(Math.min(W,Hh)*.09),gx=W/2,gy=Hh-Math.round(8*dpr),spd=Math.round(sp/20*3.6),fr=Math.min(1,sp/(H.maxV*1.15)),dl=HART.dial(R,gr),na=Math.PI+Math.PI*fr;
+  x.drawImage(dl,Math.round(gx-dl.width/2),Math.round(gy-dl.height+4));x.lineWidth=gr*.1;x.strokeStyle=hcC(sp/H.maxV>.85?'r':fr>.55?'y':'g');x.beginPath();x.arc(gx,gy,gr*.84,Math.PI,na);x.stroke();
+  x.strokeStyle=hcC('w');x.lineWidth=gr*.05;x.lineCap='round';x.beginPath();x.moveTo(gx+Math.cos(na)*gr*.62,gy+Math.sin(na)*gr*.62);x.lineTo(gx+Math.cos(na)*gr*.94,gy+Math.sin(na)*gr*.94);x.stroke();x.lineCap='butt';
+  x.fillStyle=hcC('w');x.font=`bold ${gr*.4}px sans-serif`;x.fillText(spd,gx,gy-gr*.3);x.font=`${gr*.18}px sans-serif`;x.fillText('km/h',gx,gy-gr*.04);
   hcHud(H)}
 function hcBalloons(x,px,py,sc,tx,ty){const cols=['r','y','b'];x.strokeStyle=hcC('e2');x.lineWidth=1.5*sc;for(let i=0;i<3;i++){const bx=px+(i-1)*16*sc,by=py-(i==1?10:0)*sc;x.beginPath();x.moveTo(bx,by+16*sc);x.lineTo(tx??px,ty??py+50*sc);x.stroke()}
   for(let i=0;i<3;i++){const bx=px+(i-1)*16*sc,by=py-(i==1?10:0)*sc;x.fillStyle=hcC(cols[i]);x.beginPath();x.ellipse(bx,by,12*sc,15*sc,0,0,7);x.fill();x.fillStyle=hcA('w',.6);x.beginPath();x.ellipse(bx-4*sc,by-5*sc,3*sc,5*sc,-.4,0,7);x.fill()}}
@@ -2029,9 +1993,9 @@ function hcRivalDraw(x,R,H,SX,SY,sc,left,right,T){const C=H.C,rx=H.boss.x!=null?
      on the front face (z = ZF, the world's dirt texture, darker further down); a verge behind the road to -ZV with the world's
      roadside things (trees, cacti, pines ...) standing on it in two rows; water or lava in gaps, fords and under bridges; bridges
      as plank boxes on posts; rocks as lit slabs. One mesh per chunk and kind, made once.
-   - Behind: the sky (a screen gradient, stars at night), the sun, moon or Earth and the clouds, then the ranges of the 2D look as
-     meshes far back in z (real parallax), shaded by their slopes with a light rim and haze toward the sky at their feet; snow on
-     the peaks; trees on the near hills. In front: the foreground tufts and stones (z > ZF).
+   - Behind (HERO-HILL): the 2D look's own backdrop, HART's strips (62c-hill-art.js), as three textures on screen quads at the far
+     end of the depth range: the sky with the two far ranges, the sun and the clouds over it, the hills, the near hills, each
+     moving at its own parallax; the depth test skips what the ground hides. In front: the foreground strip, another texture.
    - The car: its 2D body art (the paint, toppers and the child's pet) as a stack of slices through the body's depth, darker
      inside, so it has sides; four wheels as lit cylinders with the rim art on their caps; crates as lit boxes; a soft shadow.
    Draw calls stay low (about 25), nothing is allocated per frame (one sprite batch refilled; matrices reused). Colours are the
@@ -2078,95 +2042,26 @@ function hcGlPace(H, dt) {
   return false;
 }
 const hgC = (G, role) => G.col[role] || (G.col[role] = GLX.rgb(hcC(role)));
+// a colour role in the drive's light (HART's scene: the weather tints everything), as [r, g, b] in 0..1
+const hgT = (G, role) => G.col['t' + role] || (G.col['t' + role] = G.A.tone(role).map(v => v / 255));
 // mvp = VP x (translate (x, y, z), turn a about z); M keeps the model matrix (for the lit program's normals)
 function hgMVP(G, x, y, z, a) { GLX.model(G.mm, x, y, z, a || 0); for (let i = 0; i < 16; i++) G.M[i] = G.mm[i]; GLX.mul(G.tmp, G.VP, G.mm); G.mvp.set(G.tmp); return G.mvp; }
-// the screen height of the 2D look's range at layer position t (hcStrip's ridge)
-const hgRidge = (L, t, Hh, sc) => L.props ? Hh * L.yb - (Math.sin(t * L.f1) * 55 + Math.sin(t * L.f2 + 1) * 25) * sc : Hh * L.yb - (Math.abs(Math.sin(t * L.f1)) * L.amp + Math.sin(t * L.f2) * L.amp * .25) * sc;
-// the layers of the 2D look (hcLayers) and the hazy range behind them, far to near
-function hgLayers(Wd, portrait) {
-  const ls = hcLayers(Wd, portrait), out = [], pre = ls[0][9];
-  if (pre) out.push({ par: .042, col: ls[0][1], yb: pre[0], amp: pre[1], f1: pre[2], f2: pre[3], alpha: pre[4], haze: [.15, .55] });
-  for (const [par, col, yb, amp, f1, f2, cap, alpha, props] of ls) out.push({ par, col, yb, amp, f1, f2, cap, alpha, props, haze: par < .1 ? [.12, .5] : par < .3 ? [0, .35] : [0, .12] });
-  return out;
-}
-// the roadside things of a world as a texture: four variants side by side (cells of 140 x 170 units at 1.6 pixels a unit)
-function hgPropTex(G, Wd) {
-  if (G.props !== undefined) return G.props;
-  if (!Wd.prop) return G.props = null;
-  const A = 1.6, cw = 140, chh = 170, c = hcCan(cw * A * 4, chh * A), x = c.getContext('2d');
-  for (let v = 0; v < 4; v++) hcProp(x, Wd.prop, (v + .5) * cw * A, chh * A - 3, 1.15 * A, v);
-  return G.props = { c, cw, chh };
-}
-// a range as a mesh: rows from the ridge (light rim) down past the screen's foot, haze toward the sky colour at the foot
-function hgLayerMesh(G, H, L, t0, t1) {
-  const R = G.R, sc = G.sc, Hh = G.Hh, cy0 = Hh * G.base - HGL.E * sc + HGL.LAY * sc, par = L.par, Z = HGL.D - HGL.D / par, X0 = t0 / par, o = [], sp = [];
-  const col = hgC(G, L.col), sky = hgC(G, G.skyCols[1]), wh = hgC(G, 'w'), rim = G.dark ? .1 : .3, a = L.alpha;
-  // the foot: as low as the 2D look's strip (the nearest range reaches the bottom of the screen)
-  const P = (t, sy, z = 0) => [t / par - X0, (cy0 - sy) / (sc * par), Z + z], foot = L.props ? Hh * 1.25 : Math.min(Hh * 1.25, Hh * L.yb + L.amp * .25 * sc + 60 * sc + HGL.LAY * sc), dt = 8 / sc;
-  const C4 = (c, al) => [c[0], c[1], c[2], al];
-  let prev = null;
-  for (let t = t0; t <= t1 + dt; t += dt) {
-    const sy = hgRidge(L, t, Hh, sc), sl = (hgRidge(L, t + dt, Hh, sc) - hgRidge(L, t - dt, Hh, sc)) / 16, lit = 1 + Math.max(-1, Math.min(1, -sl)) * .2;
-    const base = GLX.mulc(col, lit), top0 = Hh * L.yb - L.amp * sc, hz = y => L.haze[0] + (L.haze[1] - L.haze[0]) * Math.max(0, Math.min(1, (y - top0) / Math.max(1, foot - top0)));
-    const rows = [[sy, C4(GLX.mix(base, wh, rim), a)], [sy + 3 * sc, C4(base, a)], [sy + (foot - sy) * .4, C4(GLX.mix(col, sky, hz(sy + (foot - sy) * .4)), a)], [foot, C4(GLX.mix(col, sky, L.haze[1]), a)]].map(([y, c]) => [P(t, y), c]);
-    if (prev) for (let r = 0; r < 3; r++) GLX.quad(o, 'grad', prev[r + 1][0], rows[r + 1][0], rows[r][0], prev[r][0], prev[r + 1][1], rows[r + 1][1], rows[r][1], prev[r][1]);
-    prev = rows;
-  }
-  // snow on the peaks (the 2D look's caps)
-  if (L.cap) for (let t = t0 + dt; t < t1; t += dt) {
-    const y = hgRidge(L, t, Hh, sc);
-    if (y < hgRidge(L, t - dt, Hh, sc) && y <= hgRidge(L, t + dt, Hh, sc) && y < Hh * L.yb - L.amp * .75 * sc) {
-      const w = [wh[0], wh[1], wh[2], 1];
-      o.push(...P(t - 20, y + 18 * sc, .5), ...w, ...P(t + 20, y + 18 * sc, .5), ...w, ...P(t, y, .5), ...w);
-    }
-  }
-  // trees on the near hills
-  const PT = L.props && hgPropTex(G, HCW[H.wi]);
-  if (PT) for (let i = Math.floor(t0 / 150) - 1; i < t1 / 150 + 1; i++) {
-    const t = i * 150 + ((i * 73) % 60);
-    if ((i * 7) % 3 == 0) continue;
-    const sy = hgRidge(L, t, Hh, sc), v = ((i % 4) + 4) % 4, s = .8 / par, w = PT.cw * s, h = PT.chh * s, b = P(t, sy, 1), x = b[0], y = b[1] - 4 * s;
-    GLX.quad(sp, 'spr', [x - w / 2, y, b[2]], [x + w / 2, y, b[2]], [x + w / 2, y + h, b[2]], [x - w / 2, y + h, b[2]], [.85, .85, .9, 1], 0, 0, 0, [[v / 4, 1], [(v + 1) / 4, 1], [(v + 1) / 4, 0], [v / 4, 0]]);
-  }
-  if (L.m) GLX.free(R, L.m);
-  if (L.sp) GLX.free(R, L.sp);
-  L.m = GLX.arr(R, 'grad', o); L.sp = GLX.arr(R, 'spr', sp); L.t0 = t0; L.t1 = t1; L.X0 = X0; L.Z = Z;
-}
-// the foreground strip (hcFore): stones and tufts at the foot of the screen, nearer than the road (z > ZF)
-function hgForeMesh(G, H, L, t0, t1) {
-  const R = G.R, sc = G.sc, Hh = G.Hh, cy0 = Hh * G.base - HGL.E * sc - 0, par = 1.25, Z = HGL.D - HGL.D / par, X0 = t0 / par, o = [], Wd = HCW[H.wi];
-  const P = (t, sy) => [t / par - X0, (cy0 - sy) / (sc * par), Z], k = hgC(G, 'k'), dk = [k[0], k[1], k[2], G.dark ? .35 : .2], tuft = hgC(G, Wd.id == 'snow' ? 'w2' : Wd.top2), wh = hgC(G, 'w');
-  const grass = Wd.id == 'meadow' || Wd.id == 'jungle' || Wd.id == 'snow', bot = Hh + 2;
-  for (let i = Math.floor(t0 / 90) - 1; i < t1 / 90 + 1; i++) {
-    const hsh = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
-    if (hsh < .3) continue;
-    const t = i * 90 + hsh * 50, r = (14 + hsh * 20) * sc, c = P(t, bot + r * .2);
-    for (let s = 0; s < 8; s++) {
-      const a0 = Math.PI * s / 8, a1 = Math.PI * (s + 1) / 8, p0 = P(t + Math.cos(a0) * r * 1.4 / sc, bot + r * .2 - Math.sin(a0) * r), p1 = P(t + Math.cos(a1) * r * 1.4 / sc, bot + r * .2 - Math.sin(a1) * r);
-      o.push(...c, ...dk, ...p0, ...dk, ...p1, ...dk);
-    }
-    if (grass) for (let q = -2; q <= 2; q++) {
-      const bx = t + q * r * .45 / sc, ty = bot - r * (.7 - Math.abs(q) * .14) - 0, w = [tuft[0], tuft[1], tuft[2], 1];
-      o.push(...P(bx - 3, bot - r * .25), ...w, ...P(bx + 3, bot - r * .25), ...w, ...P(bx + q * 2, ty), ...w);
-    } else { const w = [wh[0], wh[1], wh[2], .18], cx = t - r * .4 / sc, cyy = bot - r * .55; for (let s = 0; s < 6; s++) { const a0 = s / 6 * 6.283, a1 = (s + 1) / 6 * 6.283; o.push(...P(cx, cyy), ...w, ...P(cx + Math.cos(a0) * r * .35 / sc, cyy + Math.sin(a0) * r * .18), ...w, ...P(cx + Math.cos(a1) * r * .35 / sc, cyy + Math.sin(a1) * r * .18), ...w); } }
-  }
-  if (L.m) GLX.free(R, L.m);
-  L.m = GLX.arr(R, 'grad', o); L.t0 = t0; L.t1 = t1; L.X0 = X0; L.Z = Z; L.par = par;
-}
+// the roadside things of the world as a texture: HART's 8 cells (4 big things, 4 small)
+function hgPropTex(G, H) { return G.props !== undefined ? G.props : (G.props = HART.props(H.wi, H.wx)); }
 // a ground chunk (HGL.CW units from x0 = k CW): road, front face, verge, water, bridges, rocks, roadside things
 function hgChunk(G, H, k) {
   let ch = G.ch.get(k);
   if (ch) return ch;
   const R = G.R, C = H.C, Wd = HCW[H.wi], x0 = k * HGL.CW, x1 = x0 + HGL.CW, ZF = HGL.ZF, ZB = HGL.ZB, ZV = HGL.ZV, L = GLX.SUN;
   const gH = w0 => { const i = hcIx(C, w0); if (C.fl[i] & 4) { const b = C.bridges.find(q => w0 >= q.x0 && w0 <= q.x1); if (b) { const u = Math.min(1, (w0 - b.x0) / 40, (b.x1 - w0) / 40); return b.y - 90 * Math.max(0, u); } } return hcH(C, w0); };
-  const top = hgC(G, Wd.top), top2 = hgC(G, Wd.top2), dirt = hgC(G, Wd.dirt), sky = hgC(G, G.skyCols[1]), wh = hgC(G, 'w');
+  const top = hgT(G, Wd.top), top2 = hgT(G, Wd.top2), dirt = hgT(G, Wd.dirt), sky = G.hz, wh = hgC(G, 'w'), hsh = v => { const q = Math.sin(v * 127.1) * 43758.5453; return q - Math.floor(q); };
   const g = [], f = [], l = [], nr = [], sp = [], xs = [], ys = [], cs = [], lit = [];
   let lo = 1e9;
   for (let w0 = x0 - 10; w0 <= x1 + 10; w0 += 10) {
     const y = gH(w0), i = hcIx(C, w0), sl = (gH(w0 + 10) - gH(w0 - 10)) / 20, nl = Math.hypot(sl, 1), d = Math.max(0, (-sl * L[0] + L[1]) / nl);
     const so = C.sk[i] && !(C.fl[i] & 1) ? SOFT[HC_SK[C.sk[i]]] : null;
     xs.push(w0 - x0); ys.push(y); lit.push((.7 + .3 * d) / .92);
-    cs.push(C.fl[i] & 5 ? GLX.mulc(dirt, 1.05) : so ? hgC(G, so.c) : top);
+    cs.push(C.fl[i] & 5 ? GLX.mulc(dirt, 1.05) : so ? hgT(G, so.c) : top);
     lo = Math.min(lo, y);
   }
   const n = xs.length, A1 = c => [c[0], c[1], c[2], 1];
@@ -2185,13 +2080,15 @@ function hgChunk(G, H, k) {
       const [z0, h0] = vr[r], [z1, h1] = vr[r + 1];
       GLX.quad(g, 'grad', [xa, ya, z0], [xb, yb, z0], [xb, yb, z1], [xa, ya, z1], A1(GLX.mix(va, sky, h0)), A1(GLX.mix(vb, sky, h0)), A1(GLX.mix(vb, sky, h1)), A1(GLX.mix(va, sky, h1)));
     }
-    // the front face: the grass edge, a dark line, then the earth (textured), darker further down
-    const ea = GLX.mulc(cs[i], .8), eb = GLX.mulc(cs[i + 1], .8), ln = GLX.mulc(top2, .8);
-    GLX.quad(g, 'grad', [xa, ya - 14, ZF], [xb, yb - 14, ZF], [xb, yb, ZF], [xa, ya, ZF], A1(ea), A1(eb), A1(eb), A1(ea));
-    GLX.quad(g, 'grad', [xa, ya - 18, ZF], [xb, yb - 18, ZF], [xb, yb - 14, ZF], [xa, ya - 14, ZF], A1(ln));
-    const U = x => (x + x0) / 154, V = y => -y / 154, fr = [[0, 18, .98], [1, 120, .8], [2, 700, .55]];
-    for (let r = 0; r < 3; r++) {
-      const ta = ya - fr[r][1], tb = yb - fr[r][1], ba = r < 2 ? ya - fr[r + 1][1] : bot, bb = r < 2 ? yb - fr[r + 1][1] : bot, k0 = fr[r][2], k1 = r < 2 ? fr[r + 1][2] : .45;
+    // the front face: the road's lit edge, a thick darker lip with drips along its foot, then the earth (textured) in bands that
+    // follow the road and darken further down
+    const ea = GLX.mulc(cs[i], .9), eb = GLX.mulc(cs[i + 1], .9), ln = GLX.mulc(GLX.mix(top2, [0, 0, 0], .12), .86), gap = C.fl[hcIx(C, xa + x0)] & 5;
+    GLX.quad(g, 'grad', [xa, ya - 9, ZF], [xb, yb - 9, ZF], [xb, yb, ZF], [xa, ya, ZF], A1(ea), A1(eb), A1(GLX.mix(eb, wh, .2)), A1(GLX.mix(ea, wh, .2)));
+    if (!gap) { GLX.quad(g, 'grad', [xa, ya - 21, ZF], [xb, yb - 21, ZF], [xb, yb - 9, ZF], [xa, ya - 9, ZF], A1(ln));
+      const r = 4 + hsh(xa + x0) * 7, l1 = A1(ln); g.push(xa, ya - 20, ZF + .3, ...l1, xb, yb - 20, ZF + .3, ...l1, (xa + xb) / 2, (ya + yb) / 2 - 20 - r, ZF + .3, ...l1); }
+    const U = x => (x + x0) / 154, V = y => -y / 154, fr = [[gap ? 9 : 20, .98], [48, .9], [62, 1.06], [82, .84], [118, .7], [156, .78], [320, .56], [700, .46]];
+    for (let r = 0; r < fr.length; r++) {
+      const ta = ya - fr[r][0], tb = yb - fr[r][0], last = r == fr.length - 1, ba = last ? bot : ya - fr[r + 1][0], bb = last ? bot : yb - fr[r + 1][0], k0 = fr[r][1], k1 = last ? .4 : fr[r + 1][1];
       GLX.quad(f, 'spr', [xa, ba, ZF], [xb, bb, ZF], [xb, tb, ZF], [xa, ta, ZF], [k1, k1, k1, 1], [k1, k1, k1, 1], [k0, k0, k0, 1], [k0, k0, k0, 1], [[U(xa), V(ba)], [U(xb), V(bb)], [U(xb), V(tb)], [U(xa), V(ta)]]);
     }
     // grass blades along the front edge
@@ -2201,7 +2098,7 @@ function hgChunk(G, H, k) {
     }
   }
   // water (or lava) in the gaps, fords and under bridges: a top face and a front face down to the ground
-  const wcol = hgC(G, Wd.water), wtop = hgC(G, Wd.pit == 'lava' ? 'y' : Wd.pit == 'crater' ? 'e3' : 'c1'), wt = GLX.mix(wcol, wtop, .3);
+  const wcol = hgT(G, Wd.water), wtop = hgT(G, Wd.pit == 'lava' ? 'y' : Wd.pit == 'crater' ? 'e3' : 'c1'), wt = GLX.mix(wcol, wtop, .3);
   const pool = (a, b, lvl) => {
     if (b < x0 - 20 || a > x1 + 20) return;
     const xa = Math.max(a, x0 - 10) - x0, xb = Math.min(b, x1 + 10) - x0;
@@ -2221,7 +2118,7 @@ function hgChunk(G, H, k) {
   for (const fd of C.fords) pool(fd.x0, fd.x1, fd.y);
   // bridges: planks on a deck, posts and rails on both sides. The near side's posts and rail go in their own mesh (nr), drawn after
   // the car so the car stays in front of them (FIX3: the near rail at z = ZF - 10 is nearer than the car and drew over its lower body)
-  const n2 = hgC(G, 'n2'), nn = hgC(G, 'n'), n3 = hgC(G, 'n3');
+  const n2 = hgT(G, 'n2'), nn = hgT(G, 'n'), n3 = hgT(G, 'n3');
   for (const b of C.bridges) {
     if (b.x1 < x0 - 30 || b.x0 > x1 + 30) continue;
     const a = b.x0 - x0, e = b.x1 - x0;
@@ -2235,31 +2132,36 @@ function hgChunk(G, H, k) {
     }
   }
   // rocks: the 2D look's half ellipse as a lit slab
-  const rk = hgC(G, Wd.space ? 'e' : 'e2'), rk2 = hgC(G, Wd.space ? 'e1' : 'e');
+  const rk = hgT(G, Wd.space ? 'e' : Wd.id == 'volcano' ? 'k2' : 'e2'), rk2 = hgT(G, Wd.space ? 'e1' : Wd.id == 'volcano' ? 'e3' : 'e');
   for (const r of C.rocks) {
     if (r.x1 < x0 - 40 || r.x0 > x1 + 40) continue;
     const bx = (r.x0 + r.x1) / 2 - x0, rw = (r.x1 - r.x0) / 2 * 1.05, rh = r.h + 3, pts = [];
     for (let s = 0; s <= 10; s++) { const a = Math.PI * s / 10; pts.push([bx + Math.cos(a) * rw, r.y - 12 + Math.sin(a) * (rh + 12)]); }
     GLX.extrude(l, pts, -ZB + 14, ZF - 14, rk, rk2, rk);
   }
-  // roadside things on the verge, in two rows
-  const PT = hgPropTex(G, Wd);
+  // roadside things: big ones on the verge in two rows, small ones (bushes, flowers, stones) just behind the road
+  const PT = hgPropTex(G, H);
   if (PT) {
     const put = (w0, z, v, s) => {
-      const y = gH(w0) - 3, w = PT.cw * s, h = PT.chh * s, x = w0 - x0, tint = GLX.mix([1, 1, 1], sky, Math.min(.4, -z / ZV * .25));
-      GLX.quad(sp, 'spr', [x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z], [tint[0], tint[1], tint[2], 1], 0, 0, 0, [[v / 4, 1], [(v + 1) / 4, 1], [(v + 1) / 4, 0], [v / 4, 0]]);
+      const y = gH(w0) - 3, w = PT.cw * s, h = PT.chh * s, x = w0 - x0, tint = GLX.mix([1, 1, 1], sky, Math.min(.4, -z / ZV * .3)), n = PT.n;
+      GLX.quad(sp, 'spr', [x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z], [tint[0], tint[1], tint[2], 1], 0, 0, 0, [[v / n, 1], [(v + 1) / n, 1], [(v + 1) / n, 0], [v / n, 0]]);
     };
+    for (let i = Math.floor(x0 / 170); i < x1 / 170; i++) {
+      if ((i * 7) % 3 == 0) continue;
+      const w0 = i * 170 + ((i * 41) % 70);
+      if (w0 < x0 || w0 >= x1 || (C.fl[hcIx(C, w0)] | C.fl[hcIx(C, w0 - 50)] | C.fl[hcIx(C, w0 + 50)]) & 1) continue;
+      put(w0, -ZV + 70 + ((i * 29) % 90), ((i % 4) + 4) % 4, 1.1);
+    }
     for (let i = Math.floor((x0 - 120) / 230); i < (x1 + 120) / 230; i++) {
       if ((i * 13) % 5 < 2) continue;
       const w0 = i * 230 + ((i * 57) % 90);
       if (w0 < x0 || w0 >= x1 || w0 < 200 || C.fl[hcIx(C, w0)] || C.fl[hcIx(C, w0 + 60)] || C.fl[hcIx(C, w0 - 60)]) continue;
       put(w0, -ZB - 45, (((i + 3) % 4) + 4) % 4, 1);
     }
-    for (let i = Math.floor(x0 / 170); i < x1 / 170; i++) {
-      if ((i * 7) % 3 == 0) continue;
-      const w0 = i * 170 + ((i * 41) % 70);
-      if (w0 < x0 || w0 >= x1 || C.fl[hcIx(C, w0)] & 1) continue;
-      put(w0, -ZV + 70 + ((i * 29) % 90), ((i % 4) + 4) % 4, 1.1);
+    for (let i = Math.floor(x0 / 97); i < x1 / 97; i++) {
+      const w0 = i * 97 + hsh(i + .21) * 60;
+      if (hsh(i + .22) < .4 || w0 < x0 || w0 >= x1 || w0 < 120 || C.fl[hcIx(C, w0)] || C.sk[hcIx(C, w0)]) continue;
+      put(w0, -ZB - 6 - hsh(i + .3) * 22, 4 + Math.floor(hsh(i + .23) * 4), .8 + hsh(i + .24) * .3);
     }
   }
   ch = { k, x0, g: GLX.arr(R, 'grad', g), f: GLX.arr(R, 'spr', f), l: GLX.arr(R, 'lit', l), nr: GLX.arr(R, 'lit', nr), sp: GLX.arr(R, 'spr', sp) };
@@ -2273,7 +2175,7 @@ function hgCar(G, H) {
   const R = G.R, V = VEH[H.veh] || VEH.jeep, bike = H.veh == 'bike', w = [], c = [], s = [], tyre = hgC(G, 'k2'), tread = GLX.mulc(hgC(G, 'k2'), .8), half = bike ? 4 : 7;
   const pts = []; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; pts.push([Math.cos(a) * V.R, Math.sin(a) * V.R]); }
   GLX.extrude(w, pts, -half, half, tyre, tread, tyre);
-  const cn = hgC(G, 'n'), cn3 = hgC(G, 'n3'), cp = { jeep: [-44, -18], buggy: [-30, -12], monster: [-50, -30], bike: [-26, -20], tractor: [14, -26], bus: [-30, -50] }[H.veh] || [-40, -18];
+  const cn = hgC(G, 'n'), cn3 = hgC(G, 'n3'), cp = { jeep: [-46, -27], buggy: [-30, -12], monster: [-50, -30], bike: [-26, -20], tractor: [14, -26], bus: [-30, -50] }[H.veh] || [-40, -18];
   for (let i = 0; i < 3; i++) { const ox = cp[0] + (i == 2 ? 9 : i * 18), oy = cp[1] - (i == 2 ? 17 : 0) - 17; GLX.box(c, ox, -(oy + 17), -9, ox + 17, -oy, 9, cn, GLX.mix(cn, cn3, .5)); }
   GLX.quad(s, 'spr', [-58, 0, -36], [58, 0, -36], [58, 0, 36], [-58, 0, 36], [1, 1, 1, 1], 0, 0, 0, [[0, 0], [1, 0], [1, 1], [0, 1]]);
   if (G.car) for (const m of [G.car.w, G.car.c, G.car.s]) GLX.free(R, m);
@@ -2292,16 +2194,6 @@ function hgCrop(c) {
   } catch (e) {}
   return c._crop = b;
 }
-// the sun (or the moon, or the Earth) as a small texture: the 2D look's shapes (hcSun) round the middle of the canvas
-function hgSunTex(G, R2, wx, Wd) {
-  if (G.sun !== undefined) return G.sun;
-  const sc = R2.sc, r = 40 * sc * 1.6, c = hcCan(r * 2 + 4, r * 2 + 4), x = c.getContext('2d'), m = c.width / 2;
-  if (Wd.space) { const er = 34 * sc; x.fillStyle = hcC('b'); x.beginPath(); x.arc(m, m, er, 0, 7); x.fill(); x.fillStyle = hcC('g'); x.beginPath(); x.ellipse(m - er * .3, m - er * .2, er * .35, er * .5, .4, 0, 7); x.ellipse(m + er * .4, m + er * .3, er * .3, er * .25, 0, 0, 7); x.fill(); return G.sun = { c, x: .8, y: .17 }; }
-  if (R2.dark) { x.fillStyle = hcC('m'); x.beginPath(); x.arc(m, m, 26 * sc, 0, 7); x.fill(); x.fillStyle = hcC(R2.skyCols[0]); x.beginPath(); x.arc(m + 10 * sc, m - 6 * sc, 24 * sc, 0, 7); x.fill(); return G.sun = { c, x: .82, y: .15 }; }
-  if (wx == 'rain' || wx == 'ash') return G.sun = null;
-  const r0 = 40 * sc; x.fillStyle = hcA(wx == 'dusk' ? 'o1' : 'y1', .5); x.beginPath(); x.arc(m, m, r0 * 1.6, 0, 7); x.fill(); x.fillStyle = hcC(wx == 'dusk' ? 'o' : 'y'); x.beginPath(); x.arc(m, m, r0, 0, 7); x.fill();
-  return G.sun = { c, x: .84, y: .14 };
-}
 // a soft round shadow (darkest in the middle)
 function hgShadow(G) {
   if (G.shc) return G.shc;
@@ -2309,14 +2201,6 @@ function hgShadow(G) {
   g.addColorStop(0, hcA('k', .9)); g.addColorStop(.6, hcA('k', .5)); g.addColorStop(1, hcA('k', 0));
   x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   return G.shc = c;
-}
-// the sky as a screen mesh: the gradient and, at night or in space, the stars
-function hgSky(G) {
-  const R = G.R, W = G.W, Hh = G.Hh, o = [], a = hgC(G, G.skyCols[0]), b = hgC(G, G.skyCols[1]), A = c => [c[0], c[1], c[2], 1];
-  GLX.quad(o, 'grad', [0, 0, 0], [W, 0, 0], [W, Hh, 0], [0, Hh, 0], A(a), A(a), A(b), A(b));
-  if (G.dark) { const w = hgC(G, 'w'); for (let t = 0; t < W * 2; t += 23) { const h = Math.abs(Math.sin(t * 12.9898) * 43758.5453) % 1; if (h > .5) continue; const x = t / 2, y = h * 2 * Hh * .55, z = (1 + (h * 6 | 0) % 3 * .5) * G.dpr, c = [w[0], w[1], w[2], Math.min(1, .4 + h)]; GLX.quad(o, 'grad', [x, y, 0], [x + z, y, 0], [x + z, y + z, 0], [x, y + z, 0], c); } }
-  if (G.sky) GLX.free(R, G.sky);
-  G.sky = GLX.arr(R, 'grad', o);
 }
 // one frame of the 3D look; false when it cannot draw (the 2D look draws this frame instead). A failure drops to the 2D look for
 // the drive and is kept in the app log (Grown-ups), never shown to the child.
@@ -2328,31 +2212,28 @@ function hgFrame(H, W, Hh, dpr, sh) {
   if (!G || G.off) return false;
   const R = G.R, gl = R.gl;
   if (R.lost || gl.isContextLost()) { hcGlDrop(H, 'lost'); return false; }
-  const Wd = HCW[H.wi], wx = H.wx || 'day', R2 = hcRC(H, W, Hh, dpr), sc = R2.sc, D = HGL.D, T = H.calm ? 0 : H.t;
-  if (G.W !== W || G.Hh !== Hh || !G.lays) {
-    // a new screen size: new layers, sky and textures (the chunks are in world units and stay)
-    G.W = W; G.Hh = Hh; G.sc = sc; G.base = R2.base; G.dark = R2.dark; G.skyCols = R2.skyCols; G.dpr = dpr;
-    if (G.lays) for (const L of G.lays.concat(G.fore || [])) { GLX.free(R, L.m); GLX.free(R, L.sp); }
-    G.lays = hgLayers(Wd, R2.portrait); G.fore = [{}]; G.sun = undefined;
-    hgSky(G);
-    G.fq = 0;
+  const Wd = HCW[H.wi], R2 = hcRC(H, W, Hh, dpr), sc = R2.sc, zs = sc * (H.zm || 1), D = HGL.D, T = H.calm ? 0 : H.t;
+  if (G.W !== W || G.Hh !== Hh || !G.A) {
+    // a new screen size: the strips and sprites are made again by the 2D cache (hcRC); the chunks are in world units and stay
+    G.W = W; G.Hh = Hh; G.sc = sc; G.base = R2.base; G.A = R2.A; G.hz = R2.A.hz.map(v => v / 255); G.dpr = dpr;
+    G.fq = 0; G.maxT = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048;
     G.SCR.set(GLX.screen(W, Hh, .99995)); G.SCR2.set(GLX.screen(W, Hh, .9999));
   }
   if (G.fq !== G.q) { GLX.fit(G.cv, { dpr: 1.5, px: 1e6, q: G.q }); G.fq = G.q; }
   const cv = G.cv;
   gl.viewport(0, 0, cv.width, cv.height);
   const cx = (H.w1.x + H.w2.x) / 2, cy = (H.w1.y + H.w2.y) / 2, ang = hcAng(H), ex = H.camX + HGL.EX, ey = H.camY + HGL.E;
-  const px = W * .38 + HGL.EX * sc + sh, py = Hh * R2.base - HGL.E * sc + sh;
-  GLX.side(W, Hh, sc, D, 0, 0, px, py, HGL.near, HGL.far, G.VP); G.VP32.set(G.VP);
+  // HERO-HILL: the camera's step back at speed (H.zm, hcDraw) is the side view's scale about the camera's point
+  const px = W * .38 + HGL.EX * zs + sh, py = Hh * R2.base - HGL.E * zs + sh;
+  GLX.side(W, Hh, zs, D, 0, 0, px, py, HGL.near, HGL.far, G.VP); G.VP32.set(G.VP);
   const B = G.B, O = G.O;
-  if (G.y0 == null) G.y0 = H.camY;
   R.draws = 0;
-  const sk = hgC(G, G.skyCols[1]);
+  const sk = G.hz;
   gl.clearColor(sk[0], sk[1], sk[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   // ---- the ground (depth on) ----
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
-  const s0 = D / (D + HGL.ZV), xa = ex - px / (sc * s0) - 20, xb = ex + (W - px) / (sc * s0) + 20, dirt = GLX.tex(R, 'dirt' + H.wi, texFor(H.wi), true);
-  const PT = hgPropTex(G, Wd), ptex = PT && GLX.tex(R, 'props', PT.c), ka = Math.floor(xa / HGL.CW), kb = Math.floor(xb / HGL.CW);
+  const s0 = D / (D + HGL.ZV), xa = ex - px / (zs * s0) - 20, xb = ex + (W - px) / (zs * s0) + 20, dirt = GLX.tex(R, 'dirt' + H.wi, texFor(H.wi), true);
+  const PT = hgPropTex(G, H), ptex = PT && GLX.tex(R, 'props', PT.c), ka = Math.floor(xa / HGL.CW), kb = Math.floor(xb / HGL.CW);
   let near = false; // a bridge's near rail in view (drawn after the car)
   for (let k = ka; k <= kb; k++) {
     const ch = hgChunk(G, H, k), mvp = hgMVP(G, ch.x0 - ex, -ey, 0);
@@ -2365,21 +2246,23 @@ function hgFrame(H, W, Hh, dpr, sh) {
   // ---- the car (it blinks while it starts again) ----
   if (H.crashT <= 0 || Math.floor(H.crashT * 8) % 2) {
     const K = hgCar(G, H), V = VEH[H.veh] || VEH.jeep, lift = H.R + 6, bx = cx - Math.sin(ang) * lift, by = cy + Math.cos(ang) * lift, gy = hcH(H.C, cx);
+    // the body leans on its springs (H.pit: it squats on the gas, dips on the brake); the wheels hang lower in the air (H.sus)
+    const ab = ang - (H.pit || 0), su = H.sus || [0, 0];
     // the shadow on the road
     gl.enable(gl.BLEND); gl.depthMask(false);
-    const dist = Math.max(0, (cy - gy) * sc), al = Math.max(.08, .5 - dist / 400);
+    const dist = Math.max(0, (cy - gy) * sc), al = Math.max(.1, .6 - dist / 400);
     O.sh.tex = GLX.tex(R, 'shadow', hgShadow(G)); O.sh.T[3] = al;
     GLX.draw(R, K.s, hgMVP(G, cx - ex, gy + 2 - ey, 0, hcSlope(H.C, cx)), O.sh);
     gl.depthMask(true); gl.disable(gl.BLEND);
-    const wh = hcSpr(R2, 'wh' + H.veh + H.paint + (H.rim || ''), V.R * sc * 2 + 8 * sc, V.R * sc * 2 + 8 * sc, (y, w, h) => wheel(y, w / 2, h / 2, 0, sc, 0, 0, 0, H.paint, V.R, H.rim)), wtex = GLX.tex(R, 'wheel', wh), ws = wh.width / sc;
-    const c0 = Math.cos(ang), s0b = Math.sin(ang), wyo = V.R + 6;
+    const wh = hcSpr(R2, 'wh' + H.veh + H.paint + (H.rim || ''), V.R * sc * 2 + 12 * sc, V.R * sc * 2 + 12 * sc, (y, w, h) => wheel(y, w / 2, h / 2, 0, sc, 0, 0, 0, H.paint, V.R, H.rim)), wtex = GLX.tex(R, 'wheel', wh), ws = wh.width / sc;
+    const c0 = Math.cos(ang), s0b = Math.sin(ang), wy0 = V.R + 6;
     // the wheels on one side (z): lit cylinders, then the rim art on their caps (darker on the far side)
     const wheelsAt = z => {
       gl.disable(gl.BLEND);
-      for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot; GLX.draw(R, K.w, hgMVP(G, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z, -rot), O.tyre); }
+      for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot, wyo = wy0 + su[j]; GLX.draw(R, K.w, hgMVP(G, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z, -rot), O.tyre); }
       gl.enable(gl.BLEND);
       const t = z < 0 ? O.far : GLX.ONE;
-      for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot; GLX.bq(B, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z + K.half + .3, ws, ws, -rot, 0, 0, 1, 1, t); }
+      for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot, wyo = wy0 + su[j]; GLX.bq(B, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z + K.half + .3, ws, ws, -rot, 0, 0, 1, 1, t); }
       GLX.bflush(R, B, G.VP32, wtex, O.cut);
     };
     if (K.wz) wheelsAt(-K.wz);
@@ -2391,76 +2274,76 @@ function hgFrame(H, W, Hh, dpr, sh) {
     gl.enable(gl.BLEND); gl.depthMask(false);
     const NS = H.veh == 'bike' ? 3 : 7, tn = O.tn;
     for (let i = 0; i < NS; i++) { const u = i / (NS - 1), z = -K.body + 2 * K.body * u; tn[0] = tn[1] = tn[2] = i == NS - 1 ? 1 : .5 + .25 * u; GLX.bq(B, bxc, byc, z, bw, bh, 0, cr[0] / W0, cr[1] / H0, cr[2] / W0, cr[3] / H0, tn); }
-    GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), btex);
-    // GFX-PET: the driver (the pet rig, drawn into a small canvas of the window each frame, as the 2D look draws it) in front of the
-    // slices, then the body's front layer (window frames, lights) over it
+    GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), btex);
+    // GFX-PET: the driver (the pet rig, drawn into a small canvas of its box each frame, as the 2D look draws it) in front of the
+    // slices, then the body's front layer (doors, window frames, lights) over it
     if (body.front) {
       if (H.rig && H.rig.ready) {
-        const [cx, cy, r] = body.seat, dc = G.dc || (G.dc = hcCan(8, 8)), w = Math.ceil(r * 3.4 * sc), h = Math.ceil(r * 2.6 * sc);
+        const sb = hcSeatBox(body.seat), dc = G.dc || (G.dc = hcCan(8, 8)), w = Math.ceil((sb[2] - sb[0]) * sc), h = Math.ceil((sb[3] - sb[1]) * sc);
         // drawn and uploaded every other frame (30 a second is plenty for a face this size; a texture upload is the costly part)
         const fresh = dc.width != w || dc.height != h;
         if (fresh || (G.dcN = (G.dcN || 0) + 1) % 2) {
           if (fresh) { dc.width = w; dc.height = h; } else dc.getContext('2d').clearRect(0, 0, w, h);
           const dx = dc.getContext('2d');
-          dx.save(); dx.translate(-(cx - r * 1.7) * sc, -(cy - r * 1.9) * sc); hcDriverDraw(dx, body, H.rig, sc); dx.restore();
+          dx.save(); dx.translate(-sb[0] * sc, -sb[1] * sc); hcDriverDraw(dx, body, H.rig, sc); dx.restore();
           dc._dirty = true;
         }
-        GLX.bq(B, cx * (1 + .08 * q), -(cy - r * .6) * (1 - .15 * q) + H.bob - (bh0 - bh) / 2, K.body + .4, w / sc, h / sc, 0, 0, 0, 1, 1, GLX.ONE);
-        GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), GLX.tex(R, 'driver', dc));
+        GLX.bq(B, (sb[0] + sb[2]) / 2 * (1 + .08 * q), -(sb[1] + sb[3]) / 2 * (1 - .15 * q) + H.bob - (bh0 - bh) / 2, K.body + .4, w / sc, h / sc, 0, 0, 0, 1, 1, GLX.ONE);
+        GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), GLX.tex(R, 'driver', dc));
       }
       const F = body.front;
       GLX.bq(B, (F.width / 2 - F.ox) / sc * (1 + .08 * q), (F.oy - F.height / 2) / sc * (1 - .15 * q) + H.bob - (bh0 - bh) / 2, K.body + .8, F.width / sc * (1 + .08 * q), F.height / sc * (1 - .15 * q), 0, 0, 0, 1, 1, GLX.ONE);
-      GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), GLX.tex(R, 'bodyf', F));
+      GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), GLX.tex(R, 'bodyf', F));
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
-    if (H.crates) { O.crates.n = H.crates * 36; GLX.draw(R, K.c, hgMVP(G, bx - ex, by - ey, 0, ang), O.crates); }
+    if (H.crates) { O.crates.n = H.crates * 36; GLX.draw(R, K.c, hgMVP(G, bx - ex, by - ey, 0, ab), O.crates); }
     wheelsAt(K.wz);
-    if (near) {
+    {
       // FIX3: the car's outline (body slices, wheels, crates) into the depth buffer at the nearest depth, no colour, so the near rail
-      // drawn next stays behind the car whatever its z (the body slices are see-through and write no depth when they are drawn)
+      // drawn next stays behind the car whatever its z (the body slices are see-through and write no depth when they are drawn).
+      // HERO-HILL: on every frame, with the body's front layer and the driver's box, so the backdrop's strips (drawn last, at the
+      // far end of the depth range) never draw over the car
       gl.colorMask(false, false, false, false); gl.depthRange(0, 0);
+      if (body.front) { const F = body.front; GLX.bq(B, (F.width / 2 - F.ox) / sc, (F.oy - F.height / 2) / sc + H.bob, K.body, F.width / sc, F.height / sc, 0, 0, 0, 1, 1, GLX.ONE); O.sil.tex = GLX.tex(R, 'bodyf', F); GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), O.sil.tex, O.sil);
+        if (G.dc && H.rig && H.rig.ready) { const sb = hcSeatBox(body.seat); GLX.bq(B, (sb[0] + sb[2]) / 2, -(sb[1] + sb[3]) / 2 + H.bob, K.body, G.dc.width / sc, G.dc.height / sc, 0, 0, 0, 1, 1, GLX.ONE); O.sil.tex = GLX.tex(R, 'driver', G.dc); GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), O.sil.tex, O.sil); } }
       for (let i = 0; i < NS; i++) { const u = i / (NS - 1), z = -K.body + 2 * K.body * u; GLX.bq(B, bxc, byc, z, bw, bh, 0, cr[0] / W0, cr[1] / H0, cr[2] / W0, cr[3] / H0, GLX.ONE); }
-      O.sil.tex = btex; GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), btex, O.sil);
-      if (H.crates) GLX.draw(R, K.c, hgMVP(G, bx - ex, by - ey, 0, ang), O.crates);
-      for (const z of K.wz ? [-K.wz, K.wz] : [0]) for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot; GLX.draw(R, K.w, hgMVP(G, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z, -rot), O.tyre); }
+      O.sil.tex = btex; GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ab), btex, O.sil);
+      if (H.crates) GLX.draw(R, K.c, hgMVP(G, bx - ex, by - ey, 0, ab), O.crates);
+      for (const z of K.wz ? [-K.wz, K.wz] : [0]) for (let j = 0; j < 2; j++) { const ox = j ? V.L / 2 : -V.L / 2, rot = j ? H.w2.rot : H.w1.rot, wyo = wy0 + su[j]; GLX.draw(R, K.w, hgMVP(G, bx + ox * c0 + wyo * s0b - ex, by + ox * s0b - wyo * c0 - ey, z, -rot), O.tyre); }
       gl.depthRange(0, 1); gl.colorMask(true, true, true, true);
     }
   }
   // the bridges' near posts and rails: in front of the deck and the water, behind the car
   if (near) for (let k = ka; k <= kb; k++) { const ch = hgChunk(G, H, k); if (ch.nr) GLX.draw(R, ch.nr, hgMVP(G, ch.x0 - ex, -ey, 0), O.lit); }
-  // ---- behind, drawn after the ground and the car so the depth test skips what they hide (a cheap GPU pays per pixel):
-  //      the ranges near to far, the sky (at the far end of the depth range), then the sun and the clouds just in front of it ----
-  gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
-  const vs = Math.max(-Hh * .08, Math.min(Hh * .08, (H.camY - G.y0) * sc * .12));
-  for (let i = G.lays.length - 1; i >= 0; i--) if (G.lays[i].alpha >= 1) hgRange(G, H, G.lays[i], ex, px, vs);
-  const SCR = G.SCR, SCR2 = G.SCR2;
-  GLX.draw(R, G.sky, SCR);
-  // the see-through hazy range over the sky, then the sun and clouds over both
-  gl.enable(gl.BLEND); gl.depthMask(false);
-  for (const L of G.lays) if (L.alpha < 1) hgRange(G, H, L, ex, px, vs);
-  gl.enable(gl.BLEND);
-  const sun = hgSunTex(G, R2, wx, Wd);
-  if (sun) { const s = sun.c.width; GLX.bq(B, W * sun.x, Hh * sun.y, 0, s, s, 0, 0, 1, 1, 0, GLX.ONE); GLX.bflush(R, B, SCR2, GLX.tex(R, 'sun', sun.c)); }
-  const ct = O.cloud, cl = R2.cloud;
-  ct[3] = wx == 'night' ? .25 : .9;
-  if (!Wd.space) for (let i = 0; i < 5; i++) { const x = ((i * 420 - H.camX * .08 * sc - T * 12 * dpr) % (W + 300) + W + 300) % (W + 300) - 150, y = Hh * (.06 + (i % 3) * .08); GLX.bq(B, x + cl.width / 2, y + cl.height / 2, 0, cl.width, cl.height, 0, 0, 1, 1, 0, ct); }
-  GLX.bflush(R, B, SCR2, GLX.tex(R, 'cloud', cl));
+  // ---- behind, drawn after the ground and the car so the depth test skips what they hide (a cheap GPU pays per pixel): HART's
+  //      strips back to front as screen quads at the far end of the depth range (each strip is one period plus a screen wide, so
+  //      one quad shows it at any camera place), the sun and the clouds over the sky's strip ----
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND);
+  const SCR = G.SCR;
+  for (const L of R2.lay) {
+    const l = hcStrip(R2, H, L, H.camX), c = L.c;
+    if (c.width > G.maxT) { hcGlDrop(H, 'size'); return false; }
+    GLX.bq(B, W / 2, L.top + c.height / 2, 0, W, c.height, 0, -l / c.width, 1, (W - l) / c.width, 0, GLX.ONE);
+    if (L.sky) gl.disable(gl.BLEND); // the sky's strip is opaque: no blending for the biggest quad
+    GLX.bflush(R, B, SCR, GLX.tex(R, 'lay' + L.i, c));
+    gl.enable(gl.BLEND);
+    if (!L.sky) continue;
+    const sun = R2.sun === undefined ? (R2.sun = HART.sun(R2.A, sc)) : R2.sun;
+    if (sun) { GLX.bq(B, W * sun.x, Hh * sun.y, 0, sun.c.width, sun.c.height, 0, 0, 1, 1, 0, GLX.ONE); GLX.bflush(R, B, SCR, GLX.tex(R, 'sun', sun.c)); }
+    const cl = HART.clouds(R2);
+    if (cl) {
+      const ct = O.cloud, cw = cl.c.width, chh = cl.c.height; ct[3] = cl.al;
+      for (let i = 0; i < 5; i++) { const a = cl.at[i], p = hcCloudAt(H, R2, a, i, T); GLX.bq(B, p[0] + a[2] / 2, p[1] + a[3] / 2, 0, a[2], a[3], 0, a[0] / cw, (a[1] + a[3]) / chh, (a[0] + a[2]) / cw, a[1] / chh, ct); }
+      GLX.bflush(R, B, SCR, GLX.tex(R, 'cloud', cl.c));
+    }
+  }
   gl.depthMask(true);
-  // ---- in front: the foreground tufts and stones ----
-  gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND);
-  const F = G.fore[0], ftl = ex * 1.25 - px / sc, ftr = ex * 1.25 + (W - px) / sc;
-  if (!F.m || ftl < F.t0 || ftr > F.t1) hgForeMesh(G, H, F, ftl - W * .6 / sc, ftr + W * .6 / sc);
-  GLX.draw(R, F.m, hgMVP(G, F.X0 - ex, 0, 0));
+  // ---- in front: the foreground strip (plants and stones nearer than the road) ----
+  gl.disable(gl.DEPTH_TEST);
+  { const l = hcFore(R2, H, H.camX), c = R2.fore.c; GLX.bq(B, W / 2, Hh - c.height / 2, 0, W, c.height, 0, -l / c.width, 1, (W - l) / c.width, 0, GLX.ONE); GLX.bflush(R, B, SCR, GLX.tex(R, 'fore', c)); }
   gl.disable(gl.BLEND);
   G.frames++;
   return true;
-}
-// a range: its mesh (made again when the view has moved past it) and the trees on it
-function hgRange(G, H, L, ex, px, vs) {
-  const R = G.R, gl = R.gl, sc = G.sc, W = G.W, tl = ex * L.par - px / sc, tr = ex * L.par + (W - px) / sc;
-  if (!L.m && !L.sp || tl < L.t0 || tr > L.t1) hgLayerMesh(G, H, L, tl - W * .6 / sc, tr + W * .6 / sc);
-  GLX.draw(R, L.m, hgMVP(G, L.X0 - ex, -vs * (L.par / .35) / (sc * L.par), 0));
-  if (L.sp) { const was = gl.isEnabled(gl.BLEND); gl.enable(gl.BLEND); G.O.cut.tex = GLX.tex(R, 'props', G.props.c); GLX.draw(R, L.sp, G.mvp, G.O.cut); if (!was) gl.disable(gl.BLEND); }
 }
 // in the 3D look the 2D layer names the soft patches (the 2D look paints the names into its ground chunks)
 function hcGlLabels(x, H, SX, SY, left, right, sc) {
