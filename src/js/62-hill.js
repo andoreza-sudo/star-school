@@ -780,7 +780,11 @@ function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
 const hcSh=(c,p)=>/^#[0-9a-f]{6}$/i.test(c)?shade(c,p):c;
 // the driver: the child's own pet (Sky Hop's drawn pet sprite, games2) peeking out of the window; until it is drawn, a helmet and a smiling face
 function hcPetSpr(){try{return typeof hopPetSprite=='function'&&typeof S!='undefined'&&S.pet?hopPetSprite('happy',96):null}catch(e){return null}}
-function hcHead(x,cx,cy,r,paint){const P=hcPetSpr();if(P&&P.c){x.save();x.beginPath();x.rect(cx-r*1.7,cy-r*1.9,r*3.4,r*2.6);x.clip();x.drawImage(P.c,cx-r*1.55,cy-r*1.45,r*3.1,r*3.1);x.restore();return}
+// GFX-PET: while hcBody cuts a vehicle in two (HC_CUT set) the driver's place is kept and what is drawn before it becomes the back
+// layer; what follows (window frames, lights, decals) is the front layer, so the animated pet (PETRIG) sits between the two
+let HC_CUT=null;
+function hcHead(x,cx,cy,r,paint){if(HC_CUT){const c=x.canvas,b=hcCan(c.width,c.height);b.getContext('2d').drawImage(c,0,0);x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();HC_CUT.back=b;HC_CUT.seat=[cx,cy,r];return}
+  const P=hcPetSpr();if(P&&P.c){x.save();x.beginPath();x.rect(cx-r*1.7,cy-r*1.9,r*3.4,r*2.6);x.clip();x.drawImage(P.c,cx-r*1.55,cy-r*1.45,r*3.1,r*3.1);x.restore();return}
   hcHelmet(x,cx,cy,r,paint)}
 function hcHelmet(x,cx,cy,r,paint){x.fillStyle=hcC('s');x.beginPath();x.arc(cx,cy+r*.2,r*.7,0,7);x.fill();x.fillStyle=hcSh(paint,-.15);x.beginPath();x.arc(cx,cy,r,Math.PI*1.05,Math.PI*1.95);x.lineTo(cx+r*.95,cy-r*.05);x.lineTo(cx-r*.95,cy-r*.05);x.fill();
   x.fillStyle=hcC('w');x.beginPath();x.ellipse(cx-r*.35,cy-r*.55,r*.22,r*.12,-.5,0,7);x.fill();x.fillStyle=hcC('k');x.beginPath();x.arc(cx+r*.12,cy+r*.15,r*.1,0,7);x.arc(cx+r*.42,cy+r*.15,r*.1,0,7);x.fill();
@@ -979,9 +983,25 @@ function hcChunk(R,H,k){let ch=R.chunks.get(k);if(ch)return ch;const C=H.C,Wd=HC
 // small sprites (drawn once per screen size): a soft dot per colour, a bolt, a fuel can, the car body and its wheel
 function hcDot(R,col){const k='d'+col;if(R.spr[k])return R.spr[k];const c=hcCan(32,32),x=c.getContext('2d');x.fillStyle=hcC(col);x.beginPath();x.arc(16,16,15,0,7);x.fill();return R.spr[k]=c}
 function hcSpr(R,k,w,h,draw){if(R.spr[k])return R.spr[k];const c=hcCan(w,h);draw(c.getContext('2d'),c.width,c.height);return R.spr[k]=c}
-function hcBody(R,H){const P=hcPetSpr(),k='body'+H.veh+H.paint+(H.top||'')+(P&&P.c?1:0);if(R.spr[k])return R.spr[k];const V=VEH[H.veh]||VEH.jeep,sc=R.sc,w=(V.L+160)*sc,h=170*sc;
-  const c=hcCan(w,h);drawVehicle(c.getContext('2d'),H.veh,c.width/2,h*.6,0,sc,H.paint,null,null,0,{top:H.top});c.ox=c.width/2;c.oy=h*.6;
-  return R.spr[k]=typeof JFX!='undefined'?JFX.ink(c,Math.max(1.5,2.4*sc),{mix:.68}):c}
+// the car body; GFX-PET: with the rig, the back layer (.front: the front layer, .seat: the driver's [x, y, r] in body units)
+function hcBody(R,H){const rig=typeof PETRIG!='undefined',P=rig?null:hcPetSpr(),k='body'+H.veh+H.paint+(H.top||'')+(P&&P.c?1:0)+(rig?'r':'');if(R.spr[k])return R.spr[k];const V=VEH[H.veh]||VEH.jeep,sc=R.sc,w=(V.L+160)*sc,h=170*sc;
+  const c=hcCan(w,h);HC_CUT=rig?{}:null;try{drawVehicle(c.getContext('2d'),H.veh,c.width/2,h*.6,0,sc,H.paint,null,null,0,{top:H.top})}finally{var cut=HC_CUT;HC_CUT=null}
+  const ink=b=>{b.ox=c.width/2;b.oy=h*.6;return typeof JFX!='undefined'?JFX.ink(b,Math.max(1.5,2.4*sc),{mix:.68}):b};
+  if(!cut||!cut.back)return R.spr[k]=ink(c);
+  const b=ink(cut.back);b.front=ink(c);b.seat=cut.seat;return R.spr[k]=b}
+// GFX-PET: the driver, the child's pet rig (59c-petrig.js), in the window: it leans with the tilt and against the gas and brake,
+// throws its arms up in the air (surprised in a flip), squashes on a landing, says oops on a crash and cheers at the flag
+function hcDriver(H,R,dt){const b=hcBody(R,H),st=b.seat;if(!st||typeof PETRIG=='undefined')return null;
+  const px=Math.round(4.4*st[2]*R.sc);if(!H.rig||Math.abs(H.rig.px-px)>px*.15){H.rig=PETRIG.make({px,ink:[Math.max(1,px/70),'--ill-ink',.7]});H.rig.px=px}
+  const g=H.rig,ang=hcAng(H),air=H.air>.15&&H.crashT<=0;
+  if(H.wasUp&&!air&&H.crashT<=0){g.land(H.sq||.5);if((H.sq||0)>.6)g.face('surprised',.4)}H.wasUp=air;
+  if(H.result=='win')g.set('cheer');else if(H.crashT>0)g.set('oops');
+  else if(air){g.set(Math.abs(H.airRot)>2.4?'fall':'jump',.3);if(H.air>.8&&Math.abs(H.airRot)<2.4)g.face('cheer',.2)}
+  else g.set('steer',Math.max(-1,Math.min(1,ang*1.6+(H.brake&&(H.speed||0)>30?.45:0)-(H.gas?.35:0))));
+  g.look(1,air?.5:-Math.max(-.6,Math.min(.6,ang*1.5)));g.update(dt,H.calm);return g}
+// the driver between the body's two layers, in the body's frame (canvas pixels, origin at the body's origin): a little bigger than
+// the old still picture, so head and shoulders fill the window and its face reads
+function hcDriverDraw(x,b,g,sc){const[cx,cy,r]=b.seat;x.save();x.beginPath();x.rect((cx-r*1.7)*sc,(cy-r*1.9)*sc,r*3.4*sc,r*2.6*sc);x.clip();g.draw(x,cx*sc,(cy+r*1.9)*sc,r*4.4*sc);x.restore()}
 // the sun (or the moon, or the Earth seen from the Moon) and the clouds, just after the sky
 function hcSun(x,R,wx,Wd){const H=HC,W=R.W,Hh=R.Hh,sc=R.sc,T=H.calm?0:H.t;
   if(Wd.space){const ex=W*.8,ey=Hh*.17,er=34*sc;x.fillStyle=hcC('b');x.beginPath();x.arc(ex,ey,er,0,7);x.fill();x.fillStyle=hcC('g');x.beginPath();x.ellipse(ex-er*.3,ey-er*.2,er*.35,er*.5,.4,0,7);x.ellipse(ex+er*.4,ey+er*.3,er*.3,er*.25,0,0,7);x.fill();return}
@@ -996,7 +1016,7 @@ function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w
   const sh=H.shake>0&&!H.calm?Math.round((Math.random()-.5)*14*H.shake*dpr):0;
   const SX=wxp=>(wxp-H.camX)*sc+W*.38+sh,SY=wy=>Hh*R.base-(wy-H.camY)*sc+sh,WX=sx=>(sx-W*.38)/sc+H.camX;H.sk=sc;H.sx0=W*.38+sh;H.sy0=Hh*R.base+sh;
   {const now=performance.now(),fdt=H.lastF?(now-H.lastF)/1000:0;H.lastF=now;if(typeof JFX!='undefined'){H.fxp=H.fxp||JFX.pool(30);H.fxp.frame(fdt);H.pcap=H.fxp.cap}
-   const gas=!!H.gas;if(gas&&!H.gas0&&(H.speed||0)<80&&!H.calm)H.ant=.16;H.gas0=gas;H.ant=Math.max(0,(H.ant||0)-fdt)}
+   const gas=!!H.gas;if(gas&&!H.gas0&&(H.speed||0)<80&&!H.calm)H.ant=.16;H.gas0=gas;H.ant=Math.max(0,(H.ant||0)-fdt);hcDriver(H,R,fdt)}
   // GL-01: the 3D look draws the sky, ranges, ground and car on its own canvas; this one is cleared and carries the rest
   const gl=!!(H.gl&&!H.gl.off&&hcGlFrame(H,W,Hh,dpr,sh)),left=WX(0)-80,right=WX(W)+80;
   if(typeof FPS!='undefined')FPS.tag=gl?'3D':'2D'; // GL-01: the speed box says which look is drawing
@@ -1041,6 +1061,7 @@ function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w
     const lift=H.R+6,bx=SX(cx)-Math.sin(ang)*lift*sc,by=SY(cy)-Math.cos(ang)*lift*sc;
     if(H.ballT>0)hcBalloons(x,bx,by-90*sc,sc,bx,by-40*sc);
     const body=hcBody(R,H);x.save();x.translate(bx,by);x.rotate(-ang);x.translate(0,-H.bob*sc);{const q=H.sq||0;if(q)x.scale(1+.08*q,1-.15*q);if(H.ant>0)x.rotate(-.05*Math.sin(H.ant/.16*Math.PI))}x.drawImage(body,-body.ox,-body.oy);
+    if(body.front){if(H.rig&&H.rig.ready)hcDriverDraw(x,body,H.rig,sc);x.drawImage(body.front,-body.ox,-body.oy)}
     if(H.crates){x.scale(sc,sc);const cp={jeep:[-44,-18],buggy:[-30,-12],monster:[-50,-30],bike:[-26,-20],tractor:[14,-26],bus:[-30,-50]}[H.veh]||[-40,-18];
       for(let i=0;i<H.crates;i++){const ox=cp[0]+(i==2?9:i*18),oy=cp[1]-(i==2?17:0)-17;x.fillStyle=hcC('n');x.strokeStyle=hcC('n3');x.lineWidth=2;x.fillRect(ox,oy,17,17);x.strokeRect(ox,oy,17,17);x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+17,oy+17);x.moveTo(ox+17,oy);x.lineTo(ox,oy+17);x.stroke()}}
     x.restore();

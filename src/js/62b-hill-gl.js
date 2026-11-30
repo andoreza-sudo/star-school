@@ -375,6 +375,26 @@ function hgFrame(H, W, Hh, dpr, sh) {
     const NS = H.veh == 'bike' ? 3 : 7, tn = O.tn;
     for (let i = 0; i < NS; i++) { const u = i / (NS - 1), z = -K.body + 2 * K.body * u; tn[0] = tn[1] = tn[2] = i == NS - 1 ? 1 : .5 + .25 * u; GLX.bq(B, bxc, byc, z, bw, bh, 0, cr[0] / W0, cr[1] / H0, cr[2] / W0, cr[3] / H0, tn); }
     GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), btex);
+    // GFX-PET: the driver (the pet rig, drawn into a small canvas of the window each frame, as the 2D look draws it) in front of the
+    // slices, then the body's front layer (window frames, lights) over it
+    if (body.front) {
+      if (H.rig && H.rig.ready) {
+        const [cx, cy, r] = body.seat, dc = G.dc || (G.dc = hcCan(8, 8)), w = Math.ceil(r * 3.4 * sc), h = Math.ceil(r * 2.6 * sc);
+        // drawn and uploaded every other frame (30 a second is plenty for a face this size; a texture upload is the costly part)
+        const fresh = dc.width != w || dc.height != h;
+        if (fresh || (G.dcN = (G.dcN || 0) + 1) % 2) {
+          if (fresh) { dc.width = w; dc.height = h; } else dc.getContext('2d').clearRect(0, 0, w, h);
+          const dx = dc.getContext('2d');
+          dx.save(); dx.translate(-(cx - r * 1.7) * sc, -(cy - r * 1.9) * sc); hcDriverDraw(dx, body, H.rig, sc); dx.restore();
+          dc._dirty = true;
+        }
+        GLX.bq(B, cx * (1 + .08 * q), -(cy - r * .6) * (1 - .15 * q) + H.bob - (bh0 - bh) / 2, K.body + .4, w / sc, h / sc, 0, 0, 0, 1, 1, GLX.ONE);
+        GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), GLX.tex(R, 'driver', dc));
+      }
+      const F = body.front;
+      GLX.bq(B, (F.width / 2 - F.ox) / sc * (1 + .08 * q), (F.oy - F.height / 2) / sc * (1 - .15 * q) + H.bob - (bh0 - bh) / 2, K.body + .8, F.width / sc * (1 + .08 * q), F.height / sc * (1 - .15 * q), 0, 0, 0, 1, 1, GLX.ONE);
+      GLX.bflush(R, B, hgMVP(G, bx - ex, by - ey, 0, ang), GLX.tex(R, 'bodyf', F));
+    }
     gl.depthMask(true); gl.disable(gl.BLEND);
     if (H.crates) { O.crates.n = H.crates * 36; GLX.draw(R, K.c, hgMVP(G, bx - ex, by - ey, 0, ang), O.crates); }
     wheelsAt(K.wz);

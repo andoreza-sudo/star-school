@@ -3650,7 +3650,10 @@ function hopSize(R) {
   V.dot = {};
   for (const c of HOP_DOTS) V.dot[c] = hopSprite('dot-' + c, 24, 24, ghC(12, 12, 12, c, .22) + ghC(12, 12, 8.5, c, .5) + ghC(12, 12, 5.5, c), .5 * sp);
   const ps = Math.round(sp * HOP_PETW * V.ps);
-  V.pet = { happy: hopPetSprite('happy', ps), cheer: hopPetSprite('cheer', ps), oops: hopPetSprite('oops', ps) };
+  // GFX-PET: the pet is the shared rig (PETRIG, 59c-petrig.js: its parts move, blink and squash); the one picture stays for the
+  // see-through ghost and for a frame drawn before the rig's parts are made
+  V.pet = { happy: hopPetSprite('happy', ps) };
+  if (typeof PETRIG != 'undefined' && (!R.rig || R.rig.px != ps)) { R.rig = PETRIG.make({ px: ps, ink: HOP_INK.hero(ps) }); R.rig.px = ps; }
   V.cos = HOP_COSTUME[R.r.wear] ? hopSprite('cos-' + R.r.wear, 200, 200, HOP_COSTUME[R.r.wear](), ps, null, HOP_INK.hero(ps)) : null;
   V.col = { w: rlCol('w') };
   V.dark = HOP_DARK[W.id] || R.st.tw == 'lamp';
@@ -3664,9 +3667,9 @@ function hopSize(R) {
     R.ready = true;
   };
   // a new render scale: every picture is already there, so the new backdrop is made at once (no frame without it)
-  if (all.every(s => s.c)) return done();
+  if (all.every(s => s.c) && (!R.rig || R.rig.ready)) return done();
   R.ready = false;
-  Promise.all(all.map(s => s.p)).then(() => { if (R.v === V) done(); });
+  Promise.all(all.map(s => s.p).concat(R.rig ? [R.rig.p] : [])).then(() => { if (R.v === V) done(); });
 }
 // the backdrop: the sky, the sun or moon and the far scenery in one opaque picture one layer-period wide
 function hopBackdrop(V) {
@@ -3921,9 +3924,23 @@ function hopDraw(R, dt) {
     else hopImg(c, V.dot[q.c] || V.dot.w, X(q.x) - r, Y(q.y) - r, 2 * r);
   }
   c.globalAlpha = 1;
-  // the pet (with its costume behind it): stretched when it hops, squashed when it lands, tipped a little forward when it runs
-  if (!hidden) {
-    const s = V.pet[p.vy > 1 && !p.gr ? 'cheer' : st.wait == 'back' || p.kb > 0 ? 'oops' : 'happy'];
+  // GFX-PET: the pet rig (59c-petrig.js) with its costume behind it, moving with its body: runs, hops (a crouch, then a stretch),
+  // rises, falls, lands with a squash, says oops when a puff bumps it and cheers at the flag; calm mode keeps the bounces small
+  const rg = R.rig;
+  if (!hidden && rg && rg.ready) {
+    if (!p.gr) R.lvy = p.vy;
+    if (st.done) rg.set('cheer');
+    else if (st.wait == 'back' || p.kb > 0) rg.set('oops');
+    else if (st.wait == 'lift') rg.set('jump');
+    else if (p.dsh > 0) rg.set('run', 1.4).face('determined', .3);
+    else if (!p.gr) rg.set(p.vy > 0 ? 'jump' : 'fall', Math.min(1, Math.abs(p.vy) / 14));
+    else if (Math.abs(p.vx) > .4) rg.set('run', Math.abs(p.vx) / HOP_P.RUN);
+    else rg.set('idle');
+    rg.look(st.done ? 0 : 1, p.gr ? 0 : p.vy > 0 ? -.7 : .8);
+    rg.update(dt, calm);
+    rg.draw(c, X(p.x), Y(p.y) + T * .08, HOP_PETW * T * V.ps, { flip: p.face < 0, under: V.cos && V.cos.c, flash: p.kb > 0 && !calm ? Math.min(.55, p.kb * 2) : 0 });
+  } else if (!hidden) {
+    const s = V.pet.happy;
     R.sq = Math.max(0, (R.sq || 0) - dt * 4);
     R.ant = Math.max(0, (R.ant || 0) - dt);
     // GFX-1: squash on landing (about 15 % flatter, springing back a touch past round), a quick crouch as it leaves the ground
@@ -4304,20 +4321,24 @@ function hopEvents() {
     if (k == 'jump' || k == 'jump2') {
       hopTone(k == 'jump' ? 330 : 520, .12, 0, 'sine', .07, k == 'jump' ? 640 : 980);
       HP.ant = .09;
+      if (HP.rig) HP.rig.jump();
       if (tr && tr[3]) hopFx(p.x, p.y + .2, 4, tr[0] == 'rainbow' ? ['r', 'o', 'y', 'g', 'b', 'v'][Math.floor(st.t * 7) % 6] : tr[3], 1.2, .1);
     } else if (k == 'spring') {
       hopTone(220, .3, 0, 'triangle', .08, 900);
       HP.boing = { x: hopSpringAt(st), t: .3 };
+      if (HP.rig) HP.rig.face('surprised', .5);
       HP.shake = .5;
       hopMsg('Boing!', 700);
     } else if (k == 'land') {
       if (!hopCalm()) hopFx(p.x, p.y + .05, 5, 'w', 1.6, .11);
       HP.sq = 1;
+      if (HP.rig) HP.rig.land(Math.min(1, Math.abs(HP.lvy || 0) / 16));
     } else if (k == 'spk') {
       hopTone(NOTE(HOP_SCALE[(a - 1) % 8] + 12), .08, 0, 'sine', .06);
       hopFx(p.x, p.y + .8, 3, 'y', 2, .07);
     } else if (k == 'star') {
       SFX.star();
+      if (HP.rig) HP.rig.face('happy', .9);
       hopFx(p.x, p.y + .8, 8, 'y', 3, .1);
       hopFx(p.x, p.y + .8, 4, 'w', 1.8, .12, false, 'star');
       hopFly('#hpst');
@@ -4333,6 +4354,7 @@ function hopEvents() {
       hopMsg(st.C.gates[a].door ? 'Grab the key to open the door!' : 'Step on the switch to open the gate!', 1800);
     } else if (k == 'key') {
       [0, 4, 7, 12].forEach((d, i) => hopTone(NOTE(76 + d), .14, i * .06, 'triangle', .06));
+      if (HP.rig) HP.rig.face('happy', .9);
       hopFx(p.x, p.y + .8, 6, 'y', 2.4, .09);
       hopMsg('The key! The door is open.', 1300);
     } else if (k == 'crumble') {
