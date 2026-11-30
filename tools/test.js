@@ -21009,6 +21009,20 @@ run('GFX-1 JFX: the bit pool and its cap, stop with nothing flying',()=>{
     return bad})()`);
   return{problems:r};
 });
+// GFX-JUICE: kit v2 (src/js/59c-fx2.js, games2 part) without a screen: the squash spring springs back past rest and settles, the
+// hit-pause holds and ends, spinning bits turn, a count in calm mode changes nothing, and the kit ships in games2 after kit v1
+run('GFX-JUICE JFX v2: spring, hit-pause, spinning bits, calm count, part',()=>{
+  const r=eval(js+`;(()=>{const bad=[];
+    const sp=JFX.spring(300,13);sp.kick(10);let lo=0,hi=0;for(let i=0;i<120;i++){const x=sp.step(1/60);lo=Math.min(lo,x);hi=Math.max(hi,x)}
+    if(!(hi>.2))bad.push('spring: no squash ('+hi+')');if(!(lo<0))bad.push('spring: no stretch past rest ('+lo+')');if(sp.x!==0||sp.v!==0)bad.push('spring: not settled after 2 s');
+    const [sx,sy]=JFX.sq(.3);if(!(sx>1&&sy<1&&Math.abs(sx*sx*sy-1)<1e-9))bad.push('sq: '+sx+','+sy);
+    const c0=S.calm;S.calm=false;JFX.hit(50);if(!JFX.held())bad.push('hit: not held');
+    const P=JFX.pool(5);P.emit({x:0,y:0,life:1,vr:2});P.step(.5);if(Math.abs(P.list[0].rot-1)>1e-9)bad.push('a spinning bit did not turn: '+P.list[0].rot);
+    S.calm=true;const el={textContent:'+44',classList:{add(){bad.push('count in calm mode drew a count')}},dataset:{}};if(JFX.count(el,'+44')!==0||el.textContent!=='+44')bad.push('count in calm mode');
+    S.calm=c0;return bad})()`);
+  if(partOf('59c-fx2.js')!=='games2'||partOf('59b-fx.js')!=='games')r.push('kit v1 must ship in games and kit v2 in games2 (PARTS)');
+  return{problems:r};
+});
 
 // ---- KINDS2 batch B (docs/KINDS2-SPEC.md 2.3, 3, 6): the line kind ----
 // K2_LINE: the stops switched to line and the share planned (spec 3; cnt 1 and 4 at 40%, not 30%: 30% leaves the number pad at 70%).

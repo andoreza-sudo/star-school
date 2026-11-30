@@ -404,6 +404,8 @@ const GH = {
       `<div class="rw-acts gh-acts">${o.btns || ''}</div></div>`;
     document.body.appendChild(el);
     if (o.win) RW.burst(el.firstChild, 28); // drawn confetti (hidden in calm mode)
+    // GFX-JUICE: stars stamp in one by one with a note, the numbers count up, shaped confetti on a win (none of it in calm mode)
+    try { if (typeof JFX != 'undefined') JFX.end(el, o); } catch (e) {}
     // review fix (v186, was Star Rally's rlGuard): a finger still down from the game when the card opens (Gas, Drift, Hold to
     // float, Dash, a build tap) must not press a button when it lifts. A pointer click works only after a new press on the card;
     // a key press (click with detail 0) always works

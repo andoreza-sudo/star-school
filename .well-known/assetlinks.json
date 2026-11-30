@@ -5,7 +5,9 @@
       "namespace": "android_app",
       "package_name": "com.whistlestoplearning.app",
       "sha256_cert_fingerprints": [
-        "CD:FC:38:C6:12:5F:1C:5B:C1:B9:25:E7:CC:B4:7E:3A:30:C8:86:32:13:49:89:30:AD:12:AC:71:8B:4F:F7:FD"
+        "09:C4:55:53:49:6F:FE:DE:99:00:BC:88:B5:95:C7:F1:D1:BD:26:14:AD:43:F1:CC:34:27:37:00:87:7B:1B:FF",
+        "CD:FC:38:C6:12:5F:1C:5B:C1:B9:25:E7:CC:B4:7E:3A:30:C8:86:32:13:49:89:30:AD:12:AC:71:8B:4F:F7:FD",
+        "EC:DF:C7:D6:1E:29:AE:36:27:A0:9E:AC:B6:5E:E9:9D:19:7A:07:EC:33:7D:E2:D4:5A:2A:2C:88:84:DE:5F:58"
       ]
     }
   }

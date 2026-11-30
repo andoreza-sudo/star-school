@@ -1,5 +1,6 @@
 /* ---------- Game juice kit (GFX-1): the effects every Game Room game shares ----------
    Lives in games.<VER>.js (the lazy Game Room part, tools/build.py PARTS), after 59-game-hub.js; nothing here runs at start-up.
+   GFX-JUICE: kit v2 (shaped bits, springs, hit-pause, the screen's bit canvas, counted-up end cards, varied sounds, buzzes) is 59c-fx2.js.
    Rules for cheap tablets (Fable's review, section 4): every picture is made once into a canvas and stamped each frame; no blur,
    shadow blur, filters or blend modes in a game loop; at most 30 bits alive, reused from a pool, fewer when frames are slow; shake
    and flying stars are off with calm mode or prefers-reduced-motion. Colours are read from the tokens (no raw colours here).
@@ -82,7 +83,7 @@ const JFX = (() => {
       if (P.list.length >= P.cap) return null;
       const q = P.free.pop() || {};
       q.x = o.x; q.y = o.y; q.vx = o.vx || 0; q.vy = o.vy || 0; q.g = o.g || 0; q.drag = o.drag || 0;
-      q.life = q.max = o.life || .5; q.r = o.r || .1; q.c = o.c || 'w'; q.k = o.k || 'dot'; q.grow = !!o.grow; q.rot = o.rot || 0;
+      q.life = q.max = o.life || .5; q.r = o.r || .1; q.c = o.c || 'w'; q.k = o.k || 'dot'; q.grow = !!o.grow; q.rot = o.rot || 0; q.vr = o.vr || 0;
       P.list.push(q);
       return q;
     };
@@ -93,7 +94,7 @@ const JFX = (() => {
       for (let i = 0; i < n; i++) {
         const a = a0 + i / n * 6.28;
         P.emit({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .7 + (o.up || 0), c: Array.isArray(c) ? c[i % c.length] : c,
-          life: (o.life || .5) + (i % 3) * .1, r: o.r, g: o.g, drag: o.drag, k: o.k, grow: o.grow, rot: o.rot });
+          life: (o.life || .5) + (i % 3) * .1, r: o.r, g: o.g, drag: o.drag, k: o.k, grow: o.grow, rot: o.rot || (o.vr ? a : 0), vr: o.vr && o.vr * (i % 2 ? 1 : -1) });
       }
     };
     P.step = dt => {
@@ -108,6 +109,7 @@ const JFX = (() => {
         }
         if (q.drag) { q.vx *= 1 - q.drag * dt; q.vy *= 1 - q.drag * dt; }
         q.vy += q.g * dt;
+        if (q.vr) q.rot += q.vr * dt;
         q.x += q.vx * dt;
         q.y += q.vy * dt;
       }
@@ -181,5 +183,6 @@ const JFX = (() => {
   // stop: every flight still in the air goes (a game left mid-flight: show() in 40-view.js calls it). fix2 v194: a new screen also measures
   // the chips again (a chip kept across screens can move without a resize)
   const stop = () => { RG++; for (const e of [...LIVE]) end(e); };
+
   return { calm, css, can, ink, tint, pool, shaker, fly, rect, stop, live: () => LIVE.size };
 })();

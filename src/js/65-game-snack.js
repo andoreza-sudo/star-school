@@ -1022,7 +1022,7 @@ function snPlateArt(plate, pq) {
   const plateW = plate.length ? Math.min(W - 10, Math.max(110, W - 30)) : 120;
   return `<svg class="art sn-plsvg" viewBox="0 ${y0} ${gh1(W)} ${H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">` +
     ghShad(W / 2, 99, plateW / 2 + 4, 4, .12) + ghE(W / 2, 95, plateW / 2, 7.6, 'w3') + ghE(W / 2, 93.6, plateW / 2 - 1.5, 6.6, 'w') +
-    ghE(W / 2, 93.2, plateW / 2 - 12, 3.6, 'w2', .8) + d + '</svg>';
+    ghE(W / 2, 93.2, plateW / 2 - 12, 3.6, 'w2', .8) + (d ? `<g class="sn-food">${d}</g>` : '') + '</svg>';
 }
 
 /* the stand's pieces in the play scene */
@@ -1534,6 +1534,7 @@ function snStop() {
   if (!SN) return;
   clearInterval(SN.iv);
   clearTimeout(SN.endT);
+  cancelAnimationFrame(SN.amb);
   removeEventListener('resize', SN.rs);
   if (SN.unwire) SN.unwire();
   if (SN.ghost) SN.ghost.remove();
@@ -1642,7 +1643,8 @@ function snDay(o = {}) {
   view(`${GH.top('snack', { play: true, sub: chef ? `${snChefName(pl.id)}'s taste test` : pl.name, chips: snCoinChip(r.coins) })}
   <div class="sn sn-${mode} sn-c-${r.ctr} sn-j${stage}" id="sn" data-kind="${st.how}">
    <div class="sn-scene" style="--gh-a:var(--sc-${pl.sky[0]});--gh-b:var(--sc-${pl.sky[1]})">
-    <svg class="art sn-back" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${SN_BACK[pl.id]()}</svg>
+    ${snSky()}<svg class="art sn-back" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${SN_BACK[pl.id]()}</svg>
+    <i class="sn-lite" aria-hidden="true"></i>
     <div class="sn-awnw" id="snawn"></div>
     ${r.own.bunting ? '<div class="sn-bunt" id="snbunt"></div>' : ''}
     ${r.cafe.lights ? '<div class="sn-bunt sn-lights" id="snlights"></div>' : ''}
@@ -1672,6 +1674,7 @@ function snDay(o = {}) {
    <div class="sn-till" id="sntill" hidden></div>
   </div>`);
   SN = { st, r, pl, stations, tab: stations[0][0], last: snNow(), iv: 0, paused: false, tray: [], drag: null, ghost: null, said: 0, seats: [], newBook: [] };
+  snAmb();
   snAwnFit();
   SN.rs = () => {
     if (!SN) return;
@@ -1716,6 +1719,29 @@ function snDay(o = {}) {
   snTick();
 }
 const snPicSVG = inner => `<svg class="art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${inner}</svg>`;
+// GFX-JUICE: the sky behind the place: two rows of clouds (far: small and pale, near: bigger) that drift by, each drawing twice as wide
+// as the scene and holding the same clouds in both halves, so sliding it half its width starts it again unseen
+function snSky() {
+  const row = (n, y, s, k) => { let d = ''; for (let h = 0; h < 2; h++) for (let i = 0; i < n; i++) d += ghCloud(h * 400 + (i + .3 + ((i * k) % 3) * .22) * 400 / n, y + ((i * 7) % 3) * 6, s); return d; };
+  return `<div class="sn-sky" aria-hidden="true"><svg class="art sn-cl f" viewBox="0 0 800 90" focusable="false">${row(4, 26, .7, 5)}</svg>` +
+    `<svg class="art sn-cl n" viewBox="0 0 800 90" focusable="false">${row(3, 40, 1.1, 2)}</svg></div>`;
+}
+// and its motion: a light loop (about 20 steps a second, transforms only) while the day is on; still in calm mode and with reduced motion
+function snAmb() {
+  if (!SN || (typeof JFX != 'undefined' ? JFX.calm() : S.calm)) return;
+  const f = $('.sn-cl.f'), n = $('.sn-cl.n'), t0 = snNow();
+  let k = 0;
+  const go = () => {
+    if (!SN || !f.isConnected) return;
+    if (++k % 3 == 0 && !SN.paused && !document.hidden) {
+      const t = (snNow() - t0) / 1000;
+      f.style.transform = `translateX(${(-(t * .45) % 50).toFixed(2)}%)`;
+      n.style.transform = `translateX(${(-(t * 1.1) % 50).toFixed(2)}%)`;
+    }
+    SN.amb = requestAnimationFrame(go);
+  };
+  if (f && n) SN.amb = requestAnimationFrame(go);
+}
 // the awning is drawn with as many stripes as the width needs, so the scallops keep their shape
 function snAwnFit() {
   const w = $('#snawn');
@@ -1950,8 +1976,15 @@ function snAddFood(id) {
     snTabs();
     return;
   }
-  SFX.pop(Math.min(4, SN.st.plate.length));
+  // GFX-JUICE: each thing lands on the plate with a squash, a puff of crumbs, a note a step higher than the last and a tick of buzz
+  if (typeof JFX != 'undefined') { JFX.note(SN.st.plate.length + 1, { root: 67, vol: .09, d: .12 }); JFX.buzz(8); } else SFX.pop(Math.min(4, SN.st.plate.length));
   snPlate();
+  const fd = $('#snplate .sn-food');
+  if (fd && typeof JFX != 'undefined' && !JFX.calm()) {
+    if (fd.animate) fd.animate([{ transform: 'translateY(-14px) scale(.96,1.06)' }, { transform: 'scale(1.1,.86)', offset: .45 }, { transform: 'scale(.97,1.04)', offset: .72 }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
+    const b = JFX.rect($('#snplate'));
+    JFX.pop(b.left + b.width / 2, b.top + b.height * .6, 'puff', 4);
+  }
   // Calm: the next step's station opens by itself
   const nx = SN.st.mode == 'calm' && snStepNext(SN.st), tab = nx && SN_ING[nx][1];
   if (tab && tab != SN.tab && SN.stations.some(x => x[0] == tab)) {
@@ -2088,8 +2121,12 @@ function snDoServe() {
     }
     return;
   }
-  SFX.right(st.combo);
-  setTimeout(() => SFX.coin(1), 260);
+  // GFX-JUICE: the sounds a little different each time, a buzz, hearts and coins in shaped bits, the coins chip counts up; a Star serve
+  // or a combo also shakes the stand a little (none of the motion in calm mode)
+  const jx = typeof JFX != 'undefined';
+  if (jx) { JFX.sfx('right', st.combo); setTimeout(() => JFX.sfx('coin', 1), 260); JFX.buzz(res.star ? 30 : 14); }
+  else { SFX.right(st.combo); setTimeout(() => SFX.coin(1), 260); }
+  if (jx && (res.star || res.bonus)) JFX.shake($('.sn-scene'), res.star ? 7 : 4);
   snCoinFly(st.at.indexOf(res.c), Math.min(4, Math.max(1, Math.round(res.pay / 3))));
   if (SN.r.own.bell) snTone(1568, .5, .05, 'sine', .05);
   snChirp(res.c.who);
@@ -2115,6 +2152,7 @@ function snDoServe() {
   save();
   const chip = $('#sncoin');
   if (chip) UI.setChip(chip, SN.r.coins);
+  if (chip && typeof JFX != 'undefined' && chip.querySelector('b')) JFX.count(chip.querySelector('b'), String(SN.r.coins), { from: SN.r.coins - res.pay, delay: 380 });
   const cs = $('#sncust b');
   if (cs) cs.textContent = st.served;
   let m = `+${res.pay} coins`;
@@ -2128,13 +2166,15 @@ function snDoServe() {
   const an = $(`.sn-cu[data-ci="${st.at.indexOf(res.c)}"] .sn-an`);
   if (an) {
     const b = an.getBoundingClientRect();
-    burst(b.left + b.width / 2, b.top + b.height * .3, 'heart');
+    if (typeof JFX != 'undefined' && !JFX.calm()) { JFX.pop(b.left + b.width / 2, b.top + b.height * .3, 'hearts'); JFX.pulse(an, .12); }
+    else burst(b.left + b.width / 2, b.top + b.height * .3, 'heart');
   }
   // a sparkle over the plate for a perfect plate, a special, a group order or a new recipe
   const pp = $('#snplate');
   if (pp && (res.perfect || res.c.special || res.c.group || res.star || news)) {
     const b = pp.getBoundingClientRect();
-    burst(b.left + b.width / 2, b.top + b.height * .4, 'star');
+    if (typeof JFX != 'undefined' && !JFX.calm()) JFX.pop(b.left + b.width / 2, b.top + b.height * .4, res.star ? 'confetti' : 'stars');
+    else burst(b.left + b.width / 2, b.top + b.height * .4, 'star');
   }
   if (st.pay) snTill();
 }
