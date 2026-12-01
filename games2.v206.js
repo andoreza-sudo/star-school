@@ -1480,7 +1480,7 @@ function snMenu(place) {
   const pcard = p => {
     const open = snPlaceOpen(p, r), got = r.stars[p.id] || 0;
     return `<button class="sn-place${p.id === pl.id ? ' on' : ''}${open ? '' : ' lock'}" data-pl="${p.id}" aria-pressed="${p.id === pl.id}">` +
-      `<span class="sn-ppic" style="--gh-a:var(--sc-${p.sky[0]});--gh-b:var(--sc-${p.sky[1]})">${snPlacePic(p.id)}` +
+      `<span class="sn-ppic" style="--gh-a:var(--sc-${p.sky[0]});--gh-b:var(--sc-${p.sky[1]})">${typeof SNART != 'undefined' ? `<canvas class="sn-cvp" data-snp="p:${p.id}" width="320" height="200" aria-hidden="true"></canvas>` : snPlacePic(p.id)}` +
       `${open ? '' : `<span class="sn-plock">${ico('lock', 22)}</span>`}</span><span class="sn-pname">${esc(p.name)}</span>` +
       `<span class="sn-psub">${open ? UI.stars(got, 3, 18) : ico('star', 18) + `<b>${p.need - stars}</b> more to open`}</span></button>`;
   };
@@ -1490,39 +1490,38 @@ function snMenu(place) {
     const open = snKindOpen(k.id, r), on = r.kind === k.id, left = k.days - r.days;
     const sub = open ? (r.kd[k.id] ? UI.stars(r.kd[k.id], 3, 16) : '<span>New!</span>') :
       ico('lock', 16) + (left > 0 ? `<span>After ${left} more day${left > 1 ? 's' : ''}</span>` : '<span>Busy only</span>');
-    return `<button class="sn-kind${on ? ' on' : ''}${open ? '' : ' lock'}" data-k="${k.id}" aria-pressed="${on}">` +
+    return `<button class="sn-kind${on ? ' on' : ''}${open ? '' : ' lock'}" data-k="${k.id}" aria-pressed="${on}" title="${esc(snKindLine(k.id, pl.id))}">` +
       `<span class="sn-kpic">${snKindPic(k, pl.id)}</span><span class="sn-ktxt"><span class="sn-kname">${esc(snKindName(k.id, pl.id))}</span>` +
       `<span class="sn-ksub">${sub}</span></span></button>`;
   };
   const mix = `<button class="sn-kind mix${r.kind === 'mix' ? ' on' : ''}" data-k="mix" aria-pressed="${r.kind === 'mix'}"><span class="sn-kpic">${ico('replay', 30)}</span>` +
     `<span class="sn-ktxt"><span class="sn-kname">Mix</span><span class="sn-ksub"><span>Next: ${esc(snKindName(next, pl.id))}</span></span></span></button>`;
   const kind = snKindFor(r), opened = SN_KINDS.filter(k => snKindOpen(k.id, r)).length;
-  // today's guest (from the date)
-  const tw = snTwist(snToday()), gName = SN_WHO[tw.who], fav = SN_ING[tw.fav][0].toLowerCase();
-  const guest = `<section class="sn-guest" aria-label="Today's guest"><span class="sn-gpic">${picArt(tw.who, '100%')}<i>${ico('crown', 18)}</i></span><p>` +
-    (r.tw === tw.key ? `<b>${esc(gName)}</b> had a lovely snack today. Thank you!` :
-      `<b>Today's guest: ${esc(gName)} the ${esc(tw.who)}</b> loves ${esc(fav)}. Serve ${esc(gName)} for <b>+5 coins</b>!`) + '</p></section>';
+  // today's guest (from the date). HERO-SNACK: a picture card (the guest, a heart, the food they love, the coins); its sentence is the card's label
+  const art = typeof SNART != 'undefined', cv = (k, w, h, cls = '') => (art ? `<canvas class="sn-cvp${cls ? ' ' + cls : ''}" data-snp="${k}" width="${w}" height="${h}" aria-hidden="true"></canvas>` : '');
+  const tw = snTwist(snToday()), gName = SN_WHO[tw.who], fav = SN_ING[tw.fav][0].toLowerCase(), gDone = r.tw === tw.key;
+  const gText = gDone ? `${gName} had a lovely snack today. Thank you!` : `Today's guest: ${gName} the ${tw.who} loves ${fav}. Serve ${gName} for +5 coins!`;
+  const guest = `<section class="sn-guest${gDone ? ' done' : ''}" role="img" aria-label="${esc(gText)}"><span class="sn-gpic">${art ? cv(`c:${tw.who}:3`, 144, 144) : picArt(tw.who, '100%')}<i>${ico('crown', 18)}</i></span>` +
+    `<b>${esc(gName)}</b>${ico(gDone ? 'check' : 'heart', 22)}<span class="sn-gfood">${snPic(tw.fav)}</span>${gDone ? '' : `<span class="sn-gpay">${ico('coin', 22, 'ic-coin')}<b>+5</b></span>`}</section>`;
   const busy = r.mode == 'busy', stage = snStage(r), book = SN_DISHES.filter(d => r.book[d.id]).length;
-  view(`${GH.top('snack')}<div class="scroll sn-menu">
-  <p class="sn-goalline" id="snnext"><span class="sn-gi">${ico('target', 24)}</span><span><b>Next goal:</b> ${esc(snNextGoal(r))}</span></p>
-  <section class="sn-hero" style="--gh-a:var(--sc-${pl.sky[0]});--gh-b:var(--sc-${pl.sky[1]})"><div class="sn-hpic">${snStandSVG({ r, deco: true })}</div>
-   <div class="sn-hinfo"><p class="sn-hl">${ico('coin', 26, 'ic-coin')}<b>${r.coins}</b> coins</p><p class="sn-hl">${ico('star', 26)}<b>${stars}</b> of ${SN_MAXSTARS} stars</p>
+  // HERO-SNACK: a picture-first menu. The place fills the hero with the child's own stand and a customer waving; one big button opens
+  // the day; places, kinds of days and Calm / Busy are picture cards (their sentences are the cards' spoken labels, not text to read)
+  const modePic = n => (art ? `<span class="sn-mpic${(n > 1) == busy ? ' on' : ''}" aria-hidden="true">${pl.who.slice(0, n).map((w, i) => cv(`c:${w}:${i + 2}`, 96, 96)).join('')}</span>` : '');
+  view(`${GH.top('snack')}<div class="scroll sn-menu${art ? ' sn-m2' : ''}">
+  <section class="sn-hero" style="--gh-a:var(--sc-${pl.sky[0]});--gh-b:var(--sc-${pl.sky[1]})">${cv('h:' + pl.id, 1400, 460, 'sn-hbg')}
+   <div class="sn-hpic">${snStandSVG({ r, deco: true, cust: !art })}</div>${cv(`c:${pl.who[0]}:1:wave`, 260, 330, 'sn-hcu')}
+   <div class="sn-hinfo"><div class="sn-hls"><p class="sn-hl">${ico('coin', 26, 'ic-coin')}<b>${r.coins}</b> coins</p><p class="sn-hl">${ico('star', 26)}<b>${stars}</b> of ${SN_MAXSTARS} stars</p></div>
    ${UI.btn(`Open the ${['stand', 'cart', 'café', 'diner'][stage]}`, { kind: 'primary', size: 'lg', icon: 'play', id: 'snopen', wide: true })}
    <div class="sn-hbtns">${UI.btn('Shop', { icon: 'bag', id: 'snshop', wide: true })}${UI.btn(`Recipes ${book}/${SN_DISHES.length}`, { icon: 'sticker-book', id: 'snbook', wide: true })}</div></div></section>
-  ${guest}
-  ${snChefCard(pl, r)}
-  <h2 class="sn-h">What kind of day? <span class="sn-got">${opened} of ${SN_KINDS.length} open</span></h2>
-  <p class="sn-kline">${esc(snKindName(kind, pl.id))}: ${esc(snKindLine(kind, pl.id))}</p>
-  <div class="sn-kinds">${mix}${SN_KINDS.map(kcard).join('')}</div>
+  <p class="sn-goalline" id="snnext"><span class="sn-gi">${ico('target', 24)}</span><span><b>Next goal:</b> ${esc(snNextGoal(r))}</span></p>
   <h2 class="sn-h">Where to open today</h2><div class="sn-places">${SN_PLACES.map(pcard).join('')}</div>
-  <section class="sn-opts"><h2 class="sn-h">How busy?</h2>
-   <div class="sn-mode">${UI.seg([['calm', 'Calm'], ['busy', 'Busy']], r.mode, { id: 'snmode', label: 'How busy' })}
-   <p>${busy ? 'Busy: two or three animals at once, bigger orders and pancakes. Serve them before their heart runs out for a tip!' :
-    'Calm: one animal at a time. Take as long as you like.'}</p></div>
-   ${snTillOK() ? UI.sw('Give change: count the coins back to the customer', r.till, 'sntill') : ''}
-   <ul class="sn-how">${[['food', 'Look at the order in the bubble.'], ['plus', 'Tap the food to put it on the plate. Undo takes the last one off.'],
-    ['check', 'Tap Serve! Right the first time earns a tip.'], ['bag', `Buy new food and decorations in the shop (${owned} of ${SN_SHOP.length}), then build your café.`]]
-    .map(([i, t]) => `<li><span class="sn-hi">${ico(i, 22)}</span><span>${esc(t)}</span></li>`).join('')}</ul></section></div>`);
+  <h2 class="sn-h">What kind of day? <span class="sn-got">${opened} of ${SN_KINDS.length} open</span></h2>
+  <div class="sn-kinds" role="group" aria-label="${esc(snKindName(kind, pl.id))}: ${esc(snKindLine(kind, pl.id))}">${mix}${SN_KINDS.map(kcard).join('')}</div>
+  <section class="sn-opts"><div class="sn-mode"><h2 class="sn-h">How busy?</h2><div class="sn-mpics">${modePic(1)}${modePic(3)}</div>
+   ${UI.seg([['calm', 'Calm'], ['busy', 'Busy']], r.mode, { id: 'snmode', label: 'How busy' })}</div>
+   ${guest}${snChefCard(pl, r)}
+   ${snTillOK() ? UI.sw('Give change: count the coins back to the customer', r.till, 'sntill') : ''}</section></div>`);
+  if (art) SNART.pics();
   GH.wire({ back: () => gameRoom() });
   $('#snopen').onclick = () => {
     if (ptLeft() <= 0) {
@@ -1741,6 +1740,7 @@ function snStop() {
   cancelAnimationFrame(SN.amb);
   removeEventListener('resize', SN.rs);
   if (SN.unwire) SN.unwire();
+  if (SN.art) SN.art.stop();
   if (SN.ghost) SN.ghost.remove();
   snMusic(false);
   SN = null;
@@ -1750,8 +1750,13 @@ function snMsg(t, ms = 1600, cls = '') {
   if (!m) return;
   m.textContent = t;
   m.className = 'sn-msg on' + (cls ? ' ' + cls : '');
+  if (SN && SN.art && m.offsetHeight > 62) SN.art.sync(SN.st); // HERO-SNACK: a long message: the customers make room for it
   clearTimeout(m._t);
-  m._t = setTimeout(() => m.classList.remove('on'), ms);
+  const big = !!(SN && SN.art) && m.offsetHeight > 62;
+  m._t = setTimeout(() => {
+    m.classList.remove('on');
+    if (big && SN && SN.art) SN.art.sync(SN.st); // the customers stand tall again
+  }, ms);
 }
 // speak an order: "A sandwich with cheese, and two cookies, please!"
 const SN_SAY1 = { milk: 'a glass of milk', pizza: 'a slice of pizza', cake: 'a piece of cake', bread: 'some bread', cheese: 'some cheese' };
@@ -1844,11 +1849,12 @@ function snDay(o = {}) {
   const deco = Object.keys(SN_DECO_SPOT).filter(k => r.own[k]), stage = snStage(r);
   const cdeco = stage ? Object.keys(SN_CDECO_SCENE).filter(k => r.cafe[k]) : [];
   const spd = st.special && SN_DISHES.find(d => d.id === st.special);
+  const art = typeof SNART != 'undefined' && !!SNART.scene; // HERO-SNACK: the living scene and the kitchen shelf (65e-snack-scene.js)
   view(`${GH.top('snack', { play: true, sub: chef ? `${snChefName(pl.id)}'s taste test` : pl.name, chips: snCoinChip(r.coins) })}
-  <div class="sn sn-${mode} sn-c-${r.ctr} sn-j${stage}" id="sn" data-kind="${st.how}">
+  <div class="sn sn-${mode} sn-c-${r.ctr} sn-j${stage}${art ? ' sn-art' : ''}" id="sn" data-kind="${st.how}">
    <div class="sn-scene" style="--gh-a:var(--sc-${pl.sky[0]});--gh-b:var(--sc-${pl.sky[1]})">
-    ${snSky()}<svg class="art sn-back" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${SN_BACK[pl.id]()}</svg>
-    <i class="sn-lite" aria-hidden="true"></i>
+    ${art ? '' : `${snSky()}<svg class="art sn-back" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${SN_BACK[pl.id]()}</svg>
+    <i class="sn-lite" aria-hidden="true"></i>`}
     <div class="sn-awnw" id="snawn"></div>
     ${r.own.bunting ? '<div class="sn-bunt" id="snbunt"></div>' : ''}
     ${r.cafe.lights ? '<div class="sn-bunt sn-lights" id="snlights"></div>' : ''}
@@ -1878,6 +1884,7 @@ function snDay(o = {}) {
    <div class="sn-till" id="sntill" hidden></div>
   </div>`);
   SN = { st, r, pl, stations, tab: stations[0][0], last: snNow(), iv: 0, paused: false, tray: [], drag: null, ghost: null, said: 0, seats: [], newBook: [] };
+  SN.art = art ? SNART.scene($('.sn-scene'), { place: pl.id }) : null;
   snAmb();
   snAwnFit();
   SN.rs = () => {
@@ -1907,6 +1914,7 @@ function snDay(o = {}) {
   };
   snMusic(true);
   $('#snundo').onclick = () => {
+    if (SN.art) SNART.dropEnd();
     const id = snUndo(SN.st);
     if (!id) return;
     SFX.del();
@@ -1976,13 +1984,18 @@ function snAwnFit() {
   }
 }
 function snTabs() {
-  const ings = snAvail(SN.r.own, SN.pl.id, SN.st.mode, SN.st.kind).filter(id => SN_ING[id][1] == SN.tab);
+  // HERO-SNACK: with the art, the shelf holds every station's food at once (in the stations' order) while it all fits in one row
+  // (nothing is ever off the screen); a tab then marks its station. With more food than fits, a tab shows its station as before.
+  const box = $('#snings'), av = snAvail(SN.r.own, SN.pl.id, SN.st.mode, SN.st.kind), every = SN.stations.flatMap(([k]) => av.filter(id => SN_ING[id][1] == k));
+  const all = !!SN.art && (every.length + (every.includes('pancake') ? 3 : 0)) * 70 + SN.stations.length * 8 <= (box.clientWidth || 0);
+  const ings = all ? every : av.filter(id => SN_ING[id][1] == SN.tab);
   for (const b of $$('.sn-tab')) b.setAttribute('aria-selected', String(b.dataset.st === SN.tab));
-  let h = ings.map(id => `<button class="sn-ing" data-ing="${id}" aria-label="${esc(SN_ING[id][0])}"><span class="sn-ipc">${snPic(id)}</span>` +
-    `<span class="sn-in">${esc(SN_ING[id][0])}</span></button>`).join('');
-  if (SN.tab == 'grill') h += SN.st.pans.map((p, k) => `<button class="sn-pan" data-pan="${k}" aria-label="Grill pan ${k + 1}">${snPanSVG(p)}<span class="sn-in" id="snpl${k}">${snPanLabel(p)}</span></button>`).join('');
-  $('#snings').innerHTML = h;
-  $('#snings').className = 'sn-ings' + (SN.tab == 'grill' ? ' grill' : '');
+  const pans = () => SN.st.pans.map((p, k) => `<button class="sn-pan" data-pan="${k}" data-g="grill" aria-label="Grill pan ${k + 1}">${snPanSVG(p)}<span class="sn-in" id="snpl${k}">${snPanLabel(p)}</span></button>`).join('');
+  let h = ings.map((id, j) => `<button class="sn-ing${all && SN_ING[id][1] == SN.tab ? ' cur' : ''}${j && SN_ING[ings[j - 1]][1] != SN_ING[id][1] ? ' gs' : ''}" data-ing="${id}" data-g="${SN_ING[id][1]}" aria-label="${esc(SN_ING[id][0])}"><span class="sn-ipc">${snPic(id)}</span>` +
+    `<span class="sn-in">${esc(SN_ING[id][0])}</span></button>` + (all && id == 'pancake' ? pans() : '')).join('');
+  if (!all && SN.tab == 'grill') h += pans();
+  box.innerHTML = h;
+  box.className = 'sn-ings' + (SN.tab == 'grill' ? ' grill' : '') + (all ? ' all' : '');
   for (const b of $$('.sn-tab')) b.onclick = () => {
     if (SN.tab === b.dataset.st) return;
     SFX.pop(0);
@@ -2005,12 +2018,14 @@ function snTakePan(k) {
     if (!SN.st.pans[k]) snMsg('Tap Pancake to put one on the grill.', 1800);
     return;
   }
+  const old = SN.art ? $('#snplate').innerHTML : '', from = SN.art && $(`.sn-pan[data-pan="${k}"]`), fb = from && from.getBoundingClientRect();
   SFX.pop(2);
   if (q == 'pale') snMsg('A little pale, but yummy!', 1600);
   else if (q == 'toast') snMsg('Nice and toasty!', 1600);
   else snMsg('Golden! Perfect!', 1400, 'good');
   snTabs();
   snPlate();
+  if (SN.art) SNART.drop('pancake', fb && { getBoundingClientRect: () => fb }, old, snLand);
 }
 // G-04a2: the cells of an order bubble. A taste test is one "you choose" card; a group order shows each food once with a count;
 // a picky order shows the usual snack with the change (crossed out or plus); a recipe numbers its steps.
@@ -2085,7 +2100,7 @@ function snBody(who, k) {
   else s += ghL('M26 13L32 19L38 13', t + '2', 2.4);
   return arm(11, 12, 'l') + s + arm(53, -12, 'r');
 }
-const snFig = (c, k) => SN_NOBODY[c.who] ? picArt(c.who, '100%') : `<span class="sn-fig" aria-hidden="true">` +
+const snFig = (c, k) => SN && SN.art ? '' : SN_NOBODY[c.who] ? picArt(c.who, '100%') : `<span class="sn-fig" aria-hidden="true">` +
   `<svg class="art sn-bod" viewBox="0 0 64 42" aria-hidden="true" focusable="false">${snBody(c.who, k)}</svg>${picArt(c.who, '100%', 'sn-hd')}</span>`;
 // the customers at the counter: the animal (a button: choose who you make it for), the order bubble, the patience heart;
 // G-04a2: friends at a group order, a crown for today's guest and the king, a party hat, a thinking bubble when they arrive or look again
@@ -2105,10 +2120,10 @@ function snLine() {
     const kindCls = c.special ? ' sp' : c.steps ? ' steps' : c.group ? ' grp' : c.req ? ' req' : c.any ? ' ask' : '';
     const yum = c.any && c.state != 'wait' ? `Mmm, ${SN_ING[c.order[0]][0].toLowerCase()}!` : c.group ? 'Hooray! Thank you!' : SN_YUM[(c.i + st.seed) % SN_YUM.length];
     const low = st.mode == 'busy' && c.state == 'wait' && c.pat / c.patMax < .35 ? ' low' : ''; // GFX-1: a little slump while waiting long
-    return `<div class="sn-cu${c.state != 'wait' ? ' happy' : ''}${i === st.sel && st.at.length > 1 ? ' sel' : ''}${c.group ? ' grp' : ''}${low}${SN_NOBODY[c.who] ? '' : ' body'}" data-ci="${i}" data-who="${c.who}">` +
+    return `<div class="sn-cu${c.state != 'wait' ? ' happy' : ''}${i === st.sel && st.at.length > 1 ? ' sel' : ''}${c.group ? ' grp' : ''}${low}${SN_NOBODY[c.who] || SN.art ? '' : ' body'}" data-ci="${i}" data-who="${c.who}">` +
       (c.state == 'wait' ? `<div class="sn-bub n${cells.length}${kindCls}">${c.special ? `<span class="sn-bst" aria-hidden="true">${ico('star', 16)}</span>` : ''}${icons}</div>${heart}` :
         `<div class="sn-bub yum">${ico('heart', 26)}<span>${c.state == 'pay' ? 'Here you are!' : yum}</span><span class="sn-eat" aria-hidden="true">${snPic(c.order[0])}</span></div>`) +
-      `<div class="sn-who">${friends}${think}${hat}<button class="sn-an" data-ci="${i}" aria-label="${esc(c.name + ' the ' + c.who)}${c.state == 'wait' ? ': make my order' : ''}">` +
+      `<div class="sn-who">${SN.art ? '' : friends}${think}${hat}<button class="sn-an" data-ci="${i}" data-id="${c.i}" aria-label="${esc(c.name + ' the ' + c.who)}${c.state == 'wait' ? ': make my order' : ''}">` +
       `${snFig(c, ((c.i | 0) + (st.seed | 0)) >>> 0)}</button></div></div>`;
   }).join('');
   for (const b of $$('.sn-an')) b.onclick = () => {
@@ -2120,6 +2135,7 @@ function snLine() {
       snPlate();
     } else if (SN.st.at[i] && S.voice && SN.st.at[i].state == 'wait') say(snSayC(SN.st.at[i]));
   };
+  if (SN.art) SN.art.sync(st);
 }
 // which order pictures already have their food on the plate
 function snTicks(order, plate) {
@@ -2175,19 +2191,22 @@ function snAddFood(id) {
     return;
   }
   if (ok == 'grill') {
-    noise(.5, 0, .05, 3000, 6000); // a soft sizzle
+    if (SN.art) SNART.snd('sizzle'); else noise(.5, 0, .05, 3000, 6000); // a soft sizzle
     snMsg('On the grill! Take it off when it is golden.', 2200);
     snTabs();
     return;
   }
-  // GFX-JUICE: each thing lands on the plate with a squash, a puff of crumbs, a note a step higher than the last and a tick of buzz
-  if (typeof JFX != 'undefined') { JFX.note(SN.st.plate.length + 1, { root: 67, vol: .09, d: .12 }); JFX.buzz(8); } else SFX.pop(Math.min(4, SN.st.plate.length));
+  // GFX-JUICE: each thing lands on the plate with a squash, a puff of crumbs, a note a step higher than the last and a tick of buzz.
+  // HERO-SNACK: with the art it first flies from its bin to the plate (a drink is poured) and lands with its own sound (SNART.drop)
+  const old = SN.art ? $('#snplate').innerHTML : '';
   snPlate();
-  const fd = $('#snplate .sn-food');
-  if (fd && typeof JFX != 'undefined' && !JFX.calm()) {
-    if (fd.animate) fd.animate([{ transform: 'translateY(-14px) scale(.96,1.06)' }, { transform: 'scale(1.1,.86)', offset: .45 }, { transform: 'scale(.97,1.04)', offset: .72 }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
-    const b = JFX.rect($('#snplate'));
-    JFX.pop(b.left + b.width / 2, b.top + b.height * .6, 'puff', 4);
+  if (SN.art) {
+    const g = SN.gest && SN.gest.cur, bin = g && g.on ? null : $(`.sn-ing[data-ing="${id}"]`);
+    SN.art.look();
+    SNART.drop(id, bin, old, snLand);
+  } else {
+    if (typeof JFX != 'undefined') { JFX.note(SN.st.plate.length + 1, { root: 67, vol: .09, d: .12 }); JFX.buzz(8); } else SFX.pop(Math.min(4, SN.st.plate.length));
+    snLand();
   }
   // Calm: the next step's station opens by itself
   const nx = SN.st.mode == 'calm' && snStepNext(SN.st), tab = nx && SN_ING[nx][1];
@@ -2195,12 +2214,20 @@ function snAddFood(id) {
     SN.tab = tab;
     snTabs();
   }
-  const pl = $('#snplate');
-  if (pl) {
-    pl.classList.remove('bump');
-    void pl.offsetWidth;
-    pl.classList.add('bump');
+}
+// the food has landed: a squash, a puff of crumbs, a soft note, the plate's bump
+function snLand() {
+  const pl = $('#snplate'), fd = $('#snplate .sn-food');
+  if (!SN || !pl) return;
+  if (SN.art && typeof JFX != 'undefined') { JFX.note(SN.st.plate.length, { root: 67, vol: .05, d: .1 }); JFX.buzz(8); }
+  if (fd && typeof JFX != 'undefined' && !JFX.calm()) {
+    if (fd.animate) fd.animate([{ transform: 'translateY(-14px) scale(.96,1.06)' }, { transform: 'scale(1.1,.86)', offset: .45 }, { transform: 'scale(.97,1.04)', offset: .72 }, { transform: 'none' }], { duration: 340, easing: 'ease-out' });
+    const b = JFX.rect(pl);
+    JFX.pop(b.left + b.width / 2, b.top + b.height * .6, 'puff', 4);
   }
+  pl.classList.remove('bump');
+  void pl.offsetWidth;
+  pl.classList.add('bump');
 }
 // tap a food, or drag it onto the plate. G-04a2: every press is one gesture and a gesture adds at most one food, so a press can
 // never add a food twice, whatever the browser reports for it (a drop and its click, a click reported twice, a mouse-compatibility
@@ -2303,8 +2330,9 @@ function snCoinFly(i, n) {
   for (let k = 0; k < n; k++) setTimeout(() => { if (SN) JFX.fly(b.left + b.width * (.3 + k * .15), b.top + b.height * .4, '#sncoin', 'coin'); }, 120 + k * 110);
 }
 function snDoServe() {
-  const st = SN.st, res = snServe(st);
+  const st = SN.st, res = snServe(st), was = SN.art && $('#snplate') ? $('#snplate').innerHTML : '';
   if (res.empty) return;
+  if (SN.art) SNART.dropEnd();
   snStarBtn();
   if (!res.ok) {
     SFX.wrong();
@@ -2314,6 +2342,7 @@ function snDoServe() {
     snPlate();
     res.c.think = st.clock + 1.2;
     snLine();
+    if (SN.art) SN.art.huh(res.c);
     snMsg(res.c.any ? `Hmm, I asked for ${SN_ASK[res.c.ast] || 'something else'}. Just one, please!` :
       res.extra.length && !res.missing.length ? 'Oops, a little too much! Tap Undo to take some off.' :
       res.missing.length && !res.extra.length ? 'Almost! Something is still missing.' : 'Hmm, not quite! Look at the order again.', 2600, 'try');
@@ -2367,6 +2396,7 @@ function snDoServe() {
   if (st.sel >= st.at.length || st.at[st.sel].state != 'wait') st.sel = Math.max(0, st.at.findIndex(c => c.state == 'wait'));
   snLine();
   snPlate();
+  if (SN.art) SN.art.serve(res.c, was);
   const an = $(`.sn-cu[data-ci="${st.at.indexOf(res.c)}"] .sn-an`);
   if (an) {
     const b = an.getBoundingClientRect();
@@ -2466,7 +2496,7 @@ function snTick() {
     if (k == 'tired') line = true;
     if (k == 'gold') {
       snTone(1320, .12, 0, 'sine', .06);
-      if (SN.tab == 'grill') snTabs();
+      if (SN.tab == 'grill' && !SN.art) snTabs();
     }
     if (k == 'goal') {
       SFX.star();
@@ -2502,7 +2532,7 @@ function snTick() {
     const ready = st.pans.some(p => p && p.t >= SN_COOK[0]);
     const tab = $('.sn-tab[data-st="grill"]');
     if (tab) tab.classList.toggle('ready', ready);
-    if (SN.tab == 'grill') st.pans.forEach((p, k) => {
+    if (SN.tab == 'grill' || SN.art) st.pans.forEach((p, k) => {
       const b = $(`.sn-pan[data-pan="${k}"]`), l = $('#snpl' + k), q = p ? snDone(p.t) : '';
       if (b && b.dataset.q !== q) {
         b.dataset.q = q;
