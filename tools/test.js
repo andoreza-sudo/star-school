@@ -8492,7 +8492,8 @@ run('GL-02 Star Rally 3D look',()=>{
   if(/rlGl|RGL|rgFrame/.test(idx))p.push('the 3D look must stay out of index.html (start-up does not grow)');
   // the child's car: drawn over the world with the depth test off (a hill top, a wall or a rail never hides it, FIX3), then the nearer sprites
   const me=g.slice(g.indexOf('function rgMe('),g.indexOf('function rlGlTop('));
-  if(!/gl\.disable\(gl\.DEPTH_TEST\);[\s\S]*rgSQ\(G, x, y - h \/ 2, w, h, ang, RGL_FULL, 1\);[\s\S]*gl\.enable\(gl\.DEPTH_TEST\);/.test(me)||!/rgFlush\(G, VP, tex\);\n        rgMe\(G, R, sh\);/.test(g))p.push('the child\'s car should be drawn with the depth test off, in its place among the sprites');
+  // (HERO-RALLY: the body's picture now stands in a shared texture, so its corners in it are M.ub, no longer the whole of its own: RGL_FULL)
+  if(!/gl\.disable\(gl\.DEPTH_TEST\);[\s\S]*rgSQ\(G, x, y - h \/ 2, w, h, ang, M\.ub, 1\);[\s\S]*gl\.enable\(gl\.DEPTH_TEST\);/.test(me)||!/rgFlush\(G, VP, tex\);\n        rgMe\(G, R, sh\);/.test(g))p.push('the child\'s car should be drawn with the depth test off, in its place among the sprites');
   // cheap tablets: one ground draw, no allocation in the vertex writers, a fixed buffer; tokens only
   for(const f of ['rgV','rgQ','rgBB','rgFlat','rgSQ']){const b=g.slice(g.indexOf('function '+f+'('));const body=b.slice(0,b.indexOf('\n}\n'));if(/\bnew [A-Z]|\[\]|=>|\.push\(|\.map\(/.test(body))p.push(f+' should not make anything while racing')}
   if(!/new Float32Array\(RGL\.MAXF\)/.test(g)||!/gl\.bufferSubData\(gl\.ARRAY_BUFFER, 0, G\.f\.subarray\(0, G\.k\)\)/.test(g))p.push('the ground should be one buffer made once and refilled');
@@ -21190,6 +21191,53 @@ run('HERO2 Hill Climb first-stage choice, Block Builder animal models, picture m
   if(!/\[id="bbrl"\],\[id="bbrr"\],\[id="bbzi"\],\[id="bbzo"\][^{]*\{top:auto;bottom:8px/.test(ph)||!/\[id="bbzo"\][^{]*\{left:calc\(50% - 68px\);right:auto\}/.test(ph)||!/\[id="bbzi"\][^{]*\{left:calc\(50% \+ 4px\);right:auto\}/.test(ph)||!/\.bb-task,\.bb-pj,\.bb-tip\{bottom:80px\}/.test(ph))
     r.push('on a phone the camera buttons should be one row along the bottom of the scene, the cards above them');
   return{problems:r,note:'61c-bb-animals.js '+Buffer.byteLength(an)+' bytes, games3 '+gsz+' bytes'};
+});
+
+// HERO-RALLY: Star Rally as a flagship (src/js/63c-rally-hero.js, rally part) without a screen: a child's first race is never in
+// rain, snow or fog (the twist, a single race, the first cup); every track has its own small road map; the pet's part list is
+// worked out with plain matrices; the sounds stay under Sound effects; the menu has one big Play button and the map of cups
+run('HERO-RALLY Star Rally: first race weather, road maps, pet matrices, sounds, menu, part',()=>{
+  const r=eval(js+`;(()=>{const bad=[];
+    const wet=w=>!!(RL_WX[w]&&(RL_WX[w].fall||RL_WX[w].fog));
+    const r0={races:0,cups:{},stars:{},best:{},lap:{}},r1=Object.assign({},r0,{races:3});let wetOld=0;
+    for(let d=1;d<=120;d++){const key='2026-'+(1+d%12)+'-'+(1+d%28)+'x'+d,t=rlTwistKid(key,r0),u=rlTwistKid(key,r1),v=rlTwist(key,r1);
+      if(wet(t.wx))bad.push('first race: the twist of '+key+' is in '+t.wx);
+      if(!RL_TRK[t.tid]||!t.label)bad.push('first race: the twist of '+key+' has no track or name');
+      if(/rain|snow|fog/.test(t.label))bad.push('first race: the twist is named '+t.label);
+      if(JSON.stringify(u)!==JSON.stringify(v))bad.push('after the first race the twist must be the usual one');
+      if(wet(v.wx))wetOld++}
+    if(!wetOld)bad.push('the check is empty: no usual twist in rain, snow or fog in 120 days');
+    if(wet(RL_CUPS[0].races[0][1]))bad.push('the first cup starts in '+RL_CUPS[0].races[0][1]);
+    for(const pl of RL_PLACES)if(wet(pl.wx[0]))bad.push(pl.id+': its usual weather is wet');
+    for(const id of RL_ALL){const m=rlRoadMap(id);if(!/^<svg class="art" viewBox="0 0 100 64"/.test(m)||/NaN|undefined/.test(m)||m.length<300)bad.push('road map of '+id)}
+    if(rlRoadMap('meadow-0')===rlRoadMap('beach-0'))bad.push('two tracks share a road map');
+    const o=[0,0,0,0,0,0],A=[2,0,0,3,5,7],B=[0,1,-1,0,4,6];rlMx(o,A,B);
+    if(o.join()!=='0,3,-2,0,13,25')bad.push('rlMx: '+o.join());
+    rlMxRot(o,Math.PI/2,10,20,3);const x=o[0]*10+o[2]*20+o[4],y=o[1]*10+o[3]*20+o[5],x2=o[0]*11+o[2]*20+o[4],y2=o[1]*11+o[3]*20+o[5];
+    if(Math.abs(x-13)>1e-9||Math.abs(y-20)>1e-9||Math.abs(x2-13)>1e-9||Math.abs(y2-21)>1e-9)bad.push('rlMxRot');
+    for(const k of ['pass','lap','drift','kerb','land','zoom','get','tick','go'])if(typeof RL_STING[k]!='function')bad.push('no sound for '+k);
+    const s0=S.sound,a0=ac;let made=0;S.sound=0;ac=()=>{made++;return null};try{for(const k in RL_STING)RL_STING[k](1);rlSoftTone(440,.1)}finally{S.sound=s0;ac=a0}
+    if(made)bad.push('a rally sound was made with Sound effects off');
+    const v=[];for(let i=0;i<200;i++)v.push(rlVar(100));if(Math.min(...v)<96.9||Math.max(...v)>103.1||new Set(v).size<50)bad.push('rlVar should vary a pitch by a few per cent');
+    return bad})()`);
+  const rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),h=rd('js/63c-rally-hero.js'),src=rd('js/63-game-race.js'),gl=rd('js/63b-rally-gl.js');
+  if(partOf('63c-rally-hero.js')!=='rally')r.push('63c-rally-hero.js must ship in rally (PARTS)');
+  const gf=LAZY_FILES[LAZY.indexOf('rally')];
+  if(!gf||!fs.existsSync(path.join(ROOT,gf))||!fs.readFileSync(path.join(ROOT,gf),'utf8').includes('function rlPetPic('))r.push('the built part rally has no rlPetPic (run tools/build.py)');
+  else if(fs.statSync(path.join(ROOT,gf)).size>380000)r.push('rally is over 380,000 bytes: move the new art to its own part');
+  if(/#[0-9a-fA-F]{3,8}\b(?![\w-])|rgba?\(\s*\d|hsla?\(/.test(h))r.push('63c-rally-hero.js: a raw colour');
+  if(/\p{Extended_Pictographic}/u.test(h)||/\bimport\b|require\(/.test(h))r.push('63c-rally-hero.js: emoji or a library');
+  // the engine and the road sounds: only with Sound effects on, silent while the race waits
+  if(!/want = rlSnd\(\) && !RL\.paused && !GH\.held && !st\.done && !document\.hidden/.test(h))r.push('rlEngine must be silent with sound off, paused, held, done or hidden');
+  if(!/function rlSoftTone\([^)]*\) \{\n  if \(!rlSnd\(\)\) return;/.test(h))r.push('rlSoftTone must be under Sound effects');
+  // the pet: the hook, calm mode (no turn-round flip, the rig's own calm rule), nothing painted per frame in the 3D look
+  if(!/rlDriverPic = \(R, pose\) => rlPetPic\(R, pose\) \|\| R\.v\.drv;/.test(h))r.push('the pet must be the driver, the helmet when there is no pet');
+  if(!/if \(calm \|\| !D\.drawn\) \{ D\.front = want; D\.tr = 1; \}/.test(h)||!/rig\.update\(Math\.min\(\.1, D\.tacc\), calm\)/.test(h))r.push('the pet must keep calm mode');
+  if(!/rgCQ\(G, Q, uv, 1\)/.test(gl)||!/dp\.it\) rlPetDraw\(/.test(src))r.push('both looks should stamp the pet from its part list');
+  // the menu: one big Play button for the cup to race next, the cups as a map of picture cards, every old card still there
+  for(const q of ['id="rlplay"','class="rl-map"','class="rl-map mir"','id="rltwist"',"id: 'rlgar'",'data-champ=','data-cup=','rlTwistKid(today(), r)'])if(!src.includes(q))r.push('the menu lost '+q);
+  if(!/rlNum\(r\.races, 0, 1e7\) \? null : rlPl\(t\.place\)\.wx\[0\]/.test(src))r.push('a first single race must keep its place\'s usual weather');
+  return{problems:r,note:'63c-rally-hero.js '+Buffer.byteLength(h)+' bytes'};
 });
 
 // ---- KINDS2 batch B (docs/KINDS2-SPEC.md 2.3, 3, 6): the line kind ----

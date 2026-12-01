@@ -1,6 +1,6 @@
-/* Whistlestop rally v206. BUILT by tools/build.py from 49-game-race.css, 63-game-race.js, 63b-rally-gl.js: never edit by hand.
+/* Whistlestop rally v206. BUILT by tools/build.py from 49-game-race.css, 63-game-race.js, 63b-rally-gl.js, 63c-rally-hero.js: never edit by hand.
    index.html v206 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v206.js. */
-(function(){var s=document.createElement('style');s.id='css-rally';s.textContent="/* Star Rally, the racing game (G-02, G-02b; src/js/63-game-race.js). Ships in games2.<VER>.js. Tokens only; motion is\n   transform/opacity. The menu (next goal, cups, single races and time trials, rivals, how to drive), the garage with upgrades, the\n   race: a full-screen canvas under the shared top bar (.gh-hud), big steer buttons, a message bubble and the boost-gate question;\n   the cup standings on the end card. */\n\n/* ---- menu ---- */\n.rl-menu,.rl-gar{padding:var(--s-2) var(--s-4) var(--s-7)}\n.rl-menu>*,.rl-gar>*{max-width:1000px;margin-left:auto;margin-right:auto}\n.rl-h{margin:var(--s-5) auto var(--s-3);font-size:var(--fs-4);color:var(--ink)}\n.rl-hero{display:flex;align-items:center;gap:var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-hero);\n  background:linear-gradient(var(--sc-sky-1),var(--sc-sky) 70%,var(--sc-green) 71%);box-shadow:inset 0 0 0 2px var(--wash),0 5px 0 var(--sc-green-2)}\n.rl-hcar{flex:1 1 50%;max-width:260px}.rl-hcar svg{display:block;width:100%;height:auto}\n.rl-hinfo{flex:1 1 50%;display:flex;flex-direction:column;gap:var(--s-3);align-items:stretch}\n.rl-hl{display:flex;align-items:center;gap:var(--s-2);margin:0;font-size:var(--fs-3);color:var(--ink)}\n.rl-hl .ic,.rl-psub .ic,.rl-iprice .ic.rs-f{color:var(--star-shade)}\n.rl-places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}\n@media (min-width:760px){.rl-places{grid-template-columns:repeat(5,minmax(0,1fr))}}\n.rl-place{display:flex;flex-direction:column;gap:var(--s-1);min-height:var(--tap);padding:var(--s-2);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;\n  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-place:active{transform:translateY(3px)}\n.rl-place.on{box-shadow:inset 0 0 0 3px var(--math),0 4px 0 var(--math-shade)}\n.rl-ppic{position:relative;display:block;aspect-ratio:240/100;border-radius:var(--r-btn);overflow:hidden;background:linear-gradient(var(--gh-a),var(--gh-b))}\n.rl-ppic svg{position:absolute;inset:0;width:100%;height:100%;display:block}\n.rl-place.lock .rl-ppic svg{opacity:.45}\n.rl-plock{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}\n.rl-pname{font-size:var(--fs-3);font-weight:700;line-height:1.2}\n.rl-psub{display:flex;align-items:center;gap:var(--s-1);font-size:var(--fs-2);color:var(--ink-2)}\n.rl-trks{display:grid;gap:var(--s-3)}\n@media (min-width:760px){.rl-trks{grid-template-columns:repeat(2,minmax(0,1fr))}}\n.rl-trk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);min-height:72px;padding:var(--s-3);\n  border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;\n  box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-trk:active{transform:translateY(4px)}\n.rl-tn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--math-tint);color:var(--math-shade);\n  font-family:var(--font-display);font-size:var(--fs-4);font-weight:700}\n.rl-ti{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;line-height:1.25}\n.rl-ti b{font-size:var(--fs-3)}.rl-ti span{font-size:var(--fs-2);color:var(--ink-2)}\n.rl-go{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--math);color:var(--surface);box-shadow:0 3px 0 var(--math-shade)}\n.rl-trk.lock{background:var(--surface-2)}.rl-trk.lock .rl-go{background:var(--surface);color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-trk.lock .rl-tn{background:var(--surface);color:var(--ink-3)}\n.rl-rivals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s-2)}\n.rl-rv{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2}\n.rl-rv svg{width:min(76px,100%);height:auto}.rl-rv b{font-size:var(--fs-2)}.rl-rv span{font-size:var(--fs-2);color:var(--ink-2)}\n.rl-opts{margin-top:var(--s-2)}\n.rl-mode{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4)}\n.rl-mode p{margin:0;flex:1 1 220px;font-size:var(--fs-2);color:var(--ink-2)}\n.rl-how{display:grid;gap:var(--s-2);margin:var(--s-4) 0;padding:0;list-style:none}\n@media (min-width:760px){.rl-how{grid-template-columns:1fr 1fr}}\n.rl-how li{display:flex;align-items:center;gap:var(--s-3);font-size:var(--fs-3);line-height:1.3;color:var(--ink)}\n.rl-hi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--math-tint);color:var(--math-shade)}\n.rl-opts .switch{margin-top:var(--s-3)}\n.stat.rl-spk .ic,.stat.rl-pos .ic{color:var(--star-shade);--ic2:var(--star-tint)}\n.stat.rl-lap .ic{color:var(--math-shade)}\n\n/* G-02b: the next goal, cups, time trial buttons, cup standings, upgrades */\n.rl-goal{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-4);margin-bottom:0;padding:var(--s-3) var(--s-4);border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font-size:var(--fs-3);line-height:1.3;box-shadow:inset 0 0 0 2px var(--math-tint),0 4px 0 var(--ledge-soft)}\n.rl-goal .rl-hi{width:44px;height:44px}\n.rl-cups{display:grid;gap:var(--s-3)}\n@media (min-width:760px){.rl-cups{grid-template-columns:repeat(2,minmax(0,1fr))}}\n.rl-cup{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:var(--s-3);min-height:96px;padding:var(--s-3);border:0;\n  border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;\n  box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-cup:active{transform:translateY(4px)}\n.rl-cup.won{box-shadow:inset 0 0 0 3px var(--star),0 5px 0 var(--star-shade)}\n.rl-cpic{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:var(--r-btn);background:var(--surface-2)}\n.rl-cpic svg{width:64px;height:64px}\n.rl-cup.lock{background:var(--surface-2)}.rl-cup.lock .rl-cpic svg{opacity:.35}\n.rl-cup.lock .rl-go{background:var(--surface);color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-ci{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.25}\n.rl-ci b{font-size:var(--fs-4)}.rl-ci span{font-size:var(--fs-2);color:var(--ink-2)}.rl-ci .rl-cs{color:var(--ink);font-weight:700}\n.rl-h3{margin:var(--s-4) auto var(--s-3);font-size:var(--fs-3);color:var(--ink)}\n.rl-trow{display:flex;gap:var(--s-2);min-width:0}.rl-trow .rl-trk{flex:1 1 auto;min-width:0}\n.rl-tt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:84px;min-height:72px;padding:var(--s-1);border:0;\n  border-radius:var(--r-card);background:var(--surface);color:var(--math-shade);font:inherit;font-size:var(--fs-2);font-weight:700;line-height:1.1;text-align:center;\n  cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-tt:active{transform:translateY(4px)}\n.rl-sth{margin:var(--s-2) 0 var(--s-1);font-size:var(--fs-2);font-weight:700;color:var(--ink-2)}\n.rl-stand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-1) var(--s-2);margin:0;padding:0;list-style:none;text-align:left}\n.rl-stand li{display:grid;grid-template-columns:auto 30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:var(--s-1);align-items:center;padding:2px var(--s-2);\n  border-radius:var(--r-btn);background:var(--surface-2);line-height:1.15}\n.rl-stand li.me{background:var(--star-tint);box-shadow:inset 0 0 0 2px var(--star)}\n.rl-stand .rl-sn{grid-row:1/span 2;font-family:var(--font-display);font-size:var(--fs-3);font-weight:700;color:var(--ink-2)}\n.rl-stand svg{grid-row:1/span 2;width:30px;height:32px}\n.rl-stand b{font-size:var(--fs-2);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl-stand span:last-child{font-size:var(--fs-2);color:var(--ink-2)}\n.rl-epic{display:grid;place-items:center;width:100%;height:100%}.rl-etro{height:90%;width:auto}\n.rl-ups{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}\n.rl-upic{display:grid;place-items:center;color:var(--math-shade)}.rl-upic .ic{width:36px;height:36px}\n.rl-pips{display:flex;gap:4px}.rl-pips i{width:14px;height:14px;border-radius:50%;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-pips i.on{background:var(--good);box-shadow:none}\n.rl-iwhat{font-size:var(--fs-2);color:var(--ink-2);text-align:center;line-height:1.2}\n\n/* G-RALLY2: what to save for, today's twist, mirror cups and tracks, garage level 2 */\n.rl-save{margin-top:var(--s-3);box-shadow:inset 0 0 0 2px var(--star-tint),0 4px 0 var(--ledge-soft)}\n.rl-tw{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;min-height:96px;margin-top:var(--s-3);\n  padding:var(--s-3);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;\n  touch-action:manipulation;box-shadow:inset 0 0 0 3px var(--play),0 5px 0 var(--play-shade);transition:transform var(--t-fast) var(--ease)}\n.rl-tw:active{transform:translateY(4px)}\n.rl-tw .rl-go{background:var(--play-shade)}\n@media (max-width:420px){.rl-tw{grid-template-columns:84px minmax(0,1fr) auto}}\n.rl-cup.mir .rl-cpic{background:var(--math-tint)}\n.rl-trk.mir .rl-tn{background:var(--bt-tint);color:var(--bt-shade)}.rl-trk.mir .rl-tn .ic{width:24px;height:24px}\n.rl-t2{margin-top:var(--s-5);padding:var(--s-1) var(--s-4) var(--s-4);border-radius:var(--r-hero);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-t2>.rl-h{display:flex;align-items:center;gap:var(--s-2)}.rl-t2>.rl-h .ic{color:var(--star-shade)}\n.rl-t2.lock>.rl-h .ic{color:var(--ink-3)}\n.rl-item.lock .rl-ipic{opacity:.55}\n.rl-t2 .rl-ipic{width:72px;height:52px}\n\n/* ---- garage ---- */\n.rl-gcar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-3) var(--s-5);padding:var(--s-4);border-radius:var(--r-hero);\n  background:linear-gradient(var(--gh-a),var(--gh-b))}\n.rl-gcar .rl-big{width:min(300px,80%);height:auto}\n.rl-buy{flex:1 1 260px;max-width:420px;padding:var(--s-3) var(--s-4);border-radius:var(--r-card);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-buy p{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1);margin:0 0 var(--s-2);font-size:var(--fs-3);color:var(--ink)}\n.rl-buy p+p{font-size:var(--fs-2);color:var(--ink-2)}\n.rl-buy .ic{color:var(--star-shade)}\n.rl-bacts{display:flex;flex-wrap:wrap;gap:var(--s-2)}\n.rl-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--s-3)}\n.rl-item{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:var(--tap);padding:var(--s-2);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);\n  transition:transform var(--t-fast) var(--ease)}\n.rl-item:active{transform:translateY(3px)}\n.rl-item.on{box-shadow:inset 0 0 0 3px var(--good),0 4px 0 var(--good-ink)}\n.rl-ipic{display:block;width:64px;height:48px}.rl-ipic svg{width:100%;height:100%}\n.rl-iname{font-size:var(--fs-2);font-weight:700;text-align:center;line-height:1.2}\n.rl-iprice{display:flex;align-items:center;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.rl-iprice .ic{color:var(--star-shade)}.rl-item.on .rl-iprice{color:var(--good-ink)}.rl-item.on .rl-iprice .ic{color:var(--good)}\n.rl-note{margin:var(--s-2) auto 0;font-size:var(--fs-2);color:var(--ink-2)}\n\n/* ---- the race ---- */\n.rl{position:fixed;inset:0;z-index:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--sc-sky)}\n.rl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}\n.rl-msg{position:absolute;left:50%;top:28%;padding:var(--s-2) var(--s-5);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);\n  font-family:var(--font-display);font-size:var(--fs-5);font-weight:700;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.2;pointer-events:none;box-shadow:0 4px 0 var(--ledge-soft);\n  opacity:0;transform:translate(-50%,-12px) scale(.9);transition:opacity var(--t) var(--ease),transform var(--t) var(--spring)}\n.rl-msg.on{opacity:1;transform:translate(-50%,0) scale(1)}\n.rl-msg.big{font-size:var(--fs-7);padding:var(--s-2) var(--s-6)}\n.rl-q{position:absolute;left:50%;top:84px;transform:translateX(-50%);padding:var(--s-2) var(--s-5);border-radius:var(--r-pill);background:var(--bt);\n  color:var(--surface);font-family:var(--font-display);font-size:var(--fs-6);font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 4px 0 var(--bt-shade)}\n.rl-q[hidden]{display:none}\n.rl-ctl{position:absolute;left:0;right:0;bottom:0;pointer-events:none}\n.rl-btn{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;\n  width:96px;height:96px;padding:0;border:0;border-radius:50%;background:none;color:var(--math-shade);\n  font:inherit;font-family:var(--font-display);font-size:var(--fs-4);font-weight:700;pointer-events:auto;touch-action:none;\n  transition:transform var(--t-fast) var(--ease)}\n/* GFX-1 lighter controls: the touch area stays 96 px, the drawn disc is smaller and see-through, symbol only (the name is its label) */\n.rl-btn::before{content:'';position:absolute;inset:12px;border-radius:50%;background:var(--surface);opacity:.62;box-shadow:inset 0 0 0 3px var(--wash),0 4px 0 var(--math-shade)}\n.rl-btn .ic{position:relative;width:44px;height:44px}\n.rl-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.rl-btn.on{transform:translateY(4px) scale(.96)}.rl-btn.on::before{opacity:.9}\n#rll{left:8px}#rlr{right:8px}\n.rl-pro #rlr{left:100px;right:auto}\n.rl-pro #rlgo{right:8px;color:var(--surface)}.rl-pro #rlgo::before{background:var(--play-shade);box-shadow:inset 0 0 0 3px var(--wash),0 4px 0 var(--play-deep)}\n.rl-pro #rlgo .ic{width:40px;height:40px}\n/* G-MOVES (v188): the Drift button above the right-hand button (Easy: steer right; Pro: Go); the champion's face on its card and end card */\n#rldr{right:8px;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:80px;height:80px;color:var(--surface);font-size:var(--fs-2)}\n#rldr::before{inset:8px;background:var(--play-shade);box-shadow:inset 0 0 0 3px var(--wash),0 4px 0 var(--play-deep)}\n#rldr .ic{width:34px;height:34px}\n.rl-champ{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:var(--s-3);min-height:96px;padding:var(--s-3);border:0;\n  border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;\n  box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-champ:active{transform:translateY(4px)}\n.rl-champ.won{box-shadow:inset 0 0 0 3px var(--star),0 5px 0 var(--star-shade)}\n.rl-champ.lock{background:var(--surface-2)}.rl-champ.lock .rl-cpic svg{opacity:.35}\n.rl-champ.lock .rl-go{background:var(--surface);color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-champ .rl-cpic{background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.rl-epic .gh-face{height:90%;width:auto}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+(function(){var s=document.createElement('style');s.id='css-rally';s.textContent="/* Star Rally, the racing game (G-02, G-02b; src/js/63-game-race.js). Ships in games2.<VER>.js. Tokens only; motion is\n   transform/opacity. The menu (next goal, cups, single races and time trials, rivals, how to drive), the garage with upgrades, the\n   race: a full-screen canvas under the shared top bar (.gh-hud), big steer buttons, a message bubble and the boost-gate question;\n   the cup standings on the end card. */\n\n/* ---- menu ---- */\n.rl-menu,.rl-gar{padding:var(--s-2) var(--s-4) var(--s-7)}\n.rl-menu>*,.rl-gar>*{max-width:1000px;margin-left:auto;margin-right:auto}\n.rl-h{margin:var(--s-5) auto var(--s-3);font-size:var(--fs-4);color:var(--ink)}\n/* HERO-RALLY: the menu is pictures first: the hero (the place of the next race, the child's kart with the pet at the wheel, one big\n   Play button), then the cups as a map of picture cards on a dotted road */\n.rl-hero{display:grid;gap:var(--s-3);padding:var(--s-3);border-radius:var(--r-hero);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft)}\n@media (min-width:700px){.rl-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}}\n.rl-hscene{position:relative;min-height:214px;border-radius:var(--r-card);overflow:hidden;background:linear-gradient(var(--gh-a),var(--gh-b))}\n.rl-hscene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}\n.rl-hcar{position:absolute;left:50%;bottom:5%;width:min(52%,210px);aspect-ratio:120/84;transform:translateX(-50%);cursor:pointer;touch-action:manipulation}\n.rl-hcar svg{position:absolute;inset:0;width:100%;height:100%;display:block}\n.rl-hpet{position:absolute;display:none;pointer-events:none}\n.rl-hcar.pet .rl-hpet{display:block}.rl-hcar.pet .rl-hk-h{display:none}\n.rl-hcar.rl-epet{bottom:auto;transform:none;cursor:default;pointer-events:none}\n.rl-hinfo{display:flex;flex-direction:column;gap:var(--s-2);justify-content:center;min-width:0}\n.rl-hinfo .rl-goal{margin:0;padding:var(--s-2) var(--s-3);font-size:var(--fs-2);box-shadow:inset 0 0 0 2px var(--math-tint)}.rl-hinfo .rl-goal .rl-hi{width:36px;height:36px}\n.rl-hls{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-4)}\n.rl-menu .rl-play{margin:0;min-height:76px;justify-content:flex-start;gap:var(--s-3);text-align:left}\n.rl-play .ic{flex:none;width:44px;height:44px}\n.rl-play span{display:flex;flex-direction:column;min-width:0;line-height:1.2}.rl-play b{font-size:var(--fs-5)}.rl-play small{font-size:var(--fs-2);font-weight:700;opacity:.92}\n.rl-menu #rlgar{margin:0}\n.rl-hl{display:flex;align-items:center;gap:var(--s-2);margin:0;font-size:var(--fs-2);color:var(--ink)}\n.rl-hl .ic,.rl-psub .ic,.rl-iprice .ic.rs-f{color:var(--star-shade)}\n.rl-places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}\n@media (min-width:760px){.rl-places{grid-template-columns:repeat(5,minmax(0,1fr))}}\n.rl-place{display:flex;flex-direction:column;gap:var(--s-1);min-height:var(--tap);padding:var(--s-2);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;\n  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-place:active{transform:translateY(3px)}\n.rl-place.on{box-shadow:inset 0 0 0 3px var(--math),0 4px 0 var(--math-shade)}\n.rl-ppic{position:relative;display:block;aspect-ratio:240/100;border-radius:var(--r-btn);overflow:hidden;background:linear-gradient(var(--gh-a),var(--gh-b))}\n.rl-ppic svg{position:absolute;inset:0;width:100%;height:100%;display:block}\n.rl-place.lock .rl-ppic svg{opacity:.45}\n.rl-plock{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}\n.rl-pname{font-size:var(--fs-3);font-weight:700;line-height:1.2}\n.rl-psub{display:flex;align-items:center;gap:var(--s-1);font-size:var(--fs-2);color:var(--ink-2)}\n.rl-trks{display:grid;gap:var(--s-3)}\n@media (min-width:760px){.rl-trks{grid-template-columns:repeat(2,minmax(0,1fr))}}\n.rl-trk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);min-height:72px;padding:var(--s-3);\n  border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;\n  box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-trk:active{transform:translateY(4px)}\n.rl-tpic{position:relative;display:block;width:96px;aspect-ratio:100/64;border-radius:var(--r-btn);overflow:hidden}\n.rl-tpic svg{position:absolute;inset:0;width:100%;height:100%;display:block}\n.rl-trk.lock .rl-tpic svg{opacity:.4}\n.rl-tn{position:absolute;left:3px;top:3px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--surface);color:var(--math-shade);\n  font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;box-shadow:0 1px 0 var(--ledge-soft)}\n@media (max-width:420px){.rl-tpic{width:72px}}\n.rl-ti{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;line-height:1.25}\n.rl-ti b{font-size:var(--fs-3)}.rl-ti span{font-size:var(--fs-2);color:var(--ink-2)}\n.rl-go{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--math);color:var(--surface);box-shadow:0 3px 0 var(--math-shade)}\n.rl-trk.lock{background:var(--surface-2)}.rl-trk.lock .rl-go{background:var(--surface);color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-trk.lock .rl-tn{color:var(--ink-3)}\n.rl-rivals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s-2)}\n.rl-rv{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.2}\n.rl-rv svg{width:min(76px,100%);height:auto}.rl-rv b{font-size:var(--fs-2)}.rl-rv span{font-size:var(--fs-2);color:var(--ink-2)}\n.rl-opts{margin-top:var(--s-2)}\n.rl-mode{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4)}\n.rl-mode p{margin:0;flex:1 1 220px;font-size:var(--fs-2);color:var(--ink-2)}\n.rl-how{display:grid;gap:var(--s-2);margin:var(--s-4) 0;padding:0;list-style:none}\n@media (min-width:760px){.rl-how{grid-template-columns:1fr 1fr}}\n.rl-how li{display:flex;align-items:center;gap:var(--s-3);font-size:var(--fs-3);line-height:1.3;color:var(--ink)}\n.rl-hi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--math-tint);color:var(--math-shade)}\n.rl-opts .switch{margin-top:var(--s-3)}\n.stat.rl-spk .ic,.stat.rl-pos .ic{color:var(--star-shade);--ic2:var(--star-tint)}\n.stat.rl-lap .ic{color:var(--math-shade)}\n\n/* G-02b: the next goal, cups, time trial buttons, cup standings, upgrades */\n.rl-goal{display:flex;align-items:center;gap:var(--s-3);margin-top:var(--s-4);margin-bottom:0;padding:var(--s-3) var(--s-4);border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font-size:var(--fs-3);line-height:1.3;box-shadow:inset 0 0 0 2px var(--math-tint),0 4px 0 var(--ledge-soft)}\n.rl-goal .rl-hi{width:44px;height:44px}\n.rl-map{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4) var(--s-3);padding-top:var(--s-2)}\n@media (min-width:760px){.rl-map{grid-template-columns:repeat(5,minmax(0,1fr))}\n  .rl-map::before{content:\"\";position:absolute;left:6%;right:6%;top:calc(var(--s-2) + 46px);height:8px;border-radius:4px;background:var(--ink-3);opacity:.4}}\n.rl-cw{position:relative;min-width:0;display:flex}\n.rl-cup{position:relative;flex:1 1 auto;display:flex;flex-direction:column;gap:var(--s-2);min-width:0;min-height:var(--tap);padding:var(--s-2) var(--s-2) var(--s-3);border:0;\n  border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;\n  box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-cup:active{transform:translateY(4px)}\n.rl-cup.won{box-shadow:inset 0 0 0 3px var(--star),0 5px 0 var(--star-shade)}\n.rl-cw.cur .rl-cup{box-shadow:inset 0 0 0 4px var(--brand),0 5px 0 var(--brand-shade)}\n.rl-cpic{position:relative;display:block;aspect-ratio:240/128;border-radius:var(--r-btn);overflow:hidden;background:linear-gradient(var(--gh-a),var(--gh-b))}\n.rl-cpic>svg{position:absolute;inset:0;width:100%;height:100%;display:block}\n.rl-cpic>svg.rl-flip{transform:scaleX(-1)}\n.rl-ctro{position:absolute;left:4%;bottom:2%;width:38%;aspect-ratio:1}.rl-ctro svg{width:100%;height:100%;display:block}\n.rl-cpip{position:absolute;right:6px;bottom:6px;display:flex;gap:4px}\n.rl-cpip i{width:12px;height:12px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink-3)}\n.rl-cpip i.on{background:var(--good);box-shadow:inset 0 0 0 2px var(--surface)}.rl-cpip i.now{background:var(--star);box-shadow:inset 0 0 0 2px var(--surface)}\n.rl-cup.lock{background:var(--surface-2)}.rl-cup.lock .rl-cpic>svg,.rl-cup.lock .rl-ctro{opacity:.4}\n.rl-cup .rl-ci b{font-size:var(--fs-3)}.rl-cup .rl-ci .rl-cs{font-size:var(--fs-2);font-weight:400;color:var(--ink-2)}\n.rl-cup:not(.lock) .rl-ci .rl-cs{font-weight:700;color:var(--ink)}\n.rl-cup.lock .rl-ci .rl-cs{display:none}\n.rl-ci{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.25}\n.rl-ci b{font-size:var(--fs-4)}.rl-ci span{font-size:var(--fs-2);color:var(--ink-2)}.rl-ci .rl-cs{color:var(--ink);font-weight:700}\n.rl-h3{margin:var(--s-4) auto var(--s-3);font-size:var(--fs-3);color:var(--ink)}\n.rl-trow{display:flex;gap:var(--s-2);min-width:0}.rl-trow .rl-trk{flex:1 1 auto;min-width:0}\n.rl-tt{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:84px;min-height:72px;padding:var(--s-1);border:0;\n  border-radius:var(--r-card);background:var(--surface);color:var(--math-shade);font:inherit;font-size:var(--fs-2);font-weight:700;line-height:1.1;text-align:center;\n  cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 2px var(--line),0 5px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-tt:active{transform:translateY(4px)}\n.rl-sth{margin:var(--s-2) 0 var(--s-1);font-size:var(--fs-2);font-weight:700;color:var(--ink-2)}\n.rl-stand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-1) var(--s-2);margin:0;padding:0;list-style:none;text-align:left}\n.rl-stand li{display:grid;grid-template-columns:auto 30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:var(--s-1);align-items:center;padding:2px var(--s-2);\n  border-radius:var(--r-btn);background:var(--surface-2);line-height:1.15}\n.rl-stand li.me{background:var(--star-tint);box-shadow:inset 0 0 0 2px var(--star)}\n.rl-stand .rl-sn{grid-row:1/span 2;font-family:var(--font-display);font-size:var(--fs-3);font-weight:700;color:var(--ink-2)}\n.rl-stand svg{grid-row:1/span 2;width:30px;height:32px}\n.rl-stand b{font-size:var(--fs-2);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl-stand span:last-child{font-size:var(--fs-2);color:var(--ink-2)}\n.rl-epic{display:grid;place-items:center;width:100%;height:100%}.rl-etro{height:90%;width:auto}\n.rl-ups{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}\n.rl-upic{display:grid;place-items:center;color:var(--math-shade)}.rl-upic .ic{width:36px;height:36px}\n.rl-pips{display:flex;gap:4px}.rl-pips i{width:14px;height:14px;border-radius:50%;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-pips i.on{background:var(--good);box-shadow:none}\n.rl-iwhat{font-size:var(--fs-2);color:var(--ink-2);text-align:center;line-height:1.2}\n\n/* G-RALLY2: what to save for, today's twist, mirror cups and tracks, garage level 2 */\n.rl-save{margin-top:var(--s-3);box-shadow:inset 0 0 0 2px var(--star-tint),0 4px 0 var(--ledge-soft)}\n.rl-tw{display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;min-height:96px;margin-top:var(--s-3);\n  padding:var(--s-3);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;\n  touch-action:manipulation;box-shadow:inset 0 0 0 3px var(--play),0 5px 0 var(--play-shade);transition:transform var(--t-fast) var(--ease)}\n.rl-tw:active{transform:translateY(4px)}\n.rl-tw .rl-go{background:var(--play-shade)}\n@media (max-width:420px){.rl-tw{grid-template-columns:84px minmax(0,1fr) auto}}\n.rl-trk.mir .rl-tn{color:var(--bt-shade)}.rl-trk.mir .rl-tn .ic{width:18px;height:18px}\n.rl-t2{margin-top:var(--s-5);padding:var(--s-1) var(--s-4) var(--s-4);border-radius:var(--r-hero);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-t2>.rl-h{display:flex;align-items:center;gap:var(--s-2)}.rl-t2>.rl-h .ic{color:var(--star-shade)}\n.rl-t2.lock>.rl-h .ic{color:var(--ink-3)}\n.rl-item.lock .rl-ipic{opacity:.55}\n.rl-t2 .rl-ipic{width:72px;height:52px}\n\n/* ---- garage ---- */\n.rl-gcar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-3) var(--s-5);padding:var(--s-4);border-radius:var(--r-hero);\n  background:linear-gradient(var(--gh-a),var(--gh-b))}\n.rl-gcar .rl-big{width:min(300px,80%);height:auto}\n.rl-buy{flex:1 1 260px;max-width:420px;padding:var(--s-3) var(--s-4);border-radius:var(--r-card);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-buy p{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1);margin:0 0 var(--s-2);font-size:var(--fs-3);color:var(--ink)}\n.rl-buy p+p{font-size:var(--fs-2);color:var(--ink-2)}\n.rl-buy .ic{color:var(--star-shade)}\n.rl-bacts{display:flex;flex-wrap:wrap;gap:var(--s-2)}\n.rl-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:var(--s-3)}\n.rl-item{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:var(--tap);padding:var(--s-2);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);\n  transition:transform var(--t-fast) var(--ease)}\n.rl-item:active{transform:translateY(3px)}\n.rl-item.on{box-shadow:inset 0 0 0 3px var(--good),0 4px 0 var(--good-ink)}\n.rl-ipic{display:block;width:64px;height:48px}.rl-ipic svg{width:100%;height:100%}\n.rl-iname{font-size:var(--fs-2);font-weight:700;text-align:center;line-height:1.2}\n.rl-iprice{display:flex;align-items:center;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.rl-iprice .ic{color:var(--star-shade)}.rl-item.on .rl-iprice{color:var(--good-ink)}.rl-item.on .rl-iprice .ic{color:var(--good)}\n.rl-note{margin:var(--s-2) auto 0;font-size:var(--fs-2);color:var(--ink-2)}\n\n/* ---- the race ---- */\n.rl{position:fixed;inset:0;z-index:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--sc-sky)}\n.rl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}\n.rl-msg{position:absolute;left:50%;top:28%;padding:var(--s-2) var(--s-5);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);\n  font-family:var(--font-display);font-size:var(--fs-5);font-weight:700;width:max-content;max-width:calc(100% - 32px);text-align:center;line-height:1.2;pointer-events:none;box-shadow:0 4px 0 var(--ledge-soft);\n  opacity:0;transform:translate(-50%,-12px) scale(.9);transition:opacity var(--t) var(--ease),transform var(--t) var(--spring)}\n.rl-msg.on{opacity:1;transform:translate(-50%,0) scale(1)}\n.rl-msg.big{font-size:var(--fs-7);padding:var(--s-2) var(--s-6)}\n.rl-q{position:absolute;left:50%;top:84px;transform:translateX(-50%);padding:var(--s-2) var(--s-5);border-radius:var(--r-pill);background:var(--bt);\n  color:var(--surface);font-family:var(--font-display);font-size:var(--fs-6);font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 4px 0 var(--bt-shade)}\n.rl-q[hidden]{display:none}\n.rl-ctl{position:absolute;left:0;right:0;bottom:0;pointer-events:none}\n.rl-btn{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;justify-content:center;\n  width:96px;height:96px;padding:0;border:0;border-radius:50%;background:none;color:var(--math-shade);\n  font:inherit;font-family:var(--font-display);font-size:var(--fs-4);font-weight:700;pointer-events:auto;touch-action:none;\n  transition:transform var(--t-fast) var(--ease)}\n/* GFX-1 lighter controls: the touch area stays 96 px, the drawn disc is smaller and see-through, symbol only (the name is its label) */\n.rl-btn::before{content:'';position:absolute;inset:12px;border-radius:50%;background:var(--surface);opacity:.62;box-shadow:inset 0 0 0 3px var(--wash),0 4px 0 var(--math-shade)}\n.rl-btn .ic{position:relative;width:44px;height:44px}\n.rl-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}\n.rl-btn.on{transform:translateY(4px) scale(.96)}.rl-btn.on::before{opacity:.9}\n#rll{left:8px}#rlr{right:8px}\n.rl-pro #rlr{left:100px;right:auto}\n.rl-pro #rlgo{right:8px;color:var(--surface)}.rl-pro #rlgo::before{background:var(--play-shade);box-shadow:inset 0 0 0 3px var(--wash),0 4px 0 var(--play-deep)}\n.rl-pro #rlgo .ic{width:40px;height:40px}\n/* G-MOVES (v188): the Drift button above the right-hand button (Easy: steer right; Pro: Go); the champion's face on its card and end card */\n#rldr{right:8px;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:80px;height:80px;color:var(--surface);font-size:var(--fs-2)}\n#rldr::before{inset:8px;background:var(--play-shade);box-shadow:inset 0 0 0 3px var(--wash),0 4px 0 var(--play-deep)}\n#rldr .ic{width:34px;height:34px}\n.rl-champ{position:absolute;right:-8px;top:-10px;z-index:1;width:60px;height:60px;padding:5px;border:0;border-radius:50%;\n  background:linear-gradient(var(--sc-sky-1),var(--sc-sky));cursor:pointer;touch-action:manipulation;\n  box-shadow:inset 0 0 0 3px var(--surface),0 3px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.rl-champ svg.art,.rl-champ>svg{display:block;width:100%;height:100%}\n.rl-champ:active{transform:translateY(3px)}\n.rl-champ.won{box-shadow:inset 0 0 0 3px var(--star),0 3px 0 var(--star-shade)}\n.rl-champ.lock{background:var(--surface-2)}.rl-champ.lock>svg{opacity:.35}\n.rl-chi{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--math);color:var(--surface);box-shadow:0 2px 0 var(--math-shade)}\n.rl-chi .ic{width:16px;height:16px}\n.rl-champ.won .rl-chi{background:var(--star);color:var(--ink);box-shadow:0 2px 0 var(--star-shade)}\n.rl-champ.lock .rl-chi{background:var(--surface);color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line)}\n.rl-epic .gh-face{height:90%;width:auto}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- Star Rally: the racing game (G-02, G-02b, G-RALLY2; CSS src/css/49-game-race.css; both go into rally.<VER>.js) ----------
    An original Whistlestop game. Races against five friendly animal drivers, seen from behind the car on a pseudo-3D road
    (the road is drawn in strips, cheap on a canvas). A race lasts about 60-90 seconds, then the shared end card.
@@ -958,7 +958,7 @@ const RL_ART = {
     const at = [[120, 30], [48, 44], [192, 52]];
     who.slice(0, 3).forEach((w, i) => {
       const [x, y] = at[i], k = i ? 1 : 1.15;
-      s += w == 'you' ? rlNest(x - 26 * k, y - 22 * k, 52 * k, 36.4 * k, 120, 84, rlCarArt(r.body || 'kart', h, r.stk || '', 'you', false, rlMyKx(r))) : rlFace(w, x, y, k, h);
+      s += w == 'you' ? `<g class="rl-pody" data-b="${x - 26 * k} ${y - 22 * k} ${52 * k}">` + rlNest(x - 26 * k, y - 22 * k, 52 * k, 36.4 * k, 120, 84, rlCarArt(r.body || 'kart', h, r.stk || '', 'you', false, rlMyKx(r))) + '</g>' : rlFace(w, x, y, k, h);
     });
     for (const [x, y, c, a] of [[30, 14, 'r', 20], [70, 8, 'b', -30], [168, 12, 'g', 40], [212, 22, 'p', -15], [100, 6, 'y', 10], [146, 20, 'v', -40]]) {
       s += ghR(x, y, 7, 3.4, 1, c, null) .replace('/>', ` transform="rotate(${a} ${x} ${y})"/>`);
@@ -1942,6 +1942,7 @@ function rlFx(R) {
     F.bump = Math.max(F.bump, P.off ? .45 : .28);
     if (!calm) F.sy += (Math.sin(now * 57) * .5 + Math.sin(now * 31)) * (P.off ? .006 : .004);
   }
+  F.kerb = rough ? (P.off ? 2 : 1) : 0; // HERO-RALLY: heard too (rlEngine)
   F.bump = Math.max(0, F.bump - dt * 2.2);
   // the camera: a crest seen at speed lifts the view a hair; a zoom pulls it back (wider) and lets it come in again
   F.zb += (Math.min(1, P.boost / .45) - F.zb) * Math.min(1, dt * 7);
@@ -2454,11 +2455,12 @@ function rlDrawMe(R, top) {
     c.translate(x, Math.round(y - h / 2 + m.by));
     c.rotate(m.ab);
     if (one) c.drawImage(one.c, -w / 2, -h / 2, w, h);
-    else if (dp && dp.c) {
+    else if (dp && (dp.c || dp.it)) {
       c.save();
       c.translate(0, h * RL_NECK);
       c.rotate(RL_POSE.lean);
-      c.drawImage(dp.c, -w / 2, -h / 2 - h * RL_NECK, w, h);
+      if (dp.it) rlPetDraw(c, dp, w, h, -h * RL_NECK); // HERO-RALLY: the pet, its parts stamped
+      else c.drawImage(dp.c, -w / 2, -h / 2 - h * RL_NECK, w, h);
       c.restore();
     }
     if (!one) c.drawImage(s.c, -w / 2, -h / 2, w, h);
@@ -2661,6 +2663,31 @@ function rlTwist(key = today(), r = rlPeek()) {
   const label = rev ? `${name}, the other way round` : `${name} ${{ rain: 'in the rain', snow: 'in the snow', fog: 'in the fog', dusk: 'at sunset' }[k]}`;
   return { key, base, tid: rev ? base + 'm' : base, wx: rev ? pl.wx[0] : k, rev, label, done: r.tw === key };
 }
+// HERO-RALLY: a child who has not raced yet never starts in rain, snow or fog: the twist is then the same track at sunset (or, in
+// the night city, as it is), and a single race keeps its place's usual weather (rlRace)
+function rlTwistKid(key = today(), r = rlPeek()) {
+  const t = rlTwist(key, r);
+  if (rlNum(r.races, 0, 1e7) > 0 || !RL_WX[t.wx] || !(RL_WX[t.wx].fall || RL_WX[t.wx].fog)) return t;
+  const pl = rlPl(RL_TRK[t.base].place), name = RL_TRK[t.base].name;
+  return Object.assign({}, t, pl.night ? { wx: pl.wx[0], label: name } : { wx: 'dusk', label: `${name} at sunset` });
+}
+// a track's own road as a small picture: its bends, from above (the heading turns with each segment's curve), fitted in 100 x 64
+const RL_MAPS = {};
+function rlRoadMap(id) {
+  if (RL_MAPS[id]) return RL_MAPS[id];
+  const T = rlTrack(id), n = T.n, st = Math.max(1, Math.floor(n / 90)), pts = [];
+  let x = 0, y = 0, a = -Math.PI / 2, x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+  for (let i = 0; i < n; i++) {
+    a += T.cv[i] * .011;
+    x += Math.cos(a); y += Math.sin(a);
+    if (i % st == 0) { pts.push([x, y]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  }
+  const k = Math.min(80 / Math.max(1, x1 - x0), 46 / Math.max(1, y1 - y0)), ox = 50 - (x0 + x1) / 2 * k, oy = 32 - (y0 + y1) / 2 * k;
+  const d = 'M' + pts.map(([px, py]) => gh1(ox + px * k) + ' ' + gh1(oy + py * k)).join('L'), [sx, sy] = pts[0], pl = T.pl;
+  return (RL_MAPS[id] = `<svg class="art" viewBox="0 0 100 64" aria-hidden="true" focusable="false">` + ghR(0, 0, 100, 64, 0, pl.grass[0]) + ghE(22, 54, 30, 12, pl.grass[1], .5) + ghE(80, 8, 26, 10, pl.grass[1], .5) +
+    ghL(d, 'k', 9.5, .16).replace('/>', ' transform="translate(1 2)"/>') + ghL(d, pl.rumble[0], 8.6) + ghL(d, 'w', 8.6).replace('/>', ' stroke-dasharray="4 4"/>') + ghL(d, pl.road[0], 6) +
+    ghL(d, pl.lane, .9, .8).replace('/>', ' stroke-dasharray="3 4"/>') + ghC(gh1(ox + sx * k), gh1(oy + sy * k), 4.6, 'w') + ghC(gh1(ox + sx * k), gh1(oy + sy * k), 2.8, 'r') + '</svg>');
+}
 // R-03 A1: music while racing: a short calm loop for each place, made of soft notes with tone() (the same way as Sky Hop and Snack
 // Stand); only with Sound effects and Music on, never in Calm mode; it waits while the race waits (paused, hidden, finished) and
 // goes quiet under the voice (the shared duck of every sound). Notes are MIDI numbers (0 a rest): [melody, bass, step in s].
@@ -2717,15 +2744,29 @@ function rlMenu(place) {
   let pl = rlPl(r.place);
   const tracksOpen = p => rlPlaceTracks(p.id).some(t => rlTrackOpen(t.id, r));
   if (!tracksOpen(pl)) pl = RL_PLACES[0];
-  const stars = rlStarsAll(r), mode = rlMode(r), tw = rlTwist(today(), r), twT = RL_TRK[tw.tid];
-  const ccard = (c, i) => {
+  const stars = rlStarsAll(r), mode = rlMode(r), tw = rlTwistKid(today(), r), twT = RL_TRK[tw.tid];
+  // HERO-RALLY: the one big Play button is the cup to race next: the cup being raced, else the first open cup without a trophy,
+  // else the first open one without the gold trophy, else the first cup
+  const opens = RL_CUPS.map((c, i) => rlCupOpen(i, r));
+  let nextI = r.cup ? RL_CUPS.findIndex(c => c.id === r.cup.id) : RL_CUPS.findIndex((c, i) => opens[i] && !rlWon(r, c));
+  if (nextI < 0) nextI = RL_CUPS.findIndex((c, i) => opens[i] && rlNum(rlCupRec(r, c.id).best, 0, 4) != 1);
+  if (nextI < 0) nextI = 0;
+  // HERO-RALLY: a cup on the map is a picture card (its first track's place, its trophy, three pips for its races) with its champion's
+  // face on the corner (rlChampCard); the words that were on the card and are not shown any more are its spoken name
+  const csub = (c, i) => {
     const open = rlCupOpen(i, r), rec = rlCupRec(r, c.id), b = rlNum(rec.best, 0, 4), run = r.cup && r.cup.id === c.id ? r.cup : null;
-    const sub = !open ? (i == RL_M0 ? 'Win a trophy in the first four cups to open' : `Win a trophy in the ${esc(RL_CUPS[i - 1].name)} to open`) :
+    return !open ? (i == RL_M0 ? 'Win a trophy in the first four cups to open' : `Win a trophy in the ${esc(RL_CUPS[i - 1].name)} to open`) :
       run ? `Go on: race ${run.i + 1} of 3` : b >= 1 && b <= 3 ? `${RL_TROPHY[b]} trophy` : rec.runs ? 'Raced, no trophy yet' : 'Not raced yet';
-    return `<button class="rl-cup${open ? '' : ' lock'}${b >= 1 && b <= 3 ? ' won' : ''}${c.mirror ? ' mir' : ''}" data-cup="${i}" data-ok="${open ? 1 : 0}">` +
-      `<span class="rl-cpic s-${c.hue}">${rlCupSVG(rlTrophyHue(b) || c.hue)}${open ? '' : `<span class="rl-plock">${ico('lock', 22)}</span>`}</span>` +
-      `<span class="rl-ci"><b>${esc(c.name)}</b><span>${c.races.map(([t]) => esc(RL_TRK[t].name.replace(/^Mirror /, ''))).join(', ')}</span>` +
-      `<span class="rl-cs">${sub}</span></span><span class="rl-go" aria-hidden="true">${ico(open ? 'play' : 'lock')}</span></button>`;
+  };
+  const ccard = (c, i) => {
+    const open = rlCupOpen(i, r), rec = rlCupRec(r, c.id), b = rlNum(rec.best, 0, 4), run = r.cup && r.cup.id === c.id ? r.cup : null, sub = csub(c, i);
+    const p0 = rlPl(RL_TRK[c.races[0][0]].place), names = c.races.map(([t]) => esc(RL_TRK[t].name.replace(/^Mirror /, ''))).join(', ');
+    return `<div class="rl-cw${i == nextI ? ' cur' : ''}"><button class="rl-cup${open ? '' : ' lock'}${b >= 1 && b <= 3 ? ' won' : ''}${c.mirror ? ' mir' : ''}" data-cup="${i}" data-ok="${open ? 1 : 0}" ` +
+      `aria-label="${esc(c.name)}: ${names}. ${sub}">` +
+      `<span class="rl-cpic" style="--gh-a:var(--sc-${p0.sky[0]});--gh-b:var(--sc-${p0.sky[1]})">${rlPic(RL_ART.place(p0.id), c.mirror ? 'rl-flip' : '')}` +
+      `<span class="rl-ctro">${rlCupSVG(rlTrophyHue(b) || c.hue)}</span>${open ? '' : `<span class="rl-plock">${ico('lock', 28)}</span>`}` +
+      `<span class="rl-cpip" aria-hidden="true">${c.races.map((_, k) => `<i class="${run ? (k < run.i ? 'on' : k == run.i ? 'now' : '') : rec.runs ? 'on' : ''}"></i>`).join('')}</span></span>` +
+      `<span class="rl-ci"><b>${esc(c.name)}</b><span class="rl-cs">${sub}</span></span></button>${i < RL_CHAMP.length ? rlChampCard(i, r) : ''}</div>`;
   };
   const pcard = p => {
     const open = tracksOpen(p), list = rlPlaceTracks(p.id), got = list.reduce((a, t) => a + (r.stars[t.id] || 0), 0);
@@ -2737,7 +2778,8 @@ function rlMenu(place) {
   const tcard = t => {
     const ok = rlTrackOpen(t.id, r), best = r.best[t.id], lap = r.lap[t.id];
     return `<div class="rl-trow"><button class="rl-trk${ok ? '' : ' lock'}${t.mirror ? ' mir' : ''}" data-trk="${t.id}" data-ok="${ok ? 1 : 0}">` +
-      `<span class="rl-tn">${t.mirror ? ico('replay', 24) : t.i + 1}</span>` +
+      `<span class="rl-tpic">${rlRoadMap(t.id)}` +
+      `<span class="rl-tn">${t.mirror ? ico('replay', 20) : t.i + 1}</span></span>` +
       `<span class="rl-ti"><b>${esc(t.name)}</b><span>${ok ? (best ? 'Best time ' + rlTime(best) : t.laps + ' laps' + (t.mirror ? ', the other way round' : '')) :
         `Opens with the ${esc(RL_CUPS[t.cup].name)}`}</span>` +
       (ok ? UI.stars(r.stars[t.id] || 0, 3, 22) : '') + `</span><span class="rl-go" aria-hidden="true">${ico(ok ? 'play' : 'lock')}</span></button>` +
@@ -2750,23 +2792,26 @@ function rlMenu(place) {
       ['star', 'Grab a boost star to zoom, or a bubble to keep you safe from one bump.'], ['play', 'Drive over the orange pads to zoom.'],
       ['trophy', 'A cup is 3 races. Points for every place, a trophy at the end.'], ['timer', 'Time trial: race your ghost, your own best lap.'],
       ['replay', 'Mirror cups: every track the other way round.'], ['sparkle', 'Collect sparkles. Spend them on paint, stickers, upgrades and more.']]);
-  const mOpen = rlCupOpen(RL_M0, r);
+  const mOpen = rlCupOpen(RL_M0, r), nc = RL_CUPS[nextI], np = rlPl(RL_TRK[nc.races[r.cup && r.cup.id === nc.id ? r.cup.i : 0][0]].place);
+  const kx = rlMyKx(r), car = part => `<svg class="art rl-hk-${part}" viewBox="0 0 120 84" aria-hidden="true" focusable="false">${rlCarArt(r.body, r.paint, r.stk, 'you', false, kx, part)}</svg>`;
   view(`${GH.top('rally')}<div class="scroll rl-menu">
-  <section class="rl-hero"><div class="rl-hcar">${rlCarSVG(r.body, r.paint, r.stk, '', rlMyKx(r))}</div><div class="rl-hinfo">
+  <section class="rl-hero" style="--gh-a:var(--sc-${np.sky[0]});--gh-b:var(--sc-${np.sky[1]})"><div class="rl-hscene">${rlPic(RL_ART.place(np.id))}
+   <div class="rl-hcar" id="rlhcar">${car('w')}${car('h')}<canvas class="rl-hpet" id="rlhpet" width="2" height="2" aria-hidden="true"></canvas>${car('b')}</div></div>
+   <div class="rl-hinfo"><div class="rl-hls">
    <p class="rl-hl">${ico('trophy', 22)}<b>${rlTrophies(r)}</b> of ${RL_CUPS.length} trophies</p><p class="rl-hl">${ico('star', 22)}<b>${stars}</b> of ${RL_ALL.length * 3} stars</p>
-   <p class="rl-hl">${ico('sparkle', 22)}<b>${r.spk}</b> sparkles</p>
+   <p class="rl-hl">${ico('sparkle', 22)}<b>${r.spk}</b> sparkles</p></div>
+   <button class="btn primary lg wide rl-play" id="rlplay">${ico('play', 40)}<span><b>${esc(nc.name)}</b><small>${csub(nc, nextI)}</small></span></button>
+   <p class="rl-goal" id="rlgoal"><span class="rl-hi">${ico('target', 22)}</span><span><b>Next goal:</b> ${esc(rlGoal(r))}</span></p>
    ${UI.btn('Garage', { icon: 'palette', id: 'rlgar', wide: true })}</div></section>
-  <p class="rl-goal" id="rlgoal"><span class="rl-hi">${ico('target', 22)}</span><span><b>Next goal:</b> ${esc(rlGoal(r))}</span></p>
-  <p class="rl-goal rl-save" id="rlsave"><span class="rl-hi">${ico('sparkle', 22)}</span><span>${esc(rlSaveLine(r))}</span></p>
+  <h2 class="rl-h">Cups</h2><div class="rl-map">${RL_CUPS.slice(0, RL_M0).map((c, i) => ccard(c, i)).join('')}</div>
+  <h2 class="rl-h">Mirror cups</h2><p class="rl-note" id="rlmnote">${mOpen ? 'Every track the other way round: the bends and hills turn the other way.' :
+    'Every track the other way round! They open when the Sprout, Wave, Frost and Star Cups each have a trophy.'}</p>
+  <div class="rl-map mir">${RL_CUPS.slice(RL_M0).map((c, j) => ccard(c, RL_M0 + j)).join('')}</div>
   <button class="rl-tw" id="rltwist" data-tw="${tw.tid}"><span class="rl-ppic" style="--gh-a:var(--sc-${rlPl(twT.place).sky[0]});--gh-b:var(--sc-${rlPl(twT.place).sky[1]})">` +
     `${rlPic(RL_ART.place(twT.place))}</span><span class="rl-ci"><b>Today's twist</b><span>${esc(tw.label)}</span>` +
     `<span class="rl-cs">${tw.done ? 'Done today. Race it again any time!' : `+${RL_TW_BONUS} sparkles the first time today`}</span></span>` +
     `<span class="rl-go" aria-hidden="true">${ico('play')}</span></button>
-  <h2 class="rl-h">Cups</h2><div class="rl-cups">${RL_CUPS.slice(0, RL_M0).map((c, i) => ccard(c, i)).join('')}</div>
-  <h2 class="rl-h">Champion races</h2><div class="rl-cups" id="rlchamps">${RL_CHAMP.map((_, i) => rlChampCard(i, r)).join('')}</div>
-  <h2 class="rl-h">Mirror cups</h2><p class="rl-note" id="rlmnote">${mOpen ? 'Every track the other way round: the bends and hills turn the other way.' :
-    'Every track the other way round! They open when the Sprout, Wave, Frost and Star Cups each have a trophy.'}</p>
-  <div class="rl-cups">${RL_CUPS.slice(RL_M0).map((c, j) => ccard(c, RL_M0 + j)).join('')}</div>
+  <p class="rl-goal rl-save" id="rlsave"><span class="rl-hi">${ico('sparkle', 22)}</span><span>${esc(rlSaveLine(r))}</span></p>
   <h2 class="rl-h">Single races</h2><div class="rl-places">${RL_PLACES.map(pcard).join('')}</div>
   <h3 class="rl-h3">${esc(pl.name)}</h3><div class="rl-trks">${rlPlaceTracks(pl.id).map(tcard).join('')}</div>
   <h2 class="rl-h">Your rivals</h2><div class="rl-rivals">${RL_RIVALS.map(v => `<div class="rl-rv"><svg class="art" viewBox="0 0 50 54" aria-hidden="true" focusable="false">` +
@@ -2787,6 +2832,12 @@ function rlMenu(place) {
     return false;
   };
   $('#rlgar').onclick = () => { SFX.whoosh(); rlGarage(); };
+  if ($('#rlplay')) $('#rlplay').onclick = () => {
+    if (!gt()) return;
+    SFX.whoosh();
+    rlCupGo(nextI);
+  };
+  try { rlHeroPet(r); } catch (e) {}
   $('#rltwist').onclick = () => {
     if (!gt()) return;
     SFX.whoosh();
@@ -2859,11 +2910,10 @@ function rlMenu(place) {
 // G-MOVES: a cup's champion race on the menu (the champion's face; a crown once beaten; a lock until the cup was raced to the end)
 function rlChampCard(i, r) {
   const c = RL_CUPS[i], rv = RL_RIVALS.find(v => v.id === RL_CHAMP[i][0]), ok = rlChampOpen(i, r), rec = rlChampRec(i, r);
-  return `<button class="rl-champ${ok ? '' : ' lock'}${rec.w ? ' won' : ''}" data-champ="${i}" data-ok="${ok ? 1 : 0}">` + // its own class: not a cup
-    `<span class="rl-cpic s-${c.hue}">${GH.faceSVG(RL_CHAMP[i][1], 'helmet', 'y')}${ok ? '' : `<span class="rl-plock">${ico('lock', 22)}</span>`}</span>` +
-    `<span class="rl-ci"><b>${esc(c.name)} champion: ${esc(rv.name)}</b><span>${esc(RL_TRK[c.races[2][0]].name)}, one to one</span>` +
-    `<span class="rl-cs">${!ok ? `Race the whole ${esc(c.name)} first` : rec.w ? 'You beat the champion!' : 'Not beaten yet'}</span></span>` +
-    `<span class="rl-go" aria-hidden="true">${ico(!ok ? 'lock' : rec.w ? 'crown' : 'play')}</span></button>`;
+  return `<button class="rl-champ${ok ? '' : ' lock'}${rec.w ? ' won' : ''}" data-champ="${i}" data-ok="${ok ? 1 : 0}" ` + // its own class: not a cup
+    `aria-label="${esc(c.name)} champion: ${esc(rv.name)}. ${esc(RL_TRK[c.races[2][0]].name)}, one to one. ` +
+    `${!ok ? `Race the whole ${esc(c.name)} first` : rec.w ? 'You beat the champion!' : 'Not beaten yet'}">` +
+    `${GH.faceSVG(RL_CHAMP[i][1], 'helmet', 'y')}<span class="rl-chi" aria-hidden="true">${ico(!ok ? 'lock' : rec.w ? 'crown' : 'play', 18)}</span></button>`;
 }
 function rlChampMenu(i) {
   const c = RL_CUPS[i], rv = RL_RIVALS.find(v => v.id === RL_CHAMP[i][0]), rec = rlChampRec(i, rlS());
@@ -3045,11 +3095,7 @@ function rlStop() {
   cancelAnimationFrame(RL.raf);
   clearTimeout(RL.endT);
   if (RL.eng) {
-    try {
-      RL.eng.g.gain.setTargetAtTime(0, ac().currentTime, .05);
-      RL.eng.o.stop(ac().currentTime + .2);
-      RL.eng.o2.stop(ac().currentTime + .2);
-    } catch (e) {}
+    rlEngStop(RL.eng);
   }
   removeEventListener('resize', RL.rs);
   removeEventListener('keydown', RL.kd);
@@ -3078,7 +3124,7 @@ function rlRace(tid, o = {}) {
   const seed = ((Date.now() & 0xffffff) ^ (r.races * 7919)) >>> 0 || 1;
   const quiz = rlGatesOn() && !trial; // G-FEEL2: on by default from 1st grade; the child's own due number facts first
   const st = rlNew(tid, { mode, quiz, facts: quiz ? rlGateFacts() : [], grade: S.grade, seed, up: r.upg, trial, ghost: trial ? r.ghost[tid] : null,
-    tier: cup ? cup.tier : null, wx: cup ? cup.races[r.cup.i][1] : twist ? twist.wx : ch != null ? RL_CUPS[ch].races[2][1] : null,
+    tier: cup ? cup.tier : null, wx: cup ? cup.races[r.cup.i][1] : twist ? twist.wx : ch != null ? RL_CUPS[ch].races[2][1] : rlNum(r.races, 0, 1e7) ? null : rlPl(t.place).wx[0],
     champ: ch != null ? { i: ch, n: rlNum(rlChampRec(ch, r).n, 0, 999) } : null, drift });
   const wxn = st.W.name, sub = (cup ? `${cup.name} ${r.cup.i + 1}/3: ` : trial ? 'Time trial: ' : twist ? "Today's twist: " :
     ch != null ? `Champion race with ${RL_RIVALS.find(v => v.id === RL_CHAMP[ch][0]).name}: ` : '') + t.name + (wxn ? ', ' + wxn : '');
@@ -3206,33 +3252,7 @@ function rlRace(tid, o = {}) {
   };
   RL.raf = requestAnimationFrame(loop);
 }
-// the engine: a soft hum that follows the speed (only with sound on; silent while paused and after the finish)
-function rlEngine() {
-  if (!RL) return;
-  const P = RL.st.P, want = rlSnd() && !RL.paused && !GH.held && !RL.st.done && !document.hidden && RL.st.cd < 3;
-  try {
-    if (want && !RL.eng) {
-      const a = ac(), o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
-      o.type = 'sawtooth';
-      o2.type = 'triangle';
-      f.type = 'lowpass';
-      f.frequency.value = 420;
-      g.gain.value = 0;
-      o.connect(f);
-      o2.connect(f);
-      f.connect(g).connect(MG);
-      o.start();
-      o2.start();
-      RL.eng = { o, o2, g };
-    }
-    if (RL.eng) {
-      const now = ac().currentTime, fr = 52 + 70 * P.v / RL_VMAX + (P.boost > 0 ? 18 : 0);
-      RL.eng.o.frequency.setTargetAtTime(fr, now, .08);
-      RL.eng.o2.frequency.setTargetAtTime(fr * 1.5, now, .08);
-      RL.eng.g.gain.setTargetAtTime(want ? .022 : 0, now, .08);
-    }
-  } catch (e) {}
-}
+// (HERO-RALLY: the engine and the road sounds are rlEngine in 63c-rally-hero.js)
 // what happened in the race: sounds, messages, the chips
 function rlEvents() {
   const st = RL.st, P = st.P;
@@ -3240,13 +3260,13 @@ function rlEvents() {
   if (st.cd > 0 && cd != RL.cd && cd <= 3) {
     RL.cd = cd;
     rlMsg(String(cd), 700, 'big');
-    rlTone(520, .14, 0, 'square', .1);
+    RL_STING.tick();
   }
   for (const [k, a, b] of st.ev) {
+    rlPetEv(RL, k); // HERO-RALLY: the pet at the wheel shows it too
     if (k == 'go') {
       rlMsg('Go!', 900, 'big');
-      rlTone(1040, .3, 0, 'square', .1);
-      rlTone(1560, .3, .08, 'triangle', .08);
+      RL_STING.go();
       RL.hornT = RL.t + 4;
       setTimeout(() => { if (RL && RL.st === st) rlHorn(RL.horn); }, 450);
     } else if (k == 'spark') {
@@ -3255,7 +3275,7 @@ function rlEvents() {
       rlTone(NOTE(m + 12), .08, 0, 'sine', .07);
       rlTone(NOTE(m + 19), .12, .05, 'triangle', .04);
     } else if (k == 'pad' || k == 'zoom') {
-      SFX.whoosh();
+      RL_STING.zoom();
       rlMsg(k == 'pad' ? 'Zoom!' : 'Drift zoom!', 700);
     } else if (k == 'drift') rlTone(1800, .1, 0, 'sine', .05, 2400);
     else if (k == 'bump' || k == 'wall') { rlTone(300, .25, 0, 'triangle', .14, 120); rlFxKick(RL, .5); }
@@ -3272,7 +3292,8 @@ function rlEvents() {
       rlTone(1200, .12, 0, 'sine', .1, 600);
       rlMsg('Pop! Your bubble kept you safe.', 1300);
     } else if (k == 'get') {
-      SFX.right(2);
+      RL_STING.get();
+      if (a == 'star') RL_STING.zoom();
       rlMsg(a == 'star' ? 'Star zoom!' : 'Bubble shield!', 900);
     } else if (k == 'surf') {
       rlMsg(a == 'p' ? 'Splash! Puddles are slippery.' : a == 's' ? 'Sand slows you down.' : 'Ice! Steer gently.', 1300);
@@ -3285,14 +3306,14 @@ function rlEvents() {
     } else if (k == 'lap') {
       const lt = P.laps[P.laps.length - 1];
       rlMsg(st.trial && lt ? `Lap ${a}. Last lap ${rlTime(lt * 1000)}` : a == st.laps ? 'Last lap!' : 'Lap ' + a, 1300);
-      [0, 4, 7].forEach((d, i) => rlTone(NOTE(76 + d), .14, i * .09, 'triangle', .08));
+      RL_STING.lap(a == st.laps);
     } else if (k == 'best') {
       rlMsg('Best lap! ' + rlTime(a), 1300);
     } else if (k == 'pass') {
       rlMsg('You passed ' + a.name + '!', 1000);
       // G-RALLY2: the car's horn as it passes (not more than every 4 s)
       if (RL.t > RL.hornT) { RL.hornT = RL.t + 4; rlHorn(RL.horn); }
-      else rlTone(600, .12, 0, 'sine', .08, 900);
+      RL_STING.pass();
     } else if (k == 'gate') {
       if (a) { SFX.right(3); rlMsg('Right! Zoom!', 1000); }
       else { rlTone(320, .18, 0, 'triangle', .12, 200); rlMsg('It was ' + b + '. Next time!', 1400); }
@@ -3420,6 +3441,7 @@ function rlFinish() {
     // NAV-01: Play again, Next (the cup's next race, or the next track), Home; with no game time left, Next goes to Learn
     btns: time ? NAV.end3({ again: nextC ? '' : 'rlagain', next: nextC ? 'rlnextc' : nextOk ? 'rlnext' : '', home: 'rlmenu' })
       : NAV.end3({ next: 'rllearn', home: 'rlmenu' }) });
+  try { rlEndPet(o, r); } catch (e) {} // HERO-RALLY: the pet cheers in the kart on the podium
   if (S.voice) say(final && rank <= 3 ? `${RL_TROPHY[rank]} trophy! Well done, ${S.name}!` : trial ? (rec ? 'New best lap!' : 'Good driving!') :
     P.place == 1 ? `You won! Well done, ${S.name}!` : P.place <= 3 ? `${rlOrd(P.place)} place! Great racing!` : 'You finished the race! Well done!');
   const go = f => { o.remove(); f(); };
@@ -3572,7 +3594,7 @@ function rlGlFrame(R) {
 const rgC = (G, role) => G.col[role] || (G.col[role] = GLX.rgb(rlCol(role)));
 const rgRamp = (v, a, b) => (v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a));
 // the track's tunnels and bridges spread over the segments round them (the hills over a tunnel, the dip down to a bridge's water)
-function rgTrackOf(G, T) {
+function rgTrackOf(G, T, mood) {
   if (G.tid === T.id) return;
   const n = T.n, tm = new Float32Array(n), bd = new Float32Array(n);
   for (let i = 0; i < n; i++) {
@@ -3585,6 +3607,14 @@ function rgTrackOf(G, T) {
     tm[i] = a * a * (3 - 2 * a);
     bd[i] = b;
   }
+  // the hills' waves on each side of each segment (rgTh): [left near, left far, right near, right far]
+  const hw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) for (let q = 0; q < 2; q++) {
+    const p = (mood || rlMood(1)).ph + (q ? 1 : -1) * 3.1;
+    hw[i * 4 + q * 2] = 650 + 450 * Math.sin(i * .061 + p);
+    hw[i * 4 + q * 2 + 1] = 2400 + 1500 * Math.sin(i * .017 + p * 1.7) + 700 * Math.sin(i * .043 + p * .6);
+  }
+  G.hw = hw;
   G.tm = tm; G.bd = bd; G.tid = T.id;
 }
 // the land's height d road half-widths beyond the kerb on side s of segment i (fixed in track space: it does not swim)
@@ -3592,8 +3622,9 @@ function rgTh(G, i, s, d) {
   let h = 0;
   const A = G.amp;
   if (A) {
-    const p = G.ph + s * 3.1, r1 = rgRamp(d, .8, 4), r2 = rgRamp(d, 4, 18);
-    if (r1 > 0) h = A * (r1 * r1 * (3 - 2 * r1) * (650 + 450 * Math.sin(i * .061 + p)) + r2 * (2400 + 1500 * Math.sin(i * .017 + p * 1.7) + 700 * Math.sin(i * .043 + p * .6)));
+    // HERO-RALLY: the hills' two waves are fixed for a track and a race (G.hw, rgTrackOf): no sines here, this runs thousands of times a frame
+    const r1 = rgRamp(d, .8, 4), r2 = rgRamp(d, 4, 18), o = i * 4 + (s > 0 ? 2 : 0), hw = G.hw;
+    if (r1 > 0) h = A * (r1 * r1 * (3 - 2 * r1) * hw[o] + r2 * hw[o + 1]);
   }
   const tm = G.tm[i];
   if (tm > 0) h = Math.max(h, tm * G.Hm * rgRamp(d, 0, 2.6) * (1 - .4 * rgRamp(d, 6, 16)));
@@ -4026,7 +4057,7 @@ function rgAtlas(G, R) {
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
   gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   G.at = t;
   G.wr = {};
@@ -4189,7 +4220,7 @@ function rgFrame(R) {
   const V = R.v, st = R.st, T = st.T, N = T.n, P = st.P, wx = st.W, calm = R.calm, t = R.t || 0, F = R.fx;
   if (!V || !V.me.c || !V.meW.c || !V.far.c || !V.near.c || !V.sun.c) return false;
   if (!rgAtlas(G, R)) return false;
-  rgTrackOf(G, T);
+  rgTrackOf(G, T, R.mood);
   rgGroundTex(G, T.pl);
   if (G.V !== V) rgScreen(G, R);
   if (G.fq !== G.q) { GLX.fit(G.cv, { dpr: 1.5, px: 1.2e6, q: G.q }); G.fq = G.q; }
@@ -4235,20 +4266,21 @@ function rgFrame(R) {
     O.cl.n = G.cn / 7; GLX.draw(X, G.cm, G.SCR, O.cl);
   }
   gl.enable(gl.BLEND);
-  if (!wx.fall && !wx.fog) rgSQ(G, W * mood.sx + V.sun.w * V.sc / 2, hz * .12 + V.sun.h * V.sc / 2, V.sun.w * V.sc, V.sun.h * V.sc, 0, cell.sky, 1);
-  rgFlush(G, G.SCR, G.at);
+  // HERO-RALLY: the sun and the two painted layers stand in one texture (rgBackTex), so they are one draw, not three
+  const BT = rgBackTex(G, V), su = G.su || (G.su = [0, 0, 1, 1]), K = RL_SLICES;
+  if (!wx.fall && !wx.fog) rgSQ(G, W * mood.sx + V.sun.w * V.sc / 2, hz * .12 + V.sun.h * V.sc / 2, V.sun.w * V.sc, V.sun.h * V.sc, 0, BT.sun, 1);
   // the painted layers, each tile in upright slices from where its picture starts (GFX-RALLY: the empty sky over the hills is not drawn)
-  const su = G.su || (G.su = [0, 0, 1, 1]), K = RL_SLICES;
-  for (const [s, off, key] of [[V.far, R.bgx * V.far.w * V.sc * .5, 'far'], [V.near, R.bgx * V.near.w * V.sc, 'near']]) {
-    const w = s.w * V.sc, h = s.h * V.sc, tp = rlTops(s), sw = w / K;
+  for (let q = 0; q < 2; q++) {
+    const s = q ? V.near : V.far, off = R.bgx * s.w * V.sc * (q ? 1 : .5), bu = q ? BT.near : BT.far;
+    const w = s.w * V.sc, h = s.h * V.sc, tp = rlTops(s), sw = w / K, uw = bu[2] - bu[0], vh = bu[3] - bu[1];
     for (let xx = -rlMod(off, w); xx < W; xx += w) for (let j = 0; j < K; j++) {
       const xa = Math.round(xx) + j * sw;
       if (xa > W || xa + sw < 0 || tp[j] >= 1) continue;
-      su[0] = j / K; su[1] = tp[j]; su[2] = (j + 1) / K; su[3] = 1;
+      su[0] = bu[0] + uw * j / K; su[1] = bu[1] + vh * tp[j]; su[2] = bu[0] + uw * (j + 1) / K; su[3] = bu[3];
       rgSQ(G, xa + sw / 2, hz + 2 - h * (1 - tp[j]) / 2, sw + .5, h * (1 - tp[j]), 0, su, 1);
     }
-    rgFlush(G, G.SCR, GLX.tex(X, key, s.c));
   }
+  rgFlush(G, G.SCR, BT.t);
   GLX.draw(X, G.haze, G.SCR);
   gl.disable(gl.BLEND);
   // ---- the ground: one mesh, far to near, depth written but not tested ----
@@ -4453,24 +4485,45 @@ function rgMe(G, R, sh) {
   gl.disable(gl.DEPTH_TEST);
   if (V.trail && G.trc && G.trc.length) { rlTrail(R, x, y0, w, h, G.put); rgFlush(G, G.SCR, G.at); }
   // (the wheels and the driver are drawn as only the part of their box they fill: fewer pixels for a cheap tablet)
+  // HERO-RALLY: the three layers stand in one small texture (rgMeTex: wheels, helmet, body), so they are one draw, not three
+  const dp = rlDriverPic(R, RL_POSE), pet = dp && dp.it ? dp : null;
+  // (with the pet, the wheels and the body stand in the pet's texture too: the whole car is one draw)
+  const A = pet ? rgPetTex(G, pet) : null, aw = A && rgPetUV(G, A, pet, V.meW.c), ab = aw && rgPetUV(G, A, pet, s.c), one = !!ab;
+  const M = one ? G.mt1 || (G.mt1 = { u: [0, 0, 0, 0], bd: [0, 0, 0, 0] }) : rgMeTex(G, R, pet ? null : dp), U = M.u, mt = one ? A.t : M.t;
+  if (one) { M.kx = aw[2] - aw[0]; M.ky = aw[3] - aw[1]; M.ub = ab; }
   const bw = rlBox(V.meW), c0 = Math.cos(m.a0), s0 = Math.sin(m.a0), wx = ((bw[0] + bw[2]) / 2 - .5) * w, wy = ((bw[1] + bw[3]) / 2 - .5) * h;
-  rgSQ(G, x + wx * c0 - wy * s0, y0 - h / 2 + wx * s0 + wy * c0, (bw[2] - bw[0]) * w, (bw[3] - bw[1]) * h, m.a0, bw, 1);
-  G.O.me.tex = GLX.tex(X, 'mew', V.meW.c);
-  rgFlush(G, G.SCR, G.O.me.tex);
-  const dp = rlDriverPic(R, RL_POSE);
-  if (dp && dp.c) {
+  U[0] = bw[0] * M.kx; U[1] = bw[1] * M.ky; U[2] = bw[2] * M.kx; U[3] = bw[3] * M.ky;
+  if (one) { U[0] += aw[0]; U[2] += aw[0]; U[1] += aw[1]; U[3] += aw[1]; }
+  rgSQ(G, x + wx * c0 - wy * s0, y0 - h / 2 + wx * s0 + wy * c0, (bw[2] - bw[0]) * w, (bw[3] - bw[1]) * h, m.a0, U, 1);
+  if (dp && (dp.c || pet)) {
     // round the neck: the neck turns with the body, the driver turns a little more round it
     const nk = h * RL_NECK, cb = y - h / 2, nx = x - nk * Math.sin(ang), ny = cb + nk * Math.cos(ang), a2 = ang + RL_POSE.lean;
-    if (dp.dirty) { dp.c._dirty = true; dp.dirty = false; }
-    const bd = dp === V.drv ? rlBox(dp) : RGL_FULL, c2 = Math.cos(a2), s2 = Math.sin(a2), dx2 = ((bd[0] + bd[2]) / 2 - .5) * w, dy2 = ((bd[1] + bd[3]) / 2 - .5) * h;
-    const dcx = nx + nk * s2, dcy = ny - nk * c2;
-    rgSQ(G, dcx + dx2 * c2 - dy2 * s2, dcy + dx2 * s2 + dy2 * c2, (bd[2] - bd[0]) * w, (bd[3] - bd[1]) * h, a2, bd, 1);
-    G.O.me.tex = GLX.tex(X, 'drv', dp.c);
-    rgFlush(G, G.SCR, G.O.me.tex);
+    const bx = dp.box, bd = bx ? M.bd : rlBox(dp), c2 = Math.cos(a2), s2 = Math.sin(a2), U2 = M.u2;
+    if (bx) { bd[0] = bx[0] + .5; bd[1] = bx[1] + .5; bd[2] = bx[2] + .5; bd[3] = bx[3] + .5; }
+    const dx2 = ((bd[0] + bd[2]) / 2 - .5) * w, dy2 = ((bd[1] + bd[3]) / 2 - .5) * h, dcx = nx + nk * s2, dcy = ny - nk * c2;
+    if (pet) {} else if (bx) { U2[0] = 0; U2[1] = M.dy; U2[2] = M.dw / M.W; U2[3] = M.dy + M.dh / M.H; }
+    else { U2[0] = bd[0] * M.dw / M.W; U2[1] = M.dy + bd[1] * M.dh / M.H; U2[2] = bd[2] * M.dw / M.W; U2[3] = M.dy + bd[3] * M.dh / M.H; }
+    const qx = dcx + dx2 * c2 - dy2 * s2, qy = dcy + dx2 * s2 + dy2 * c2, qw = (bd[2] - bd[0]) * w, qh = (bd[3] - bd[1]) * h;
+    if (pet) {
+      // HERO-RALLY: the pet's parts straight from their own texture (rgPetTex), between the wheels and the body
+      if (!one) rgFlush(G, G.SCR, mt);
+      const kx = qw / pet.w, ky = qh / pet.h, Q = G.pq || (G.pq = [0, 0, 0, 0, 0, 0, 0, 0]);
+      for (let i = 0; i < pet.n; i++) {
+        const e = pet.it[i], uv = rgPetUV(G, A, pet, e.c), mm = e.m;
+        if (!uv) continue;
+        for (let k = 0; k < 4; k++) {
+          const px = e.x + (k & 1 ? e.w : 0), py = e.y + (k & 2 ? e.h : 0);
+          const lx = (mm[0] * px + mm[2] * py + mm[4]) * kx - qw / 2, ly = (mm[1] * px + mm[3] * py + mm[5]) * ky - qh / 2;
+          Q[k * 2] = qx + lx * c2 - ly * s2; Q[k * 2 + 1] = qy + lx * s2 + ly * c2;
+        }
+        rgCQ(G, Q, uv, 1);
+      }
+      if (!one) rgFlush(G, G.SCR, A.t);
+    } else rgSQ(G, qx, qy, qw, qh, a2, U2, 1);
   }
-  rgSQ(G, x, y - h / 2, w, h, ang, RGL_FULL, 1);
-  G.O.me.tex = GLX.tex(X, 'me', s.c);
-  rgFlush(G, G.SCR, G.O.me.tex);
+  rgSQ(G, x, y - h / 2, w, h, ang, M.ub, 1);
+  G.O.me.tex = mt;
+  rgFlush(G, G.SCR, mt);
   if (!calm) rlPuffs(R, x, y0, w, h, G.pput);
   if (m.fl > 0 && G.cell.flame) {
     const pp = m.pipes, c = Math.cos(ang), sn = Math.sin(ang), cy = y - h / 2;
@@ -4481,6 +4534,112 @@ function rgMe(G, R, sh) {
   }
   rgFlush(G, G.SCR, G.at);
   gl.enable(gl.DEPTH_TEST);
+}
+// a sprite by its four corners (q: left top, right top, left bottom, right bottom, in screen pixels)
+function rgCQ(G, q, u, al) {
+  const B = G.B;
+  if (B.n >= B.max) return;
+  const f = B.f;
+  let k = B.n * 54;
+  for (let v = 0; v < 6; v++) {
+    const cn = RGL_TRI[v], j = (cn & 3) * 2;
+    f[k++] = q[j]; f[k++] = q[j + 1]; f[k++] = 0;
+    f[k++] = cn & 1 ? u[2] : u[0]; f[k++] = cn & 2 ? u[3] : u[1]; f[k++] = 1; f[k++] = 1; f[k++] = 1; f[k++] = al;
+  }
+  B.n++;
+}
+// HERO-RALLY: the pet's part sprites in one texture. Each sprite is loaded once, the first time it is drawn (a new face later, a
+// few small ones); only the turned head (the pet's own little canvas, hc) is loaded again when it changes
+function rgPetTex(G, D) {
+  const gl = G.R.gl;
+  let A = G.pa;
+  if (!A) A = G.pa = { t: gl.createTexture(), D: null, m: new Map(), x: 0, y: 0, rh: 0, W: 1024, H: 1024 };
+  if (A.D !== D) {
+    A.D = D; A.m.clear(); A.x = A.y = A.rh = 0;
+    A.H = D.rig.L && D.q * 200 > 230 ? 2048 : 1024;
+    gl.bindTexture(gl.TEXTURE_2D, A.t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, A.W, A.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  return A;
+}
+function rgPetUV(G, A, D, c) {
+  let u = A.m.get(c);
+  if (u && (c !== D.hc || u.n == D.hcN)) return u;
+  const gl = G.R.gl, cw = c.width, ch = c.height;
+  if (!u) {
+    if (!cw || !ch || cw + 4 > A.W) return null;
+    if (A.x + cw + 2 > A.W) { A.x = 0; A.y += A.rh + 2; A.rh = 0; }
+    if (A.y + ch + 2 > A.H) return null;
+    u = [(A.x + 1) / A.W, (A.y + 1) / A.H, (A.x + 1 + cw) / A.W, (A.y + 1 + ch) / A.H];
+    u.x = A.x + 1; u.y = A.y + 1;
+    A.x += cw + 2; A.rh = Math.max(A.rh, ch);
+    A.m.set(c, u);
+  }
+  u.n = D.hcN;
+  gl.bindTexture(gl.TEXTURE_2D, A.t);
+  try { gl.texSubImage2D(gl.TEXTURE_2D, 0, u.x, u.y, gl.RGBA, gl.UNSIGNED_BYTE, c); } catch (e) {}
+  return u;
+}
+// HERO-RALLY: the far and the near painted layer and the sun, one under the other in one texture (made once a screen size); each
+// keeps a clear row round it, and its sides repeat its own edge (the layers tile across the screen)
+function rgBackTex(G, V) {
+  let B = G.bt;
+  if (B && B.f === V.far.c && B.n === V.near.c && B.s === V.sun.c) return B;
+  const gl = G.R.gl, f = V.far.c, n = V.near.c, sn = V.sun.c, c = document.createElement('canvas'), P = 2;
+  c.width = Math.max(f.width, n.width, sn.width) + P * 2;
+  c.height = f.height + n.height + sn.height + P * 4;
+  const g = c.getContext('2d'), W = c.width, H = c.height, put = (im, y) => {
+    g.drawImage(im, P, y);
+    g.drawImage(im, 0, 0, 1, im.height, P - 1, y, 1, im.height); g.drawImage(im, im.width - 1, 0, 1, im.height, P + im.width, y, 1, im.height);
+    return [P / W, y / H, (P + im.width) / W, (y + im.height) / H];
+  };
+  if (!B) {
+    B = G.bt = { t: gl.createTexture() };
+    gl.bindTexture(gl.TEXTURE_2D, B.t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  B.far = put(f, P); B.near = put(n, f.height + P * 2); B.sun = put(sn, f.height + n.height + P * 3);
+  gl.bindTexture(gl.TEXTURE_2D, B.t);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); } catch (e) {}
+  B.f = f; B.n = n; B.s = sn;
+  return B;
+}
+// HERO-RALLY: the child's car in one texture: the wheels and the body side by side, the driver's picture (the helmet, or the pet's
+// canvas, which changes about 30 times a second) under them. Made again when a picture or its size changes; else only the driver's
+// part is loaded when it is dirty
+function rgMeTex(G, R, dp) {
+  const gl = G.R.gl, V = R.v, a = V.meW.c, b = V.me.c, d = dp && dp.c ? dp.c : null;
+  let M = G.mt;
+  if (!M) {
+    M = G.mt = { c: document.createElement('canvas'), t: gl.createTexture(), a: null, b: null, d: null, u: [0, 0, 0, 0], u2: [0, 0, 0, 0], ub: [0, 0, 0, 0], bd: [0, 0, 0, 0] };
+    gl.bindTexture(gl.TEXTURE_2D, M.t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  const dw = d ? d.width : 0, dh = d ? d.height : 0;
+  if (M.a !== a || M.b !== b || M.d !== d || M.dw != dw || M.dh != dh) {
+    const c = M.c, cw = b.width, ch = b.height;
+    c.width = Math.max(cw * 2 + 4, dw);
+    c.height = ch + 4 + dh;
+    const g = c.getContext('2d');
+    g.drawImage(a, 0, 0);
+    g.drawImage(b, cw + 4, 0);
+    if (d) g.drawImage(d, 0, ch + 4);
+    gl.bindTexture(gl.TEXTURE_2D, M.t);
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); } catch (e) {}
+    M.a = a; M.b = b; M.d = d; M.dw = dw; M.dh = dh; M.W = c.width; M.H = c.height; M.oy = ch + 4;
+    M.kx = cw / M.W; M.ky = ch / M.H; M.dy = M.oy / M.H;
+    M.ub[0] = (cw + 4) / M.W; M.ub[1] = 0; M.ub[2] = (cw * 2 + 4) / M.W; M.ub[3] = ch / M.H;
+    if (dp) dp.dirty = false;
+  } else if (d && dp.dirty) {
+    gl.bindTexture(gl.TEXTURE_2D, M.t);
+    try { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, M.oy, gl.RGBA, gl.UNSIGNED_BYTE, d); } catch (e) {}
+    dp.dirty = false;
+  }
+  return M;
 }
 // in the 3D look the 2D canvas carries only what is drawn over the car: its shield, dizzy stars, drift sparks, and the rain or snow.
 // GFX-RALLY: only while there is any of that; an empty canvas left alone costs nothing to show (cleared once when it empties)
@@ -4497,6 +4656,392 @@ function rlGlTop(R) {
   rlDrawMe(R, true);
   rlFall(R);
   c.restore();
+}
+/* ---------- Star Rally: the child's pet at the wheel, and the kart's sounds (HERO-RALLY) ----------
+   In the rally part, after 63-game-race.js and 63b-rally-gl.js. Only drawing and sound: the race (rlNew / rlStep) is not touched.
+   - The driver: rlDriverPic (the hook GFX-RALLY left) now gives the child's own pet, the shared rig (PETRIG, 59c-petrig.js), drawn
+     into one small canvas about 30 times a second; both looks draw that picture between the wheels and the body. The little pets
+     (grades K-2: they face the child on Home) are seen from behind: the rig's parts without the face, wings and tail on top, the
+     tail wagging faster with speed, the head leaning and turning into the corner (the near eye shows at the edge of the head);
+     arms up during a zoom. On a pass and at the finish the pet turns round and cheers; on a spin it turns round with its oops face,
+     then smiles. The older pets (grades 3-6) stand side on, so they look left or right, the way the kart steers. Without a pet or
+     the rig, the helmet of before. Calm mode: the rig's own calm rule, no turn-round flip, about 10 pictures a second.
+   - Sound (all synthesised, all under Sound effects, silent while the race waits): the engine is a soft putter whose pitch, beat
+     and brightness follow the speed; one loop of noise feeds four filters: the road and wind at speed, the tyres' screech in a
+     drift, the rumble of a kerb or the grass, the whoosh of a zoom. Short stingers (a pass, a lap, the last lap, a drift caught,
+     a kerb touched, a landing after a bump), each with its pitch a few per cent off every time and a soft attack. */
+const RLH = { k: .56, fy: 52, hz: 30, hzCalm: 10 };
+// the pet driver of a race (made when its car's pictures are; a new one when the car's size changes). Its picture is a short list
+// of the rig's own part sprites, each with its place (D.it: [canvas, matrix, box], D.n of them, in the units of a w x h picture that
+// lies in the car's box at D.box): both looks stamp the parts straight from it, so nothing is painted or loaded again per frame
+function rlPetNew(R) {
+  const V = R.v;
+  if (typeof PETRIG == 'undefined' || typeof S == 'undefined' || !S.pet || !V || !V.me) return null;
+  const cw = V.me.w, q = RLH.k * cw / 120, px = Math.round(200 * q);
+  let rig = null;
+  try { rig = PETRIG.make({ px, ink: [Math.max(1, px / 80), '--ill-ink', .7] }); } catch (e) { rig = null; }
+  if (!rig) return null;
+  const hc = document.createElement('canvas');
+  // box: where the picture lies in the car's 120 x 84 box, as shares of it from its middle (x0, y0, x1, y1)
+  const k = RLH.k, x0 = 60 - 140 * k, y0 = RLH.fy - 228 * k;
+  return { rig, hc, hg: hc.getContext('2d'), hcN: 0, q, cw, w: 280 * q, h: 252 * q,
+    box: [x0 / 120 - .5, y0 / 84 - .5, (x0 + 280 * k) / 120 - .5, (y0 + 252 * k) / 84 - .5],
+    last: 0, acc: 1, tacc: 0, front: 0, tr: 1, cheerT: 0, turn: 0, dir: 1, wag: 0, drawn: false, P: {}, it: [], n: 0, B: [1, 0, 0, 1, 0, 0], T: [1, 0, 0, 1, 0, 0], T2: [1, 0, 0, 1, 0, 0] };
+}
+// a moment of the race the pet shows (rlEvents): a pass is a cheer, a bump a little squash
+function rlPetEv(R, k) {
+  const D = R && R.pd;
+  if (!D) return;
+  if (k == 'pass' || k == 'get' || k == 'best') D.cheerT = 1.25;
+  else if (k == 'bump' || k == 'wall' || k == 'land') D.rig.land(k == 'land' ? .5 : .8);
+  else if (k == 'zoom' || k == 'pad') D.rig.face('happy', 1.2);
+}
+const RLH_BACK = ['glow', 'arm-l', 'arm-r', 'leg0', 'leg1', 'body', 'xl', 'xr', 'tail', 'head', 'hat'];
+// o = a . b (2D matrices [a, b, c, d, e, f] as a canvas has them: b is done first)
+function rlMx(o, a, b) {
+  const o0 = a[0] * b[0] + a[2] * b[1], o1 = a[1] * b[0] + a[3] * b[1], o2 = a[0] * b[2] + a[2] * b[3], o3 = a[1] * b[2] + a[3] * b[3];
+  const o4 = a[0] * b[4] + a[2] * b[5] + a[4], o5 = a[1] * b[4] + a[3] * b[5] + a[5];
+  o[0] = o0; o[1] = o1; o[2] = o2; o[3] = o3; o[4] = o4; o[5] = o5;
+  return o;
+}
+// a turn by th round (px, py), then dx to the side
+function rlMxRot(o, th, px, py, dx) {
+  const c = Math.cos(th), s = Math.sin(th);
+  o[0] = c; o[1] = s; o[2] = -s; o[3] = c; o[4] = px - c * px + s * py + dx; o[5] = py - s * px - c * py;
+  return o;
+}
+function rlPetPut(D, c, m, p) {
+  const e = D.it[D.n] || (D.it[D.n] = { c: null, m: [1, 0, 0, 1, 0, 0], x: 0, y: 0, w: 0, h: 0 });
+  D.n++;
+  e.c = c; e.x = p.x; e.y = p.y; e.w = p.w; e.h = p.h;
+  for (let i = 0; i < 6; i++) e.m[i] = m[i];
+}
+function rlPetPic(R, pose) {
+  const V = R.v;
+  let D = R.pd;
+  if (D === undefined || (D && D.cw != V.me.w && V.me.c)) D = R.pd = rlPetNew(R);
+  if (!D || !D.rig.ready) return null;
+  const rig = D.rig, L = rig.L, st = R.st, P = st.P, calm = R.calm, now = rlNow() / 1000;
+  let dt = D.last ? Math.min(.05, Math.max(0, now - D.last)) : 0;
+  D.last = now;
+  if (R.paused || (typeof GH != 'undefined' && GH.held) || document.hidden) dt = 0;
+  // what the pet does now
+  D.cheerT -= dt;
+  const sp = P.v / RL_VMAX, oops = P.spin > 0 || P.dizzy > 0, cheer = !oops && (st.done || D.cheerT > 0), boost = P.boost > 0 && !oops && !cheer;
+  const steer = oops ? 0 : Math.max(-1, Math.min(1, P.s * 1.15 + (P.drifting ? Math.sign(P.s) * .3 : 0)));
+  D.turn += (steer - D.turn) * Math.min(1, dt * 9);
+  if (Math.abs(D.turn) > .12) D.dir = D.turn < 0 ? -1 : 1;
+  const want = L.front ? (oops || cheer ? 1 : 0) : D.dir;
+  if (want != D.front) {
+    if (calm || !D.drawn) { D.front = want; D.tr = 1; } else if (D.tr >= 1) D.tr = 0;
+  }
+  if (D.tr < 1) {
+    const t0 = D.tr;
+    D.tr = Math.min(1, D.tr + dt / .2);
+    if (t0 < .5 && D.tr >= .5) D.front = want;
+  }
+  if (oops) rig.set('oops');
+  else if (cheer) rig.set('cheer');
+  else if (boost) rig.set('jump', 1);
+  else rig.set('steer', L.front ? -D.turn * .5 : 0);
+  if (!L.front) rig.look(1, 0);
+  D.wag += dt * (5 + 16 * sp);
+  // the rig moves on about 30 times a second (10 in calm mode); the list is stamped every frame
+  D.tacc += dt;
+  D.acc += dt * (calm ? RLH.hzCalm : RLH.hz);
+  if (D.acc < 1 && D.drawn) return D;
+  rig.update(Math.min(.1, D.tacc), calm);
+  D.acc = D.tacc = 0;
+  D.drawn = true;
+  // the list. Turning round, the picture is squeezed toward its middle line (it flips at the narrowest)
+  const q = D.q, fx = D.tr < 1 ? Math.max(.06, Math.abs(1 - 2 * D.tr)) : 1, sx = !L.front && D.front < 0 ? -1 : 1, B = D.B, T = D.T, T2 = D.T2;
+  B[0] = fx * sx * q; B[1] = 0; B[2] = 0; B[3] = q; B[4] = D.w / 2 + fx * (140 * q - sx * 100 * q - D.w / 2); B[5] = 44 * q;
+  D.n = 0;
+  if (!L.front || D.front) { rig.parts((n, m, p) => rlPetPut(D, p.c, rlMx(T, B, m), p)); return D; }
+  // from behind: no face; the tail and the wings in front of the body; the head turns into the corner
+  const M = D.P, a = Math.abs(D.turn), wob = calm ? 0 : Math.sin(D.wag * .9) * .015 * Math.min(1, sp * 2);
+  for (const n of RLH_BACK) M[n] = null;
+  M.eyes = M.mouth = null;
+  rig.parts((n, m, p) => { M[n] = [m, p]; });
+  for (const n of RLH_BACK) {
+    const e = M[n];
+    if (!e) continue;
+    const p = e[1];
+    let c = p.c;
+    rlMx(T, B, e[0]);
+    if (n == 'tail' || n == 'xl' || n == 'xr') {
+      const pv = L.piv[n], th = n == 'tail' ? Math.sin(D.wag) * (calm ? .06 : .16 + .12 * sp) : (n == 'xl' ? 1 : -1) * (calm ? 0 : Math.sin(D.wag * 1.7) * .07 * sp);
+      if (pv && th) rlMx(T, T, rlMxRot(T2, th, pv[0], pv[1], 0));
+    } else if (n == 'head' || n == 'hat') {
+      const pv = L.piv.head || L.eye;
+      rlMx(T, T, rlMxRot(T2, D.turn * .13 + wob, pv[0] + D.turn * 7, pv[1] + 30, D.turn * 7));
+      if (n == 'head') {
+        const bh = D.bh || (D.bh = rlPetBack(L, p));
+        c = a > .3 && M.eyes ? rlPetHead(D, p, bh, M.eyes[1], M.mouth && M.mouth[1], a) : bh;
+      }
+    } else if (n == 'body') c = D.bb || (D.bb = rlPetBack(L, p, p.x + p.w / 2, p.y + p.h * .5, Math.min(p.w, p.h) * .5, 1));
+    rlPetPut(D, c, T, p);
+  }
+  return D;
+}
+// the 2D look: the list stamped into the car's box (c stands at the middle of the car's box, w x h)
+function rlPetDraw(c, D, w, h, oy) {
+  const bx = D.box, kx = (bx[2] - bx[0]) * w / D.w, ky = (bx[3] - bx[1]) * h / D.h;
+  c.save();
+  c.translate(bx[0] * w, bx[1] * h + oy);
+  c.scale(kx, ky);
+  // (each part's place is worked out here and set once: no save and restore round every part)
+  const t = c.getTransform(), a = t.a, b = t.b, cc = t.c, d = t.d, e0 = t.e, f0 = t.f;
+  for (let i = 0; i < D.n; i++) {
+    const e = D.it[i], m = e.m;
+    c.setTransform(a * m[0] + cc * m[1], b * m[0] + d * m[1], a * m[2] + cc * m[3], b * m[2] + d * m[3], a * m[4] + cc * m[5] + e0, b * m[4] + d * m[5] + f0);
+    c.drawImage(e.c, e.x, e.y, e.w, e.h);
+  }
+  c.restore();
+}
+// the head from behind, turned: the face slides in from the side it turns to, cut to the head's own shape (the near eye and cheek)
+function rlPetHead(D, p, bh, e, mo, a) {
+  const hc = D.hc, hg = D.hg, s = p.c.width / p.w, dir = D.turn < 0 ? -1 : 1, L = D.rig.L;
+  if (hc.width != p.c.width || hc.height != p.c.height) { hc.width = p.c.width; hc.height = p.c.height; }
+  hg.setTransform(1, 0, 0, 1, 0, 0);
+  hg.globalCompositeOperation = 'source-over';
+  hg.clearRect(0, 0, hc.width, hc.height);
+  hg.drawImage(bh, 0, 0);
+  // the side of the face it turns to keeps its cheek and muzzle (the head's own picture, through a soft window)
+  const s2 = p.c.width / p.w, ex = (L.eye[0] + dir * 52 - p.x) * s2, ey = (L.eye[1] + 8 - p.y) * s2, k2 = Math.min(1, (a - .3) / .5);
+  hg.save();
+  hg.beginPath();
+  hg.ellipse(ex, ey, 30 * s2 * k2 + 1, 40 * s2, 0, 0, Math.PI * 2);
+  hg.clip();
+  hg.drawImage(p.c, 0, 0);
+  hg.restore();
+  hg.globalCompositeOperation = 'source-atop';
+  // the face's middle moves from outside the head to near its edge as the head turns further; it is seen narrower, from the side
+  const cx = L.eye[0], off = dir * (88 - 46 * Math.min(1, (a - .3) / .6)), sx = .62;
+  hg.setTransform(s * sx, 0, 0, s, (cx + off - p.x - cx * sx) * s, -p.y * s);
+  for (const f of [e, mo]) if (f && f.c) hg.drawImage(f.c, f.x, f.y, f.w, f.h);
+  hg.setTransform(1, 0, 0, 1, 0, 0);
+  hg.globalCompositeOperation = 'source-over';
+  D.hcN++; // (the 3D look loads it again)
+  return hc;
+}
+// the back of the head, made once: the head's own picture with the face's place (cheeks, muzzle) painted over in the head's main
+// colour, soft at the edge and only where the head is; the body's back the same way (its belly painted over: bx, by, br)
+function rlPetBack(L, p, bx, by, br, body) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), s = p.c.width / p.w;
+  c.width = p.c.width;
+  c.height = p.c.height;
+  g.drawImage(p.c, 0, 0);
+  let col = null;
+  try {
+    // (the body: its colour is the one most seen along its sides, where the belly is not)
+    const x0 = body ? 0 : Math.max(0, Math.round((L.eye[0] - 40 - p.x) * s)), y0 = body ? 0 : Math.max(0, Math.round((L.eye[1] - 30 - p.y) * s));
+    const w = body ? Math.max(1, Math.round(c.width * .22)) : Math.min(c.width - x0, Math.round(80 * s)), h = body ? c.height : Math.min(c.height - y0, Math.round(70 * s));
+    const d = g.getImageData(x0, y0, w, h).data, n = new Map();
+    let best = 0;
+    for (let i = 0; i < d.length; i += 16) if (d[i + 3] > 250) {
+      const k = (d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | d[i + 2] >> 3, v = (n.get(k) || 0) + 1;
+      n.set(k, v);
+      if (v > best) { best = v; col = [d[i], d[i + 1], d[i + 2]]; }
+    }
+  } catch (e) {}
+  if (!col) return p.c;
+  const cx = ((body ? bx : L.eye[0]) - p.x) * s, cy = ((body ? by : L.eye[1] + 10) - p.y) * s, r = (body ? br : 62) * s, gr = g.createRadialGradient(cx, cy, r * .55, cx, cy, r);
+  gr.addColorStop(0, `rgb(${col})`);
+  gr.addColorStop(1, `rgba(${col},0)`);
+  g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = gr;
+  g.setTransform(1, 0, 0, .82, 0, cy * .18);
+  g.beginPath();
+  g.arc(cx, cy, r, 0, Math.PI * 2);
+  g.fill();
+  return c;
+}
+rlDriverPic = (R, pose) => rlPetPic(R, pose) || R.v.drv;
+
+/* ---- the sounds ---- */
+// a pitch a few per cent off each time, so a sound heard often never sounds canned
+const rlVar = (f, k = .06) => f * (1 + (Math.random() - .5) * k);
+// a soft note: a slower attack than tone()'s click-free 12 ms (a sine or triangle swelling in), through the shared master gain
+function rlSoftTone(f, d, t = 0, type = 'sine', vol = .06, slide = 0, att = .04) {
+  if (!rlSnd()) return;
+  try {
+    const a = ac();
+    if (!a) return;
+    const n = a.currentTime + t, o = a.createOscillator(), g = a.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, n);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, n + d);
+    g.gain.setValueAtTime(.0001, n);
+    g.gain.linearRampToValueAtTime(vol, n + Math.min(att, d * .5));
+    g.gain.exponentialRampToValueAtTime(.0001, n + d);
+    o.connect(g).connect(MG);
+    o.start(n);
+    o.stop(n + d + .05);
+  } catch (e) {}
+}
+const RL_STING = {
+  // a pass: two quick rising notes and a little sparkle on top
+  pass() { const f = rlVar(NOTE(79)); rlSoftTone(f, .12, 0, 'triangle', .07, f * 1.5, .02); rlSoftTone(f * 2, .18, .09, 'sine', .05, 0, .03); },
+  // a lap: a rising four-note figure; the last lap goes one higher and ends on a long note
+  lap(last) {
+    const r = rlVar(NOTE(72), .03), up = [1, 1.26, 1.5, 2];
+    up.forEach((m, i) => rlSoftTone(r * m, i == 3 ? (last ? .5 : .28) : .13, i * .09, 'triangle', .07, 0, .02));
+    if (last) { rlSoftTone(r * 2.52, .5, .36, 'sine', .05, 0, .05); noise(.25, .3, .03, 3000, 7000); }
+  },
+  // a drift caught: a short chirp of the tyres
+  drift() { noise(.16, 0, .05, rlVar(2400, .2), 1500); },
+  // onto a kerb or the grass: a soft thud
+  kerb() { rlSoftTone(rlVar(110, .15), .14, 0, 'triangle', .09, 70, .01); noise(.08, 0, .035, 300, 160); },
+  // the springs after a bump or a crest
+  land() { rlSoftTone(rlVar(150, .15), .16, 0, 'sine', .08, 80, .01); },
+  // the start of a zoom: air rushing up, a rising hum under it
+  zoom() { noise(.5, 0, .07, rlVar(500, .2), 3600); rlSoftTone(rlVar(180), .45, 0, 'sawtooth', .025, 420, .08); },
+  // a boost star or a bubble picked up
+  get() { [0, 4, 7, 12].forEach((d, i) => rlSoftTone(rlVar(NOTE(84 + d), .02), .12, i * .045, 'sine', .05, 0, .01)); },
+  // the countdown's lights and the start
+  tick() { rlSoftTone(rlVar(520, .01), .16, 0, 'triangle', .1, 0, .015); },
+  go() { rlSoftTone(1040, .34, 0, 'triangle', .1, 0, .015); rlSoftTone(1560, .34, .07, 'sine', .07, 0, .02); noise(.3, 0, .04, 800, 3000); },
+};
+// the engine and the road: one small graph kept for the race (two oscillators with a putter, one noise loop into four filters)
+function rlEngNew(a) {
+  const o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), am = a.createGain(), lfo = a.createOscillator(), ld = a.createGain(), g = a.createGain();
+  o.type = 'sawtooth';
+  o2.type = 'triangle';
+  f.type = 'lowpass';
+  f.frequency.value = 380;
+  f.Q.value = 1.2;
+  am.gain.value = .75;
+  lfo.type = 'sine';
+  lfo.frequency.value = 11;
+  ld.gain.value = .25;
+  g.gain.value = 0;
+  lfo.connect(ld).connect(am.gain);
+  o.connect(f);
+  o2.connect(f);
+  f.connect(am).connect(g).connect(MG);
+  // two seconds of noise, looped (made once a race)
+  const len = a.sampleRate * 2 | 0, buf = a.createBuffer(1, len, a.sampleRate), x = buf.getChannelData(0);
+  let s = 22222;
+  for (let i = 0; i < len; i++) { s = (s * 16807) % 2147483647; x[i] = s / 1073741823.5 - 1; }
+  const ns = a.createBufferSource();
+  ns.buffer = buf;
+  ns.loop = true;
+  const band = (type, fr, Q) => {
+    const b = a.createBiquadFilter(), bg = a.createGain();
+    b.type = type; b.frequency.value = fr; b.Q.value = Q; bg.gain.value = 0;
+    ns.connect(b).connect(bg).connect(MG);
+    return { b, g: bg };
+  };
+  const E = { o, o2, f, lfo, g, ns, road: band('bandpass', 700, .7), scr: band('bandpass', 2100, 7), rum: band('lowpass', 150, 1), zoom: band('bandpass', 900, 1.4),
+    n: 0, drift: false, rough: 0, boost: false, air: 0, sv: rlVar(2100, .16) };
+  o.start(); o2.start(); lfo.start(); ns.start();
+  return E;
+}
+function rlEngStop(E) {
+  try {
+    const a = ac(), t = a.currentTime;
+    for (const k of [E.g, E.road.g, E.scr.g, E.rum.g, E.zoom.g]) k.gain.setTargetAtTime(0, t, .04);
+    for (const k of [E.o, E.o2, E.lfo, E.ns]) k.stop(t + .25);
+  } catch (e) {}
+}
+// each frame: the sounds follow the kart (only with sound on; quiet while paused, hidden, before the lights and after the finish)
+function rlEngine() {
+  if (!RL) return;
+  const st = RL.st, P = st.P, F = RL.fx, want = rlSnd() && !RL.paused && !GH.held && !st.done && !document.hidden && st.cd < 3;
+  try {
+    if (want && !RL.eng) RL.eng = rlEngNew(ac());
+    const E = RL.eng;
+    if (!E) return;
+    // moments: a drift caught, the kerb, a landing (heard once each)
+    const drift = want && P.drifting, rough = want && F ? F.kerb | 0 : 0, boost = want && P.boost > 0;
+    if (drift && !E.drift) { E.sv = rlVar(2100, .16); RL_STING.drift(); }
+    if (rough && !E.rough) RL_STING.kerb();
+    if (F && want && st.cd <= 0) {
+      if (F.sy < -.035) E.air = 1;
+      else if (E.air && F.sy > .01) { E.air = 0; RL_STING.land(); rlPetEv(RL, 'land'); }
+    }
+    E.drift = drift; E.rough = rough; E.boost = boost;
+    if (++E.n % 2 && want) return; // (the levels move every other frame: they glide between)
+    const a = ac(), now = a.currentTime, sp = Math.max(0, Math.min(1.3, P.v / RL_VMAX)), on = want ? 1 : 0, tc = .07;
+    const fr = 48 + 74 * sp + (boost ? 16 : 0) + (drift ? 6 * Math.sin(now * 23) : 0);
+    E.o.frequency.setTargetAtTime(fr, now, tc);
+    E.o2.frequency.setTargetAtTime(fr * 1.5, now, tc);
+    E.lfo.frequency.setTargetAtTime(9 + 20 * sp, now, tc);
+    E.f.frequency.setTargetAtTime(300 + 520 * sp + (boost ? 260 : 0), now, tc);
+    E.g.gain.setTargetAtTime(on * (.02 + .012 * sp), now, .08);
+    E.road.b.frequency.setTargetAtTime(500 + 1100 * sp, now, tc);
+    E.road.g.gain.setTargetAtTime(on * (st.cd > 0 ? 0 : .02 * sp * sp + (st.W.fall == 'rain' ? .008 : 0)), now, .1);
+    E.scr.b.frequency.setTargetAtTime(E.sv * (1 + .05 * Math.sin(now * 31)) * (.9 + .2 * Math.min(1, P.dsp || 0)), now, .03);
+    E.scr.g.gain.setTargetAtTime(drift ? .05 * Math.min(1, sp * 1.4) : P.spin > 0 && on ? .035 : 0, now, drift ? .05 : .09);
+    E.rum.b.frequency.setTargetAtTime(rough == 2 ? 210 : 140, now, tc);
+    E.rum.g.gain.setTargetAtTime(rough ? (.1 + .05 * Math.sin(now * 150)) * Math.min(1, sp * 1.6) : 0, now, .03);
+    E.zoom.b.frequency.setTargetAtTime(boost ? 1500 + 900 * Math.min(1, P.boost) : 700, now, .12);
+    E.zoom.g.gain.setTargetAtTime(boost ? .035 * Math.min(1, P.boost / .3) : 0, now, boost ? .05 : .18);
+  } catch (e) {}
+}
+
+/* ---- the menu's hero: the pet in the child's kart (the rig, facing the child, breathing and blinking; a tap makes it cheer and
+   sounds the horn). Without the rig or a pet the helmet stays. Calm mode: one still picture. ---- */
+function rlHeroPet(r) {
+  const box = document.getElementById('rlhcar');
+  if (!box) return;
+  const seat = rlPetSeat(box, document.getElementById('rlhpet'), 'idle');
+  box.onclick = () => { rlHorn(r.horn || 'beep'); if (seat) seat.cheer(); };
+}
+// the rig in a kart's box (120 x 84, the car's wheels under the canvas and its body over it): pose 'idle' or 'cheer'
+function rlPetSeat(box, cv, pose) {
+  if (!cv || !box || !cv.getContext || typeof PETRIG == 'undefined' || !S.pet) return null;
+  const k = RLH.k, cw = Math.min(520, Math.round((box.clientWidth || 200) * Math.min(2, devicePixelRatio || 1))), q = k * cw / 120;
+  const rig = PETRIG.make({ px: Math.round(200 * q) }), g = cv.getContext('2d'), x0 = 60 - 140 * k, y0 = RLH.fy - 228 * k;
+  cv.width = Math.ceil(280 * q);
+  cv.height = Math.ceil(252 * q);
+  cv.style.cssText = `left:${x0 / 1.2}%;top:${y0 / .84}%;width:${280 * k / 1.2}%;height:${252 * k / .84}%`;
+  let last = 0, n = 0, cheer = 0;
+  const draw = () => { g.clearRect(0, 0, cv.width, cv.height); rig.draw(g, 140 * q, 228 * q, 200 * q); };
+  rig.p.then(ok => {
+    if (!ok || !cv.isConnected) return;
+    rig.set(pose).update(.3, true);
+    draw();
+    box.classList.add('pet');
+    if (rlCalm()) return;
+    const f = t => {
+      if (!cv.isConnected) return;
+      const dt = last ? Math.min(.1, (t - last) / 1000) : 0;
+      last = t;
+      if (cheer > 0 && (cheer -= dt) <= 0) rig.set(pose);
+      rig.update(dt);
+      if (++n % 2 == 0) draw();
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
+  return { cheer() { if (!rlCalm()) { cheer = 1.3; rig.set('cheer'); } } };
+}
+// the end card's podium: the pet cheers in the child's kart on its step (the kart of the picture is under it: without the rig it stays)
+function rlEndPet(o, r) {
+  const you = o && o.querySelector('.rl-pody'), svg = you && you.closest('svg'), host = svg && svg.parentNode;
+  if (!host || typeof PETRIG == 'undefined' || !S.pet) return;
+  // (smaller than the picture's kart, and standing on the step, so that the pet's head and hat stay inside the picture)
+  const [x0, y0, w0] = you.getAttribute('data-b').split(' ').map(Number), w = w0 * .74, x = x0 + (w0 - w) / 2, y = y0 + w0 * .7 + 2.5 - w * .7, W = host.clientWidth, H = host.clientHeight;
+  if (!W || !H) return;
+  const sc = Math.max(W / 240, H / 100), kx = rlMyKx(r);
+  const car = part => `<svg class="art rl-hk-${part}" viewBox="0 0 120 84" aria-hidden="true" focusable="false">${rlCarArt(r.body || 'kart', r.paint, r.stk || '', 'you', false, kx, part)}</svg>`;
+  const box = document.createElement('div');
+  box.className = 'rl-hcar rl-epet';
+  box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = `left:${(W - 240 * sc) / 2 + x * sc}px;top:${(H - 100 * sc) / 2 + y * sc}px;width:${w * sc}px`;
+  box.innerHTML = `${car('w')}<canvas class="rl-hpet" width="2" height="2"></canvas>${car('b')}`;
+  if (getComputedStyle(host).position == 'static') host.style.position = 'relative';
+  host.appendChild(box);
+  box.style.visibility = 'hidden';
+  if (!rlPetSeat(box, box.querySelector('canvas'), 'cheer')) { box.remove(); return; }
+  // shown, with the picture's own kart hidden, only once the rig has drawn
+  const t0 = rlNow(), wait = () => {
+    if (!box.isConnected) return;
+    if (box.classList.contains('pet')) { box.style.visibility = ''; you.style.display = 'none'; } else if (rlNow() - t0 < 4000) requestAnimationFrame(wait); else box.remove();
+  };
+  wait();
 }
 
 var RALLY_VER='v206'; // last line: the whole file ran (checked by dataReady() before the app starts)
