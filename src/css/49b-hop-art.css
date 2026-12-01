@@ -1,0 +1,51 @@
+/* Sky Hop's picture-first menu (HERO-HOP; src/js/67-game-skyhop.js hopMenu, pictures by src/js/67c-hop-art.js). Ships in
+   hopart.<VER>.js, after games2's 49-game-skyhop.css, whose rules it builds on. Tokens only; motion is transform on --t-* tokens.
+   The stage: the world's own scene (a canvas) behind a level path of six courses (each a platform of the world, its number, its
+   stars and medal, the pet on the course Play starts) and one big Play button. */
+.hp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hp-stage{position:relative;display:block;padding:var(--s-3);overflow:hidden;isolation:isolate}
+.hp-scn{position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%}
+.hp-shead{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2)}
+.hp-shead .hp-h,.hp-shead .hp-hl,.hp-best{margin:0;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);
+  box-shadow:0 3px 0 var(--shadow-ink-2)}
+.hp-shead .hp-h{margin-right:auto;font-size:var(--fs-3)}
+.hp-shead .hp-hl{gap:var(--s-1);font-size:var(--fs-2)}
+.hp-stage .hp-crss{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 var(--s-1);align-items:start;margin:var(--s-2) 0 var(--s-3)}
+.hp-stage .hp-crs{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:0 0 var(--s-1);border-radius:var(--r-card);
+  background:none;box-shadow:none;text-align:center}
+.hp-stage .hp-crs:nth-child(odd){margin-top:var(--s-7)}
+.hp-stage .hp-crs.lock{background:none}
+.hp-npic{position:relative;display:block;width:100%;max-width:156px;aspect-ratio:10/9}
+.hp-ncv{position:absolute;inset:0;display:block;width:100%;height:100%}
+.hp-crs.lock .hp-ncv{opacity:.62}
+.hp-stage .hp-cn{position:absolute;left:50%;top:8%;width:44px;height:44px;margin-left:-22px;background:var(--surface);color:var(--disc-shade);
+  box-shadow:inset 0 0 0 3px var(--disc),0 3px 0 var(--shadow-ink-2)}
+.hp-stage .hp-crs.done .hp-cn{background:var(--disc);color:var(--surface);box-shadow:inset 0 0 0 3px var(--surface),0 3px 0 var(--shadow-ink-2)}
+.hp-stage .hp-crs.lock .hp-cn{background:var(--surface);color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--shadow-ink-2)}
+.hp-stage .hp-crs.on .hp-cn{left:0;top:auto;bottom:8%;width:32px;height:32px;margin:0;font-size:var(--fs-3)}
+.hp-stage .hp-md{position:absolute;right:6%;top:2%;width:34px;height:34px;border-radius:50%;background:var(--surface);box-shadow:0 3px 0 var(--shadow-ink-2)}
+.hp-stage .hp-pet{position:absolute;left:12%;bottom:46%;width:76%;margin:0;pointer-events:none;animation:bob var(--t-loop) ease-in-out infinite}
+.hp-stage .hp-ci{display:block;max-width:100%}
+.hp-stage .hp-ci b{display:inline-block;padding:1px var(--s-2);border-radius:var(--r-chip);background:var(--surface);color:var(--ink);font-size:var(--fs-2);line-height:1.25;
+  box-shadow:0 2px 0 var(--shadow-ink-2)}
+.hp-stage .hp-crs.on .hp-ci b{background:var(--disc);color:var(--surface)}
+.hp-stage .hp-crs.lock .hp-ci b{color:var(--ink-2)}
+.hp-stage .hp-cr{flex-direction:row;align-items:center;min-height:24px;padding:0 var(--s-1);border-radius:var(--r-pill);background:var(--surface);box-shadow:0 2px 0 var(--shadow-ink-2)}
+.hp-stage .hp-cr:empty{visibility:hidden}
+.hp-playrow{display:flex;align-items:center;gap:var(--s-3)}
+.hp-playrow .btn{flex:1 1 auto;min-height:72px;font-size:var(--fs-5)}
+.hp-playrow .hp-pet{position:static;flex:none;width:72px;margin:0;animation:none}
+.hp-best{flex:none;display:flex;align-items:center;gap:var(--s-2);min-height:var(--tap);font-size:var(--fs-3)}
+.hp-best .ic{color:var(--star-shade)}
+.hp-wcv{position:absolute;inset:0;display:block;width:100%;height:100%}
+.hp-world.lock .hp-wcv{opacity:.5}
+@media (max-width:700px){
+  .hp-stage{padding:var(--s-2)}
+  .hp-stage .hp-crss{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2) var(--s-1)}
+  .hp-stage .hp-crs:nth-child(odd){margin-top:0}
+  .hp-stage .hp-crs:nth-child(3n+2){margin-top:var(--s-5)}
+  .hp-stage .hp-ci b{font-size:var(--fs-1)}
+  .hp-playrow{flex-wrap:wrap}
+  .hp-playrow .btn{min-height:64px;font-size:var(--fs-4)}
+  .hp-best{margin:0 auto}
+}

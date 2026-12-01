@@ -3867,13 +3867,15 @@ function hopSize(R) {
   const hz = rlCol(W.grad[W.grad.length - 1]), L = HOP_SCENE[W.id], H0 = ch * k0;
   V.hz = hz;
   // the backdrop (composed below once it has loaded), then three bands, each faded toward the horizon by its distance
+  const A = typeof HOPART != 'undefined' ? HOPART : null, pal = W.cloud;
+  if (A) hopArt(R, V, A, cw * k0, ch * k0, sp);
+  else {
   V.bdh = H0 * .62;
   V.bd = hopSprite('bd-' + W.id, 960, 260, L.bd(), 960 * V.bdh / 260, [hz, .45]);
   V.far = hopSprite('far-' + W.id, 960, 150, L.far(), 960 * Math.max(H0 * .3, 110 * k0) / 150, [hz, .3]);
   // the near hills and the cloud bank in front of them share one band (one copy a frame instead of two)
   V.near = hopSprite('near-' + W.id, 960, 190, L.near() + `<g transform="translate(0 70)">${L.bank()}</g>`, 960 * Math.max(H0 * .34, 120 * k0) / 190, [hz, .06]);
   V.sun = hopSprite('sky-' + W.id, 100, 100, L.sky(), T0 * k0 * 2.2);
-  const pal = W.cloud;
   V.fl = C.floors.map(f => {
     if (f.k == 'b') return hopSprite(`br-${W.id}-${f.x1 - f.x0}`, (f.x1 - f.x0) * 40 + 16, 40, hopBridgeArt(f.x1 - f.x0, W.id == 'rainbow'), ((f.x1 - f.x0) + .4) * sp);
     const dep = Math.round((f.dep || 1.2) * 4) / 4, w = f.x1 - f.x0;
@@ -3881,6 +3883,7 @@ function hopSize(R) {
       HOP_INK.cloud());
   });
   V.mv = C.movers.map(m => hopSprite(`cl-${W.id}-${m.w}-1`, m.w * 40 + 16, 64, hopCloudArt(m.w, 1, pal), (m.w + .4) * sp, null, HOP_INK.cloud()));
+  }
   for (const [n, vw, vh, art, wt] of [['spring', 48, 48, HOP_ART.spring(), 1.2], ['puff', 48, 48, HOP_ART.puff(), 1.3], ['star', 40, 40, HOP_ART.star(), 1],
     ['spark', 24, 24, HOP_ART.spark(), .55], ['flag0', 40, 80, HOP_ART.flag(0), 1], ['flag1', 40, 80, HOP_ART.flag(1), 1], ['goal', 80, 140, HOP_ART.goal(), 2],
     ['pad0', 48, 24, HOP_ART.pad(0), 1.2], ['pad1', 48, 24, HOP_ART.pad(1), 1.2], ['gate0', 40, 140, HOP_ART.gate(0), 1],
@@ -3902,9 +3905,12 @@ function hopSize(R) {
   R.v = V;
   const all = Object.values(V).flatMap(x => (x && x.p ? [x] : Array.isArray(x) ? x : x && typeof x == 'object' && !(x instanceof CanvasGradient) ? Object.values(x).filter(y => y && y.p) : []));
   const done = () => {
-    hopBackdrop(V);
-    V.farB = hopBand(V.far, V.sc, V.hz, V.dark ? .2 : .3); // GFX-JUICE: each layer hazier toward its foot, the far one most
-    V.nearB = hopBand(V.near, V.sc, V.hz, V.dark ? .08 : .12);
+    if (V.A) V.bg = V.A.bg;
+    else {
+      hopBackdrop(V);
+      V.farB = hopBand(V.far, V.sc, V.hz, V.dark ? .2 : .3); // GFX-JUICE: each layer hazier toward its foot, the far one most
+      V.nearB = hopBand(V.near, V.sc, V.hz, V.dark ? .08 : .12);
+    }
     if (R.st.tw == 'lamp') hopLamp(V);
     R.ready = true;
   };
@@ -4072,8 +4078,10 @@ function hopDraw(R, dt) {
   }
   const X = x => (x - R.cx) * T + sx, Y = y => V.base - (y - R.cy) * T + sy;
   // 1. the backdrop (sky, sun, far scenery): one opaque picture that slides very slowly
+  let bo = 0;
   if (V.bg) {
     const bw = V.bg.width, o = ((R.cx * T * .03) % bw + bw) % bw;
+    bo = Math.round(o);
     c.drawImage(V.bg, -Math.round(o), 0);
     if (bw - o < V.W) c.drawImage(V.bg, Math.round(bw - o), 0);
   } else {
@@ -4081,7 +4089,8 @@ function hopDraw(R, dt) {
     c.fillRect(0, 0, V.W, V.H);
   }
   // 2. what moves in the sky by itself: drifting clouds, birds by day, fireflies by night (not in calm mode)
-  if (!calm) {
+  if (V.A) hopScenery(R, c, V, tt, calm, bo);
+  else if (!calm) {
     const s = V.drift, w = s.w * V.sc;
     hopImg(c, s, V.W - ((tt * T * .3) % (V.W + w)), V.H * .12, w);
     if (V.dark) {
@@ -4099,8 +4108,8 @@ function hopDraw(R, dt) {
   }
   // 3. the hills and the cloud bank, moving slower than the course (they sink a little as the pet climbs)
   const dv = Math.max(-V.H * .04, Math.min(V.H * .1, (R.cy - 2) * T * .06));
-  hopTile(c, V.farB, R.cx * T * .12, V.H * .86 + dv, V.W);
-  if (V.nearB) hopTile(c, V.nearB, R.cx * T * .3, V.H + dv * 1.5 + V.nearB.full * .08, V.W);
+  if (!V.A) hopTile(c, V.farB, R.cx * T * .12, V.H * .86 + dv, V.W);
+  if (!V.A && V.nearB) hopTile(c, V.nearB, R.cx * T * .3, V.H + dv * 1.5 + V.nearB.full * .08, V.W);
   const x0 = R.cx - 2, x1 = R.cx + V.W / T + 2, vis = (a, b) => b > x0 && a < x1;
   // wind (moving lines) and updrafts (rising dots)
   c.globalAlpha = .5;
@@ -4122,7 +4131,14 @@ function hopDraw(R, dt) {
   c.globalAlpha = 1;
   // floors (a crumbling cloud shakes, drops and fades, and fades back in), springs, switches, gates and doors, keys, flags
   // (GFX-JUICE: the cloud the pet just landed on dips and springs back; the pet rides it)
+  // (HERO-HOP: a floor of the world's own shape also squashes a touch as it dips, and a moving one dips too)
   const dipY = R.dip ? R.dip.s.step(dt) * T * .22 : 0, dipJ = dipY ? R.dip.j : -1;
+  const plat = (s, x, y, w, dx, dy, d) => {
+    if (s.ox == null) return hopImg(c, s, X(x - .2) + dx, Y(y) - T * .25 + dy, (w + .4) * T);
+    if (!s.c) return;
+    const ww = s.wt * T, hh = ww * s.h / s.w, q = d ? Math.max(-.5, Math.min(1, d / (T * .22))) : 0;
+    c.drawImage(s.c, Math.round(X(x - s.ox) + dx - ww * q * .012), Math.round(Y(y) - s.oy * T + dy + hh * q * .05), Math.round(ww * (1 + q * .024)), Math.round(hh * (1 - q * .05)));
+  };
   C.floors.forEach((f, i) => {
     if (!vis(f.x0, f.x1)) return;
     let dx = 0, dy = i === dipJ ? dipY : 0, a = 1;
@@ -4135,7 +4151,7 @@ function hopDraw(R, dt) {
       else a = 1 - (HOP_CR.BACK - u) / .45;
     }
     c.globalAlpha = Math.max(0, Math.min(1, a));
-    hopImg(c, V.fl[i], X(f.x0 - .2) + dx, Y(f.y) - T * .25 + dy, (f.x1 - f.x0 + .4) * T);
+    plat(V.fl[i], f.x0, f.y, f.x1 - f.x0, dx, dy, i === dipJ ? dipY : 0);
   });
   c.globalAlpha = 1;
   for (const s of C.springs) if (vis(s.x - 1, s.x + 1)) {
@@ -4169,8 +4185,27 @@ function hopDraw(R, dt) {
       }
       c.globalAlpha = 1;
     } else hopImg(c, V.kite, X(q.x + m.w - .4), Y(q.y + 2.6), T, 2 * T);
-    hopImg(c, V.mv[i], X(q.x - .2), Y(q.y) - T * .25, (m.w + .4) * T);
+    plat(V.mv[i], q.x, q.y, m.w, 0, 1000 + i === dipJ ? dipY : 0, 1000 + i === dipJ ? dipY : 0);
   });
+  // HERO-HOP: the little birds on the floors: they sit and bob, and fly up and away as the pet comes near (none in calm mode)
+  if (V.A && !calm) {
+    const pb = R.pb || (R.pb = hopPerch(C)), bs = V.A.bird[0].width * V.sc;
+    for (let i = 0; i < pb.length; i++) {
+      const b = pb[i];
+      if (!b.t && p.x > b.x - 2.6 - i % 3 * .25 && p.x < b.x + 1 && Math.abs(p.y - b.y) < 4) {
+        b.t = .001;
+        if (!R.pbS || tt - R.pbS > .5) { R.pbS = tt; hopTone(2100 * hopVary(), .05, 0, 'sine', .03, 2700); hopTone(2500 * hopVary(), .06, .07, 'sine', .03, 3000); }
+      } else if (b.t && p.x < b.x - 9) b.t = 0;
+      if (b.t) b.t += dt;
+      if (b.t > 1.6 || !vis(b.x - 1, b.x + 8)) continue;
+      const u = b.t, fx = b.x + u * (2.6 + (i % 3) * .5) + u * u * 1.2, fy = b.y + u * (3 + (i % 2)) + u * u * 1.5;
+      if (u) {
+        c.globalAlpha = Math.max(0, Math.min(1, (1.6 - u) * 2));
+        hopImg(c, { c: V.A.bird[1 + (Math.floor(u * 16 + i) % 2)], w: 1, h: 1 }, X(fx) - bs / 2, Y(fy) - bs * .78, bs);
+        c.globalAlpha = 1;
+      } else hopImg(c, { c: V.A.bird[0], w: 1, h: 1 }, X(b.x) - bs / 2, Y(b.y) - bs * .86 - Math.max(0, Math.sin(tt * 5 + i * 2.1)) * T * (Math.sin(tt * .9 + i) > .6 ? .09 : 0), bs);
+    }
+  }
   // sparkles, stars (with a glint now and then), puffs
   // (GFX-JUICE: sparkles twinkle, stars rock a little and cast a soft shadow on the cloud under them)
   C.spk.forEach((s, i) => {
@@ -4224,8 +4259,18 @@ function hopDraw(R, dt) {
   R.fx.frame(dt);
   R.fx.step(dt);
   // GFX-JUICE: shaped bits (puffs, stars, sparkles, confetti) from the kit; plain dots for the trail
-  if (typeof JFX != 'undefined' && JFX.draw) JFX.draw(c, R.fx, q => (q.k == 'dot' ? null : [X(q.x), Y(q.y), q.r * T * 4.4]));
+  if (typeof JFX != 'undefined' && JFX.draw) JFX.draw(c, R.fx, q => (q.k == 'dot' || q.k[1] == ':' ? null : [X(q.x), Y(q.y), q.r * T * 4.4]));
   for (const q of R.fx.list) { // fix v194: a plain loop (no closure made each frame)
+    if (q.k[1] == ':') { // HERO-HOP: the world's own landing bits (leaves, petals, flakes, grains, chips, shards): they turn as they fall
+      const s = q.r * T * 4.4, b = HOPART.bit(q.k.slice(2), q.c, s);
+      c.globalAlpha = Math.min(1, q.life * 3);
+      c.save();
+      c.translate(X(q.x), Y(q.y));
+      c.rotate(q.rot);
+      c.drawImage(b, -s / 2, -s / 2, s, s);
+      c.restore();
+      continue;
+    }
     if (q.k != 'dot' && typeof JFX != 'undefined' && JFX.draw) continue;
     c.globalAlpha = Math.min(1, q.life * 2.5);
     const r = q.r * T * (q.grow ? 1 + (1 - q.life) : 1) * 2.2;
@@ -4247,7 +4292,7 @@ function hopDraw(R, dt) {
     else rg.set('idle');
     rg.look(st.done ? 0 : 1, p.gr ? 0 : p.vy > 0 ? -.7 : .8);
     rg.update(dt, calm);
-    rg.draw(c, X(p.x), Y(p.y) + T * .08, HOP_PETW * T * V.ps, { flip: p.face < 0, under: V.cos && V.cos.c, flash: p.kb > 0 && !calm ? Math.min(.55, p.kb * 2) : 0 });
+    rg.draw(c, X(p.x), Y(p.y) + T * .08 + (p.gr && p.on === dipJ ? dipY : 0), HOP_PETW * T * V.ps, { flip: p.face < 0, under: V.cos && V.cos.c, flash: p.kb > 0 && !calm ? Math.min(.55, p.kb * 2) : 0 });
   } else if (!hidden) {
     const s = V.pet.happy;
     R.sq = Math.max(0, (R.sq || 0) - dt * 4);
@@ -4280,7 +4325,10 @@ function hopDraw(R, dt) {
     hopImg(c, V.balloon, X(bx - 1), Y(by + 3), 2 * T, 3 * T);
   }
   // foreground clouds that pass in front, low on the screen (faster than the course: they are nearer)
-  {
+  if (V.A) { // HERO-HOP: the world's own near clouds; they also drift a little by themselves
+    const s = V.A.cl[2], w = s.width * V.sc, gap = 26 * T * 1.6, o = R.cx * T * 1.6 + (calm ? 0 : tt * T * .35);
+    for (let x = -((o % gap) + gap) % gap - w; x < V.W; x += gap) if (Math.floor((x + o) / gap) % 3 != 1) c.drawImage(s, Math.round(x), Math.round(V.H - w * .2), Math.round(w), Math.round(w * s.height / s.width));
+  } else {
     const s = V.fore, w = s.w * V.sc * 1.9, gap = 26 * T * 1.6, o = R.cx * T * 1.6;
     for (let x = -((o % gap) + gap) % gap - w; x < V.W; x += gap) if (Math.floor((x + o) / gap) % 3 != 1) hopImg(c, s, x, V.H - w * .24, w);
   }
@@ -4333,20 +4381,26 @@ function hopMenu(world) {
   const W = HOP_WORLDS[r.world], cur = HOP_BY[r.cur], all = hopStarsAll(r), done = hopDone(r), one = r.mode == 'one', cash = hopWallet(r);
   const day = hopToday(r), dc = HOP_BY[day.c], tw = HOP_TWB[day.tw], need = hopTwNeed(day.tw, day.c);
   save();
+  /* HERO-HOP: a picture-first menu. The world's own scene with its level path: every course a platform of the world with its
+     number, its stars and its medal, hop arcs from one to the next, the pet standing on the course Play starts; one big Play
+     button; every world a little scene of its own. The pictures are HOPART's, painted once the screen is up (hopMenuPaint). The
+     words are the ones the menu had; a course's time line and a locked world's line are still read out (visually hidden). */
+  const art = typeof HOPART != 'undefined', pet = `<span class="hp-pet" aria-hidden="true">${hopCosPic(r.wear)}${hopPetPic()}</span>`;
+  const cline = c => (hopOpen(c, r) ? (r.best[c.id] ? 'Best ' + hopTime(r.best[c.id]) : 'Gold in ' + hopGold(c) + ' s') : 'Finish the course before');
   const wcard = (w, i) => {
     const open = hopOpen(HOP_COURSES[i * 6], r), got = HOP_COURSES.filter(c => c.w == i).reduce((a, c) => a + hopBits(r.stars[c.id] || 0), 0);
     return `<button class="hp-world${i == r.world ? ' on' : ''}${open ? '' : ' lock'}" data-w="${i}" aria-pressed="${i == r.world}">` +
-      `<span class="hp-wpic" style="--gh-a:var(--sc-${w.sky[0]});--gh-b:var(--sc-${w.sky[1]})">${hopWorldPic(w)}` +
+      `<span class="hp-wpic" style="--gh-a:var(--sc-${w.sky[0]});--gh-b:var(--sc-${w.sky[1]})">${art ? `<canvas class="hp-wcv" data-wi="${i}" aria-hidden="true"></canvas>` : hopWorldPic(w)}` +
       `${open ? '' : `<span class="hp-wlock">${ico('lock', 22)}</span>`}</span><span class="hp-wname">${esc(w.name)}</span>` +
-      `<span class="hp-wsub">${open ? `${ico('star', 18)}<b>${got}</b> of 18` : 'Finish the world before'}</span></button>`;
+      `<span class="hp-wsub${open ? '' : ' hp-sr'}">${open ? `${ico('star', 18)}<b>${got}</b> of 18` : 'Finish the world before'}</span></button>`;
   };
   const ccard = c => {
-    const open = hopOpen(c, r), best = r.best[c.id], md = r.medal[c.id] || 0;
-    return `<button class="hp-crs${open ? '' : ' lock'}${c.id == r.cur ? ' on' : ''}" data-c="${c.id}" data-ok="${open ? 1 : 0}">` +
-      `<span class="hp-cn">${c.i % 6 + 1}</span><span class="hp-ci"><b>${esc(c.name)}</b><span>${open ? (best ? 'Best ' + hopTime(best) :
-        'Gold in ' + hopGold(c) + ' s') : 'Finish the course before'}</span></span>` +
-      `<span class="hp-cr">${open ? UI.stars(hopBits(r.stars[c.id] || 0), 3, 18) : ''}${md ? `<span class="hp-md m${md}">${ico('medal', 22)}</span>` : ''}</span>` +
-      `<span class="hp-go" aria-hidden="true">${ico(open ? 'play' : 'lock')}</span></button>`;
+    const open = hopOpen(c, r), md = r.medal[c.id] || 0, on = c.id == r.cur;
+    return `<button class="hp-crs${open ? '' : ' lock'}${on ? ' on' : ''}${r.best[c.id] ? ' done' : ''}" data-c="${c.id}" data-ok="${open ? 1 : 0}">` +
+      `<span class="hp-npic"><canvas class="hp-ncv" aria-hidden="true"></canvas>${on ? pet : ''}<span class="hp-cn">${open ? c.i % 6 + 1 : ico('lock', 22)}</span>` +
+      `${md ? `<span class="hp-md m${md}">${ico('medal', 24)}</span>` : ''}</span>` +
+      `<span class="hp-ci"><b>${esc(c.name)}</b><span class="hp-sr">${cline(c)}</span></span>` +
+      `<span class="hp-cr">${open ? UI.stars(hopBits(r.stars[c.id] || 0), 3, 20) : ''}</span></button>`;
   };
   const trail = t => {
     const ok = all >= t[2];
@@ -4363,11 +4417,11 @@ function hopMenu(world) {
   const seasons = HOP_SEASONS.map(([w0, t], k) => `<h2 class="hp-h">${esc(t)}</h2><div class="hp-worlds">` +
     HOP_WORLDS.slice(w0, (HOP_SEASONS[k + 1] || [nw])[0]).map((w, j) => wcard(w, w0 + j)).join('') + '</div>').join('');
   view(`${GH.top('hop')}<div class="scroll hp-menu">
-  <section class="hp-hero" style="--gh-a:var(--sc-${W.sky[0]});--gh-b:var(--sc-${W.sky[1]})">
-   <div class="hp-hpet"><span class="hp-pet">${hopCosPic(r.wear)}${hopPetPic()}</span><svg class="art hp-hcl" viewBox="0 0 136 60" aria-hidden="true" focusable="false">` +
-     `${hopCloudArt(3, .9, W.cloud)}</svg></div>
-   <div class="hp-hinfo"><p class="hp-hl">${ico('star', 26)}<b>${all}</b> of ${HOP_COURSES.length * 3} stars found</p><p class="hp-hl">${ico('trophy', 26)}<b>${done}</b> of ${HOP_COURSES.length} courses</p>
-   ${UI.btn('Play ' + cur.name, { kind: 'primary', size: 'lg', icon: 'play', id: 'hopgo', wide: true })}</div></section>
+  <section class="hp-hero hp-stage${HOP_DARK[W.id] ? ' dark' : ''}" style="--gh-a:var(--sc-${W.sky[0]});--gh-b:var(--sc-${W.sky[1]})"><canvas class="hp-scn" id="hpscn" aria-hidden="true"></canvas>
+   <div class="hp-shead"><h2 class="hp-h">${esc(W.name)}: ${esc(W.adds.toLowerCase())}</h2><p class="hp-hl">${ico('star', 22)}<b>${all}</b> of ${HOP_COURSES.length * 3} stars found</p><p class="hp-hl">${ico('trophy', 22)}<b>${done}</b> of ${HOP_COURSES.length} courses</p></div>
+   <div class="hp-crss">${HOP_COURSES.filter(c => c.w == r.world).map(ccard).join('')}</div>
+   <div class="hp-playrow">${cur.w == r.world ? '' : pet}${UI.btn('Play ' + cur.name, { kind: 'primary', size: 'lg', icon: 'play', id: 'hopgo', wide: true })}<span class="hp-best">${ico(r.best[cur.id] ? 'timer' : 'medal', 24)}<b>${cline(cur)}</b></span></div></section>
+  ${seasons}
   <p class="hp-goal" id="hpgoal"><span class="hp-hi">${ico('target', 22)}</span><span><b>Next goal:</b> ${esc(hopGoal(r))}</span></p>
   <section class="hp-day" aria-label="Today's twist"><div class="hp-dtx"><h2 class="hp-h">Today's twist: ${esc(tw[1])}</h2>
    <p>${esc(tw[2])} The course: <b>${esc(dc.name)}</b>.${need ? ` Catch ${need} sparkles.` : ''}</p>
@@ -4377,8 +4431,6 @@ function hopMenu(world) {
    <div class="hp-mode">${UI.seg([['one', 'One-touch'], ['free', 'Free move']], r.mode, { id: 'hpmode', label: 'How to hop' })}
    <p>${one ? 'One-touch: your pet runs by itself. Tap anywhere to hop. Hold to float down slowly.' :
     'Free move: the arrows walk left and right. Jump hops; hold it longer to hop higher. Go back for a star you missed!'}</p></div></section>
-  ${seasons}
-  <h2 class="hp-h">${esc(W.name)}: ${esc(W.adds.toLowerCase())}</h2><div class="hp-crss">${HOP_COURSES.filter(c => c.w == r.world).map(ccard).join('')}</div>
   ${hopBossCard(r.world, r)}
   <h2 class="hp-h">Costumes for your pet</h2><p class="hp-cash" id="hpcash">${ico('star', 26)}<span><b>${cash}</b> stars to spend. Stars come from the stars you find, gold medals and today's twist.</span></p>
   <div class="hp-wears"><button class="hp-wear${r.wear === 'none' ? ' on' : ''}" data-wear="none" aria-pressed="${r.wear === 'none'}"><span class="hp-wpet">${hopShopPic('none')}</span>` +
@@ -4388,6 +4440,7 @@ function hopMenu(world) {
     ['replay', 'Fall off? No problem: you start again at the last little flag.'], ['medal', 'Be quick for a gold medal. Race the ghost of your best run!']]
     .concat(hopDashOpen(r) ? [['arrow-right', 'In the air, tap Dash to shoot ahead.']] : []).map(([i, t]) => `<li><span class="hp-hi">${ico(i == 'flag' ? 'target' : i, 22)}</span><span>${esc(t)}</span></li>`).join('')}</ul></div>`);
   GH.wire({ back: () => gameRoom() });
+  if (art) hopMenuPaint(r);
   $('#hopgo').onclick = () => hopTry(r.cur);
   $('#hptw').onclick = () => hopTry(day.c, day.tw);
   $('#hpboss').onclick = () => {
@@ -4422,6 +4475,8 @@ function hopMenu(world) {
     }
     SFX.pop(2);
     r.world = i;
+    // HERO-HOP: the pet goes to the world picked: Play starts its next course (the first one not finished yet, else its first)
+    if (HOP_BY[r.cur].w != i) r.cur = (HOP_COURSES.find(c => c.w == i && hopOpen(c, r) && !r.best[c.id]) || HOP_COURSES[i * 6]).id;
     save();
     hopKeep(() => hopMenu());
   });
@@ -4641,6 +4696,9 @@ function hopEvents() {
       hopTone((k == 'jump' ? 330 : 520) * v, .12, 0, 'sine', .07, (k == 'jump' ? 640 : 980) * v);
       HP.ant = .09;
       if (HP.rig) HP.rig.jump();
+      // HERO-HOP: the floor gives a little as the pet pushes off, and throws up a bit or two of the world
+      if (k == 'jump' && HP.dip && !hopCalm() && HP.lastOn >= 0) { HP.dip.j = HP.lastOn; HP.dip.s.kick(2.2); }
+      if (k == 'jump' && typeof HOPART != 'undefined' && !hopCalm()) { const b = HOPART.land(st.C.W.id)[1]; if (b) HP.fx.burst(p.x, p.y + .05, 2, b[1], 1.2, { r: .1, k: b[0], up: .8, g: -7, vr: 7, life: .45 }); }
       if (tr && tr[3]) hopFx(p.x, p.y + .2, 4, tr[0] == 'rainbow' ? ['r', 'o', 'y', 'g', 'b', 'v'][Math.floor(st.t * 7) % 6] : tr[3], 1.2, .1);
     } else if (k == 'spring') {
       hopTone(220 * hopVary(), .3, 0, 'triangle', .08, 900);
@@ -4652,14 +4710,26 @@ function hopEvents() {
     } else if (k == 'land') {
       // GFX-JUICE: a puff of the cloud's own colour, a squash with a spring in it, the cloud dips under the pet, a soft thud
       const hard = Math.max(0, -(HP.lv || 0)), pal = HP.st.C.W.cloud[0];
-      if (!hopCalm()) HP.fx.burst(p.x, p.y + .05, hard > 6 ? 6 : 4, pal, 1.4, { r: .16, grow: 1, k: 'puff', up: .3, drag: 3 });
+      // (HERO-HOP: every world throws up its own bits: petals and leaves, snow, star dust, sprinkles, sand, wood chips, ice, stone)
+      if (!hopCalm() && typeof HOPART != 'undefined') {
+        for (const [bk, bc, bn] of HOPART.land(st.C.W.id)) {
+          if (bk == 'puff') HP.fx.burst(p.x, p.y + .05, bn + (hard > 6 ? 1 : 0), bc, 1.5, { r: .15, grow: 1, k: 'puff', up: .3, drag: 3 });
+          else HP.fx.burst(p.x, p.y + .1, bn + (hard > 6 ? 2 : 0), bc, 2 + Math.min(1.5, hard * .12), { r: bk[1] == ':' ? .1 : .085, k: bk, up: 2.2, g: -9, drag: 1.2, vr: 8, life: .55 });
+        }
+      } else if (!hopCalm()) HP.fx.burst(p.x, p.y + .05, hard > 6 ? 6 : 4, pal, 1.4, { r: .16, grow: 1, k: 'puff', up: .3, drag: 3 });
       HP.sq = 1;
       if (HP.rig) HP.rig.land(Math.min(1, Math.abs(HP.lvy || 0) / 16));
       if (HP.sqs) HP.sqs.kick((hopCalm() ? .5 : 1) * Math.min(13, 3 + hard * .55));
-      if (HP.dip && !hopCalm() && p.on >= 0 && p.on < 1000) { HP.dip.j = p.on; HP.dip.s.kick(Math.min(9, 2 + hard * .45)); }
+      if (HP.dip && !hopCalm() && p.on >= 0) { HP.dip.j = p.on; HP.dip.s.kick(Math.min(9, 2 + hard * .45)); }
       if (hard > 5) hopTone(150 * hopVary(), .08, 0, 'sine', .05, 90);
     } else if (k == 'spk') {
-      hopTone(NOTE(HOP_SCALE[(a - 1) % 8] + 12) * hopVary(.01), .08, 0, 'sine', .06);
+      // HERO-HOP: sparkles caught one after another ring up the scale from its first note (a pause starts it again), and the big
+      // stars of a night sky light up one after another with them
+      HP.chN = st.t - (HP.chT == null ? -9 : HP.chT) < 1.1 ? HP.chN + 1 : 0;
+      HP.chT = st.t;
+      if (HP.chime) HP.chime[HP.chN % 5] = 1;
+      hopTone(NOTE(HOP_SCALE[HP.chN % 8] + 12) * hopVary(.01), .09, 0, 'sine', .06);
+      if (HP.chN % 8 > 3) hopTone(NOTE(HOP_SCALE[HP.chN % 8] + 24), .12, .02, 'triangle', .025);
       hopFx(p.x, p.y + .8, 3, 'y', 2, .09, false, 'spark');
     } else if (k == 'star') {
       if (HP.rig) HP.rig.face('happy', .9);
@@ -4721,6 +4791,7 @@ function hopEvents() {
     } else if (k == 'rival') hopMsg(`${HOP_BOSS[st.boss.w][0]} is at the flag! Keep going!`, 2200);
   }
   st.ev.length = 0;
+  if (p.gr) HP.lastOn = p.on;
   const s = Math.floor(st.t);
   if (s != HP.sec) {
     HP.sec = s;
