@@ -8,8 +8,8 @@
    - Light, baked into the vertices: one sun (from the top left, as the object art draws it), a sky light, ambient occlusion
      (inside corners are darker) and a soft sun shadow (each vertex looks towards the sun through the blocks). Lava, lamps, crystal
      and stars glow. Water moves in the shader. Far away fades into the sky colour (fog).
-   - Pictures standing on cells (flowers, mushrooms, shells, pine trees, flags, the child's pet) and the animals are camera-facing
-     sprites with a soft round shadow under them; the animals hop with a little squash (B2: drawn, not emoji).
+   - Pictures standing on cells (flowers, mushrooms, shells, pine trees, flags, the child's pet) are camera-facing sprites with a
+     soft round shadow under them; the animals are small models (HERO2: 61c-bb-animals.js) that hop with a little squash.
    - The camera (bbCam3) circles the focus: one finger turns it (left and right) and tilts it (up and down), two fingers move and
      pinch. Its projection is the one the shader uses, so E.proj places the 2D overlay (outlines, effects, the magnifier) exactly.
    - Picking is exact: E.hit walks the tapped pixel's ray through the cells (a 3D DDA) and returns the first block face it enters,
@@ -234,39 +234,8 @@ function bbGlGhost(E) {
   return m;
 }
 
-/* ---- the animals (B2): drawings from the object art (ART, the hub's style) made into small pictures once ---- */
+/* ---- the animals (B2; HERO2: small models, 61c-bb-animals.js) ---- */
 const BB_AN = ['pig', 'hen', 'sheep', 'cow', 'rabbit', 'cat', 'dog', 'chick', 'mouse', 'turtle'];
-const BBANIMG = {};
-// a picture made from an SVG drawing whose colours are CSS roles: resolved on a hidden copy, then drawn into a canvas (cb when ready)
-function bbSvgCanvas(markup, vb, size, cb) {
-  try {
-    const host = document.createElement('div');
-    host.style.cssText = 'position:absolute;left:-9999px;top:0;width:' + size + 'px;height:' + size + 'px;pointer-events:none';
-    host.innerHTML = `<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${size}" height="${size}">${markup}</svg>`;
-    document.body.appendChild(host);
-    const svg = host.querySelector('svg');
-    for (const el of svg.querySelectorAll('*')) {
-      const cs = getComputedStyle(el);
-      if (el.getAttribute('fill') && el.getAttribute('fill') != 'none') el.setAttribute('fill', cs.fill);
-      if (el.getAttribute('stroke') && el.getAttribute('stroke') != 'none') el.setAttribute('stroke', cs.stroke);
-    }
-    const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML);
-    host.remove();
-    const img = new Image();
-    img.onload = () => { const c = bbCanvas(size); c.getContext('2d').drawImage(img, 0, 0, size, size); cb(c); };
-    img.onerror = () => cb(null);
-    img.src = src;
-  } catch (e) { cb(null); }
-}
-// an animal's picture (128 px), or null while it is being made (redraw is called when it is ready)
-function bbAnimalImg(k, redraw) {
-  const o = BBANIMG[k];
-  if (o) { if (!o.c && redraw) o.wait.push(redraw); return o.c; }
-  const me = BBANIMG[k] = { c: null, wait: redraw ? [redraw] : [] };
-  if (typeof ART == 'undefined' || !ART[k]) return null;
-  bbSvgCanvas(ART[k], '0 0 64 64', 128, c => { me.c = c; for (const f of me.wait.splice(0)) try { f(k); } catch (e) {} });
-  return null;
-}
 // an animal's hop: height above its cell and the squash (width, height) at hop progress h (0..1; 1 = standing)
 function bbHopShape(h, t) {
   if (h >= 1) { const b = Math.sin(t * 3.1) * .025; return [0, 1 - b, 1 + b]; } // standing: a slow breath
@@ -302,8 +271,8 @@ const BB3_SVS = 'attribute vec3 b;attribute vec2 o;attribute vec2 t;attribute ve
   'vt=t;va=m.y;gl_Position=M*vec4(q,1.);}';
 const BB3_SFS = 'precision mediump float;uniform sampler2D S;uniform vec3 N;uniform float C;varying vec2 vt;varying float va;' +
   'void main(){vec4 c=texture2D(S,vt);float a=c.a*va;if(a<C)discard;gl_FragColor=vec4(c.rgb*N*a,a);}';
-// the sprite sheet (1024 x 512): row 0 cells of 64 px: flower, mush, shell, pine, flag, a soft round shadow; animals in 128 px
-// cells from y 128 (8 a row); the child's pet at x 0, y 384 (128 px)
+// the sprite sheet (1024 x 512): row 0 cells of 64 px: flower, mush, shell, pine, flag, a soft round shadow; the child's pet at
+// x 0, y 384 (128 px)
 const BB3_SPK = ['flower', 'mush', 'shell', 'pine', 'flag'];
 // WebGL drawn by the CPU (SwiftShader, llvmpipe: no graphics chip, or one the browser does not trust), asked once: the 3D look
 // then draws fewer pixels and without antialiasing (BB3.soft; BB3.hq = 1 keeps the full look, for pictures of the game)
@@ -371,7 +340,7 @@ function bbGL(cv) {
   };
   R.tA = tex(atlas, true);
   R.tex = tex;
-  // the sprite sheet: drawn now, animals and the pet added when their pictures are ready
+  // the sprite sheet: drawn now, the pet added when its picture is ready
   const sp = R.sheet = bbCanvas(1024, 512), sx = sp.getContext('2d');
   BB3_SPK.forEach((k, n) => { try { sx.drawImage(bbSprite(k), n * 64, 0); } catch (e) {} });
   const g = sx.createRadialGradient(5 * 64 + 32, 32, 0, 5 * 64 + 32, 32, 31);
@@ -384,14 +353,6 @@ function bbGL(cv) {
   R.tS = tex(sp, false);
   R.sheetDirty = false;
   R.anOk = {};
-  R.addAnimal = k => {
-    const c = bbAnimalImg(k, () => R.addAnimal(k));
-    if (!c || R.anOk[k]) return;
-    const n = BB_AN.indexOf(k);
-    sx.clearRect((n % 8) * 128, 128 + Math.floor(n / 8) * 128, 128, 128);
-    sx.drawImage(c, (n % 8) * 128, 128 + Math.floor(n / 8) * 128);
-    R.anOk[k] = 1; R.sheetDirty = true;
-  };
   R.petOk = null;
   R.setPet = img => {
     if (!img || R.petOk === img) return;
@@ -499,6 +460,13 @@ function bbGL(cv) {
     for (const b of R.ch) drawBuf(b, 0, b.no);
     drawBuf(R.xb, 0, R.xb.no);
     if (R.drop >= 0 && E.drop) drawBuf(R.db, 0, R.db.no, [0, 0, E.drop.dz || 0], E.drop);
+    // HERO2: the animals are small models: one mesh a frame (BBA.mesh), its colours from a palette picture
+    const am = o.animals && o.animals.length ? BBA.mesh(o.animals, o.t, R.anOk) : null;
+    if (am) {
+      const b = R.ab || (R.ab = buf());
+      gl.bindBuffer(gl.ARRAY_BUFFER, b.vb); gl.bufferData(gl.ARRAY_BUFFER, am.v, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, am.i, gl.DYNAMIC_DRAW);
+      gl.bindTexture(gl.TEXTURE_2D, R.tP || (R.tP = tex(BBA.pal(), false))); drawBuf(b, 0, am.n); gl.bindTexture(gl.TEXTURE_2D, R.tA);
+    }
     // sprites and the soft round shadows under them
     // flat: 1 on the ground, 2 a plant that sways; tilt: the picture leans (an animal's waddle)
     const sv = [], put = (bx, by, bz, w, h, u, v, us, vs, flat, a, flip, tilt) => {
@@ -519,10 +487,7 @@ function bbGL(cv) {
       shadows.push([i + .5, j + .5, z, .34]);
     }
     for (const an of o.animals || []) {
-      const n = BB_AN.indexOf(an.k);
-      if (n < 0 || !R.anOk[an.k]) { if (n >= 0) R.addAnimal(an.k); continue; }
-      const [up, sw, shh] = bbHopShape(an.hop, o.t + (an.ph || 0)), s = .92;
-      put(an.x + .5, an.y + .5, an.z + up - .03, s * sw, s * shh, (n % 8) * 128, 128 + Math.floor(n / 8) * 128, 128, 128, 0, 1, an.dir < 0, an.tilt);
+      const up = bbHopShape(an.hop, 0)[0];
       shadows.push([an.x + .5, an.y + .5, an.gz != null ? an.gz : Math.floor(an.z + .01), .36 * (1 - up * .6)]);
     }
     const rigs = (o.rigs || []).filter(g => g.c);

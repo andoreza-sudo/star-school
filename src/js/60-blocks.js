@@ -21,7 +21,7 @@
    (tools/test.js "block builder G-01"); the play screen around it is blockBuilder().
    G-BB2 (R-03 B1-B3): the play screen draws in 3D with 61-bb-gl.js (bbGL, bbCam3) where WebGL works and S.bb.gl is not 0: the GL
    canvas #bbgl under #bbc, which then only takes the touches and draws the overlay (outlines, effects, the magnifier); one finger
-   turns the view. This 2D drawing stays the fallback. Animals are drawn from the object art (bbAnimalImg); music (bbMusic); a change
+   turns the view. This 2D drawing stays the fallback. Animals are small models (BBA, 61c-bb-animals.js: the same model in both looks); music (bbMusic); a change
    is saved after the frame that shows it (bbSaveSoon). Both files (and the CSS) go into games3.<VER>.js. */
 
 const BW = 16, BD = 16, BH = 14;
@@ -1795,7 +1795,6 @@ function blockBuilder(ci) {
       const under = z > 0 ? E.get(a, b, z - 1) : 0;
       if (z > 0 && z < BH && under != 10 && under != 21) {
         const k = pick(BB_AN);
-        bbAnimalImg(k, () => { FX.dirty = 1; });
         E.animals.push({ k, x: a, y: b, z, fx: a, fy: b, fz: z, tx: a, ty: b, tz: z, hop: 1, t: .5, dir: 1, ph: Math.random() * 6 });
         if (FX.last) { tone(660, .08, 0, 'sine', .12); tone(990, .08, .08, 'sine', .12); }
         if (E.animals.length >= 5) goal('zoo');
@@ -2119,11 +2118,7 @@ function blockBuilder(ci) {
         const p = E.proj(an.x + .5, an.y + .5, an.z + up), gd = E.proj(an.x + .5, an.y + .5, an.gz != null ? an.gz : Math.floor(an.z + .01));
         an.sx = p[0]; an.sy = p[1] - A * .4;
         x.fillStyle = bbA('ink', .18 * (1 - up)); x.beginPath(); x.ellipse(gd[0], gd[1], A * .4 * (1 - up * .5), A * .17 * (1 - up * .5), 0, 0, 7); x.fill();
-        const img = bbAnimalImg(an.k), sz = A * 1.25;
-        x.save(); x.translate(p[0], p[1] + A * .12); if (an.dir < 0) x.scale(-1, 1);
-        if (img) x.drawImage(img, -sz * sw / 2, -sz * shh, sz * sw, sz * shh);
-        else { x.fillStyle = bbCol('pink'); x.beginPath(); x.arc(0, -A * .45, A * .38, 0, 7); x.fill(); }
-        x.restore();
+        BBA.draw2(x, E, an, bbCalm() ? 0 : (now - FX.t0) / 1000, p, A); // HERO2: the same small model as the 3D look, as a picture
       }
       if (PAL) PAL.draw2(x);
     }
@@ -2750,6 +2745,8 @@ function bbBossCard(k) {
 function bbMenu() {
   const bs = bbS(), stars = BBP.reduce((s, b, i) => s + bbStars(i), 0), tro = BB_CHS.filter((c, k) => bbTrophy(k)).length;
   const day = bbDaily(today()), dst = bbDayStars(), gal = bbGal();
+  if (!bs.worlds[bs.cur]) bs.cur = 0;
+  const cur = bs.cur, cw = bs.worlds[cur];
   const bpCard = (b, i) => {
     const ok = bbOpen(i), sv = bbStars(i), n = b.c().length, m = BB_MODES[bbMode(b)], k = bbChOf(i);
     const lockWhy = ok ? '' : !bbChOpen(k) ? `Opens with ${BB_CHS[k].n}` : `Finish ${BBP[i - 1].n} first`;
@@ -2765,11 +2762,11 @@ function bbMenu() {
       `<span class="bb-cht"><b>${esc(c.n)}</b><span>${esc(sub)}</span></span><span class="bb-chn">${tr ? ico('trophy', 22, 'ic-star') : ''}${n}/${BB_PER}</span></h3>` +
       `<div class="bb-bpg">${BBP.slice(k * BB_PER, k * BB_PER + BB_PER).map((b, j) => bpCard(b, k * BB_PER + j)).join('')}</div>${bbBossCard(k)}</div>`;
   };
+  // HERO2: a world is a picture tile: its picture, its name, its goals
   const wCard = (w, i) => {
-    const d = bbDecode(w.d), n = d.filter(v => v).length, gn = bbGoalN(w);
-    return `<div class="bb-wrow"><button class="bb-w" data-w="${i}" aria-label="${esc('Play ' + w.name)}"><span class="bb-wpic"><canvas width="220" height="150" data-wc="${i}" aria-hidden="true"></canvas></span>` +
-      `<span class="bb-wi"><b>${esc(w.name)}</b><span>${n} blocks</span><span class="bb-wg">${ico('target', 18)}${gn} of ${bbWGoals(w).length} goals</span></span>` +
-      `<span class="bb-go" aria-hidden="true">${ico('play')}</span></button>` +
+    const gn = bbGoalN(w);
+    return `<div class="bb-wrow"><button class="bb-w${i == cur ? ' cur' : ''}" data-w="${i}" aria-label="${esc('Play ' + w.name)}"><span class="bb-wpic"><canvas width="264" height="180" data-wc="${i}" aria-hidden="true"></canvas></span>` +
+      `<span class="bb-wi"><b>${esc(w.name)}</b><span class="bb-wg">${ico('target', 18)}${gn} of ${bbWGoals(w).length} goals</span></span></button>` +
       (bs.worlds.length > 1 ? UI.ibtn('trash', 'Delete ' + w.name, { size: 'sm', cls: 'bb-del', attrs: `data-del="${i}"` }) : '') + '</div>';
   };
   const gCard = (g, i) => `<button class="bb-gc" data-gal="${i}" aria-label="${esc('Picture ' + (i + 1) + ': ' + (g.n || 'My build'))}"><span class="bb-gpic"><canvas width="220" height="150" data-gc="${i}" aria-hidden="true"></canvas></span>` +
@@ -2780,16 +2777,20 @@ function bbMenu() {
     ['hint', 'Hold your finger still, then slide: the bubble shows where it goes.'],
     ['skill-count', 'Count builds: build it the size asked, any way round.'], ['image', 'Picture builds: no see-through blocks. Look at the picture.'],
     ['skill-pattern', 'Pattern builds: the new blocks are white. Which colour comes next?']].concat(bbPaintOpen() ? [['paint', 'Paint: tap a block to make it the block you chose.']] : []);
+  /* HERO2: picture first, like Hill Climb's menu: the child's world as a big scene under its own sky (the pet stands in it) with
+     one large Play button, the worlds as picture tiles beside it (under it on a phone), then the next goal and the blueprints */
   view(`${GH.top('blocks')}
-  <div class="scroll bb-menu"><p class="bb-goal" id="bbnext"><span class="bb-gi">${ico('target', 24)}</span><span><b>Next goal:</b> ${esc(bbNextGoal())}</span></p>
+  <div class="scroll bb-menu"><div class="bb-hero"><div class="bb-hpic">${BBH.sky({ sky: (BB_CHS.find(c => c.world == bbWType(cw)) || BB_CHS[0]).sky })}<i class="bb-hsea" aria-hidden="true"></i>` +
+    `<canvas width="1040" height="460" id="bbhc" aria-hidden="true"></canvas>${UI.btn('Play ' + cw.name, { kind: 'primary', size: 'lg', icon: 'play', id: 'bbgo' })}</div>
+   <div class="bb-hside"><p class="bb-goal" id="bbnext"><span class="bb-gi">${ico('target', 24)}</span><span><b>Next goal:</b> ${esc(bbNextGoal())}</span></p>
+   <div class="bb-wl" role="group" aria-label="My worlds">${bs.worlds.map(wCard).join('')}
+   ${bs.worlds.length < BB_WMAX ? `<div class="bb-wrow"><button class="bb-w bb-new" id="bbnew"><span class="bb-wpic bb-plus">${ico('plus', 40)}</span><span class="bb-wi"><b>New world</b><span>${BBWT.filter(t => t[3] == null || bbChOpen(t[3])).length} kinds to choose from</span></span></button></div>` : ''}</div></div></div>
    <section class="bb-sec"><h2>${ico('map', 28)}<span>Blueprints</span><span class="bb-sc" aria-label="${tro} trophies, ${stars} of ${BBP.length * 3} stars">${ico('trophy', 20, 'ic-star')}${tro}<span class="bb-sep"></span>${ico('star', 20, 'ic-star')}${stars}/${BBP.length * 3}</span></h2>
     ${BB_CHS.map(chap).join('')}</section>
    <section class="bb-sec"><h2>${ico('calendar', 28)}<span>Build of the day</span></h2>
     <button class="bb-w bb-day" id="bbday" aria-label="${esc('Build of the day: ' + day.n + ', ' + BB_MODES[bbMode(day)][0])}"><span class="bb-wpic"><canvas width="220" height="150" id="bbdc" aria-hidden="true"></canvas></span>` +
     `<span class="bb-wi"><b>${esc(day.n)}</b><span class="bb-wg">${ico(BB_MODES[bbMode(day)][1], 18)}${esc(BB_MODES[bbMode(day)][0])}</span>` +
     `<span>${dst ? UI.stars(dst, 3, 18) : 'A new build every day'}</span></span><span class="bb-go" aria-hidden="true">${ico('play')}</span></button></section>
-  <section class="bb-sec"><h2>${ico('home', 28)}<span>My worlds</span></h2><div class="bb-wl">${bs.worlds.map(wCard).join('')}
-   ${bs.worlds.length < BB_WMAX ? `<button class="bb-w bb-new" id="bbnew"><span class="bb-wpic bb-plus">${ico('plus', 40)}</span><span class="bb-wi"><b>New world</b><span>${BBWT.filter(t => t[3] == null || bbChOpen(t[3])).length} kinds to choose from</span></span></button>` : ''}</div></section>
   <section class="bb-sec"><h2>${ico('image', 28)}<span>My gallery</span><span class="bb-sc">${gal.length} of ${BB_GAL_MAX}</span></h2>` +
     (gal.length ? `<div class="bb-gal">${gal.map(gCard).join('')}</div>` : `<p class="bb-lead">Save a picture of a world: in a world, tap More, then Save a picture to my gallery.</p>`) + `</section>
   <section class="bb-sec bb-how"><h2>${ico('info', 28)}<span>How to build</span></h2><ul>${how.map(([i, t]) => `<li>${bbIco(i, 26)}<span>${esc(t)}</span></li>`).join('')}</ul></section></div>`);
@@ -2814,13 +2815,16 @@ function bbMenu() {
   };
   // G-MOVES: the Paint card, once
   if (bbPaintOpen() && !bs.mv) GH.moveNew({ name: 'Paint', icon: 'palette', line: 'Paint: tap a block to make it the block you chose!', done: () => { bs.mv = 1; save(); } });
-  for (const b of $$('[data-w]')) b.onclick = () => {
+  const playW = i => {
     if (ptLeft() <= 0) { SFX.wrong(); fbSay(ptWhyNot(), 'warn long', 3000); return; }
-    bs.cur = +b.dataset.w;
+    bs.cur = i;
     save();
     SFX.whoosh();
     blockBuilder();
   };
+  for (const b of $$('[data-w]')) b.onclick = () => playW(+b.dataset.w);
+  $('#bbgo').onclick = () => playW(cur);
+  { const t = $('.bb-w.cur'), l = t && t.closest('.bb-wl'); if (l) l.scrollLeft = Math.max(0, t.parentNode.offsetLeft - l.offsetLeft - (l.clientWidth - t.offsetWidth) / 2); }
   for (const b of $$('[data-del]')) b.onclick = () => {
     const i = +b.dataset.del;
     const s = UI.sheet(`<div class="bb-sheet"><h2>Delete ${esc(bs.worlds[i].name)}?</h2><p>This world and everything built in it will be gone.</p>` +
@@ -2865,7 +2869,9 @@ function bbMenu() {
   const jobs = [];
   for (const c of $$('[data-bpc]')) jobs.push(() => bbMini(c, BBP[+c.dataset.bpc].c().map(([a, b, z, v]) => [a + 2, b + 2, z, v])));
   jobs.push(() => bbMini($('#bbdc'), day.c().map(([a, b, z, v]) => [a + 2, b + 2, z, v])));
-  const petImg = bbPetImg(() => { for (const c of $$('[data-wc]')) bbMini(c, bbCells(bbDecode(bs.worlds[+c.dataset.wc].d)), { pet: BBPETIMG && BBPETIMG.img }); });
+  const hero = img => { const c = $('#bbhc'); if (c) bbMini(c, bbCells(bbDecode(cw.d)), { pet: img }); };
+  const petImg = bbPetImg(() => { hero(BBPETIMG && BBPETIMG.img); for (const c of $$('[data-wc]')) bbMini(c, bbCells(bbDecode(bs.worlds[+c.dataset.wc].d)), { pet: BBPETIMG && BBPETIMG.img }); });
+  hero(petImg);
   for (const c of $$('[data-wc]')) jobs.push(() => bbMini(c, bbCells(bbDecode(bs.worlds[+c.dataset.wc].d)), { pet: petImg }));
   for (const c of $$('[data-gc]')) jobs.push(() => bbMini(c, bbCells(bbUnpack(gal[+c.dataset.gc].d)), { pet: BBPETIMG && BBPETIMG.img }));
   const view0 = $('.bb-menu');

@@ -66,8 +66,13 @@ const SOFT={mud:{grip:.38,drag:.996,c:'n3',c2:'n2',label:'MUD'},sand:{grip:.5,dr
 // bolts n (in one run), time s (reach the flag in s), flips n, air n (big airs), nocrash (no restarts), crates (all crates), star (the hidden star),
 // stop (G-FEEL1: stop at the lookout, piece L). A hidden star for the star mission sits low in a dip just past a jump (ease off to drop onto it).
 // weather: day | dusk | night | rain | snow | ash | dust. Pieces (metres; 1 m = 20 px), see hcCourse.
+// HERO2 (owner decision 2026-12-01: "yes add the choice"): First Hills has one moment that needs a choice, the big jump after its
+// first checkpoint (pieces E k3.5 d12,3). Held all the way, the gas spins the starter car onto its back in the air; letting go of
+// the gas for the jump lands it on its wheels; with driving help (Some or Most, what Auto gives the youngest) the car levels itself
+// and a held gas still wins. E marks the jump for the child: a road sign with the gas pedal crossed out, yellow stripes up the
+// ramp, and the gas pedal's own ring while the car is on them (hcEaseAt). A flip starts again at the checkpoint 10 m before the ramp.
 const HC_ST=[
-  [['m1','First Hills',['flag'],[['bolts',20],['stop']],'day','f12 $5 h30,2.5 f6 k1.6 $5 f14 h36,3.5 L6 f8 c w48,1,4 $8 f6 F h44,5.2 $5 f8 v26,2 $4 f12'],
+  [['m1','First Hills',['flag'],[['bolts',20],['stop']],'day','f12 $5 h30,2.5 f6 c f10 E k3.5 d12,3 $5 f12 h36,3.5 L6 f8 c w48,1,4 $8 f6 F h44,5.2 $5 f8 v26,2 $4 f12'],
    ['m2','Muddy Puddles',['flag'],[['time',19],['stop']],'day','f12 m18 $5 f22 h40,4 c f6 m26 v34,2 $6 f10 u22,4 $5 L5 f12 d26,4 m18 $5 f20 F w42,1.2,3 $6 f12'],
    ['m3','Over the Pond',['flag'],[['star'],['nocrash']],'day','f12 $5 h30,3 f8 b26 $8 f10 c o16 $4 f12 A f2 p4 $4 f10 h40,5 $6 f6 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f9 $5 f12'],
    ['m4','Farm Delivery',['cargo',3],[['crates'],['stop']],'dusk','f14 $5 h40,3 f10 c w44,1,3 $6 f10 b22 $5 f8 h44,4 c F L6 f12 v36,2.5 $6 f12 u22,3 $5 f16'],
@@ -324,7 +329,7 @@ const HC_PX=20,HC_CC={};
 function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
 const hcParse=s=>s.trim().split(/\s+/).map(t=>{const m=t.match(/^([a-zA-Z$>])([\d.,]*)$/);return m?[m[1],...(m[2]?m[2].split(',').map(Number):[])]:null}).filter(Boolean);
 function hcCourse(st,wi,endless,ekey){const key=endless?ekey||'E'+wi:st[0];if(HC_CC[key])return HC_CC[key];
-  const W=HCW[wi],h=[0],C={key,w:wi,pits:[],fords:[],bridges:[],soft:[],rocks:[],kicks:[],cps:[60],coins:[],fuel:[],balloons:[],stars:[],pads:[],looks:[],fin:null};let y=0;
+  const W=HCW[wi],h=[0],C={key,w:wi,pits:[],fords:[],bridges:[],soft:[],rocks:[],kicks:[],cps:[60],coins:[],fuel:[],balloons:[],stars:[],pads:[],looks:[],eases:[],fin:null};let y=0;
   const X=()=>(h.length-1)*10,add=(n,f)=>{const y0=y;for(let i=1;i<=n;i++){y=f(i/n,y0);h.push(y)}y=h[h.length-1]};
   const cosE=t=>(1-Math.cos(Math.PI*t))/2;
   for(const [k,a=0,b=0,c=1] of hcParse(endless||st[5])){const n=Math.max(1,Math.round(a*2)),H=b*HC_PX;
@@ -334,7 +339,7 @@ function hcCourse(st,wi,endless,ekey){const key=endless?ekey||'E'+wi:st[0];if(HC
     else if(k=='h')add(n,(t,y0)=>y0+H*(1-Math.cos(2*Math.PI*t))/2);
     else if(k=='v')add(n,(t,y0)=>y0-H*(1-Math.cos(2*Math.PI*t))/2);
     else if(k=='w')add(n,(t,y0)=>y0+H*(1-Math.cos(2*Math.PI*c*t))/2);
-    else if(k=='k'){const y0=y,Hk=a*HC_PX;add(Math.round((a*2.4+2)*2),t=>y0+Hk*t*t);const x0=X();add(3,t=>y0+Hk*(1-t));C.kicks.push({x0,x1:X()});y=y0;h[h.length-1]=y0}
+    else if(k=='k'){const y0=y,Hk=a*HC_PX;add(Math.round((a*2.4+2)*2),t=>y0+Hk*t*t);const x0=X();add(3,t=>y0+Hk*(1-t));C.kicks.push({x0,x1:X()});y=y0;h[h.length-1]=y0;const e=C.eases[C.eases.length-1];if(e&&e.x1==null)e.x1=x0}
     else if(k=='p'){const y0=y,D=W.pit=='crater'?190:150;add(16,t=>y0+64*(t*t+t)/2);const x0=X();add(Math.max(2,Math.round(a*2)),()=>y0-D);
       C.pits.push({x0,x1:X(),y:y0,d:D});h[h.length-1]=y0-D;y=y0;add(1,()=>y0);add(6,()=>y0)}
     else if(k=='b'){const x0=X();add(n,(t,y0)=>y0);C.bridges.push({x0,x1:X(),y})}
@@ -347,7 +352,9 @@ function hcCourse(st,wi,endless,ekey){const key=endless?ekey||'E'+wi:st[0];if(HC
     else if(k=='A')C.balloons.push(X());
     else if(k=='S')C.stars.push({x:X(),hm:a});
     else if(k=='>')C.pads.push(X())
+    else if(k=='E')C.eases.push({x0:X(),x1:null}) // HERO2: the next jump (k) is one to let go of the gas for; its ramp is the marked zone
     else if(k=='L')C.looks.push({x0:X(),x1:X()+(a||5)*HC_PX})}
+  C.eases=C.eases.filter(e=>e.x1!=null);
   if(!endless){C.fin=X();add(80,(t,y0)=>y0)}
   C.n=h.length;C.h=Float32Array.from(h);
   // per sample: 1 gap, 2 ford, 4 bridge; soft kind index into HC_SK (0 none)
@@ -1005,6 +1012,10 @@ function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w
   for(const z of C.looks){if(z.x1<left||z.x0>right)continue;const on=H.stopped,lk=HART.spr(R,'sign',130,130,on);
     x.fillStyle=hcA(on?'g':'b',.4);for(let q=z.x0;q<z.x1;q+=20){const a=SX(q),b=SY(hcH(C,q)),c=SX(q+12),d=SY(hcH(C,q+12));x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineTo(c,d+6*sc);x.lineTo(a,b+6*sc);x.fill()}
     const mx=(z.x0+z.x1)/2;x.drawImage(lk,Math.round(SX(mx)-lk.width/2),Math.round(SY(hcH(C,mx))-lk.height))}
+  // HERO2: a jump to let go of the gas for: yellow stripes up its ramp and the sign (the gas pedal crossed out) where the ramp begins
+  for(const z of C.eases){if(z.x1<left||z.x0>right)continue;const es=HART.spr(R,'ease',110,150);
+    for(let q=z.x0,j=0;q<z.x1-6;q+=20,j++){const a=SX(q),b=SY(hcH(C,q)),c=SX(q+12),d=SY(hcH(C,q+12));x.fillStyle=hcA(j%2?'k':'y',j%2?.5:.85);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineTo(c,d+7*sc);x.lineTo(a,b+7*sc);x.fill()}
+    x.drawImage(es,Math.round(SX(z.x0-30)-es.width/2),Math.round(SY(hcH(C,z.x0-30))-es.height))}
   for(let k=0;k<C.stars.length;k++){const s=C.stars[k];if(s.x<left||s.x>right||H.took.has('s'+k))continue;const st=HART.spr(R,'star',60,60),z=1+Math.sin(T*4)*.08;x.drawImage(st,SX(s.x)-st.width*z/2,SY(s.y)-st.height*z/2,st.width*z,st.height*z)}
   for(const px of C.pads){if(px<left||px>right)continue;for(let j=0;j<3;j++){const ax=SX(px+j*20),ay=SY(hcH(C,px+j*20)),u=H.calm?1:.55+.45*Math.sin(T*9-j*1.3);x.fillStyle=hcA('y1',.5*u);x.beginPath();x.moveTo(ax-3*sc,ay-18*sc);x.lineTo(ax+16*sc,ay-8*sc);x.lineTo(ax-3*sc,ay+2*sc);x.fill();x.fillStyle=hcC('o');x.beginPath();x.moveTo(ax,ay-14*sc);x.lineTo(ax+12*sc,ay-8*sc);x.lineTo(ax,ay-2*sc);x.fill()}}
   // bolts: gold nuts that turn as they hover (still in calm mode); each step of the turn is its own sprite, copied 1:1
@@ -1049,12 +1060,16 @@ function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w
 function hcBalloons(x,px,py,sc,tx,ty){const cols=['r','y','b'];x.strokeStyle=hcC('e2');x.lineWidth=1.5*sc;for(let i=0;i<3;i++){const bx=px+(i-1)*16*sc,by=py-(i==1?10:0)*sc;x.beginPath();x.moveTo(bx,by+16*sc);x.lineTo(tx??px,ty??py+50*sc);x.stroke()}
   for(let i=0;i<3;i++){const bx=px+(i-1)*16*sc,by=py-(i==1?10:0)*sc;x.fillStyle=hcC(cols[i]);x.beginPath();x.ellipse(bx,by,12*sc,15*sc,0,0,7);x.fill();x.fillStyle=hcA('w',.6);x.beginPath();x.ellipse(bx-4*sc,by-5*sc,3*sc,5*sc,-.4,0,7);x.fill()}}
 function hcStarD(x,px,py,r){x.fillStyle=hcC('y');x.strokeStyle=hcC('y3');x.lineWidth=Math.max(1,r*.12);x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;x.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q)}x.closePath();x.fill();x.stroke()}
+// HERO2: is the car on a marked ramp (from a car's length before its stripes), or in the air just past its top?
+function hcEaseAt(H){const cx=(H.w1.x+H.w2.x)/2;return H.crashT<=0&&H.C.eases.some(z=>cx>z.x0-60&&(cx<z.x1||cx<z.x1+500&&!H.w1.g&&!H.w2.g))}
 // the HUD numbers (DOM): fuel gauge, distance or distance to the flag, bolts
 function hcHud(H){const f=$('#hcf');if(f){const v=Math.round(H.fuel);if(v!==H._fv){H._fv=v;f.style.transform=`scaleX(${(v/100).toFixed(2)})`;f.parentNode.parentNode.classList.toggle('low',v<25)}}
   const C=H.C,m=Math.floor((H.maxX-60)/20),d=$('#hcd');
   if(d){const L=C.fin!=null?Math.floor((C.fin-60)/20):0,txt=C.fin!=null?`${Math.min(m,L)} / ${L} m`:`${m} m`;if(txt!==H._dt){H._dt=txt;d.textContent=txt;const pb=$('#hcpb'),goal=C.fin!=null?L:Math.max(H.best,100)*1.05;if(pb)pb.style.transform=`scaleX(${Math.min(1,m/goal).toFixed(3)})`;
     const bs=$('#hcbest');if(bs){bs.style.left=Math.min(100,H.best/goal*100)+'%';bs.style.display=C.fin==null&&H.best>5?'block':'none'}}}
   const b=$('#hcb');if(b&&b.textContent!=String(H.bolts))b.textContent=H.bolts;
+  // HERO2: on a jump to let go of the gas for, the gas pedal shows a yellow ring (the same yellow as the stripes on the ramp)
+  if(C.eases.length){const ez=hcEaseAt(H);if(ez!==H._ez){H._ez=ez;const pg=$('#pg');if(pg)pg.classList.toggle('ease',ez)}}
   // G-MOVES: the rival's dot (looked up once; moved by transform, a layer of its own: no layout each frame)
   if(H.boss&&C.fin){const rv=H._rvEl||(H._rvEl=$('#hcrv'));if(rv){const f=Math.round(((H.boss.x||60)-60)/(C.fin-60)*200)/2;if(f!==H._rv){H._rv=f;rv.style.transform=`translateX(${f}%)`}}}}
 // G-MOVES: the rival's truck, a small sprite drawn once (body in its helmet colour, two wheels, a round head), on the road at its place
