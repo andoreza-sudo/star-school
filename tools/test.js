@@ -8032,7 +8032,7 @@ run('mazes P3-08',()=>{
 run('code split A11b (and data file split A11)',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   if(!BUILD_VER)return{problems:['no VER in tools/build.py']};
-  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout)
+  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout)
   const FILES=[...PART_FILES,DATA_FILE];
   for(const f of ['index.html',...FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))p.push(f+' not built; run python3 tools/build.py first');
   if(p.length)return{problems:p};
@@ -8042,7 +8042,7 @@ run('code split A11b (and data file split A11)',()=>{
   const tags=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map(m=>({attrs:m[1],src:(m[1].match(/src="([^"]*)"/)||[])[1],body:m[2]}));
   const srcs=tags.filter(t=>t.src!==undefined).map(t=>t.src),n=START_FILES.length+2;
   // P6-03: bt joined the LAZY parts (the puzzle code loads when a puzzle opens; "performance P6-03")
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings
   if(JSON.stringify(srcs)!==JSON.stringify(START_FILES))p.push('index.html loads '+JSON.stringify(srcs)+', expected exactly '+JSON.stringify(START_FILES));
   if(tags.length!==n||tags[0].src!==undefined||tags[n-1].src!==undefined||START_FILES.some((f,i)=>tags[i+1].src!==f))p.push('index.html scripts are not code, '+START_FILES.join(', ')+', boot');
   else if(!/dataReady\(\)/.test(tags[n-1].body)||!/home\(true\)/.test(tags[n-1].body))p.push('boot script does not check dataReady() before home(true)');
@@ -8220,7 +8220,7 @@ run('parts split A11c',()=>{
       for(const [k,sk,lv] of [['math','add',1],['math','mult',1],['math','frac',3],['read','abc',1],['read','sound',1],['es','es_color',1],['disc','sci_life',1]]){
         try{const q=genQ(sk,lv,7);qs[k+':'+sk]=!!(q&&q.html&&q.sk===sk)}catch(e){qs[k+':'+sk]=String(e)}}
       return{ready:dataReady(),files,qs}})()`,ctx);
-    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','hopart','snackart','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','data']; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints
+    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','data']; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints
     if(JSON.stringify(r.files.map(f=>f[0]))!==JSON.stringify(stems))p.push('appFiles() lists '+JSON.stringify(r.files.map(f=>f[0]))+', expected '+stems.join());
     if(!r.ready||r.files.some(f=>f[1]!==BUILD_VER))p.push('a part is not '+BUILD_VER+': '+JSON.stringify(r.files));
     for(const [k,v] of Object.entries(r.qs))if(v!==true)p.push('question '+k+' did not build from the loaded files: '+v);
@@ -8658,7 +8658,7 @@ run('performance P6-02',()=>{
   const html=rd('index.html'),sw=rd('sw.js'),files=Object.fromEntries([...START_FILES,...LAZY_FILES].map(f=>[f,rd(f)]));
   // 1. what loads at start: index.html names only the start-up files; the games parts are LAZY, in build.py and in 90-app.js alike
   // P6-03: so is bt (the puzzle code, BT.start loads it: the check "performance P6-03"); the Game Room asks only for GAME_PARTS
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY));
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY));
   const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy']; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's
   const GAME_FILES=LAZY_FILES.filter((f,i)=>!NOT_GAME.includes(LAZY[i])),parts_=on=>LAZY.map(x=>String(!NOT_GAME.includes(x)&&on)).join(); // parts_(true): the games in, bt, teach and teach12 (TEACH-1/2b, the math map's) and petage not
   const gp=(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8').match(/const GAME_PARTS = (\[[^\]]*\]);/)||[])[1];
@@ -18720,6 +18720,85 @@ run('Art Studio gallery and packs G-ART2',()=>{
   return{problems:p,note:o.notes.join('; ')};
 });
 
+// ---- HERO-ART: the Art Studio's art and feel (src/js/73-artx.js, 73b-artx-pics.js, the lazy part artart; .aa-* in 49-game-art.css) ----
+// Without a screen: the part, the fourteen number pictures as line art (pieces, colours, sizes a finger can hit), old progress and
+// old gallery pictures untouched, the three-mode menu made of the old words, tap help on a small map, calm mode, the hub strip.
+run('Art Studio art and feel HERO-ART',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),ax=rd('js/73-artx.js'),pics=rd('js/73b-artx-pics.js'),css=rd('css/49-game-art.css'),a70=rd('js/70-art.js'),a72=rd('js/72-shapes.js');
+  if(partOf('73-artx.js')!=='artart'||partOf('73b-artx-pics.js')!=='artart'||!LAZY.includes('artart'))p.push('73-artx.js and 73b-artx-pics.js should be the lazy part artart');
+  if(!/const GAME_PARTS = \[[^\]]*'artart'/.test(rd('js/90-app.js')))p.push('the Game Room (GAME_PARTS) should load artart');
+  const pf=LAZY_FILES[LAZY.indexOf('artart')];let size=0;
+  if(!pf||!fs.existsSync(path.join(ROOT,pf)))p.push('the built part artart is missing (run tools/build.py)');
+  else{size=fs.statSync(path.join(ROOT,pf)).size;if(size>120000)p.push('artart is '+size+' bytes (keep it under 120 KB)');if(!fs.readFileSync(path.join(ROOT,pf),'utf8').includes('const AART'))p.push('the built part artart has no AART')}
+  for(const [n,t] of [['73-artx.js',ax],['73b-artx-pics.js',pics]])if(/\p{Extended_Pictographic}/u.test(t)||/magic|spell|evolution/i.test(t))p.push(n+': emoji or a banned word');
+  const fx=n=>fs.readFileSync(path.join(__dirname,'fixtures',n+'.json'),'utf8');
+  const o=(()=>eval(js+`;(()=>{
+  const r={bad:[],notes:[]},bad=m=>{if(r.bad.length<60&&!r.bad.includes(m))r.bad.push(m)};
+  const store={};global.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+  loadSave(${JSON.stringify(fx('midway'))});migrate();
+  if(typeof AART!='object'||!AART.on||!AART.m3)bad('AART should be on, with the three-mode menu');
+  // 1. the fourteen pictures: the same ids and names, known colours, enough big pieces, well-formed paths, lines and fixed bits never pieces
+  let pieces=0;
+  for(const [id,name] of SHAPES){if(!AART.pic(id)){bad(id+': not redrawn');continue}const d=shData(id),old=shData(id,true);
+    if(!d.aa||d.pk!=='a:'+id||d.name!==name||old.aa||old.pk)bad(id+': shData gives the new drawing (aa, pk) and, asked, the first one');
+    const R=d.R.filter(x=>!x.o.fix);pieces+=R.length;
+    if(R.length<12||R.length>40)bad(id+': '+R.length+' pieces to colour (12 to 40)');if(d.keys.length<4||d.keys.length>old.keys.length+2)bad(id+': '+d.keys.length+' colours (the first drawing had '+old.keys.length+')');
+    for(const x of d.R){if(x.o.ov){if(x.n!==0||!x.o.fix)bad(id+': a line counts as a piece');continue}if(!CB_COL[x.c])bad(id+': unknown colour '+x.c);
+      if(typeof x.d!='string'||!/^M[-\\d. ]/.test(x.d)||/NaN|undefined|Infinity/.test(x.d)||!/Z$/.test(x.d))bad(id+': piece '+x.i+' is not a closed path');
+      if(!x.o.fix&&!(x.n>=1&&d.keys[x.n-1]===x.c))bad(id+': piece '+x.i+' has no number')}
+    if(!d.R.some(x=>/aa-(eye|nod)/.test(x.o.cls||''))&&id!='rocket'&&id!='castle')bad(id+': no eyes that blink');
+    if(!d.R.some(x=>/aa-(wave|flap|bob|sway|flame|nod)/.test(x.o.cls||'')))bad(id+': nothing moves when it comes alive');
+    const all={};R.forEach(x=>all[x.i]=CB_COL[x.c][0]);const h=shSVG(d,all,{id:'shsvg'}),h0=shSVG(d,{},{thin:1,faded:1});
+    if(!/class="aa-pic/.test(h)||/NaN|undefined|null/.test(h+h0)||(h.match(/data-i="/g)||[]).length!==d.R.filter(x=>!x.o.ov).length)bad(id+': its drawing');
+    if(/url\\(#shn\\)/.test(h)||!/url\\(#shn\\)/.test(shSVG(old,{1:'#facc15'})))bad(id+': the new drawing has no gloss, the first one keeps it')}
+  r.notes.push(SHAPES.length+' pictures, '+pieces+' pieces');
+  // 2. old progress and old gallery pictures stay: the new drawing keeps its own progress; a picture kept before draws as it was
+  const cs=shS();cs.prog.elephant=[0,1,2];cs.free.lion={3:'#ef4444'};const keep=JSON.stringify([cs.prog.elephant,cs.free.lion]);
+  shMenuItems(0);artThumb('sh:elephant');artThumb('sh:lion');if(JSON.stringify([cs.prog.elephant,cs.free.lion])!==keep||cs.prog['a:elephant'])bad('drawing the menu changed progress');
+  const od=shData('elephant',true),pk=artPack({0:'c:#7dd3fc',1:'c:#facc15'},od.R.length);
+  const g0=galPic({k:'sh',v:'sh:elephant',d:pk},true),g1=galPic({k:'sh',v:'sh:elephant',d:pk,a:1},true);
+  if(!/url\\(#shn\\)/.test(g0)||/aa-pic/.test(g0)||!/aa-pic/.test(g1))bad('a gallery picture kept before must draw as the first drawing, a new one as line art');
+  const e=artDone({k:'sh',key:'sh:owl',n:'Night Owl',d:pk,star:false,a:1}).e;if(e.a!==1)bad('a kept number picture does not say which drawing it is');
+  // 3. the menu: three modes and My gallery, in the words the old tabs had; every old way in is on a shelf
+  const tabs=AART.TABS.map(t=>t[1]).join('|');if(tabs!=='Pictures|Pixel Art|Neon|My gallery')bad('mode words: '+tabs+' (new words need the owner)');
+  const oldWords=ART_TABS.map(t=>t[2]).concat(['Pictures','Pixel Art','Block Paint']);for(const t of AART.TABS)if(!oldWords.includes(t[1]))bad('a new word on a mode: '+t[1]);
+  const M={packs:AART.menuHTML('packs'),pixel:AART.menuHTML('pixel'),neon:AART.menuHTML('neon'),gallery:AART.menuHTML('gallery')};
+  for(const k in M){if(/undefined|NaN|\\[object /.test(M[k]))bad('menu '+k+' has undefined/NaN');if(/\\p{Extended_Pictographic}/u.test(M[k]))bad('emoji in menu '+k);
+    if((M[k].match(/class="btn tab aa-mode/g)||[]).length!==4||(M[k].match(/aria-selected="true"/g)||[]).length!==1)bad('menu '+k+': four mode buttons, one chosen')}
+  const cnt=(h,re)=>(h.match(re)||[]).length;
+  if(cnt(M.packs,/<section class="art-pack/g)!==ART_PACKS.length||cnt(M.packs,/data-sh="/g)!==SHAPES.length||!/id="newm"/.test(M.packs)||!/id="newg"/.test(M.packs)||cnt(M.packs,/data-k="p:/g)<Object.keys(POLYART).length||!/data-day=/.test(M.packs)||!/id="artgoal"/.test(M.packs))bad('Pictures: the goal, today, the packs, the number pictures, mandalas, windows and animals');
+  if(M.packs.indexOf('art-pack shut')<M.packs.indexOf('id="aa-animal"'))bad('Pictures: packs still shut come last');
+  if(cnt(M.pixel,/data-id="/g)<12||!/id="free"/.test(M.pixel)||!/id="aa-paint"/.test(M.pixel))bad('Pixel Art: the pixel pictures and Block Paint');
+  if(!/id="newn"/.test(M.neon)||!/id="agnew"/.test(M.gallery))bad('Neon and My gallery as before');
+  if(['mandala','glass','animal','classic','shape','packs',undefined].some(t=>AART.tab(t)!=='packs')||AART.tab('paint')!=='pixel'||AART.tab('pixel')!=='pixel'||AART.tab('neon')!=='neon'||AART.tab('gallery')!=='gallery')bad('old tab names must land on their mode');
+  for(const t of ART_TABS)if(/aa-mode/.test(artMenuHTML(t[0])))bad('the old menu must stay as it was (AART.m3 = false brings it back)');
+  // 4. tap help on a small map: the piece under the finger, else the nearest allowed one within reach, else none; slivers
+  const W=40,id=new Int16Array(W*W);for(let y=0;y<W;y++)for(let x=0;x<W;x++)id[y*W+x]=x<10?1:x<12?0:x<14?2:x<16?0:3;
+  const Mp={K:1,W,id,area:new Float32Array([400,80,960]),rin:new Float32Array([5,1,12]),nb:[new Map([[1,40]]),new Map([[0,40],[2,40]]),new Map([[1,40]])],lab:[]};
+  if(AART.snap(Mp,5,20,6,i=>true)!==0||AART.snap(Mp,5,20,6,i=>i==1)!==-1||AART.snap(Mp,8,20,6,i=>i==1)!==1||AART.snap(Mp,11,20,6,i=>i!=1)!==0||AART.snap(Mp,30,20,6,i=>i==0)!==-1)bad('snap: the piece under the tap, else the nearest allowed within reach');
+  if(!AART.thin(Mp,1,1.2)||AART.thin(Mp,0,1.2)||AART.thin(Mp,1,4))bad('thin: a piece under about 5 px across on this screen');
+  if(AART.slivers(Mp,[0],1.2,i=>true).join()!=='1'||AART.slivers(Mp,[0],1.2,i=>false).length||AART.slivers(Mp,[2],4,i=>true).length)bad('slivers: only thin neighbours that are allowed');
+  if(AART.map([{d:'M0 0H9V9H0Z'}])!==null||AART.pat('k','#3b82f6','x')!==''||AART.alive(null,()=>{})!==false)bad('without a screen AART must step aside (no map, no texture, no frame)');
+  return r})()`))();
+  p.push(...o.bad);
+  // sources: every hook asks for AART first, calm mode stops the motion, no endless loops, tokens only in the CSS (G-ART2 checks the file)
+  if(!/function artSparkle\(el,then\)\{if\(artCalm\(\)\|\|!el\)\{then\(\);return\}if\(typeof AART!='undefined'&&AART\.alive\(el,then\)\)return;/.test(a70))p.push('artSparkle: calm first, then AART.alive, then the old sparkles');
+  if(!/function artFillFx\(svg,ids,olds,pt,cx,cy\)\{if\(typeof AART!='undefined'&&AART\.on\)return AART\.fill\(/.test(a70))p.push('artFillFx must hand over to AART.fill only when AART is there');
+  if(!/const m3=typeof AART!='undefined'&&AART\.on&&AART\.m3;/.test(a70))p.push('colorMenu must keep the old menu behind AART.m3');
+  if(!/function shData\(id,old\)\{const s=SHAPES\.find\(x=>x\[0\]==id\);if\(!old&&typeof AART!='undefined'&&AART\.on&&AART\.pic&&AART\.pic\(id\)\)return AART\.data\(id,s\[1\]\);/.test(a72))p.push('shData must keep the first drawings behind AART');
+  if(!/A\.fill = [\s\S]{0,260}if \(calm\(\) \|\| !box/.test(ax)||!/A\.alive = [\s\S]{0,120}if \(!A\.on \|\| calm\(\)/.test(ax))p.push('AART.fill and AART.alive must not move in calm mode');
+  if(!/html\.calm \.aa-live\{display:none\}/.test(css)||!/prefers-reduced-motion:reduce\)\{\.aa-live\{display:none\}\}/.test(css)||!/html\.calm \.pxv canvas\.aa-glide\{transition:none\}/.test(css))p.push('49-game-art.css: calm mode and reduced motion must stop the frame and the glide');
+  if(/setInterval/.test(ax+pics))p.push('AART must not run a timer loop');
+  // the pixel window: whole squares, the edge arrows, squares still 40 px (pxCell is checked in G-ART2)
+  if(!/const whole=a=>AA&&CBN\*cell>a\+\.5\?Math\.max\(cell,Math\.floor\(a\/cell\)\*cell\)/.test(a72)||!/aa-more/.test(a72)||!/\.pxv \.aa-more\.on\{opacity:1\}/.test(css))p.push('the pixel window must show whole squares and say where the picture goes on');
+  // the hub: the fair scene is a strip
+  const hub=rd('css/48-game-hub.css'),hm=/\.gh-hero\{position:relative;height:(\d+)px/.exec(hub);
+  if(!hm||+hm[1]>120)p.push('the hub scene should be a strip of 120 px at the most: '+(hm&&hm[1]));
+  if(/\.gh-hero\{height:1\d\dpx/.test(hub.slice(hub.indexOf('@media'))))p.push('the hub scene must stay a strip on phones and in short landscape');
+  if(!/viewBox="-420 0 1800 180"/.test(rd('js/59-game-hub.js')))p.push('the hub scene should be drawn wide for the strip');
+  return{problems:p,note:o.notes.join('; ')+'; artart '+size+' B'};
+});
+
 // ---- G-04a: Snack Stand (src/js/65-game-snack.js, src/css/49-game-snack.css; games2 part) ----
 run('snack stand G-04a',()=>{
   const p=[],notes=[];
@@ -19212,7 +19291,7 @@ run('snack stand G-04a',()=>{
   notes.push(o.svg.length+' drawings, '+shapes+' shapes, tokens only');
   // 12. plumbing: the games2 part, stopped by view(), the test hook off, the game-time rules, the shared chrome
   if(partOf('65-game-snack.js')!=='games2'||partOf('49-game-snack.css')!=='games2')p.push('Snack Stand must ship in games2.'+BUILD_VER+'.js');
-  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout)
+  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout)
   if(!/if\(typeof snStop=='function'\)snStop\(\)/.test(rd('js/40-view.js')))p.push('view() must stop the day (snStop)');
   if(o.dev!=='{"fast":1}')p.push('SN_DEV test hook must be off: '+o.dev);
   // AUDIO-12: the no-game-time toast is fbSay (fb, and said for non-readers); the "AUDIO-12" check forbids a bare fb(ptWhyNot())

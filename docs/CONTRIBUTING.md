@@ -154,6 +154,9 @@ games2.<VER>.js   the newer Game Room games (G-04a on): every other src/js/NN-ga
                   then  var GAMES2_VER='<VER>';
 petrig.<VER>.js   GFX-PET: the pet rig every Game Room game draws the child's pet with (src/js/59c-petrig.js: PETRIG.make, poses, faces, atlas;
                   its API is at the top of the file), then  var PETRIG_VER='<VER>'; LAZY: one of GAME_PARTS (games had 19 KB left under its warning)
+artart.<VER>.js   HERO-ART: the Art Studio's art and feel (src/js/73-artx.js and 73b-artx-pics.js: AART, paper and crayon grain, the spreading fill, tap help,
+                  the number pictures as line art, a finished picture coming alive, the three-mode menu; its API is at the top of the file;
+                  its CSS is 49-game-art.css in games2), then  var ARTART_VER='<VER>'; LAZY: one of GAME_PARTS
 hillart.<VER>.js  HERO-HILL: Hill Climb's art (src/js/62c-hill-art.js: HART, the worlds' skies, ranges, roadside things, ground, bits, the
                   menu's and the garage's pictures; its API is at the top of the file), then  var HILLART_VER='<VER>'; LAZY: one of GAME_PARTS
 snackart.<VER>.js HERO-SNACK: Snack Stand's art (src/js/65c-snack-art.js: SNART, the rigged animal customers; 65d-snack-places.js: the
@@ -228,7 +231,7 @@ The rule lives in one place, `PARTS` in `tools/build.py`: a file stem and a regu
 - `games3` (G-BB2, v164): Block Builder (`60-blocks.js`, `60-game-blocks.css`), its WebGL renderer `61-bb-gl.js` and (HERO-BB) its living world `61b-bb-hero.js` (`BBH`: the sky, the sea and shore round the world, dust and chips, the landing sound, the child's pet), moved out of `games` when that
   file passed its 400 KB warning (games 419 -> 263 KB). LAZY like the other two, loaded after games2; the games2 rule skips `60-game-blocks.css` by name.
 
-Loaded on demand (P6-02): `LAZY` in `tools/build.py` (`('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'snackart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')`) names the parts that index.html does not load at start, and
+Loaded on demand (P6-02): `LAZY` in `tools/build.py` (`('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')`) names the parts that index.html does not load at start, and
 `LAZY_PARTS` in `src/js/90-app.js` is the same list (the A11b and P6-02 checks compare them). They are built, stamped and precached like
 the others. `partsThen(stems, go)` (90-app.js) is the one way in: when those parts are in it runs `go()` at once; otherwise it draws
 "Getting the games ready..." (a Back button and a drawn disc; `#partwait`), adds one plain `<script src="<stem>.<VER>.js">` per part, one

@@ -247,12 +247,12 @@ const GH = {
     // bunting: four sagging strings, flags grouped by colour into one path per tone
     let str = '';
     const fl = {};
-    for (let k = 0; k < 4; k++) {
+    for (let k = -2; k < 6; k++) { // HERO-ART: the scene is a wide strip now (-420 to 1380): the fair in the middle, more country either side
       const x0 = k * 240, x1 = x0 + 240, cx = x0 + 120, y0 = 6, cy = 46;
       str += `M${x0} ${y0}Q${cx} ${cy} ${x1} ${y0}`;
       for (let i = 1; i < 12; i++) {
         const t = i / 12, x = (1 - t) * (1 - t) * x0 + 2 * t * (1 - t) * cx + t * t * x1, y = (1 - t) * (1 - t) * y0 + 2 * t * (1 - t) * cy + t * t * y0;
-        const h = hues[(i + k * 2) % hues.length];
+        const h = hues[(i + k * 2 + 12) % hues.length];
         fl[h] = fl[h] || ['', ''];
         fl[h][0] += ghPts([[x - 7, y], [x + 7, y], [x, y + 15]]);
         fl[h][1] += ghPts([[x, y], [x + 7, y], [x, y + 15]]);
@@ -314,17 +314,20 @@ const GH = {
     // hills, bushes and the ground
     let trees = '';
     for (const [x, y, s] of [[34, 138, .9], [92, 134, .7], [150, 138, 1], [300, 134, .8], [452, 140, .6], [672, 136, .9], [700, 140, .6],
-      [812, 134, 1], [866, 138, .7], [930, 134, .9]]) trees += ghTree(x, y, s);
+      [812, 134, 1], [866, 138, .7], [930, 134, .9], [-372, 136, 1], [-196, 138, .8], [1084, 136, .9]]) trees += ghTree(x, y, s); // three more out in the country
     let tufts = '';
-    for (let x = 12; x < 960; x += 37) tufts += `M${x} ${166 + (x % 3) * 3}l-2 -6M${x + 3} ${166 + (x % 3) * 3}v-7M${x + 6} ${166 + (x % 3) * 3}l2 -6`;
-    return `<svg class="art gh-scene" viewBox="0 0 960 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">` +
+    for (let x = -395; x < 1380; x += 37) tufts += `M${x} ${166 + (x % 3) * 3}l-2 -6M${x + 3} ${166 + (x % 3) * 3}v-7M${x + 6} ${166 + (x % 3) * 3}l2 -6`;
+    // the land runs on either side: each rolling line once more as its mirror image about the left edge and about the right edge
+    const land = d => { const m = ax => d.replace(/([MQTH])([-\d. ]+)/g, (q, c, a) => c + a.trim().split(' ').map((v, i) => (c == 'H' || i % 2 == 0 ? gh1(ax - v) : v)).join(' ')); return d + m(0) + m(1920); };
+    return `<svg class="art gh-scene" viewBox="-420 0 1800 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">` +
       ghSun(332, 30, 13) + ghCloud(108, 42, 1) + ghCloud(528, 30, .9) + ghCloud(888, 40, 1.1) + ghCloud(690, 70, .7) +
-      hot(212, 62, 'v') + hot(780, 56, 'c') +
-      ghP('M0 122Q50 98 110 112T230 104T350 100T470 108T590 102T710 106T830 100T960 108V180H0Z', 'g1') + trees +
-      ghP('M0 146Q70 132 150 142T300 138T450 144T600 138T750 144T900 140T960 142V180H0Z', 'g2') +
-      ghP('M0 150Q70 136 150 146T300 142T450 148T600 142T750 148T900 144T960 146V180H0Z', 'g') +
-      ghL('M0 150Q70 136 150 146T300 142T450 148T600 142T750 148T900 144T960 146', 'g1', 2.4, .9) + ghL(tufts, 'g2', 1.6, .8) +
-      stall(248, 'b') + stall(740, 'g') + wheel + tent + balloons + ghL(str, 'e3', 1.4) + flags + '</svg>';
+      ghCloud(-318, 40, 1.1) + ghCloud(1300, 38, 1) +
+      hot(212, 62, 'v') + hot(780, 56, 'c') + hot(-262, 56, 'o') + hot(1196, 62, 'p') +
+      ghP(land('M0 122Q50 98 110 112T230 104T350 100T470 108T590 102T710 106T830 100T960 108V180H0Z'), 'g1') + trees +
+      ghP(land('M0 146Q70 132 150 142T300 138T450 144T600 138T750 144T900 140T960 142V180H0Z'), 'g2') +
+      ghP(land('M0 150Q70 136 150 146T300 142T450 148T600 142T750 148T900 144T960 146V180H0Z'), 'g') +
+      ghL(land('M0 150Q70 136 150 146T300 142T450 148T600 142T750 148T900 144T960 146'), 'g1', 2.4, .9) + ghL(tufts, 'g2', 1.6, .8) +
+      ghTree(962, 160, 1.2) + stall(248, 'b') + stall(740, 'g') + wheel + tent + balloons + ghL(str, 'e3', 1.4) + flags + '</svg>';
   },
 
   // the game-time ticket (300 x 104): an orange ticket with a star stub and a cream face for the time (grey when there is none)

@@ -78,3 +78,68 @@ html.calm .art-shine{display:none}
 .art-acts #ghrt.on .ic{color:var(--danger)}
 .art-mode.s-read{background:var(--read-tint)}.art-mode.s-es{background:var(--math-tint)}
 .art-mrow.s-math{background:var(--star-tint)}.art-mrow.s-es{background:var(--es-tint)}
+/* ---- HERO-ART (AART, src/js/73-artx.js): paper grain over the page, the three-mode menu, the pixel window's edges, a finished
+   picture coming alive in a frame. Tokens only; motion is transform and opacity, two seconds at most, none in calm mode. ---- */
+.aa-paper{position:relative}
+.aa-paper::after{content:'';position:absolute;inset:0;border-radius:inherit;background-image:var(--aa-paper);background-size:128px 128px;pointer-events:none;z-index:2}
+.shwrap.aa-paper svg{background:var(--ill-cream-1)}
+.aa-pic .shl{paint-order:stroke;stroke:var(--ill-cream-1);stroke-width:3px;stroke-linejoin:round}
+/* the modes: three big picture buttons and My gallery */
+.aa-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:var(--s-2);max-width:960px;margin:var(--s-2) auto;flex-wrap:nowrap;width:100%}
+.aa-modes .btn.tab.aa-mode{display:flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:var(--tap-pk);padding:var(--s-1) var(--s-3);border-radius:var(--r-card);
+  font-family:var(--font-display);font-size:var(--fs-4);font-weight:700;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft)}
+.aa-modes .btn.tab.aa-mode.on{background:var(--read-tint);color:var(--ink);box-shadow:inset 0 0 0 3px var(--read),0 4px 0 var(--read)}
+.aa-mi{width:44px;height:44px;flex:none;display:block}
+.aa-modes .aa-m-gallery{font-size:var(--fs-3);padding:var(--s-1) var(--s-4)}
+.aa-sec{margin-top:var(--s-4)}
+.aa-h{display:flex;align-items:center;gap:var(--s-2)}
+.aa-menu .art-pk{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+@media (max-width:560px){
+  .aa-modes{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .aa-modes .btn.tab.aa-mode{flex-direction:column;gap:2px;font-size:var(--fs-2);padding:6px 2px;line-height:1.15}
+  .aa-modes .aa-m-gallery{font-size:var(--fs-2);padding:6px 2px}
+  .aa-mi{width:38px;height:38px}
+}
+/* the pixel window shows whole squares; a soft edge and an arrow say where the picture goes on */
+.pxv .aa-more{position:absolute;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity var(--t) var(--ease);z-index:1;color:var(--ink)}
+.pxv .aa-more.on{opacity:1}
+.pxv .aa-more i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--surface);box-shadow:0 2px 0 var(--ledge-soft),0 4px 10px var(--drop)}
+.pxv .aa-more.b{left:0;right:0;bottom:0;height:40px;background:linear-gradient(var(--hi-0) 40%,var(--wash))}
+.pxv .aa-more.t{left:0;right:0;top:0;height:40px;background:linear-gradient(var(--wash),var(--hi-0) 60%)}
+.pxv .aa-more.r{top:0;bottom:0;right:0;width:44px;background:linear-gradient(90deg,var(--hi-0),var(--wash))}
+.pxv .aa-more.l{top:0;bottom:0;left:0;width:44px;background:linear-gradient(90deg,var(--wash),var(--hi-0))}
+.pxv .aa-more.t svg{transform:rotate(180deg)}.pxv .aa-more.r svg{transform:rotate(-90deg)}.pxv .aa-more.l svg{transform:rotate(90deg)}
+.pxv canvas.aa-glide{transition:transform var(--t-slow) var(--ease)}
+html.calm .pxv canvas.aa-glide{transition:none}
+@media (prefers-reduced-motion:reduce){.pxv canvas.aa-glide{transition:none}}
+/* a finished picture comes alive: it lifts into a frame in the middle of the screen, its parts move, sparkles; then the end card */
+.aa-live{position:fixed;inset:0;z-index:80;pointer-events:none;transition:opacity var(--t-slow) var(--ease)}
+.aa-live::before{content:'';position:absolute;inset:0;background:var(--wash);animation:aa-in var(--t-slow) var(--ease) both}
+.aa-live.out{opacity:0}
+.aa-lf{position:absolute;animation:aa-lift 2s var(--ease) both}
+.aa-fr{position:absolute;inset:0}
+.aa-fr::before{content:'';position:absolute;inset:-13px;border-radius:var(--r-btn);background:var(--ill-brown);box-shadow:inset 0 0 0 4px var(--ill-brown-2),inset 0 0 0 7px var(--ill-brown-1),0 12px 26px var(--drop);animation:aa-in var(--t-slow) var(--ease) .2s both}
+.aa-pp{position:absolute;inset:0;border-radius:6px;overflow:hidden;background:var(--ill-cream-1)}
+.aa-pp>svg,.aa-pp>canvas{display:block;width:100%;height:100%}
+.aa-pp::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,var(--hi-0) 35%,var(--hi) 50%,var(--hi-0) 65%);transform:translateX(-120%);animation:art-shine var(--t-xl) var(--ease) .9s both}
+.aa-kn .aa-pp{background:var(--ill-ink)}
+.aa-sp{position:absolute;transform:translate(-50%,-50%) scale(0);animation:art-pop var(--t-cele) var(--ease) both}
+@keyframes aa-in{from{opacity:0}to{opacity:1}}
+@keyframes aa-lift{0%{transform:none}20%{transform:translate(var(--dx),var(--dy)) scale(calc(var(--sc)*1.06)) rotate(-3deg)}30%,100%{transform:translate(var(--dx),var(--dy)) scale(var(--sc)) rotate(-1.5deg)}}
+.aa-live .aa-eye{transform-box:fill-box;transform-origin:center;animation:aa-blink 2s linear both}
+@keyframes aa-blink{0%,36%,44%,68%,76%,100%{transform:none}40%,72%{transform:scaleY(.08)}}
+.aa-live :is(.aa-wave,.aa-flap,.aa-flapl,.aa-flapr,.aa-nod,.aa-sway){animation:aa-wave 1.5s ease-in-out .45s both;--a:9deg}
+.aa-live .aa-flapr{--a:-10deg}.aa-live .aa-flapl{--a:10deg}.aa-live .aa-flap{--a:-7deg}.aa-live .aa-nod{--a:5deg}.aa-live .aa-sway{--a:4deg}
+.aa-live .aa-eye.aa-nod{animation:aa-wave 1.5s ease-in-out .45s both;transform-box:view-box}
+@keyframes aa-wave{0%,100%{transform:none}17%,50%,83%{transform:rotate(var(--a))}33%,67%{transform:rotate(calc(var(--a)*-.7))}}
+.aa-live :is(.aa-bob,.aa-drift){animation:aa-bob 1.5s ease-in-out .45s both}
+.aa-live .aa-drift{--bx:7px;--by:0px}
+@keyframes aa-bob{0%,100%{transform:none}25%,75%{transform:translate(var(--bx,0px),var(--by,-5px))}50%{transform:translate(calc(var(--bx,0px)*-.6),calc(var(--by,-5px)*-.4))}}
+.aa-live .aa-tw{animation:aa-tw 1.5s ease-in-out .3s both}
+@keyframes aa-tw{0%,100%{transform:none;opacity:1}25%,75%{transform:scale(1.25) rotate(18deg);opacity:.75}50%{transform:scale(.9)}}
+.aa-live .aa-flame{animation:aa-flame 1.6s ease-in-out .3s both}
+@keyframes aa-flame{0%,100%{transform:none}20%,60%{transform:scaleY(1.22)}40%,80%{transform:scaleY(.88)}}
+.aa-kt .aa-pp>svg,.aa-kb .aa-pp>canvas,.aa-kn .aa-pp>canvas{animation:aa-breathe 1.5s ease-in-out .45s both}
+@keyframes aa-breathe{0%,100%{transform:none}30%{transform:scale(1.05) rotate(2deg)}65%{transform:scale(1.03) rotate(-2deg)}}
+html.calm .aa-live{display:none}
+@media (prefers-reduced-motion:reduce){.aa-live{display:none}}
