@@ -21,7 +21,9 @@
    behind the road that fade into the sky and a foreground strip; a new distance road every day (hcSeed) and today's drive
    (hcDay: one open world, a twist, a gold flag at 250 m, +30 bolts the first time a day, no streak); a calm music loop per world
    (hcMusic); a buzz on a crash or a flip (hcBuzz); garage level 2 (HC_T2: rims, trails, toppers, open from 30 stars) and a
-   "save for" line on the menu (hcSaveLine). */
+   "save for" line on the menu (hcSaveLine).
+   HERO-HILL-PLAY (owner decision 2026-12-01) changed the rules above: the stars are the goal, three hidden stars and a target
+   time; Gas tips the nose down in the air; fuel can end a stage drive; help softens. Told in 62d-hill-play.js. */
 /* truck sound pack */
 const ENG={jeep:[46,'sawtooth',0],buggy:[64,'sawtooth',0],monster:[33,'sawtooth',5],bike:[82,'square',0],tractor:[28,'square',9],bus:[37,'sawtooth',3]};
 const hs=()=>S.sound&&(S.hcSnd||0)<2;
@@ -72,36 +74,36 @@ const SOFT={mud:{grip:.38,drag:.996,c:'n3',c2:'n2',label:'MUD'},sand:{grip:.5,dr
 // and a held gas still wins. E marks the jump for the child: a road sign with the gas pedal crossed out, yellow stripes up the
 // ramp, and the gas pedal's own ring while the car is on them (hcEaseAt). A flip starts again at the checkpoint 10 m before the ramp.
 const HC_ST=[
-  [['m1','First Hills',['flag'],[['bolts',20],['stop']],'day','f12 $5 h30,2.5 f6 c f10 E k3.5 d12,3 $5 f12 h36,3.5 L6 f8 c w48,1,4 $8 f6 F h44,5.2 $5 f8 v26,2 $4 f12'],
-   ['m2','Muddy Puddles',['flag'],[['time',19],['stop']],'day','f12 m18 $5 f22 h40,4 c f6 m26 v34,2 $6 f10 u22,4 $5 L5 f12 d26,4 m18 $5 f20 F w42,1.2,3 $6 f12'],
-   ['m3','Over the Pond',['flag'],[['star'],['nocrash']],'day','f12 $5 h30,3 f8 b26 $8 f10 c o16 $4 f12 A f2 p4 $4 f10 h40,5 $6 f6 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f9 $5 f12'],
-   ['m4','Farm Delivery',['cargo',3],[['crates'],['stop']],'dusk','f14 $5 h40,3 f10 c w44,1,3 $6 f10 b22 $5 f8 h44,4 c F L6 f12 v36,2.5 $6 f12 u22,3 $5 f16'],
-   ['m5','Rolling Rollers',['coins',30],[['air',1],['star']],'day','f12 $8 w60,1.6,4 $8 c f8 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $5 f5 w60,2,4 $8 F f8 c h50,5 $6 f6 A f2 p5 $5 f12 w50,1.4,4 $8 f12']],
-  [['d1','Dune Sea',['flag'],[['bolts',25],['stop']],'day','f12 m30 $5 h50,5 $6 f8 h60,6 c m22 $6 f8 w60,2,3 F $6 h50,5 $5 L5 f8 m20 h40,4 $5 f14'],
-   ['d2','Cactus Canyon',['flag'],[['time',18],['star']],'day','f12 r3 f10 $5 u26,5 f10 r2 $4 d26,5 c $6 f8 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f5 r4 F $6 h44,4 f10 r2 $5 f14'],
-   ['d3','Oasis Jumps',['flag'],[['stop'],['air',1]],'dust','f6 L5 f6 $5 h32,3 f8 A f2 p5 $4 f12 c o18 $5 f12 k4.5 $5 f18 A f2 p6 $4 f12 c F $6 h50,5 f8 A f2 p4 $4 f14'],
-   ['d4','Camel Post',['cargo',2],[['crates'],['stop']],'dusk','f14 m16 $5 h44,4 f10 c w50,1.4,3 $6 f8 r2 f10 b24 $5 c F h56,5 $6 L6 f10 m20 v40,3 $5 f16'],
-   ['d5','Starry Dunes',['coins',30],[['perfect',1],['star']],'night','f12 $6 h46,4 $6 f8 w56,1.8,3 $8 c k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 $5 f7 h60,6 $6 F f10 c w60,2,4 $8 f8 A f2 p5 $5 f10 h40,4 $6 f14']],
-  [['j1','River Fords',['flag'],[['stop'],['time',18]],'day','f12 $5 o14 f10 h40,4 $6 c o20 $5 f10 m20 h36,3.5 $5 f8 F o16 $5 L5 f10 w44,1.4,3 $6 f14'],
-   ['j2','Log Bridges',['flag'],[['star'],['nocrash']],'rain','f12 $5 b20 f10 h40,4 c $6 b30 $6 f10 A f2 p5 $4 f40 k3.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f7 c F b24 $6 f10 h44,4.5 $5 f14'],
-   ['j3','Monkey Hills',['coins',30],[['air',1],['star']],'day','f12 $8 w70,2.4,4 $8 f8 c h60,7 $6 f8 F w70,2.6,4 $8 c k3.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $5 f7 w60,2,4 $8 f14'],
-   ['j4','Banana Run',['cargo',3],[['crates'],['stop']],'dusk','f14 $5 m16 h40,3.5 f10 c o16 $5 f10 w50,1.2,4 $6 c F b26 $5 f10 u24,4 m14 $5 L5 f10 d24,4 f16'],
-   ['j5','Waterfall Climb',['flag'],[['stop'],['star']],'rain','f12 $5 u30,6 f8 $5 u30,6 f6 c F $6 h40,4 f8 A f2 p6 $4 f12 c u34,7 $5 f10 k3 S5 f20 d40,8 $6 L5 f8 o16 $5 f14']],
-  [['s1','Icy Slopes',['flag'],[['bolts',22],['stop']],'snow','f12 i14 $5 h40,4 f10 i20 $6 f10 c w50,1.2,3 $6 i16 f10 F h44,4.5 $5 L5 f8 i22 $5 f14'],
-   ['s2','Frozen Lake',['flag'],[['time',17],['star']],'day','f12 $5 i40 f40 c $6 h40,4 f8 A f2 p5 $4 f10 i30 F f30 $6 c k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f7 i20 h36,3 $5 f14'],
-   ['s3','Snowball Jumps',['coins',30],[['star'],['air',2]],'day','f12 $5 k3.5 $5 f18 k4 $5 f20 c h44,4 F $6 k4.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $6 f13 c w50,1.6,3 $8 k4 $5 f18 h40,4 $6 f14'],
-   ['s4','Mountain Post',['cargo',3],[['crates'],['stop']],'snow','f14 $5 u30,5 f10 i14 $5 c h40,4 f10 F w44,1.2,3 $6 c b24 $5 u30,5 L5 f10 i16 d30,5 $6 f16'],
-   ['s5','Northern Lights',['flag'],[['nocrash'],['star']],'night','f12 $5 h44,4 i16 f10 c $6 o14 f10 A f2 p5 $4 f12 F w50,1.6,3 $6 c k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f7 i20 h50,5 $6 f14']],
-  [['v1','Ash Road',['flag'],[['stop'],['time',17]],'ash','f12 m20 $5 h44,4.5 f8 r3 $5 c m24 $6 w50,1.6,3 F f8 h50,5 $5 r2 f10 m20 $5 L5 f14'],
-   ['v2','Lava Leaps',['flag'],[['nocrash'],['star']],'day','f12 $5 h30,3 f8 A f2 p5 $4 f12 c $5 h40,4 A f2 p6 $4 f40 F c k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f7 A f2 p5 $4 f10 h40,4 $5 f14'],
-   ['v3','Rumble Rocks',['coins',28],[['air',1],['stop']],'day','f12 r4 $5 f8 h40,4 $6 c r3 f10 k3 $5 f16 F r4 $6 c w60,2,4 $8 L5 f8 r3 $5 f14'],
-   ['v4','Hot Delivery',['cargo',2],[['crates'],['stop']],'dusk','f14 $5 m16 h44,4 f10 c b26 $5 f8 r2 F f10 u30,5 $5 c d30,5 m18 L5 f10 b20 $5 f16'],
-   ['v5','Crater Rim',['flag'],[['star'],['nocrash']],'ash','f12 $5 u36,7 f8 $5 h40,4 c F A f2 p6 $4 f12 u40,8 $6 f8 k3.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f9 c d40,8 r3 $5 F w50,1.8,3 $6 f14']],
-  [['o1','Moon Walk',['flag'],[['bolts',18],['stop']],'day','f12 $5 h50,4 $5 f10 w60,2,3 $6 c F h60,6 $6 L5 f10 r3 $5 f14'],
-   ['o2','Crater Hops',['flag'],[['time',19],['star']],'day','f12 $5 f6 p6 $4 f14 c h50,5 $5 p7 $4 f30 F c k3 f1 d3,1.5 S0.5 d2,1 f1 u5,2.5 f12 p6 $4 f14'],
-   ['o3','Space Rocks',['coins',25],[['air',2],['stop']],'day','f6 L5 f6 r3 $5 f10 k3 $6 f24 c w70,2.4,3 $8 F r4 $5 c k4 $6 f26 h60,6 $6 f14'],
-   ['o4','Moon Base Post',['cargo',3],[['crates'],['stop']],'day','f14 $5 h50,4 L5 f10 c p6 $4 f14 r3 F $5 c w60,2,3 $6 f10 p5 $4 f16'],
-   ['o5','Earthrise',['flag'],[['star'],['time',27]],'day','f12 $5 k3 $5 f22 c h60,7 $6 p7 $4 f14 F c u40,7 $5 k4 f1 d3,1.5 S0.5 d2,1 f1 u5,2.5 f14 c d40,7 p6 $4 f10 w50,2,3 $6 f14']]];
+  [['m1','First Hills',['flag'],[['star'],['time',14]],'day','f12 $5 h30,2.5 f4 S1.6 f6 c E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $5 f12 h36,3.5 f12 L6 f8 c w48,1,4 $8 f6 F h44,5.2 $5 f8 k3 $4 f16 v26,2 $4 f12'],
+   ['m2','Muddy Puddles',['flag'],[['star'],['time',14]],'day','f12 m18 $5 f20 G k3.5 f4 S5.2 f20 c f6 k3 $4 f18 m16 v30,2 $6 f12 L5 f10 u22,4 $5 f8 k3 f16 d26,4 c m14 $5 f8 F E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $6 f12'],
+   ['m3','Over the Pond',['flag'],[['star'],['time',16]],'day','f12 $5 h30,3 f8 b26 $8 f10 c o16 $4 f10 G k3 f4 F4.2 f24 A f2 p4 $4 f12 h40,5 $6 f12 L5 f6 c E f18 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f8 k3.5 f4 S5.2 f20 $5 f10'],
+   ['m4','Farm Delivery',['cargo',3],[['star'],['time',17]],'dusk','f14 $5 h40,3 f10 c w44,1,3 $6 E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f6 b22 $5 f8 h44,4 c F f12 L6 f12 v36,2.5 $6 f10 G k3 f4 S4.2 f18 u22,3 $5 f16'],
+   ['m5','Rolling Rollers',['coins',30],[['star'],['time',18]],'day','f12 $8 w60,1.6,4 $8 c E f18 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 $5 f5 w60,2,4 $8 f8 c G k3.5 f4 S5.2 f20 F h50,5 $6 f12 L5 f8 A f2 p5 $5 f12 w50,1.4,4 $8 f12']],
+  [['d1','Dune Sea',['flag'],[['star'],['time',16]],'day','f12 m24 $5 h50,5 $6 f8 k3 f4 S4.2 f18 h60,6 c m18 $6 f12 L5 f8 w60,2,3 F $6 h50,5 $5 E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 m16 $5 f14'],
+   ['d2','Cactus Canyon',['flag'],[['star'],['time',14]],'day','f12 r3 f10 $5 u26,5 f8 k3.5 f4 S5.2 f20 r2 $4 d26,5 c F $6 f10 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f5 r3 $6 h44,4 f12 L5 f8 r2 $5 f14'],
+   ['d3','Oasis Jumps',['flag'],[['star'],['time',15]],'dust','f6 L5 f6 $5 h32,3 f8 k3 $4 f20 c o18 $5 f12 k4.5 f4 S5.8 f34 F A f2 p6 $4 f12 c $6 h50,5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f12 k3 $4 f22'],
+   ['d4','Camel Post',['cargo',2],[['star'],['time',17]],'dusk','f14 m16 $5 h44,4 f10 c w50,1.4,3 $6 f8 r2 f14 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f6 b24 $5 c F h56,5 $6 f12 L6 f10 m20 v40,3 $5 f8 k3 f4 S4.2 f18'],
+   ['d5','Starry Dunes',['coins',30],[['star'],['time',18]],'night','f12 $6 h46,4 $6 f8 w56,1.8,3 $8 c f10 k3 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 $5 f7 h60,6 $6 F f12 c L5 f6 w60,2,4 $8 f8 k3.5 f4 S5.2 f20 A f2 p5 $5 f12 $6 f8']],
+  [['j1','River Fords',['flag'],[['star'],['time',15]],'day','f12 $5 o14 f10 h40,4 $6 c o20 $5 f8 k3 f4 S4.2 f18 m20 h36,3.5 $5 f8 F o16 $5 f12 L5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 w44,1.4,3 $6 f14'],
+   ['j2','Log Bridges',['flag'],[['star'],['time',15]],'rain','f12 $5 b20 f10 h40,4 c $6 b30 $6 f12 L5 f8 o14 $4 f14 k3.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f7 c F b24 $6 f10 k3 f4 S4.2 f18 h44,4.5 $5 f14'],
+   ['j3','Monkey Hills',['coins',30],[['star'],['time',17]],'day','f12 $8 w70,2.4,4 $8 f8 c h60,7 $6 f8 F w70,2.6,4 $8 c f10 k3.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 $5 f12 L5 f6 k3.5 f4 S5.2 f20 w60,2,4 $8 f14'],
+   ['j4','Banana Run',['cargo',3],[['star'],['time',16]],'dusk','f14 $5 m16 h40,3.5 f10 c o16 $5 f8 k3 f4 S4.2 f18 w50,1.2,4 $6 c F b26 $5 f10 u24,4 m14 $5 f12 L5 f10 d24,4 f10 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f12'],
+   ['j5','Waterfall Climb',['flag'],[['star'],['time',18]],'rain','f12 $5 u30,6 f8 $5 u30,6 f6 c $6 h40,4 f8 F A f2 p6 $4 f12 c u34,7 $5 f10 k3 f4 S4.2 f18 d40,8 $6 f14 L5 f8 o16 $5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f12']],
+  [['s1','Icy Slopes',['flag'],[['star'],['time',12]],'snow','f12 i14 $5 h40,4 f10 i20 $6 f8 k3 f4 S4.2 f18 c w50,1.2,3 $6 i16 f10 F h44,4.5 $5 f14 L5 f8 i22 $5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f12'],
+   ['s2','Frozen Lake',['flag'],[['star'],['time',13]],'day','f12 $5 i40 f32 L5 f8 c $6 h40,4 f8 b20 $4 f6 i30 F f24 k3.5 f4 S5.2 f20 $6 c f6 k3 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f7 i20 h36,3 $5 f14'],
+   ['s3','Snowball Jumps',['coins',30],[['star'],['time',14]],'day','f12 $5 k3.5 $5 f18 k3 f4 S4.2 f18 c h44,4 F $6 f10 k4.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $6 f13 c w50,1.6,3 $8 f12 L5 f6 k4 $5 f18 h40,4 $6 f14'],
+   ['s4','Mountain Post',['cargo',3],[['star'],['time',15]],'snow','f14 $5 u30,5 f10 i14 $5 c h40,4 f10 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 F w44,1.2,3 $6 c b24 $5 u30,5 f8 L5 f10 i16 d30,5 $6 f8 k3 f4 S4.2 f18'],
+   ['s5','Northern Lights',['flag'],[['star'],['time',15]],'night','f12 $5 h44,4 i16 f10 c $6 o14 f8 k3.5 f4 S5.2 f20 A f2 p5 $4 f12 F w50,1.6,3 $6 c f10 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f7 i20 f14 L5 f6 h50,5 $6 f14']],
+  [['v1','Ash Road',['flag'],[['star'],['time',16]],'ash','f12 m20 $5 h44,4.5 f8 r3 $5 c m24 $6 f6 k3 f4 S4.2 f18 w50,1.6,3 F f8 h50,5 $5 r2 f14 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f6 m14 $5 f12 L5 f10'],
+   ['v2','Lava Leaps',['flag'],[['star'],['time',17]],'day','f12 $5 h30,3 f10 L5 f8 A f2 p5 $4 f12 c $5 h40,4 f10 k3.5 f4 S5.2 f20 F c A f2 p6 $4 f22 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f20 A f2 p5 $4 f10 h40,4 $5 f14'],
+   ['v3','Rumble Rocks',['coins',28],[['star'],['time',14]],'day','f12 r4 $5 f8 h40,4 $6 c r3 f10 k3 f4 S4.2 $5 f18 F r4 $6 c w60,2,4 $8 f12 L5 f8 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 r3 $5 f14'],
+   ['v4','Hot Delivery',['cargo',2],[['star'],['time',14]],'dusk','f14 $5 m16 h44,4 f10 c b26 $5 f8 r2 F f12 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 u30,5 $5 c d30,5 m18 f12 L5 f10 k3 f4 S4.2 f18 b20 $5 f16'],
+   ['v5','Crater Rim',['flag'],[['star'],['time',19]],'ash','f12 $5 u36,7 f8 $5 h40,4 c A f2 p6 $4 f12 F u40,8 $6 f10 k3.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f9 c f8 L5 f6 d40,8 r3 $5 f10 k3.5 f4 S5.2 f20 w50,1.8,3 $6 f14']],
+  [['o1','Moon Walk',['flag'],[['star'],['time',16]],'day','f12 $5 h50,4 $5 f10 k3 f12 S8 f30 w60,2,3 $6 c F h60,6 $6 f18 L5 f10 r3 $5 f18 k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f14'],
+   ['o2','Crater Hops',['flag'],[['star'],['time',15]],'day','f12 $5 f6 p6 $4 f14 c h50,5 $5 p7 $4 f24 L5 f12 F c k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f24 k3 f12 S8 f36 p6 $4 f20'],
+   ['o3','Space Rocks',['coins',25],[['star'],['time',17]],'day','f6 L5 f6 r3 $5 f10 k3 f12 S8 $6 f30 c w70,2.4,3 $8 F r4 $5 c k4 $6 f34 h60,6 $6 f18 k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f14'],
+   ['o4','Moon Base Post',['cargo',3],[['star'],['time',18]],'day','f14 $5 h50,4 f8 L5 f10 c f8 k3 f12 S8 f30 p6 $4 f14 r3 F $5 c w60,2,3 $6 f14 k3 f1 d3,1.5 S0.5 d2,1 f1 u5,2.5 f32 p5 $4 f20'],
+   ['o5','Earthrise',['flag'],[['star'],['time',18]],'day','f24 $5 k3 f12 S8 $5 f30 c h60,7 $6 p7 $4 f14 F c u40,7 $5 f12 k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f16 c f8 L5 f6 d40,7 p6 $4 f10 w50,2,3 $6 f14']]];
 const HC_SPW=5; // stages per world
 const hcStage=id=>{for(let w=0;w<HC_ST.length;w++){const i=HC_ST[w].findIndex(s=>s[0]==id);if(i>=0)return{w,i,s:HC_ST[w][i]}}return null};
 
@@ -127,7 +129,7 @@ const HC_OLDPAINT={ef4444:'r','3b82f6':'b','22c55e':'g',f59e0b:'o',ec4899:'p',a8
 // the numbers an upgrade sets (also used by the garage lines and tools/test.js)
 function hcSpec(vk,up){const V=VEH[vk]||VEH.jeep,u=Object.assign({engine:0,tires:0,susp:0,tank:0},up);
   return{R:V.R,L:V.L,acc:(820+u.engine*150)*V.acc,maxV:(420+u.engine*75)*V.maxV,grip:(.9+u.tires*.12)*V.grip,tireUp:u.tires,lift:(5+u.engine*.12)*V.lift,
-    susp:u.susp,drop:640+u.susp*110,tankSec:17+u.tank*9}}
+    susp:u.susp,drop:640+u.susp*110,tankSec:17+u.tank*9,tankSt:HC_TANK*(1+u.tank*.12)}}
 
 /* ---- the save: S.garage (by id with defaults; old saves keep bolts, bests, vehicles, upgrades, paint) ---- */
 const HC_OLDNEED={desert:300,snow:600,jungle:450,volcano:750,city:1050,moon:900}; // the old free-drive unlocks (kept: nothing that was open closes)
@@ -141,6 +143,10 @@ function garageS(){const g=S.garage||(S.garage={});
   for(const k of Object.keys(g.paints))if(k[0]=='#'){const r=HC_OLDPAINT[k.slice(1).toLowerCase()];if(r)g.paints[r]=1;delete g.paints[k]}
   g.paints.r=1;if(!PAINTS.some(p=>p[0]==g.paint)||!g.paints[g.paint])g.paint='r';
   if(!g.st||typeof g.st!='object')g.st={};for(const k of Object.keys(g.st)){const v=Math.floor(+g.st[k]||0)&7;if(!hcStage(k)||!v)delete g.st[k];else g.st[k]=v}
+  // HERO-HILL-PLAY: an older save keeps each first star and its star count as a key (os); sv 2: the new stars (62d-hill-play.js)
+  if(g.sv!==2){let n=0;for(const k of Object.keys(g.st)){n+=hcBits(g.st[k]);g.st[k]=1}if(n>0)g.os=Math.max(g.os>0?Math.floor(g.os):0,n);g.sv=2}
+  if(g.os!=null&&!(g.os>=1&&g.os<=90&&Number.isInteger(g.os)))delete g.os;
+  for(const f of['bt','gh']){if(!g[f]||typeof g[f]!='object'||Array.isArray(g[f]))g[f]={};for(const k of Object.keys(g[f])){const v=g[f][k];if(!hcStage(k)||(f=='bt'?!(v>0&&v<1e4):typeof v!='string'||v.length>1500||v.length%5))delete g[f][k]}}
   // old missions (v155 and before): a mission done but not claimed pays its bolts once; missions are per stage now
   if(Array.isArray(g.missions)){for(const m of g.missions)if(m&&m.done&&m.r>0)g.bolts+=Math.floor(m.r);g.missions=[]}
   if(g.easy!==true&&g.easy!==false)delete g.easy;
@@ -162,9 +168,11 @@ const hcStars=id=>hcBits((garageS().st[id])||0);
 const hcWStars=w=>HC_ST[w].reduce((a,s)=>a+hcStars(s[0]),0);
 const hcTot=()=>HC_ST.reduce((a,_,w)=>a+hcWStars(w),0);
 const hcMax=()=>HC_ST.length*HC_SPW*3;
+// what opens worlds, the Hop and garage level 2: the stars won, or the stars an older save had (never fewer than it had)
+const hcKey=()=>Math.max(hcTot(),garageS().os||0);
 // a world was open in an old save: old level stars there, or its old free-drive distance reached
 function hcOldOpen(id){const g=garageS(),lv=g.lv&&g.lv[id];if(Array.isArray(lv)&&lv.some(v=>v>0))return true;const n=HC_OLDNEED[id];return n?Math.max(0,...HCW.map(W=>g.best[W.id]||0))>=n:false}
-function hcWOpen(w){if(w==0)return true;const W=HCW[w];if(!W)return false;if(W.dist)return hcWOpen(4);return hcTot()>=HC_NEED[w]||hcOldOpen(W.id)||HC_ST[w].some(s=>hcStars(s[0])>0)}
+function hcWOpen(w){if(w==0)return true;const W=HCW[w];if(!W)return false;if(W.dist)return hcWOpen(4);return hcKey()>=HC_NEED[w]||hcOldOpen(W.id)||HC_ST[w].some(s=>hcStars(s[0])>0)}
 function hcSOpen(w,i){return hcWOpen(w)&&(i==0||hcStars(HC_ST[w][i-1][0])>0||hcStars(HC_ST[w][i][0])>0)}
 /* ---- G-FEEL1: driving help, a dial of 4 levels (HC_AS) in place of the old Easy driving switch. 3 is the old Easy driving, 0 the
    old Easy off. Per level: air (how hard the pedals spin the car in the air), lift (how hard the gas lifts the nose), lvl (the
@@ -177,10 +185,12 @@ function hcSOpen(w,i){return hcWOpen(w)&&(i==0||hcStars(HC_ST[w][i-1][0])>0||hcS
    one for each world with HC_AS_DOWN stars or more, and steps up by one (S.garage.asu, at most 3) after HC_AS_CR crashes between two
    checkpoints in a drive or after HC_AS_RS struggling drives in a row on a stage (quit without the flag, or 3 crashes or more,
    S.garage.asf {s: stage id, n}); a clean win (at most one restart) steps it back down by one. ---- */
-const HC_AS=[{air:1,lift:1,lvl:0,free:0,wh:0,tc:0,soft:0,ball:0,save:0},
-  {air:1,lift:1,lvl:0,free:.07,wh:0,tc:0,soft:60,ball:0,save:1},
-  {air:.7,lift:.85,lvl:.02,free:.05,wh:.01,tc:.5,soft:130,ball:1,save:1},
-  {air:.35,lift:.6,lvl:.07,free:0,wh:.02,tc:1,soft:200,ball:1,save:1}];
+const HC_AS=[{air:1,lift:1,lvl:0,free:0,band:0,wh:0,tc:0,soft:0,ball:0,save:0,burn:1,airb:2.5,rough:1,tank:0},
+  {air:1,lift:1,lvl:0,free:.07,band:.3,wh:0,tc:0,soft:60,ball:0,save:1,burn:.9,airb:2.5,rough:1,tank:0},
+  {air:.7,lift:.85,lvl:.02,free:.05,band:.3,wh:.01,tc:.5,soft:130,ball:1,save:1,burn:.75,airb:1.6,rough:.9,tank:1},
+  {air:.35,lift:.6,lvl:.07,free:0,band:.3,wh:.02,tc:1,soft:200,ball:1,save:1,burn:.6,airb:1,rough:.8,tank:1}];
+// HERO-HILL-PLAY (owner decision 2026-12-01): the drive needs skill; the rules these numbers set are told in 62d-hill-play.js
+const HC_TIP=-1,HC_FLAT=.2,HC_ROUGH=.35,HC_WOB=.5,HC_BOOST=1.4,HC_BV=1.5,HC_BA=1.8,HC_LAND_AIR=.3,HC_TANK=10,HC_VMAX=1100,HC_GH_DT=.15,HC_NEW_WORDS=false; // HC_NEW_WORDS: the sentences that wait for the owner's yes (docs/PROGRESS.md HERO-HILL-PLAY "Needs approval"); off: existing words only
 const HC_AS_DOWN=9,HC_AS_CR=3,HC_AS_RS=2;
 const hcAsN=v=>Math.max(0,Math.min(3,Math.round(+v||0)));
 // the grown-ups choice: 'auto' or 0-3
@@ -205,7 +215,7 @@ function hcNextGoal(){
   const nw=HCW.findIndex((W,w)=>w<HC_ST.length&&!hcWOpen(w));
   const miss=()=>{for(let w=0;w<HC_ST.length;w++)if(hcWOpen(w))for(let i=0;i<HC_SPW;i++){const s=HC_ST[w][i],b=garageS().st[s[0]]||0;for(let k=0;k<2;k++)if(!(b>>(k+1)&1))return{w,i,s,k}}return null};
   const m=miss();
-  if(nw>0){const need=HC_NEED[nw]-hcTot();return{w:m?m.w:0,i:m?m.i:null,t:`Win ${need} more star${need==1?'':'s'} to open ${HCW[nw].n}.`+(m?` Try this one: ${hcMisText(m.s[3][m.k])} on ${m.s[1]}.`:'')}}
+  if(nw>0){const need=HC_NEED[nw]-hcKey();return{w:m?m.w:0,i:m?m.i:null,t:`Win ${need} more star${need==1?'':'s'} to open ${HCW[nw].n}.`+(m?` Try this one: ${hcMisText(m.s[3][m.k])} on ${m.s[1]}.`:'')}}
   if(m)return{w:m.w,i:m.i,t:`Win every star: ${hcMisText(m.s[3][m.k])} on ${m.s[1]}.`};
   return{w:0,i:null,t:`Every star won! Try a distance drive and beat your best.`}}
 const hcGoalText=s=>s[2][0]=='coins'?`collect ${s[2][1]} bolts and reach the flag`:s[2][0]=='cargo'?`carry ${s[2][1]} crates to the flag`:'reach the flag';
@@ -215,7 +225,7 @@ const HC_MIC={bolts:'nut',time:'timer',flips:'rotate',air:'arrow-up',perfect:'ch
 const HC_GIC={flag:'go',coins:'nut',cargo:'gift'};
 // G-HC3 (R-03 A2): garage level 2 opens with stars; the next thing to save for (the cheapest thing not bought yet: a vehicle, an
 // upgrade level, paint, then level 2), {name, cost} or {lock: true} when only the closed level 2 is left, or null when all is bought
-const hcT2Open=()=>hcTot()>=HC_T2_NEED;
+const hcT2Open=()=>hcKey()>=HC_T2_NEED;
 function hcSaveFor(){const g=garageS(),all=[];
   for(const [k,V] of Object.entries(VEH))if(!g.vehs[k])all.push({name:'the '+V.n,cost:V.cost});
   for(const [k,n] of UPG)if(g.up[k]<5)all.push({name:`${n} level ${g.up[k]+1}`,cost:UPCOST[g.up[k]]});
@@ -225,7 +235,7 @@ function hcSaveFor(){const g=garageS(),all=[];
   return all.sort((a,b)=>a.cost-b.cost)[0]}
 function hcSaveLine(){const s=hcSaveFor(),b=garageS().bolts;
   if(!s)return'Everything in the garage is yours!';
-  if(s.lock)return`Garage level 2 opens at ${HC_T2_NEED} stars: rims, trails and toppers (you have ${hcTot()}).`;
+  if(s.lock)return`Garage level 2 opens at ${HC_T2_NEED} stars: rims, trails and toppers (you have ${hcKey()}).`;
   return b>=s.cost?`You can buy ${s.name} in the garage now (${s.cost} bolts)!`:`Save for ${s.name}: ${s.cost} bolts, ${s.cost-b} more to go.`}
 
 /* ---- G-HC3 (R-03 H4, A5): today's drive and the daily road. From the date (the same all day, another tomorrow): the distance
@@ -260,11 +270,11 @@ function hcDayPay(H){const g=garageS();if(!H.day||!H.dayHit||g.day===H.day.key)r
    rival is first, the drive goes on to the flag and the card offers another try. A win pays bolts (more the first time) and puts a
    crown on the world. S.garage.bs {worldId: {n: runs not won, w: wins}}. */
 const HC_HOP_NEED=5,HC_HOPV=330,HC_HOP_CD=.6;
-const hcHopOpen=()=>hcTot()>=HC_HOP_NEED;
+const hcHopOpen=()=>hcKey()>=HC_HOP_NEED;
 // [name, face, helmet colour, seconds to the flag on the first run (a little under a held-gas drive with Most help on the starter
 // truck: the first run wants a clean drive, a hop or an upgrade; the next runs are won by holding Gas), line]
-const HC_BOSS=[['Bramble','beaver','g',26.5,'Race me to the flag!'],['Sunny','cat','o',29.5,'Race me over the dunes!'],['Kiki','bird','b',30,'Catch me by the river!'],
-  ['Pepper','penguin','c',27.5,'Race me in the snow!'],['Rocky','bear','r',28,'Can you beat me to the top?'],['Luna','owl','v',33.5,'Moon race! Ready?']];
+const HC_BOSS=[['Bramble','beaver','g',32,'Race me to the flag!'],['Sunny','cat','o',31.5,'Race me over the dunes!'],['Kiki','bird','b',34.5,'Catch me by the river!'],
+  ['Pepper','penguin','c',29,'Race me in the snow!'],['Rocky','bear','r',31.5,'Can you beat me to the top?'],['Luna','owl','v',35.5,'Moon race! Ready?']];
 const HC_BOSS_EASE=.15,HC_BOSS_MAX=6,HC_BOSS_PAY=[60,10]; // more time each run not won (share of the first), up to 6 runs; bolts: first win, again
 const hcBossId=w=>HCW[w].id;
 const hcBossOpen=w=>w<HC_ST.length&&hcWOpen(w)&&hcStars(HC_ST[w][HC_SPW-1][0])>0;
@@ -329,7 +339,7 @@ const HC_PX=20,HC_CC={};
 function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
 const hcParse=s=>s.trim().split(/\s+/).map(t=>{const m=t.match(/^([a-zA-Z$>])([\d.,]*)$/);return m?[m[1],...(m[2]?m[2].split(',').map(Number):[])]:null}).filter(Boolean);
 function hcCourse(st,wi,endless,ekey){const key=endless?ekey||'E'+wi:st[0];if(HC_CC[key])return HC_CC[key];
-  const W=HCW[wi],h=[0],C={key,w:wi,pits:[],fords:[],bridges:[],soft:[],rocks:[],kicks:[],cps:[60],coins:[],fuel:[],balloons:[],stars:[],pads:[],looks:[],eases:[],fin:null};let y=0;
+  const W=HCW[wi],h=[0],C={key,w:wi,pits:[],fords:[],bridges:[],soft:[],rocks:[],kicks:[],cps:[60],coins:[],fuel:[],fuelH:[],balloons:[],stars:[],pads:[],looks:[],eases:[],gos:[],fin:null};let y=0;
   const X=()=>(h.length-1)*10,add=(n,f)=>{const y0=y;for(let i=1;i<=n;i++){y=f(i/n,y0);h.push(y)}y=h[h.length-1]};
   const cosE=t=>(1-Math.cos(Math.PI*t))/2;
   for(const [k,a=0,b=0,c=1] of hcParse(endless||st[5])){const n=Math.max(1,Math.round(a*2)),H=b*HC_PX;
@@ -339,7 +349,7 @@ function hcCourse(st,wi,endless,ekey){const key=endless?ekey||'E'+wi:st[0];if(HC
     else if(k=='h')add(n,(t,y0)=>y0+H*(1-Math.cos(2*Math.PI*t))/2);
     else if(k=='v')add(n,(t,y0)=>y0-H*(1-Math.cos(2*Math.PI*t))/2);
     else if(k=='w')add(n,(t,y0)=>y0+H*(1-Math.cos(2*Math.PI*c*t))/2);
-    else if(k=='k'){const y0=y,Hk=a*HC_PX;add(Math.round((a*2.4+2)*2),t=>y0+Hk*t*t);const x0=X();add(3,t=>y0+Hk*(1-t));C.kicks.push({x0,x1:X()});y=y0;h[h.length-1]=y0;const e=C.eases[C.eases.length-1];if(e&&e.x1==null)e.x1=x0}
+    else if(k=='k'){const y0=y,Hk=a*HC_PX;add(Math.round((a*2.4+2)*2),t=>y0+Hk*t*t);const x0=X();add(3,t=>y0+Hk*(1-t));C.kicks.push({x0,x1:X()});y=y0;h[h.length-1]=y0;for(const e of[C.eases[C.eases.length-1],C.gos[C.gos.length-1]])if(e&&e.x1==null)e.x1=x0}
     else if(k=='p'){const y0=y,D=W.pit=='crater'?190:150;add(16,t=>y0+64*(t*t+t)/2);const x0=X();add(Math.max(2,Math.round(a*2)),()=>y0-D);
       C.pits.push({x0,x1:X(),y:y0,d:D});h[h.length-1]=y0-D;y=y0;add(1,()=>y0);add(6,()=>y0)}
     else if(k=='b'){const x0=X();add(n,(t,y0)=>y0);C.bridges.push({x0,x1:X(),y})}
@@ -348,13 +358,14 @@ function hcCourse(st,wi,endless,ekey){const key=endless?ekey||'E'+wi:st[0];if(HC
     else if(k=='m'||k=='i')C.soft.push({x0:X(),x1:X()+a*HC_PX,k:k=='i'?'ice':W.soft||'mud'});
     else if(k=='c')C.cps.push(X());
     else if(k=='$')for(let j=0;j<a;j++)C.coins.push({x:X()+j*32});
-    else if(k=='F')C.fuel.push(X());
+    else if(k=='F'){C.fuel.push(X());C.fuelH.push(a||0)}
     else if(k=='A')C.balloons.push(X());
     else if(k=='S')C.stars.push({x:X(),hm:a});
     else if(k=='>')C.pads.push(X())
+    else if(k=='G')C.gos.push({x0:X(),x1:null}) // HERO-HILL-PLAY: the next jump (k) is one to take at full speed (a hidden star or a can hangs over it)
     else if(k=='E')C.eases.push({x0:X(),x1:null}) // HERO2: the next jump (k) is one to let go of the gas for; its ramp is the marked zone
     else if(k=='L')C.looks.push({x0:X(),x1:X()+(a||5)*HC_PX})}
-  C.eases=C.eases.filter(e=>e.x1!=null);
+  C.eases=C.eases.filter(e=>e.x1!=null);C.gos=C.gos.filter(e=>e.x1!=null);
   if(!endless){C.fin=X();add(80,(t,y0)=>y0)}
   C.n=h.length;C.h=Float32Array.from(h);
   // per sample: 1 gap, 2 ford, 4 bridge; soft kind index into HC_SK (0 none)
@@ -402,9 +413,9 @@ function hcEndless(wi,seed=0,tw=''){const key='E'+wi+(seed||tw?'/'+seed+'/'+tw:'
 // drive), day (today's drive, hcDay: its road, twist and gold flag)
 function hcNew(wi,si,o={}){const st=o.boss?hcBossSt(wi):si==null?null:HC_ST[wi][si],day=st?null:o.day||null,C=st?hcCourse(st,wi):day?hcEndless(wi,day.seed,day.tw):hcEndless(wi,o.seed||0),sp=hcSpec(o.veh||'jeep',o.up),x0=60,
   y1=hcH(C,x0)+sp.R+2,y2=hcH(C,x0+sp.L)+sp.R+2,crates=st&&st[2][0]=='cargo'?st[2][1]:0,as=hcAsN(o.as!=null?o.as:o.easy?3:0);
-  return Object.assign(sp,{wi,w:HCW[wi].id,st,si,C,veh:o.veh||'jeep',as,A:HC_AS[as],auto:!!o.auto,asUp:0,cpCr:0,saves:HC_AS[as].save,saved:0,stopT:0,stopped:false,easy:as>=2,ui:!!o.ui,tankSec:sp.tankSec*(st?1.5:1),fuel:100,
+  return Object.assign(sp,{wi,w:HCW[wi].id,st,si,C,veh:o.veh||'jeep',as,A:HC_AS[as],auto:!!o.auto,asUp:0,cpCr:0,saves:HC_AS[as].save,saved:0,stopT:0,stopped:false,easy:as>=2,ui:!!o.ui,tankSec:st&&!o.boss?sp.tankSt:sp.tankSec*(st?1.5:1),fuel:100,starN:0,starNeed:C.stars.length+C.looks.length,rough:0,boosts:0,wobT:0,rec:o.rec?[]:null,recT:0,
     w1:{x:x0,y:y1,px:x0,py:y1,rot:0,g:true},w2:{x:x0+sp.L,y:y2,px:x0+sp.L,py:y2,rot:0,g:true},gas:false,brake:false,
-    bolts:0,maxX:x0,cp:x0,cpi:0,cpCrates:crates,crates,crates0:crates,crashT:0,safeT:0,stuckT:0,lockT:o.ui?1:0,over:false,result:null,
+    t0:o.ui?1:0,bolts:0,maxX:x0,cp:x0,cpi:0,cpCrates:crates,crates,crates0:crates,crashT:0,safeT:0,stuckT:0,lockT:o.ui?1:0,over:false,result:null,
     took:new Set(),ci:0,t:0,air:0,airRot:0,lastAng:Math.atan2(y2-y1,sp.L),flips:0,perfect:0,airs:0,wheelieT:0,wheelies:0,crashes:0,
     wasAir:false,slip:0,bob:0,bobV:0,combo:0,comboT:0,parts:[],pops:[],g1t:-1,g2t:-1,ballT:0,boostT:0,gotStar:false,speed:0,best:0,why:'',
     day,dayX:day?60+day.goal*HC_PX:null,dayHit:false,gm:day&&day.tw=='float'?.62:1,
@@ -415,6 +426,8 @@ const hcAV=H=>{let d=hcAng(H)-Math.atan2(H.w2.py-H.w1.py,H.w2.px-H.w1.px);if(d>M
 const hcWrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,ui=H.ui;
   H.t+=dt;if(H.sq)H.sq=Math.max(0,H.sq-dt/.14);H.bobV+=(-H.bob*260-H.bobV*(14+H.susp*4))*dt;H.bob+=H.bobV*dt;
+  if(H.rec&&H.t>=H.recT&&H.rec.length<720){H.recT+=HC_GH_DT;H.rec.push((H.w1.x+H.w2.x)/2,(H.w1.y+H.w2.y)/2,hcAng(H))}
+  if(H.wobT>0)H.wobT-=dt;
   if(H.boss){H.boss.x=hcRivalX(H);if(!H.boss.lost&&H.boss.x>=C.fin){H.boss.lost=true;if(ui){hcMsg(`${HC_BOSS[H.wi][0]} is at the flag! Keep going!`,2200)}}} // G-MOVES
   if(H.crashT>0){H.crashT-=dt;hcParts(H,dt);if(H.crashT<=0)hcRespawn(H);return}
   if(H.hopT>0)H.hopT-=dt;if(H.hopQ){H.hopQ=0;hcHop(H,dt)} // G-MOVES: the Hop
@@ -424,9 +437,9 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
   let gas=H.gas&&H.fuel>0&&H.lockT<=0;const brk=H.brake||H.lockT>0;
   // driving help (A, HC_AS), traction control: the nose lifting off the ground eases the gas
   let tc=1;if(A.tc&&gas&&H.w1.g&&err0>.2)tc=1-(1-Math.max(.15,1-(err0-.2)*3.5))*A.tc;
-  const g=Wd.g*(H.ballT>0?.3:1)*(H.gm||1),boost=H.boostT>0;
+  const g=Wd.g*(H.ballT>0?.45:1)*(H.gm||1),boost=H.boostT>0;
   if(H.ballT>0&&H.ballT<2&&H.w1.g&&H.w2.g&&!hcPitAt(C,cx0+H.L))H.ballT=.01; // the balloons pop once the car is down past the gap
-  for(const p of w){const vx=(p.x-p.px)*.9994,vy=(p.y-p.py)*.9994;p.px=p.x;p.py=p.y;p.x+=vx+(H.ballT>0&&H.gas?60*dt*dt:0);p.y+=vy-g*dt*dt}
+  for(const p of w){let vx=(p.x-p.px)*.9994,vy=(p.y-p.py)*.9994;const vv=Math.hypot(vx,vy),vm=HC_VMAX*dt;if(vv>vm){vx*=vm/vv;vy*=vm/vv}p.px=p.x;p.py=p.y;p.x+=vx+(H.ballT>0&&H.gas?60*dt*dt:0);p.y+=vy-g*dt*dt}
   for(let i=0;i<4;i++){const dx=H.w2.x-H.w1.x,dy=H.w2.y-H.w1.y,d=Math.hypot(dx,dy)||1,f=(d-L)/d*.5;H.w1.x+=dx*f;H.w1.y+=dy*f;H.w2.x-=dx*f;H.w2.y-=dy*f}
   let ground=0,landV=0;H.slip=0;let wet=false;
   for(const p of w){let gy=hcH(C,p.x);const was=p.g;p.g=false;
@@ -434,8 +447,8 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
     if(p.y<gy+R&&gy+R-p.y<=30){const vyIn=(p.y-p.py)/dt;p.y=gy+R;p.g=true;ground++;if(!was){landV=Math.max(landV,-vyIn);if(p===H.w1)H.g1t=H.t;else H.g2t=H.t}
       const s=(hcH(C,p.x+1)-hcH(C,p.x-1))/2,l=Math.hypot(1,s),tx=1/l,ty=s/l,soft=hcSoftAt(C,p.x),ford=hcFordAt(C,p.x);
       let vt=(p.x-p.px)*tx+(p.y-p.py)*ty;
-      const grip=soft?H.grip*soft.grip/.9+H.tireUp*.03:H.grip,tg=Wd.g==250?430:Wd.g,trac=grip*tg*1.5*tx+Wd.g*Math.max(0,-ty)*1.1,acc=H.acc*tc*(boost?1.4:1),a=Math.min(acc,trac)*dt*dt;
-      const top=H.maxV*(boost?1.35:1)*(soft&&soft.drag<1?.6:1)*(ford?.55:1);
+      const grip=soft?H.grip*soft.grip/.9+H.tireUp*.03:H.grip,tg=Wd.g==250?430:Wd.g,trac=grip*tg*1.5*tx+Wd.g*Math.max(0,-ty)*1.1,acc=H.acc*tc*(boost?HC_BA:1),a=Math.min(acc,trac)*dt*dt;
+      const top=H.maxV*(boost?HC_BV:1)*(soft&&soft.drag<1?.6:1)*(ford?.55:1);
       if(gas){vt=Math.min(vt+a,Math.max(vt,top*dt));if(acc>trac)H.slip+=.5}
       else if(brk)vt=vt>0?Math.max(0,vt-Math.min(H.acc*1.4,trac*1.2)*dt*dt):Math.max(vt-a*.55,-H.maxV*dt*.4);
       else vt*=soft?soft.drag*.999:.997;
@@ -447,13 +460,17 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
   if(landV>200){H.bobV+=Math.min(landV,900)*.06/(1+H.susp*.15);if(ui&&!H.calm)H.sq=Math.min(1,landV/700);if(landV>380&&ui)HSND.land(landV);if(ui)hcLandFx(H,landV)}
   if(H.crates&&landV>H.drop+A.soft&&H.safeT<=0)hcCrate(H);
   let tq=0;const ang=hcAng(H),cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2,slopeB=hcSlopeL(C,cx,20);
-  if(ground==0){tq=((gas?4.6:0)-(brk?4.6:0))*A.air;H.air+=dt}
+  if(ground==0){tq=HC_TIP*((gas?4.6:0)-(brk?4.6:0))*A.air;H.air+=dt;if(!H.wasAir)H.airHeld=true;if(!H.gas)H.airHeld=false} // airHeld: the gas never let go in this flight
   else{if(gas&&H.w1.g)tq+=H.lift*(H.w2.g?1:.8)*tc*A.lift;if(brk&&H.w2.g)tq-=3.2}
   if(tq)rotPts(H,tq*dt*dt);
   const av=hcAV(H),err=hcWrap(ang-(ground?slopeB:hcSlopeL(C,cx)));
   // in the air with no pedal the spin slows; driving help turns the car to match the ground below (and eases a wheelie down)
   if(ground==0&&!gas&&!brk)rotPts(H,-av*.012);
-  const lv=A.lvl+(gas||brk?0:A.free);if(ground==0&&lv)rotPts(H,(-err*2.6*dt-av)*lv);
+  // HERO-HILL-PLAY: only beyond the help's band (inside it the car is the child's to level)
+  const lv=A.lvl+(gas||brk?0:A.free);if(ground==0&&lv&&Math.abs(err)>A.band)rotPts(H,(-(err-Math.sign(err)*A.band)*2.6*dt-av)*lv);
+  // a rough landing (the first wheel down after real air, the car far off level) wobbles: speed is lost
+  if(ground&&H.wasAir&&!H.rghF&&H.air>HC_LAND_AIR&&H.safeT<=0&&Math.abs(err)>HC_ROUGH){H.rghF=1;const k=1-Math.min(HC_WOB,.12+(Math.abs(err)-HC_ROUGH)*.9)*A.rough;
+    for(const p of w){p.px=p.x-(p.x-p.px)*k;p.py=p.y-(p.y-p.py)*k}H.rough++;H.wobT=.5;H.bobV+=160;if(ui){HSND.land(700);if(!H.calm)H.shake=.2}}
   if(ground&&A.wh&&H.w1.g&&!H.w2.g&&err>.3)rotPts(H,-(err-.3)*A.wh);
   // suspension: a landing's bounce is soaked up (better suspension, less spin left after touching down)
   if(ground&&H.wasAir)rotPts(H,-av*(.25+H.susp*.1));
@@ -463,8 +480,9 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
   if(ground==2&&H.air>0){const fl=Math.round(Math.abs(H.airRot)/(2*Math.PI)-.15),airT=H.air;
     if(fl>=1){H.flips+=fl;hcTrick(H,`${H.airRot>0?'Backflip':'Front flip'}${fl>1?' x'+fl:''}`,10*fl);if(ui){hcBuzz(15);if(S.voice)say(H.airRot>0?'Backflip!':'Front flip!')}}
     else if(airT>.8){H.airs++;hcTrick(H,'Big air',Math.min(8,Math.round(airT*2)))}
-    if(airT>.6&&Math.abs(H.g1t-H.g2t)<.14&&Math.abs(err)<.2){H.perfect++;hcTrick(H,'Perfect landing',3)}
-    if(landV>520&&!H.calm)H.shake=.25;H.air=0;H.airRot=0}
+    // a flat landing: a boost, unless the gas was held down for the whole flight (the flat landing is the child's own, never the help's or luck's)
+    if(airT>HC_LAND_AIR&&Math.abs(H.g1t-H.g2t)<.14&&Math.abs(err)<HC_FLAT&&!H.airHeld){H.perfect++;H.boosts++;H.boostT=Math.max(H.boostT,HC_BOOST);hcTrick(H,'Perfect landing',1)}
+    if(landV>520&&!H.calm)H.shake=.25;H.air=0;H.airRot=0;H.rghF=0}
   H.wasAir=ground==0;
   if(H.w1.g&&!H.w2.g&&err>.25){H.wheelieT+=dt;if(H.wheelieT>=2&&H.wheelieT-dt<2){H.wheelies++;hcTrick(H,'Wheelie',4)}}else H.wheelieT=0;
   const hr=48*(H.R/21)+(H.veh=='monster'?10:0),hx=cx-Math.sin(ang)*hr,hy=cy+Math.cos(ang)*hr,pit=hcPitAt(C,cx);
@@ -476,7 +494,7 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
     return hcCrash(H,why)}
   // stuck on its end (leaning on a wall, nose up or down): after 1.5 s it counts as a flip
   H.tiltT=ground<2&&Math.abs(err)>1.1&&H.speed<60?(H.tiltT||0)+dt:0;if(H.tiltT>1.5){H.tiltT=0;return hcCrash(H,'flip')}
-  H.fuel=Math.max(0,H.fuel-dt*100/H.tankSec*(gas?1:.25));
+  H.fuel=Math.max(0,H.fuel-dt*100/H.tankSec*(C.endless||H.boss?(gas?1:.25):gas?A.burn*(ground?1:A.airb):0));
   if(cx>H.maxX)H.maxX=cx;
   if(H.dayX&&!H.dayHit&&cx>=H.dayX){H.dayHit=true;if(ui){HSND.star();hcPop(H.day.done?"Today's flag!":`Today's flag! Plus ${HC_DAY_BONUS} bolts`)}}
   if(C.fin!=null&&cx>=C.fin){H.over=true;H.result='win';return}
@@ -484,15 +502,15 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
   // checkpoints: a flip or an empty tank starts again here (crates as they were)
   while(H.cpi+1<C.cps.length&&cx>=C.cps[H.cpi+1]){H.cpi++;H.cp=C.cps[H.cpi];H.cpCrates=Math.max(1,H.crates);H.saves=A.save;H.cpCr=0;
     if(C.endless)H.bolts+=5;if(ui){HSND.cp(H.cpi);hcMsg(C.endless?`${Math.round((H.cp-60)/20)} m! Plus 5 bolts`:'Checkpoint! A flip starts again here.',1600)}}
-  for(let k=0;k<C.fuel.length;k++){const fx=C.fuel[k];if(Math.abs(fx-cx)<60&&!H.took.has('f'+k)){H.took.add('f'+k);H.fuel=100;if(ui){HSND.fuel();hcPop('Full tank!')}}}
+  for(let k=0;k<C.fuel.length;k++){const fx=C.fuel[k],fh=C.fuelH[k];if(Math.abs(fx-cx)<60&&(!fh||Math.abs(hcH(C,fx)+fh*HC_PX-cy)<60)&&!H.took.has('f'+k)){H.took.add('f'+k);H.fuel=100;if(ui){HSND.fuel();hcPop('Full tank!')}}}
   if(A.ball)for(let k=0;k<C.balloons.length;k++){const bx=C.balloons[k];if(Math.abs(bx-cx)<70&&!H.took.has('a'+k)&&H.crashT<=0){H.took.add('a'+k);H.ballT=2.6;if(ui){HSND.balloon();hcPop('Balloons! Float over!')}}}
-  for(let k=0;k<C.stars.length;k++){const s=C.stars[k];if(!H.took.has('s'+k)&&Math.abs(s.x-cx)<50&&Math.abs(s.y-cy)<45){H.took.add('s'+k);H.gotStar=true;H.bolts+=10;if(ui){HSND.star();hcPop('You found the star!');hcJuice(H,s.x,s.y,8)}}}
+  for(let k=0;k<C.stars.length;k++){const s=C.stars[k];if(!H.took.has('s'+k)&&Math.abs(s.x-cx)<50&&Math.abs(s.y-cy)<45){H.took.add('s'+k);H.starN++;H.gotStar=H.starN>=H.starNeed;H.bolts+=10;if(ui){HSND.star();hcPop('You found the star!');hcJuice(H,s.x,s.y,8)}}}
   // the lookout: stopped on it (both wheels down, hardly moving) for 0.4 s
-  if(!H.stopped&&C.looks.length){const z=C.looks.find(q=>cx>=q.x0&&cx<=q.x1);if(z&&ground==2&&Math.hypot(H.w1.x-H.w1.px,H.w1.y-H.w1.py)/dt<15){H.stopT+=dt;if(H.stopT>=.4){H.stopped=true;H.bolts+=5;if(ui){HSND.star();hcPop('What a view! Plus 5')}}}else H.stopT=0}
+  if(!H.stopped&&C.looks.length){const z=C.looks.find(q=>cx>=q.x0&&cx<=q.x1);if(z&&ground==2&&Math.hypot(H.w1.x-H.w1.px,H.w1.y-H.w1.py)/dt<15){H.stopT+=dt;if(H.stopT>=.4){H.stopped=true;H.bolts+=5;H.starN++;H.gotStar=H.starN>=H.starNeed;if(ui){HSND.star();hcPop('You found the star!');hcJuice(H,cx,cy+40,8)}}}else H.stopT=0}
   while(H.ci<C.coins.length&&C.coins[H.ci].x<cx-90)H.ci++;
   for(let j=H.ci;j<C.coins.length&&C.coins[j].x<cx+90;j++){const o=C.coins[j];if(H.took.has(j))continue;if(Math.abs(o.x-cx)<46&&Math.abs(o.y-cy)<62){H.took.add(j);H.bolts+=C.endless?1+Math.floor(o.x/10000):1;if(ui){HSND.coin(H);H.pops.push({x:o.x,y:o.y,l:.7});hcJuice(H,o.x,o.y,2)}}}
   const sp=Math.hypot(H.w1.x-H.w1.px,H.w1.y-H.w1.py)/dt;H.speed=sp;
-  if(H.fuel<=0){if(sp<25&&ground)H.stuckT+=dt;else H.stuckT=0;if(H.stuckT>1.4){if(C.endless){H.over=true;H.result='fuel';return}H.why='fuel';H.crashes++;H.crashT=.9;if(ui){hcMsg('Out of gas! Back to the checkpoint with a full tank.',2200);if(S.voice)say('Out of gas! Here is a full tank.')}return}}
+  if(H.fuel<=0){if(sp<25&&ground)H.stuckT+=dt;else H.stuckT=0;if(H.stuckT>1.4){if(C.endless||(!H.boss&&!A.tank)){H.over=true;H.result='fuel';return}H.why='fuel';H.crashes++;H.crashT=.9;if(ui){hcMsg('Out of gas! Back to the checkpoint with a full tank.',2200);if(S.voice)say('Out of gas! Here is a full tank.')}return}}
   if(ui)hcFx(H,gas,ang,cx,cy,sp,wet);
   hcParts(H,dt)}
 // GFX-1: a pick-up's little burst of stars and its flight to the bolts chip (JFX.fly, 59b-fx.js; neither in calm mode). fix v194: the
@@ -518,6 +536,7 @@ function hcFx(H,gas,ang,cx,cy,sp,wet){const C=H.C,Wd=HCW[H.wi],soft=hcSoftAt(C,H
   if(H.brake&&sp>120&&(H.w1.g||H.w2.g)&&Math.random()<.4){const w=Math.random()<.5?H.w1:H.w2;if(w.g)H.parts.push({x:w.x+8,y:hcH(C,w.x)+5,vx:40+Math.random()*60,vy:20+Math.random()*30,l:.6,c:B[0]=='clod'?'m3':B[1],k:'puff',s:4+Math.random()*3,g:-.02})}
   if(gas&&Math.random()<.24)H.parts.push({x:cx-Math.cos(ang)*72,y:cy-Math.sin(ang)*72+30,vx:-20,vy:20,l:.8,c:'e',s:5,g:-.2,smoke:1});
   if(H.trail&&sp>40&&Math.random()<.08){const d=hcTrailBit(H.trail,H.tri=(H.tri||0)+1);H.parts.push({x:cx-Math.cos(ang)*58+Math.sin(ang)*20,y:cy-Math.sin(ang)*58+20,vx:-30-Math.random()*40,vy:30+Math.random()*50,l:.9,c:d.c,s:d.s,g:d.g,star:d.star,k:d.ring?'ring':'dot'})}
+  if(H.boostT>0&&!H.calm&&Math.random()<.6)H.parts.push({x:cx-Math.cos(ang)*60,y:cy-Math.sin(ang)*60+18,vx:-120-Math.random()*120,vy:(Math.random()-.5)*80,l:.45,c:Math.random()<.5?'y':'o',k:'spark',s:4+Math.random()*3,g:.1}); // the boost of a flat landing
   if(wet&&sp>60&&Math.random()<.5)H.parts.push({x:H.w2.x+10,y:cy-10,vx:-40+Math.random()*120,vy:120+Math.random()*120,l:.6,c:'c1',k:'drop',s:4,g:1})}
 // a landing: dust (snow, ash, sand) pushed out to both sides of each wheel; harder landings push more. Not in calm mode
 function hcLandFx(H,v){if(H.calm||!H.ui)return;const C=H.C,Wd=HCW[H.wi],B=HC_BITS[Wd.id]||HC_BITS.meadow,n=v>520?4:v>340?3:2,k=Math.min(1.5,v/420);
@@ -551,14 +570,16 @@ function hcRespawn(H){const R=H.R,x=H.cp,C=H.C,y=hcH(C,x)+R+4,y2=hcH(C,x+H.L)+R+
 // the result of a finished stage: bits (1 goal, 2 mission 1, 4 mission 2)
 function hcBitsOf(H){const s=H.st;if(!s||H.result!='win')return 0;const g=s[2];let b=0;
   if(g[0]=='flag'||(g[0]=='coins'&&H.bolts>=g[1])||(g[0]=='cargo'&&H.crates>=1))b|=1;
-  s[3].forEach((m,k)=>{const ok={bolts:H.bolts>=m[1],time:H.t<=m[1],flips:H.flips>=m[1],air:H.airs>=m[1],perfect:H.perfect>=m[1],nocrash:H.crashes==0,crates:H.crates0>0&&H.crates==H.crates0,star:H.gotStar,stop:H.stopped}[m[0]];if(ok)b|=2<<k});
+  s[3].forEach((m,k)=>{const ok={bolts:H.bolts>=m[1],time:H.t-(H.t0||0)<=m[1],flips:H.flips>=m[1],air:H.airs>=m[1],perfect:H.perfect>=m[1],nocrash:H.crashes==0,crates:H.crates0>0&&H.crates==H.crates0,star:H.gotStar,stop:H.stopped}[m[0]];if(ok)b|=2<<k});
   return b}
 // save a finished stage: new stars pay bolts (more in later worlds); returns {bits, old, gain, opened: [lines]}
 function hcBank(H){const gs=garageS(),id=H.st?H.st[0]:null,bits=hcBitsOf(H),old=id?gs.st[id]||0:0,wasW=HCW.map((_,w)=>hcWOpen(w)),nxt=H.st&&H.si+1<HC_SPW?hcSOpen(H.wi,H.si+1):true;
   const fresh=bits&~old,gain=hcBits(fresh)*(8+4*H.wi);if(id&&bits)gs.st[id]=old|bits;gs.bolts+=H.bolts+gain;if(id){H.noted=1;hcAsNote(H)}
+  // HERO-HILL-PLAY: the best time of a won stage, and that drive as the ghost to race next time
+  let best=false;const tm=Math.round((H.t-(H.t0||0))*100)/100;if(id&&hcStage(id)&&bits&1&&tm>0&&!(gs.bt[id]<=tm)){best=gs.bt[id]>0;gs.bt[id]=tm;if(H.rec&&H.rec.length>=6)gs.gh[id]=hcGhostPack(H.rec)}
   const opened=[];HCW.forEach((W,w)=>{if(!wasW[w]&&hcWOpen(w))opened.push(W.n)});
   const nextOpen=H.st&&H.si+1<HC_SPW&&!nxt&&hcSOpen(H.wi,H.si+1)?HC_ST[H.wi][H.si+1][1]:null;
-  return{bits,old,gain,opened,nextOpen}}
+  return{bits,old,gain,opened,nextOpen,best,tm}}
 
 /* ---- playing: the screen, pedals, the loop, game time ---- */
 function stopHC(){for(const e of document.querySelectorAll('.nv-light'))if(e.stop)e.stop(); // G-FEEL2: a light end banner left open
@@ -577,18 +598,23 @@ function hcAdvance(H,dt){H.acu=(H.acu||0)+Math.min(.1,Math.max(0,dt));let n=0;
 // road); day: today's drive (hcDay) instead of the distance drive
 function hcStart(world,si,day,boss){const wi=typeof world=='number'?world:Math.max(0,HCW.findIndex(W=>W.id==world)),gs=garageS();
   if(si!=null&&!HC_ST[wi])si=null;if(si!=null)day=null;if(boss&&!hcBossOpen(wi))boss=false;if(boss){si=null;day=null}
-  const H=hcNew(wi,si,{veh:gs.veh,up:gs.up,as:hcAsLevel(),auto:hcAsPick()=='auto',ui:true,seed:hcSeed(wi),day,hop:hcHopOpen(),boss:boss?{n:hcBossRec(wi).n}:null}),st=H.st,C=H.C;H.calm=hcCalm();H.paint=hcC(gs.paint)||hcC('r');H.best=st||day?0:gs.best[H.w];
+  const H=hcNew(wi,si,{veh:gs.veh,up:gs.up,as:hcAsLevel(),auto:hcAsPick()=='auto',ui:true,rec:si!=null,seed:hcSeed(wi),day,hop:hcHopOpen(),boss:boss?{n:hcBossRec(wi).n}:null}),st=H.st,C=H.C;H.calm=hcCalm();H.paint=hcC(gs.paint)||hcC('r');H.best=st||day?0:gs.best[H.w];
   H.wx=st?st[4]:day&&day.wx||'day';H.rim=gs.rim;H.top=gs.top;H.trail=gs.trail;
+  // HERO-HILL-PLAY: the ghost of the best drive (or the demo ghost of a first-world stage not won yet); the pedals coach the tilt in the first world
+  const g3=st&&!H.boss?st[3].find(m=>m[0]=='time'):null;
+  if(g3){H.gho=gs.gh[st[0]]||'';if(!H.gho&&wi==0&&!hcStars(st[0])){try{H.gho=hcGhostDemo(wi,si);H.ghoDemo=1}catch(e){H.gho=''}}H.coach=wi==0;H.tgt=g3[1]}
   const ticks=st?C.cps.slice(1).map(x=>`<i class="hc-tick" style="left:${(x/C.fin*100).toFixed(1)}%"></i>`).join(''):'';
   view(`<div class="hc" id="hc"><canvas id="hcv"></canvas>
    ${GH.top('hill',{play:true,hud:true,sub:H.boss?`${HCW[wi].n}: race ${HC_BOSS[wi][0]}`:st?`${HCW[wi].n}, stage ${si+1}: ${st[1]}`:day?`Today's drive: ${HCW[wi].n}`:`${HCW[wi].n}, distance drive`,timeId:'hct',
     chips:`<span class="stat gh-nut" aria-label="Bolts">${ico('nut',32)}<b id="hcb">0</b></span>`,sound:GH.tool(HC_SNDI[S.hcSnd||0],'Sound','hcsnd')})}
    <div class="hc-hud2"><div class="hc-fuel" id="hcfuel" role="img" aria-label="Fuel">${ico('drop',28)}<span class="hc-gauge"><i id="hcf"></i></span></div>
-   <div class="hc-prog"><b id="hcd">0 m</b><span class="hc-track"><i id="hcpb"></i>${ticks}<i class="hc-bestm" id="hcbest"></i>${H.boss?'<span class="hc-rvw" id="hcrv"><i class="hc-rv"></i></span>':''}</span></div></div>
+   <div class="hc-prog"><b id="hcd">0 m</b><span class="hc-track"><i id="hcpb"></i>${ticks}<i class="hc-bestm" id="hcbest"></i>${H.boss?'<span class="hc-rvw" id="hcrv"><i class="hc-rv"></i></span>':''}</span></div>
+   ${g3?`<div class="hc-goal3" aria-hidden="true"><span class="hc-st3" id="hcst">${ico('star',28).repeat(H.starNeed)}</span><span class="hc-tm" id="hctm">${ico('timer',24)}<b id="hctt">0</b><i>/ ${g3[1]}</i></span></div>`:''}</div>
    <div class="pedal brake" id="pb">${ico('chevron-left',48)}<small>Brake</small></div><div class="pedal gas" id="pg">${ico('chevron-right',48)}<small>Gas</small></div>
    ${H.hop?`<button class="hc-hop" id="hchop" aria-label="Hop">${ico('arrow-up',40)}<small>Hop</small></button>`:''}
    <div class="hcmsg" id="hcm" role="status"></div><div class="hcpop" id="hcp" aria-hidden="true"></div><div class="hccombo" id="hcc" aria-hidden="true"></div></div>`);
   HC=H; // after view(): view() stops the drive before it
+  if(g3)$('#hc').classList.add('hc-g3');
   const cv=$('#hcv'),dpr=Math.min(2,devicePixelRatio||1);
   // GL-01: the 3D look (62b-hill-gl.js) draws the world on a WebGL canvas under #hcv, which then only carries the small things on
   // top (so it keeps its alpha); without WebGL, or with the 3D look off, #hcv draws everything as before
@@ -662,6 +688,9 @@ function hcEnd(why){const H=HC;if(!H||H.shown)return;H.shown=true;H.over=true;co
   o.querySelector('#hgar').onclick=()=>go(home)}
 // game time ran out in a stage: bolts kept, no stars lost
 function hcStageCard(H,why){SFX.chime();const C=H.C,m=Math.min(Math.floor((H.maxX-60)/20),Math.floor((C.fin-60)/20)),L=Math.floor((C.fin-60)/20);
+  // HERO-HILL-PLAY: an empty tank ends the drive (no help, Little help): the same card with Play again
+  if(why=='fuel'){if(S.voice)say('So close! Try again!');return hcCard(H,{title:'Out of gas!',extra:UI.meter(m/L,{lg:true,kind:'good',label:`${m} of ${L} m`}),lines:[['nut',`Your ${H.bolts} bolts are saved.`],['go',`Only <b>${Math.max(0,L-m)} m</b> to the flag next time!`]],
+    btns:ptLeft()<=0?NAV.end3({next:'hcnext',home:'hchome'}):NAV.end3({again:'hcagain',home:'hchome'})})}
   if(S.voice)say(`Game time is up! Let's learn and earn more!`);
   hcCard(H,{title:"Game time's up!",extra:UI.meter(m/L,{lg:true,kind:'good',label:`${m} of ${L} m`}),lines:[['nut',`Your ${H.bolts} bolts are saved.`],['go',`Only <b>${Math.max(0,L-m)} m</b> to the flag next time!`]],
    btns:NAV.end3({next:'hcnext',home:'hchome'})})} // NAV-01: no game time left: Next goes to Learn
@@ -682,7 +711,7 @@ function hcLight(H,stars,nx){const go=f=>()=>{stopHC();f()};
 function hcAfter(w,i){if(i+1<HC_SPW)return hcSOpen(w,i+1)?[w,i+1]:null;return w+1<HC_ST.length&&hcWOpen(w+1)?[w+1,0]:null}
 function hcWin(){const H=HC;if(!H||H.shown)return;H.shown=true;H.over=true;H.result='win';hcEngOff(H);
   if(H.boss)return hcBossEnd(H,'win'); // G-MOVES
-  const s=H.st,r=hcBank(H);save();const all=garageS().st[s[0]]||0,stars=hcBits(all),ok=r.bits&1,tm=Math.round(H.t),nx=hcAfter(H.wi,H.si);
+  const s=H.st,r=hcBank(H);save();const all=garageS().st[s[0]]||0,stars=hcBits(all),ok=r.bits&1,tm=(Math.floor(r.tm*10)/10).toFixed(1),nx=hcAfter(H.wi,H.si);
   ok?SFX.fanfare():SFX.chime();if(S.voice)say(!ok?'So close! Try again!':stars==3?'Three stars! Amazing!':'You made it!');
   const g=s[2],goal=g[0]=='coins'?`Collect ${g[1]} bolts (you got ${H.bolts})`:g[0]=='cargo'?`Carry the crates to the flag (${H.crates} of ${H.crates0})`:'Reach the flag';
   const lines=[[ok?'check-circle':'target',esc(goal)+(r.bits&1&&!(r.old&1)?' <b>New star!</b>':'')],
@@ -739,13 +768,13 @@ function garage(){const gs=garageS(),ng=hcNextGoal(),day=hcDay(),DW=HCW[day.wi];
   <h2>Garage</h2><button class="btn hc-gar" id="hcgar"><canvas width="160" height="96" data-vc="${gs.veh}" aria-hidden="true"></canvas><span><b>${esc(VEH[gs.veh].n)}</b><small>Vehicles, upgrades and paint</small></span>${ico('chevron-right',28)}</button>
   <h2>How to drive</h2><ul class="hc-tips">
    <li>${ico('chevron-right',24)}<span>Hold <b>Gas</b> (right side) to go. Hold <b>Brake</b> (left side) to slow down and back up.</span></li>
-   <li>${ico('rotate',24)}<span>In the air, Gas tips you back and Brake tips you forward. Land on both wheels.</span></li>
+   <li>${ico('rotate',24)}<span>${HC_NEW_WORDS?'In the air, Gas tips you forward and Brake tips you back. Land flat on both wheels for a boost.':'Land on both wheels.'}</span></li>
    ${hcHopOpen()?`<li>${ico('arrow-up',24)}<span>Tap <b>Hop</b> to jump over bumps and logs.</span></li>`:''}
-   <li>${ico('pin',24)}<span>A flip or an empty tank starts again at the last checkpoint. Nothing is lost.</span></li>
+   ${HC_AS[hcAsLevel()].tank?`<li>${ico('pin',24)}<span>A flip or an empty tank starts again at the last checkpoint. Nothing is lost.</span></li>`:HC_NEW_WORDS?`<li>${ico('pin',24)}<span>A flip starts again at the last checkpoint. An empty tank ends the drive. Nothing is lost.</span></li>`:''}
    <li>${ico('nut',24)}<span>Bolts buy vehicles and upgrades in the garage. Stars open new stages and worlds.</span></li></ul></div>`);
   GH.wire({back:gameRoom});hcPics();
   $$('[data-vc]').forEach(hcVehPic);
-  $$('[data-w]').forEach(b=>b.onclick=()=>{const k=+b.dataset.w;if(!hcWOpen(k)){SFX.wrong();fb(`Win ${HC_NEED[k]-hcTot()} more stars to open ${HCW[k].n}.`,'warn long',2600);return}SFX.pop(1);hcMW=k;garage()});
+  $$('[data-w]').forEach(b=>b.onclick=()=>{const k=+b.dataset.w;if(!hcWOpen(k)){SFX.wrong();fb(`Win ${HC_NEED[k]-hcKey()} more stars to open ${HCW[k].n}.`,'warn long',2600);return}SFX.pop(1);hcMW=k;garage()});
   const play=(k,i)=>{if(ptLeft()<=0){SFX.wrong();fbSay(ptWhyNot(),'warn long',3000);return}SFX.whoosh();hcStart(k,i)};
   $$('[data-stg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.stg;if(!hcSOpen(w,i)){SFX.wrong();fb(`Finish ${HC_ST[w][i-1][1]} first!`,'warn long',2400);return}play(w,i)});
   $('#hcgo').onclick=()=>play(w,pi);
@@ -780,14 +809,14 @@ function hcGarage(fit){const gs=garageS();HC_PIC=null;
     <span class="hc-vc">${gs.vehs[k]?(gs.veh==k?ico('check',18)+'Driving':'Tap to drive'):ico('nut',18)+V.cost}</span></button>`).join('')}</div>
   <h2>Paint</h2><div class="hc-paints">${PAINTS.map(([c,n,cost])=>`<button class="btn hc-paint${gs.paint==c?' on':''}" data-pc="${c}" aria-pressed="${gs.paint==c}" aria-label="${esc(n+(gs.paint==c?', on':gs.paints[c]?'':', '+cost+' bolts'))}"><span style="background:var(${hcTok(c)})"></span>${gs.paints[c]?(gs.paint==c?ico('check',18):esc(n)):ico('nut',18)+cost}</button>`).join('')}</div>
   <h2>Garage level 2</h2><p class="hc-note" id="hct2n">${hcT2Open()?'Rims, trails and toppers to make your car your own. Tap one you own to use it, tap again to take it off.':
-    `Opens at ${HC_T2_NEED} stars (you have ${hcTot()}). Every price is here already: start saving!`}</p>
+    `Opens at ${HC_T2_NEED} stars (you have ${hcKey()}). Every price is here already: start saving!`}</p>
   ${HC_T2K.map(kind=>`<h3 class="hc-t2h">${HC_T2N[kind]}</h3><div class="hc-t2s">${HC_T2.filter(t=>t[1]==kind).map(([id,,n,cost])=>{const own=gs.own2[id],on=gs[kind]==id,open=hcT2Open();
     return`<button class="btn hc-t2${on?' on':''}${open?'':' lock'}" data-t2="${id}" aria-pressed="${on}" aria-label="${esc(n+(on?', in use':own?', yours':open?', '+cost+' bolts':', opens at '+HC_T2_NEED+' stars'))}">
     <canvas width="240" height="144" data-t2c="${id}" aria-hidden="true"></canvas><b>${esc(n)}</b><span class="hc-vc">${on?ico('check',18)+'In use':own?'Tap to use':(open?'':ico('lock',18))+ico('nut',18)+cost}</span></button>`}).join('')}</div>`).join('')}
   <p class="hc-note">Bolts come from driving: pick them up, do tricks, and win stars.</p></div>`);
   GH.wire({back:garage});$$('[data-vc]').forEach(hcVehPic);$$('[data-t2c]').forEach(hcT2Pic);
   $$('[data-t2]').forEach(b=>b.onclick=()=>{const id=b.dataset.t2,r=hcBuy2(id),it=HC_T2.find(t=>t[0]==id);
-    if(r=='locked'){SFX.wrong();fb(`Garage level 2 opens at ${HC_T2_NEED} stars. You have ${hcTot()}.`,'warn long',2600);return}
+    if(r=='locked'){SFX.wrong();fb(`Garage level 2 opens at ${HC_T2_NEED} stars. You have ${hcKey()}.`,'warn long',2600);return}
     if(r=='short')return short(b,it[3]);
     if(r=='bought'){SFX.fanfare();confetti(20)}else SFX.pop(2);again()});
   const short=(b,cost)=>{SFX.wrong();anim(b,'sad');fb(`Need ${cost-gs.bolts} more bolts!`,'warn')};
@@ -1013,7 +1042,7 @@ function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w
   if(C.fin!=null&&C.fin>left&&C.fin<right+200){const fin=HART.spr(R,'gate',150,220);x.drawImage(fin,Math.round(SX(C.fin)-fin.width/2),Math.round(SY(hcH(C,C.fin))-fin.height))}
   // pick-ups
   const can=HART.spr(R,'can',60,60);
-  for(let k=0;k<C.fuel.length;k++){const fx=C.fuel[k];if(fx<left||fx>right||H.took.has('f'+k))continue;x.drawImage(can,Math.round(SX(fx)-can.width/2),Math.round(SY(hcH(C,fx)+H.R+24+Math.sin(T*3)*4)-can.height/2))}
+  for(let k=0;k<C.fuel.length;k++){const fx=C.fuel[k];if(fx<left||fx>right||H.took.has('f'+k))continue;x.drawImage(can,Math.round(SX(fx)-can.width/2),Math.round(SY(hcH(C,fx)+(C.fuelH[k]?C.fuelH[k]*HC_PX:H.R+24)+Math.sin(T*3)*4)-can.height/2))}
   if(H.A.ball)for(let k=0;k<C.balloons.length;k++){const bx=C.balloons[k];if(bx<left||bx>right||H.took.has('a'+k))continue;hcBalloons(x,SX(bx),SY(hcH(C,bx)+60+Math.sin(T*2)*6),sc)}
   for(const z of C.looks){if(z.x1<left||z.x0>right)continue;const on=H.stopped,lk=HART.spr(R,'sign',130,130,on);
     x.fillStyle=hcA(on?'g':'b',.4);for(let q=z.x0;q<z.x1;q+=20){const a=SX(q),b=SY(hcH(C,q)),c=SX(q+12),d=SY(hcH(C,q+12));x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineTo(c,d+6*sc);x.lineTo(a,b+6*sc);x.fill()}
@@ -1021,6 +1050,10 @@ function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w
   // HERO2: a jump to let go of the gas for: yellow stripes up its ramp and the sign (the gas pedal crossed out) where the ramp begins
   for(const z of C.eases){if(z.x1<left||z.x0>right)continue;const es=HART.spr(R,'ease',110,150);
     for(let q=z.x0,j=0;q<z.x1-6;q+=20,j++){const a=SX(q),b=SY(hcH(C,q)),c=SX(q+12),d=SY(hcH(C,q+12));x.fillStyle=hcA(j%2?'k':'y',j%2?.5:.85);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineTo(c,d+7*sc);x.lineTo(a,b+7*sc);x.fill()}
+    x.drawImage(es,Math.round(SX(z.x0-30)-es.width/2),Math.round(SY(hcH(C,z.x0-30))-es.height))}
+  // HERO-HILL-PLAY: a jump to take at full speed: green stripes up its ramp and the sign (the gas pedal with arrows up)
+  for(const z of C.gos){if(z.x1<left||z.x0>right)continue;const es=HART.spr(R,'gosign',110,150);
+    for(let q=z.x0,j=0;q<z.x1-6;q+=20,j++){const a=SX(q),b=SY(hcH(C,q)),c=SX(q+12),d=SY(hcH(C,q+12));x.fillStyle=hcA(j%2?'w':'g',j%2?.6:.85);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineTo(c,d+7*sc);x.lineTo(a,b+7*sc);x.fill()}
     x.drawImage(es,Math.round(SX(z.x0-30)-es.width/2),Math.round(SY(hcH(C,z.x0-30))-es.height))}
   for(let k=0;k<C.stars.length;k++){const s=C.stars[k];if(s.x<left||s.x>right||H.took.has('s'+k))continue;const st=HART.spr(R,'star',60,60),z=1+Math.sin(T*4)*.08;x.drawImage(st,SX(s.x)-st.width*z/2,SY(s.y)-st.height*z/2,st.width*z,st.height*z)}
   for(const px of C.pads){if(px<left||px>right)continue;for(let j=0;j<3;j++){const ax=SX(px+j*20),ay=SY(hcH(C,px+j*20)),u=H.calm?1:.55+.45*Math.sin(T*9-j*1.3);x.fillStyle=hcA('y1',.5*u);x.beginPath();x.moveTo(ax-3*sc,ay-18*sc);x.lineTo(ax+16*sc,ay-8*sc);x.lineTo(ax-3*sc,ay+2*sc);x.fill();x.fillStyle=hcC('o');x.beginPath();x.moveTo(ax,ay-14*sc);x.lineTo(ax+12*sc,ay-8*sc);x.lineTo(ax,ay-2*sc);x.fill()}}
@@ -1030,13 +1063,14 @@ function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w
   // bits: shaped and lit (HART.bitAt: each kept at a few sizes and copied 1:1): puffs grow as they fade
   for(let pi=0,pn=H.parts.length+(H.jp?H.jp.length:0);pi<pn;pi++){const d=pi<H.parts.length?H.parts[pi]:H.jp[pi-H.parts.length];x.globalAlpha=Math.max(0,Math.min(1,d.l*1.6))*(d.smoke?.55:1);if(d.star)hcStarD(x,SX(d.x),SY(d.y),7*sc);
     else{const kd=d.k||(d.smoke?'puff':'dot'),r=(kd=='puff'?d.s*1.5+(.8-Math.min(.8,d.l))*(d.smoke?20:26):d.s*1.3)*sc,b=HART.bitAt(R,kd,d.c,r*2);x.drawImage(b,Math.round(SX(d.x)-b.width/2),Math.round(SY(d.y)-b.height/2))}}x.globalAlpha=1;
+  if(H.gho)hcGhostDraw(x,R,H,SX,SY,sc,left,right);
   if(H.boss)hcRivalDraw(x,R,H,SX,SY,sc,left,right,T); // G-MOVES: the rival (both looks draw it here, behind the car)
   // the car from its sprites (it blinks while it starts again); in the 3D look only its balloons are drawn here
   if(gl){if(H.ballT>0&&(H.crashT<=0||Math.floor(H.crashT*8)%2)){const lift=H.R+6,bx=SX(cx)-Math.sin(ang)*lift*sc,by=SY(cy)-Math.cos(ang)*lift*sc;hcBalloons(x,bx,by-90*sc,sc,bx,by-40*sc)}}
   else if(H.crashT<=0||Math.floor(H.crashT*8)%2){const dist=Math.max(0,(cy-hcH(C,cx))*sc),V=VEH[H.veh]||VEH.jeep,sd=hcSpr(R,'shd'+H.veh,(V.L+70)*sc,22*sc,(y,w,h)=>y.drawImage(HART.bit(R,'puff','k'),0,0,w,h));x.globalAlpha=Math.max(.12,.55-dist/420);x.drawImage(sd,Math.round(SX(cx)-sd.width/2),Math.round(SY(hcH(C,cx))-9*sc));x.globalAlpha=1;
     const lift=H.R+6,bx=SX(cx)-Math.sin(ang)*lift*sc,by=SY(cy)-Math.cos(ang)*lift*sc;
     if(H.ballT>0)hcBalloons(x,bx,by-90*sc,sc,bx,by-40*sc);
-    const body=hcBody(R,H),q=H.sq||0,su=H.sus;x.save();x.translate(bx,by);x.rotate(-ang);x.save();x.translate(0,-H.bob*sc);x.rotate(H.pit);{if(q)x.scale(1+.08*q,1-.15*q);if(H.ant>0)x.rotate(-.05*Math.sin(H.ant/.16*Math.PI))}x.drawImage(hcCarPic(R,H,body,sc),-body.ox,-body.oy);
+    const body=hcBody(R,H),q=H.sq||0,su=H.sus;x.save();x.translate(bx,by);x.rotate(-ang);x.save();x.translate(0,-H.bob*sc);x.rotate(H.pit+(H.wobT>0&&!H.calm?Math.sin(H.wobT*42)*.16*H.wobT:0));{if(q)x.scale(1+.08*q,1-.15*q);if(H.ant>0)x.rotate(-.05*Math.sin(H.ant/.16*Math.PI))}x.drawImage(hcCarPic(R,H,body,sc),-body.ox,-body.oy);
     if(H.crates){x.scale(sc,sc);const cp={jeep:[-46,-27],buggy:[-30,-12],monster:[-50,-30],bike:[-26,-20],tractor:[14,-26],bus:[-30,-50]}[H.veh]||[-40,-18];
       for(let i=0;i<H.crates;i++){const ox=cp[0]+(i==2?9:i*18),oy=cp[1]-(i==2?17:0)-17;x.fillStyle=hcC('n');x.strokeStyle=hcC('n3');x.lineWidth=2;x.fillRect(ox,oy,17,17);x.strokeRect(ox,oy,17,17);x.fillStyle=hcA('w',.3);x.fillRect(ox+1,oy+1,15,3);x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+17,oy+17);x.moveTo(ox+17,oy);x.lineTo(ox,oy+17);x.stroke()}}
     x.restore();
@@ -1074,6 +1108,11 @@ function hcHud(H){const f=$('#hcf');if(f){const v=Math.round(H.fuel);if(v!==H._f
   if(d){const L=C.fin!=null?Math.floor((C.fin-60)/20):0,txt=C.fin!=null?`${Math.min(m,L)} / ${L} m`:`${m} m`;if(txt!==H._dt){H._dt=txt;d.textContent=txt;const pb=$('#hcpb'),goal=C.fin!=null?L:Math.max(H.best,100)*1.05;if(pb)pb.style.transform=`scaleX(${Math.min(1,m/goal).toFixed(3)})`;
     const bs=$('#hcbest');if(bs){bs.style.left=Math.min(100,H.best/goal*100)+'%';bs.style.display=C.fin==null&&H.best>5?'block':'none'}}}
   const b=$('#hcb');if(b&&b.textContent!=String(H.bolts))b.textContent=H.bolts;
+  if(H.tgt){if(H.starN!==H._sn){H._sn=H.starN;const e=$('#hcst');if(e)[...e.children].forEach((c,k)=>c.classList.toggle('on',k<H.starN))}
+    const sec=Math.max(0,Math.floor(H.t-H.t0));if(sec!==H._sec){H._sec=sec;const e=$('#hctt');if(e){e.textContent=sec;e.parentNode.classList.toggle('late',sec>=H.tgt)}}
+    // the coach (first world): in the air the pedal that brings the car level wears a ring (Gas tips the nose down, Brake up)
+    if(H.coach){const air=!H.w1.g&&!H.w2.g&&H.air>.12&&H.crashT<=0&&!hcEaseAt(H),cx=(H.w1.x+H.w2.x)/2,e=air?hcWrap(hcAng(H)-hcSlopeL(C,cx+(H.w1.x-H.w1.px)*40)):0,tip=e>.22?1:e<-.22?2:0;
+      if(tip!==H._tip){H._tip=tip;const pg=$('#pg'),pb=$('#pb');if(pg)pg.classList.toggle('tip',tip==1);if(pb)pb.classList.toggle('tip',tip==2)}}}
   // HERO2: on a jump to let go of the gas for, the gas pedal shows a yellow ring (the same yellow as the stripes on the ramp)
   if(C.eases.length){const ez=hcEaseAt(H);if(ez!==H._ez){H._ez=ez;const pg=$('#pg');if(pg)pg.classList.toggle('ease',ez)}}
   // G-MOVES: the rival's dot (looked up once; moved by transform, a layer of its own: no layout each frame)

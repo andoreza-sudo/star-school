@@ -605,6 +605,14 @@ const HART = (() => {
       x.fillStyle = css('g3'); ell(x, px, cy + 1.5 * s, 21 * s, 21 * s); x.fillStyle = css('g'); ell(x, px, cy, 19 * s, 19 * s);
       x.strokeStyle = css('w'); x.lineWidth = 5.4 * s; x.lineCap = 'round'; x.beginPath(); x.moveTo(px - 5 * s, cy - 9 * s); x.lineTo(px + 5 * s, cy); x.lineTo(px - 5 * s, cy + 9 * s); x.stroke();
       x.strokeStyle = css('r'); x.lineWidth = 6.5 * s; x.beginPath(); x.arc(px, cy, 27 * s, 0, 7); x.stroke(); x.beginPath(); x.moveTo(px - 19 * s, cy + 19 * s); x.lineTo(px + 19 * s, cy - 19 * s); x.stroke(); },
+    // HERO-HILL-PLAY: the "full speed" sign before a jump (110 x 150 units): a green disc on its post; in it the round gas pedal
+    // with its arrow, and a hidden star flying up over it. A picture, no words
+    gosign(x, w, h, s) { const px = w / 2, cy = h - 98 * s; x.fillStyle = css('k', .2); ell(x, px + 3 * s, h - 2 * s, 14 * s, 3 * s); x.fillStyle = css('n3'); rrect(x, px - 5 * s, h - 70 * s, 10 * s, 70 * s, 2 * s); x.fillStyle = css('n1'); x.fillRect(px + s, h - 68 * s, 2.4 * s, 66 * s);
+      x.fillStyle = css('k'); ell(x, px, cy, 47 * s, 47 * s); x.fillStyle = css('w'); ell(x, px, cy, 44 * s, 44 * s); x.fillStyle = css('g2'); ell(x, px, cy, 39 * s, 39 * s);
+      x.fillStyle = css('g3'); ell(x, px - 6 * s, cy + 11.5 * s, 21 * s, 21 * s); x.fillStyle = css('g'); ell(x, px - 6 * s, cy + 10 * s, 19 * s, 19 * s);
+      x.strokeStyle = css('w'); x.lineWidth = 5.4 * s; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(px - 11 * s, cy + 1 * s); x.lineTo(px - 1 * s, cy + 10 * s); x.lineTo(px - 11 * s, cy + 19 * s); x.stroke();
+      x.strokeStyle = css('w', .85); x.lineWidth = 3.4 * s; x.beginPath(); x.moveTo(px + 2 * s, cy - 8 * s); x.quadraticCurveTo(px + 10 * s, cy - 20 * s, px + 20 * s, cy - 22 * s); x.stroke();
+      x.fillStyle = css('y'); x.strokeStyle = css('y3'); x.lineWidth = 1.6 * s; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = (i % 2 ? 5.4 : 12) * s; x.lineTo(px + 22 * s + Math.cos(a) * q, cy - 22 * s + Math.sin(a) * q); } x.closePath(); x.fill(); x.stroke(); },
   };
   const spr = (R, kind, w, h, o) => { const k = 's' + kind + (o ? 1 : 0); if (R.spr[k]) return R.spr[k]; const c = can(w * R.sc, h * R.sc); SPR[kind](c.getContext('2d'), c.width, c.height, R.sc, o); return R.spr[k] = c; };
   // a flag on its pole at (px, py): the cloth waves (t: seconds; 0 keeps it still), a label above it
