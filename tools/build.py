@@ -257,6 +257,7 @@ PARTS = [
     ('petrig', r'59c-petrig\.js'),  # GFX-PET: the pet rig every Game Room game draws the child's pet with (PETRIG: parts, poses, faces), its own small part loaded with the Game Room (GAME_PARTS): games was 19 KB under its 400 KB warning
     ('hillart', r'62c-hill-art\.js'),  # HERO-HILL: Hill Climb's art (HART: the worlds' skies, ranges, props, ground, vehicles, bits, the garage and menu scenes), its own Game Room part (GAME_PARTS): games is 10 KB under its 400 KB warning
     ('hopart', r'67c-hop-art\.js|49b-hop-art\.css'),  # HERO-HOP: Sky Hop's art (HOPART: every world's own platforms, four depths of scenery, clouds, birds and bits; the menu's level path) and the menu's new rules, its own Game Room part (GAME_PARTS): games2 is 38 KB under its 400 KB warning
+    ('snackart', r'65[c-f]-snack-[a-z]+\.js|49c-snack-art\.css'),  # HERO-SNACK: Snack Stand's art (SNART: the rigged animal customers, the places' living backdrops, the kitchen's moving food, the menu's pictures) and its screen rules, its own Game Room part (GAME_PARTS): games2 is near its 400 KB warning
     ('teach', r'52-lesson\.css|(52-lesson|52b-know|52c-scripts|52d-notebook)\.js'),  # TEACH-1: Sparky teaches (the lesson engine, the learner record and plan, the lesson scripts); TEACH-2: the notebook and the report's lessons card
     ('teach12', r'(52e-words|52f-bench|52g-drafted|d-teach-audio)\.js'),  # TEACH-2b: the grade 1-2 lessons (drafted words, their workbench pieces, their scripts): after teach, so the teach part stays under 150 KB
     ('teach35', r'(52h-words|52i-bench35|52j-lessons35|52n-bench3b|52o-lessons3b)\.js|(52h-teach35|52n-teach3b)\.css'),  # TEACH-3: the grade 3-5 lessons (their reviewed words, workbench, Check me, scripts): after teach12, which they build on; TEACH-3b: the grade 3-5 lessons TEACH-3 left out, and their models
@@ -286,7 +287,8 @@ PARTS = [
 # GFX-PET: petrig (the pet rig of the games, 59c-petrig.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HILL: hillart (Hill Climb's art, 62c-hill-art.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HOP: hopart (Sky Hop's art, 67c-hop-art.js), one of the Game Room's parts (GAME_PARTS).
-LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')
+# HERO-SNACK: snackart (Snack Stand's art, 65c-snack-art.js and 49c-snack-art.css), one of the Game Room's parts (GAME_PARTS).
+LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')
 def part_of(name):
     return next((stem for stem, rx in PARTS if re.fullmatch(rx, name)), None)
 def cat(sub, ext, part=None):

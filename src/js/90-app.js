@@ -52,6 +52,7 @@ function appFiles() {
     ['petrig', typeof PETRIG_VER === 'undefined' ? null : PETRIG_VER],
     ['hillart', typeof HILLART_VER === 'undefined' ? null : HILLART_VER],
     ['hopart', typeof HOPART_VER === 'undefined' ? null : HOPART_VER],
+    ['snackart', typeof SNACKART_VER === 'undefined' ? null : SNACKART_VER],
     ['teach', typeof TEACH_VER === 'undefined' ? null : TEACH_VER],
     ['teach12', typeof TEACH12_VER === 'undefined' ? null : TEACH12_VER],
     ['teach35', typeof TEACH35_VER === 'undefined' ? null : TEACH35_VER],
@@ -90,8 +91,8 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy']; // the same list as LAZY in tools/build.py (comments there); GFX-PET: petrig, the games' pet rig; SPLIT-WHY: discwhy (the Discover map); RELA-SIZE: sprint (partThen); RC-1: gate (PIN, picture passwords); TEACH-6M: teach6; v182: hints (hintsWarm); TEACH-1/2b/3/4/5S: teach, teach12, teach35, teachrd, teaches (the maps: teachWarm); PET-AGE2: petage (petAgeWarm)
-const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
+const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy']; // the same list as LAZY in tools/build.py (comments there); GFX-PET: petrig, the games' pet rig; SPLIT-WHY: discwhy (the Discover map); RELA-SIZE: sprint (partThen); RC-1: gate (PIN, picture passwords); TEACH-6M: teach6; v182: hints (hintsWarm); TEACH-1/2b/3/4/5S: teach, teach12, teach35, teachrd, teaches (the maps: teachWarm); PET-AGE2: petage (petAgeWarm)
+const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {
   const f = appFiles().find(x => x[0] === stem);
