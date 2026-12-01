@@ -1,5 +1,5 @@
-/* Whistlestop hillart v206. BUILT by tools/build.py from 62c-hill-art.js: never edit by hand.
-   index.html v206 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v206.js. */
+/* Whistlestop hillart v207. BUILT by tools/build.py from 62c-hill-art.js: never edit by hand.
+   index.html v207 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v207.js. */
 /* ---------- HART: the art of 4x4 Hill Climb (HERO-HILL) ----------
    Its own Game Room part (hillart.<VER>.js, tools/build.py PARTS; GAME_PARTS loads it with the games). Only pictures: the drive
    (62-hill.js), its WebGL look (62b-hill-gl.js), the menu and the garage ask HART for canvases and stamp them. Everything is drawn
@@ -599,6 +599,14 @@ const HART = (() => {
     // the lookout's sign on its post (130 x 130 units); on: reached
     sign(x, w, h, s, on) { const px = w / 2; x.fillStyle = css('n3'); rrect(x, px - 5 * s, h - 78 * s, 10 * s, 78 * s, 2 * s); x.fillStyle = css('n1'); x.fillRect(px + s, h - 76 * s, 2.4 * s, 74 * s); x.fillStyle = css(on ? 'g3' : 'b3'); rrect(x, px - 56 * s, h - 121 * s, 112 * s, 50 * s, 10 * s); x.fillStyle = css(on ? 'g2' : 'b2'); rrect(x, px - 54 * s, h - 120 * s, 108 * s, 44 * s, 9 * s);
       x.strokeStyle = css('w', .7); x.lineWidth = 1.6 * s; x.strokeRect(px - 49 * s, h - 115 * s, 98 * s, 34 * s); x.fillStyle = css('w'); x.font = `bold ${17 * s}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LOOKOUT', px, h - 97 * s); },
+    // HERO2: the "let go of the gas" sign before a jump (110 x 150 units): a yellow diamond on its post; in it the round green gas
+    // pedal with its arrow, in a red ring with a bar across it (not here). A picture, no words
+    ease(x, w, h, s) { const px = w / 2, cy = h - 98 * s, r = 46 * s; x.fillStyle = css('k', .2); ell(x, px + 3 * s, h - 2 * s, 14 * s, 3 * s); x.fillStyle = css('n3'); rrect(x, px - 5 * s, h - 70 * s, 10 * s, 70 * s, 2 * s); x.fillStyle = css('n1'); x.fillRect(px + s, h - 68 * s, 2.4 * s, 66 * s);
+      const dia = (q, c0) => { x.fillStyle = css(c0); x.beginPath(); x.moveTo(px, cy - q); x.lineTo(px + q, cy); x.lineTo(px, cy + q); x.lineTo(px - q, cy); x.closePath(); x.fill(); };
+      x.lineJoin = 'round'; dia(r + 3 * s, 'k'); dia(r, 'y'); dia(r - 5 * s, 'y1');
+      x.fillStyle = css('g3'); ell(x, px, cy + 1.5 * s, 21 * s, 21 * s); x.fillStyle = css('g'); ell(x, px, cy, 19 * s, 19 * s);
+      x.strokeStyle = css('w'); x.lineWidth = 5.4 * s; x.lineCap = 'round'; x.beginPath(); x.moveTo(px - 5 * s, cy - 9 * s); x.lineTo(px + 5 * s, cy); x.lineTo(px - 5 * s, cy + 9 * s); x.stroke();
+      x.strokeStyle = css('r'); x.lineWidth = 6.5 * s; x.beginPath(); x.arc(px, cy, 27 * s, 0, 7); x.stroke(); x.beginPath(); x.moveTo(px - 19 * s, cy + 19 * s); x.lineTo(px + 19 * s, cy - 19 * s); x.stroke(); },
   };
   const spr = (R, kind, w, h, o) => { const k = 's' + kind + (o ? 1 : 0); if (R.spr[k]) return R.spr[k]; const c = can(w * R.sc, h * R.sc); SPR[kind](c.getContext('2d'), c.width, c.height, R.sc, o); return R.spr[k] = c; };
   // a flag on its pole at (px, py): the cloth waves (t: seconds; 0 keeps it still), a label above it
@@ -673,4 +681,4 @@ const HART = (() => {
 })();
 
 
-var HILLART_VER='v206'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var HILLART_VER='v207'; // last line: the whole file ran (checked by dataReady() before the app starts)

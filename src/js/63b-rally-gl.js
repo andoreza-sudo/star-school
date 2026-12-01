@@ -129,7 +129,7 @@ function rlGlFrame(R) {
 const rgC = (G, role) => G.col[role] || (G.col[role] = GLX.rgb(rlCol(role)));
 const rgRamp = (v, a, b) => (v <= a ? 0 : v >= b ? 1 : (v - a) / (b - a));
 // the track's tunnels and bridges spread over the segments round them (the hills over a tunnel, the dip down to a bridge's water)
-function rgTrackOf(G, T) {
+function rgTrackOf(G, T, mood) {
   if (G.tid === T.id) return;
   const n = T.n, tm = new Float32Array(n), bd = new Float32Array(n);
   for (let i = 0; i < n; i++) {
@@ -142,6 +142,14 @@ function rgTrackOf(G, T) {
     tm[i] = a * a * (3 - 2 * a);
     bd[i] = b;
   }
+  // the hills' waves on each side of each segment (rgTh): [left near, left far, right near, right far]
+  const hw = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) for (let q = 0; q < 2; q++) {
+    const p = (mood || rlMood(1)).ph + (q ? 1 : -1) * 3.1;
+    hw[i * 4 + q * 2] = 650 + 450 * Math.sin(i * .061 + p);
+    hw[i * 4 + q * 2 + 1] = 2400 + 1500 * Math.sin(i * .017 + p * 1.7) + 700 * Math.sin(i * .043 + p * .6);
+  }
+  G.hw = hw;
   G.tm = tm; G.bd = bd; G.tid = T.id;
 }
 // the land's height d road half-widths beyond the kerb on side s of segment i (fixed in track space: it does not swim)
@@ -149,8 +157,9 @@ function rgTh(G, i, s, d) {
   let h = 0;
   const A = G.amp;
   if (A) {
-    const p = G.ph + s * 3.1, r1 = rgRamp(d, .8, 4), r2 = rgRamp(d, 4, 18);
-    if (r1 > 0) h = A * (r1 * r1 * (3 - 2 * r1) * (650 + 450 * Math.sin(i * .061 + p)) + r2 * (2400 + 1500 * Math.sin(i * .017 + p * 1.7) + 700 * Math.sin(i * .043 + p * .6)));
+    // HERO-RALLY: the hills' two waves are fixed for a track and a race (G.hw, rgTrackOf): no sines here, this runs thousands of times a frame
+    const r1 = rgRamp(d, .8, 4), r2 = rgRamp(d, 4, 18), o = i * 4 + (s > 0 ? 2 : 0), hw = G.hw;
+    if (r1 > 0) h = A * (r1 * r1 * (3 - 2 * r1) * hw[o] + r2 * hw[o + 1]);
   }
   const tm = G.tm[i];
   if (tm > 0) h = Math.max(h, tm * G.Hm * rgRamp(d, 0, 2.6) * (1 - .4 * rgRamp(d, 6, 16)));
@@ -583,7 +592,7 @@ function rgAtlas(G, R) {
   gl.bindTexture(gl.TEXTURE_2D, t);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
   gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   G.at = t;
   G.wr = {};
@@ -746,7 +755,7 @@ function rgFrame(R) {
   const V = R.v, st = R.st, T = st.T, N = T.n, P = st.P, wx = st.W, calm = R.calm, t = R.t || 0, F = R.fx;
   if (!V || !V.me.c || !V.meW.c || !V.far.c || !V.near.c || !V.sun.c) return false;
   if (!rgAtlas(G, R)) return false;
-  rgTrackOf(G, T);
+  rgTrackOf(G, T, R.mood);
   rgGroundTex(G, T.pl);
   if (G.V !== V) rgScreen(G, R);
   if (G.fq !== G.q) { GLX.fit(G.cv, { dpr: 1.5, px: 1.2e6, q: G.q }); G.fq = G.q; }
@@ -792,20 +801,21 @@ function rgFrame(R) {
     O.cl.n = G.cn / 7; GLX.draw(X, G.cm, G.SCR, O.cl);
   }
   gl.enable(gl.BLEND);
-  if (!wx.fall && !wx.fog) rgSQ(G, W * mood.sx + V.sun.w * V.sc / 2, hz * .12 + V.sun.h * V.sc / 2, V.sun.w * V.sc, V.sun.h * V.sc, 0, cell.sky, 1);
-  rgFlush(G, G.SCR, G.at);
+  // HERO-RALLY: the sun and the two painted layers stand in one texture (rgBackTex), so they are one draw, not three
+  const BT = rgBackTex(G, V), su = G.su || (G.su = [0, 0, 1, 1]), K = RL_SLICES;
+  if (!wx.fall && !wx.fog) rgSQ(G, W * mood.sx + V.sun.w * V.sc / 2, hz * .12 + V.sun.h * V.sc / 2, V.sun.w * V.sc, V.sun.h * V.sc, 0, BT.sun, 1);
   // the painted layers, each tile in upright slices from where its picture starts (GFX-RALLY: the empty sky over the hills is not drawn)
-  const su = G.su || (G.su = [0, 0, 1, 1]), K = RL_SLICES;
-  for (const [s, off, key] of [[V.far, R.bgx * V.far.w * V.sc * .5, 'far'], [V.near, R.bgx * V.near.w * V.sc, 'near']]) {
-    const w = s.w * V.sc, h = s.h * V.sc, tp = rlTops(s), sw = w / K;
+  for (let q = 0; q < 2; q++) {
+    const s = q ? V.near : V.far, off = R.bgx * s.w * V.sc * (q ? 1 : .5), bu = q ? BT.near : BT.far;
+    const w = s.w * V.sc, h = s.h * V.sc, tp = rlTops(s), sw = w / K, uw = bu[2] - bu[0], vh = bu[3] - bu[1];
     for (let xx = -rlMod(off, w); xx < W; xx += w) for (let j = 0; j < K; j++) {
       const xa = Math.round(xx) + j * sw;
       if (xa > W || xa + sw < 0 || tp[j] >= 1) continue;
-      su[0] = j / K; su[1] = tp[j]; su[2] = (j + 1) / K; su[3] = 1;
+      su[0] = bu[0] + uw * j / K; su[1] = bu[1] + vh * tp[j]; su[2] = bu[0] + uw * (j + 1) / K; su[3] = bu[3];
       rgSQ(G, xa + sw / 2, hz + 2 - h * (1 - tp[j]) / 2, sw + .5, h * (1 - tp[j]), 0, su, 1);
     }
-    rgFlush(G, G.SCR, GLX.tex(X, key, s.c));
   }
+  rgFlush(G, G.SCR, BT.t);
   GLX.draw(X, G.haze, G.SCR);
   gl.disable(gl.BLEND);
   // ---- the ground: one mesh, far to near, depth written but not tested ----
@@ -1010,24 +1020,45 @@ function rgMe(G, R, sh) {
   gl.disable(gl.DEPTH_TEST);
   if (V.trail && G.trc && G.trc.length) { rlTrail(R, x, y0, w, h, G.put); rgFlush(G, G.SCR, G.at); }
   // (the wheels and the driver are drawn as only the part of their box they fill: fewer pixels for a cheap tablet)
+  // HERO-RALLY: the three layers stand in one small texture (rgMeTex: wheels, helmet, body), so they are one draw, not three
+  const dp = rlDriverPic(R, RL_POSE), pet = dp && dp.it ? dp : null;
+  // (with the pet, the wheels and the body stand in the pet's texture too: the whole car is one draw)
+  const A = pet ? rgPetTex(G, pet) : null, aw = A && rgPetUV(G, A, pet, V.meW.c), ab = aw && rgPetUV(G, A, pet, s.c), one = !!ab;
+  const M = one ? G.mt1 || (G.mt1 = { u: [0, 0, 0, 0], bd: [0, 0, 0, 0] }) : rgMeTex(G, R, pet ? null : dp), U = M.u, mt = one ? A.t : M.t;
+  if (one) { M.kx = aw[2] - aw[0]; M.ky = aw[3] - aw[1]; M.ub = ab; }
   const bw = rlBox(V.meW), c0 = Math.cos(m.a0), s0 = Math.sin(m.a0), wx = ((bw[0] + bw[2]) / 2 - .5) * w, wy = ((bw[1] + bw[3]) / 2 - .5) * h;
-  rgSQ(G, x + wx * c0 - wy * s0, y0 - h / 2 + wx * s0 + wy * c0, (bw[2] - bw[0]) * w, (bw[3] - bw[1]) * h, m.a0, bw, 1);
-  G.O.me.tex = GLX.tex(X, 'mew', V.meW.c);
-  rgFlush(G, G.SCR, G.O.me.tex);
-  const dp = rlDriverPic(R, RL_POSE);
-  if (dp && dp.c) {
+  U[0] = bw[0] * M.kx; U[1] = bw[1] * M.ky; U[2] = bw[2] * M.kx; U[3] = bw[3] * M.ky;
+  if (one) { U[0] += aw[0]; U[2] += aw[0]; U[1] += aw[1]; U[3] += aw[1]; }
+  rgSQ(G, x + wx * c0 - wy * s0, y0 - h / 2 + wx * s0 + wy * c0, (bw[2] - bw[0]) * w, (bw[3] - bw[1]) * h, m.a0, U, 1);
+  if (dp && (dp.c || pet)) {
     // round the neck: the neck turns with the body, the driver turns a little more round it
     const nk = h * RL_NECK, cb = y - h / 2, nx = x - nk * Math.sin(ang), ny = cb + nk * Math.cos(ang), a2 = ang + RL_POSE.lean;
-    if (dp.dirty) { dp.c._dirty = true; dp.dirty = false; }
-    const bd = dp === V.drv ? rlBox(dp) : RGL_FULL, c2 = Math.cos(a2), s2 = Math.sin(a2), dx2 = ((bd[0] + bd[2]) / 2 - .5) * w, dy2 = ((bd[1] + bd[3]) / 2 - .5) * h;
-    const dcx = nx + nk * s2, dcy = ny - nk * c2;
-    rgSQ(G, dcx + dx2 * c2 - dy2 * s2, dcy + dx2 * s2 + dy2 * c2, (bd[2] - bd[0]) * w, (bd[3] - bd[1]) * h, a2, bd, 1);
-    G.O.me.tex = GLX.tex(X, 'drv', dp.c);
-    rgFlush(G, G.SCR, G.O.me.tex);
+    const bx = dp.box, bd = bx ? M.bd : rlBox(dp), c2 = Math.cos(a2), s2 = Math.sin(a2), U2 = M.u2;
+    if (bx) { bd[0] = bx[0] + .5; bd[1] = bx[1] + .5; bd[2] = bx[2] + .5; bd[3] = bx[3] + .5; }
+    const dx2 = ((bd[0] + bd[2]) / 2 - .5) * w, dy2 = ((bd[1] + bd[3]) / 2 - .5) * h, dcx = nx + nk * s2, dcy = ny - nk * c2;
+    if (pet) {} else if (bx) { U2[0] = 0; U2[1] = M.dy; U2[2] = M.dw / M.W; U2[3] = M.dy + M.dh / M.H; }
+    else { U2[0] = bd[0] * M.dw / M.W; U2[1] = M.dy + bd[1] * M.dh / M.H; U2[2] = bd[2] * M.dw / M.W; U2[3] = M.dy + bd[3] * M.dh / M.H; }
+    const qx = dcx + dx2 * c2 - dy2 * s2, qy = dcy + dx2 * s2 + dy2 * c2, qw = (bd[2] - bd[0]) * w, qh = (bd[3] - bd[1]) * h;
+    if (pet) {
+      // HERO-RALLY: the pet's parts straight from their own texture (rgPetTex), between the wheels and the body
+      if (!one) rgFlush(G, G.SCR, mt);
+      const kx = qw / pet.w, ky = qh / pet.h, Q = G.pq || (G.pq = [0, 0, 0, 0, 0, 0, 0, 0]);
+      for (let i = 0; i < pet.n; i++) {
+        const e = pet.it[i], uv = rgPetUV(G, A, pet, e.c), mm = e.m;
+        if (!uv) continue;
+        for (let k = 0; k < 4; k++) {
+          const px = e.x + (k & 1 ? e.w : 0), py = e.y + (k & 2 ? e.h : 0);
+          const lx = (mm[0] * px + mm[2] * py + mm[4]) * kx - qw / 2, ly = (mm[1] * px + mm[3] * py + mm[5]) * ky - qh / 2;
+          Q[k * 2] = qx + lx * c2 - ly * s2; Q[k * 2 + 1] = qy + lx * s2 + ly * c2;
+        }
+        rgCQ(G, Q, uv, 1);
+      }
+      if (!one) rgFlush(G, G.SCR, A.t);
+    } else rgSQ(G, qx, qy, qw, qh, a2, U2, 1);
   }
-  rgSQ(G, x, y - h / 2, w, h, ang, RGL_FULL, 1);
-  G.O.me.tex = GLX.tex(X, 'me', s.c);
-  rgFlush(G, G.SCR, G.O.me.tex);
+  rgSQ(G, x, y - h / 2, w, h, ang, M.ub, 1);
+  G.O.me.tex = mt;
+  rgFlush(G, G.SCR, mt);
   if (!calm) rlPuffs(R, x, y0, w, h, G.pput);
   if (m.fl > 0 && G.cell.flame) {
     const pp = m.pipes, c = Math.cos(ang), sn = Math.sin(ang), cy = y - h / 2;
@@ -1038,6 +1069,112 @@ function rgMe(G, R, sh) {
   }
   rgFlush(G, G.SCR, G.at);
   gl.enable(gl.DEPTH_TEST);
+}
+// a sprite by its four corners (q: left top, right top, left bottom, right bottom, in screen pixels)
+function rgCQ(G, q, u, al) {
+  const B = G.B;
+  if (B.n >= B.max) return;
+  const f = B.f;
+  let k = B.n * 54;
+  for (let v = 0; v < 6; v++) {
+    const cn = RGL_TRI[v], j = (cn & 3) * 2;
+    f[k++] = q[j]; f[k++] = q[j + 1]; f[k++] = 0;
+    f[k++] = cn & 1 ? u[2] : u[0]; f[k++] = cn & 2 ? u[3] : u[1]; f[k++] = 1; f[k++] = 1; f[k++] = 1; f[k++] = al;
+  }
+  B.n++;
+}
+// HERO-RALLY: the pet's part sprites in one texture. Each sprite is loaded once, the first time it is drawn (a new face later, a
+// few small ones); only the turned head (the pet's own little canvas, hc) is loaded again when it changes
+function rgPetTex(G, D) {
+  const gl = G.R.gl;
+  let A = G.pa;
+  if (!A) A = G.pa = { t: gl.createTexture(), D: null, m: new Map(), x: 0, y: 0, rh: 0, W: 1024, H: 1024 };
+  if (A.D !== D) {
+    A.D = D; A.m.clear(); A.x = A.y = A.rh = 0;
+    A.H = D.rig.L && D.q * 200 > 230 ? 2048 : 1024;
+    gl.bindTexture(gl.TEXTURE_2D, A.t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, A.W, A.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  return A;
+}
+function rgPetUV(G, A, D, c) {
+  let u = A.m.get(c);
+  if (u && (c !== D.hc || u.n == D.hcN)) return u;
+  const gl = G.R.gl, cw = c.width, ch = c.height;
+  if (!u) {
+    if (!cw || !ch || cw + 4 > A.W) return null;
+    if (A.x + cw + 2 > A.W) { A.x = 0; A.y += A.rh + 2; A.rh = 0; }
+    if (A.y + ch + 2 > A.H) return null;
+    u = [(A.x + 1) / A.W, (A.y + 1) / A.H, (A.x + 1 + cw) / A.W, (A.y + 1 + ch) / A.H];
+    u.x = A.x + 1; u.y = A.y + 1;
+    A.x += cw + 2; A.rh = Math.max(A.rh, ch);
+    A.m.set(c, u);
+  }
+  u.n = D.hcN;
+  gl.bindTexture(gl.TEXTURE_2D, A.t);
+  try { gl.texSubImage2D(gl.TEXTURE_2D, 0, u.x, u.y, gl.RGBA, gl.UNSIGNED_BYTE, c); } catch (e) {}
+  return u;
+}
+// HERO-RALLY: the far and the near painted layer and the sun, one under the other in one texture (made once a screen size); each
+// keeps a clear row round it, and its sides repeat its own edge (the layers tile across the screen)
+function rgBackTex(G, V) {
+  let B = G.bt;
+  if (B && B.f === V.far.c && B.n === V.near.c && B.s === V.sun.c) return B;
+  const gl = G.R.gl, f = V.far.c, n = V.near.c, sn = V.sun.c, c = document.createElement('canvas'), P = 2;
+  c.width = Math.max(f.width, n.width, sn.width) + P * 2;
+  c.height = f.height + n.height + sn.height + P * 4;
+  const g = c.getContext('2d'), W = c.width, H = c.height, put = (im, y) => {
+    g.drawImage(im, P, y);
+    g.drawImage(im, 0, 0, 1, im.height, P - 1, y, 1, im.height); g.drawImage(im, im.width - 1, 0, 1, im.height, P + im.width, y, 1, im.height);
+    return [P / W, y / H, (P + im.width) / W, (y + im.height) / H];
+  };
+  if (!B) {
+    B = G.bt = { t: gl.createTexture() };
+    gl.bindTexture(gl.TEXTURE_2D, B.t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  B.far = put(f, P); B.near = put(n, f.height + P * 2); B.sun = put(sn, f.height + n.height + P * 3);
+  gl.bindTexture(gl.TEXTURE_2D, B.t);
+  try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); } catch (e) {}
+  B.f = f; B.n = n; B.s = sn;
+  return B;
+}
+// HERO-RALLY: the child's car in one texture: the wheels and the body side by side, the driver's picture (the helmet, or the pet's
+// canvas, which changes about 30 times a second) under them. Made again when a picture or its size changes; else only the driver's
+// part is loaded when it is dirty
+function rgMeTex(G, R, dp) {
+  const gl = G.R.gl, V = R.v, a = V.meW.c, b = V.me.c, d = dp && dp.c ? dp.c : null;
+  let M = G.mt;
+  if (!M) {
+    M = G.mt = { c: document.createElement('canvas'), t: gl.createTexture(), a: null, b: null, d: null, u: [0, 0, 0, 0], u2: [0, 0, 0, 0], ub: [0, 0, 0, 0], bd: [0, 0, 0, 0] };
+    gl.bindTexture(gl.TEXTURE_2D, M.t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+  const dw = d ? d.width : 0, dh = d ? d.height : 0;
+  if (M.a !== a || M.b !== b || M.d !== d || M.dw != dw || M.dh != dh) {
+    const c = M.c, cw = b.width, ch = b.height;
+    c.width = Math.max(cw * 2 + 4, dw);
+    c.height = ch + 4 + dh;
+    const g = c.getContext('2d');
+    g.drawImage(a, 0, 0);
+    g.drawImage(b, cw + 4, 0);
+    if (d) g.drawImage(d, 0, ch + 4);
+    gl.bindTexture(gl.TEXTURE_2D, M.t);
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); } catch (e) {}
+    M.a = a; M.b = b; M.d = d; M.dw = dw; M.dh = dh; M.W = c.width; M.H = c.height; M.oy = ch + 4;
+    M.kx = cw / M.W; M.ky = ch / M.H; M.dy = M.oy / M.H;
+    M.ub[0] = (cw + 4) / M.W; M.ub[1] = 0; M.ub[2] = (cw * 2 + 4) / M.W; M.ub[3] = ch / M.H;
+    if (dp) dp.dirty = false;
+  } else if (d && dp.dirty) {
+    gl.bindTexture(gl.TEXTURE_2D, M.t);
+    try { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, M.oy, gl.RGBA, gl.UNSIGNED_BYTE, d); } catch (e) {}
+    dp.dirty = false;
+  }
+  return M;
 }
 // in the 3D look the 2D canvas carries only what is drawn over the car: its shield, dizzy stars, drift sparks, and the rain or snow.
 // GFX-RALLY: only while there is any of that; an empty canvas left alone costs nothing to show (cleared once when it empties)

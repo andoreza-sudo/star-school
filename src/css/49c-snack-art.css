@@ -1,0 +1,132 @@
+/* Snack Stand's art (HERO-SNACK; src/js/65c-snack-art.js, 65d-snack-places.js, 65e-snack-scene.js). Ships in snackart.<VER>.js, after
+   games2 (49-game-snack.css): these rules add to that file's when the art is in (.sn-art on the day, .sn-m2 on the menu).
+   Tokens only; motion is transform/opacity (the flying food is a Web Animation made by SNART.drop, none in calm mode). */
+
+/* ---- the menu: the place as a picture with the child's stand, one big button, picture cards ---- */
+.sn-m2 .sn-hero{position:relative;display:block;padding:0;min-height:clamp(230px,46vh,340px);overflow:hidden;
+  box-shadow:inset 0 0 0 2px var(--wash),0 5px 0 var(--ledge-soft);background:linear-gradient(var(--gh-a),var(--gh-b))}
+.sn-hbg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 100%}
+.sn-m2 .sn-hpic{position:absolute;left:3%;bottom:4%;width:min(46%,440px);max-width:none;margin:0}
+.sn-hcu{position:absolute;left:calc(3% + min(46%,440px) - 3%);bottom:4%;height:min(64%,210px);width:auto;display:block}
+.sn-m2 .sn-hinfo{position:absolute;right:var(--s-4);top:50%;width:min(36%,350px);transform:translateY(-50%);gap:var(--s-2)}
+.sn-hls{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.sn-m2 .sn-hl{padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);font-size:var(--fs-2);box-shadow:0 3px 0 var(--ledge-soft)}
+.sn-m2 #snopen{min-height:84px;font-size:var(--fs-5)}
+.sn-m2 .sn-goalline{margin-top:var(--s-3)}
+.sn-m2 .sn-h{margin-top:var(--s-4);margin-bottom:var(--s-2);font-size:var(--fs-3)}
+@media (max-width:620px){
+  .sn-m2 .sn-hero{display:flex;flex-direction:column;min-height:0;padding-top:200px}
+  .sn-hbg{height:200px}
+  .sn-m2 .sn-hpic{left:2%;top:64px;bottom:auto;width:66%}
+  .sn-hcu{left:auto;right:2%;top:70px;bottom:auto;height:126px}
+  .sn-m2 .sn-hinfo{position:static;width:auto;transform:none;padding:var(--s-3);background:var(--surface)}
+  .sn-m2 #snopen{min-height:72px;font-size:var(--fs-4)}
+}
+.sn-cvp{display:block}
+.sn-ppic .sn-cvp{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.sn-m2 .sn-ppic{aspect-ratio:8/5}
+.sn-place.lock .sn-ppic .sn-cvp{opacity:.4}
+.sn-m2 .sn-pname{font-size:var(--fs-2)}
+.sn-m2 .sn-kind{flex-direction:column;align-items:center;text-align:center;gap:var(--s-1)}
+.sn-m2 .sn-kpic{width:60px;height:60px}
+.sn-m2 .sn-ktxt{align-items:center}
+.sn-m2 .sn-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:var(--s-3);align-items:stretch;margin-top:var(--s-4)}
+.sn-m2 .sn-mode{flex-direction:column;align-items:stretch;gap:var(--s-2);margin:0;padding:var(--s-3);border-radius:var(--r-card);background:var(--surface);
+  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft)}
+.sn-m2 .sn-mode .sn-h{margin:0}
+.sn-mpics{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)}
+.sn-mpic{display:flex;justify-content:center;align-items:flex-end;height:60px;border-radius:var(--r-btn);background:var(--surface-2);overflow:hidden}
+.sn-mpic.on{background:var(--bt-tint)}
+.sn-mpic .sn-cvp{width:52px;height:52px;margin:0 -7px}
+.sn-m2 .sn-guest{margin:0;gap:var(--s-2);justify-content:center;font-size:var(--fs-3)}
+.sn-m2 .sn-gpic{width:84px;height:84px}.sn-gpic .sn-cvp{width:100%;height:100%;border-radius:50%;background:var(--surface)}
+.sn-gfood{flex:none;width:56px;height:56px}.sn-gfood svg{display:block}
+.sn-gpay{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-2);border-radius:var(--r-pill);background:var(--surface)}
+.sn-guest .ic{flex:none;color:var(--ill-pink-2)}.sn-guest.done .ic{color:var(--good)}
+.sn-m2 .sn-chef{margin:0}
+
+/* ---- the day: the scene's canvases, the customers' places, the worktop, the shelf of food ---- */
+.sn-cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
+.sn-art .sn-scene{min-height:170px;background:var(--gh-b)}
+.sn-art .sn-scene::before,.sn-art .sn-scene::after{z-index:2}
+.sn-art .sn-line{bottom:8%;padding:0 34px}
+.sn-art .sn-cu{animation:none}
+.sn-art .sn-cu .sn-bub{animation:none}
+.sn-art .sn-cu.in .sn-bub,.sn-art .sn-cu.in .sn-heart,.sn-art .sn-cu.in .sn-think{visibility:hidden}
+.sn-art .sn-cu.here .sn-bub,.sn-art .sn-cu.here .sn-heart{animation:sn-bin var(--t-slow) var(--ease) both}
+@keyframes sn-bin{from{opacity:0}}
+.sn-art .sn-an,.sn-art .sn-line.big .sn-an{width:calc(var(--sn-ah,150px)*.62);height:var(--sn-ah,150px);margin-bottom:0;border-radius:var(--r-card);animation:none}
+.sn-art .sn-cu.happy .sn-an,.sn.sn-art .sn-an[data-idle]{animation:none}
+.sn-art .sn-hat{top:-18px}
+.sn-art .sn-think{right:-14px;top:-6px}
+.sn-art .sn-eat{display:none}
+.sn-art .sn-deco,.sn-art .sn-bird{z-index:2}
+.sn-art .sn-seats{top:auto;bottom:10%}
+@media (min-aspect-ratio:4/3) and (max-height:700px){
+  .sn-art .sn-bub{margin-bottom:calc(var(--sn-ah,150px)*.42)}
+  .sn-art .sn-bub::after{bottom:26px}
+  .sn-art .sn-cu .sn-heart{left:auto;right:0;top:auto;bottom:calc(var(--sn-ah,150px)*.42 - 24px)}
+}
+/* the worktop: wood with a lit edge, a board under the plate */
+.sn-art .sn-counter{background:linear-gradient(var(--ill-brown-2) 0 3px,var(--ill-brown-1) 3px 9px,var(--ill-tan) 9px 12px,var(--ill-tan-1) 12px);
+  box-shadow:inset 0 -5px 0 var(--ill-tan-2)}
+.sn-art .sn-plate::before{content:'';position:absolute;left:50%;bottom:0;width:min(96%,280px);height:30px;margin-left:calc(min(96%,280px)/-2);border-radius:14px;
+  background:var(--ill-brown-1);box-shadow:inset 0 3px 0 var(--ill-tan),inset 0 -6px 0 var(--ill-brown),0 3px 0 var(--shadow-ink)}
+/* the food stands tall: its picture reaches up over the worktop's edge, in front of the customers' feet */
+.sn-art .sn-plate,.sn-old{--sn-up:22px}
+.sn-art .sn-plsvg,.sn-old svg{position:absolute;left:0;bottom:0;width:100%;height:calc(100% + var(--sn-up))}
+@media (min-width:700px){.sn-art .sn-plate,.sn-old{--sn-up:40px}}
+.sn-art .sn-ph{top:16%}
+.sn-plate.sn-fly .sn-plsvg,.sn-plate.sn-fly .sn-steam{visibility:hidden}
+.sn-old{position:fixed;z-index:49;display:grid;place-items:end center;pointer-events:none}
+.sn-old svg{display:block}
+.sn-old .sn-ph,.sn-old .sn-steam{display:none}
+.sn-gfly,.sn-jug{will-change:transform}
+.sn-stream{position:fixed;z-index:50;width:8px;margin-left:-4px;border-radius:4px;transform-origin:50% 0;pointer-events:none}
+/* the shelf: every food in its tray; the stations' tabs beside it on a wide screen */
+.sn-art .sn-ctl{background:linear-gradient(var(--ill-brown-3) 0 4px,var(--ill-brown-2) 4px 10px,var(--ill-brown) 10px)}
+.sn-art.sn-c-mint .sn-ctl{background:linear-gradient(var(--ill-aqua-3) 0 4px,var(--ill-aqua-2) 4px 10px,var(--ill-aqua) 10px)}
+.sn-art.sn-c-candy .sn-ctl{background:linear-gradient(var(--ill-pink-3) 0 4px,var(--ill-pink-2) 4px 10px,var(--ill-pink) 10px)}
+.sn-art .sn-ctl{padding-top:var(--s-3)}
+.sn-art .sn-tab{background:var(--ill-tan-1);box-shadow:inset 0 -4px 0 var(--ill-tan),0 3px 0 var(--shadow-ink)}
+.sn-art .sn-tab[aria-selected="true"]{background:var(--surface);box-shadow:inset 0 0 0 3px var(--bt),0 3px 0 var(--bt-shade)}
+.sn-art .sn-ings{gap:6px;min-width:0}
+.sn-art .sn-ing{position:relative;background:var(--ill-cream-1);box-shadow:inset 0 0 0 3px var(--ill-tan),inset 0 -9px 0 var(--ill-tan-1),0 4px 0 var(--shadow-ink)}
+.sn-art .sn-ings.all .sn-ing{flex:1 1 76px;max-width:104px}
+.sn-art .sn-ings.all .sn-ing.gs{margin-left:8px}
+.sn-art .sn-ings.all .sn-ing.cur{box-shadow:inset 0 0 0 3px var(--bt),inset 0 -9px 0 var(--bt-tint),0 4px 0 var(--bt-shade)}
+.sn-art .sn-ings.all .sn-pan{flex:1 1 96px;max-width:120px}
+.sn-art .sn-pan{background:var(--ill-grey-1);box-shadow:inset 0 0 0 3px var(--ill-grey),inset 0 -9px 0 var(--ill-white-2),0 4px 0 var(--shadow-ink)}
+.sn-art .sn-pan[data-q="gold"]{box-shadow:inset 0 0 0 3px var(--good),inset 0 -9px 0 var(--good-tint),0 4px 0 var(--good-ink)}
+/* a pan on the grill: wisps of steam while a pancake cooks, again when it turns golden (a few times, never for ever; none in calm mode) */
+.sn-art .sn-pan{position:relative}
+.sn-art .sn-pan[data-q]:not([data-q=""])::before,.sn-art .sn-pan[data-q]:not([data-q=""])::after{content:'';position:absolute;left:38%;top:14px;width:7px;height:18px;border-radius:4px;
+  background:var(--surface);opacity:0;pointer-events:none;animation:sn-steam var(--t-cele) var(--ease) 8 both}
+.sn-art .sn-pan[data-q]:not([data-q=""])::after{left:56%;animation-delay:.7s}
+.sn-art .sn-pan[data-q="gold"]::before,.sn-art .sn-pan[data-q="gold"]::after{animation-name:sn-sizz}
+@keyframes sn-sizz{0%{opacity:0;transform:translateY(8px) scaleY(.6)}40%{opacity:.8}100%{opacity:0;transform:translateY(-22px) scaleY(1.2)}}
+html.calm .sn-art .sn-pan::before,html.calm .sn-art .sn-pan::after{animation:none}
+@media (prefers-reduced-motion:reduce){.sn-art .sn-pan::before,.sn-art .sn-pan::after{animation:none}}
+.sn-art .sn-ipc{width:54px;height:54px;transition:transform var(--t-fast) var(--spring)}
+.sn-art .sn-ing:active .sn-ipc{transform:translateY(-6px) scale(1.12)}
+@media (min-width:900px){
+  .sn-art .sn-ctl{flex-direction:row;align-items:stretch;gap:var(--s-3)}
+  .sn-art .sn-tabs{flex:none;width:auto;max-width:none;margin:0;grid-template-columns:repeat(var(--n),92px)}
+  .sn-art .sn-ings{flex:1 1 0}
+}
+@media (max-height:620px){.sn-art .sn-ipc{width:46px;height:46px}}
+html.calm .sn-art .sn-cu.here .sn-bub,html.calm .sn-art .sn-cu.here .sn-heart{animation:none}
+@media (prefers-reduced-motion:reduce){.sn-art .sn-cu.here .sn-bub,.sn-art .sn-cu.here .sn-heart{animation:none}}
+.sn-m2 .sn-plock svg{position:static;width:34px;height:34px}
+.sn-m2 .sn-plock{inset:auto;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--surface);box-shadow:0 3px 0 var(--ledge-soft)}
+/* a narrow screen: the plate stands on the worktop's front edge, in the middle, as wide as it likes; the buttons keep the row */
+@media (max-width:620px){
+  .sn-art .sn-counter,.sn-art .sn-counter.has-star{display:flex;align-items:center}
+  .sn-art .sn-counter .sn-undo{margin-right:auto}
+  .sn-art .sn-plate{position:absolute;left:50%;bottom:calc(100% - 9px);width:200px;height:70px;margin-left:-100px;--sn-up:34px}
+  .sn-art .sn-line{bottom:13%}
+  .sn-art .sn-ph{top:auto;bottom:34px}
+}
+/* the landing is the food's own squash and a small bump of the picture from the plate up (not the shared .bump's 1.2) */
+.sn-art .sn-plate.bump{animation:none}
+.sn-art .sn-plsvg{transform-origin:50% 100%}

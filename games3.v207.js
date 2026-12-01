@@ -1,6 +1,6 @@
-/* Whistlestop games3 v206. BUILT by tools/build.py from 60-game-blocks.css, 60-blocks.js, 61-bb-gl.js, 61b-bb-hero.js: never edit by hand.
-   index.html v206 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v206.js. */
-(function(){var s=document.createElement('style');s.id='css-games3';s.textContent="/* Block Builder (G-01; src/js/60-blocks.js). Goes into games3.<VER>.js with the game (G-BB2). Tokens only.\n   Play screen: the scene, then the tool bar and the palette under it (portrait) or beside it (landscape).\n   HERO-BB: every button 64 px and up, the picture first; the camera's buttons are round ones on the scene; the sky (a gradient, a\n   soft sun, drifting clouds, the night) is markup behind the canvases, moved by the browser (transform and opacity only). */\n.bb-wrap{flex:1;display:flex;flex-direction:column;min-height:0;gap:var(--s-2);padding:0 var(--s-2) var(--s-2)}\n.bb-cv{flex:1;position:relative;min-height:160px;border-radius:var(--r-card);overflow:hidden;background:var(--sc-sky);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-cv canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}\n/* G-BB2: the 3D scene under the 2D canvas (which takes the touches and draws outlines and effects over it) */\n.bb-cv #bbgl{position:absolute;inset:0;pointer-events:none}\n.bb-cv #bbgl[hidden]{display:none}\n.bb-cv [id=\"bbc\"]{position:relative}\n.bb-side{flex:none;display:flex;flex-direction:column;gap:var(--s-2);min-height:0;min-width:0}\n.bb-bar{display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-row{display:flex;gap:var(--s-1);align-items:stretch}\n.bb-tb{flex:1 1 0;min-width:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;\n  padding:4px 2px;border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.1;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-tb span{white-space:nowrap}\n.bb-tb .ic{width:32px;height:32px;flex:none}\n.bb-tb:active{transform:translateY(2px)}\n.bb-tb[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-tb[aria-disabled=\"true\"]{color:var(--ink-3)}\n.bb-flip .ic{transform:scaleX(-1)}\n#bbboom[aria-pressed=\"true\"]{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 3px var(--try),0 3px 0 var(--try-ink)}\n.bb-seg{flex:1 1 0;display:flex;gap:2px;padding:3px;border-radius:var(--r-btn);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-seg .bb-tb{min-height:64px;background:transparent;box-shadow:none}\n.bb-seg .bb-tb[aria-pressed=\"true\"]{background:var(--surface);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 2px 0 var(--brand-shade)}\n/* the palette: groups with a heading, scrolls; soft fades show there is more on a side */\n.bb-pal{position:relative;flex:none;min-height:0;min-width:0}\n.bb-pal[hidden]{display:none}\n.bb-ps{display:flex;gap:var(--s-3);overflow-x:auto;overflow-y:hidden;padding:6px var(--s-1) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}\n.bb-ps::-webkit-scrollbar{display:none}\n.bb-grp{flex:none;display:flex;flex-direction:column;gap:2px}\n.bb-gh{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);padding-left:4px;white-space:nowrap}\n.bb-gb{display:flex;gap:var(--s-1)}\n.bb-k{flex:none;position:relative;width:84px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:4px 2px 6px;\n  border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-size:var(--fs-2);font-weight:700;line-height:1.05;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-k canvas{width:60px;height:60px;flex:none}\n.bb-kn{display:flex;align-items:center;justify-content:center;gap:2px;text-align:center;min-height:26px}\n.bb-kl{color:var(--ink-2)}\n.bb-kl .ic{width:16px;height:16px;flex:none}\n.bb-k[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade);transform:translateY(-2px)}\n.bb-k.lock canvas{opacity:.35}\n.bb-k.hint{box-shadow:inset 0 0 0 4px var(--try),0 3px 0 var(--try-ink);animation:bb-hint .6s var(--ease) 3}\n@keyframes bb-hint{50%{transform:translateY(-6px) scale(1.06)}}\n.bb-pal::before,.bb-pal::after{content:\"\";position:absolute;z-index:1;pointer-events:none;opacity:0;transition:opacity var(--t)}\n.bb-pal::before{left:0;top:0;bottom:0;width:28px;background:linear-gradient(90deg,var(--paper),transparent)}\n.bb-pal::after{right:0;top:0;bottom:0;width:28px;background:linear-gradient(270deg,var(--paper),transparent)}\n.bb-pal.vert::before{right:0;bottom:auto;width:auto;height:28px;background:linear-gradient(180deg,var(--paper),transparent)}\n.bb-pal.vert::after{left:0;top:auto;width:auto;height:28px;background:linear-gradient(0deg,var(--paper),transparent)}\n.bb-pal.can-a::before,.bb-pal.can-b::after{opacity:1}\n/* messages inside the scene, under the top bar (never over Pause or the progress chip) */\n.bb-msg{position:absolute;left:50%;top:var(--s-2);z-index:2;display:flex;align-items:center;gap:var(--s-2);max-width:calc(100% - 16px);\n  padding:6px 14px 6px 6px;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--line);\n  font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.25;pointer-events:none;opacity:0;transform:translate(-50%,-8px);\n  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-msg.on{opacity:1;transform:translate(-50%,0)}\n.bb-mi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--surface)}\n.bb-msg.try{color:var(--try-ink)}.bb-msg.try .bb-mi{background:var(--try);color:var(--try-ink)}\n.bb-msg.good{color:var(--good-ink)}.bb-msg.good .bb-mi{background:var(--good)}\n.bb-tip{position:absolute;left:50%;bottom:var(--s-2);z-index:2;max-width:calc(100% - 16px);padding:6px 14px;border-radius:var(--r-pill);\n  background:var(--ink);color:var(--surface);font-size:var(--fs-2);line-height:1.3;text-align:center;pointer-events:none;opacity:0;\n  transform:translate(-50%,8px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-tip.on{opacity:.92;transform:translate(-50%,0)}\n.gh-top .bb-prog b{white-space:nowrap}\n/* landscape (tablets, phones on their side): the tools and the palette in a column beside the scene */\n@media (min-aspect-ratio:5/4) and (min-width:640px){\n  .bb-wrap{flex-direction:row}\n  .bb-side{width:322px}\n  .bb-pal{flex:1}\n  .bb-ps{flex-direction:column;height:100%;overflow-x:hidden;overflow-y:auto;padding:2px 2px 6px}\n  .bb-gb{display:grid;grid-template-columns:repeat(3,1fr)}\n  .bb-k{width:auto}\n}\n/* sheets: Clear area, More, delete a world, pick a world */\n.bb-sheet h2{margin:var(--s-2) 0;font-size:var(--fs-5)}\n.bb-sheet h3{margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-4)}\n.bb-sheet p{margin:0 0 var(--s-3);color:var(--ink-2)}\n.bb-sheet .acts{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-4)}\n.bb-mts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-bottom:var(--s-3)}\n.bb-mt{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:var(--r-btn);\n  background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}\n.bb-mt[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-goals li{display:flex;align-items:center;gap:var(--s-2);min-height:40px;font-size:var(--fs-2);color:var(--ink-2);text-align:left}\n.bb-goals li .ic{flex:none;color:var(--ink-3)}\n.bb-goals li.on{color:var(--good-ink)}.bb-goals li.on .ic{color:var(--good)}\n/* the menu */\n.bb-menu{padding-top:var(--s-1)}\n.bb-sec{margin:0 0 var(--s-5)}\n.bb-sec h2{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 var(--s-1);font-size:var(--fs-5)}\n.bb-sec h2 .ic{flex:none;color:var(--es)}\n.bb-sc{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-3);color:var(--ink-2)}\n.bb-lead{margin:0 0 var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpg{display:flex;gap:var(--s-2);overflow-x:auto;margin:0 -14px;padding:6px 14px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}\n.bb-bpg .bb-bp{flex:none;width:118px}\n.bb-bp{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:148px;padding:var(--s-2) var(--s-1);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer;text-align:center}\n.bb-bp.done{background:var(--es-tint)}\n.bb-bp.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-bpic{position:relative;display:grid;place-items:center;width:100%;height:66px}\n.bb-bp.lock canvas{opacity:.35}\n.bb-lk{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}\n.bb-bpic canvas{width:88px;height:66px}\n.bb-bpn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2}\n.bb-bps{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpl{font-size:var(--fs-2);line-height:1.2}\n.bb-wl{display:flex;flex-direction:column;gap:var(--s-2)}\n.bb-wrow{display:flex;gap:var(--s-2);align-items:center}\n.bb-w{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-3);min-height:88px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);\n  color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;text-align:left;cursor:pointer}\n.bb-wpic{flex:none;display:grid;place-items:center;width:110px;height:75px;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-wpic canvas{width:110px;height:75px}\n.bb-plus{color:var(--es)}\n.bb-wi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-wi b{font-family:var(--font-display);font-size:var(--fs-4);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.bb-wg{display:inline-flex;align-items:center;gap:4px}\n.bb-go{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--es);color:var(--surface)}\n.bb-how ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}\n.bb-how li{display:flex;align-items:center;gap:var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-how li .ic{flex:none;color:var(--es)}\n@media (min-width:860px){.bb-how ul{grid-template-columns:1fr 1fr}}\n\n/* P6-01: the palette scrolls and clips, so a block's focus ring sits inside its button */\n.bb-k:focus-visible{outline-offset:-4px}\n\n/* G-01b: the task of a build in the scene (bottom left): its kind, what to do, and for a picture or a fix the picture (tap: bigger) */\n.bb-task{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;align-items:flex-end;gap:var(--s-2);max-width:calc(100% - 16px);pointer-events:none}\n.bb-tt{margin:0;display:flex;flex-direction:column;gap:2px;max-width:260px;padding:6px 12px 8px;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:var(--shadow),inset 0 0 0 2px var(--line);font-size:var(--fs-2);line-height:1.25}\n.bb-tm{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700;color:var(--es-shade)}\n.bb-tm .ic{flex:none;color:var(--es)}\n.bb-tpic{pointer-events:auto;flex:none;display:grid;place-items:center;width:96px;height:76px;padding:2px;border:0;border-radius:var(--r-card);\n  background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 3px var(--es);cursor:pointer;transform-origin:0 100%;transition:transform var(--t) var(--ease)}\n.bb-tpic canvas{width:100%;height:100%}\n.bb-tpic[aria-pressed=\"true\"]{transform:scale(1.9)}\n@media (max-width:420px){.bb-tt{max-width:200px}}\n/* the menu: the next goal line, chapters, the day's build, the gallery */\n.bb-goal{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0 var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font-size:var(--fs-3);line-height:1.3;box-shadow:inset 0 0 0 2px var(--es-tint),0 4px 0 var(--ledge-soft)}\n.bb-gi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--es-tint);color:var(--es-shade)}\n.bb-sep{display:inline-block;width:var(--s-2)}\n.bb-chap{margin:0 0 var(--s-3);padding:var(--s-2) 0 0;border-radius:var(--r-card)}\n.bb-chh{display:flex;align-items:center;gap:var(--s-2);margin:0 0 2px;padding:var(--s-1) var(--s-2);border-radius:var(--r-btn);background:var(--sc-green);color:var(--ink);font-size:var(--fs-3)}\n.s-beach .bb-chh{background:var(--sc-sand)}.s-snow .bb-chh{background:var(--sc-sea)}.s-sky .bb-chh{background:var(--sc-peach)}\n.bb-chap.lock .bb-chh{background:var(--surface-2)}\n.bb-chi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--es-shade)}\n.bb-cht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}\n.bb-cht b{font-family:var(--font-display);font-size:var(--fs-4)}\n.bb-cht span{font-size:var(--fs-2);font-weight:400;color:var(--ink-2)}\n.bb-chn{flex:none;display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-size:var(--fs-3)}\n.bb-bm{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-2);color:var(--es-shade);font-weight:700}\n.bb-bm .ic{flex:none}\n.bb-bp.lock .bb-bm{color:var(--ink-3)}\n.bb-bpg .bb-bp{min-height:170px}\n.bb-w.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-w.lock canvas{opacity:.35}\n.bb-wpic{position:relative}\n.bb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--s-2)}\n.bb-gc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:120px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer}\n.bb-gpic{display:grid;place-items:center;width:100%;aspect-ratio:22/15;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gpic canvas{width:100%;height:100%}\n.bb-gcn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2;text-align:center}\n.bb-gbig canvas{display:block;width:100%;max-width:600px;aspect-ratio:3/2;margin:0 auto;border-radius:var(--r-card);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gn{font-family:var(--font-body);font-size:var(--fs-2);font-weight:400;color:var(--ink-2);margin-left:var(--s-2)}\n.bb-alldone{display:flex;align-items:center;gap:var(--s-2);color:var(--good-ink)}\n.bb-sheet .btn.wide{margin-top:var(--s-2)}\n/* the end card: the child's build (or the trophy) as its picture */\n.gh-epic>.bb-epic{display:block;width:100%;height:100%;object-fit:contain}\n.gh-epic>.bb-etro{display:block;height:100%;margin:0 auto}\n/* G-BB3: a goal in More reads itself aloud; the big projects with a dot a step; the project in the scene (bottom left, a tap reads it) */\n.bb-gl{flex:1;display:flex;align-items:center;gap:var(--s-2);min-height:48px;padding:4px var(--s-2);border:0;border-radius:var(--r-btn);background:var(--surface-2);\n  color:var(--ink-2);font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-gl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}\n.bb-gl .ic{flex:none;color:var(--ink-3)}\n.bb-gl.on{color:var(--good-ink)}.bb-gl.on .ic{color:var(--good)}\n.bb-pjr b{font-family:var(--font-display);color:var(--ink)}\n.bb-pjd{display:flex;gap:4px}\n.bb-pjd i{width:12px;height:12px;border-radius:50%;background:var(--line)}\n.bb-pjd i.on{background:var(--good)}\n.bb-pjd i.now{background:var(--surface);box-shadow:inset 0 0 0 3px var(--es)}\n.bb-pj{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:48px;max-width:min(300px,calc(100% - 16px));\n  padding:6px 12px 8px;border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--es-tint);\n  font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-pj[hidden]{display:none}\n.bb-pjh{display:flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700}\n.bb-pjh .ic{flex:none;color:var(--es)}\n.bb-pjn{margin-left:4px;color:var(--es-shade)}\n.bb-pjt{color:var(--ink-2)}\n@media (max-width:420px){.bb-pj{max-width:210px}.bb-pjh b{font-size:var(--fs-2)}}\n/* G-MOVES (v188): Bea's mirror build card under each chapter; her face on the end card */\n.bb-boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;min-height:72px;margin-top:var(--s-1);\n  padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;\n  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.bb-boss:active{transform:translateY(3px)}\n.bb-boss.lock{opacity:.75}\n.bb-bface{display:block;width:60px;height:60px}\n.bb-bt{display:flex;flex-direction:column;min-width:0}\n.bb-bt small{font-size:var(--fs-2);font-weight:700;color:var(--ink-2)}\n.bb-epic2{display:grid;place-items:center;width:100%;height:100%}\n.bb-epic2 .gh-face{height:90%;width:auto}\n\n/* HERO-BB: the sky behind the scene. Day: the chapter's two scene tokens with a deeper tone at the top, a soft sun with a slow\n   glow, five clouds. Night: a layer that fades in (stars and a moon). Nothing here moves by itself (no keyframes: DS 8.1): the\n   game's frame loop drifts the clouds and breathes the glow and the stars (BBH.skyTick, transform and opacity only), and leaves\n   them where they are in calm mode and with reduced motion. */\n.bb-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}\n.bb-sky i,.bb-sky b{position:absolute;display:block}\n.bb-sk1{inset:0 0 30% 0;background:linear-gradient(var(--ill-blue-1),transparent);opacity:.85}\n.bb-s-lilac .bb-sk1{background:linear-gradient(var(--ill-purple-1),transparent);opacity:.6}\n.bb-s-peach .bb-sk1{background:linear-gradient(var(--ill-pink),transparent);opacity:.55}\n.bb-sun{right:5%;top:3%;width:min(30%,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--ill-cream-1) 0 14%,var(--ill-yellow-1) 22%,transparent 66%)}\n.bb-sun b{inset:-40%;border-radius:50%;background:radial-gradient(circle,var(--ill-yellow-1),transparent 60%);opacity:.45}\n.bb-ng{inset:0;opacity:0;background:linear-gradient(var(--sc-night),var(--ill-purple-3) 60%,var(--sc-night-1))}\n.bb-st{inset:0;opacity:.85;background-image:radial-gradient(circle,var(--ill-white) 0 1.2px,transparent 1.9px),radial-gradient(circle,var(--ill-yellow-1) 0 1px,transparent 1.7px);\n  background-size:97px 83px,61px 71px;background-position:13px 9px,40px 31px}\n.bb-st2{background-size:131px 113px,89px 97px;background-position:70px 50px,20px 60px}\n.bb-moon{right:10%;top:7%;width:min(13%,80px);aspect-ratio:1;border-radius:50%;box-shadow:inset -12px 7px 0 0 var(--ill-yellow-1)}\n.bb-dk{inset:30% 0 0 0;opacity:0;background:linear-gradient(transparent,var(--ill-orange-1))}\n.bb-cl{left:-30%;top:7%;width:26%;aspect-ratio:3/1;opacity:.95;transform:translateX(330%)}\n.bb-cl b{inset:40% 0 0 0;border-radius:999px;background:linear-gradient(var(--ill-white),var(--sc-sky-1))}\n.bb-cl::before,.bb-cl::after{content:\"\";position:absolute;border-radius:50%;background:var(--ill-white)}\n.bb-cl::before{left:13%;top:16%;width:36%;height:78%}\n.bb-cl::after{left:40%;top:0;width:42%;height:100%}\n.bb-c2{top:24%;width:17%;opacity:.8;transform:translateX(160%)}\n.bb-c3{top:3%;width:20%;opacity:.85;transform:translateX(120%)}\n.bb-c4{top:38%;width:14%;opacity:.7;transform:translateX(560%)}\n.bb-c5{top:15%;width:22%;opacity:.9;transform:translateX(420%)}\n.bb-night .bb-cl{opacity:.22}\n/* HERO-BB: the camera's round buttons on the scene: turn at the left and the right edge, zoom in the bottom right corner */\n.bb-cam{position:absolute;inset:0;z-index:2;pointer-events:none}\n.bb-tb.bb-fab{position:absolute;pointer-events:auto;flex:none;width:64px;height:64px;min-width:64px;min-height:64px;padding:0;border-radius:50%;opacity:.95;\n  box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line)}\n.bb-fab .ic{width:30px;height:30px}\n[id=\"bbrl\"]{left:8px;top:50%;margin-top:-32px}\n[id=\"bbrr\"]{right:8px;top:50%;margin-top:-32px}\n[id=\"bbzi\"]{right:8px;bottom:80px}\n[id=\"bbzo\"]{right:8px;bottom:8px}\n.bb-isbp [id=\"bbzi\"]{top:8px;bottom:auto}\n.bb-isbp [id=\"bbzo\"]{top:80px;bottom:auto}\n/* a build's task card sits along the bottom, so its zoom buttons are in the top corner and its messages keep clear of them */\n.bb-isbp .bb-msg{left:8px;max-width:calc(100% - 96px);transform:translateY(-8px)}\n.bb-isbp .bb-msg.on{transform:none}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+/* Whistlestop games3 v207. BUILT by tools/build.py from 60-game-blocks.css, 60-blocks.js, 61-bb-gl.js, 61b-bb-hero.js, 61c-bb-animals.js: never edit by hand.
+   index.html v207 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v207.js. */
+(function(){var s=document.createElement('style');s.id='css-games3';s.textContent="/* Block Builder (G-01; src/js/60-blocks.js). Goes into games3.<VER>.js with the game (G-BB2). Tokens only.\n   Play screen: the scene, then the tool bar and the palette under it (portrait) or beside it (landscape).\n   HERO-BB: every button 64 px and up, the picture first; the camera's buttons are round ones on the scene; the sky (a gradient, a\n   soft sun, drifting clouds, the night) is markup behind the canvases, moved by the browser (transform and opacity only). */\n.bb-wrap{flex:1;display:flex;flex-direction:column;min-height:0;gap:var(--s-2);padding:0 var(--s-2) var(--s-2)}\n.bb-cv{flex:1;position:relative;min-height:160px;border-radius:var(--r-card);overflow:hidden;background:var(--sc-sky);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-cv canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}\n/* G-BB2: the 3D scene under the 2D canvas (which takes the touches and draws outlines and effects over it) */\n.bb-cv #bbgl{position:absolute;inset:0;pointer-events:none}\n.bb-cv #bbgl[hidden]{display:none}\n.bb-cv [id=\"bbc\"]{position:relative}\n.bb-side{flex:none;display:flex;flex-direction:column;gap:var(--s-2);min-height:0;min-width:0}\n.bb-bar{display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-row{display:flex;gap:var(--s-1);align-items:stretch}\n.bb-tb{flex:1 1 0;min-width:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;\n  padding:4px 2px;border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.1;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-tb span{white-space:nowrap}\n.bb-tb .ic{width:32px;height:32px;flex:none}\n.bb-tb:active{transform:translateY(2px)}\n.bb-tb[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-tb[aria-disabled=\"true\"]{color:var(--ink-3)}\n.bb-flip .ic{transform:scaleX(-1)}\n#bbboom[aria-pressed=\"true\"]{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 3px var(--try),0 3px 0 var(--try-ink)}\n.bb-seg{flex:1 1 0;display:flex;gap:2px;padding:3px;border-radius:var(--r-btn);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-seg .bb-tb{min-height:64px;background:transparent;box-shadow:none}\n.bb-seg .bb-tb[aria-pressed=\"true\"]{background:var(--surface);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 2px 0 var(--brand-shade)}\n/* the palette: groups with a heading, scrolls; soft fades show there is more on a side */\n.bb-pal{position:relative;flex:none;min-height:0;min-width:0}\n.bb-pal[hidden]{display:none}\n.bb-ps{display:flex;gap:var(--s-3);overflow-x:auto;overflow-y:hidden;padding:6px var(--s-1) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}\n.bb-ps::-webkit-scrollbar{display:none}\n.bb-grp{flex:none;display:flex;flex-direction:column;gap:2px}\n.bb-gh{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);padding-left:4px;white-space:nowrap}\n.bb-gb{display:flex;gap:var(--s-1)}\n.bb-k{flex:none;position:relative;width:84px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:4px 2px 6px;\n  border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-size:var(--fs-2);font-weight:700;line-height:1.05;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-k canvas{width:60px;height:60px;flex:none}\n.bb-kn{display:flex;align-items:center;justify-content:center;gap:2px;text-align:center;min-height:26px}\n.bb-kl{color:var(--ink-2)}\n.bb-kl .ic{width:16px;height:16px;flex:none}\n.bb-k[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade);transform:translateY(-2px)}\n.bb-k.lock canvas{opacity:.35}\n.bb-k.hint{box-shadow:inset 0 0 0 4px var(--try),0 3px 0 var(--try-ink);animation:bb-hint .6s var(--ease) 3}\n@keyframes bb-hint{50%{transform:translateY(-6px) scale(1.06)}}\n.bb-pal::before,.bb-pal::after{content:\"\";position:absolute;z-index:1;pointer-events:none;opacity:0;transition:opacity var(--t)}\n.bb-pal::before{left:0;top:0;bottom:0;width:28px;background:linear-gradient(90deg,var(--paper),transparent)}\n.bb-pal::after{right:0;top:0;bottom:0;width:28px;background:linear-gradient(270deg,var(--paper),transparent)}\n.bb-pal.vert::before{right:0;bottom:auto;width:auto;height:28px;background:linear-gradient(180deg,var(--paper),transparent)}\n.bb-pal.vert::after{left:0;top:auto;width:auto;height:28px;background:linear-gradient(0deg,var(--paper),transparent)}\n.bb-pal.can-a::before,.bb-pal.can-b::after{opacity:1}\n/* messages inside the scene, under the top bar (never over Pause or the progress chip) */\n.bb-msg{position:absolute;left:50%;top:var(--s-2);z-index:2;display:flex;align-items:center;gap:var(--s-2);max-width:calc(100% - 16px);\n  padding:6px 14px 6px 6px;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--line);\n  font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.25;pointer-events:none;opacity:0;transform:translate(-50%,-8px);\n  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-msg.on{opacity:1;transform:translate(-50%,0)}\n.bb-mi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--surface)}\n.bb-msg.try{color:var(--try-ink)}.bb-msg.try .bb-mi{background:var(--try);color:var(--try-ink)}\n.bb-msg.good{color:var(--good-ink)}.bb-msg.good .bb-mi{background:var(--good)}\n.bb-tip{position:absolute;left:50%;bottom:var(--s-2);z-index:2;max-width:calc(100% - 16px);padding:6px 14px;border-radius:var(--r-pill);\n  background:var(--ink);color:var(--surface);font-size:var(--fs-2);line-height:1.3;text-align:center;pointer-events:none;opacity:0;\n  transform:translate(-50%,8px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-tip.on{opacity:.92;transform:translate(-50%,0)}\n.gh-top .bb-prog b{white-space:nowrap}\n/* landscape (tablets, phones on their side): the tools and the palette in a column beside the scene */\n@media (min-aspect-ratio:5/4) and (min-width:640px){\n  .bb-wrap{flex-direction:row}\n  .bb-side{width:322px}\n  .bb-pal{flex:1}\n  .bb-ps{flex-direction:column;height:100%;overflow-x:hidden;overflow-y:auto;padding:2px 2px 6px}\n  .bb-gb{display:grid;grid-template-columns:repeat(3,1fr)}\n  .bb-k{width:auto}\n}\n/* sheets: Clear area, More, delete a world, pick a world */\n.bb-sheet h2{margin:var(--s-2) 0;font-size:var(--fs-5)}\n.bb-sheet h3{margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-4)}\n.bb-sheet p{margin:0 0 var(--s-3);color:var(--ink-2)}\n.bb-sheet .acts{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-4)}\n.bb-mts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-bottom:var(--s-3)}\n.bb-mt{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:var(--r-btn);\n  background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}\n.bb-mt[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-goals li{display:flex;align-items:center;gap:var(--s-2);min-height:40px;font-size:var(--fs-2);color:var(--ink-2);text-align:left}\n.bb-goals li .ic{flex:none;color:var(--ink-3)}\n.bb-goals li.on{color:var(--good-ink)}.bb-goals li.on .ic{color:var(--good)}\n/* the menu */\n.bb-menu{padding-top:var(--s-1)}\n.bb-sec{margin:0 0 var(--s-5)}\n.bb-sec h2{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 var(--s-1);font-size:var(--fs-5)}\n.bb-sec h2 .ic{flex:none;color:var(--es)}\n.bb-sc{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-3);color:var(--ink-2)}\n.bb-lead{margin:0 0 var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpg{display:flex;gap:var(--s-2);overflow-x:auto;margin:0 -14px;padding:6px 14px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}\n.bb-bpg .bb-bp{flex:none;width:118px}\n.bb-bp{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:148px;padding:var(--s-2) var(--s-1);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer;text-align:center}\n.bb-bp.done{background:var(--es-tint)}\n.bb-bp.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-bpic{position:relative;display:grid;place-items:center;width:100%;height:66px}\n.bb-bp.lock canvas{opacity:.35}\n.bb-lk{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}\n.bb-bpic canvas{width:88px;height:66px}\n.bb-bpn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2}\n.bb-bps{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpl{font-size:var(--fs-2);line-height:1.2}\n.bb-wl{display:flex;flex-direction:column;gap:var(--s-2)}\n.bb-wrow{display:flex;gap:var(--s-2);align-items:center}\n.bb-w{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-3);min-height:88px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);\n  color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;text-align:left;cursor:pointer}\n.bb-wpic{flex:none;display:grid;place-items:center;width:110px;height:75px;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-wpic canvas{width:110px;height:75px}\n.bb-plus{color:var(--es)}\n.bb-wi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-wi b{font-family:var(--font-display);font-size:var(--fs-4);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.bb-wg{display:inline-flex;align-items:center;gap:4px}\n.bb-go{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--es);color:var(--surface)}\n.bb-how ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}\n.bb-how li{display:flex;align-items:center;gap:var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-how li .ic{flex:none;color:var(--es)}\n@media (min-width:860px){.bb-how ul{grid-template-columns:1fr 1fr}}\n\n/* P6-01: the palette scrolls and clips, so a block's focus ring sits inside its button */\n.bb-k:focus-visible{outline-offset:-4px}\n\n/* G-01b: the task of a build in the scene (bottom left): its kind, what to do, and for a picture or a fix the picture (tap: bigger) */\n.bb-task{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;align-items:flex-end;gap:var(--s-2);max-width:calc(100% - 16px);pointer-events:none}\n.bb-tt{margin:0;display:flex;flex-direction:column;gap:2px;max-width:260px;padding:6px 12px 8px;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:var(--shadow),inset 0 0 0 2px var(--line);font-size:var(--fs-2);line-height:1.25}\n.bb-tm{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700;color:var(--es-shade)}\n.bb-tm .ic{flex:none;color:var(--es)}\n.bb-tpic{pointer-events:auto;flex:none;display:grid;place-items:center;width:96px;height:76px;padding:2px;border:0;border-radius:var(--r-card);\n  background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 3px var(--es);cursor:pointer;transform-origin:0 100%;transition:transform var(--t) var(--ease)}\n.bb-tpic canvas{width:100%;height:100%}\n.bb-tpic[aria-pressed=\"true\"]{transform:scale(1.9)}\n@media (max-width:420px){.bb-tt{max-width:200px}}\n/* the menu: the next goal line, chapters, the day's build, the gallery */\n.bb-goal{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0 var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font-size:var(--fs-3);line-height:1.3;box-shadow:inset 0 0 0 2px var(--es-tint),0 4px 0 var(--ledge-soft)}\n.bb-gi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--es-tint);color:var(--es-shade)}\n.bb-sep{display:inline-block;width:var(--s-2)}\n.bb-chap{margin:0 0 var(--s-3);padding:var(--s-2) 0 0;border-radius:var(--r-card)}\n.bb-chh{display:flex;align-items:center;gap:var(--s-2);margin:0 0 2px;padding:var(--s-1) var(--s-2);border-radius:var(--r-btn);background:var(--sc-green);color:var(--ink);font-size:var(--fs-3)}\n.s-beach .bb-chh{background:var(--sc-sand)}.s-snow .bb-chh{background:var(--sc-sea)}.s-sky .bb-chh{background:var(--sc-peach)}\n.bb-chap.lock .bb-chh{background:var(--surface-2)}\n.bb-chi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--es-shade)}\n.bb-cht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}\n.bb-cht b{font-family:var(--font-display);font-size:var(--fs-4)}\n.bb-cht span{font-size:var(--fs-2);font-weight:400;color:var(--ink-2)}\n.bb-chn{flex:none;display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-size:var(--fs-3)}\n.bb-bm{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-2);color:var(--es-shade);font-weight:700}\n.bb-bm .ic{flex:none}\n.bb-bp.lock .bb-bm{color:var(--ink-3)}\n.bb-bpg .bb-bp{min-height:170px}\n.bb-w.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-w.lock canvas{opacity:.35}\n.bb-wpic{position:relative}\n.bb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--s-2)}\n.bb-gc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:120px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer}\n.bb-gpic{display:grid;place-items:center;width:100%;aspect-ratio:22/15;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gpic canvas{width:100%;height:100%}\n.bb-gcn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2;text-align:center}\n.bb-gbig canvas{display:block;width:100%;max-width:600px;aspect-ratio:3/2;margin:0 auto;border-radius:var(--r-card);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gn{font-family:var(--font-body);font-size:var(--fs-2);font-weight:400;color:var(--ink-2);margin-left:var(--s-2)}\n.bb-alldone{display:flex;align-items:center;gap:var(--s-2);color:var(--good-ink)}\n.bb-sheet .btn.wide{margin-top:var(--s-2)}\n/* the end card: the child's build (or the trophy) as its picture */\n.gh-epic>.bb-epic{display:block;width:100%;height:100%;object-fit:contain}\n.gh-epic>.bb-etro{display:block;height:100%;margin:0 auto}\n/* G-BB3: a goal in More reads itself aloud; the big projects with a dot a step; the project in the scene (bottom left, a tap reads it) */\n.bb-gl{flex:1;display:flex;align-items:center;gap:var(--s-2);min-height:48px;padding:4px var(--s-2);border:0;border-radius:var(--r-btn);background:var(--surface-2);\n  color:var(--ink-2);font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-gl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}\n.bb-gl .ic{flex:none;color:var(--ink-3)}\n.bb-gl.on{color:var(--good-ink)}.bb-gl.on .ic{color:var(--good)}\n.bb-pjr b{font-family:var(--font-display);color:var(--ink)}\n.bb-pjd{display:flex;gap:4px}\n.bb-pjd i{width:12px;height:12px;border-radius:50%;background:var(--line)}\n.bb-pjd i.on{background:var(--good)}\n.bb-pjd i.now{background:var(--surface);box-shadow:inset 0 0 0 3px var(--es)}\n.bb-pj{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:48px;max-width:min(300px,calc(100% - 16px));\n  padding:6px 12px 8px;border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--es-tint);\n  font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-pj[hidden]{display:none}\n.bb-pjh{display:flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700}\n.bb-pjh .ic{flex:none;color:var(--es)}\n.bb-pjn{margin-left:4px;color:var(--es-shade)}\n.bb-pjt{color:var(--ink-2)}\n@media (max-width:420px){.bb-pj{max-width:210px}.bb-pjh b{font-size:var(--fs-2)}}\n/* G-MOVES (v188): Bea's mirror build card under each chapter; her face on the end card */\n.bb-boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;min-height:72px;margin-top:var(--s-1);\n  padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;\n  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.bb-boss:active{transform:translateY(3px)}\n.bb-boss.lock{opacity:.75}\n.bb-bface{display:block;width:60px;height:60px}\n.bb-bt{display:flex;flex-direction:column;min-width:0}\n.bb-bt small{font-size:var(--fs-2);font-weight:700;color:var(--ink-2)}\n.bb-epic2{display:grid;place-items:center;width:100%;height:100%}\n.bb-epic2 .gh-face{height:90%;width:auto}\n\n/* HERO-BB: the sky behind the scene. Day: the chapter's two scene tokens with a deeper tone at the top, a soft sun with a slow\n   glow, five clouds. Night: a layer that fades in (stars and a moon). Nothing here moves by itself (no keyframes: DS 8.1): the\n   game's frame loop drifts the clouds and breathes the glow and the stars (BBH.skyTick, transform and opacity only), and leaves\n   them where they are in calm mode and with reduced motion. */\n.bb-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}\n.bb-sky i,.bb-sky b{position:absolute;display:block}\n.bb-sk1{inset:0 0 30% 0;background:linear-gradient(var(--ill-blue-1),transparent);opacity:.85}\n.bb-s-lilac .bb-sk1{background:linear-gradient(var(--ill-purple-1),transparent);opacity:.6}\n.bb-s-peach .bb-sk1{background:linear-gradient(var(--ill-pink),transparent);opacity:.55}\n.bb-sun{right:5%;top:3%;width:min(30%,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--ill-cream-1) 0 14%,var(--ill-yellow-1) 22%,transparent 66%)}\n.bb-sun b{inset:-40%;border-radius:50%;background:radial-gradient(circle,var(--ill-yellow-1),transparent 60%);opacity:.45}\n.bb-ng{inset:0;opacity:0;background:linear-gradient(var(--sc-night),var(--ill-purple-3) 60%,var(--sc-night-1))}\n.bb-st{inset:0;opacity:.85;background-image:radial-gradient(circle,var(--ill-white) 0 1.2px,transparent 1.9px),radial-gradient(circle,var(--ill-yellow-1) 0 1px,transparent 1.7px);\n  background-size:97px 83px,61px 71px;background-position:13px 9px,40px 31px}\n.bb-st2{background-size:131px 113px,89px 97px;background-position:70px 50px,20px 60px}\n.bb-moon{right:10%;top:7%;width:min(13%,80px);aspect-ratio:1;border-radius:50%;box-shadow:inset -12px 7px 0 0 var(--ill-yellow-1)}\n.bb-dk{inset:30% 0 0 0;opacity:0;background:linear-gradient(transparent,var(--ill-orange-1))}\n.bb-cl{left:-30%;top:7%;width:26%;aspect-ratio:3/1;opacity:.95;transform:translateX(330%)}\n.bb-cl b{inset:40% 0 0 0;border-radius:999px;background:linear-gradient(var(--ill-white),var(--sc-sky-1))}\n.bb-cl::before,.bb-cl::after{content:\"\";position:absolute;border-radius:50%;background:var(--ill-white)}\n.bb-cl::before{left:13%;top:16%;width:36%;height:78%}\n.bb-cl::after{left:40%;top:0;width:42%;height:100%}\n.bb-c2{top:24%;width:17%;opacity:.8;transform:translateX(160%)}\n.bb-c3{top:3%;width:20%;opacity:.85;transform:translateX(120%)}\n.bb-c4{top:38%;width:14%;opacity:.7;transform:translateX(560%)}\n.bb-c5{top:15%;width:22%;opacity:.9;transform:translateX(420%)}\n.bb-night .bb-cl{opacity:.22}\n/* HERO-BB: the camera's round buttons on the scene: turn at the left and the right edge, zoom in the bottom right corner */\n.bb-cam{position:absolute;inset:0;z-index:2;pointer-events:none}\n.bb-tb.bb-fab{position:absolute;pointer-events:auto;flex:none;width:64px;height:64px;min-width:64px;min-height:64px;padding:0;border-radius:50%;opacity:.95;\n  box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line)}\n.bb-fab .ic{width:30px;height:30px}\n[id=\"bbrl\"]{left:8px;top:50%;margin-top:-32px}\n[id=\"bbrr\"]{right:8px;top:50%;margin-top:-32px}\n[id=\"bbzi\"]{right:8px;bottom:80px}\n[id=\"bbzo\"]{right:8px;bottom:8px}\n.bb-isbp [id=\"bbzi\"]{top:8px;bottom:auto}\n.bb-isbp [id=\"bbzo\"]{top:80px;bottom:auto}\n/* a build's task card sits along the bottom, so its zoom buttons are in the top corner and its messages keep clear of them */\n.bb-isbp .bb-msg{left:8px;max-width:calc(100% - 96px);transform:translateY(-8px)}\n.bb-isbp .bb-msg.on{transform:none}\n\n/* HERO2: the menu, picture first (like Hill Climb's): the child's world as a big scene under its sky, one large Play button on\n   it; the next goal and the worlds as picture tiles beside it (wide screens) or under it (phones). */\n.bb-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2);margin:0 0 var(--s-2)}\n.bb-hpic{position:relative;height:150px;border-radius:var(--r-hero);overflow:hidden;background:var(--sc-sky);box-shadow:0 4px 0 var(--ledge-soft)}\n.bb-hpic .bb-cl{transform:none}\n.bb-hpic .bb-c1{left:4%;top:10%}.bb-hpic .bb-c2{left:30%;top:4%}.bb-hpic .bb-c3{left:62%;top:30%}.bb-hpic .bb-c4{left:-6%;top:46%}.bb-hpic .bb-c5{left:82%;top:44%}\n.bb-hsea{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(var(--ill-blue-1),var(--ill-blue));box-shadow:inset 0 3px 0 var(--sc-sea-1)}\n.bb-hpic canvas{position:absolute;left:0;top:0;width:56%;height:100%;object-fit:contain}\n.bb-hpic::after{content:\"\";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--line);pointer-events:none}\n.bb-hero .bb-hpic .btn.lg{position:absolute;right:var(--s-3);top:50%;transform:translateY(-50%);flex-direction:column;gap:2px;width:calc(46% - 20px);min-width:0;min-height:96px;max-height:calc(100% - 20px);\n  padding:var(--s-2);font-size:var(--fs-4);line-height:1.1;text-align:center}\n.bb-hero .bb-hpic .btn.lg .ic{width:44px;height:44px}\n.bb-hero .bb-hpic .btn.lg:active{transform:translateY(calc(-50% + 3px))}\n.bb-hero .bb-hpic .btn.lg span{max-width:100%;overflow-wrap:break-word}\n.bb-hside{display:flex;flex-direction:column-reverse;gap:var(--s-2);min-width:0}\n.bb-hside .bb-goal{margin:0;padding:var(--s-1) var(--s-3);font-size:var(--fs-2);line-height:1.25}\n.bb-hero .bb-wl{flex-direction:row;gap:var(--s-2);overflow-x:auto;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}\n.bb-hero .bb-wrow{position:relative;flex:none}\n.bb-hero .bb-w{flex-direction:column;align-items:stretch;gap:0;width:140px;min-height:0;padding:5px 5px 3px;text-align:center}\n.bb-hero .bb-w.cur{box-shadow:0 4px 0 var(--es-shade),inset 0 0 0 3px var(--es)}\n.bb-hero .bb-wpic,.bb-hero .bb-wpic canvas{width:130px;height:58px}\n.bb-hero .bb-wi{align-items:center;gap:0;line-height:1.2}\n.bb-hero .bb-wi b{max-width:100%;font-size:var(--fs-2)}\n.bb-hero .bb-wg{white-space:nowrap;line-height:1.15}\n.bb-hero .bb-w:focus-visible{outline-offset:-4px}\n.bb-hero .bb-wg .ic{width:14px;height:14px}\n.bb-hero .bb-new .bb-wi span{display:none}\n.bb-hero .bb-del{position:absolute;right:-6px;top:-8px;background:none;box-shadow:none}\n.bb-hero .btn.bb-del .ic{box-sizing:border-box;width:38px;height:38px;padding:8px;border-radius:50%;background:var(--surface);box-shadow:0 2px 0 var(--line),inset 0 0 0 2px var(--line)}\n.bb-hero+.bb-sec h2{margin-top:0}\n@media (min-width:700px){\n  .bb-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}\n  .bb-hpic{height:auto;min-height:176px}\n  .bb-hero .bb-hpic .btn.lg{font-size:var(--fs-5);min-height:128px}\n  .bb-hside{flex-direction:column;justify-content:space-between}\n  .bb-hero .bb-wl{margin:0;padding:2px 2px 6px}\n}\n/* HERO2: on a phone the camera's four buttons stood down the scene's right edge. There they are one row along its bottom: turn\n   in the two corners, zoom between them; the cards that sat in that corner (a build's task, a world's project, the tip) sit above */\n@media (max-width:520px){\n  [id=\"bbrl\"],[id=\"bbrr\"],[id=\"bbzi\"],[id=\"bbzo\"],.bb-isbp [id=\"bbzi\"],.bb-isbp [id=\"bbzo\"]{top:auto;bottom:8px;margin-top:0}\n  [id=\"bbzo\"],.bb-isbp [id=\"bbzo\"]{left:calc(50% - 68px);right:auto}\n  [id=\"bbzi\"],.bb-isbp [id=\"bbzi\"]{left:calc(50% + 4px);right:auto}\n  .bb-task,.bb-pj,.bb-tip{bottom:80px}\n  .bb-isbp .bb-msg{max-width:calc(100% - 16px)}\n}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- Block Builder (isometric) ----------
    G-01 (R-02 section 3): rebuilt so a 5-year-old can build by touch and a 10-year-old has depth. The world data, the saved
    worlds and the blocks' ids are unchanged; the play screen, the camera, the tools, the blueprints, the menu and the look are new.
@@ -24,7 +24,7 @@
    (tools/test.js "block builder G-01"); the play screen around it is blockBuilder().
    G-BB2 (R-03 B1-B3): the play screen draws in 3D with 61-bb-gl.js (bbGL, bbCam3) where WebGL works and S.bb.gl is not 0: the GL
    canvas #bbgl under #bbc, which then only takes the touches and draws the overlay (outlines, effects, the magnifier); one finger
-   turns the view. This 2D drawing stays the fallback. Animals are drawn from the object art (bbAnimalImg); music (bbMusic); a change
+   turns the view. This 2D drawing stays the fallback. Animals are small models (BBA, 61c-bb-animals.js: the same model in both looks); music (bbMusic); a change
    is saved after the frame that shows it (bbSaveSoon). Both files (and the CSS) go into games3.<VER>.js. */
 
 const BW = 16, BD = 16, BH = 14;
@@ -1798,7 +1798,6 @@ function blockBuilder(ci) {
       const under = z > 0 ? E.get(a, b, z - 1) : 0;
       if (z > 0 && z < BH && under != 10 && under != 21) {
         const k = pick(BB_AN);
-        bbAnimalImg(k, () => { FX.dirty = 1; });
         E.animals.push({ k, x: a, y: b, z, fx: a, fy: b, fz: z, tx: a, ty: b, tz: z, hop: 1, t: .5, dir: 1, ph: Math.random() * 6 });
         if (FX.last) { tone(660, .08, 0, 'sine', .12); tone(990, .08, .08, 'sine', .12); }
         if (E.animals.length >= 5) goal('zoo');
@@ -2122,11 +2121,7 @@ function blockBuilder(ci) {
         const p = E.proj(an.x + .5, an.y + .5, an.z + up), gd = E.proj(an.x + .5, an.y + .5, an.gz != null ? an.gz : Math.floor(an.z + .01));
         an.sx = p[0]; an.sy = p[1] - A * .4;
         x.fillStyle = bbA('ink', .18 * (1 - up)); x.beginPath(); x.ellipse(gd[0], gd[1], A * .4 * (1 - up * .5), A * .17 * (1 - up * .5), 0, 0, 7); x.fill();
-        const img = bbAnimalImg(an.k), sz = A * 1.25;
-        x.save(); x.translate(p[0], p[1] + A * .12); if (an.dir < 0) x.scale(-1, 1);
-        if (img) x.drawImage(img, -sz * sw / 2, -sz * shh, sz * sw, sz * shh);
-        else { x.fillStyle = bbCol('pink'); x.beginPath(); x.arc(0, -A * .45, A * .38, 0, 7); x.fill(); }
-        x.restore();
+        BBA.draw2(x, E, an, bbCalm() ? 0 : (now - FX.t0) / 1000, p, A); // HERO2: the same small model as the 3D look, as a picture
       }
       if (PAL) PAL.draw2(x);
     }
@@ -2753,6 +2748,8 @@ function bbBossCard(k) {
 function bbMenu() {
   const bs = bbS(), stars = BBP.reduce((s, b, i) => s + bbStars(i), 0), tro = BB_CHS.filter((c, k) => bbTrophy(k)).length;
   const day = bbDaily(today()), dst = bbDayStars(), gal = bbGal();
+  if (!bs.worlds[bs.cur]) bs.cur = 0;
+  const cur = bs.cur, cw = bs.worlds[cur];
   const bpCard = (b, i) => {
     const ok = bbOpen(i), sv = bbStars(i), n = b.c().length, m = BB_MODES[bbMode(b)], k = bbChOf(i);
     const lockWhy = ok ? '' : !bbChOpen(k) ? `Opens with ${BB_CHS[k].n}` : `Finish ${BBP[i - 1].n} first`;
@@ -2768,11 +2765,11 @@ function bbMenu() {
       `<span class="bb-cht"><b>${esc(c.n)}</b><span>${esc(sub)}</span></span><span class="bb-chn">${tr ? ico('trophy', 22, 'ic-star') : ''}${n}/${BB_PER}</span></h3>` +
       `<div class="bb-bpg">${BBP.slice(k * BB_PER, k * BB_PER + BB_PER).map((b, j) => bpCard(b, k * BB_PER + j)).join('')}</div>${bbBossCard(k)}</div>`;
   };
+  // HERO2: a world is a picture tile: its picture, its name, its goals
   const wCard = (w, i) => {
-    const d = bbDecode(w.d), n = d.filter(v => v).length, gn = bbGoalN(w);
-    return `<div class="bb-wrow"><button class="bb-w" data-w="${i}" aria-label="${esc('Play ' + w.name)}"><span class="bb-wpic"><canvas width="220" height="150" data-wc="${i}" aria-hidden="true"></canvas></span>` +
-      `<span class="bb-wi"><b>${esc(w.name)}</b><span>${n} blocks</span><span class="bb-wg">${ico('target', 18)}${gn} of ${bbWGoals(w).length} goals</span></span>` +
-      `<span class="bb-go" aria-hidden="true">${ico('play')}</span></button>` +
+    const gn = bbGoalN(w);
+    return `<div class="bb-wrow"><button class="bb-w${i == cur ? ' cur' : ''}" data-w="${i}" aria-label="${esc('Play ' + w.name)}"><span class="bb-wpic"><canvas width="264" height="180" data-wc="${i}" aria-hidden="true"></canvas></span>` +
+      `<span class="bb-wi"><b>${esc(w.name)}</b><span class="bb-wg">${ico('target', 18)}${gn} of ${bbWGoals(w).length} goals</span></span></button>` +
       (bs.worlds.length > 1 ? UI.ibtn('trash', 'Delete ' + w.name, { size: 'sm', cls: 'bb-del', attrs: `data-del="${i}"` }) : '') + '</div>';
   };
   const gCard = (g, i) => `<button class="bb-gc" data-gal="${i}" aria-label="${esc('Picture ' + (i + 1) + ': ' + (g.n || 'My build'))}"><span class="bb-gpic"><canvas width="220" height="150" data-gc="${i}" aria-hidden="true"></canvas></span>` +
@@ -2783,16 +2780,20 @@ function bbMenu() {
     ['hint', 'Hold your finger still, then slide: the bubble shows where it goes.'],
     ['skill-count', 'Count builds: build it the size asked, any way round.'], ['image', 'Picture builds: no see-through blocks. Look at the picture.'],
     ['skill-pattern', 'Pattern builds: the new blocks are white. Which colour comes next?']].concat(bbPaintOpen() ? [['paint', 'Paint: tap a block to make it the block you chose.']] : []);
+  /* HERO2: picture first, like Hill Climb's menu: the child's world as a big scene under its own sky (the pet stands in it) with
+     one large Play button, the worlds as picture tiles beside it (under it on a phone), then the next goal and the blueprints */
   view(`${GH.top('blocks')}
-  <div class="scroll bb-menu"><p class="bb-goal" id="bbnext"><span class="bb-gi">${ico('target', 24)}</span><span><b>Next goal:</b> ${esc(bbNextGoal())}</span></p>
+  <div class="scroll bb-menu"><div class="bb-hero"><div class="bb-hpic">${BBH.sky({ sky: (BB_CHS.find(c => c.world == bbWType(cw)) || BB_CHS[0]).sky })}<i class="bb-hsea" aria-hidden="true"></i>` +
+    `<canvas width="1040" height="460" id="bbhc" aria-hidden="true"></canvas>${UI.btn('Play ' + cw.name, { kind: 'primary', size: 'lg', icon: 'play', id: 'bbgo' })}</div>
+   <div class="bb-hside"><p class="bb-goal" id="bbnext"><span class="bb-gi">${ico('target', 24)}</span><span><b>Next goal:</b> ${esc(bbNextGoal())}</span></p>
+   <div class="bb-wl" role="group" aria-label="My worlds">${bs.worlds.map(wCard).join('')}
+   ${bs.worlds.length < BB_WMAX ? `<div class="bb-wrow"><button class="bb-w bb-new" id="bbnew"><span class="bb-wpic bb-plus">${ico('plus', 40)}</span><span class="bb-wi"><b>New world</b><span>${BBWT.filter(t => t[3] == null || bbChOpen(t[3])).length} kinds to choose from</span></span></button></div>` : ''}</div></div></div>
    <section class="bb-sec"><h2>${ico('map', 28)}<span>Blueprints</span><span class="bb-sc" aria-label="${tro} trophies, ${stars} of ${BBP.length * 3} stars">${ico('trophy', 20, 'ic-star')}${tro}<span class="bb-sep"></span>${ico('star', 20, 'ic-star')}${stars}/${BBP.length * 3}</span></h2>
     ${BB_CHS.map(chap).join('')}</section>
    <section class="bb-sec"><h2>${ico('calendar', 28)}<span>Build of the day</span></h2>
     <button class="bb-w bb-day" id="bbday" aria-label="${esc('Build of the day: ' + day.n + ', ' + BB_MODES[bbMode(day)][0])}"><span class="bb-wpic"><canvas width="220" height="150" id="bbdc" aria-hidden="true"></canvas></span>` +
     `<span class="bb-wi"><b>${esc(day.n)}</b><span class="bb-wg">${ico(BB_MODES[bbMode(day)][1], 18)}${esc(BB_MODES[bbMode(day)][0])}</span>` +
     `<span>${dst ? UI.stars(dst, 3, 18) : 'A new build every day'}</span></span><span class="bb-go" aria-hidden="true">${ico('play')}</span></button></section>
-  <section class="bb-sec"><h2>${ico('home', 28)}<span>My worlds</span></h2><div class="bb-wl">${bs.worlds.map(wCard).join('')}
-   ${bs.worlds.length < BB_WMAX ? `<button class="bb-w bb-new" id="bbnew"><span class="bb-wpic bb-plus">${ico('plus', 40)}</span><span class="bb-wi"><b>New world</b><span>${BBWT.filter(t => t[3] == null || bbChOpen(t[3])).length} kinds to choose from</span></span></button>` : ''}</div></section>
   <section class="bb-sec"><h2>${ico('image', 28)}<span>My gallery</span><span class="bb-sc">${gal.length} of ${BB_GAL_MAX}</span></h2>` +
     (gal.length ? `<div class="bb-gal">${gal.map(gCard).join('')}</div>` : `<p class="bb-lead">Save a picture of a world: in a world, tap More, then Save a picture to my gallery.</p>`) + `</section>
   <section class="bb-sec bb-how"><h2>${ico('info', 28)}<span>How to build</span></h2><ul>${how.map(([i, t]) => `<li>${bbIco(i, 26)}<span>${esc(t)}</span></li>`).join('')}</ul></section></div>`);
@@ -2817,13 +2818,16 @@ function bbMenu() {
   };
   // G-MOVES: the Paint card, once
   if (bbPaintOpen() && !bs.mv) GH.moveNew({ name: 'Paint', icon: 'palette', line: 'Paint: tap a block to make it the block you chose!', done: () => { bs.mv = 1; save(); } });
-  for (const b of $$('[data-w]')) b.onclick = () => {
+  const playW = i => {
     if (ptLeft() <= 0) { SFX.wrong(); fbSay(ptWhyNot(), 'warn long', 3000); return; }
-    bs.cur = +b.dataset.w;
+    bs.cur = i;
     save();
     SFX.whoosh();
     blockBuilder();
   };
+  for (const b of $$('[data-w]')) b.onclick = () => playW(+b.dataset.w);
+  $('#bbgo').onclick = () => playW(cur);
+  { const t = $('.bb-w.cur'), l = t && t.closest('.bb-wl'); if (l) l.scrollLeft = Math.max(0, t.parentNode.offsetLeft - l.offsetLeft - (l.clientWidth - t.offsetWidth) / 2); }
   for (const b of $$('[data-del]')) b.onclick = () => {
     const i = +b.dataset.del;
     const s = UI.sheet(`<div class="bb-sheet"><h2>Delete ${esc(bs.worlds[i].name)}?</h2><p>This world and everything built in it will be gone.</p>` +
@@ -2868,7 +2872,9 @@ function bbMenu() {
   const jobs = [];
   for (const c of $$('[data-bpc]')) jobs.push(() => bbMini(c, BBP[+c.dataset.bpc].c().map(([a, b, z, v]) => [a + 2, b + 2, z, v])));
   jobs.push(() => bbMini($('#bbdc'), day.c().map(([a, b, z, v]) => [a + 2, b + 2, z, v])));
-  const petImg = bbPetImg(() => { for (const c of $$('[data-wc]')) bbMini(c, bbCells(bbDecode(bs.worlds[+c.dataset.wc].d)), { pet: BBPETIMG && BBPETIMG.img }); });
+  const hero = img => { const c = $('#bbhc'); if (c) bbMini(c, bbCells(bbDecode(cw.d)), { pet: img }); };
+  const petImg = bbPetImg(() => { hero(BBPETIMG && BBPETIMG.img); for (const c of $$('[data-wc]')) bbMini(c, bbCells(bbDecode(bs.worlds[+c.dataset.wc].d)), { pet: BBPETIMG && BBPETIMG.img }); });
+  hero(petImg);
   for (const c of $$('[data-wc]')) jobs.push(() => bbMini(c, bbCells(bbDecode(bs.worlds[+c.dataset.wc].d)), { pet: petImg }));
   for (const c of $$('[data-gc]')) jobs.push(() => bbMini(c, bbCells(bbUnpack(gal[+c.dataset.gc].d)), { pet: BBPETIMG && BBPETIMG.img }));
   const view0 = $('.bb-menu');
@@ -2891,8 +2897,8 @@ function bbMenu() {
    - Light, baked into the vertices: one sun (from the top left, as the object art draws it), a sky light, ambient occlusion
      (inside corners are darker) and a soft sun shadow (each vertex looks towards the sun through the blocks). Lava, lamps, crystal
      and stars glow. Water moves in the shader. Far away fades into the sky colour (fog).
-   - Pictures standing on cells (flowers, mushrooms, shells, pine trees, flags, the child's pet) and the animals are camera-facing
-     sprites with a soft round shadow under them; the animals hop with a little squash (B2: drawn, not emoji).
+   - Pictures standing on cells (flowers, mushrooms, shells, pine trees, flags, the child's pet) are camera-facing sprites with a
+     soft round shadow under them; the animals are small models (HERO2: 61c-bb-animals.js) that hop with a little squash.
    - The camera (bbCam3) circles the focus: one finger turns it (left and right) and tilts it (up and down), two fingers move and
      pinch. Its projection is the one the shader uses, so E.proj places the 2D overlay (outlines, effects, the magnifier) exactly.
    - Picking is exact: E.hit walks the tapped pixel's ray through the cells (a 3D DDA) and returns the first block face it enters,
@@ -3117,39 +3123,8 @@ function bbGlGhost(E) {
   return m;
 }
 
-/* ---- the animals (B2): drawings from the object art (ART, the hub's style) made into small pictures once ---- */
+/* ---- the animals (B2; HERO2: small models, 61c-bb-animals.js) ---- */
 const BB_AN = ['pig', 'hen', 'sheep', 'cow', 'rabbit', 'cat', 'dog', 'chick', 'mouse', 'turtle'];
-const BBANIMG = {};
-// a picture made from an SVG drawing whose colours are CSS roles: resolved on a hidden copy, then drawn into a canvas (cb when ready)
-function bbSvgCanvas(markup, vb, size, cb) {
-  try {
-    const host = document.createElement('div');
-    host.style.cssText = 'position:absolute;left:-9999px;top:0;width:' + size + 'px;height:' + size + 'px;pointer-events:none';
-    host.innerHTML = `<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${size}" height="${size}">${markup}</svg>`;
-    document.body.appendChild(host);
-    const svg = host.querySelector('svg');
-    for (const el of svg.querySelectorAll('*')) {
-      const cs = getComputedStyle(el);
-      if (el.getAttribute('fill') && el.getAttribute('fill') != 'none') el.setAttribute('fill', cs.fill);
-      if (el.getAttribute('stroke') && el.getAttribute('stroke') != 'none') el.setAttribute('stroke', cs.stroke);
-    }
-    const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML);
-    host.remove();
-    const img = new Image();
-    img.onload = () => { const c = bbCanvas(size); c.getContext('2d').drawImage(img, 0, 0, size, size); cb(c); };
-    img.onerror = () => cb(null);
-    img.src = src;
-  } catch (e) { cb(null); }
-}
-// an animal's picture (128 px), or null while it is being made (redraw is called when it is ready)
-function bbAnimalImg(k, redraw) {
-  const o = BBANIMG[k];
-  if (o) { if (!o.c && redraw) o.wait.push(redraw); return o.c; }
-  const me = BBANIMG[k] = { c: null, wait: redraw ? [redraw] : [] };
-  if (typeof ART == 'undefined' || !ART[k]) return null;
-  bbSvgCanvas(ART[k], '0 0 64 64', 128, c => { me.c = c; for (const f of me.wait.splice(0)) try { f(k); } catch (e) {} });
-  return null;
-}
 // an animal's hop: height above its cell and the squash (width, height) at hop progress h (0..1; 1 = standing)
 function bbHopShape(h, t) {
   if (h >= 1) { const b = Math.sin(t * 3.1) * .025; return [0, 1 - b, 1 + b]; } // standing: a slow breath
@@ -3185,8 +3160,8 @@ const BB3_SVS = 'attribute vec3 b;attribute vec2 o;attribute vec2 t;attribute ve
   'vt=t;va=m.y;gl_Position=M*vec4(q,1.);}';
 const BB3_SFS = 'precision mediump float;uniform sampler2D S;uniform vec3 N;uniform float C;varying vec2 vt;varying float va;' +
   'void main(){vec4 c=texture2D(S,vt);float a=c.a*va;if(a<C)discard;gl_FragColor=vec4(c.rgb*N*a,a);}';
-// the sprite sheet (1024 x 512): row 0 cells of 64 px: flower, mush, shell, pine, flag, a soft round shadow; animals in 128 px
-// cells from y 128 (8 a row); the child's pet at x 0, y 384 (128 px)
+// the sprite sheet (1024 x 512): row 0 cells of 64 px: flower, mush, shell, pine, flag, a soft round shadow; the child's pet at
+// x 0, y 384 (128 px)
 const BB3_SPK = ['flower', 'mush', 'shell', 'pine', 'flag'];
 // WebGL drawn by the CPU (SwiftShader, llvmpipe: no graphics chip, or one the browser does not trust), asked once: the 3D look
 // then draws fewer pixels and without antialiasing (BB3.soft; BB3.hq = 1 keeps the full look, for pictures of the game)
@@ -3254,7 +3229,7 @@ function bbGL(cv) {
   };
   R.tA = tex(atlas, true);
   R.tex = tex;
-  // the sprite sheet: drawn now, animals and the pet added when their pictures are ready
+  // the sprite sheet: drawn now, the pet added when its picture is ready
   const sp = R.sheet = bbCanvas(1024, 512), sx = sp.getContext('2d');
   BB3_SPK.forEach((k, n) => { try { sx.drawImage(bbSprite(k), n * 64, 0); } catch (e) {} });
   const g = sx.createRadialGradient(5 * 64 + 32, 32, 0, 5 * 64 + 32, 32, 31);
@@ -3267,14 +3242,6 @@ function bbGL(cv) {
   R.tS = tex(sp, false);
   R.sheetDirty = false;
   R.anOk = {};
-  R.addAnimal = k => {
-    const c = bbAnimalImg(k, () => R.addAnimal(k));
-    if (!c || R.anOk[k]) return;
-    const n = BB_AN.indexOf(k);
-    sx.clearRect((n % 8) * 128, 128 + Math.floor(n / 8) * 128, 128, 128);
-    sx.drawImage(c, (n % 8) * 128, 128 + Math.floor(n / 8) * 128);
-    R.anOk[k] = 1; R.sheetDirty = true;
-  };
   R.petOk = null;
   R.setPet = img => {
     if (!img || R.petOk === img) return;
@@ -3382,6 +3349,13 @@ function bbGL(cv) {
     for (const b of R.ch) drawBuf(b, 0, b.no);
     drawBuf(R.xb, 0, R.xb.no);
     if (R.drop >= 0 && E.drop) drawBuf(R.db, 0, R.db.no, [0, 0, E.drop.dz || 0], E.drop);
+    // HERO2: the animals are small models: one mesh a frame (BBA.mesh), its colours from a palette picture
+    const am = o.animals && o.animals.length ? BBA.mesh(o.animals, o.t, R.anOk) : null;
+    if (am) {
+      const b = R.ab || (R.ab = buf());
+      gl.bindBuffer(gl.ARRAY_BUFFER, b.vb); gl.bufferData(gl.ARRAY_BUFFER, am.v, gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, am.i, gl.DYNAMIC_DRAW);
+      gl.bindTexture(gl.TEXTURE_2D, R.tP || (R.tP = tex(BBA.pal(), false))); drawBuf(b, 0, am.n); gl.bindTexture(gl.TEXTURE_2D, R.tA);
+    }
     // sprites and the soft round shadows under them
     // flat: 1 on the ground, 2 a plant that sways; tilt: the picture leans (an animal's waddle)
     const sv = [], put = (bx, by, bz, w, h, u, v, us, vs, flat, a, flip, tilt) => {
@@ -3402,10 +3376,7 @@ function bbGL(cv) {
       shadows.push([i + .5, j + .5, z, .34]);
     }
     for (const an of o.animals || []) {
-      const n = BB_AN.indexOf(an.k);
-      if (n < 0 || !R.anOk[an.k]) { if (n >= 0) R.addAnimal(an.k); continue; }
-      const [up, sw, shh] = bbHopShape(an.hop, o.t + (an.ph || 0)), s = .92;
-      put(an.x + .5, an.y + .5, an.z + up - .03, s * sw, s * shh, (n % 8) * 128, 128 + Math.floor(n / 8) * 128, 128, 128, 0, 1, an.dir < 0, an.tilt);
+      const up = bbHopShape(an.hop, 0)[0];
       shadows.push([an.x + .5, an.y + .5, an.gz != null ? an.gz : Math.floor(an.z + .01), .36 * (1 - up * .6)]);
     }
     const rigs = (o.rigs || []).filter(g => g.c);
@@ -3774,5 +3745,211 @@ const BBH = (() => {
   }
   return { sky, skySet, skyTick, look, around, fx, thock, crack, chirp, pal, mix, rgb };
 })();
+/* ---------- Block Builder: the animals as small models (HERO2) ----------
+   The ten animals of the block world (BB_AN) were flat pictures that always faced the screen. Here each one is a small model made
+   by code from a handful of boxes with softened edges (a body, a head, ears, legs, a tail; wings for the birds), in the colours
+   of the --ill-* tokens (bbRgb): original shapes, no picture files. One model, two drawings:
+     BBA.mesh(animals, t, ok)   the 3D look: every animal's boxes as one mesh in the block program's format (8 numbers a corner:
+                                place, a point of the palette picture, light); 61-bb-gl.js sends it once a frame. A box's edges
+                                and corners are cut (26 faces) and the light runs smoothly over them, so it reads as rounded
+     BBA.pal()                  the palette picture (one small square a colour) the mesh's corners point into
+     BBA.draw2(x, E, an, t)     the 2D look: the same boxes drawn as flat faces, far to near, at the view's own angle; a
+                                picture is made once for each animal, turn and step of a hop, and stamped after that
+     BBA.pic(c, k)              one animal into a canvas (a still picture, for tests and menus)
+   An animal turns the way it hops (an.yw: its heading in the world, eased toward an.yt) and turns round when it is tapped (the
+   game flips an.dir). In a hop (an.hop 0..1, 1 = standing) the legs stretch out, the head lifts, long ears swing back and wings
+   flap; standing, tails wag and ears twitch a little. With t = 0 (calm mode, reduced motion) nothing moves by itself. */
+const BBA = (() => {
+  const U = 1 / 16; // a model is written in sixteenths of a block; it looks along +x, y is its left, z is up, its feet stand on z = 0
+  // colours: --ill-* names by letter
+  const COL = { W: 'white', w: 'white-2', C: 'cream', c: 'cream-2', P: 'pink', p: 'pink-2', q: 'pink-1', K: 'ink', R: 'red', O: 'orange', o: 'orange-2', Y: 'yellow', y: 'yellow-2',
+    N: 'brown-1', n: 'brown-2', B: 'brown', G: 'grey', g: 'grey-1', D: 'grey-3', T: 'green-2', t: 'green', L: 'yellow-1', E: 'green-3' };
+  const CK = Object.keys(COL);
+  /* a box: part colour x0 x1 y0 y1 z0 z1, then m when it has a twin on the other side (y mirrored). Parts: b body, h head (turns
+     about its neck), e ear (on the head; turns about its own root too), f front legs, r rear legs, t tail, w wing */
+  const M = {
+    pig: 'b P -5 3.5 -3.5 3.5 2.2 8.6|h P 2.5 7.5 -3.2 3.2 3.6 9.8|h p 7.5 8.7 -1.7 1.7 4.8 7.2|h K 8.7 8.9 .5 1.1 5.6 6.4 m|h K 7.5 7.75 1.5 2.4 7.5 8.5 m|' +
+      'e p 3.4 5 1.6 3.2 9.4 11 m|f p .8 2.8 1.3 3.3 0 2.6 m|r p -4.6 -2.6 1.3 3.3 0 2.6 m|t p -6.1 -5 -.6 .6 6 7.4',
+    hen: 'b W -4 3 -3 3 2.6 8|t W -5.6 -3.6 -1.8 1.8 6 10.2|h W 1.4 5.4 -2.2 2.2 7 11.4|h R 2.4 4.6 -.6 .6 11.4 12.8|h O 5.4 6.9 -.8 .8 8.5 9.6|h R 5.2 5.9 -.5 .5 7.2 8.4|' +
+      'h K 5.4 5.65 1 1.8 9.6 10.5 m|w w -3 2 3 3.8 3.6 7.2 m|f O -.3 .7 .9 1.7 0 2.8 m|f O -.3 1.8 .6 2 0 .5 m',
+    sheep: 'b C -5 3.6 -4 4 2.8 9.6|h D 3 7.2 -2.4 2.4 4.6 9|h C 2.6 5.6 -2.8 2.8 8.4 10.4|e D 4 5.2 2.4 4.1 7.2 8.3 m|h W 7.2 7.4 1 1.9 7 7.9 m|' +
+      'f D 1 2.8 1.4 3.2 0 3 m|r D -4.4 -2.6 1.4 3.2 0 3 m|t C -6.2 -5 -1 1 6 8.2',
+    cow: 'b W -5.5 3.5 -3.5 3.5 3 9.2|b n -4.2 -1 -3.65 3.65 5.6 9.35|b n 1 3 -3.65 -1 3 6|h W 3 7.5 -3 3 4.6 10|h q 7.5 8.6 -2.2 2.2 4.9 7.2|h K 8.6 8.8 .7 1.4 5.8 6.6 m|' +
+      'h K 7.5 7.75 1.5 2.4 7.9 8.9 m|h n 2.95 5.6 .9 3.05 7.6 10.05|e C 4 5 1.8 2.8 10 11.6 m|e n 3.6 4.8 3 4.7 8 9 m|' +
+      'f W 1.2 3.2 1.3 3.3 .8 3.2 m|f D 1.1 3.3 1.2 3.4 0 1 m|r W -5 -3 1.3 3.3 .8 3.2 m|r D -5.1 -2.9 1.2 3.4 0 1 m|t W -6.2 -5.5 -.4 .4 4.4 8.6|t n -6.4 -5.3 -.6 .6 3.4 4.6',
+    rabbit: 'b W -4 2.5 -2.8 2.8 1.6 7|h W 1 6 -2.8 2.8 5 10.4|e W 2 3.4 .5 2.3 10.2 15 m|e P 3.4 3.55 .9 1.9 10.8 14.4 m|h P 6 6.4 -.5 .5 7.2 7.9|h K 6 6.25 1.3 2.1 7.9 8.9 m|' +
+      'f W 1 2.6 1 2.6 0 2 m|r W -4.4 -1.4 1.6 3.4 0 2.6 m|t W -5.3 -4 -1.1 1.1 3.6 5.8',
+    cat: 'b O -5 2.5 -2.6 2.6 2.6 7.4|b o -3.2 -2.2 -2.72 2.72 5 7.52|b o -.8 .2 -2.72 2.72 5 7.52|h O 1.5 6.5 -3 3 5 10.4|e O 2.6 4.2 1.4 3 10.2 12 m|e P 4.2 4.35 1.8 2.6 10.5 11.5 m|' +
+      'h W 6.5 7.1 -1.5 1.5 5.8 7.4|h P 7.1 7.3 -.4 .4 6.8 7.3|h K 6.5 6.75 1.3 2.1 7.9 8.9 m|f O 1 2.6 1 2.6 0 2.8 m|r O -4.6 -3 1 2.6 0 2.8 m|t O -6.6 -5 -.7 .7 5.6 7|t O -7.2 -5.9 -.7 .7 6.6 10.4|t W -7.2 -5.9 -.7 .7 10.4 11.4',
+    dog: 'b N -5 3 -3 3 2.8 8|b C -2 3.05 -2 2 2.7 4|h N 2 7 -3 3 5 10.6|h C 7 8.6 -1.8 1.8 5.2 7.6|h K 8.6 8.95 -.7 .7 6.8 7.7|h K 7 7.25 1.4 2.3 8.1 9.1 m|' +
+      'e n 2.8 5 3 3.9 6.4 10.2 m|f N 1 2.8 1.2 3 0 3 m|f C .9 2.9 1.1 3.1 0 1 m|r N -4.8 -3 1.2 3 0 3 m|r C -4.9 -2.9 1.1 3.1 0 1 m|t N -5.9 -5 -.6 .6 6.4 10.2',
+    chick: 'b Y -3 2.5 -2.8 2.8 1.6 6.6|h Y 0 4.6 -2.5 2.5 5.6 10|h Y 1.8 2.8 -.4 .4 10 11|h O 4.6 5.9 -.8 .8 7.1 8.2|h K 4.6 4.85 1.1 1.9 8.2 9.1 m|w y -2 1.2 2.8 3.4 2.8 5.4 m|' +
+      'f O -.2 .6 .8 1.5 0 1.8 m|f O -.2 1.6 .5 1.8 0 .45 m',
+    mouse: 'b G -4 2 -2.4 2.4 1 5.4|h G 1.5 5.5 -2.3 2.3 2 6.4|h P 5.5 6.1 -.5 .5 3.6 4.3|e G 2 2.9 1.2 3.8 5.8 8.6 m|e P 2.9 3.05 1.6 3.4 6.2 8.2 m|h K 5.5 5.75 1 1.8 4.6 5.5 m|' +
+      'f P 1 2 1 2.2 0 1.2 m|r P -3.4 -2.2 1 2.4 0 1.2 m|t P -7.6 -4 -.3 .3 1.4 2',
+    turtle: 'b L -4 3 -3.4 3.4 1.4 2.6|b T -4.5 3.5 -4 4 2.4 6.4|b t -3 2 -2.6 2.6 6.4 7.3|h t 3 7 -1.8 1.8 2.4 6|h K 7 7.25 .7 1.4 4.2 5 m|' +
+      'f t 1.4 3.6 3 5 0 1.8 m|r t -4.2 -2 3 5 0 1.8 m|t t -5.6 -4.5 -.5 .5 2 3',
+  };
+  // where a part turns: [x, z] of its root, the axis it turns about (1 the side-to-side axis: a nod, a leg's swing; 2 up: a wag;
+  // 0 its length: a flap, a sway), and for a flap how far out from the middle the root is (a twin turns the other way)
+  const PIV = { h: [2.2, 5.4, 1], e: [3.6, 9.4, 1], f: [1.8, 2.8, 1], r: [-3.6, 2.8, 1], t: [-5, 6, 2], w: [0, 6.6, 0, 3] };
+  const PIVK = { rabbit: { e: [2.7, 10.2, 1], h: [1.4, 5.6, 1] }, dog: { e: [3.9, 10, 0, 3] }, hen: { h: [1.8, 7.4, 1], t: [-4, 6.4, 1] }, chick: { h: [.6, 6, 1] }, mouse: { h: [1.6, 3.6, 1], t: [-4, 1.7, 2] },
+    turtle: { h: [3, 4, 1], t: [-4.5, 2.5, 2] }, cat: { t: [-5.4, 6.3, 0, 0] }, cow: { t: [-5.8, 8.4, 0, 0] } };
+  // a softened box: 24 corners (4 a side, drawn in from the edges), 6 sides, 12 edge strips, 8 corner triangles
+  const AX = [[1, 2], [2, 0], [0, 1]], vid = (a, s) => (a * 2 + (s[a] > 0 ? 1 : 0)) * 4 + (s[AX[a][0]] > 0 ? 2 : 0) + (s[AX[a][1]] > 0 ? 1 : 0);
+  const TPL = (() => {
+    const t = [], S = [-1, 1];
+    for (let a = 0; a < 3; a++) for (const sa of S) { const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const s = [0, 0, 0]; s[a] = sa; s[AX[a][0]] = u; s[AX[a][1]] = v; return vid(a, s); }); t.push(q[0], q[1], q[2], q[0], q[2], q[3]); }
+    for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) for (const sa of S) for (const sb of S) { const c = 3 - a - b, s = [0, 0, 0]; s[a] = sa; s[b] = sb; s[c] = -1; const p = vid(a, s), q = vid(b, s); s[c] = 1; const p2 = vid(a, s), q2 = vid(b, s); t.push(p, q, q2, p, q2, p2); }
+    for (const x of S) for (const y of S) for (const z of S) { const s = [x, y, z]; t.push(vid(0, s), vid(1, s), vid(2, s)); }
+    return t;
+  })();
+  // a kind's boxes, made once: {box: [{p part, c colour index, lo, hi}], n}
+  const MOD = {};
+  function model(k) {
+    if (MOD[k]) return MOD[k];
+    const box = [];
+    for (const row of (M[k] || M.pig).split('|')) {
+      const [p, c, x0, x1, y0, y1, z0, z1, m] = row.split(' '), ci = CK.indexOf(c);
+      box.push({ p, c: ci, lo: [+x0, +y0, +z0], hi: [+x1, +y1, +z1] });
+      if (m) box.push({ p, c: ci, lo: [+x0, -y1, +z0], hi: [+x1, -y0, +z1], mir: 1 });
+    }
+    return (MOD[k] = { box, piv: Object.assign({}, PIV, PIVK[k] || {}) });
+  }
+  // the turns of the parts now (radians), by part letter. air: 0 standing .. 1 the top of a hop; t: seconds (0: nothing moves by itself)
+  function pose(k, hop, t, ph) {
+    const air = hop < 1 ? Math.sin(hop * Math.PI) : 0, live = t ? 1 : 0, T = t + (ph || 0), bird = k == 'hen' || k == 'chick';
+    const tw = live * Math.max(0, Math.sin(T * 1.7) - .8) * 5 * Math.sin(T * 23); // now and then a twitch
+    return { h: air * .2 + live * Math.sin(T * 1.3) * .04, e: k == 'rabbit' ? air * .8 + tw * .12 : k == 'dog' ? air * .9 : air * .25 + tw * .1, f: air * (k == 'turtle' ? .5 : .85), r: -air * (k == 'turtle' ? .5 : .85),
+      t: bird ? air * .3 : k == 'dog' ? live * Math.sin(T * 9) * .5 : k == 'cat' ? live * Math.sin(T * 2.1) * .28 : k == 'cow' ? live * Math.sin(T * 1.6) * .2 : live * Math.sin(T * 5) * .18 * (air ? 2 : 1),
+      w: bird ? air * (1 + .35 * Math.sin(hop * 30)) : 0 };
+  }
+  // one turn of a point v about a part's root P (d: v is a direction, so the root does not shift it); v[3]: -1 for a twin
+  const turn = (v, P, a, d) => {
+    const c = Math.cos(a), s = Math.sin(a), px = d ? 0 : P[0], pz = d ? 0 : P[1];
+    if (P[2] == 1) { const x = v[0] - px, z = v[2] - pz; v[0] = px + x * c - z * s; v[2] = pz + x * s + z * c; }
+    else if (P[2] == 2) { const x = v[0] - px, y = v[1]; v[0] = px + x * c - y * s; v[1] = x * s + y * c; }
+    else { const py = d ? 0 : v[3] * (P[3] || 0), y = v[1] - py, z = v[2] - pz, ss = s * v[3]; v[1] = py + y * c - z * ss; v[2] = pz + y * ss + z * c; }
+  };
+  // every box of an animal in its pose, in model units: f(box, place, dir); place(v) and dir(v) move a point / a direction of the box
+  function posed(k, hop, t, ph, f) {
+    const m = model(k), A = pose(k, hop, t, ph), pv = m.piv;
+    for (const b of m.box) {
+      const p = b.p, sg = b.mir ? -1 : 1, own = p == 'b' ? 0 : A[p], P = pv[p], H = pv.h;
+      const mv = (v, d) => { v[3] = sg; if (own) turn(v, P, own, d); if (p == 'e' && A.h) turn(v, H, A.h, d); return v; };
+      f(b, v => mv(v, 0), v => mv(v, 1));
+    }
+  }
+  const SUN = () => (typeof BB3 != 'undefined' ? BB3.sun : [-.42, .67, .61]);
 
-var GAMES3_VER='v206'; // last line: the whole file ran (checked by dataReady() before the app starts)
+  /* ---- the 3D look ---- */
+  let VB = new Float32Array(8 * 24 * 40), IB = new Uint16Array(TPL.length * 40);
+  const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  // the heading: toward where it hops; a tap (the game flips an.dir) turns it round; eased, at once when nothing may move
+  function head(an, t) {
+    if (an.yw == null) { an.yw = an.yt = .785 + (an.ph || 0) % 1.6 - .8; an._d = an.dir; }
+    const mx = an.tx - an.fx, my = an.ty - an.fy;
+    if (an.hop < 1 && (Math.abs(mx) > .01 || Math.abs(my) > .01)) { an.yt = Math.atan2(my, mx); an._d = an.dir; }
+    else if (an._d !== an.dir) { an._d = an.dir; an.yt = wrap(an.yt + Math.PI); }
+    const dt = an._t != null && t ? Math.min(.1, Math.max(0, t - an._t)) : 1;
+    an._t = t;
+    an.yw = wrap(an.yw + wrap(an.yt - an.yw) * Math.min(1, dt * 14));
+    return an.yw;
+  }
+  function mesh(animals, t, ok) {
+    let nb = 0;
+    for (const an of animals) nb += model(an.k).box.length;
+    if (!nb) return null;
+    if (VB.length < nb * 192) { VB = new Float32Array(nb * 192); IB = new Uint16Array(nb * TPL.length); }
+    const s = SUN(), v = [0, 0, 0, 1], n = [0, 0, 0, 1];
+    let bi = 0;
+    for (const an of animals) {
+      if (ok) ok[an.k] = 1;
+      const yw = head(an, t), cy = Math.cos(yw), sy = Math.sin(yw), [up, sw, shh] = bbHopShape(an.hop, t + (an.ph || 0));
+      const ox = an.x + .5, oy = an.y + .5, oz = an.z + up, S0 = U * .98;
+      posed(an.k, an.hop, t, an.ph, (b, place, dir) => {
+        const lo = b.lo, hi = b.hi, hx = (hi[0] - lo[0]) / 2, hy = (hi[1] - lo[1]) / 2, hz = (hi[2] - lo[2]) / 2, c = [lo[0] + hx, lo[1] + hy, lo[2] + hz], h = [hx, hy, hz];
+        const r = Math.min(1.3, Math.min(hx, hy, hz) * .55), u = (b.c * 4 + 2) / 128;
+        let o = bi * 192;
+        for (let a = 0; a < 3; a++) for (let sa = -1; sa < 2; sa += 2) for (let sb = -1; sb < 2; sb += 2) for (let sc = -1; sc < 2; sc += 2) {
+          v[0] = c[0]; v[1] = c[1]; v[2] = c[2];
+          v[a] += sa * h[a]; v[AX[a][0]] += sb * (h[AX[a][0]] - r); v[AX[a][1]] += sc * (h[AX[a][1]] - r);
+          const low = v[2] < 3 ? .86 + v[2] * .047 : 1;
+          place(v);
+          n[0] = n[1] = n[2] = 0; n[a] = sa; dir(n);
+          const X = v[0] * S0 * sw, Y = v[1] * S0 * sw, nx = n[0] * cy - n[1] * sy, ny = n[0] * sy + n[1] * cy;
+          VB[o++] = ox + X * cy - Y * sy; VB[o++] = oy + X * sy + Y * cy; VB[o++] = oz + v[2] * S0 * shh;
+          VB[o++] = u; VB[o++] = .5;
+          VB[o++] = (.6 + .46 * Math.max(0, nx * s[0] + ny * s[1] + n[2] * s[2]) + (n[2] > .5 ? .02 : 0)) * low; VB[o++] = 1; VB[o++] = 0;
+        }
+        for (let q = 0, i0 = bi * TPL.length, v0 = bi * 24; q < TPL.length; q++) IB[i0 + q] = v0 + TPL[q];
+        bi++;
+      });
+    }
+    return { v: VB.subarray(0, bi * 192), i: IB.subarray(0, bi * TPL.length), n: bi * TPL.length };
+  }
+  let PALC = null;
+  function pal() {
+    if (PALC) return PALC;
+    const c = PALC = bbCanvas(128, 4), x = c.getContext('2d');
+    CK.forEach((k, i) => { x.fillStyle = bbCol(COL[k]); x.fillRect(i * 4, 0, 4, 4); });
+    return c;
+  }
+
+  /* ---- the 2D look: flat faces, far to near (plain boxes: three faces of each are seen) ---- */
+  const FACES = [[0, 1, [1, 3, 7, 5]], [0, -1, [0, 4, 6, 2]], [1, 1, [2, 6, 7, 3]], [1, -1, [0, 1, 5, 4]], [2, 1, [4, 5, 7, 6]], [2, -1, [0, 2, 3, 1]]]; // axis, side, the corners (bit 0 x, 1 y, 2 z)
+  // the animal into x with its feet at (px, py), a block edge A pixels long, seen at the view's angle (yaw: its heading less the view's turn)
+  function paint(x, k, px, py, A, yaw, hop, t, ph) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), list = [], v = [0, 0, 0, 1], n = [0, 0, 0, 1], S0 = U * .98 * A;
+    posed(k, hop, t, ph, (b, place, dir) => {
+      const P = [];
+      for (let q = 0; q < 8; q++) {
+        v[0] = q & 1 ? b.hi[0] : b.lo[0]; v[1] = q & 2 ? b.hi[1] : b.lo[1]; v[2] = q & 4 ? b.hi[2] : b.lo[2];
+        place(v);
+        const X = v[0] * cy - v[1] * sy, Y = v[0] * sy + v[1] * cy;
+        P.push([px + (X - Y) * S0, py + (X + Y) * S0 / 2 - v[2] * S0, X + Y + v[2] * 1.2]);
+      }
+      for (const [a, sa, cs] of FACES) {
+        n[0] = n[1] = n[2] = 0; n[a] = sa; dir(n);
+        const nx = n[0] * cy - n[1] * sy, ny = n[0] * sy + n[1] * cy;
+        if (nx + ny + n[2] <= .02) continue; // turned away from the eye
+        const q = cs.map(i => P[i]);
+        list.push([(q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4 + (b.p == 'b' ? -.4 : 0), q, b.c, Math.min(1, .8 + .2 * n[2] - .09 * (nx - ny))]);
+      }
+    });
+    list.sort((p, q) => p[0] - q[0]);
+    x.lineJoin = 'round'; x.lineWidth = Math.max(1, A * .05);
+    for (const [, q, c, l] of list) {
+      const col = 'rgb(' + bbRgb(COL[CK[c]]).map(w => Math.round(w * l)).join(',') + ')';
+      x.fillStyle = x.strokeStyle = col;
+      x.beginPath(); x.moveTo(q[0][0], q[0][1]); for (let i = 1; i < 4; i++) x.lineTo(q[i][0], q[i][1]); x.closePath(); x.fill(); x.stroke();
+    }
+  }
+  const SPR = new Map();
+  let SPX = 0; // the ready pictures' pixels: over 6 million (24 MB) they are all dropped and made again as needed
+  // the 2D look's frame: a ready picture for this animal, turn (24 steps round) and step of the hop, stamped at its place
+  function draw2(x, E, an, t, p, A) {
+    const yaw = head(an, t) + E.ang, ys = ((Math.round(yaw / (Math.PI / 12)) % 24) + 24) % 24, air = an.hop < 1 ? Math.round(Math.sin(an.hop * Math.PI) * 4) : 0, sz = Math.max(16, Math.round(A * 1.9));
+    const key = an.k + '/' + ys + '/' + air + '/' + sz;
+    let c = SPR.get(key);
+    if (!c) {
+      if (SPX + sz * sz > 6e6) { SPR.clear(); SPX = 0; }
+      SPX += sz * sz;
+      c = bbCanvas(sz, sz);
+      paint(c.getContext('2d'), an.k, sz / 2, sz * .72, A, ys * Math.PI / 12, air ? Math.asin(air / 4) / Math.PI : 1, 0, 0);
+      SPR.set(key, c);
+    }
+    const [, sw, shh] = bbHopShape(an.hop, t + (an.ph || 0)), w = sz * sw, h = sz * shh;
+    x.drawImage(c, Math.round(p[0] - w / 2), Math.round(p[1] - h * .72), w, h);
+  }
+  // a still picture of one animal, three quarters on, filling the canvas
+  function pic(c, k, yaw) {
+    const x = c.getContext && c.getContext('2d');
+    if (!x) return;
+    x.clearRect(0, 0, c.width, c.height);
+    paint(x, k, c.width / 2, c.height * .78, Math.min(c.width, c.height) * .62, yaw == null ? .35 : yaw, 1, 0, 0);
+  }
+  return { mesh, pal, draw2, pic, model, pose, head, TPL, M };
+})();
+
+var GAMES3_VER='v207'; // last line: the whole file ran (checked by dataReady() before the app starts)

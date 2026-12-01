@@ -111,51 +111,58 @@ SHAPES.push(
    [SC(148,78,4),'turquesa'],[SC(156,75,4),'turquesa'],[SC(164,78,4),'turquesa'],[SR(141,250,6,18),'gris'],[SR(156,250,6,18),'gris'],[SE(60,276,20,7),'verde oscuro'],[SE(240,278,20,7),'verde oscuro']]}]);
 
 const shDiff=id=>{const n=shData(id).R.filter(r=>!r.o.fix).length;return n<=19?1:n<=24?2:3};
-function shData(id){const s=SHAPES.find(x=>x[0]==id),R=s[2]().map(([d,c,o],i)=>({d,c,o:o||{},i}));const keys=[];R.forEach(r=>{if(!r.o.fix&&!keys.includes(r.c))keys.push(r.c)});R.forEach(r=>r.n=r.o.fix?0:keys.indexOf(r.c)+1);return{id,name:s[1],R,keys}}
+// HERO-ART: the picture redrawn as line art (AART, 73b-artx-pics.js) when that part is in; old: the first drawing (a gallery picture kept
+// before, or AART off). The new drawing has other pieces, so its progress is kept under its own key (d.pk).
+function shData(id,old){const s=SHAPES.find(x=>x[0]==id);if(!old&&typeof AART!='undefined'&&AART.on&&AART.pic&&AART.pic(id))return AART.data(id,s[1]);const R=s[2]().map(([d,c,o],i)=>({d,c,o:o||{},i}));const keys=[];R.forEach(r=>{if(!r.o.fix&&!keys.includes(r.c))keys.push(r.c)});R.forEach(r=>r.n=r.o.fix?0:keys.indexOf(r.c)+1);return{id,name:s[1],R,keys}}
 function shS(){return S.cbs=Object.assign({done:{},prog:{},free:{}},S.cbs||{})}
 const SHN='<defs><radialGradient id="shn" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".38" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></defs>';
-function shSVG(d,fills,opts={}){const lit=r=>{const f=fills[r.i];return r.o.fix||(f&&f!='#fef9c3'&&f!='#fecaca')};
+function shSVG(d,fills,opts={}){if(d.aa)return AART.shSVG(d,fills,opts);const lit=r=>{const f=fills[r.i];return r.o.fix||(f&&f!='#fef9c3'&&f!='#fecaca')};
   return`<svg viewBox="0 0 300 300" class="${opts.cls||''}" ${opts.id?`id="${opts.id}"`:''}>${SHN}${d.R.map(r=>`<path d="${r.d}" data-i="${r.i}" fill="${r.o.fix?CB_COL[r.c][0]:fills[r.i]||(opts.faded?shade(CB_COL[r.c][0],.72):'#fff')}" stroke="#27272a" stroke-width="${opts.thin?1.6:2.4}" stroke-linejoin="round"/>${lit(r)&&r.i>0?`<path d="${r.d}" fill="url(#shn)" pointer-events="none"/>`:''}`).join('')}${opts.labels||''}</svg>`}
-function shMenuItems(lv){const cs=shS();return SHAPES.filter(([id])=>!lv||shDiff(id)==lv).map(([id,n])=>{const d=shData(id),done=cs.done[id],pr=cs.prog[id]||[],fl={};
-  if(done)d.R.forEach(r=>fl[r.i]=CB_COL[r.c][0]);else pr.forEach(i=>fl[i]=CB_COL[d.R[i].c][0]);const free=cs.free[id];
+function shMenuItems(lv){const cs=shS();return SHAPES.filter(([id])=>!lv||shDiff(id)==lv).map(([id,n])=>{const d=shData(id),pk=d.pk||id,done=cs.done[id],pr=(cs.prog[pk]||[]).filter(i=>d.R[i]),fl={};
+  if(done)d.R.forEach(r=>{if(!r.o.ov)fl[r.i]=CB_COL[r.c][0]});else pr.forEach(i=>fl[i]=CB_COL[d.R[i].c][0]);const free=cs.free[pk];
   const tot=d.R.filter(r=>!r.o.fix).length;return`<button class="btn cbitem" data-sh="${id}">${shSVG(d,free&&!done&&!pr.length?free:fl,{thin:1,faded:!done&&!pr.length&&!free,cls:'shthumb'})}<b>${n}</b><span class="small">${done?ico('check',18)+' Done':pr.length?Math.round(pr.length/tot*100)+'%':free?'Colored':'New'}</span></button>`}).join('')}
 
-function shapePage(id,mode){const d=shData(id),cs=shS(),free=mode=='free',fills={};let sel=free?'rojo':1;
-  const filled=new Set(free?[]:(cs.prog[id]||[]));if(free){Object.assign(fills,cs.free[id]||{})}else filled.forEach(i=>fills[i]=CB_COL[d.R[i].c][0]);
+function shapePage(id,mode){const d=shData(id),pk=d.pk||id,cs=shS(),free=mode=='free',fills={};let sel=free?'rojo':1;
+  const M=d.aa?AART.map(d.R):null; // HERO-ART: the map of pieces (tap help, where each number sits)
+  const filled=new Set(free?[]:(cs.prog[pk]||[]).filter(i=>d.R[i]&&!d.R[i].o.fix));if(free){Object.assign(fills,cs.free[pk]||{})}else filled.forEach(i=>fills[i]=CB_COL[d.R[i].c][0]);
   const regs=d.R.filter(r=>!r.o.fix);
   const ml=mode=='math3'?3:mode=='math2'?2:1,esHard=mode=='es2';if(mode.startsWith('math'))mode='math';if(esHard)mode='es';const facts=d.keys.map((k,i)=>mode=='math'?cbFact(i+1,ml):null);
   const pal=free?FP_COLS.concat(['gris oscuro','café oscuro','azul oscuro','beige','turquesa']).map(k=>`<button class="btn chip" data-k="${k}" style="--cc:${CB_COL[k][0]}"><span class="sw"></span></button>`).join('')
     :d.keys.map((k,i)=>`<button class="btn chip ${esHard?'eshard':''} ${mode=='math'&&ml>1?'wide':''}" data-n="${i+1}" style="--cc:${CB_COL[k][0]}"><span class="sw"></span><b>${mode=='math'?facts[i]:esHard?'':i+1}</b>${mode=='es'?`<small>${k}</small>`:''}</button>`).join('');
   view(`${GH.top('art',{play:true,sub:d.name,tools:(free?GH.tool('trash','Clear','shclr'):'')+artMusicTool(),chips:free?'':'<span class="stat gh-st" aria-label="Colored"><b id="cbp">0%</b></span>'})}
-   <div class="cbwrap"><div class="cbcv shwrap" id="shw"></div><div class="cbpal ${free?'fp':''}">${pal}${UI.btn('Done',{kind:'primary',icon:'check',id:'adone',cls:'art-done'})}</div></div>`);
-  const w=$('#shw');
+   <div class="cbwrap"><div class="cbcv shwrap${d.aa?' aa-paper':''}" id="shw"></div><div class="cbpal ${free?'fp':''}">${pal}${UI.btn('Done',{kind:'primary',icon:'check',id:'adone',cls:'art-done'})}</div></div>`);
+  const w=$('#shw');if(d.aa)AART.paper();
   // GFX-JUICE fix: a wrong tap redraws 350 ms later, and a turn of the tablet redraws, maybe after the child has left this page (it is gone)
   function render(){if(!w.isConnected)return;const sz=cbLayout(free?18:d.keys.length)*CBN;w.style.width=w.style.height=sz+'px';
     const labels=free?'':regs.filter(r=>!filled.has(r.i)).map(r=>`<text data-l="${r.i}" class="shl ${r.n==sel?'on':''}" text-anchor="middle" dominant-baseline="central">${r.n}</text>`).join('');
     w.innerHTML=shSVG(d,Object.assign({},fills,free?{}:Object.fromEntries(regs.filter(r=>!filled.has(r.i)&&r.n==sel).map(r=>[r.i,'#fef9c3']))),{id:'shsvg',labels});
-    if(!free){const svg=$('#shsvg'),sr=svg.getBoundingClientRect(),k=sr.width/300;$$('#shsvg text').forEach(t=>{const r=d.R[+t.dataset.l],p=w.querySelector(`path[data-i="${r.i}"]`),b=p.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;let pt=r.o.l;
+    if(d.aa){const sv=$('#shsvg');sv.setAttribute('role','img');sv.setAttribute('aria-label','Your picture: tap a shape to color it')}
+    if(!free){const svg=$('#shsvg'),sr=svg.getBoundingClientRect(),k=sr.width/300;$$('#shsvg text').forEach(t=>{const r=d.R[+t.dataset.l];if(M&&M.lab[r.i]){t.setAttribute('x',M.lab[r.i][0]);t.setAttribute('y',M.lab[r.i][1]);t.setAttribute('font-size',Math.max(16.4/k,Math.min(18,M.rin[r.i]*1.15)).toFixed(1));return}const p=w.querySelector(`path[data-i="${r.i}"]`),b=p.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;let pt=r.o.l;
       if(!pt){let bd=1e9;for(let i=1;i<10;i++)for(let j=1;j<10;j++){const x=b.x+b.width*i/10,y=b.y+b.height*j/10;if(document.elementFromPoint(sr.left+x*k,sr.top+y*k)===p){const dd=(x-cx)**2+(y-cy)**2;if(dd<bd){bd=dd;pt=[x,y]}}}pt=pt||[cx,cy]}
       t.setAttribute('x',pt[0]);t.setAttribute('y',pt[1]);t.setAttribute('font-size',Math.max(7,Math.min(16,Math.min(b.width,b.height)*.55)))})}
     const p=$('#cbp');if(p)p.textContent=Math.round(filled.size/regs.length*100)+'%'}
   const pick=v=>{sel=v;$$('.chip').forEach(c=>c.classList.toggle('on',(c.dataset.n?+c.dataset.n:c.dataset.k)==v));if(mode=='es')say(d.keys[v-1],null,'es');else if(free)say(v,null,'es');else SFX.pop(v);render()};
   $$('.chip').forEach(c=>c.onclick=()=>pick(c.dataset.n?+c.dataset.n:c.dataset.k));
-  w.addEventListener('pointerdown',e=>{const t=e.target.closest('path');if(!t)return;const r=d.R[+t.dataset.i];if(r.o.fix)return;e.preventDefault();
+  w.addEventListener('pointerdown',e=>{let t=e.target.closest('path');
+    if(M){const sv=$('#shsvg'),sr=sv.getBoundingClientRect(),k=sr.width/300||1,j=AART.snap(M,(e.clientX-sr.left)/k,(e.clientY-sr.top)/k,12/k,i=>d.R[i]&&!d.R[i].o.fix&&(free||(!filled.has(i)&&d.R[i].n==sel))); // HERO-ART: the nearest piece that fits within 12 px
+      if(j>=0)t=sv.querySelector(`path[data-i="${j}"]`)}
+    if(!t||t.dataset.i==null)return;const r=d.R[+t.dataset.i];if(r.o.fix)return;e.preventDefault();
     const of=t.getAttribute('fill'),fx=()=>artFillFx($('#shsvg'),[r.i],[of],null,e.clientX,e.clientY); // GFX-JUICE: the fill spreads from the finger
-    if(free){fills[r.i]=CB_COL[sel][0];cs.free[id]=fills;save();t.setAttribute('fill',fills[r.i]);t.classList.remove('popfill');void t.getBBox();t.classList.add('popfill');if(!fx())SFX.pop(R(0,5));return}
+    if(free){fills[r.i]=CB_COL[sel][0];cs.free[pk]=fills;save();t.setAttribute('fill',fills[r.i]);{const g=t.nextElementSibling;if(g&&g.classList.contains('aa-g'))g.removeAttribute('display')}t.classList.remove('popfill');void t.getBBox();t.classList.add('popfill');if(!fx())SFX.pop(R(0,5));return}
     if(filled.has(r.i))return;
     if(r.n!=sel){SFX.wrong();t.setAttribute('fill','#fecaca');setTimeout(()=>render(),350);if(mode=='es')say(d.keys[r.n-1],null,'es');return}
-    filled.add(r.i);fills[r.i]=CB_COL[r.c][0];cs.prog[id]=[...filled];save();render();if(!fx())SFX.pop(filled.size%6);if(esHard){const c=$(`.chip[data-n="${r.n}"]`);if(c)c.classList.add('found')}
+    filled.add(r.i);fills[r.i]=CB_COL[r.c][0];cs.prog[pk]=[...filled];save();render();if(!fx())SFX.pop(filled.size%6);if(esHard){const c=$(`.chip[data-n="${r.n}"]`);if(c)c.classList.add('found')}
     if(regs.every(x=>filled.has(x.i)))finish()});
-  if(free)$('#shclr').onclick=()=>{for(const k in fills)delete fills[k];cs.free[id]={};save();SFX.whoosh();render()};
+  if(free)$('#shclr').onclick=()=>{for(const k in fills)delete fills[k];cs.free[pk]={};save();SFX.whoosh();render()};
   GH.wire({quit:()=>{gtStop();artMusic(false);artBack()}});artMusicWire();
   // G-ART2: Done keeps the picture in the gallery (a free picture a third colored wins its star); the last number finishes it
   const shPack=fl=>{const o={};for(const k in fl)o[k]='c:'+fl[k];return artPack(o,d.R.length)};
   $('#adone').onclick=()=>{const cnt=free?Object.keys(fills).length:filled.size;if(!cnt){fb('Color a piece first, then tap Done.','warn',2000);return}
     if(!free&&regs.every(x=>filled.has(x.i)))return;const star=free&&cnt*3>=regs.length,cur=Object.assign({},fills);
-    artSparkle(w,()=>{const res=artDone({k:'sh',key:'sh:'+id,n:d.name,d:shPack(cur),star});
+    artSparkle(w,()=>{const res=artDone({k:'sh',key:'sh:'+id,n:d.name,d:shPack(cur),star,a:d.aa});
       artEnd(res,{n:d.name,star,keep:true,why:free?`Color ${Math.ceil(regs.length/3)-cnt} more pieces to win its star.`:'Color every piece by number to win its star.',pic:shSVG(d,cur)})})};
-  function finish(){delete cs.prog[id];save();gtStop();const all={};d.R.forEach(r=>all[r.i]=CB_COL[r.c][0]);
-    setTimeout(()=>artSparkle(w,()=>{const res=artDone({k:'sh',key:'sh:'+id,n:d.name,d:shPack(all),star:true,coins:5});cs.done[id]=1;save();
+  function finish(){delete cs.prog[pk];save();gtStop();const all={};d.R.forEach(r=>{if(!r.o.ov)all[r.i]=CB_COL[r.c][0]});
+    setTimeout(()=>artSparkle(w,()=>{const res=artDone({k:'sh',key:'sh:'+id,n:d.name,d:shPack(all),star:true,coins:5,a:d.aa});cs.done[id]=1;save();
       artEnd(res,{n:d.name,pic:shSVG(d,all)})}),400)}
   pick(sel);let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if($('#shw'))render()},120)});
   gtStart('#gtm',()=>timeUpOverlay());
@@ -175,17 +182,31 @@ function colorPic(id,mode){const d=cbData(id),cs=cbS(),fill=(cs.prog[id]||'0'.re
   view(`${GH.top('art',{play:true,sub:d.name,tools:`<button class="btn icon sm gh-tool" id="pmove" aria-label="Move the picture" aria-pressed="false">${artIco('move',26)}</button>`+GH.tool('eye','Zoom','pzm')+artMusicTool(),chips:'<span class="stat gh-st" aria-label="Colored"><b id="cbp">0%</b></span>'})}
    <div class="cbwrap"><div class="cbcv pxv" id="pxv"><canvas id="cbc" role="img" aria-label="Your picture: tap a square with the chosen number"></canvas></div><div class="cbpal">${d.keys.map((k,i)=>`<button class="btn chip" data-n="${i+1}" style="--cc:${CB_COL[k][0]}"><span class="sw"></span><b>${mode=='math'?facts[i]:i+1}</b>${mode=='es'?`<small>${k}</small>`:''}</button>`).join('')}${UI.btn('Done',{kind:'primary',icon:'check',id:'adone',cls:'art-done'})}</div></div>`);
   const vw$=$('#pxv'),cv=$('#cbc'),x=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),fade=new Map();
+  // HERO-ART: the window shows whole squares, a soft edge with an arrow says where the picture goes on, and it glides on when the
+  // finger colours at that edge; only the chosen number is written big (the others small and faint); a soft bell; squares pop in
+  const AA=typeof AART!='undefined'&&AART.on,more={};if(AA)for(const k of 'tblr'){const e=more[k]=document.createElement('span');e.className='aa-more '+k;e.setAttribute('aria-hidden','true');e.innerHTML='<i>'+ico('arrow-down',20)+'</i>';vw$.appendChild(e)}
   let cell=pxCell(innerWidth,innerHeight,d.keys.length),fit=cell,ox=0,oy=0,VW=0,VH=0,flash=-1,flashT=0,moving=false,anim=0;
-  const place=()=>{const W=CBN*cell;ox=W<=VW?(VW-W)/2:Math.min(0,Math.max(VW-W,ox));oy=W<=VH?(VH-W)/2:Math.min(0,Math.max(VH-W,oy));cv.style.transform=`translate(${ox}px,${oy}px)`};
-  const layout=(keep)=>{const[aw,ah]=pxArea(d.keys.length);fit=Math.max(12,Math.floor(Math.min(aw,ah)/CBN));if(!keep)cell=pxCell(innerWidth,innerHeight,d.keys.length);
-    VW=Math.min(aw,CBN*Math.max(cell,fit));VH=Math.min(ah,CBN*Math.max(cell,fit));vw$.style.width=VW+'px';vw$.style.height=VH+'px';
+  const place=()=>{const W=CBN*cell;ox=W<=VW?(VW-W)/2:Math.min(0,Math.max(VW-W,ox));oy=W<=VH?(VH-W)/2:Math.min(0,Math.max(VH-W,oy));cv.style.transform=`translate(${ox}px,${oy}px)`;
+    if(AA){more.t.classList.toggle('on',oy<-1);more.b.classList.toggle('on',oy>VH-W+1);more.l.classList.toggle('on',ox<-1);more.r.classList.toggle('on',ox>VW-W+1)}};
+  const whole=a=>AA&&CBN*cell>a+.5?Math.max(cell,Math.floor(a/cell)*cell):Math.min(a,CBN*Math.max(cell,fit)); // whole squares when the picture is bigger than its room
+  const snapTo=()=>{if(AA&&cell==Math.round(cell)){ox=Math.round(ox/cell)*cell;oy=Math.round(oy/cell)*cell}};
+  // the finger coloured in the last row or column on show and the picture goes on there: glide three squares on
+  const follow=i=>{if(!AA||i<0||cell!=Math.round(cell))return;const cx=(i%CBN)*cell+ox,cy=Math.floor(i/CBN)*cell+oy,W=CBN*cell,o0=ox+','+oy;
+    if(cy>=VH-cell-1&&oy>VH-W+1)oy-=3*cell;else if(cy<cell&&oy<-1)oy+=3*cell;if(cx>=VW-cell-1&&ox>VW-W+1)ox-=3*cell;else if(cx<cell&&ox<-1)ox+=3*cell;
+    cv.classList.add('aa-glide');place();if(ox+','+oy!=o0)setTimeout(()=>cv.classList.remove('aa-glide'),360);else cv.classList.remove('aa-glide')};
+  const layout=(keep)=>{const[aw,ah]=pxArea(d.keys.length);fit=Math.max(12,Math.floor(Math.min(aw,ah)/CBN));if(!keep)cell=AA&&AART.pxFit&&innerWidth>innerHeight?Math.max(28,fit):pxCell(innerWidth,innerHeight,d.keys.length); // AART.pxFit (off; the owner's call): the whole picture on a tablet, squares under 40 px
+    VW=whole(aw);VH=whole(ah);snapTo();vw$.style.width=VW+'px';vw$.style.height=VH+'px';
     cv.width=cv.height=Math.round(CBN*cell*dpr);cv.style.width=cv.style.height=CBN*cell+'px';place();draw()};
   function draw(){const s=cell*dpr,now=performance.now();x.clearRect(0,0,cv.width,cv.height);x.fillStyle='#f5f5f4';x.fillRect(0,0,cv.width,cv.height);
-    x.textAlign='center';x.textBaseline='middle';x.font=`bold ${Math.floor(s*.46)}px Andika, sans-serif`;let live=false;
+    x.textAlign='center';x.textBaseline='middle';x.font=`bold ${Math.floor(s*.46)}px Andika, sans-serif`;let live=false;const small=[];
     d.num.forEach((n,i)=>{const cx=(i%CBN)*s,cy=Math.floor(i/CBN)*s,c=CB_COL[d.G[i]][0];
-      if(fill[i]=='1'){pxBead(x,cx,cy,s,c);const f=fade.get(i);if(f!=null){const a=1-(now-f)/320;if(a>0){live=true;x.globalAlpha=a;x.fillStyle='#fff';x.fillText(n,cx+s/2,cy+s/2+1);x.globalAlpha=1}else fade.delete(i)}}
-      else{x.fillStyle=n==sel?'#fef08a':shade(c,.86);x.fillRect(cx+1,cy+1,s-2,s-2);x.fillStyle=n==sel?'#1e3a8a':'#78716c';x.fillText(n,cx+s/2,cy+s/2+1)}
+      if(fill[i]=='1'){const f=fade.get(i),a=f!=null?1-(now-f)/320:0;if(f!=null&&a<=0)fade.delete(i);
+        if(AA&&a>0){const u=1-a,k=Math.min(1.08,.5+u*1.9)-(u>.3?(u-.3)*.115:0);x.fillStyle=shade(c,.8);x.fillRect(cx+1,cy+1,s-2,s-2);pxBead(x,cx+s*(1-k)/2,cy+s*(1-k)/2,s*k,c);live=true}
+        else{pxBead(x,cx,cy,s,c);if(a>0){live=true;x.globalAlpha=a;x.fillStyle='#fff';x.fillText(n,cx+s/2,cy+s/2+1);x.globalAlpha=1}}}
+      else if(AA&&n!=sel){x.fillStyle=shade(c,.8);x.fillRect(cx+1,cy+1,s-2,s-2);if(cell>=30)small.push(n,cx+s/2,cy+s/2+1)}
+      else{x.fillStyle=n==sel?'#fef08a':shade(c,.86);x.fillRect(cx+1,cy+1,s-2,s-2);if(AA){x.strokeStyle='#eab308';x.lineWidth=Math.max(1,s*.05);x.strokeRect(cx+1+x.lineWidth/2,cy+1+x.lineWidth/2,s-2-x.lineWidth,s-2-x.lineWidth)}x.fillStyle=n==sel?'#1e3a8a':'#78716c';x.fillText(n,cx+s/2,cy+s/2+1)}
       if(i==flash){x.strokeStyle='#ef4444';x.lineWidth=3*dpr;x.strokeRect(cx+2,cy+2,s-4,s-4)}});
+    if(small.length){x.globalAlpha=.34;x.font=`bold ${Math.floor(s*.3)}px Andika, sans-serif`;x.fillStyle='#44403c';for(let k=0;k<small.length;k+=3)x.fillText(small[k],small[k+1],small[k+2]);x.globalAlpha=1} // the other numbers, small and faint, in one go
     const p=$('#cbp');if(p)p.textContent=Math.round(count/fill.length*100)+'%';cv.dataset.n=count;
     cancelAnimationFrame(anim);if(live)anim=requestAnimationFrame(draw)}
   const pick=n=>{sel=n;$$('.chip').forEach(c=>c.classList.toggle('on',+c.dataset.n==n));const k=d.keys[n-1];if(mode=='es')say(k,null,'es');else SFX.pop(n);draw()};
@@ -193,7 +214,7 @@ function colorPic(id,mode){const d=cbData(id),cs=cbS(),fill=(cs.prog[id]||'0'.re
   const cellAt=(px,py)=>{const r=cv.getBoundingClientRect(),cx=Math.floor((px-r.left)/cell),cy=Math.floor((py-r.top)/cell);return cx>=0&&cy>=0&&cx<CBN&&cy<CBN?cy*CBN+cx:-1};
   const paint=(i,tap)=>{if(i<0||fill[i]=='1')return;if(d.num[i]!=sel){if(tap){SFX.wrong();flash=i;clearTimeout(flashT);flashT=setTimeout(()=>{flash=-1;draw()},500);draw();
       if(mode=='es')say(d.keys[d.num[i]-1],null,'es')}return}
-    fill[i]='1';count++;if(!artCalm())fade.set(i,performance.now());SFX.pop(count%6);draw();
+    fill[i]='1';count++;if(!artCalm())fade.set(i,performance.now());if(AA){AART.chime(true);if(tap&&typeof JFX!='undefined')JFX.buzz(5)}else SFX.pop(count%6);draw();
     if(count%16==0){cs.prog[id]=fill.join('');save()}
     if(fill.every(c=>c=='1'))finishPic()};
   // one finger colours (tap or drag); two fingers, or one with Move on, move the picture; pinch zooms
@@ -208,7 +229,7 @@ function colorPic(id,mode){const d=cbData(id),cs=cbS(),fill=(cs.prog[id]||'0'.re
     if(!one)return;if(one.pan){ox=one.ox+e.clientX-one.x;oy=one.oy+e.clientY-one.y;place();return}
     const i=cellAt(e.clientX,e.clientY);if(i!=one.i){if(!one.drag)paint(one.i,false);one.drag=true;one.i=i;paint(i,false)}});
   const up=e=>{ptrs.delete(e.pointerId);if(pin&&ptrs.size<2){pin=null;cell=Math.round(cell);layout(true)}
-    if(one&&ptrs.size==0){if(!one.drag&&!one.pan)paint(cellAt(e.clientX,e.clientY),true);one=null}};
+    if(one&&ptrs.size==0){const i=cellAt(e.clientX,e.clientY);if(!one.drag&&!one.pan)paint(i,true);if(one.pan){snapTo();cv.classList.add('aa-glide');place();setTimeout(()=>cv.classList.remove('aa-glide'),360)}else if(!fill.every(c=>c=='1'))follow(i);one=null}};
   vw$.addEventListener('pointerup',up);vw$.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);one=null;if(ptrs.size<2&&pin){pin=null;layout(true)}});
   vw$.addEventListener('wheel',e=>{e.preventDefault();cell=Math.max(fit,Math.min(64,Math.round(cell*(e.deltaY>0?.88:1.14))));layout(true)},{passive:false});
   $('#pmove').onclick=e=>{moving=!moving;e.currentTarget.classList.toggle('on',moving);e.currentTarget.setAttribute('aria-pressed',String(moving));fb(moving?'Move: drag to look around':'Color: tap and drag to color','ok',1400)};
@@ -246,7 +267,7 @@ function freePaint(ai){const cs=cbS();const G=ai>=0?cs.art[ai].split(',').map(k=
   $('#fclear').onclick=()=>{G.fill('blanco');SFX.whoosh();saved=false;draw()};
   $('#adone').onclick=()=>{if(!G.some(k=>k!='blanco')){fb('Paint a square first, then tap Done.','warn',2000);return}doSave();
     artSparkle(cv,()=>{const res=artDone({k:'fp',n:'Block painting',d:G.map(k=>AB[Math.max(0,FP_COLS.indexOf(k))]).join(''),star:false});artEnd(res,{n:'Block painting',keep:true,pic:`<img class="px" src="${cbThumb(G,true,320)}" alt="">`})})};
-  GH.wire({quit:()=>{if(!saved&&G.some(k=>k!='blanco'))doSave();gtStop();artMusic(false);classicColor('paint')}});artMusicWire();
+  GH.wire({quit:()=>{if(!saved&&G.some(k=>k!='blanco'))doSave();gtStop();artMusic(false);artBack()}});artMusicWire();
   pick('rojo');size();addEventListener('resize',()=>{if($('#cbc')&&$('.fp'))size()});
   gtStart('#gtm',()=>{if(G.some(k=>k!='blanco'))doSave();timeUpOverlay()})}
 

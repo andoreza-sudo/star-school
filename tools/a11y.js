@@ -549,6 +549,9 @@ const SCREENS = {
   'art-pixel': { run: ev(() => { gtime(); colorPic(CB_PICS[0][0], 'num'); }) },
   // G-ART2: the picture packs (next goal, today's picture), the gallery with its big view, Neon with its Done (a main control, 64 px)
   'art-packs': { run: ev(() => { gtime(); colorMenu('packs'); }) },
+  // HERO-ART: the Pixel Art mode (pixel pictures and Block Paint on one page), a number picture as line art
+  'art-pixelmenu': { run: ev(() => { gtime(); colorMenu('pixel'); }) },
+  'art-shape': { run: ev(() => { gtime(); shapePage('elephant', 'num'); }) },
   'art-gallery': {
     run: ev(() => { gtime(); artDone({ k: 'v', key: 'm:3', n: 'Mandala', d: { p: ['c:#f97316'], s: '#' }, star: true }); colorMenu('gallery'); }),
     sheet: async p => { await p.click('[data-gi]'); await p.waitForTimeout(500); return { close: 'escape' }; },

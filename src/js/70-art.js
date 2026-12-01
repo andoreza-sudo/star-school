@@ -91,11 +91,11 @@ function hueRot(c,d){let r=parseInt(c.slice(1,3),16)/255,g=parseInt(c.slice(3,5)
   s=Math.max(s,.55);const L=Math.min(.68,Math.max(.42,l));return`hsl(${Math.round((h+d)%360)},${Math.round(s*100)}%,${Math.round(L*100)}%)`}
 function fillVal(v,defs){if(!v)return'#fff';const t=v[0],c=v.slice(2);if(t=='c'||!/^#[0-9a-f]{6}$/i.test(c))return/^#[0-9a-f]{6}$/i.test(c)?c:'#fff';
   const id={g:'gr',s:'gl',k:'cr',m:'mk',r:'rb'}[t]+c.slice(1);if(id.length<3)return c;
-  if(!defs.has(id)){defs.add(id);defs.out.push(t=='g'?`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c,.5)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.35)}"/></linearGradient>`
+  if(!defs.has(id)){defs.add(id);const ap=(t=='k'||t=='m')&&typeof AART!='undefined'?AART.pat(t,c,id):'';defs.out.push(ap||(t=='g'?`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c,.5)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,-.35)}"/></linearGradient>`
     :t=='s'?`<pattern id="${id}" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="${c}"/><circle class="tw" cx="3" cy="4" r="1.3" fill="#fff" opacity=".9"/><circle cx="10" cy="9" r=".9" fill="#fff" opacity=".7"/><circle cx="6" cy="12" r=".7" fill="${shade(c,.6)}"/><circle class="tw tw2" cx="12" cy="2" r=".8" fill="${shade(c,.6)}"/></pattern>`
     :t=='k'?`<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="7" height="7" fill="${c}"/><rect width="7" height="1.7" fill="${shade(c,.42)}" opacity=".75"/><rect y="3.9" width="7" height=".8" fill="${shade(c,-.3)}" opacity=".45"/><circle cx="2" cy="5.8" r=".55" fill="#fff" opacity=".85"/><circle cx="5.6" cy="2.6" r=".4" fill="#fff" opacity=".6"/></pattern>`
     :t=='m'?`<pattern id="${id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><rect width="9" height="9" fill="${c}"/><rect x="6.6" width="2.4" height="9" fill="${shade(c,-.2)}" opacity=".55"/><rect x="2.2" width="1" height="9" fill="${shade(c,.25)}" opacity=".6"/></pattern>`
-    :`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${[0,60,120,180,240,300].map((d,i)=>`<stop offset="${(i/5).toFixed(2)}" stop-color="${hueRot(c,d)}"/>`).join('')}</linearGradient>`)}return`url(#${id})`}
+    :`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${[0,60,120,180,240,300].map((d,i)=>`<stop offset="${(i/5).toFixed(2)}" stop-color="${hueRot(c,d)}"/>`).join('')}</linearGradient>`))}return`url(#${id})`}
 function artSVG(regs,fills,o={}){const defs=new Set();defs.out=[];const body=regs.map((r,i)=>r.ov?`<path d="${r.d}" fill="none" stroke="#1c1917" stroke-width="2.2" stroke-linejoin="round" pointer-events="none"/>`:`<path d="${r.d}" ${r.t?`transform="${r.t}"`:''} data-i="${i}" ${r.fix?'pointer-events="none"':''} fill="${r.fix&&!fills[i]?r.fix:fillVal(fills[i],defs)}" stroke="${o.glass?'#1c1917':'#27272a'}" stroke-width="${o.sw||(o.glass?2.6:1.1)}" stroke-linejoin="round"/>`).join('');
   return`<svg viewBox="${o.vb||'0 0 300 300'}" ${o.id?`id="${o.id}"`:''} class="${o.cls||''}"${o.hide?' aria-hidden="true" focusable="false"':''}><defs>${defs.out.join('')}${o.glass?'<radialGradient id="glow" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>':''}</defs>${body}${o.glass?'<rect width="300" height="300" fill="url(#glow)" pointer-events="none"/>':''}</svg>`}
 const artName=k=>{const[t,v]=String(k).split(':');if(t=='px'){const p=CB_PICS.find(x=>x[0]==v);return p?p[1]:'Pixel picture'}
@@ -162,7 +162,7 @@ function artNextGoal(){const st=artStars(),s=stS();
 const artHubLine=()=>`<span>${ico('star',18)}<b>${artStars()}</b> of ${ART_ALL.length} stars</span><span>${stS().gal.length} in the gallery</span>`;
 // Done: keep the picture, give its star, the day's bonus. o: {k kind, key, n name, d data, star, coins}. Returns what happened.
 function artDone(o){const s=stS(),st0=artStars(),first=!!(o.star&&o.key&&ART_ALL.includes(o.key)&&!artIsDone(o.key));let daily=false;
-  if(o.star&&o.key)s.done[o.key]=1;const e=galAdd({k:o.k,v:o.key||'',n:o.n||'My picture',d:o.d});
+  if(o.star&&o.key)s.done[o.key]=1;const e=galAdd(Object.assign({k:o.k,v:o.key||'',n:o.n||'My picture',d:o.d},o.a?{a:o.a}:{}));
   let coins=o.coins||0;const day=today();if(o.star&&o.key&&o.key==artDaily(day).key&&s.day!=day){s.day=day;coins+=3;daily=true}
   if(first&&!o.coins)coins+=2;S.coins+=coins;const stk=first?award():null; // STK-2 (R-03 T4): each picture finished for the first time gives one sticker
   const st=artStars(),opened=ART_PACKS.find(p=>p.need>st0&&p.need<=st)||null;save();
@@ -170,7 +170,8 @@ function artDone(o){const s=stS(),st0=artStars(),first=!!(o.star&&o.key&&ART_ALL
 
 /* ---- celebration: drawn sparkles over the picture (none in calm mode or with reduced motion), then the shared end card ---- */
 const artCalm=()=>S.calm||(typeof matchMedia=='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-function artSparkle(el,then){if(artCalm()||!el){then();return}const r=el.getBoundingClientRect(),o=document.createElement('div');o.className='art-spk';o.setAttribute('aria-hidden','true');
+function artSparkle(el,then){if(artCalm()||!el){then();return}if(typeof AART!='undefined'&&AART.alive(el,then))return; // HERO-ART: the picture comes alive in a frame first
+  const r=el.getBoundingClientRect(),o=document.createElement('div');o.className='art-spk';o.setAttribute('aria-hidden','true');
   o.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;const C=['y','y1','p1','c1','w'];
   o.innerHTML=Array.from({length:14},(_,i)=>{const x=8+((i*37)%84),y=6+((i*53)%86),z=10+(i%4)*7;return`<svg class="art" viewBox="-10 -10 20 20" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;animation-delay:${(i%7)*60}ms">${aSp(0,0,9,C[i%5])}</svg>`}).join('');
   document.body.appendChild(o);SFX.chime();if(typeof JFX!='undefined'){JFX.pulse(el,.05);JFX.pop(r.left+r.width/2,r.top+r.height*.4,'confetti');JFX.buzz(20)} // GFX-JUICE: the picture pops, confetti
@@ -180,7 +181,8 @@ function artSparkle(el,then){if(artCalm()||!el){then();return}const r=el.getBoun
    A soft note rises through a scale with each fill in a row, a few sparkles, a tick of buzz; no spreading or sparkles in calm mode.
    svg: the page; ids: the pieces filled (data-i); olds: their fills before; pt: the tap in the picture's units (null: from cx, cy) */
 let ART_SN=0,ART_ST=0,ART_FC=0;
-function artFillFx(svg,ids,olds,pt,cx,cy){const t=performance.now();if(t-ART_ST>2000)ART_SN=0;ART_ST=t;if(typeof JFX=='undefined')return false;
+function artFillFx(svg,ids,olds,pt,cx,cy){if(typeof AART!='undefined'&&AART.on)return AART.fill(svg,ids,olds,pt,cx,cy); // HERO-ART: a wobbly wet edge, as far as the pieces reach, a soft bell
+  const t=performance.now();if(t-ART_ST>2000)ART_SN=0;ART_ST=t;if(typeof JFX=='undefined')return false;
   JFX.note(ART_SN++%12,{type:'sine',vol:.1,d:.22,root:67});JFX.buzz(6);const box=svg&&svg.parentNode;if(artCalm()||!box||!svg.isConnected)return true;JFX.pop(cx,cy,'sparkle',4);
   const NS='http://www.w3.org/2000/svg',id='afc'+(++ART_FC),vb=svg.viewBox&&svg.viewBox.baseVal,X=vb?vb.x:0,Y=vb?vb.y:0,W=vb&&vb.width?vb.width:300,H=vb&&vb.height?vb.height:300;
   const sb=svg.getBoundingClientRect(),bb=box.getBoundingClientRect();if(!pt)pt=[X+(cx-sb.left)/(sb.width||1)*W,Y+(cy-sb.top)/(sb.height||1)*H];
@@ -227,9 +229,11 @@ const artBarHTML=(pal,mode,done=true)=>`<div class="stmodes art-tools" role="gro
 function artPage(key){const regs=artRegs(key),st=stS(),it=st.items[key]||{f:{}},fills=Object.assign({},it.f),glass=key[0]=='g';
   let pal=palKey(st.pal),col=PALS[pal][2],mode='c',mirror=key[0]=='m'||key[0]=='g',undo=[],vb=[0,0,300,300];
   view(`${GH.top('art',{play:true,sub:artName(key),tools:GH.tool('undo','Undo','aundo')+(key[0]=='m'||key[0]=='g'?GH.tool('flip','Mirror fill','amir',true):'')+GH.tool('eye','Zoom','azr')+artMusicTool()})}
-   <div class="stwrap"><div class="stcv" id="stw"></div><div class="stbar">${artBarHTML(pal,mode)}</div></div>`);
+   <div class="stwrap"><div class="stcv${!glass&&typeof AART!='undefined'&&AART.on?' aa-paper':''}" id="stw"></div><div class="stbar">${artBarHTML(pal,mode)}</div></div>`);
   const w=$('#stw');w.innerHTML=artSVG(regs,fills,{id:'stsvg',glass,sw:key[0]=='p'?.7:undefined});const svg=$('#stsvg');svg.setAttribute('role','img');svg.setAttribute('aria-label','Your picture: tap a shape to color it');
   const setVB=()=>svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));
+  // HERO-ART: the map of pieces (tap help: the nearest piece without colour within 12 px; slivers of an animal or a window finish themselves)
+  const AA=typeof AART!='undefined'&&AART.on,M=AA?AART.map(regs):null,canFill=j=>regs[j]&&!regs[j].fix&&!regs[j].ov,pxu=()=>(svg.getBoundingClientRect().width||300)/vb[2];if(AA)AART.paper();svg.__aaM=M;
   const cols=()=>{$('#stcols').innerHTML=PALS[pal].map((c,i)=>`<button class="btn stc ${c==col?'on':''}" data-c="${c}" style="--cc:${c}" aria-label="Colour ${i+1}"></button>`).join('');$$('.stc').forEach(b=>b.onclick=()=>{col=b.dataset.c;if(mode=='e')setMode('c');$$('.stc').forEach(q=>q.classList.toggle('on',q==b));SFX.pop(1)})};cols();
   const setMode=m=>{mode=m;$$('[data-md]').forEach(b=>{b.classList.toggle('on',b.dataset.md==m);b.setAttribute('aria-pressed',String(b.dataset.md==m))})};
   $$('[data-md]').forEach(b=>b.onclick=()=>{setMode(b.dataset.md);SFX.pop(2)});
@@ -240,6 +244,7 @@ function artPage(key){const regs=artRegs(key),st=stS(),it=st.items[key]||{f:{}},
     p.classList.remove('popfill');void p.getBBox();p.classList.add('popfill')};
   const tap=(t,sw,at)=>{const i=+t.dataset.i,v=mode=='e'?null:mode+':'+col,grp=mirror?regs.map((r,j)=>r.g==regs[i].g?j:-1).filter(j=>j>=0):[i];
     const olds=sw?null:grp.map(j=>{const p=svg.querySelector(`path[data-i="${j}"]`);return p&&p.getAttribute('fill')});
+    if(M&&v&&!sw&&(key[0]=='p'||key[0]=='g'))for(const j of AART.slivers(M,grp,pxu(),j=>canFill(j)&&!fills[j]))grp.push(j);
     undo.push(grp.map(j=>[j,fills[j]||null]));if(undo.length>60)undo.shift();grp.forEach(j=>paintOne(j,v));
     if(sw){if(!tap.lt||performance.now()-tap.lt>60){tap.lt=performance.now();tone(500+((i*37)%9)*60,.05,0,'sine',.07)}}else if(mode=='s'||mode=='r'){SFX.chime();if(at)artFillFx(svg,grp,olds,toSvg(at[0],at[1]),at[0],at[1])}
     else if(!(at&&artFillFx(svg,grp,olds,toSvg(at[0],at[1]),at[0],at[1])))tone(380+((i*37)%9)*70,.09,0,'sine',.12);clearTimeout(tap.pt);tap.pt=setTimeout(persist,250)};
@@ -252,7 +257,9 @@ function artPage(key){const regs=artRegs(key),st=stS(),it=st.items[key]||{f:{}},
     if(pinch&&ptrs.size==2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),k=Math.max(.12,Math.min(1,pinch.vb[2]*pinch.d/d/300)),sz=300*k,bb=svg.getBoundingClientRect(),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;vb=[pinch.c[0]-(mx-bb.left)/bb.width*sz,pinch.c[1]-(my-bb.top)/bb.height*sz,sz,sz];clampVB();setVB();return}
     if(start&&ptrs.size==1){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.hypot(dx,dy)>8&&!start.mv){start.mv=1;start.done=new Set();const t0=start.t.closest&&start.t.closest('path[data-i]');if(t0){start.done.add(t0.dataset.i);tap(t0,1)}}
       if(start.mv){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#stsvg path[data-i]');if(t&&!start.done.has(t.dataset.i)){start.done.add(t.dataset.i);tap(t,1)}}}});
-  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(start&&!start.mv&&ptrs.size==0){const t=start.t.closest&&start.t.closest('path');if(t)tap(t,0,[start.x,start.y])}if(ptrs.size==0)start=null};
+  const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(start&&!start.mv&&ptrs.size==0){let t=start.t.closest&&start.t.closest('path');
+      if(M&&mode!='e'){const q=toSvg(start.x,start.y),v=mode+':'+col,j=AART.snap(M,q[0],q[1],12/pxu(),j=>canFill(j)&&(!fills[j]||(t&&+t.dataset.i==j&&fills[j]!=v)));if(j>=0)t=svg.querySelector(`path[data-i="${j}"]`)}
+      if(t&&t.dataset.i!=null)tap(t,0,[start.x,start.y])}if(ptrs.size==0)start=null};
   w.addEventListener('pointerup',up);w.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);start=null;pinch=null});
   w.addEventListener('wheel',e=>{e.preventDefault();const c=toSvg(e.clientX,e.clientY),k=Math.max(.12,Math.min(1,vb[2]*(e.deltaY>0?1.15:.87)/300)),sz=300*k;vb=[c[0]-(c[0]-vb[0])*sz/vb[2],c[1]-(c[1]-vb[1])*sz/vb[3],sz,sz];clampVB();setVB()},{passive:false});
   function clampVB(){vb[0]=Math.max(0,Math.min(300-vb[2],vb[0]));vb[1]=Math.max(0,Math.min(300-vb[3],vb[1]))}
@@ -265,7 +272,7 @@ function artPage(key){const regs=artRegs(key),st=stS(),it=st.items[key]||{f:{}},
     artSparkle(w,()=>{const res=artDone({k:'v',key,n:artName(key),d:artPack(fills,regs.length),star});
       artEnd(res,{n:artName(key),star,keep:true,why:`Color ${Math.ceil(n/3)-f} more pieces to win its star.`,pic:artSVG(regs,fills,{glass,hide:true,sw:key[0]=='p'?.7:undefined})})})};
   const size=()=>{const r=w.parentNode.getBoundingClientRect(),land=innerWidth>innerHeight,bh=land?12:($('.stbar')||{offsetHeight:150}).offsetHeight+16,s=Math.min(land?r.width-250:r.width-12,r.height-bh);w.style.width=w.style.height=Math.max(200,s)+'px'};size();
-  let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if($('#stw'))size()},120)});
+  let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(w.isConnected)size()},120)}); // HERO-ART fix: a page opened before and left has no parent any more (it threw on a turn of the tablet)
   GH.wire({quit:()=>{gtStop();artMusic(false);artBack()}});artMusicWire();
   gtStart('#gtm',()=>timeUpOverlay());if(S.voice&&!it.t)setTimeout(()=>say(key[0]=='m'?'Pick colors and make it beautiful!':'Tap to color!'),300)}
 
@@ -328,7 +335,7 @@ function neonDraw(){let sym=8,brush='neon',hue=Math.random()*360,size=6,mirror=t
   const autoKeep=()=>{if(!saved&&strokes.length>2){const q=keep();galAdd({k:q.k,v:'',n:'Neon drawing',d:q.d});save()}};
   $('#adone').onclick=()=>{if(!strokes.length){fb('Draw something first, then tap Done.','warn',2000);return}const q=keep();
     artSparkle(w,()=>{const res=artDone({k:q.k,n:'Neon drawing',d:q.d,star:false});const im=cv.toDataURL('image/png');artEnd(res,{n:'Neon drawing',keep:true,pic:`<img src="${im}" alt="">`})})};
-  let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if($('#ncv'))size_()},150)});
+  let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(w.isConnected)size_()},150)});
   GH.wire({quit:()=>{autoKeep();gtStop();artMusic(false);colorMenu('neon')}});artMusicWire();
   gtStart('#gtm',()=>{autoKeep();timeUpOverlay()})}
 
@@ -336,7 +343,7 @@ function neonDraw(){let sym=8,brush='neon',hue=Math.random()*360,size=6,mirror=t
 const NEON_TH=new Map();
 function galPic(e,big){try{
   if(e.k=='v'){const regs=artRegs(e.v);return artSVG(regs,artUnpack(e.d),{glass:e.v[0]=='g',hide:true,sw:e.v[0]=='p'?(big?.7:.5):e.v[0]=='g'?(big?2.6:2):big?1.1:.8})}
-  if(e.k=='sh'){const d=shData(e.v.slice(3)),f=artUnpack(e.d),h={};for(const i in f)h[i]=f[i].slice(2);return shSVG(d,h,{thin:!big}).replace('<svg','<svg aria-hidden="true" focusable="false"')}
+  if(e.k=='sh'){const d=shData(e.v.slice(3),!e.a),f=artUnpack(e.d),h={};for(const i in f)h[i]=f[i].slice(2);return shSVG(d,h,{thin:!big}).replace('<svg','<svg aria-hidden="true" focusable="false"')}
   if(e.k=='px'){const d=cbData(e.v.slice(3));return`<img src="${pxImg(d.G,pxUnbits(e.d),big?320:160)}" alt="">`}
   if(e.k=='fp'){const G=String(e.d||'').split('').map(c=>FP_COLS[AB.indexOf(c)]||'blanco');return`<img class="px" src="${cbThumb(G,true,big?320:160)}" alt="">`}
   if(e.k=='ni')return`<img src="${typeof e.d=='string'&&/^data:image\//.test(e.d)?e.d:''}" alt="">`;
@@ -376,17 +383,18 @@ function artMenuHTML(tab){const st=stS(),stars=artStars();let body='';const mine
 // thumbnails are drawn after the menu shows (a tap answers at once): from the next frame on, as many as fit in 8 ms a frame
 function artThumb(k){const st=stS(),[t,v]=k.split(':');try{
   if(t=='px'){const d=cbData(v),cs=cbS();return`<img src="${pxImg(d.G,cs.done[v]?Array(256).fill('1'):(cs.prog[v]||'').split(''),120,1)}" alt="">`}
-  if(t=='sh'){const d=shData(v),cs=shS(),fl={};if(cs.done[v])d.R.forEach(r=>fl[r.i]=CB_COL[r.c][0]);else(cs.prog[v]||[]).forEach(i=>fl[i]=CB_COL[d.R[i].c][0]);
-    return shSVG(d,fl,{thin:1,faded:!cs.done[v]&&!(cs.prog[v]||[]).length}).replace('<svg','<svg aria-hidden="true" focusable="false"')}
+  if(t=='sh'){const d=shData(v),cs=shS(),fl={},pr=cs.prog[d.pk||v]||[];if(cs.done[v])d.R.forEach(r=>{if(!r.o.ov)fl[r.i]=CB_COL[r.c][0]});else pr.forEach(i=>{if(d.R[i])fl[i]=CB_COL[d.R[i].c][0]});
+    return shSVG(d,fl,{thin:1,faded:!cs.done[v]&&!pr.length}).replace('<svg','<svg aria-hidden="true" focusable="false"')}
   const it=st.items[k];return artSVG(artRegs(k),it?it.f:{},{glass:t=='g',hide:true,sw:t=='g'?2:t=='p'?.5:.8})}catch(_){return''}}
 function artThumbs(){const q=[...$$('[data-th]'),...$$('[data-gth]')];let i=0;const one=()=>{const e=q[i++];if(!e||!e.isConnected)return;
     if(e.dataset.th)e.innerHTML=artThumb(e.dataset.th);else{const g=galGet(+e.dataset.gth);if(g)e.innerHTML=galPic(g,false)}};
   const f=()=>{const t0=performance.now();do one();while(i<q.length&&performance.now()-t0<8);if(i<q.length)requestAnimationFrame(f)};if(q.length)requestAnimationFrame(f)}
 function artOpen(k,back){if(ptLeft()<=0){SFX.wrong();fbSay(ptWhyNot(),'warn long',3000);return}ART_BACK=back||(()=>colorMenu(STTAB));const[t,v]=k.split(':');SFX.whoosh();
   if(t=='px')colorPic(v,'num');else if(t=='sh')shapePage(v,'num');else artPage(k)}
-function colorMenu(tab){if(tab&&['shape','pixel','paint'].includes(tab))return classicColor(tab);if(tab)STTAB=tab;if(!ART_TABS.some(t=>t[0]==STTAB))STTAB='packs';
+function colorMenu(tab){const m3=typeof AART!='undefined'&&AART.on&&AART.m3; // HERO-ART: three modes (Pictures, Pixel Art, Neon) and My gallery; without AART the seven tabs and More as before
+  if(!m3&&tab&&['shape','pixel','paint'].includes(tab))return classicColor(tab);if(tab)STTAB=tab;if(m3)STTAB=AART.tab(STTAB);else if(!ART_TABS.some(t=>t[0]==STTAB))STTAB='packs';
   artNeonMigrate();artNeonShrink();artMusic(false);
-  view(`${GH.top('art')}${artMenuHTML(STTAB)}`);
+  view(`${GH.top('art')}${m3?AART.menuHTML(STTAB):artMenuHTML(STTAB)}`);
   $('#back').onclick=gameRoom;$$('.tab').forEach(b=>b.onclick=()=>{SFX.pop(2);colorMenu(b.dataset.t)});
   const chk=()=>{if(ptLeft()<=0){SFX.wrong();fbSay(ptWhyNot(),'warn long',3000);return false}return true};
   $$('[data-k]').forEach(b=>b.onclick=()=>artOpen(b.dataset.k));
@@ -398,6 +406,10 @@ function colorMenu(tab){if(tab&&['shape','pixel','paint'].includes(tab))return c
   if($('#newm'))$('#newm').onclick=()=>{if(chk()){SFX.chime();ART_BACK=()=>colorMenu('mandala');artPage('m:'+R(1000,99999))}};
   if($('#newg'))$('#newg').onclick=()=>{if(chk()){SFX.chime();ART_BACK=()=>colorMenu('glass');artPage('g:'+R(1000,99999))}};
   if($('#newn'))$('#newn').onclick=()=>{if(chk()){SFX.whoosh();neonDraw()}};
+  if(m3){const bk=t=>{ART_BACK=()=>colorMenu(t)},sc=tab&&$('#aa-'+tab);if(sc&&sc.scrollIntoView)sc.scrollIntoView(); // back from a picture: to its shelf
+    if($('#free'))$('#free').onclick=()=>{if(chk()){bk('paint');freePaint(-1)}};$$('[data-art]').forEach(b=>b.onclick=()=>{if(chk()){bk('paint');freePaint(+b.dataset.art)}});
+    $$('[data-id]').forEach(b=>b.onclick=()=>{if(chk())modeChooser(m=>{bk('pixel');colorPic(b.dataset.id,m)},false)});
+    $$('[data-sh]').forEach(b=>b.onclick=()=>{if(chk())modeChooser(m=>{bk('shape');shapePage(b.dataset.sh,m)},true)})}
   artThumbs()}
 // the big view of a gallery picture: a heart to keep it, Delete (tap twice), and the glow replay for Neon drawings
 function galView(i){const e=galGet(i);if(!e)return;let del=false,stop=null;
