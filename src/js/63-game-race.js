@@ -955,7 +955,7 @@ const RL_ART = {
     const at = [[120, 30], [48, 44], [192, 52]];
     who.slice(0, 3).forEach((w, i) => {
       const [x, y] = at[i], k = i ? 1 : 1.15;
-      s += w == 'you' ? rlNest(x - 26 * k, y - 22 * k, 52 * k, 36.4 * k, 120, 84, rlCarArt(r.body || 'kart', h, r.stk || '', 'you', false, rlMyKx(r))) : rlFace(w, x, y, k, h);
+      s += w == 'you' ? `<g class="rl-pody" data-b="${x - 26 * k} ${y - 22 * k} ${52 * k}">` + rlNest(x - 26 * k, y - 22 * k, 52 * k, 36.4 * k, 120, 84, rlCarArt(r.body || 'kart', h, r.stk || '', 'you', false, rlMyKx(r))) + '</g>' : rlFace(w, x, y, k, h);
     });
     for (const [x, y, c, a] of [[30, 14, 'r', 20], [70, 8, 'b', -30], [168, 12, 'g', 40], [212, 22, 'p', -15], [100, 6, 'y', 10], [146, 20, 'v', -40]]) {
       s += ghR(x, y, 7, 3.4, 1, c, null) .replace('/>', ` transform="rotate(${a} ${x} ${y})"/>`);
@@ -1939,6 +1939,7 @@ function rlFx(R) {
     F.bump = Math.max(F.bump, P.off ? .45 : .28);
     if (!calm) F.sy += (Math.sin(now * 57) * .5 + Math.sin(now * 31)) * (P.off ? .006 : .004);
   }
+  F.kerb = rough ? (P.off ? 2 : 1) : 0; // HERO-RALLY: heard too (rlEngine)
   F.bump = Math.max(0, F.bump - dt * 2.2);
   // the camera: a crest seen at speed lifts the view a hair; a zoom pulls it back (wider) and lets it come in again
   F.zb += (Math.min(1, P.boost / .45) - F.zb) * Math.min(1, dt * 7);
@@ -2451,11 +2452,12 @@ function rlDrawMe(R, top) {
     c.translate(x, Math.round(y - h / 2 + m.by));
     c.rotate(m.ab);
     if (one) c.drawImage(one.c, -w / 2, -h / 2, w, h);
-    else if (dp && dp.c) {
+    else if (dp && (dp.c || dp.it)) {
       c.save();
       c.translate(0, h * RL_NECK);
       c.rotate(RL_POSE.lean);
-      c.drawImage(dp.c, -w / 2, -h / 2 - h * RL_NECK, w, h);
+      if (dp.it) rlPetDraw(c, dp, w, h, -h * RL_NECK); // HERO-RALLY: the pet, its parts stamped
+      else c.drawImage(dp.c, -w / 2, -h / 2 - h * RL_NECK, w, h);
       c.restore();
     }
     if (!one) c.drawImage(s.c, -w / 2, -h / 2, w, h);
@@ -2658,6 +2660,31 @@ function rlTwist(key = today(), r = rlPeek()) {
   const label = rev ? `${name}, the other way round` : `${name} ${{ rain: 'in the rain', snow: 'in the snow', fog: 'in the fog', dusk: 'at sunset' }[k]}`;
   return { key, base, tid: rev ? base + 'm' : base, wx: rev ? pl.wx[0] : k, rev, label, done: r.tw === key };
 }
+// HERO-RALLY: a child who has not raced yet never starts in rain, snow or fog: the twist is then the same track at sunset (or, in
+// the night city, as it is), and a single race keeps its place's usual weather (rlRace)
+function rlTwistKid(key = today(), r = rlPeek()) {
+  const t = rlTwist(key, r);
+  if (rlNum(r.races, 0, 1e7) > 0 || !RL_WX[t.wx] || !(RL_WX[t.wx].fall || RL_WX[t.wx].fog)) return t;
+  const pl = rlPl(RL_TRK[t.base].place), name = RL_TRK[t.base].name;
+  return Object.assign({}, t, pl.night ? { wx: pl.wx[0], label: name } : { wx: 'dusk', label: `${name} at sunset` });
+}
+// a track's own road as a small picture: its bends, from above (the heading turns with each segment's curve), fitted in 100 x 64
+const RL_MAPS = {};
+function rlRoadMap(id) {
+  if (RL_MAPS[id]) return RL_MAPS[id];
+  const T = rlTrack(id), n = T.n, st = Math.max(1, Math.floor(n / 90)), pts = [];
+  let x = 0, y = 0, a = -Math.PI / 2, x0 = 0, x1 = 0, y0 = 0, y1 = 0;
+  for (let i = 0; i < n; i++) {
+    a += T.cv[i] * .011;
+    x += Math.cos(a); y += Math.sin(a);
+    if (i % st == 0) { pts.push([x, y]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  }
+  const k = Math.min(80 / Math.max(1, x1 - x0), 46 / Math.max(1, y1 - y0)), ox = 50 - (x0 + x1) / 2 * k, oy = 32 - (y0 + y1) / 2 * k;
+  const d = 'M' + pts.map(([px, py]) => gh1(ox + px * k) + ' ' + gh1(oy + py * k)).join('L'), [sx, sy] = pts[0], pl = T.pl;
+  return (RL_MAPS[id] = `<svg class="art" viewBox="0 0 100 64" aria-hidden="true" focusable="false">` + ghR(0, 0, 100, 64, 0, pl.grass[0]) + ghE(22, 54, 30, 12, pl.grass[1], .5) + ghE(80, 8, 26, 10, pl.grass[1], .5) +
+    ghL(d, 'k', 9.5, .16).replace('/>', ' transform="translate(1 2)"/>') + ghL(d, pl.rumble[0], 8.6) + ghL(d, 'w', 8.6).replace('/>', ' stroke-dasharray="4 4"/>') + ghL(d, pl.road[0], 6) +
+    ghL(d, pl.lane, .9, .8).replace('/>', ' stroke-dasharray="3 4"/>') + ghC(gh1(ox + sx * k), gh1(oy + sy * k), 4.6, 'w') + ghC(gh1(ox + sx * k), gh1(oy + sy * k), 2.8, 'r') + '</svg>');
+}
 // R-03 A1: music while racing: a short calm loop for each place, made of soft notes with tone() (the same way as Sky Hop and Snack
 // Stand); only with Sound effects and Music on, never in Calm mode; it waits while the race waits (paused, hidden, finished) and
 // goes quiet under the voice (the shared duck of every sound). Notes are MIDI numbers (0 a rest): [melody, bass, step in s].
@@ -2714,15 +2741,29 @@ function rlMenu(place) {
   let pl = rlPl(r.place);
   const tracksOpen = p => rlPlaceTracks(p.id).some(t => rlTrackOpen(t.id, r));
   if (!tracksOpen(pl)) pl = RL_PLACES[0];
-  const stars = rlStarsAll(r), mode = rlMode(r), tw = rlTwist(today(), r), twT = RL_TRK[tw.tid];
-  const ccard = (c, i) => {
+  const stars = rlStarsAll(r), mode = rlMode(r), tw = rlTwistKid(today(), r), twT = RL_TRK[tw.tid];
+  // HERO-RALLY: the one big Play button is the cup to race next: the cup being raced, else the first open cup without a trophy,
+  // else the first open one without the gold trophy, else the first cup
+  const opens = RL_CUPS.map((c, i) => rlCupOpen(i, r));
+  let nextI = r.cup ? RL_CUPS.findIndex(c => c.id === r.cup.id) : RL_CUPS.findIndex((c, i) => opens[i] && !rlWon(r, c));
+  if (nextI < 0) nextI = RL_CUPS.findIndex((c, i) => opens[i] && rlNum(rlCupRec(r, c.id).best, 0, 4) != 1);
+  if (nextI < 0) nextI = 0;
+  // HERO-RALLY: a cup on the map is a picture card (its first track's place, its trophy, three pips for its races) with its champion's
+  // face on the corner (rlChampCard); the words that were on the card and are not shown any more are its spoken name
+  const csub = (c, i) => {
     const open = rlCupOpen(i, r), rec = rlCupRec(r, c.id), b = rlNum(rec.best, 0, 4), run = r.cup && r.cup.id === c.id ? r.cup : null;
-    const sub = !open ? (i == RL_M0 ? 'Win a trophy in the first four cups to open' : `Win a trophy in the ${esc(RL_CUPS[i - 1].name)} to open`) :
+    return !open ? (i == RL_M0 ? 'Win a trophy in the first four cups to open' : `Win a trophy in the ${esc(RL_CUPS[i - 1].name)} to open`) :
       run ? `Go on: race ${run.i + 1} of 3` : b >= 1 && b <= 3 ? `${RL_TROPHY[b]} trophy` : rec.runs ? 'Raced, no trophy yet' : 'Not raced yet';
-    return `<button class="rl-cup${open ? '' : ' lock'}${b >= 1 && b <= 3 ? ' won' : ''}${c.mirror ? ' mir' : ''}" data-cup="${i}" data-ok="${open ? 1 : 0}">` +
-      `<span class="rl-cpic s-${c.hue}">${rlCupSVG(rlTrophyHue(b) || c.hue)}${open ? '' : `<span class="rl-plock">${ico('lock', 22)}</span>`}</span>` +
-      `<span class="rl-ci"><b>${esc(c.name)}</b><span>${c.races.map(([t]) => esc(RL_TRK[t].name.replace(/^Mirror /, ''))).join(', ')}</span>` +
-      `<span class="rl-cs">${sub}</span></span><span class="rl-go" aria-hidden="true">${ico(open ? 'play' : 'lock')}</span></button>`;
+  };
+  const ccard = (c, i) => {
+    const open = rlCupOpen(i, r), rec = rlCupRec(r, c.id), b = rlNum(rec.best, 0, 4), run = r.cup && r.cup.id === c.id ? r.cup : null, sub = csub(c, i);
+    const p0 = rlPl(RL_TRK[c.races[0][0]].place), names = c.races.map(([t]) => esc(RL_TRK[t].name.replace(/^Mirror /, ''))).join(', ');
+    return `<div class="rl-cw${i == nextI ? ' cur' : ''}"><button class="rl-cup${open ? '' : ' lock'}${b >= 1 && b <= 3 ? ' won' : ''}${c.mirror ? ' mir' : ''}" data-cup="${i}" data-ok="${open ? 1 : 0}" ` +
+      `aria-label="${esc(c.name)}: ${names}. ${sub}">` +
+      `<span class="rl-cpic" style="--gh-a:var(--sc-${p0.sky[0]});--gh-b:var(--sc-${p0.sky[1]})">${rlPic(RL_ART.place(p0.id), c.mirror ? 'rl-flip' : '')}` +
+      `<span class="rl-ctro">${rlCupSVG(rlTrophyHue(b) || c.hue)}</span>${open ? '' : `<span class="rl-plock">${ico('lock', 28)}</span>`}` +
+      `<span class="rl-cpip" aria-hidden="true">${c.races.map((_, k) => `<i class="${run ? (k < run.i ? 'on' : k == run.i ? 'now' : '') : rec.runs ? 'on' : ''}"></i>`).join('')}</span></span>` +
+      `<span class="rl-ci"><b>${esc(c.name)}</b><span class="rl-cs">${sub}</span></span></button>${i < RL_CHAMP.length ? rlChampCard(i, r) : ''}</div>`;
   };
   const pcard = p => {
     const open = tracksOpen(p), list = rlPlaceTracks(p.id), got = list.reduce((a, t) => a + (r.stars[t.id] || 0), 0);
@@ -2734,7 +2775,8 @@ function rlMenu(place) {
   const tcard = t => {
     const ok = rlTrackOpen(t.id, r), best = r.best[t.id], lap = r.lap[t.id];
     return `<div class="rl-trow"><button class="rl-trk${ok ? '' : ' lock'}${t.mirror ? ' mir' : ''}" data-trk="${t.id}" data-ok="${ok ? 1 : 0}">` +
-      `<span class="rl-tn">${t.mirror ? ico('replay', 24) : t.i + 1}</span>` +
+      `<span class="rl-tpic">${rlRoadMap(t.id)}` +
+      `<span class="rl-tn">${t.mirror ? ico('replay', 20) : t.i + 1}</span></span>` +
       `<span class="rl-ti"><b>${esc(t.name)}</b><span>${ok ? (best ? 'Best time ' + rlTime(best) : t.laps + ' laps' + (t.mirror ? ', the other way round' : '')) :
         `Opens with the ${esc(RL_CUPS[t.cup].name)}`}</span>` +
       (ok ? UI.stars(r.stars[t.id] || 0, 3, 22) : '') + `</span><span class="rl-go" aria-hidden="true">${ico(ok ? 'play' : 'lock')}</span></button>` +
@@ -2747,23 +2789,26 @@ function rlMenu(place) {
       ['star', 'Grab a boost star to zoom, or a bubble to keep you safe from one bump.'], ['play', 'Drive over the orange pads to zoom.'],
       ['trophy', 'A cup is 3 races. Points for every place, a trophy at the end.'], ['timer', 'Time trial: race your ghost, your own best lap.'],
       ['replay', 'Mirror cups: every track the other way round.'], ['sparkle', 'Collect sparkles. Spend them on paint, stickers, upgrades and more.']]);
-  const mOpen = rlCupOpen(RL_M0, r);
+  const mOpen = rlCupOpen(RL_M0, r), nc = RL_CUPS[nextI], np = rlPl(RL_TRK[nc.races[r.cup && r.cup.id === nc.id ? r.cup.i : 0][0]].place);
+  const kx = rlMyKx(r), car = part => `<svg class="art rl-hk-${part}" viewBox="0 0 120 84" aria-hidden="true" focusable="false">${rlCarArt(r.body, r.paint, r.stk, 'you', false, kx, part)}</svg>`;
   view(`${GH.top('rally')}<div class="scroll rl-menu">
-  <section class="rl-hero"><div class="rl-hcar">${rlCarSVG(r.body, r.paint, r.stk, '', rlMyKx(r))}</div><div class="rl-hinfo">
+  <section class="rl-hero" style="--gh-a:var(--sc-${np.sky[0]});--gh-b:var(--sc-${np.sky[1]})"><div class="rl-hscene">${rlPic(RL_ART.place(np.id))}
+   <div class="rl-hcar" id="rlhcar">${car('w')}${car('h')}<canvas class="rl-hpet" id="rlhpet" width="2" height="2" aria-hidden="true"></canvas>${car('b')}</div></div>
+   <div class="rl-hinfo"><div class="rl-hls">
    <p class="rl-hl">${ico('trophy', 22)}<b>${rlTrophies(r)}</b> of ${RL_CUPS.length} trophies</p><p class="rl-hl">${ico('star', 22)}<b>${stars}</b> of ${RL_ALL.length * 3} stars</p>
-   <p class="rl-hl">${ico('sparkle', 22)}<b>${r.spk}</b> sparkles</p>
+   <p class="rl-hl">${ico('sparkle', 22)}<b>${r.spk}</b> sparkles</p></div>
+   <button class="btn primary lg wide rl-play" id="rlplay">${ico('play', 40)}<span><b>${esc(nc.name)}</b><small>${csub(nc, nextI)}</small></span></button>
+   <p class="rl-goal" id="rlgoal"><span class="rl-hi">${ico('target', 22)}</span><span><b>Next goal:</b> ${esc(rlGoal(r))}</span></p>
    ${UI.btn('Garage', { icon: 'palette', id: 'rlgar', wide: true })}</div></section>
-  <p class="rl-goal" id="rlgoal"><span class="rl-hi">${ico('target', 22)}</span><span><b>Next goal:</b> ${esc(rlGoal(r))}</span></p>
-  <p class="rl-goal rl-save" id="rlsave"><span class="rl-hi">${ico('sparkle', 22)}</span><span>${esc(rlSaveLine(r))}</span></p>
+  <h2 class="rl-h">Cups</h2><div class="rl-map">${RL_CUPS.slice(0, RL_M0).map((c, i) => ccard(c, i)).join('')}</div>
+  <h2 class="rl-h">Mirror cups</h2><p class="rl-note" id="rlmnote">${mOpen ? 'Every track the other way round: the bends and hills turn the other way.' :
+    'Every track the other way round! They open when the Sprout, Wave, Frost and Star Cups each have a trophy.'}</p>
+  <div class="rl-map mir">${RL_CUPS.slice(RL_M0).map((c, j) => ccard(c, RL_M0 + j)).join('')}</div>
   <button class="rl-tw" id="rltwist" data-tw="${tw.tid}"><span class="rl-ppic" style="--gh-a:var(--sc-${rlPl(twT.place).sky[0]});--gh-b:var(--sc-${rlPl(twT.place).sky[1]})">` +
     `${rlPic(RL_ART.place(twT.place))}</span><span class="rl-ci"><b>Today's twist</b><span>${esc(tw.label)}</span>` +
     `<span class="rl-cs">${tw.done ? 'Done today. Race it again any time!' : `+${RL_TW_BONUS} sparkles the first time today`}</span></span>` +
     `<span class="rl-go" aria-hidden="true">${ico('play')}</span></button>
-  <h2 class="rl-h">Cups</h2><div class="rl-cups">${RL_CUPS.slice(0, RL_M0).map((c, i) => ccard(c, i)).join('')}</div>
-  <h2 class="rl-h">Champion races</h2><div class="rl-cups" id="rlchamps">${RL_CHAMP.map((_, i) => rlChampCard(i, r)).join('')}</div>
-  <h2 class="rl-h">Mirror cups</h2><p class="rl-note" id="rlmnote">${mOpen ? 'Every track the other way round: the bends and hills turn the other way.' :
-    'Every track the other way round! They open when the Sprout, Wave, Frost and Star Cups each have a trophy.'}</p>
-  <div class="rl-cups">${RL_CUPS.slice(RL_M0).map((c, j) => ccard(c, RL_M0 + j)).join('')}</div>
+  <p class="rl-goal rl-save" id="rlsave"><span class="rl-hi">${ico('sparkle', 22)}</span><span>${esc(rlSaveLine(r))}</span></p>
   <h2 class="rl-h">Single races</h2><div class="rl-places">${RL_PLACES.map(pcard).join('')}</div>
   <h3 class="rl-h3">${esc(pl.name)}</h3><div class="rl-trks">${rlPlaceTracks(pl.id).map(tcard).join('')}</div>
   <h2 class="rl-h">Your rivals</h2><div class="rl-rivals">${RL_RIVALS.map(v => `<div class="rl-rv"><svg class="art" viewBox="0 0 50 54" aria-hidden="true" focusable="false">` +
@@ -2784,6 +2829,12 @@ function rlMenu(place) {
     return false;
   };
   $('#rlgar').onclick = () => { SFX.whoosh(); rlGarage(); };
+  if ($('#rlplay')) $('#rlplay').onclick = () => {
+    if (!gt()) return;
+    SFX.whoosh();
+    rlCupGo(nextI);
+  };
+  try { rlHeroPet(r); } catch (e) {}
   $('#rltwist').onclick = () => {
     if (!gt()) return;
     SFX.whoosh();
@@ -2856,11 +2907,10 @@ function rlMenu(place) {
 // G-MOVES: a cup's champion race on the menu (the champion's face; a crown once beaten; a lock until the cup was raced to the end)
 function rlChampCard(i, r) {
   const c = RL_CUPS[i], rv = RL_RIVALS.find(v => v.id === RL_CHAMP[i][0]), ok = rlChampOpen(i, r), rec = rlChampRec(i, r);
-  return `<button class="rl-champ${ok ? '' : ' lock'}${rec.w ? ' won' : ''}" data-champ="${i}" data-ok="${ok ? 1 : 0}">` + // its own class: not a cup
-    `<span class="rl-cpic s-${c.hue}">${GH.faceSVG(RL_CHAMP[i][1], 'helmet', 'y')}${ok ? '' : `<span class="rl-plock">${ico('lock', 22)}</span>`}</span>` +
-    `<span class="rl-ci"><b>${esc(c.name)} champion: ${esc(rv.name)}</b><span>${esc(RL_TRK[c.races[2][0]].name)}, one to one</span>` +
-    `<span class="rl-cs">${!ok ? `Race the whole ${esc(c.name)} first` : rec.w ? 'You beat the champion!' : 'Not beaten yet'}</span></span>` +
-    `<span class="rl-go" aria-hidden="true">${ico(!ok ? 'lock' : rec.w ? 'crown' : 'play')}</span></button>`;
+  return `<button class="rl-champ${ok ? '' : ' lock'}${rec.w ? ' won' : ''}" data-champ="${i}" data-ok="${ok ? 1 : 0}" ` + // its own class: not a cup
+    `aria-label="${esc(c.name)} champion: ${esc(rv.name)}. ${esc(RL_TRK[c.races[2][0]].name)}, one to one. ` +
+    `${!ok ? `Race the whole ${esc(c.name)} first` : rec.w ? 'You beat the champion!' : 'Not beaten yet'}">` +
+    `${GH.faceSVG(RL_CHAMP[i][1], 'helmet', 'y')}<span class="rl-chi" aria-hidden="true">${ico(!ok ? 'lock' : rec.w ? 'crown' : 'play', 18)}</span></button>`;
 }
 function rlChampMenu(i) {
   const c = RL_CUPS[i], rv = RL_RIVALS.find(v => v.id === RL_CHAMP[i][0]), rec = rlChampRec(i, rlS());
@@ -3042,11 +3092,7 @@ function rlStop() {
   cancelAnimationFrame(RL.raf);
   clearTimeout(RL.endT);
   if (RL.eng) {
-    try {
-      RL.eng.g.gain.setTargetAtTime(0, ac().currentTime, .05);
-      RL.eng.o.stop(ac().currentTime + .2);
-      RL.eng.o2.stop(ac().currentTime + .2);
-    } catch (e) {}
+    rlEngStop(RL.eng);
   }
   removeEventListener('resize', RL.rs);
   removeEventListener('keydown', RL.kd);
@@ -3075,7 +3121,7 @@ function rlRace(tid, o = {}) {
   const seed = ((Date.now() & 0xffffff) ^ (r.races * 7919)) >>> 0 || 1;
   const quiz = rlGatesOn() && !trial; // G-FEEL2: on by default from 1st grade; the child's own due number facts first
   const st = rlNew(tid, { mode, quiz, facts: quiz ? rlGateFacts() : [], grade: S.grade, seed, up: r.upg, trial, ghost: trial ? r.ghost[tid] : null,
-    tier: cup ? cup.tier : null, wx: cup ? cup.races[r.cup.i][1] : twist ? twist.wx : ch != null ? RL_CUPS[ch].races[2][1] : null,
+    tier: cup ? cup.tier : null, wx: cup ? cup.races[r.cup.i][1] : twist ? twist.wx : ch != null ? RL_CUPS[ch].races[2][1] : rlNum(r.races, 0, 1e7) ? null : rlPl(t.place).wx[0],
     champ: ch != null ? { i: ch, n: rlNum(rlChampRec(ch, r).n, 0, 999) } : null, drift });
   const wxn = st.W.name, sub = (cup ? `${cup.name} ${r.cup.i + 1}/3: ` : trial ? 'Time trial: ' : twist ? "Today's twist: " :
     ch != null ? `Champion race with ${RL_RIVALS.find(v => v.id === RL_CHAMP[ch][0]).name}: ` : '') + t.name + (wxn ? ', ' + wxn : '');
@@ -3203,33 +3249,7 @@ function rlRace(tid, o = {}) {
   };
   RL.raf = requestAnimationFrame(loop);
 }
-// the engine: a soft hum that follows the speed (only with sound on; silent while paused and after the finish)
-function rlEngine() {
-  if (!RL) return;
-  const P = RL.st.P, want = rlSnd() && !RL.paused && !GH.held && !RL.st.done && !document.hidden && RL.st.cd < 3;
-  try {
-    if (want && !RL.eng) {
-      const a = ac(), o = a.createOscillator(), o2 = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain();
-      o.type = 'sawtooth';
-      o2.type = 'triangle';
-      f.type = 'lowpass';
-      f.frequency.value = 420;
-      g.gain.value = 0;
-      o.connect(f);
-      o2.connect(f);
-      f.connect(g).connect(MG);
-      o.start();
-      o2.start();
-      RL.eng = { o, o2, g };
-    }
-    if (RL.eng) {
-      const now = ac().currentTime, fr = 52 + 70 * P.v / RL_VMAX + (P.boost > 0 ? 18 : 0);
-      RL.eng.o.frequency.setTargetAtTime(fr, now, .08);
-      RL.eng.o2.frequency.setTargetAtTime(fr * 1.5, now, .08);
-      RL.eng.g.gain.setTargetAtTime(want ? .022 : 0, now, .08);
-    }
-  } catch (e) {}
-}
+// (HERO-RALLY: the engine and the road sounds are rlEngine in 63c-rally-hero.js)
 // what happened in the race: sounds, messages, the chips
 function rlEvents() {
   const st = RL.st, P = st.P;
@@ -3237,13 +3257,13 @@ function rlEvents() {
   if (st.cd > 0 && cd != RL.cd && cd <= 3) {
     RL.cd = cd;
     rlMsg(String(cd), 700, 'big');
-    rlTone(520, .14, 0, 'square', .1);
+    RL_STING.tick();
   }
   for (const [k, a, b] of st.ev) {
+    rlPetEv(RL, k); // HERO-RALLY: the pet at the wheel shows it too
     if (k == 'go') {
       rlMsg('Go!', 900, 'big');
-      rlTone(1040, .3, 0, 'square', .1);
-      rlTone(1560, .3, .08, 'triangle', .08);
+      RL_STING.go();
       RL.hornT = RL.t + 4;
       setTimeout(() => { if (RL && RL.st === st) rlHorn(RL.horn); }, 450);
     } else if (k == 'spark') {
@@ -3252,7 +3272,7 @@ function rlEvents() {
       rlTone(NOTE(m + 12), .08, 0, 'sine', .07);
       rlTone(NOTE(m + 19), .12, .05, 'triangle', .04);
     } else if (k == 'pad' || k == 'zoom') {
-      SFX.whoosh();
+      RL_STING.zoom();
       rlMsg(k == 'pad' ? 'Zoom!' : 'Drift zoom!', 700);
     } else if (k == 'drift') rlTone(1800, .1, 0, 'sine', .05, 2400);
     else if (k == 'bump' || k == 'wall') { rlTone(300, .25, 0, 'triangle', .14, 120); rlFxKick(RL, .5); }
@@ -3269,7 +3289,8 @@ function rlEvents() {
       rlTone(1200, .12, 0, 'sine', .1, 600);
       rlMsg('Pop! Your bubble kept you safe.', 1300);
     } else if (k == 'get') {
-      SFX.right(2);
+      RL_STING.get();
+      if (a == 'star') RL_STING.zoom();
       rlMsg(a == 'star' ? 'Star zoom!' : 'Bubble shield!', 900);
     } else if (k == 'surf') {
       rlMsg(a == 'p' ? 'Splash! Puddles are slippery.' : a == 's' ? 'Sand slows you down.' : 'Ice! Steer gently.', 1300);
@@ -3282,14 +3303,14 @@ function rlEvents() {
     } else if (k == 'lap') {
       const lt = P.laps[P.laps.length - 1];
       rlMsg(st.trial && lt ? `Lap ${a}. Last lap ${rlTime(lt * 1000)}` : a == st.laps ? 'Last lap!' : 'Lap ' + a, 1300);
-      [0, 4, 7].forEach((d, i) => rlTone(NOTE(76 + d), .14, i * .09, 'triangle', .08));
+      RL_STING.lap(a == st.laps);
     } else if (k == 'best') {
       rlMsg('Best lap! ' + rlTime(a), 1300);
     } else if (k == 'pass') {
       rlMsg('You passed ' + a.name + '!', 1000);
       // G-RALLY2: the car's horn as it passes (not more than every 4 s)
       if (RL.t > RL.hornT) { RL.hornT = RL.t + 4; rlHorn(RL.horn); }
-      else rlTone(600, .12, 0, 'sine', .08, 900);
+      RL_STING.pass();
     } else if (k == 'gate') {
       if (a) { SFX.right(3); rlMsg('Right! Zoom!', 1000); }
       else { rlTone(320, .18, 0, 'triangle', .12, 200); rlMsg('It was ' + b + '. Next time!', 1400); }
@@ -3417,6 +3438,7 @@ function rlFinish() {
     // NAV-01: Play again, Next (the cup's next race, or the next track), Home; with no game time left, Next goes to Learn
     btns: time ? NAV.end3({ again: nextC ? '' : 'rlagain', next: nextC ? 'rlnextc' : nextOk ? 'rlnext' : '', home: 'rlmenu' })
       : NAV.end3({ next: 'rllearn', home: 'rlmenu' }) });
+  try { rlEndPet(o, r); } catch (e) {} // HERO-RALLY: the pet cheers in the kart on the podium
   if (S.voice) say(final && rank <= 3 ? `${RL_TROPHY[rank]} trophy! Well done, ${S.name}!` : trial ? (rec ? 'New best lap!' : 'Good driving!') :
     P.place == 1 ? `You won! Well done, ${S.name}!` : P.place <= 3 ? `${rlOrd(P.place)} place! Great racing!` : 'You finished the race! Well done!');
   const go = f => { o.remove(); f(); };
