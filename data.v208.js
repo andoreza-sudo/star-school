@@ -1,5 +1,5 @@
-/* Whistlestop data banks v207. BUILT by tools/build.py from src/data/*.js (sorted): never edit by hand.
-   index.html v207 loads this file with <script src="data.v207.js"> between the code and the start-up script. */
+/* Whistlestop data banks v208. BUILT by tools/build.py from src/data/*.js (sorted): never edit by hand.
+   index.html v208 loads this file with <script src="data.v208.js"> between the code and the start-up script. */
 /* ---------- object art set B: 40 pictures (P4-14; DESIGN_SYSTEM.md section 6.5) ----------
    The words children see most that set A (src/js/16-art-a.js) did not draw: picture words, Spanish units (animals, food, body,
    house, clothes, school, transport), riddles, Memory Match, Discover, vocabulary and counting. Same style, rules and limits
@@ -8840,4 +8840,4 @@ WEAR_EMB['🎵'] = `<path ${wF('v2')} d="M21 15L49 7L49 15L21 23Z"/>` +
   }
 })();
 
-var DATA_VER='v207'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var DATA_VER='v208'; // last line: the whole file ran (checked by dataReady() before the app starts)
