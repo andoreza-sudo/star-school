@@ -353,6 +353,17 @@
 @keyframes sn-wave-r{to{transform:rotate(-38deg) translateY(-4px)}}
 .sn-cu.low .sn-fig .sn-hd{transform:translateY(3px) rotate(-5deg)}
 .sn-cu.low .sn-bod{transform:translateY(2px)}
+/* GFX-JUICE: light and depth. Clouds drift behind the place (65-game-snack.js moves them; still in calm mode), the light comes from the top
+   left with a pale haze along the horizon, the counter casts a soft shade up onto the customers and has a lit lip; the food on the plate
+   squashes from its foot when something lands on it */
+.sn-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sn-cl{position:absolute;left:0;top:20px;display:block;width:200%;height:auto;will-change:transform}
+.sn-cl.f{top:6px;opacity:.7}
+.sn-lite{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(118deg,var(--hi) 0%,var(--hi-0) 40%),linear-gradient(var(--hi-0) 38%,var(--hi) 58%,var(--hi-0) 76%)}
+.sn-counter::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:28px;pointer-events:none;background:linear-gradient(var(--hi-0),var(--drop))}
+.sn-counter{box-shadow:inset 0 3px 0 var(--hi),0 -2px 0 var(--ill-brown-2)}
+.sn-food{transform-box:fill-box;transform-origin:50% 100%}
 /* G-MOVES (v188): the Star serve button in the counter (a pip per star, lit when full, pressed when armed); the chef's card on the menu */
 .sn-counter.has-star{grid-template-columns:auto minmax(0,1fr) auto auto}
 .sn-star{min-width:64px;min-height:64px;flex-direction:column;gap:2px;padding:6px}

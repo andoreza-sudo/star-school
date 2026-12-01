@@ -2861,7 +2861,7 @@ const pick=a=>a[Math.floor(rnd()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='starschool-v2';
-const BUILD='v205'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v205 in index.html only; the Grown-ups screens are in gen)
+const BUILD='v206'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v206 in index.html only; the Grown-ups screens are in gen)
 const RELEASE='1.0.0'; // P6-05: the release number parents see (Home footer, Grown-ups > About). VER (tools/build.py) stays the build stamp and bumps every chunk.
 const LATEST=11; // newest save schema version = MIGRATIONS.length (ROADMAP section 9)
 let S,SAVE_RAW=null,SAVE_CORRUPT=false,SAVE_FAILED=false;
@@ -3090,7 +3090,7 @@ function save(){if(SAVE_HOLD||SAVE_OFF)return;try{localStorage.setItem(SKEY,JSON
 function logErr(msg){
   try{
     const a=Array.isArray(S.err)?S.err:(S.err=[]);
-    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v205'});
+    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v206'});
     if(a.length>20)a.splice(0,a.length-20);
     save();
   }catch(e){}
@@ -8214,7 +8214,7 @@ function home(first){
   <div class="scroll hm" id="hs">${hmSaveWarn()}${hmGift()}<div class="hm-cols">
    <div class="hm-col">${spkStarHTML()}${hmHero()}${hmPlace()}<h2 class="hm-h">${ico('target', 26)}<span>Today's missions</span></h2>${hmMissions()}<h2 class="hm-h">${ico('calendar', 26)}<span>Today</span></h2>${hmToday()}${hmDaily()}</div>
    <div class="hm-col"><h2 class="hm-h">${ico('map', 26)}<span>Pick a game!</span></h2>${hmPaths()}${hmActs()}</div></div>
-   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v205)</span></p></div>`);
+   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v206)</span></p></div>`);
   NAV.bar('home');NAV.mapFrom='home';music(true);petAgeWarm(); // NAV-01: the picture bar (Home lit); a map's Back comes back here. PET-AGE2: grade 3+ loads the grown-up pet drawings
   const pet=$('#pet');if(pet)pet.onclick=()=>{anim(pet,'jump');SFX.giggle();const r=pet.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'heart');
     if(S.voice)say(pick(stage()==0?['Crack crack! Earn stars to hatch me!','I am almost ready to hatch!']:[`Hi ${S.name}!`,`Let's go on an adventure!`,`I love stars!`,`You're my best friend!`,`Pick a game!`]))};
@@ -11260,7 +11260,7 @@ const BT = {
   },
   // P6-03: the type's code is in (BT.reg checked make/mount/solve), and no bt file of another release ran (that one is refused, see
   // partLoad). In tools/test.js the source runs without the built stamps, so there a type with its code counts as loaded.
-  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v205'); },
+  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v206'); },
   // P6-03: start reading bt.<VER>.js once the screen on show is painted (the hub, a level strip), so the tap that opens a puzzle
   // seldom waits. Nothing happens when it is in, or while it loads; a file that cannot be read is tried again by BT.start.
   warm() {
@@ -11840,8 +11840,12 @@ const isApp=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if($('.hero')&&$('#map'))home(true)});
 addEventListener('appinstalled',()=>{installEvt=null});
+/* FIX-PLAYUI (owner report 2026-11-30): full screen is asked for only in a browser tab, once per page load (the first tap). Never in the
+   Play app (PLAY.on) or an installed app (isApp: standalone or fullscreen), which already fill the screen: there the request only made
+   Chrome show "To exit full screen, drag from the top..." at every tap. Was: on every tap unless display-mode was fullscreen. */
+let fsAsked=false;
 document.addEventListener('pointerup',()=>{const d=document.documentElement;
-  if(!document.fullscreenElement&&d.requestFullscreen&&!matchMedia('(display-mode: fullscreen)').matches)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
+  if(fsAsked||PLAY.on||isApp()||document.fullscreenElement||!d.requestFullscreen)return;fsAsked=true;d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* v194 fix2: sw.js caches the recordings after it is active, when asked (swAudio: a message 'audio'), never at install: a few seconds after
    the start, when the browser is idle (not against the first paint), again when a new worker takes over, and on every later open, until
@@ -11882,6 +11886,8 @@ function appFiles() {
     ['rally', typeof RALLY_VER === 'undefined' ? null : RALLY_VER],
     ['games2', typeof GAMES2_VER === 'undefined' ? null : GAMES2_VER],
     ['games3', typeof GAMES3_VER === 'undefined' ? null : GAMES3_VER],
+    ['petrig', typeof PETRIG_VER === 'undefined' ? null : PETRIG_VER],
+    ['hillart', typeof HILLART_VER === 'undefined' ? null : HILLART_VER],
     ['teach', typeof TEACH_VER === 'undefined' ? null : TEACH_VER],
     ['teach12', typeof TEACH12_VER === 'undefined' ? null : TEACH12_VER],
     ['teach35', typeof TEACH35_VER === 'undefined' ? null : TEACH35_VER],
@@ -11898,19 +11904,19 @@ function appFiles() {
 }
 // P6-02: the start-up files only; the parts in LAZY_PARTS load later (partsThen below)
 function dataReady() {
-  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v205');
+  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v206');
 }
 // the Try again screen and one line in the App log: for the start-up files, or (P6-02) for the parts in stems that did not load on demand
 function dataMissing(stems) {
-  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v205')
-    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v205)');
+  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v206')
+    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v206)');
   const again = UI.btn('Try again', { kind: 'primary', size: 'lg', icon: 'replay', id: 'dataretry' });
   view(`<div class="scroll" id="datamiss"><div class="wl-top">${UI.logo('', true, false)}</div>${UI.empty('download', 'Whistlestop needs to finish updating. Connect to the internet, then tap Try again.', again)}</div>`);
   $('#dataretry').onclick = () => location.reload();
 }
 /* ---------- P6-02: part files loaded on demand ----------
    The parts in LAZY_PARTS (the same list as LAZY in tools/build.py, in PARTS order) have no <script> tag in index.html, so a
-   cheap tablet does not read and parse them at every start: the Game Room (games, rally, games2, games3: GAME_PARTS) loads the first time it opens,
+   cheap tablet does not read and parse them at every start: the Game Room (games, rally, games2, games3, petrig: GAME_PARTS) loads the first time it opens,
    and (P6-03) the Brain Teaser puzzle code (bt) the first time a puzzle opens (BT.start; the hub and level strip start it early, BT.warm).
    sw.js still precaches every part, so this works offline. Each one is the same file with the same stamp as before: partLoad(stem)
    adds one plain script element, src <stem>.<VER>.js (a classic script, so it shares the one global scope like the others) and resolves
@@ -11920,20 +11926,20 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy']; // SPLIT-WHY: discwhy, the Discover why lines (the Discover map); RELA-SIZE: sprint, the Fact Sprint and Find my level screens (partThen); RC-1: gate, the Grown-ups PIN and the picture passwords; // TEACH-6M: teach6, the grade 6 math lessons; v182: hints, the Practice mistake hints (hintsWarm, 50-round.js); TEACH-1: teach, the lessons (loaded by the math map: teachWarm, 46-home.js); TEACH-2b: teach12, the grade 1-2 lessons, with it; TEACH-3: teach35, the grade 3-5 lessons, with both for 3rd grade up; PET-AGE2: petage (petAgeWarm, 17-pets-svg.js); TEACH-4: teachrd, the reading and Pre-K lessons (the reading map, and the math map of a Pre-K child)
-const GAME_PARTS = ['games', 'rally', 'games2', 'games3']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
+const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy']; // the same list as LAZY in tools/build.py (comments there); GFX-PET: petrig, the games' pet rig; SPLIT-WHY: discwhy (the Discover map); RELA-SIZE: sprint (partThen); RC-1: gate (PIN, picture passwords); TEACH-6M: teach6; v182: hints (hintsWarm); TEACH-1/2b/3/4/5S: teach, teach12, teach35, teachrd, teaches (the maps: teachWarm); PET-AGE2: petage (petAgeWarm)
+const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  return !!f && f[1] === 'v205';
+  return !!f && f[1] === 'v206';
 }
 function partLoad(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  if (!f || f[1] === 'v205') return Promise.resolve(!!f);
+  if (!f || f[1] === 'v206') return Promise.resolve(!!f);
   if (f[1] !== null) return Promise.resolve(false); // a file of another release ran: refused
   return partsAsked[stem] || (partsAsked[stem] = new Promise(res => {
     const s = document.createElement('script');
-    s.src = stem + '.v205.js';
+    s.src = stem + '.v206.js';
     s.onload = () => { delete partsAsked[stem]; res(partReady(stem)); };
     s.onerror = () => { delete partsAsked[stem]; s.remove(); res(false); };
     document.body.appendChild(s);
@@ -11965,9 +11971,9 @@ function partThen(stem, go) {
   partLoad(stem).then(ok => { if (at && !at.isConnected) return; if (ok) go(); else dataMissing([stem]); });
 }
 </script>
-<script src="gen.v205.js"></script>
-<script src="gen2.v205.js"></script>
-<script src="data.v205.js"></script>
+<script src="gen.v206.js"></script>
+<script src="gen2.v206.js"></script>
+<script src="data.v206.js"></script>
 <script>
 if (dataReady()) {
   loadClips();

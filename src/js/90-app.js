@@ -3,8 +3,12 @@ const isApp=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if($('.hero')&&$('#map'))home(true)});
 addEventListener('appinstalled',()=>{installEvt=null});
+/* FIX-PLAYUI (owner report 2026-11-30): full screen is asked for only in a browser tab, once per page load (the first tap). Never in the
+   Play app (PLAY.on) or an installed app (isApp: standalone or fullscreen), which already fill the screen: there the request only made
+   Chrome show "To exit full screen, drag from the top..." at every tap. Was: on every tap unless display-mode was fullscreen. */
+let fsAsked=false;
 document.addEventListener('pointerup',()=>{const d=document.documentElement;
-  if(!document.fullscreenElement&&d.requestFullscreen&&!matchMedia('(display-mode: fullscreen)').matches)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
+  if(fsAsked||PLAY.on||isApp()||document.fullscreenElement||!d.requestFullscreen)return;fsAsked=true;d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* v194 fix2: sw.js caches the recordings after it is active, when asked (swAudio: a message 'audio'), never at install: a few seconds after
    the start, when the browser is idle (not against the first paint), again when a new worker takes over, and on every later open, until
@@ -45,6 +49,8 @@ function appFiles() {
     ['rally', typeof RALLY_VER === 'undefined' ? null : RALLY_VER],
     ['games2', typeof GAMES2_VER === 'undefined' ? null : GAMES2_VER],
     ['games3', typeof GAMES3_VER === 'undefined' ? null : GAMES3_VER],
+    ['petrig', typeof PETRIG_VER === 'undefined' ? null : PETRIG_VER],
+    ['hillart', typeof HILLART_VER === 'undefined' ? null : HILLART_VER],
     ['teach', typeof TEACH_VER === 'undefined' ? null : TEACH_VER],
     ['teach12', typeof TEACH12_VER === 'undefined' ? null : TEACH12_VER],
     ['teach35', typeof TEACH35_VER === 'undefined' ? null : TEACH35_VER],
@@ -73,7 +79,7 @@ function dataMissing(stems) {
 }
 /* ---------- P6-02: part files loaded on demand ----------
    The parts in LAZY_PARTS (the same list as LAZY in tools/build.py, in PARTS order) have no <script> tag in index.html, so a
-   cheap tablet does not read and parse them at every start: the Game Room (games, rally, games2, games3: GAME_PARTS) loads the first time it opens,
+   cheap tablet does not read and parse them at every start: the Game Room (games, rally, games2, games3, petrig: GAME_PARTS) loads the first time it opens,
    and (P6-03) the Brain Teaser puzzle code (bt) the first time a puzzle opens (BT.start; the hub and level strip start it early, BT.warm).
    sw.js still precaches every part, so this works offline. Each one is the same file with the same stamp as before: partLoad(stem)
    adds one plain script element, src <stem>.<VER>.js (a classic script, so it shares the one global scope like the others) and resolves
@@ -83,8 +89,8 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy']; // SPLIT-WHY: discwhy, the Discover why lines (the Discover map); RELA-SIZE: sprint, the Fact Sprint and Find my level screens (partThen); RC-1: gate, the Grown-ups PIN and the picture passwords; // TEACH-6M: teach6, the grade 6 math lessons; v182: hints, the Practice mistake hints (hintsWarm, 50-round.js); TEACH-1: teach, the lessons (loaded by the math map: teachWarm, 46-home.js); TEACH-2b: teach12, the grade 1-2 lessons, with it; TEACH-3: teach35, the grade 3-5 lessons, with both for 3rd grade up; PET-AGE2: petage (petAgeWarm, 17-pets-svg.js); TEACH-4: teachrd, the reading and Pre-K lessons (the reading map, and the math map of a Pre-K child)
-const GAME_PARTS = ['games', 'rally', 'games2', 'games3']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
+const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy']; // the same list as LAZY in tools/build.py (comments there); GFX-PET: petrig, the games' pet rig; SPLIT-WHY: discwhy (the Discover map); RELA-SIZE: sprint (partThen); RC-1: gate (PIN, picture passwords); TEACH-6M: teach6; v182: hints (hintsWarm); TEACH-1/2b/3/4/5S: teach, teach12, teach35, teachrd, teaches (the maps: teachWarm); PET-AGE2: petage (petAgeWarm)
+const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {
   const f = appFiles().find(x => x[0] === stem);

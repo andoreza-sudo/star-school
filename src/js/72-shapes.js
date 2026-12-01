@@ -129,7 +129,8 @@ function shapePage(id,mode){const d=shData(id),cs=shS(),free=mode=='free',fills=
   view(`${GH.top('art',{play:true,sub:d.name,tools:(free?GH.tool('trash','Clear','shclr'):'')+artMusicTool(),chips:free?'':'<span class="stat gh-st" aria-label="Colored"><b id="cbp">0%</b></span>'})}
    <div class="cbwrap"><div class="cbcv shwrap" id="shw"></div><div class="cbpal ${free?'fp':''}">${pal}${UI.btn('Done',{kind:'primary',icon:'check',id:'adone',cls:'art-done'})}</div></div>`);
   const w=$('#shw');
-  function render(){const sz=cbLayout(free?18:d.keys.length)*CBN;w.style.width=w.style.height=sz+'px';
+  // GFX-JUICE fix: a wrong tap redraws 350 ms later, and a turn of the tablet redraws, maybe after the child has left this page (it is gone)
+  function render(){if(!w.isConnected)return;const sz=cbLayout(free?18:d.keys.length)*CBN;w.style.width=w.style.height=sz+'px';
     const labels=free?'':regs.filter(r=>!filled.has(r.i)).map(r=>`<text data-l="${r.i}" class="shl ${r.n==sel?'on':''}" text-anchor="middle" dominant-baseline="central">${r.n}</text>`).join('');
     w.innerHTML=shSVG(d,Object.assign({},fills,free?{}:Object.fromEntries(regs.filter(r=>!filled.has(r.i)&&r.n==sel).map(r=>[r.i,'#fef9c3']))),{id:'shsvg',labels});
     if(!free){const svg=$('#shsvg'),sr=svg.getBoundingClientRect(),k=sr.width/300;$$('#shsvg text').forEach(t=>{const r=d.R[+t.dataset.l],p=w.querySelector(`path[data-i="${r.i}"]`),b=p.getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;let pt=r.o.l;
@@ -139,10 +140,11 @@ function shapePage(id,mode){const d=shData(id),cs=shS(),free=mode=='free',fills=
   const pick=v=>{sel=v;$$('.chip').forEach(c=>c.classList.toggle('on',(c.dataset.n?+c.dataset.n:c.dataset.k)==v));if(mode=='es')say(d.keys[v-1],null,'es');else if(free)say(v,null,'es');else SFX.pop(v);render()};
   $$('.chip').forEach(c=>c.onclick=()=>pick(c.dataset.n?+c.dataset.n:c.dataset.k));
   w.addEventListener('pointerdown',e=>{const t=e.target.closest('path');if(!t)return;const r=d.R[+t.dataset.i];if(r.o.fix)return;e.preventDefault();
-    if(free){fills[r.i]=CB_COL[sel][0];SFX.pop(R(0,5));cs.free[id]=fills;save();t.setAttribute('fill',fills[r.i]);t.classList.remove('popfill');void t.getBBox();t.classList.add('popfill');return}
+    const of=t.getAttribute('fill'),fx=()=>artFillFx($('#shsvg'),[r.i],[of],null,e.clientX,e.clientY); // GFX-JUICE: the fill spreads from the finger
+    if(free){fills[r.i]=CB_COL[sel][0];cs.free[id]=fills;save();t.setAttribute('fill',fills[r.i]);t.classList.remove('popfill');void t.getBBox();t.classList.add('popfill');if(!fx())SFX.pop(R(0,5));return}
     if(filled.has(r.i))return;
     if(r.n!=sel){SFX.wrong();t.setAttribute('fill','#fecaca');setTimeout(()=>render(),350);if(mode=='es')say(d.keys[r.n-1],null,'es');return}
-    filled.add(r.i);fills[r.i]=CB_COL[r.c][0];SFX.pop(filled.size%6);cs.prog[id]=[...filled];save();render();if(esHard){const c=$(`.chip[data-n="${r.n}"]`);if(c)c.classList.add('found')}
+    filled.add(r.i);fills[r.i]=CB_COL[r.c][0];cs.prog[id]=[...filled];save();render();if(!fx())SFX.pop(filled.size%6);if(esHard){const c=$(`.chip[data-n="${r.n}"]`);if(c)c.classList.add('found')}
     if(regs.every(x=>filled.has(x.i)))finish()});
   if(free)$('#shclr').onclick=()=>{for(const k in fills)delete fills[k];cs.free[id]={};save();SFX.whoosh();render()};
   GH.wire({quit:()=>{gtStop();artMusic(false);artBack()}});artMusicWire();

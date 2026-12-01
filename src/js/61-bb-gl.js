@@ -16,7 +16,11 @@
      in the same shape the 2D renderer's hit test returns, so every tap rule in bbMake (build on top, blueprints, aims) is unchanged.
    - The 2D renderer in 60-blocks.js stays: it is used when WebGL is missing, when the context is lost or a shader fails, and when
      a grown-up turns the 3D look off (More: "3D look", saved as S.bb.gl = 0).
-   Colours come from the --ill-* and --sc-* tokens (bbCol / bbRgb); nothing here is a raw colour. */
+   Colours come from the --ill-* and --sc-* tokens (bbCol / bbRgb); nothing here is a raw colour.
+   HERO-BB: the faces atlas is smooth (96 px faces in 128 px cells with a gutter, mipmaps), the light is tinted (warm sun, cool
+   shade; the tints, the water colours and the night come in as uniforms, so day turns to night smoothly), water is drawn by the
+   shader (ripples and glints, the same for water blocks and the sea around the world), leaves and plants sway, a block lands with a
+   squash, the canvas is antialiased. The sea, the shore and the child's pet (a live picture) are made in 61b-bb-hero.js. */
 
 const BB3 = { fov: .62, tilt: .62, tMin: .3, tMax: 1.2, near: .2, CH: 4, dMin: 3.2 };
 BB3.sun = (() => { const v = [-.36, .58, .73], l = Math.hypot(...v); return v.map(q => q / l); })();
@@ -156,7 +160,10 @@ function bbGlDirty(cells) {
    alpha, kind, ...], i: [indices]}. skip: a cell index meshed as empty (the block dropping in). kind: 0 block, 1 water top edge
    (moves), 2 glow. Light = sun and sky x corner shade x shadow, in 0.35 .. 1.05. */
 const BB3_AO = [.5, .68, .84, 1];
-function bbGlMesh(w, cx, cy, skip = -1) {
+// a face's corner in the atlas: tile n (16 a row), cells of 128 px with the 96 px face in the middle (2048 x 1024)
+const bbGlUV = (n, u, v) => [((n % 16) * 128 + 16.5 + u * 95) / 2048, (Math.floor(n / 16) * 128 + 16.5 + v * 95) / 1024];
+// sea: the world stands in a sea (61b-bb-hero.js), so water at the world's edge shows no side
+function bbGlMesh(w, cx, cy, skip = -1, sea = 0) {
   const CH = BB3.CH, s = BB3.sun, o = { v: [], i: [] }, t = { v: [], i: [] };
   const at = (i, j, k) => (i < 0 || j < 0 || k < 0 || i >= BW || j >= BD || k >= BH ? 0 : w[bbI(i, j, k)]);
   const get = (i, j, k) => { const n = bbI(i, j, k); return n == skip && i >= 0 && j >= 0 && k >= 0 && i < BW && j < BD && k < BH ? 0 : at(i, j, k); };
@@ -174,13 +181,14 @@ function bbGlMesh(w, cx, cy, skip = -1) {
     const v = get(i, j, k), B = v && BLOCKS[v];
     if (!B || B.deco) continue;
     const see = !!B.see, open = dv => !bbOpaque(dv) && !(see && dv == v);
-    const water = B.k == 'water', glow = !!B.glow, tr = water || B.k == 'glass' || B.k == 'ice', out = tr ? t : o;
+    const water = B.k == 'water', glow = !!B.glow, tr = water || B.k == 'glass' || B.k == 'ice', out = tr ? t : o, leaf = B.k == 'leaves';
     const al = water ? .8 : B.k == 'glass' ? .62 : B.k == 'ice' ? .84 : 1;
     for (let f = 0; f < 6; f++) {
       const [nx, ny, nz] = BB3_N[f];
       if (f == 1 && k == 0) continue; // the island's underside is never seen
       if (!open(get(i + nx, j + ny, k + nz))) continue;
-      const base = out.v.length / 8, ao = [], tile = 2 * v + (f < 2 ? 0 : 1);
+      if (sea && water && !k && (i + nx < 0 || j + ny < 0 || i + nx >= BW || j + ny >= BD)) continue;
+      const base = out.v.length / 8, ao = [], tile = water ? 1 : 2 * v + (f < 2 ? 0 : 1); // water: the glints tile
       const lit = .58 + .5 * Math.max(0, nx * s[0] + ny * s[1] + nz * s[2]) + (nz > 0 ? .02 : 0);
       BB3_Q[f].forEach(([a, b, c], q) => {
         // the corner's shade: the two cells beside it and the one across, in the layer the face looks into
@@ -192,9 +200,12 @@ function bbGlMesh(w, cx, cy, skip = -1) {
         const a3 = s1 && s2 ? 0 : 3 - s1 - s2 - cr;
         ao.push(a3);
         const sh = lit > .7 ? shadow(X + nx * .05 + (a ? -.02 : .02), Y + ny * .05 + (b ? -.02 : .02), Z + nz * .05 + (c ? -.02 : .02)) : 1;
-        const [u0, v0] = BB3_UV[f][q], tu = (tile % 16) * 32, tv = Math.floor(tile / 16) * 32;
-        const kind = glow ? 2 : water && c == 1 && get(i, j, k + 1) != v ? 1 : 0;
-        out.v.push(X, Y, Z, (tu + .5 + u0 * 31) / 512, (tv + .5 + v0 * 31) / 256, glow ? 1 : lit * BB3_AO[a3] * sh, al, kind);
+        const uv = bbGlUV(tile, BB3_UV[f][q][0], BB3_UV[f][q][1]);
+        // kind: 1 a water corner that moves (the top edge), 1.25 the rest of the water, 2 glow, 4 leaves (they sway)
+        const kind = glow ? 2 : water ? (c == 1 && get(i, j, k + 1) != v ? 1 : 1.25) : leaf ? 4 : 0;
+        // water carries no light: its first number says a corner of its top touches land (the shallows there are paler)
+        const shore = water && f == 0 && (opq(X, Y, k) || opq(X - 1, Y, k) || opq(X, Y - 1, k) || opq(X - 1, Y - 1, k)) ? 1 : 0;
+        out.v.push(X, Y, Z, uv[0], uv[1], water ? shore : glow ? 1 : lit * BB3_AO[a3] * sh, al, kind);
       });
       // split the quad along the brighter diagonal, so the shade does not show a crease
       if (ao[0] + ao[2] > ao[1] + ao[3]) out.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
@@ -214,9 +225,9 @@ function bbGlGhost(E) {
     const al = pat ? (cur ? .5 : .12) : cur ? .62 : .1;
     for (let f = 0; f < 6; f++) {
       if (f == 1 && k == 0) continue;
-      const base = m.v.length / 8, tile = pat ? 0 : 2 * g + (f < 2 ? 0 : 1), tu = (tile % 16) * 32, tv = Math.floor(tile / 16) * 32;
+      const base = m.v.length / 8, tile = pat ? 0 : 2 * g + (f < 2 ? 0 : 1);
       const [nx, ny, nz] = BB3_N[f], lit = .62 + .45 * Math.max(0, nx * BB3.sun[0] + ny * BB3.sun[1] + nz * BB3.sun[2]);
-      BB3_Q[f].forEach(([a, b, c], q) => { const [u0, v0] = BB3_UV[f][q]; m.v.push(i + a, j + b, k + c, (tu + .5 + u0 * 31) / 512, (tv + .5 + v0 * 31) / 256, lit, al, 3); });
+      BB3_Q[f].forEach(([a, b, c], q) => { const uv = bbGlUV(tile, BB3_UV[f][q][0], BB3_UV[f][q][1]); m.v.push(i + a, j + b, k + c, uv[0], uv[1], lit, al, 3); });
       m.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
   }
@@ -264,26 +275,48 @@ function bbHopShape(h, t) {
 }
 
 /* ---- the renderer ---- */
-const BB3_VS = 'attribute vec3 p;attribute vec2 t;attribute vec3 l;uniform mat4 M;uniform vec3 O,Y;uniform float T;' +
-  'varying vec2 vt;varying vec3 vl;varying float vd;varying vec3 vp;' +
-  'void main(){vec3 q=p+O;if(l.z>.5&&l.z<1.5)q.z+=sin(T*1.7+q.x*1.3+q.y*.9)*.05-.12;vt=t;vl=l;vp=q;vd=distance(q,Y);gl_Position=M*vec4(q,1.);}';
-const BB3_FS = 'precision mediump float;uniform sampler2D S;uniform float W,N,C,A;uniform vec3 F;uniform vec2 R;' +
-  'varying vec2 vt;varying vec3 vl;varying float vd;varying vec3 vp;' +
-  'void main(){vec4 c=texture2D(S,vt);float a=c.a*vl.y*A;if(a<C)discard;vec3 k=c.rgb*vl.x;' +
-  'if(vl.z>.5&&vl.z<1.5)k+=.06*sin(W*2.3+(vp.x-vp.y)*2.6)+.05*sin(W*1.3+vp.y*3.1)+.03;' +
-  'if(vl.z>1.5&&vl.z<2.5)k=c.rgb*(1.02+.08*sin(W*3.+vp.x+vp.y));else k=mix(k,k*vec3(.46,.44,.72),N);' +
-  'k=mix(k,F,clamp((vd-R.x)/(R.y-R.x),0.,1.)*.55);gl_FragColor=vec4(k*a,a);}';
-// sprites: b the foot (world), o the corner offset (x along the camera's right, y up; or on the ground when m = 1)
-const BB3_SVS = 'attribute vec3 b;attribute vec2 o;attribute vec2 t;attribute vec2 m;uniform mat4 M;uniform vec3 R,U;' +
-  'varying vec2 vt;varying float va;void main(){vec3 q=m.x>.5?b+vec3(o,.03):b+R*o.x+U*o.y;vt=t;va=m.y;gl_Position=M*vec4(q,1.);}';
-const BB3_SFS = 'precision mediump float;uniform sampler2D S;uniform float N;uniform float C;varying vec2 vt;varying float va;' +
-  'void main(){vec4 c=texture2D(S,vt);float a=c.a*va;if(a<C)discard;vec3 k=mix(c.rgb,c.rgb*vec3(.5,.48,.75),N);gl_FragColor=vec4(k*a,a);}';
+/* blocks. l = (light, alpha, kind). The light, the water's colour and its fade are worked out for each corner (the vertex stage),
+   so a pixel costs one texture read and a mix: the sea fills the screen, and a cheap tablet (or WebGL on the CPU) must keep up.
+   Uniforms: O offset, B and Q the pivot and the scale of a block that lands (squash), T time, K 1 when things may move (0 in calm
+   mode), U0 / U1 the tints of shade and sun, Wc / Wd the water near and far from the world, H / F the haze colour, R where the
+   haze starts and ends, G the glints' colour. Kinds: 1 water (its texture is the glints tile), 2 glow, 3 blueprint, 4 leaves, 5 the
+   sea (fades out away from the world; for water l.x is 1 at a corner that touches land: pale shallows), 6 a sea of clouds, 7 the sea bed (plain water colour). vm = (alpha, haze, glints, water). */
+const BB3_VS = 'attribute vec3 p;attribute vec2 t;attribute vec3 l;uniform mat4 M;uniform vec3 O,Y,B,Q,U0,U1,Wc,Wd,H;uniform float T,K;uniform vec2 R;' +
+  'varying vec2 vt;varying vec3 vc;varying vec4 vm;' +
+  'void main(){vec3 q=(p-B)*Q+B+O;float z=l.z,a=l.y,g=0.,w=0.;if(z>.5&&z<1.1)q.z+=sin(T*1.7+q.x*1.3+q.y*.9)*.04-.12;' +
+  'if(z>3.5&&z<4.5)q.xy+=vec2(sin(T*1.3+q.z*1.7+q.y*.8),cos(T*1.1+q.x*.9+q.z*1.3))*.03*K;' +
+  'float f=clamp((distance(q,Y)-R.x)/(R.y-R.x),0.,1.);' +
+  'if((z>.5&&z<1.5)||z>4.5){float d=length(max(abs(q.xy-8.)-8.,0.)),e=clamp((d-5.)/19.,0.,1.);w=1.;f=0.;e=1.-e*e*(3.-2.*e);' +
+  'if(z>6.5)vc=Wc;else if(z>5.5){vc=mix(vec3(1.),H,.25+.25*sin(q.x*.4+T*.12)*sin(q.y*.46-T*.09))*mix(U0,U1,.8);a*=e;}' +
+  'else{vc=mix(Wc,Wd,clamp(d*.085,0.,1.))*(1.+.04*(sin(q.x*.9+T*1.1)+sin(q.y*1.1-T*.9)+sin((q.x+q.y)*.6+T*.6)));' +
+  'vc=mix(vc,vec3(1.),l.x*(.34+.08*sin(T*1.9+q.x*2.3+q.y*1.7)));g=K*smoothstep(.3,1.,sin(T*1.1+q.x*.7+q.y*1.3));if(z>4.5)a*=e;}}' +
+  'else if(z>1.5&&z<2.5)vc=vec3(1.03+.07*sin(T*3.+q.x+q.y));else vc=l.x*mix(U0,U1,smoothstep(.5,1.,l.x));' +
+  'vt=t;vm=vec4(a,f,g,w);gl_Position=M*vec4(q,1.);}';
+const BB3_FS = 'precision mediump float;uniform sampler2D S;uniform float C,A;uniform vec3 F,G;varying vec2 vt;varying vec3 vc;varying vec4 vm;' +
+  'void main(){vec4 c=texture2D(S,vt);float a=vm.x*A;vec3 k;if(vm.w>.5)k=vc+G*(c.a*vm.z);else{a*=c.a;if(a<C)discard;k=c.rgb*vc;}' +
+  'k=mix(k,F,vm.y*.5);gl_FragColor=vec4(k*a,a);}';
+// sprites: b the foot (world), o the corner offset (x along the camera's right, y up; or on the ground when m.x = 1; m.x = 2:
+// a plant, its top sways), m.y alpha; N the night tint
+const BB3_SVS = 'attribute vec3 b;attribute vec2 o;attribute vec2 t;attribute vec2 m;uniform mat4 M;uniform vec3 R,U;uniform float T;' +
+  'varying vec2 vt;varying float va;void main(){vec3 q=m.x>.5&&m.x<1.5?b+vec3(o,.03):b+R*(o.x+(m.x>1.5?sin(T*1.6+b.x*1.7+b.y*1.3)*.07*o.y:0.))+U*o.y;' +
+  'vt=t;va=m.y;gl_Position=M*vec4(q,1.);}';
+const BB3_SFS = 'precision mediump float;uniform sampler2D S;uniform vec3 N;uniform float C;varying vec2 vt;varying float va;' +
+  'void main(){vec4 c=texture2D(S,vt);float a=c.a*va;if(a<C)discard;gl_FragColor=vec4(c.rgb*N*a,a);}';
 // the sprite sheet (1024 x 512): row 0 cells of 64 px: flower, mush, shell, pine, flag, a soft round shadow; animals in 128 px
 // cells from y 128 (8 a row); the child's pet at x 0, y 384 (128 px)
 const BB3_SPK = ['flower', 'mush', 'shell', 'pine', 'flag'];
+// WebGL drawn by the CPU (SwiftShader, llvmpipe: no graphics chip, or one the browser does not trust), asked once: the 3D look
+// then draws fewer pixels and without antialiasing (BB3.soft; BB3.hq = 1 keeps the full look, for pictures of the game)
+function bbGlSoft() {
+  if (BB3.soft != null) return BB3.soft;
+  let n = '';
+  try { const g = bbCanvas(2).getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'); n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''); const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } catch (e) {}
+  return (BB3.soft = !BB3.hq && /swiftshader|llvmpipe|softpipe|software/i.test(n));
+}
 function bbGL(cv) {
+  bbGlSoft();
   let gl = null;
-  try { gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, depth: true, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+  try { gl = cv.getContext('webgl', { alpha: true, antialias: !BB3.soft, premultipliedAlpha: true, depth: true, powerPreference: 'low-power' }); } catch (e) { gl = null; }
   if (!gl) return null;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s)); return s; };
   const prog = (vs, fs, at) => {
@@ -301,35 +334,54 @@ function bbGL(cv) {
     R.P = prog(BB3_VS, BB3_FS, ['p', 't', 'l']);
     R.Q = prog(BB3_SVS, BB3_SFS, ['b', 'o', 't', 'm']);
   } catch (e) { try { logErr('Block Builder 3D: ' + e.message); } catch (er) {} return null; }
-  // the block faces atlas (512 x 256): tile 2v the top of block v, 2v + 1 its side; tile 0 plain white (a pattern build's blocks)
-  const atlas = bbCanvas(512, 256), ax = atlas.getContext('2d');
-  ax.fillStyle = bbCol('white'); ax.fillRect(0, 0, 32, 32);
+  // the block faces atlas (2048 x 1024; half that on a small screen): tile 2v the top of block v, 2v + 1 its side, each a 96 px
+  // face in a 128 px cell over a stretched copy of itself (the gutter: far-away faces never pick up their neighbours' colours);
+  // tile 0 plain white (a pattern build's blocks)
+  const ak = (typeof devicePixelRatio == 'number' && devicePixelRatio > 1.2) && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 2048 ? 1 : .5;
+  const atlas = bbCanvas(2048 * ak, 1024 * ak), ax = atlas.getContext('2d');
+  ax.scale(ak, ak);
+  ax.fillStyle = bbCol('white'); ax.fillRect(0, 0, 128, 128);
+  // tile 1: the glints on water (small bright dashes on nothing; the shader lets them come and go)
+  for (const [X, Y, w, h] of [[30, 26, 7, 1.8], [92, 50, 5, 1.6], [50, 88, 8, 1.9], [100, 104, 2, 2]]) {
+    ax.globalAlpha = .9; ax.beginPath(); ax.ellipse(128 + X, Y, w, h, -.12, 0, 7); ax.fill();
+  }
+  ax.globalAlpha = 1;
   for (let v = 1; v < BLOCKS.length; v++) {
     if (BLOCKS[v].deco) continue;
     try {
       const T = bbTex(BLOCKS[v].k);
-      for (const [n, img] of [[2 * v, T.top], [2 * v + 1, T.side]]) ax.drawImage(img, (n % 16) * 32, Math.floor(n / 16) * 32);
+      for (const [n, img] of [[2 * v, T.top], [2 * v + 1, T.side]]) {
+        const X = (n % 16) * 128, Y = Math.floor(n / 16) * 128;
+        ax.drawImage(img, X, Y, 128, 128); ax.clearRect(X + 16, Y + 16, 96, 96); ax.drawImage(img, X + 16, Y + 16, 96, 96);
+      }
     } catch (e) {}
   }
-  const tex = (src, smooth) => {
+  const tex = (src, mip) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, smooth ? gl.LINEAR : gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, smooth ? gl.LINEAR : gl.NEAREST);
+    mip = mip && !BB3.soft; // WebGL on the CPU: mipmaps cost it a third of its frames
+    if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   };
   R.tA = tex(atlas, true);
+  R.tex = tex;
   // the sprite sheet: drawn now, animals and the pet added when their pictures are ready
   const sp = R.sheet = bbCanvas(1024, 512), sx = sp.getContext('2d');
   BB3_SPK.forEach((k, n) => { try { sx.drawImage(bbSprite(k), n * 64, 0); } catch (e) {} });
   const g = sx.createRadialGradient(5 * 64 + 32, 32, 0, 5 * 64 + 32, 32, 31);
   g.addColorStop(0, bbA('ink', .5)); g.addColorStop(.55, bbA('ink', .3)); g.addColorStop(1, bbA('ink', 0));
   sx.fillStyle = g; sx.fillRect(5 * 64, 0, 64, 64);
-  R.tS = tex(sp, true);
+  // a soft white dot: the glow round a lamp, lava, crystal or star block (added to the scene, tinted with the block's colour)
+  const g2 = sx.createRadialGradient(6 * 64 + 32, 32, 0, 6 * 64 + 32, 32, 31);
+  g2.addColorStop(0, bbA('white', .55)); g2.addColorStop(.4, bbA('white', .2)); g2.addColorStop(1, bbA('white', 0));
+  sx.fillStyle = g2; sx.fillRect(6 * 64, 0, 64, 64);
+  R.tS = tex(sp, false);
   R.sheetDirty = false;
   R.anOk = {};
   R.addAnimal = k => {
@@ -349,33 +401,47 @@ function bbGL(cv) {
   };
   const buf = () => ({ vb: gl.createBuffer(), ib: gl.createBuffer(), no: 0, nt: 0 });
   for (let n = 0; n < R.N * R.N; n++) R.ch.push(buf());
-  R.gb = buf(); R.db = buf(); R.sb = gl.createBuffer();
+  R.gb = buf(); R.db = buf(); R.xb = buf(); R.sb = gl.createBuffer();
   const upload = (b, m) => {
     const v = new Float32Array(m.o.v.concat(m.t.v)), off = m.o.v.length / 8, idx = new Uint16Array(m.o.i.concat(m.t.i.map(q => q + off)));
     gl.bindBuffer(gl.ARRAY_BUFFER, b.vb); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
     b.no = m.o.i.length; b.nt = m.t.i.length;
   };
-  R.build = (w, n, skip) => { const m = bbGlMesh(w, n % R.N, Math.floor(n / R.N), skip); upload(R.ch[n], m); R.built++; };
-  // what changed since the last frame: rebuild only the chunks those cells reach (and the one the dropping block is in)
+  R.build = (w, n, skip) => { const m = bbGlMesh(w, n % R.N, Math.floor(n / R.N), skip, R.sea); upload(R.ch[n], m); R.built++; };
+  // HERO-BB: what stands round the world (the sea, the shore, far rocks: 61b-bb-hero.js), made once: {o, t} like a chunk
+  R.setExtra = (m, sea) => { upload(R.xb, m); R.sea = sea ? 1 : 0; };
+  R.live = new Map(); // live pictures (the child's pet): canvas -> its texture
+  /* what changed since the last frame. HERO-BB (a tap must show at once, R-03 B1): the chunks that hold a changed cell or touch
+     it are built again now; the chunks only its shade and shadow reach wait in R.todo, one a frame. A block that is dropping in is
+     not in the world's mesh yet (it is drawn by itself, R.db) and joins it when it has landed. */
+  R.todo = new Set();
   R.sync = E => {
-    const w = E.w, d = E.drop ? E.drop.i : -1, changed = [];
-    let first = false;
-    if (!R.prev) { R.prev = new Uint8Array(w.length); first = true; }
-    for (let n = 0; n < w.length; n++) if (w[n] != R.prev[n]) changed.push(n);
-    if (d != R.drop) { if (d >= 0) changed.push(d); if (R.drop >= 0) changed.push(R.drop); }
-    if (!changed.length && !first) return 0;
-    R.prev.set(w);
-    const dirty = first ? new Set(R.ch.map((_, n) => n)) : bbGlDirty(changed);
-    for (const n of dirty) R.build(w, n, d);
+    const w = E.w, d = E.drop ? E.drop.i : -1, changed = [], N = R.N, CH = BB3.CH;
+    let first = false, any = d != R.drop;
+    if (!R.prev) { R.prev = new Uint8Array(w.length); R.prev.set(w); first = any = true; }
+    else for (let n = 0; n < w.length; n++) if (w[n] != R.prev[n]) { any = true; if (n != d) { changed.push(n); R.prev[n] = w[n]; } }
     if (d != R.drop) {
       R.drop = d;
-      if (d >= 0) { const v = w[d], one = new Uint8Array(w.length); one[d] = v; const m = bbGlMesh(one, Math.floor(d % BW / BB3.CH), Math.floor(Math.floor(d / BW) % BD / BB3.CH)); upload(R.db, m); }
+      if (d >= 0) { const one = new Uint8Array(w.length); one[d] = w[d]; upload(R.db, bbGlMesh(one, Math.floor(d % BW / CH), Math.floor(Math.floor(d / BW) % BD / CH))); }
     }
-    R.deco = [];
-    for (let n = 0; n < w.length; n++) if (w[n] && BLOCKS[w[n]] && BLOCKS[w[n]].deco) R.deco.push(n);
-    R.lastDirty = dirty.size;
-    return dirty.size;
+    const now = new Set();
+    if (first) for (let n = 0; n < N * N; n++) now.add(n);
+    else if (changed.length) {
+      for (const n of bbGlDirty(changed)) R.todo.add(n);
+      for (const n of changed) {
+        const i = n % BW, j = Math.floor(n / BW) % BD;
+        for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < BW && y < BD) now.add(Math.floor(y / CH) * N + Math.floor(x / CH)); }
+      }
+    }
+    if (!now.size && R.todo.size) now.add(R.todo.values().next().value);
+    for (const n of now) { R.todo.delete(n); R.build(w, n, -1); }
+    if (any) {
+      R.deco = []; R.glow = [];
+      for (let n = 0; n < w.length; n++) { const B = w[n] && BLOCKS[w[n]]; if (B && B.deco) R.deco.push(n); else if (B && B.glow && n != d && R.glow.length < 24) R.glow.push(n); }
+    }
+    R.lastDirty = now.size;
+    return now.size;
   };
   // the see-through blueprint blocks, built again when the world or the layer changes
   R.syncGhost = E => {
@@ -396,7 +462,9 @@ function bbGL(cv) {
     return M;
   };
   const attribs = (list, stride) => { list.forEach(([n, size, off]) => { gl.enableVertexAttribArray(n); gl.vertexAttribPointer(n, size, gl.FLOAT, false, stride, off); }); };
-  /* one frame: o = {t: seconds, night, fog: [r, g, b] 0..1, animals: [{k, x, y, z, hop, dir, t}], pet: image or null} */
+  /* one frame: o = {t: seconds, k: 1 when things may move, n: night 0..1, fog, tint: [shade, sun], water: [near, far] (each
+     [r, g, b] 0..1; tint also holds the sprites' tint and the glow's colour), animals: [{k, x, y, z, hop, dir, t, tilt}], pet: image or null, rigs: [{c: canvas, x, y, z, w, h, flip,
+     fresh}] live pictures drawn as sprites} */
   R.draw = (E, o) => {
     if (R.lost || gl.isContextLost()) { R.lost = true; return false; }
     R.sync(E); R.syncGhost(E);
@@ -412,13 +480,16 @@ function bbGL(cv) {
     const P = R.P;
     gl.useProgram(P.p);
     gl.uniformMatrix4fv(P.u.M, false, M);
-    gl.uniform3fv(P.u.Y, q.eye); gl.uniform1f(P.u.T, o.t); gl.uniform1f(P.u.W, o.t % 1000); gl.uniform1f(P.u.N, o.night ? 1 : 0);
-    gl.uniform3fv(P.u.F, o.fog); gl.uniform2f(P.u.R, q.dist + 4, q.dist + 26);
+    gl.uniform3fv(P.u.Y, q.eye); gl.uniform1f(P.u.T, o.t % 3600); gl.uniform1f(P.u.K, o.k);
+    gl.uniform3fv(P.u.F, o.fog); gl.uniform3fv(P.u.H, o.fog); gl.uniform2f(P.u.R, q.dist + 6, q.dist + 30);
+    gl.uniform3fv(P.u.U0, o.tint[0]); gl.uniform3fv(P.u.U1, o.tint[1]); gl.uniform3fv(P.u.Wc, o.water[0]); gl.uniform3fv(P.u.Wd, o.water[1]);
+    gl.uniform3fv(P.u.G, o.tint[1].map(v => v * .42));
     gl.uniform1i(P.u.S, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, R.tA);
     gl.disableVertexAttribArray(3);
-    const drawBuf = (b, from, count, off) => {
+    const Z3 = [0, 0, 0], I3 = [1, 1, 1];
+    const drawBuf = (b, from, count, off, sq) => {
       if (!count) return;
-      gl.uniform3fv(P.u.O, off || [0, 0, 0]);
+      gl.uniform3fv(P.u.O, off || Z3); gl.uniform3fv(P.u.B, sq && sq.q ? sq.b : Z3); gl.uniform3fv(P.u.Q, sq && sq.q ? sq.q : I3);
       gl.bindBuffer(gl.ARRAY_BUFFER, b.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib);
       attribs([[0, 3, 0], [1, 2, 12], [2, 3, 20]], 32);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, from * 2);
@@ -426,13 +497,15 @@ function bbGL(cv) {
     gl.disable(gl.BLEND); gl.depthMask(true);
     gl.uniform1f(P.u.C, .5); gl.uniform1f(P.u.A, 1);
     for (const b of R.ch) drawBuf(b, 0, b.no);
-    if (R.drop >= 0 && E.drop) drawBuf(R.db, 0, R.db.no, [0, 0, E.drop.dz || 0]);
+    drawBuf(R.xb, 0, R.xb.no);
+    if (R.drop >= 0 && E.drop) drawBuf(R.db, 0, R.db.no, [0, 0, E.drop.dz || 0], E.drop);
     // sprites and the soft round shadows under them
-    const sv = [], put = (bx, by, bz, w, h, u, v, us, vs, flat, a, flip) => {
+    // flat: 1 on the ground, 2 a plant that sways; tilt: the picture leans (an animal's waddle)
+    const sv = [], put = (bx, by, bz, w, h, u, v, us, vs, flat, a, flip, tilt) => {
       const c = [[-w / 2, 0, 0, 1], [w / 2, 0, 1, 1], [w / 2, h, 1, 0], [-w / 2, h, 0, 0]];
       for (const [ox, oy, tu, tv] of [c[0], c[1], c[2], c[0], c[2], c[3]]) {
         const uu = flip ? 1 - tu : tu;
-        sv.push(bx, by, bz, flat ? ox : ox, flat ? oy - h / 2 : oy, (u + uu * us) / 1024, (v + tv * vs) / 512, flat ? 1 : 0, a);
+        sv.push(bx, by, bz, ox + (tilt ? oy * tilt : 0), flat == 1 ? oy - h / 2 : oy, (u + uu * us) / 1024, (v + tv * vs) / 512, flat || 0, a);
       }
     };
     const shadows = [];
@@ -442,33 +515,53 @@ function bbGL(cv) {
       if (k == 'pet') { if (R.petOk) { put(i + .5, j + .5, z + dz - .08, 1.55, 1.55, 0, 384, 128, 128, 0, 1); shadows.push([i + .5, j + .5, z, .5]); } continue; }
       const c = BB3_SPK.indexOf(k);
       if (c < 0) continue;
-      put(i + .5, j + .5, z + dz - .04, 1.02, 1.02, c * 64, 0, 64, 64, 0, 1);
+      put(i + .5, j + .5, z + dz - .04, 1.02, 1.02, c * 64, 0, 64, 64, o.k ? 2 : 0, 1);
       shadows.push([i + .5, j + .5, z, .34]);
     }
     for (const an of o.animals || []) {
       const n = BB_AN.indexOf(an.k);
       if (n < 0 || !R.anOk[an.k]) { if (n >= 0) R.addAnimal(an.k); continue; }
       const [up, sw, shh] = bbHopShape(an.hop, o.t + (an.ph || 0)), s = .92;
-      put(an.x + .5, an.y + .5, an.z + up - .03, s * sw, s * shh, (n % 8) * 128, 128 + Math.floor(n / 8) * 128, 128, 128, 0, 1, an.dir < 0);
+      put(an.x + .5, an.y + .5, an.z + up - .03, s * sw, s * shh, (n % 8) * 128, 128 + Math.floor(n / 8) * 128, 128, 128, 0, 1, an.dir < 0, an.tilt);
       shadows.push([an.x + .5, an.y + .5, an.gz != null ? an.gz : Math.floor(an.z + .01), .36 * (1 - up * .6)]);
     }
+    const rigs = (o.rigs || []).filter(g => g.c);
+    for (const g of rigs) shadows.push([g.x + .5, g.y + .5, g.gz, .4 * (1 - Math.min(.6, (g.z - g.gz) * .5))]);
     const nSpr = sv.length / 9;
     for (const [x, y, z, r] of shadows) put(x, y, z, r * 2, r * 2, 5 * 64, 0, 64, 64, 1, .9);
+    const nSh = sv.length / 9;
+    // the glow round the blocks that shine: small by day, wide at night
+    const gr = .9 + 1.5 * o.n;
+    for (const n of R.glow || []) put(n % BW + .5 - q.f[0] * 1.4, Math.floor(n / BW) % BD + .5 - q.f[1] * 1.4, Math.floor(n / (BW * BD)) + .5 - gr - q.f[2] * 1.4, gr * 2, gr * 2, 6 * 64, 0, 64, 64, 0, .35 + .65 * o.n);
+    const nAll = sv.length / 9;
+    for (const g of rigs) put(g.x + .5, g.y + .5, g.z, g.w, g.h, 0, 0, 1024, 512, 0, 1, g.flip);
     if (sv.length) {
       const Q = R.Q;
       gl.useProgram(Q.p);
       gl.uniformMatrix4fv(Q.u.M, false, M);
       const hl = Math.hypot(q.r[0], q.r[1]) || 1;
       gl.uniform3f(Q.u.R, q.r[0] / hl, q.r[1] / hl, 0); gl.uniform3fv(Q.u.U, q.u);
-      gl.uniform1f(Q.u.N, o.night ? 1 : 0);
+      gl.uniform3fv(Q.u.N, o.tint[2]); gl.uniform1f(Q.u.T, o.k ? o.t : 0);
       gl.uniform1i(Q.u.S, 0); gl.bindTexture(gl.TEXTURE_2D, R.tS);
       gl.bindBuffer(gl.ARRAY_BUFFER, R.sb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sv), gl.DYNAMIC_DRAW);
       attribs([[0, 3, 0], [1, 2, 12], [2, 2, 20], [3, 2, 28]], 36);
-      gl.uniform1f(Q.u.C, .5);
+      // the pictures blend at their edges (smooth, not cut out) and still hide what is behind them
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1f(Q.u.C, .12);
       gl.drawArrays(gl.TRIANGLES, 0, nSpr);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.depthMask(false);
       gl.uniform1f(Q.u.C, .01);
-      gl.drawArrays(gl.TRIANGLES, nSpr, sv.length / 9 - nSpr);
+      gl.drawArrays(gl.TRIANGLES, nSpr, nSh - nSpr);
+      if (nAll > nSh) { gl.blendFunc(gl.ONE, gl.ONE); gl.uniform3fv(Q.u.N, o.tint[3]); gl.drawArrays(gl.TRIANGLES, nSh, nAll - nSh); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform3fv(Q.u.N, o.tint[2]); }
+      // the live pictures: each its own small texture, sent again only when its picture changed
+      gl.depthMask(true); gl.uniform1f(Q.u.C, .12);
+      rigs.forEach((g, n) => {
+        let t = R.live.get(g.c);
+        if (!t) { R.live.set(g.c, t = tex(g.c, false)); g.fresh = 0; }
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        if (g.fresh) { try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, g.c); } catch (e) {} g.fresh = 0; }
+        gl.drawArrays(gl.TRIANGLES, nAll + n * 6, 6);
+      });
       gl.disableVertexAttribArray(3);
       gl.useProgram(P.p);
       gl.bindTexture(gl.TEXTURE_2D, R.tA);
@@ -476,9 +569,10 @@ function bbGL(cv) {
     // the see-through blocks (far chunks first), then the blueprint's
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.uniform1f(P.u.C, .01);
+    drawBuf(R.xb, R.xb.no, R.xb.nt);
     const far = R.ch.map((b, n) => { const cx = (n % R.N + .5) * BB3.CH, cy = (Math.floor(n / R.N) + .5) * BB3.CH; return [Math.hypot(cx - q.eye[0], cy - q.eye[1]), b]; }).sort((a, b) => b[0] - a[0]);
     for (const [, b] of far) drawBuf(b, b.no, b.nt);
-    if (R.drop >= 0 && E.drop) drawBuf(R.db, R.db.no, R.db.nt, [0, 0, E.drop.dz || 0]);
+    if (R.drop >= 0 && E.drop) drawBuf(R.db, R.db.no, R.db.nt, [0, 0, E.drop.dz || 0], E.drop);
     if (R.gb.no) drawBuf(R.gb, 0, R.gb.no);
     gl.depthMask(true); gl.disable(gl.BLEND);
     R.frames++;

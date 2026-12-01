@@ -1,5 +1,5 @@
-/* Whistlestop gen v205. BUILT by tools/build.py from 23-viz.js, 30-gen-math.js, 30p-pers.js, 31-gen-math-early.js, 32-gen-read.js, 33-gen-math-mid.js, 34-gen-es.js, 45a-place.js, 48-shop.js, 49c-tap10.js, 50-say-cmp.js, 50-say-corner.js, 50-say.js, 54-race.js, 56-petcare.js, 57a-flu.js, 80-grown.js, 81-backup.js, 82-report.js, 88-online.js, 89-play.js: never edit by hand.
-   index.html v205 loads this file with <script src="gen.v205.js"> after its own code, before data.v205.js. */
+/* Whistlestop gen v206. BUILT by tools/build.py from 23-viz.js, 30-gen-math.js, 30p-pers.js, 31-gen-math-early.js, 32-gen-read.js, 33-gen-math-mid.js, 34-gen-es.js, 45a-place.js, 48-shop.js, 49c-tap10.js, 50-say-cmp.js, 50-say-corner.js, 50-say.js, 54-race.js, 56-petcare.js, 57a-flu.js, 80-grown.js, 81-backup.js, 82-report.js, 88-online.js, 89-play.js: never edit by hand.
+   index.html v206 loads this file with <script src="gen.v206.js"> after its own code, before data.v206.js. */
 /* ---------- math visuals (P1-10; P1-11 adds part 2 in this same file) ----------
    Every VIZ.* function returns one inline <svg> string for a question's html (or a hint). No ids, no defs, no filters,
    no Math.random: the same arguments always give the same markup, so a question rebuilt from its seed looks the same.
@@ -5112,7 +5112,7 @@ Object.assign(PLAY, {
     return `<ul class="pl-inc">${li('map', 'Every world and stop of Math, Reading, Spanish and Discover, Pre-K to 6th grade')}` +
       li('puzzle', 'Every Brain Teaser') + li('users', 'Up to 4 children on this tablet, each with their own progress') +
       li('check-circle', 'One payment. No ads, no subscription.') + '</ul>' +
-      (PLAY.own ? '' : `<p class="gw-sub">Free now: the first ${PLAY.FREE_STOPS} stops of each subject at your child's grade; every Game Room game (game time is earned by learning); the Puzzle of the Day; one child.</p>`);
+      (PLAY.own ? '' : `<p class="gw-sub pl-free">Free now: the first ${PLAY.FREE_STOPS} stops of each subject at your child's grade; every Game Room game (game time is earned by learning); the Puzzle of the Day; one child.</p>`);
   },
   // Grown-ups: what the unlock is, no price and no way to pay here; "Unlock or restore" asks the grown-up question first
   card() {
@@ -5146,6 +5146,9 @@ Object.assign(PLAY, {
       msg(k);
       const pr = q('#plprice'), bb = q('#plbuy'), l = q('#pllaunch'), n = q('#plno span');
       if (pr) pr.textContent = 'Unlocked. Thank you!';
+      // FIX-PLAYUI (owner report 2026-11-30): the sheet was drawn before the unlock, so its "Free now" line stayed under
+      // "Unlocked. Thank you!"; it goes with the Unlock button (incHTML leaves it out once PLAY.own)
+      for (const f of root.querySelectorAll('.pl-free')) f.remove();
       if (bb) bb.remove();
       if (l) l.remove();
       if (n) n.textContent = 'Done';
@@ -5185,4 +5188,4 @@ Object.assign(PLAY, {
 // acknowledgement not confirmed yet)
 if (PLAY.on) setTimeout(() => { PLAY.verify().catch(() => {}); }, 2000);
 
-var GEN_VER='v205'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var GEN_VER='v206'; // last line: the whole file ran (checked by dataReady() before the app starts)

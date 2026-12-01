@@ -67,7 +67,7 @@ const SOFT={mud:{grip:.38,drag:.996,c:'n3',c2:'n2',label:'MUD'},sand:{grip:.5,dr
 // stop (G-FEEL1: stop at the lookout, piece L). A hidden star for the star mission sits low in a dip just past a jump (ease off to drop onto it).
 // weather: day | dusk | night | rain | snow | ash | dust. Pieces (metres; 1 m = 20 px), see hcCourse.
 const HC_ST=[
-  [['m1','First Hills',['flag'],[['bolts',20],['stop']],'day','f12 $5 h30,2.5 f6 $6 h36,3.5 L6 f8 c w48,1,4 $8 f6 F h44,4.5 $5 f8 h30,2 $4 f12'],
+  [['m1','First Hills',['flag'],[['bolts',20],['stop']],'day','f12 $5 h30,2.5 f6 k1.6 $5 f14 h36,3.5 L6 f8 c w48,1,4 $8 f6 F h44,5.2 $5 f8 v26,2 $4 f12'],
    ['m2','Muddy Puddles',['flag'],[['time',19],['stop']],'day','f12 m18 $5 f22 h40,4 c f6 m26 v34,2 $6 f10 u22,4 $5 L5 f12 d26,4 m18 $5 f20 F w42,1.2,3 $6 f12'],
    ['m3','Over the Pond',['flag'],[['star'],['nocrash']],'day','f12 $5 h30,3 f8 b26 $8 f10 c o16 $4 f12 A f2 p4 $4 f10 h40,5 $6 f6 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f9 $5 f12'],
    ['m4','Farm Delivery',['cargo',3],[['crates'],['stop']],'dusk','f14 $5 h40,3 f10 c w44,1,3 $6 f10 b22 $5 f8 h44,4 c F L6 f12 v36,2.5 $6 f12 u22,3 $5 f16'],
@@ -437,7 +437,7 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
       for(const px of C.pads)if(p.x>=px&&p.x<=px+60&&H.boostT<=0){H.boostT=.9;if(ui){hcPop('Zoom!');HSND.trick(1)}}
       p.px=p.x-tx*vt;p.py=p.y-ty*vt;p.rot+=vt/R*(gas&&H.acc>trac?1.6:1)}
     else p.rot+=(p.x-p.px)/R*.99}
-  if(landV>200){H.bobV+=Math.min(landV,900)*.06/(1+H.susp*.15);if(ui&&!H.calm)H.sq=Math.min(1,landV/700);if(landV>380&&ui)HSND.land(landV)}
+  if(landV>200){H.bobV+=Math.min(landV,900)*.06/(1+H.susp*.15);if(ui&&!H.calm)H.sq=Math.min(1,landV/700);if(landV>380&&ui)HSND.land(landV);if(ui)hcLandFx(H,landV)}
   if(H.crates&&landV>H.drop+A.soft&&H.safeT<=0)hcCrate(H);
   let tq=0;const ang=hcAng(H),cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2,slopeB=hcSlopeL(C,cx,20);
   if(ground==0){tq=((gas?4.6:0)-(brk?4.6:0))*A.air;H.air+=dt}
@@ -499,16 +499,26 @@ function hcParts(H,dt){const g=HCW[H.wi].g;for(const d of H.parts){d.x+=d.vx*dt;
   if(H.jp&&H.jp.length){for(const d of H.jp){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy-=g*dt*d.g;d.l-=dt}H.jp=H.jp.filter(d=>d.l>0)}
   for(const p of H.pops){p.l-=dt;p.y+=60*dt}H.pops=H.pops.filter(p=>p.l>0)}
 // dust, smoke, splashes and the engine note (only on screen)
-function hcFx(H,gas,ang,cx,cy,sp,wet){const C=H.C,Wd=HCW[H.wi],soft=hcSoftAt(C,H.w1.x);
+// HERO-HILL: what a world's ground throws up: [bit kind, colour, gravity, extra bit kind, its colour]
+const HC_BITS={meadow:['clod','n',1,'blade','g'],desert:['puff','t',.3,'clod','y2'],jungle:['clod','n2',1,'blade','g2'],snow:['puff','w',.25,'flake','w'],volcano:['puff','e3',.2,'spark','o'],moon:['puff','e1',.05,'clod','e2'],city:['puff','e2',.3,'spark','y']};
+function hcFx(H,gas,ang,cx,cy,sp,wet){const C=H.C,Wd=HCW[H.wi],soft=hcSoftAt(C,H.w1.x),B=HC_BITS[Wd.id]||HC_BITS.meadow;
   if(H.eng){const t=ac().currentTime,band=H.maxV/4,gear=Math.min(3,Math.floor(sp/band)),inG=Math.min(1,(sp-gear*band)/band);if(gear!=H.gear){if(gear>(H.gear||0))HSND.shift();H.gear=gear}const f=H.eng.base*(1+inG*.9+gear*.12)+(gas?H.eng.base*.25:0)+H.slip*30;H.eng.o.frequency.setTargetAtTime(f,t,.05);H.eng.o2.frequency.setTargetAtTime(f/2,t,.05);H.eng.g.gain.setTargetAtTime(gas?.032:.014,t,.12);H.eng.f.frequency.setTargetAtTime(gas?650+inG*300:340,t,.1)}
   if(H.parts.length>120)return;
-  if(gas&&H.w1.g&&Math.random()<(.22+H.slip*.5))H.parts.push({x:H.w1.x-14,y:hcH(C,H.w1.x)+6,vx:-60-Math.random()*120,vy:60+Math.random()*120,l:.7,c:soft?soft.c2:Wd.dirt,s:4+Math.random()*4,g:1});
-  if(gas&&Math.random()<.3)H.parts.push({x:cx-Math.cos(ang)*64,y:cy-Math.sin(ang)*64+30,vx:-20,vy:20,l:.8,c:'e',s:6,g:-.2,smoke:1});
-  if(H.trail&&sp>40&&Math.random()<.08){const d=hcTrailBit(H.trail,H.tri=(H.tri||0)+1);H.parts.push({x:cx-Math.cos(ang)*58+Math.sin(ang)*20,y:cy-Math.sin(ang)*58+20,vx:-30-Math.random()*40,vy:30+Math.random()*50,l:.9,c:d.c,s:d.s,g:d.g,star:d.star})}
-  if(wet&&sp>60&&Math.random()<.5)H.parts.push({x:H.w2.x+10,y:cy-10,vx:-40+Math.random()*120,vy:120+Math.random()*120,l:.6,c:'c1',s:4,g:1})}
+  const gy=hcH(C,H.w1.x)+6;
+  if(gas&&H.w1.g&&Math.random()<(.2+H.slip*.5)){const ex=Math.random()<.4;H.parts.push({x:H.w1.x-14,y:gy,vx:-60-Math.random()*130,vy:60+Math.random()*130,l:.7,c:soft?soft.c2:ex?B[4]:B[1],k:soft?'clod':ex?B[3]:B[0],s:3.4+Math.random()*3.6,g:ex?1:B[2],tw:Math.random()-.5})}
+  if(gas&&H.w1.g&&sp>60&&Math.random()<.16)H.parts.push({x:H.w1.x-18,y:gy+4,vx:-30-Math.random()*40,vy:16+Math.random()*24,l:.75,c:soft?soft.c2:B[0]=='clod'?'m3':B[1],k:'puff',s:4+Math.random()*3,g:-.03});
+  // a skid: dust from both wheels while braking at speed
+  if(H.brake&&sp>120&&(H.w1.g||H.w2.g)&&Math.random()<.4){const w=Math.random()<.5?H.w1:H.w2;if(w.g)H.parts.push({x:w.x+8,y:hcH(C,w.x)+5,vx:40+Math.random()*60,vy:20+Math.random()*30,l:.6,c:B[0]=='clod'?'m3':B[1],k:'puff',s:4+Math.random()*3,g:-.02})}
+  if(gas&&Math.random()<.24)H.parts.push({x:cx-Math.cos(ang)*72,y:cy-Math.sin(ang)*72+30,vx:-20,vy:20,l:.8,c:'e',s:5,g:-.2,smoke:1});
+  if(H.trail&&sp>40&&Math.random()<.08){const d=hcTrailBit(H.trail,H.tri=(H.tri||0)+1);H.parts.push({x:cx-Math.cos(ang)*58+Math.sin(ang)*20,y:cy-Math.sin(ang)*58+20,vx:-30-Math.random()*40,vy:30+Math.random()*50,l:.9,c:d.c,s:d.s,g:d.g,star:d.star,k:d.ring?'ring':'dot'})}
+  if(wet&&sp>60&&Math.random()<.5)H.parts.push({x:H.w2.x+10,y:cy-10,vx:-40+Math.random()*120,vy:120+Math.random()*120,l:.6,c:'c1',k:'drop',s:4,g:1})}
+// a landing: dust (snow, ash, sand) pushed out to both sides of each wheel; harder landings push more. Not in calm mode
+function hcLandFx(H,v){if(H.calm||!H.ui)return;const C=H.C,Wd=HCW[H.wi],B=HC_BITS[Wd.id]||HC_BITS.meadow,n=v>520?4:v>340?3:2,k=Math.min(1.5,v/420);
+  for(const w of[H.w1,H.w2])for(let i=0;i<n;i++){const d=i%2?1:-1;H.parts.push({x:w.x+d*10,y:hcH(C,w.x)+4,vx:d*(50+Math.random()*90)*k,vy:14+Math.random()*30,l:.5+Math.random()*.3,c:B[0]=='clod'?'m3':B[1],k:'puff',s:4+Math.random()*3*k,g:-.02})}
+  if(v>340)for(let i=0;i<3;i++)H.parts.push({x:H.w1.x+Math.random()*H.L,y:hcH(C,H.w1.x)+8,vx:(Math.random()-.5)*220,vy:130+Math.random()*150,l:.7,c:B[4],k:B[3],s:3.4,g:1,tw:1})}
 function hcTrick(H,name,b){H.combo=H.comboT>0?H.combo+1:1;H.comboT=4;const mult=Math.min(4,H.combo),got=b*mult;H.bolts+=got;if(!H.ui)return;hcPop(`${name}! Plus ${got}`);
   const c=$('#hcc');if(c){c.textContent=mult>1?`Combo x${mult}`:'';c.classList.toggle('on',mult>1)}HSND.trick(mult)}
-function hcCrate(H){if(!H.crates)return;H.crates--;if(H.ui){const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2;for(let i=0;i<10;i++)H.parts.push({x:cx-20,y:cy+40,vx:(Math.random()-.5)*300,vy:150+Math.random()*250,l:1,c:['n','n2','y'][i%3],s:4+Math.random()*4,g:1});SFX.hit();
+function hcCrate(H){if(!H.crates)return;H.crates--;if(H.ui){const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2;for(let i=0;i<10;i++)H.parts.push({x:cx-20,y:cy+40,vx:(Math.random()-.5)*300,vy:150+Math.random()*250,l:1,c:['n','n2','y'][i%3],k:'clod',tw:1,s:4+Math.random()*4,g:1});SFX.hit();
   hcPop(H.crates?`A crate fell off! ${H.crates} left`:'All the crates fell off!')}
   if(!H.crates&&H.crashT<=0){H.crashT=1.2;H.crashes++;H.why='cargo';if(H.ui)hcMsg('Back to the checkpoint to load up again. Land softly!',2400)}}
 // R-03 A4: a short buzz on a crash and on landing a flip (buzz() in 10-sfx.js: the Grown-ups Buzz switch, never in Calm mode)
@@ -522,7 +532,7 @@ function hcCrash(H,why){if(H.crates)hcCrate(H);H.crashT=1.5;H.crashes++;
   // Auto driving help: several crashes between two checkpoints turn the help up by one for the rest of the drive
   if(H.auto&&H.as<3&&++H.cpCr>=HC_AS_CR){H.as++;H.A=HC_AS[H.as];H.asUp++;H.cpCr=0;H.saves=Math.max(H.saves,H.A.save);if(H.ui)hcPop('More driving help on!')}H.why=why;H.combo=0;if(!H.calm)H.shake=.4;if(!H.ui)return;hcBuzz(25);
   const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2,pk=HCW[H.wi].pit;
-  if(why=='pit'&&pk!='crater'){pk=='lava'?(hs()&&(noise(.5,0,.3,400,100),tone(90,.4,0,'sawtooth',.1,40))):HSND.crash(1);for(let i=0;i<26;i++)H.parts.push({x:cx,y:cy,vx:(Math.random()-.5)*320,vy:150+Math.random()*260,l:1,c:pk=='lava'?['o','y','r'][i%3]:'c1',s:5+Math.random()*4,g:1})}
+  if(why=='pit'&&pk!='crater'){pk=='lava'?(hs()&&(noise(.5,0,.3,400,100),tone(90,.4,0,'sawtooth',.1,40))):HSND.crash(1);for(let i=0;i<26;i++)H.parts.push({x:cx,y:cy,vx:(Math.random()-.5)*320,vy:150+Math.random()*260,l:1,c:pk=='lava'?['o','y','r'][i%3]:'c1',k:pk=='lava'?'spark':'drop',s:5+Math.random()*4,g:1})}
   else{HSND.crash();for(let i=0;i<12;i++)H.parts.push({x:cx,y:cy+20,vx:(Math.random()-.5)*260,vy:120+Math.random()*200,l:1,c:'y',s:5,g:.6,star:1})}
   hcMsg(why=='pit'?(pk=='lava'?'Too hot! Go fast up the ramp to jump the lava.':pk=='crater'?'Into the crater! Go faster up the ramp.':'Splash! Go fast up the ramp to jump the water.')+' Back to the checkpoint.':'Flipped! Ease off the gas on steep hills. Back to the checkpoint.',2200);
   if(S.voice)say(why=='pit'?'Splash! Go faster to jump!':'Oops! Ease off the gas!')}
@@ -677,32 +687,42 @@ function hcWin(){const H=HC;if(!H||H.shown)return;H.shown=true;H.over=true;H.res
 
 /* ---- the menu: next goal, worlds and their stages, the distance drive, the garage, driving help (on: Auto, off: none) ---- */
 let hcMW=null; // the world shown on the menu
-function hcProfile(s,w){const C=hcCourse(s,w),W=HCW[w],N=60,ys=[];for(let i=0;i<=N;i++)ys.push(hcH(C,C.fin*i/N));const lo=Math.min(...ys),hi=Math.max(...ys,lo+60),
-  Y=v=>(34-(v-lo)/(hi-lo)*26).toFixed(1),d='M0 40L'+ys.map((v,i)=>(i*120/N).toFixed(1)+' '+Y(v)).join('L')+'L120 40Z';
-  const pits=C.pits.map(p=>`<rect x="${(p.x0/C.fin*120).toFixed(1)}" y="${Y(p.y)}" width="${Math.max(1.5,(p.x1-p.x0)/C.fin*120).toFixed(1)}" height="6" fill="var(${hcTok(W.water)})"/>`).join('');
-  return`<svg class="hc-prof" viewBox="0 0 120 40" aria-hidden="true"><path d="${d}" fill="var(${hcTok(W.top)})"/>${pits}<path d="M116 ${Y(ys[N])}V${(+Y(ys[N])-12).toFixed(1)}l-7 3l7 3" fill="var(--ill-red)" stroke="var(--ill-ink)" stroke-width="1"/></svg>`}
+// HERO-HILL: the menu's pictures (HART: a world's scene, a stage's own hills in its weather, the child's car on the road), drawn a
+// few a frame after the screen is up and kept (HC_PICS), so a world tab tapped again costs nothing
+const HC_PICS=new Map();
+function hcPics(){const todo=[...document.querySelectorAll('canvas[data-pic]')];HC_PIC=null;
+  const draw=c=>{const k=c.dataset.pic+'/'+c.width+'/'+(S.pet||'')+garageS().veh+garageS().paint,x=c.getContext&&c.getContext('2d');if(!x)return;let p=HC_PICS.get(k);
+    if(!p){const[kind,a,b]=c.dataset.pic.split(':');p=hcCan(c.width,c.height);
+      if(kind=='w')HART.thumb(p,+a,{});else if(kind=='s')HART.stage(p,+a,HC_ST[+a][+b]);
+      else{HART.thumb(p,+a,{zoom:250,ry:.8,up:0});const gs=garageS(),V=VEH[gs.veh],z=p.height/250*1.08,g=hcPicRig(()=>{HC_PICS.delete(k);if(c.isConnected)draw(c)});
+        drawVehicle(p.getContext('2d'),gs.veh,p.width*.2,p.height*.8-Math.sin(1+ +a)*p.height*.035-5*z-V.R*z-(V.R+6)*z,0,z,hcC(gs.paint)||hcC('r'),0,0,0,{rim:gs.rim,top:gs.top});if(g&&!g.ready)p._wait=1}
+      if(!p._wait){if(HC_PICS.size>60)HC_PICS.clear();HC_PICS.set(k,p)}}
+    x.clearRect(0,0,c.width,c.height);x.drawImage(p,0,0)};
+  const step=()=>{for(let n=0;n<3&&todo.length;n++){const c=todo.shift();if(c.isConnected)try{draw(c)}catch(e){}}if(todo.length)requestAnimationFrame(step)};step()}
 function hcHubLine(){const gs=garageS();return`<span>${ico('star',18)}<b>${hcTot()}</b> of ${hcMax()} stars</span><span>${ico('nut',18)}<b>${gs.bolts}</b> bolts</span>`}
 function garage(){const gs=garageS(),ng=hcNextGoal(),day=hcDay(),DW=HCW[day.wi];if(hcMW==null||!hcWOpen(hcMW)||hcMW>=HC_ST.length)hcMW=ng.w;const w=hcMW,W=HCW[w],left=ptLeft();
   const nextI=ng.w==w&&ng.i!=null?ng.i:HC_ST[w].findIndex((s,i)=>hcSOpen(w,i)&&hcStars(s[0])<3);const pi=nextI<0?0:nextI,ps=HC_ST[w][pi];
   view(`${GH.top('hill',{chips:`<span class="stat gh-nut" aria-label="Bolts">${ico('nut',32)}<b>${gs.bolts}</b></span>`})}
   <div class="scroll hc-menu">
-  <div class="hc-goal" id="hcnext">${ico('target',32)}<p><b>Next goal</b> ${esc(ng.t)}</p></div>
+  <div class="hc-hero"><canvas class="hc-heroc" width="1280" height="230" data-pic="h:${w}" aria-hidden="true"></canvas>
+   <div class="hc-herob"><div class="hc-goal" id="hcnext">${ico('target',32)}<p><b>Next goal</b> ${esc(ng.t)}</p></div>
+   ${UI.btn(`Play stage ${pi+1}: ${ps[1]}`,{kind:'primary',size:'lg',icon:'play',id:'hcgo',wide:true})}</div></div>
   <p class="hc-save" id="hcsave">${ico('nut',24)}<span>${esc(hcSaveLine())}</span></p>
   <div class="hc-wtabs" role="group" aria-label="Worlds">${HC_ST.map((_,k)=>{const ok=hcWOpen(k);return`<button class="btn hc-wt${k==w?' on':''}${ok?'':' lock'}" data-w="${k}" aria-pressed="${k==w}" style="--hc-a:var(--${HCW[k].sky[0]});--hc-b:var(--${HCW[k].sky[1]})">
-    <b>${esc(HCW[k].n)}</b><span>${ok?ico('star',18)+hcWStars(k)+'/15':ico('lock',18)+HC_NEED[k]+' stars'}</span></button>`}).join('')}</div>
+    <canvas width="240" height="132" data-pic="w:${k}" aria-hidden="true"></canvas><b>${esc(HCW[k].n)}</b><span>${ok?ico('star',18)+hcWStars(k)+'/15':ico('lock',18)+HC_NEED[k]+' stars'}</span></button>`}).join('')}</div>
   <section class="hc-world" style="--hc-a:var(--${W.sky[0]});--hc-b:var(--${W.sky[1]})"><div class="hc-wh"><h2>${esc(W.n)}</h2>${UI.chip('star',`${hcWStars(w)}/15`,{aria:'Stars in this world'})}</div>
   <div class="hc-stages">${HC_ST[w].map((s,i)=>{const ok=hcSOpen(w,i),n=hcStars(s[0]),b=gs.st[s[0]]||0;return`<button class="btn hc-stg${ok?'':' lock'}${i==pi?' cur':''}" data-stg="${i}" aria-label="${esc(`Stage ${i+1}, ${s[1]}: ${ok?n+' of 3 stars':'locked'}`)}">
-    <span class="hc-sn">${ok?i+1:ico('lock',24)}</span><span class="hc-sb"><b>${esc(s[1])}</b>${hcProfile(s,w)}
+    <span class="hc-sp"><canvas width="360" height="150" data-pic="s:${w}:${i}" aria-hidden="true"></canvas><span class="hc-sn">${ok?i+1:ico('lock',24)}</span>${UI.stars(n,3,22)}</span>
+    <span class="hc-sb"><b>${esc(s[1])}</b>
     <span class="hc-gl">${ico(HC_GIC[s[2][0]],20)}${esc(hcGoalText(s))}</span>
     <span class="hc-ms">${s[3].map((m,k)=>`<span class="${b>>(k+1)&1?'ok':''}">${ico(b>>(k+1)&1?'check':HC_MIC[m[0]],18)}${esc(hcMisText(m))}</span>`).join('')}</span></span>
-    ${UI.stars(n,3,22)}</button>`}).join('')}</div>${hcBossCard(w)}</section>
-  ${UI.btn(`Play stage ${pi+1}: ${ps[1]}`,{kind:'primary',size:'lg',icon:'play',id:'hcgo',wide:true})}
+    </button>`}).join('')}</div>${hcBossCard(w)}</section>
   ${UI.sw('Driving help: keeps the car level and brings balloons (how much: Grown-ups)',hcEasy(),'hceasy')}
   <button class="btn hc-day${day.done?' done':''}" id="hcday">
     <span class="hc-daydisc">${ico(day.done?'check-circle':'sparkle',32)}</span><span class="hc-dayt"><b>Today's drive: ${esc(DW.n)}</b><span>${esc(day.label)}</span>
     <small>${day.done?'Done today! A new drive comes tomorrow.':`Gold flag at ${day.goal} m: plus ${HC_DAY_BONUS} bolts the first time today.`}</small></span>${ico('play',32)}</button>
   <h2>Distance drive</h2><p class="hc-note">Go as far as you can. A new road every day. Fuel cans get further apart. Your best is a flag on the road.</p>
-  <div class="hc-dist">${HCW.map((D,k)=>hcWOpen(k)?`<button class="btn hc-dw" data-st="${D.id}" style="--hc-a:var(--${D.sky[0]});--hc-b:var(--${D.sky[1]})">${ico('ruler',24)}<span><b>${esc(D.n)}</b><small>${gs.best[D.id]?'Best '+gs.best[D.id]+' m':'No best yet'}</small></span></button>`:'').join('')}</div>
+  <div class="hc-dist">${HCW.map((D,k)=>hcWOpen(k)?`<button class="btn hc-dw" data-st="${D.id}" style="--hc-a:var(--${D.sky[0]});--hc-b:var(--${D.sky[1]})"><canvas width="240" height="132" data-pic="w:${k}" aria-hidden="true"></canvas>${ico('ruler',24)}<span><b>${esc(D.n)}</b><small>${gs.best[D.id]?'Best '+gs.best[D.id]+' m':'No best yet'}</small></span></button>`:'').join('')}</div>
   <h2>Garage</h2><button class="btn hc-gar" id="hcgar"><canvas width="160" height="96" data-vc="${gs.veh}" aria-hidden="true"></canvas><span><b>${esc(VEH[gs.veh].n)}</b><small>Vehicles, upgrades and paint</small></span>${ico('chevron-right',28)}</button>
   <h2>How to drive</h2><ul class="hc-tips">
    <li>${ico('chevron-right',24)}<span>Hold <b>Gas</b> (right side) to go. Hold <b>Brake</b> (left side) to slow down and back up.</span></li>
@@ -710,7 +730,7 @@ function garage(){const gs=garageS(),ng=hcNextGoal(),day=hcDay(),DW=HCW[day.wi];
    ${hcHopOpen()?`<li>${ico('arrow-up',24)}<span>Tap <b>Hop</b> to jump over bumps and logs.</span></li>`:''}
    <li>${ico('pin',24)}<span>A flip or an empty tank starts again at the last checkpoint. Nothing is lost.</span></li>
    <li>${ico('nut',24)}<span>Bolts buy vehicles and upgrades in the garage. Stars open new stages and worlds.</span></li></ul></div>`);
-  GH.wire({back:gameRoom});
+  GH.wire({back:gameRoom});hcPics();
   $$('[data-vc]').forEach(hcVehPic);
   $$('[data-w]').forEach(b=>b.onclick=()=>{const k=+b.dataset.w;if(!hcWOpen(k)){SFX.wrong();fb(`Win ${HC_NEED[k]-hcTot()} more stars to open ${HCW[k].n}.`,'warn long',2600);return}SFX.pop(1);hcMW=k;garage()});
   const play=(k,i)=>{if(ptLeft()<=0){SFX.wrong();fbSay(ptWhyNot(),'warn long',3000);return}SFX.whoosh();hcStart(k,i)};
@@ -729,13 +749,16 @@ function hcBossCard(w){if(w>=HC_BOSS.length)return'';const B=HC_BOSS[w],ok=hcBos
     <small>${ok?(r.w?'You won! Race again any time.':esc(B[4])):`Win a star on ${esc(HC_ST[w][HC_SPW-1][1])} first.`}</small></span>${ico(ok?r.w?'crown':'play':'lock',32)}</button>`}
 // the old levels screen: now the menu with a world picked
 function hcLevels(w=0){hcMW=typeof w=='number'?w:Math.max(0,HCW.findIndex(W=>W.id==w));if(hcMW>=HC_ST.length)hcMW=0;garage()}
-function hcVehPic(c){const x=c.getContext&&c.getContext('2d');if(!x)return;const P=hcPetSpr();if(P&&!P.c&&P.p&&!c._wait){c._wait=1;P.p.then(()=>{if(c.isConnected)hcVehPic(c)})}const V=VEH[c.dataset.vc],gs=garageS(),w=c.width,h=c.height,s=Math.min(.62*w/160,.62*h/96);x.clearRect(0,0,w,h);
-  x.fillStyle=hcC('g2');x.fillRect(0,h-12*h/96,w,12*h/96);drawVehicle(x,c.dataset.vc,w/2,h-12*h/96-V.R*s-(V.R+6)*s,0,s,hcC(gs.paint)||hcC('r'),0,0,0,{rim:gs.rim,top:gs.top})}
+function hcVehPic(c){const x=c.getContext&&c.getContext('2d');if(!x)return;const g=hcPicRig(()=>{$$('[data-vc]').forEach(hcVehPic)}),P=g?null:hcPetSpr();if(P&&!P.c&&P.p&&!c._wait){c._wait=1;P.p.then(()=>{if(c.isConnected)hcVehPic(c)})}
+  const V=VEH[c.dataset.vc],gs=garageS(),w=c.width,h=c.height,dec={rim:gs.rim,top:gs.top},paint=hcC(gs.paint)||hcC('r');x.clearRect(0,0,w,h);
+  // HERO-HILL: the garage's big picture is a workshop with the car on the lift; the cards stand theirs on a soft floor
+  if(c.dataset.shop){const p=HART.shop(c),s=Math.min(p.s*1.85,w*.5/(V.L+80));drawVehicle(x,c.dataset.vc,p.x,p.y-V.R*s-(V.R+6)*s,0,s,paint,0,0,0,dec);return}
+  const s=Math.min(.62*w/160,.62*h/96);HART.stand(x,w,h);drawVehicle(x,c.dataset.vc,w/2,h-12*h/96-V.R*s-(V.R+6)*s,0,s,paint,0,0,0,dec)}
 // what an upgrade does, in numbers a child can compare
 function hcUpLine(k,lv){const a=hcSpec(garageS().veh,{[k]:lv});return k=='engine'?`Top speed ${Math.round(a.maxV/20*3.6)} km/h`:k=='tires'?`Grip ${Math.round(a.grip*100)}`:k=='susp'?`Crates stay on up to ${Math.round(a.drop/10)} bumps`:`One tank: ${Math.round(a.tankSec)} s of gas`}
-function hcGarage(){const gs=garageS();
+function hcGarage(fit){const gs=garageS();HC_PIC=null;
   view(`${GH.top('hill',{sub:'Garage',chips:`<span class="stat gh-nut" aria-label="Bolts">${ico('nut',32)}<b>${gs.bolts}</b></span>`})}
-  <div class="scroll hc-menu"><div class="hc-show"><canvas width="420" height="230" data-vc="${gs.veh}" role="img" aria-label="${esc(VEH[gs.veh].n)}"></canvas><b>${esc(VEH[gs.veh].n)}</b></div>
+  <div class="scroll hc-menu"><div class="hc-show"><canvas width="${innerWidth<700?720:1200}" height="${innerWidth<700?440:384}" data-shop="1" data-vc="${gs.veh}" role="img" aria-label="${esc(VEH[gs.veh].n)}"></canvas><b>${esc(VEH[gs.veh].n)}</b></div>
   <h2>Upgrades</h2><div class="hc-ups">${UPG.map(([k,n,ic,d])=>{const lv=gs.up[k],cost=UPCOST[lv];return`<div class="hc-up">${ico(ic,32)}<span><b>${n}</b><small>${d}</small>
     <small class="hc-num">${esc(hcUpLine(k,lv))}${lv<5?' '+ico('arrow-right',16)+' '+esc(hcUpLine(k,lv+1).replace(/^[A-Za-z ]+?(\d)/,'$1')):''}</small>
     <span class="hc-pips" role="img" aria-label="Level ${lv} of 5">${[0,1,2,3,4].map(i=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span></span>
@@ -755,7 +778,9 @@ function hcGarage(){const gs=garageS();
     if(r=='short')return short(b,it[3]);
     if(r=='bought'){SFX.fanfare();confetti(20)}else SFX.pop(2);again()});
   const short=(b,cost)=>{SFX.wrong();anim(b,'sad');fb(`Need ${cost-gs.bolts} more bolts!`,'warn')};
-  const again=()=>{const y=$('.scroll').scrollTop;hcGarage();$('.scroll').scrollTop=y};
+  // HERO-HILL: a new part is fitted with a little pop of the car on its lift and a few sparkles (JFX: none in calm mode)
+  const again=()=>{const y=$('.scroll').scrollTop;hcGarage(1);$('.scroll').scrollTop=y};
+  if(fit&&typeof JFX!='undefined'&&JFX.pulse){const sc=$('.hc-show canvas');try{JFX.pulse(sc,.12);const b=sc.getBoundingClientRect();if(b.bottom>80)JFX.pop(b.left+b.width/2,b.top+b.height*.6,'sparkle',8)}catch(e){}}
   $$('[data-v]').forEach(b=>b.onclick=()=>{const k=b.dataset.v,V=VEH[k];if(!gs.vehs[k]){if(gs.bolts<V.cost)return short(b,V.cost);gs.bolts-=V.cost;gs.vehs[k]=1;SFX.fanfare();confetti(30)}else SFX.pop(2);gs.veh=k;save();again()});
   $$('[data-up]').forEach(b=>b.onclick=()=>{const k=b.dataset.up;hcBuyUp(k)?(SFX.fanfare(),confetti(16),again()):short(b,UPCOST[gs.up[k]])});
   $$('[data-pc]').forEach(b=>b.onclick=()=>{const c=b.dataset.pc,cost=PAINTS.find(x=>x[0]==c)[2];if(!gs.paints[c]){if(gs.bolts<cost)return short(b,cost);gs.bolts-=cost;gs.paints[c]=1;SFX.chime()}else SFX.pop(2);gs.paint=c;save();again()})}
@@ -780,13 +805,24 @@ function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);
 const hcSh=(c,p)=>/^#[0-9a-f]{6}$/i.test(c)?shade(c,p):c;
 // the driver: the child's own pet (Sky Hop's drawn pet sprite, games2) peeking out of the window; until it is drawn, a helmet and a smiling face
 function hcPetSpr(){try{return typeof hopPetSprite=='function'&&typeof S!='undefined'&&S.pet?hopPetSprite('happy',96):null}catch(e){return null}}
-function hcHead(x,cx,cy,r,paint){const P=hcPetSpr();if(P&&P.c){x.save();x.beginPath();x.rect(cx-r*1.7,cy-r*1.9,r*3.4,r*2.6);x.clip();x.drawImage(P.c,cx-r*1.55,cy-r*1.45,r*3.1,r*3.1);x.restore();return}
+// GFX-PET: while hcBody cuts a vehicle in two (HC_CUT set) the driver's place is kept and what is drawn before it becomes the back
+// layer; what follows (window frames, lights, decals) is the front layer, so the animated pet (PETRIG) sits between the two
+let HC_CUT=null;
+function hcHead(x,cx,cy,r,paint,clip){if(HC_CUT){const c=x.canvas,b=hcCan(c.width,c.height);b.getContext('2d').drawImage(c,0,0);x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();HC_CUT.back=b;HC_CUT.seat=[cx,cy,r,clip];return}
+  const q=clip||hcSeatBox([cx,cy,r]),g=HC_PIC;
+  if(g&&g.ready){x.save();x.beginPath();x.rect(q[0],q[1],q[2]-q[0],q[3]-q[1]);x.clip();g.draw(x,cx,cy+r*1.9,r*4.4);x.restore();return}
+  const P=hcPetSpr();if(P&&P.c){x.save();x.beginPath();x.rect(q[0],q[1],q[2]-q[0],q[3]-q[1]);x.clip();x.drawImage(P.c,cx-r*1.55,cy-r*1.45,r*3.1,r*3.1);x.restore();return}
   hcHelmet(x,cx,cy,r,paint)}
+// HERO-HILL: the driver's box in body units: a closed cab gives its window (clip), an open car shows head and shoulders above the door
+const hcSeatBox=st=>st[3]||[st[0]-st[2]*1.9,st[1]-st[2]*2.8,st[0]+st[2]*1.9,st[1]+st[2]*.7];
+// the pet rig of the still pictures (the garage, the menu): made when a picture is first drawn, a steady pose
+let HC_PIC=null;
+function hcPicRig(then){if(typeof PETRIG=='undefined'||typeof S=='undefined'||!S.pet)return null;if(!HC_PIC){try{const g=HC_PIC=PETRIG.make({px:150});g.p.then(()=>{if(HC_PIC!==g)return;g.set('steer',0);g.look(1,0);g.update(.4,true);then&&then()})}catch(e){HC_PIC=null}}return HC_PIC}
 function hcHelmet(x,cx,cy,r,paint){x.fillStyle=hcC('s');x.beginPath();x.arc(cx,cy+r*.2,r*.7,0,7);x.fill();x.fillStyle=hcSh(paint,-.15);x.beginPath();x.arc(cx,cy,r,Math.PI*1.05,Math.PI*1.95);x.lineTo(cx+r*.95,cy-r*.05);x.lineTo(cx-r*.95,cy-r*.05);x.fill();
   x.fillStyle=hcC('w');x.beginPath();x.ellipse(cx-r*.35,cy-r*.55,r*.22,r*.12,-.5,0,7);x.fill();x.fillStyle=hcC('k');x.beginPath();x.arc(cx+r*.12,cy+r*.15,r*.1,0,7);x.arc(cx+r*.42,cy+r*.15,r*.1,0,7);x.fill();
   x.strokeStyle=hcC('k');x.lineWidth=r*.1;x.beginPath();x.arc(cx+r*.27,cy+r*.35,r*.2,.3,2.6);x.stroke()}
 // G-HC3: where a topper's pole stands on each vehicle (body units)
-const HC_TOPA={jeep:[-50,-18],buggy:[-44,-10],monster:[-54,-30],bike:[-30,-2],tractor:[-40,-66],bus:[-60,-50]};
+const HC_TOPA={jeep:[-50,-27],buggy:[-44,-10],monster:[-54,-30],bike:[-30,-2],tractor:[-40,-66],bus:[-60,-50]};
 // dec: the garage level 2 look {rim, top} (optional)
 function drawVehicle(x,type,sx,sy,ang,sc,paint,rot1,rot2,bob,dec){const V=VEH[type]||VEH.jeep,hw=V.L/2,wy=V.R+6;
   x.save();x.translate(sx,sy);x.rotate(-ang);x.scale(sc,sc);x.translate(0,bob||0);x.textAlign='center';x.textBaseline='middle';
@@ -796,44 +832,37 @@ function drawVehicle(x,type,sx,sy,ang,sc,paint,rot1,rot2,bob,dec){const V=VEH[ty
   if(type=='buggy'){
     x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2;x.beginPath();x.moveTo(-50,4);x.lineTo(-44,-10);x.lineTo(30,-12);x.lineTo(54,-2);x.lineTo(50,6);x.closePath();x.fill();x.stroke();
     x.strokeStyle=hcC('k2');x.lineWidth=3.5;x.beginPath();x.moveTo(-36,-10);x.lineTo(-24,-40);x.lineTo(8,-40);x.lineTo(24,-12);x.moveTo(-24,-40);x.lineTo(-6,-12);x.stroke();
-    hcHead(x,-8,-24,9,paint);x.fillStyle=hcC('w');x.font='bold 11px sans-serif';x.fillText('7',22,-3);x.fillStyle=hcC('y1');rr(x,48,-4,6,5,2);x.fill();
+    hcHead(x,-8,-27,11.5,paint);x.fillStyle=hcC('w');x.font='bold 11px sans-serif';x.fillText('7',22,-3);x.fillStyle=hcC('y1');rr(x,48,-4,6,5,2);x.fill();
     x.fillStyle=hcC('e3');x.fillRect(-58,-14,10,4);x.fillRect(-54,-14,3,12)}
   else if(type=='monster'){
     x.fillStyle=hcC('k2');rr(x,-48,-4,96,10,3);x.fill();
-    x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2.2;x.beginPath();x.moveTo(-62,-6);x.lineTo(-62,-24);x.quadraticCurveTo(-62,-30,-54,-30);x.lineTo(-26,-30);x.lineTo(-16,-56);x.lineTo(18,-56);x.lineTo(32,-30);x.lineTo(56,-28);x.quadraticCurveTo(64,-26,64,-18);x.lineTo(64,-6);x.closePath();x.fill();x.stroke();
-    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(-12,-32);x.lineTo(-6,-51);x.lineTo(14,-51);x.lineTo(25,-32);x.closePath();x.fill();
-    hcHead(x,6,-40,9,paint);
+    x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2.2;x.beginPath();x.moveTo(-62,-6);x.lineTo(-62,-24);x.quadraticCurveTo(-62,-30,-54,-30);x.lineTo(-26,-30);x.lineTo(-18,-64);x.lineTo(20,-64);x.lineTo(34,-30);x.lineTo(56,-28);x.quadraticCurveTo(64,-26,64,-18);x.lineTo(64,-6);x.closePath();x.fill();x.stroke();
+    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(-14,-32);x.lineTo(-9,-59);x.lineTo(16,-59);x.lineTo(27,-32);x.closePath();x.fill();
+    hcHead(x,6,-44,11.5,paint,[-14,-59,27,-32]);
     x.fillStyle=hcC('y');x.beginPath();x.moveTo(-50,-20);x.lineTo(-36,-26);x.lineTo(-40,-18);x.lineTo(-28,-22);x.lineTo(-44,-12);x.lineTo(-40,-19);x.closePath();x.fill();
-    x.fillStyle=hcC('y1');rr(x,59,-24,6,7,2);x.fill();x.fillStyle=hcC('e1');for(let i=0;i<4;i++){x.beginPath();x.arc(-14+i*9,-60,2.4,0,7);x.fill()}}
+    x.fillStyle=hcC('y1');rr(x,59,-24,6,7,2);x.fill();x.fillStyle=hcC('e1');for(let i=0;i<4;i++){x.beginPath();x.arc(-12+i*9,-68,2.4,0,7);x.fill()}}
   else if(type=='bike'){
     x.strokeStyle=hcC('k2');x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(-hw,wy);x.lineTo(-10,-6);x.lineTo(14,-8);x.lineTo(hw,wy);x.moveTo(14,-8);x.lineTo(22,-26);x.lineTo(14,-30);x.stroke();x.lineCap='butt';
     x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2;x.beginPath();x.moveTo(-22,-6);x.lineTo(-6,-16);x.lineTo(16,-18);x.lineTo(22,-8);x.lineTo(8,0);x.lineTo(-16,2);x.closePath();x.fill();x.stroke();
     x.beginPath();x.moveTo(-hw-6,6);x.quadraticCurveTo(-hw,-6,-hw+14,-4);x.lineTo(-hw+8,6);x.closePath();x.fill();x.beginPath();x.moveTo(hw-12,-2);x.quadraticCurveTo(hw,-6,hw+4,6);x.lineTo(hw-6,4);x.closePath();x.fill();
     x.fillStyle=hcC('k');rr(x,-24,-20,20,6,3);x.fill();
     x.strokeStyle=hcC('b3');x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(-12,-20);x.lineTo(-4,-36);x.lineTo(12,-28);x.moveTo(-12,-20);x.lineTo(2,-8);x.stroke();x.lineCap='butt';
-    hcHead(x,-3,-45,11,paint);x.fillStyle=hcC('w');rr(x,-18,-14,14,10,2);x.fill();x.fillStyle=hcC('k');x.font='bold 9px sans-serif';x.fillText('1',-11,-9);x.fillStyle=hcC('y1');rr(x,22,-28,5,6,2);x.fill()}
+    hcHead(x,-3,-47,12.5,paint);x.fillStyle=hcC('w');rr(x,-18,-14,14,10,2);x.fill();x.fillStyle=hcC('k');x.font='bold 9px sans-serif';x.fillText('1',-11,-9);x.fillStyle=hcC('y1');rr(x,22,-28,5,6,2);x.fill()}
   else if(type=='tractor'){
     x.fillStyle=hcC('k2');rr(x,-40,-6,84,8,3);x.fill();
     x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2;x.beginPath();x.moveTo(-12,-2);x.lineTo(-12,-28);x.lineTo(38,-26);x.quadraticCurveTo(48,-24,48,-14);x.lineTo(48,-2);x.closePath();x.fill();x.stroke();
     x.fillStyle=hcSh(paint,-.35);for(let i=0;i<4;i++)x.fillRect(16+i*7,-22,3,14);
     x.strokeStyle=hcC('k2');x.lineWidth=3.5;x.beginPath();x.moveTo(-42,-4);x.lineTo(-42,-64);x.lineTo(-8,-64);x.lineTo(-8,-4);x.stroke();x.fillStyle=hcSh(paint,-.2);rr(x,-46,-68,42,6,3);x.fill();
-    x.fillStyle=hcA('c1',.6);x.fillRect(-40,-60,30,30);hcHead(x,-25,-40,10,paint);
+    x.fillStyle=hcA('c1',.6);x.fillRect(-40,-60,30,30);hcHead(x,-25,-44,12,paint,[-41,-62,-9,-28]);
     x.fillStyle=hcC('e3');x.fillRect(28,-46,5,20);x.fillStyle=hcC('k2');x.fillRect(27,-48,7,4);x.fillStyle=hcC('y1');rr(x,44,-20,6,7,2);x.fill()}
   else if(type=='bus'){
     const yb=x.createLinearGradient(0,-50,0,8);yb.addColorStop(0,hcC('y1'));yb.addColorStop(.5,hcC('y'));yb.addColorStop(1,hcC('y2'));x.fillStyle=yb;x.strokeStyle=hcC('n3');x.lineWidth=2;
     x.beginPath();x.moveTo(-68,6);x.lineTo(-68,-42);x.quadraticCurveTo(-68,-50,-60,-50);x.lineTo(56,-50);x.quadraticCurveTo(64,-50,66,-42);x.lineTo(70,-20);x.lineTo(70,6);x.closePath();x.fill();x.stroke();
     x.fillStyle=paint;x.fillRect(-68,-14,138,5);x.fillStyle=hcC('k');x.fillRect(-68,-4,138,3);
     for(let i=0;i<6;i++){x.fillStyle=hcC('c1');rr(x,-62+i*19,-44,15,16,3);x.fill();if(i%2==0){x.fillStyle=hcC(['s','s2','s3'][i/2]);x.beginPath();x.arc(-54.5+i*19,-33,4.5,0,7);x.fill()}}
-    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(52,-44);x.lineTo(62,-44);x.lineTo(66,-24);x.lineTo(52,-24);x.closePath();x.fill();hcHead(x,58,-32,6,paint);
+    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(46,-46);x.lineTo(62,-46);x.lineTo(67,-22);x.lineTo(46,-22);x.closePath();x.fill();hcHead(x,57,-33,8.4,paint,[46,-46,67,-22]);
     x.fillStyle=hcC('k');x.font='bold 7px sans-serif';x.fillText('SCHOOL BUS',0,-20);x.fillStyle=hcC('y1');rr(x,66,-14,5,7,2);x.fill();x.fillStyle=hcC('r');rr(x,-70,-40,4,8,2);x.fill();x.fillStyle=hcC('r2');x.fillRect(-72,-30,4,10)}
-  else{
-    x.fillStyle=gb;x.strokeStyle=edge;x.lineWidth=2;
-    x.beginPath();x.moveTo(-58,4);x.lineTo(-58,-12);x.quadraticCurveTo(-58,-18,-50,-18);x.lineTo(-24,-18);x.lineTo(-16,-42);x.lineTo(16,-42);x.lineTo(28,-18);x.lineTo(52,-16);x.quadraticCurveTo(60,-14,60,-6);x.lineTo(60,4);x.closePath();x.fill();x.stroke();
-    x.fillStyle=hcSh(paint,-.45);rr(x,-56,-2,114,8,3);x.fill();x.fillStyle=hcA('w',.5);rr(x,-48,-15,22,3,1.5);x.fill();rr(x,32,-13,16,3,1.5);x.fill();
-    x.fillStyle=hcC('c1');x.beginPath();x.moveTo(-12,-20);x.lineTo(-7,-37);x.lineTo(12,-37);x.lineTo(22,-20);x.closePath();x.fill();
-    hcHead(x,5,-28,9.5,paint);
-    x.strokeStyle=hcC('k2');x.lineWidth=3;x.beginPath();x.moveTo(-24,-18);x.lineTo(-16,-46);x.lineTo(16,-46);x.lineTo(28,-18);x.stroke();
-    x.fillStyle=hcC('y1');rr(x,55,-12,6,7,2);x.fill();x.fillStyle=hcC('r');rr(x,-60,-12,4,7,2);x.fill();x.fillStyle=hcC('e2');rr(x,-64,-4,10,4,2);x.fill()}
+  else HART.jeep(x,paint);
   if(dec&&dec.top){const a=HC_TOPA[type]||HC_TOPA.jeep;hcTopper(x,a[0],a[1],1,dec.top)}
   x.restore();
   if(rot1==null)return; // the body only (the drive's cached sprite)
@@ -852,33 +881,20 @@ function hcTrailBit(id,i){
   return{c:['r','o','y','g','b','v'][i%6],s:5,g:-.05}}
 function wheel(x,sx,sy,ang,sc,ox,oy,rot,paint,R=21,rim){const c=Math.cos(-ang),s=Math.sin(-ang),px=sx+(ox*c-oy*s)*sc,py=sy+(ox*s+oy*c)*sc,r=R*sc;
   x.save();x.translate(px,py);x.rotate(rot);
-  x.fillStyle=hcC('k');x.beginPath();x.arc(0,0,r,0,7);x.fill();x.fillStyle=hcC('k2');x.beginPath();x.arc(0,0,r*.82,0,7);x.fill();
-  x.fillStyle=hcC('k');const nb=Math.round(R*.7);for(let i=0;i<nb;i++){x.save();x.rotate(i*2*Math.PI/nb);rr(x,-2.8*sc,-r-1.6*sc,5.6*sc,4.6*sc,1.4*sc);x.fill();x.restore()}
+  // HERO-HILL: chunky lugs, a lit sidewall, a rim that sits deep in the tyre
+  x.fillStyle=hcC('k');const nb=Math.round(R*.56);for(let i=0;i<nb;i++){x.save();x.rotate(i*2*Math.PI/nb);rr(x,-3.6*sc,-r-2.2*sc,7.2*sc,6*sc,1.8*sc);x.fill();x.restore()}
+  x.beginPath();x.arc(0,0,r,0,7);x.fill();x.fillStyle=hcC('k2');x.beginPath();x.arc(0,0,r*.86,0,7);x.fill();
+  x.strokeStyle=hcA('e3',.55);x.lineWidth=1.3*sc;x.beginPath();x.arc(0,0,r*.74,0,7);x.stroke();x.fillStyle=hcC('k');x.beginPath();x.arc(0,0,r*.6,0,7);x.fill();
   if(rim=='spoke'){x.strokeStyle=hcC('e1');x.lineWidth=2*sc;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4;x.moveTo(Math.cos(a)*r*.2,Math.sin(a)*r*.2);x.lineTo(Math.cos(a)*r*.78,Math.sin(a)*r*.78)}x.stroke()}
   if(rim=='rainbow'){const cs=['r','o','y','g','b','v'];for(let i=0;i<6;i++){x.fillStyle=hcC(cs[i]);x.beginPath();x.moveTo(0,0);x.arc(0,0,r*.6,i*Math.PI/3,(i+1)*Math.PI/3);x.closePath();x.fill()}}
-  else{x.fillStyle=rim=='gold'||rim=='starrim'?hcC('y2'):paint||hcC('e');x.beginPath();x.arc(0,0,r*.5,0,7);x.fill()}
+  else{x.fillStyle=rim=='gold'||rim=='starrim'?hcC('y2'):paint||hcC('e');x.beginPath();x.arc(0,0,r*.53,0,7);x.fill();x.fillStyle=hcA('w',.28);x.beginPath();x.arc(0,0,r*.53,0,7);x.arc(0,0,r*.44,0,7,true);x.fill()}
   x.fillStyle=hcC(rim=='gold'?'y':rim=='rainbow'?'w':'e1');x.beginPath();x.arc(0,0,r*(rim=='rainbow'?.22:.38),0,7);x.fill();
   if(rim=='starrim')hcStarD(x,0,0,r*.36);
-  else{x.fillStyle=hcC(rim=='gold'?'y3':'e3');for(let i=0;i<5;i++){x.beginPath();x.arc(Math.cos(i*1.256)*r*.23,Math.sin(i*1.256)*r*.23,1.5*sc,0,7);x.fill()}}x.restore()}
-/* ground texture per world (drawn once) */
-const TEX={};
-function texFor(wi){if(TEX[wi])return TEX[wi];const W=HCW[wi],c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),r=rng(wi*99+7);
-  x.fillStyle=hcC(W.dirt);x.fillRect(0,0,128,128);x.fillStyle=hcC('k');
-  for(let i=0;i<90;i++){x.globalAlpha=.05+r()*.12;x.beginPath();x.ellipse(r()*128,r()*128,2+r()*6,1.5+r()*4,r()*3,0,7);x.fill()}
-  x.fillStyle=hcC('w');for(let i=0;i<40;i++){x.globalAlpha=.05+r()*.1;x.beginPath();x.arc(r()*128,r()*128,1+r()*2.5,0,7);x.fill()}
-  x.globalAlpha=1;return TEX[wi]=c}
-function hcProp(x,type,px,py,s,i){
-  if(type=='tree'){const h=(46+(i*37)%26)*s;x.fillStyle=hcC('n2');x.fillRect(px-3*s,py-h*.38,6*s,h*.4);x.fillStyle=hcC(i%2?'g2':'g3');x.beginPath();x.arc(px,py-h*.62,h*.3,0,7);x.arc(px-h*.18,py-h*.5,h*.22,0,7);x.arc(px+h*.18,py-h*.5,h*.22,0,7);x.fill();x.fillStyle=hcC('g');x.beginPath();x.arc(px-h*.08,py-h*.7,h*.14,0,7);x.fill()}
-  else if(type=='cactus'){const h=(40+(i*29)%24)*s;x.fillStyle=hcC('g3');rr(x,px-5*s,py-h,10*s,h,5*s);x.fill();rr(x,px-16*s,py-h*.7,8*s,h*.32,4*s);x.fill();rr(x,px-16*s,py-h*.46,14*s,7*s,3.5*s);x.fill();rr(x,px+8*s,py-h*.82,8*s,h*.36,4*s);x.fill();rr(x,px+2*s,py-h*.52,14*s,7*s,3.5*s);x.fill()}
-  else if(type=='pine'){const h=(52+(i*31)%26)*s;x.fillStyle=hcC('n2');x.fillRect(px-3*s,py-h*.2,6*s,h*.22);for(let k=0;k<3;k++){const yy=py-h*(.2+k*.25),ww=h*(.32-k*.07);x.fillStyle=hcC('g3');x.beginPath();x.moveTo(px-ww,yy);x.lineTo(px,yy-h*.36);x.lineTo(px+ww,yy);x.fill();x.fillStyle=hcC('w');x.beginPath();x.moveTo(px-ww*.4,yy-h*.22);x.lineTo(px,yy-h*.36);x.lineTo(px+ww*.4,yy-h*.22);x.fill()}}
-  else if(type=='palm'){const h=(70+(i*31)%30)*s,b=(i%2?1:-1)*12*s;x.strokeStyle=hcC('n2');x.lineWidth=6*s;x.lineCap='round';x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+b,py-h*.6,px+b*.6,py-h);x.stroke();x.lineCap='butt';
-    x.fillStyle=hcC(i%2?'g3':'g2');for(let k=0;k<6;k++){const a=k*1.05+.3;x.beginPath();x.moveTo(px+b*.6,py-h);x.quadraticCurveTo(px+b*.6+Math.cos(a)*h*.35,py-h-Math.sin(a)*h*.25-8*s,px+b*.6+Math.cos(a)*h*.5,py-h+h*.12);x.quadraticCurveTo(px+b*.6+Math.cos(a)*h*.25,py-h-4*s,px+b*.6,py-h);x.fill()}}
-  else if(type=='deadtree'){const h=(44+(i*23)%20)*s;x.strokeStyle=hcC('k');x.lineWidth=4*s;x.beginPath();x.moveTo(px,py);x.lineTo(px,py-h);x.moveTo(px,py-h*.6);x.lineTo(px-h*.3,py-h*.9);x.moveTo(px,py-h*.45);x.lineTo(px+h*.28,py-h*.75);x.stroke()}
-  else if(type=='lamp'){x.strokeStyle=hcC('k2');x.lineWidth=3*s;x.beginPath();x.moveTo(px,py);x.lineTo(px,py-60*s);x.lineTo(px+12*s,py-60*s);x.stroke();x.fillStyle=hcC('y');x.beginPath();x.arc(px+12*s,py-57*s,4*s,0,7);x.fill()}
-  else if(type=='antenna'){x.strokeStyle=hcC('e1');x.lineWidth=3*s;x.beginPath();x.moveTo(px,py);x.lineTo(px,py-50*s);x.stroke();x.fillStyle=hcC('r');x.beginPath();x.arc(px,py-52*s,4*s,0,7);x.fill()}}
-// a little flag on a pole (checkpoints: done = green)
-function hcFlag(x,px,py,sc,col,lab){x.strokeStyle=hcC('e1');x.lineWidth=4*sc;x.beginPath();x.moveTo(px,py);x.lineTo(px,py-90*sc);x.stroke();x.fillStyle=hcC(col);x.beginPath();x.moveTo(px,py-90*sc);x.lineTo(px+40*sc,py-78*sc);x.lineTo(px,py-66*sc);x.fill();
-  if(lab){x.fillStyle=hcC('w');x.strokeStyle=hcC('k');x.lineWidth=3*sc;x.font=`bold ${14*sc}px sans-serif`;x.strokeText(lab,px+20*sc,py-102*sc);x.fillText(lab,px+20*sc,py-102*sc)}}
+  else{x.fillStyle=hcC(rim=='gold'?'y3':'e3');for(let i=0;i<5;i++){x.beginPath();x.arc(Math.cos(i*1.256)*r*.23,Math.sin(i*1.256)*r*.23,1.7*sc,0,7);x.fill()}x.fillStyle=hcC(rim=='gold'?'y1':'w');x.beginPath();x.arc(0,0,r*.09,0,7);x.fill()}x.restore()}
+/* HERO-HILL: the pictures are HART's (62c-hill-art.js, the hillart part): the earth's texture, the roadside things, the flags */
+function texFor(wi){return HART.tex(wi,HC&&HC.wi==wi?HC.wx:'day')}
+// a little flag on a pole (checkpoints: done = green); its cloth waves, never in calm mode
+function hcFlag(x,px,py,sc,col,lab){HART.flag(x,px,py,sc,col,lab,HC&&!HC.calm?HC.t:0)}
 const HC_WX={day:null,dusk:['sc-dusk','sc-peach'],night:['sc-night','sc-night-1'],rain:['sc-stone','sc-blue'],snow:['sc-stone-2','sc-sky-1'],ash:['sc-rose-2','sc-stone'],dust:['sc-sand-2','sc-sun']};
 /* ---- the renderer (G-HC2, R-03 H1): on a software canvas the cost is the pixels touched each frame, so almost nothing is drawn
    as shapes per frame. Cached per drive and screen size (H.rc): the sky with its sun, moon or Earth and stars (copied only down to
@@ -898,105 +914,70 @@ const hcCan=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,
 function hcLayers(Wd,portrait){const a=portrait?1.45:1;
   return[[.07,Wd.far2,.5,130*a,.0028,.009,Wd.snowcap,1,0,[portrait?.4:.44,portrait?150:110,.0021,.007,.45]],
     [.18,Wd.far,.56,90*a,.0039,.012,Wd.id=='snow',1,0],[.35,Wd.mid,.6,64,.005,.013,0,1,1]]}
-function hcRC(H,W,Hh,dpr){let R=H.rc;if(R&&R.W===W&&R.Hh===Hh)return R;
-  const Wd=HCW[H.wi],portrait=Hh>W,sc=Math.min(Hh/470,W/(portrait?400:620))*1.05,wx=H.wx||'day',dark=wx=='night'||!!Wd.space;
-  R=H.rc={W,Hh,dpr,sc,portrait,base:portrait?.66:.62,dark,lay:hcLayers(Wd,portrait).map(l=>({l,c:null,t0:0})),chunks:new Map(),spr:{}};
-  // the sky is painted into the farthest layer's strip (it starts at the top of the screen); the sun, moon or Earth are drawn each frame
-  const cols=HC_WX[wx]||Wd.sky;R.lay[0].sky=cols;R.skyCols=cols;
-  // a cloud sprite
-  R.fore={c:null,t0:0};
-  const cl=hcCan(140*sc,60*sc),y=cl.getContext('2d');y.fillStyle=hcC(wx=='rain'||wx=='ash'?'e1':'w');y.beginPath();for(const[ox,oy,r]of[[30,34,22],[58,24,26],[86,30,24],[110,36,18],[64,40,22]]){y.moveTo((ox+r)*sc,oy*sc);y.arc(ox*sc,oy*sc,r*sc,0,7)}y.fill();R.cloud=cl;
+function hcRC(H,W,Hh,dpr){let R=H.rc;if(R&&R.W===W&&R.Hh===Hh)return R;const old=R;
+  // HERO-HILL: a bigger car on the screen (the camera looks further ahead instead: hcDraw); the strips are HART's: [0] the sky with
+  // the two far ranges, [1] the hills, [2] the near hills, each at hcLayers' own parallax, one period plus a screen wide
+  const Wd=HCW[H.wi],portrait=Hh>W,sc=Math.min(Hh/410,W/(portrait?350:540))*1.05,wx=H.wx||'day';
+  R=H.rc={W,Hh,dpr,sc,portrait,base:portrait?.66:.64,lay:hcLayers(Wd,portrait).map((l,i)=>({l,i,par:l[0],sky:i==0,c:null,top:0})),chunks:new Map(),spr:{},fore:{c:null}};
+  R.skyCols=HC_WX[wx]||Wd.sky;HART.back(R,H);if(old)HART.rescale(old,R); // a step of the pixel scale keeps the pictures (scaled)
   return R}
-// a layer strip: twice the screen wide, cropped to the layer's band; t0 is the layer position at its left edge
-function hcStrip(R,H,q,camX){const [par,col,yb,amp,f1,f2,cap,alpha,props,pre]=q.l,sc=R.sc,W=R.W,Hh=R.Hh;
-  const left=(q.t0-camX*par)*sc;if(q.c&&left<=0&&left+q.c.width>=W)return left;
-  q.t0=camX*par-(W*.5)/sc;const top=q.sky?0:Math.max(0,Math.floor(Hh*yb-amp*1.3*sc-(props?90*sc:0))),bot=q.bot=props?Hh:Math.min(Hh,Math.ceil(Hh*yb+amp*.25*sc+60*sc));q.top=top;
-  const c=q.c&&q.c.width===Math.ceil(W*2)&&q.c.height===Math.max(1,bot-top)?q.c:hcCan(W*2,bot-top),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
-  if(q.sky){const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,hcC(q.sky[0]));g.addColorStop(1,hcC(q.sky[1]));x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
-    if(R.dark){x.fillStyle=hcC('w');for(let t=Math.ceil(q.t0/23)*23;t<q.t0+c.width/sc;t+=23){const hsh=Math.abs(Math.sin(t*12.9898)*43758.5453)%1;if(hsh>.5)continue;x.globalAlpha=.4+hsh;const z=(1+(hsh*6|0)%3*.5)*R.dpr;x.fillRect((t-q.t0)*sc,hsh*2*Hh*.55,z,z)}x.globalAlpha=1}}
-  if(pre){const [yb2,amp2,g1,g2,al2]=pre,ph=new Path2D();ph.moveTo(0,c.height);for(let sx=0;sx<=c.width+12;sx+=8){const t=q.t0*.6+sx/sc;ph.lineTo(sx,Hh*yb2-(Math.abs(Math.sin(t*g1))*amp2+Math.sin(t*g2)*amp2*.25)*sc)}
-    ph.lineTo(c.width,c.height);ph.closePath();x.globalAlpha=al2;x.fillStyle=hcC(col);x.fill(ph);x.globalAlpha=1;
-    const hz2=x.createLinearGradient(0,Hh*yb2-amp2*sc,0,c.height);hz2.addColorStop(0,hcA(R.skyCols[1],.15));hz2.addColorStop(1,hcA(R.skyCols[1],.55));x.fillStyle=hz2;x.fill(ph)}
-  const yf=props?(t=>Hh*yb-(Math.sin(t*f1)*55+Math.sin(t*f2+1)*25)*sc):(t=>Hh*yb-(Math.abs(Math.sin(t*f1))*amp+Math.sin(t*f2)*amp*.25)*sc);
-  const pts=[],path=new Path2D();path.moveTo(0,c.height);
-  for(let sx=0;sx<=c.width+12;sx+=8){const y=yf(q.t0+sx/sc)-top;pts.push([sx,y]);path.lineTo(sx,y)}path.lineTo(c.width,c.height);path.closePath();
-  x.globalAlpha=alpha;x.fillStyle=hcC(col);x.fill(path);x.globalAlpha=1;
-  // depth: the farther the layer, the more it fades toward the sky near its foot; a light rim along the ridge
-  const sk=R.skyCols[1],y0=Math.max(0,Math.min(c.height-1,Hh*yb-amp*sc-top)),hz=x.createLinearGradient(0,y0,0,c.height);
-  hz.addColorStop(0,hcA(sk,par<.1?.12:0));hz.addColorStop(1,hcA(sk,par<.1?.5:par<.3?.35:.12));x.fillStyle=hz;x.fill(path);
-  x.strokeStyle=hcA('w',R.dark?.12:.3);x.lineWidth=2.5*sc;x.beginPath();pts.forEach(([px,py],i)=>i?x.lineTo(px,py+1.2*sc):x.moveTo(px,py+1.2*sc));x.stroke();
-  if(cap){x.fillStyle=hcC('w');for(let i=1;i<pts.length-1;i++){const[px,py]=pts[i];if(py<pts[i-1][1]&&py<=pts[i+1][1]&&py+top<Hh*yb-amp*.75*sc){x.beginPath();x.moveTo(px-20*sc,py+18*sc);x.lineTo(px,py);x.lineTo(px+20*sc,py+18*sc);x.fill()}}}
-  if(props){const Wd=HCW[H.wi];for(let i=Math.floor(q.t0/150)-1;i<(q.t0+c.width/sc)/150+1;i++){const t=i*150+((i*73)%60);if((i*7)%3==0)continue;hcProp(x,Wd.prop,(t-q.t0)*sc,yf(t)-top,sc*.8,i)}
-    x.fillStyle=hcC('k');x.globalAlpha=.08;x.fillRect(0,c.height*.55,c.width,c.height*.45);x.globalAlpha=1}
-  q.c=c;return(q.t0-camX*par)*sc}
-// G-HC3: the foreground strip: tufts, stones and mounds at the bottom edge, passing faster than the road (twice the screen wide,
-// drawn again only when the camera has moved past it)
-function hcFore(R,H,camX){const q=R.fore,sc=R.sc,W=R.W,Hh=R.Hh,par=1.25,Wd=HCW[H.wi];
-  const left=(q.t0-camX*par)*sc;if(q.c&&left<=0&&left+q.c.width>=W)return left;
-  q.t0=camX*par-(W*.5)/sc;const bh=Math.ceil(Math.min(Hh*.12,64*sc)),c=q.c&&q.c.width===Math.ceil(W*2)&&q.c.height===bh?q.c:hcCan(W*2,bh),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
-  const grass=Wd.id=='meadow'||Wd.id=='jungle',dark=hcA('k',R.dark?.35:.2),tuft=hcC(Wd.top2);
-  for(let i=Math.floor(q.t0/90)-1;i<(q.t0+c.width/sc)/90+1;i++){const hsh=Math.abs(Math.sin(i*12.9898)*43758.5453)%1;if(hsh<.3)continue;const px=(i*90+hsh*50-q.t0)*sc,r=(14+hsh*20)*sc;
-    x.fillStyle=dark;x.beginPath();x.ellipse(px,c.height+r*.2,r*1.4,r,0,Math.PI,0);x.fill();
-    if(grass||Wd.id=='snow'){x.fillStyle=Wd.id=='snow'?hcC('w2'):tuft;for(let k=-2;k<=2;k++){const bx=px+k*r*.45,ty=c.height-r*(.7-Math.abs(k)*.14);x.beginPath();x.moveTo(bx-3*sc,c.height-r*.25);x.lineTo(bx+k*2*sc,ty);x.lineTo(bx+3*sc,c.height-r*.25);x.fill()}}
-    else{x.fillStyle=hcA('w',.18);x.beginPath();x.ellipse(px-r*.4,c.height-r*.55,r*.35,r*.18,-.3,0,7);x.fill()}}
-  q.c=c;return(q.t0-camX*par)*sc}
-// a ground chunk: everything on the road that never moves, drawn once
-function hcChunk(R,H,k){let ch=R.chunks.get(k);if(ch)return ch;const C=H.C,Wd=HCW[H.wi],sc=R.sc,x0=k*HC_CW,x1=x0+HC_CW;
-  const gH=w0=>{const i=hcIx(C,w0);if(C.fl[i]&4){const b=C.bridges.find(q=>w0>=q.x0&&w0<=q.x1);if(b){const u=Math.min(1,(w0-b.x0)/40,(b.x1-w0)/40);return b.y-90*Math.max(0,u)}}return hcH(C,w0)};
-  let lo=1e9,hi=-1e9;for(let w0=x0-40;w0<=x1+40;w0+=10){const v=hcH(C,w0);lo=Math.min(lo,gH(w0),v);hi=Math.max(hi,v)}
-  const top=hi+180,bot=lo-240,c=hcCan(HC_CW*sc+2,(top-bot)*sc),x=c.getContext('2d'),X=w0=>(w0-x0)*sc,Y=y=>(top-y)*sc,DY=34*sc,hd=DY/2;
-  const pts=[];for(let w0=x0-30;w0<=x1+30;w0+=5)pts.push([X(w0),Y(gH(w0)),w0]);
-  x.beginPath();x.moveTo(pts[0][0],c.height+2);for(const[px,py]of pts)x.lineTo(px,py+hd);x.lineTo(pts[pts.length-1][0],c.height+2);x.closePath();
-  const pat=x.createPattern(texFor(H.wi),'repeat');try{pat.setTransform(new DOMMatrix().translateSelf(-x0*sc,top*sc).scaleSelf(sc*1.2,sc*1.2))}catch(e){}x.fillStyle=pat;x.fill();
-  x.fillStyle=hcC('k');x.globalAlpha=.12;x.fillRect(0,Y(lo)-20*sc,c.width,c.height);x.globalAlpha=1;
-  const wcol=hcC(Wd.water),wtop=hcC(Wd.pit=='lava'?'y':Wd.pit=='crater'?'e3':'c1');
-  const pool=(a,b,t,u)=>{if(b<x0-40||a>x1+40)return;x.fillStyle=wcol;x.fillRect(X(a),Y(t),(b-a)*sc,(t-u)*sc);x.strokeStyle=wtop;x.lineWidth=3*sc;x.beginPath();x.moveTo(X(a),Y(t));x.lineTo(X(b),Y(t));x.stroke();
-    x.fillStyle=hcA('w',.35);for(let w0=a+14;w0<b-10;w0+=46)x.fillRect(X(w0),Y(t)+5*sc,18*sc,2*sc)};
-  for(const p of C.pits)if(Wd.pit!='crater')pool(p.x0+4,p.x1-4,p.y-p.d*.5,p.y-p.d);
-  for(const b of C.bridges)pool(b.x0+20,b.x1-20,b.y-60,b.y-95);
-  x.lineJoin='round';const road=(w,col,dy)=>{x.lineWidth=w;x.strokeStyle=col;x.beginPath();let pen=false;for(const[px,py,w0]of pts){if(C.fl[hcIx(C,w0)]&5){pen=false;continue}pen?x.lineTo(px,py+dy):x.moveTo(px,py+dy);pen=true}x.stroke()};
-  // GFX-1: stones and pebbles in the earth (lit from the top left), then a dark lip just under the road so the top reads as a ledge
-  {const st=hcC(Wd.space?'e1':'e2'),hi=hcA('w',.35),sh=hcA('k',.18);for(let w0=Math.ceil((x0-40)/37)*37;w0<x1+40;w0+=37){const hs=Math.abs(Math.sin(w0*.0731)*43758.5453)%1;if(hs<.35)continue;
-    const gy=hcH(C,w0),d=30+hs*hs*170,r=(4+hs*9)*sc,px=X(w0+hs*20),py=Y(gy-d);if(py>c.height+r)continue;
-    x.fillStyle=sh;x.beginPath();x.ellipse(px+r*.2,py+r*.25,r*1.15,r*.8,0,0,7);x.fill();x.fillStyle=st;x.beginPath();x.ellipse(px,py,r*1.1,r*.75,0,0,7);x.fill();x.fillStyle=hi;x.beginPath();x.ellipse(px-r*.35,py-r*.3,r*.4,r*.22,-.3,0,7);x.fill()}}
-  road(DY+7*sc,hcA('k',.28),4*sc);
-  road(DY,hcC(Wd.top),0);road(5*sc,hcA('w',.45),-hd+2*sc);road(3*sc,hcC(Wd.top2),hd);
-  for(const s of C.soft){if(s.x1<x0-30||s.x0>x1+30)continue;const so=SOFT[s.k];x.strokeStyle=hcC(so.c);x.lineWidth=DY*.9;x.beginPath();let pen=false;for(let w0=Math.max(s.x0,x0-30);w0<=Math.min(s.x1,x1+30);w0+=6){if(C.fl[hcIx(C,w0)]&1){pen=false;continue}const py=Y(hcH(C,w0));pen?x.lineTo(X(w0),py):x.moveTo(X(w0),py);pen=true}x.stroke();
-    x.fillStyle=hcC(so.c2);for(let w0=s.x0+20;w0<s.x1;w0+=45)if(w0>x0-20&&w0<x1+20){x.beginPath();x.arc(X(w0),Y(hcH(C,w0))-4*sc,3.4*sc,0,7);x.fill()}
-    const mx=(s.x0+s.x1)/2;if(mx>=x0&&mx<x1){x.fillStyle=hcC(s.k=='ice'?'b3':'w');x.font=`bold ${13*sc}px sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(so.label,X(mx),Y(hcH(C,mx)+46))}}
-  for(const f of C.fords)pool(f.x0,f.x1,f.y,f.y-30);
-  for(const b of C.bridges){if(b.x1<x0-30||b.x0>x1+30)continue;x.fillStyle=hcC('n2');x.fillRect(X(b.x0),Y(b.y)-hd*.4,(b.x1-b.x0)*sc,hd*.9);x.fillStyle=hcC('n');for(let w0=b.x0;w0<b.x1;w0+=24)x.fillRect(X(w0)+1,Y(b.y)-hd*.4,22*sc-2,hd*.5);
-    x.strokeStyle=hcC('n3');x.lineWidth=4*sc;const n=Math.max(1,Math.round((b.x1-b.x0)/120));for(let j=0;j<=n;j++){const w0=b.x0+(b.x1-b.x0)*j/n;x.beginPath();x.moveTo(X(w0),Y(b.y)+hd*.5);x.lineTo(X(w0),Y(b.y)-46*sc);x.stroke()}
-    x.lineWidth=2*sc;x.beginPath();x.moveTo(X(b.x0),Y(b.y)-42*sc);x.quadraticCurveTo(X((b.x0+b.x1)/2),Y(b.y)-30*sc,X(b.x1),Y(b.y)-42*sc);x.stroke()}
-  for(const r of C.rocks){if(r.x1<x0-40||r.x0>x1+40)continue;const bx=X((r.x0+r.x1)/2),by=Y(r.y),rw=(r.x1-r.x0)/2*sc,rh=r.h*sc;x.fillStyle=hcC(Wd.space?'e':'e2');x.beginPath();x.ellipse(bx,by,rw*1.05,rh+3*sc,0,Math.PI,0);x.fill();
-    x.fillStyle=hcC(Wd.space?'e1':'e');x.beginPath();x.ellipse(bx-rw*.25,by-rh*.45,rw*.45,rh*.4,0,0,7);x.fill();if(Wd.id=='snow'){x.fillStyle=hcC('w');x.beginPath();x.ellipse(bx,by-rh*.85,rw*.6,rh*.25,0,Math.PI,0);x.fill()}}
-  if(Wd.id=='meadow'||Wd.id=='jungle'){x.fillStyle=hcC(Wd.top2);for(let w0=Math.ceil((x0-10)/22)*22;w0<x1+10;w0+=22){if(C.fl[hcIx(C,w0)]||C.sk[hcIx(C,w0)])continue;const px=X(w0),py=Y(hcH(C,w0))-hd+2*sc,t=(8+(Math.abs(Math.sin(w0*.37))*9))*sc;
-    x.beginPath();x.moveTo(px-4*sc,py);x.lineTo(px+((w0/22)%2?2:-2)*sc,py-t);x.lineTo(px+1*sc,py);x.lineTo(px+5*sc,py-t*.65);x.lineTo(px+5*sc,py);x.fill()}}
-  if(Wd.prop)for(let i=Math.floor((x0-120)/230);i<(x1+120)/230;i++){if((i*13)%5<2)continue;const w0=i*230+((i*57)%90);if(w0<200||C.fl[hcIx(C,w0)]||C.fl[hcIx(C,w0+60)]||C.fl[hcIx(C,w0-60)])continue;hcProp(x,Wd.prop,X(w0),Y(hcH(C,w0))-hd+2*sc,sc*1.15,i+3)}
-  ch={c,top,bot};R.chunks.set(k,ch);
-  for(const kk of R.chunks.keys())if(kk<k-6||kk>k+6)R.chunks.delete(kk);
-  return ch}
+// a layer strip (HART.strip): made once, placed for the camera; q.top moves a little with the camera's height
+function hcStrip(R,H,q,camX){return HART.strip(R,H,q,camX)}
+// G-HC3: the foreground strip: the world's plants and stones at the bottom edge, passing faster than the road (HART.fore)
+function hcFore(R,H,camX){return HART.fore(R,H,camX)}
+// a ground chunk: everything on the road that never moves, drawn once (HART.chunk)
+function hcChunk(R,H,k){return HART.chunk(R,H,k)}
 // small sprites (drawn once per screen size): a soft dot per colour, a bolt, a fuel can, the car body and its wheel
-function hcDot(R,col){const k='d'+col;if(R.spr[k])return R.spr[k];const c=hcCan(32,32),x=c.getContext('2d');x.fillStyle=hcC(col);x.beginPath();x.arc(16,16,15,0,7);x.fill();return R.spr[k]=c}
+function hcDot(R,col){return HART.bit(R,'dot',col)}
 function hcSpr(R,k,w,h,draw){if(R.spr[k])return R.spr[k];const c=hcCan(w,h);draw(c.getContext('2d'),c.width,c.height);return R.spr[k]=c}
-function hcBody(R,H){const P=hcPetSpr(),k='body'+H.veh+H.paint+(H.top||'')+(P&&P.c?1:0);if(R.spr[k])return R.spr[k];const V=VEH[H.veh]||VEH.jeep,sc=R.sc,w=(V.L+160)*sc,h=170*sc;
-  const c=hcCan(w,h);drawVehicle(c.getContext('2d'),H.veh,c.width/2,h*.6,0,sc,H.paint,null,null,0,{top:H.top});c.ox=c.width/2;c.oy=h*.6;
-  return R.spr[k]=typeof JFX!='undefined'?JFX.ink(c,Math.max(1.5,2.4*sc),{mix:.68}):c}
-// the sun (or the moon, or the Earth seen from the Moon) and the clouds, just after the sky
-function hcSun(x,R,wx,Wd){const H=HC,W=R.W,Hh=R.Hh,sc=R.sc,T=H.calm?0:H.t;
-  if(Wd.space){const ex=W*.8,ey=Hh*.17,er=34*sc;x.fillStyle=hcC('b');x.beginPath();x.arc(ex,ey,er,0,7);x.fill();x.fillStyle=hcC('g');x.beginPath();x.ellipse(ex-er*.3,ey-er*.2,er*.35,er*.5,.4,0,7);x.ellipse(ex+er*.4,ey+er*.3,er*.3,er*.25,0,0,7);x.fill();return}
-  if(R.dark){x.fillStyle=hcC('m');x.beginPath();x.arc(W*.82,Hh*.15,26*sc,0,7);x.fill();x.fillStyle=hcC(R.skyCols[0]);x.beginPath();x.arc(W*.82+10*sc,Hh*.15-6*sc,24*sc,0,7);x.fill()}
-  else if(wx!='rain'&&wx!='ash'){const sx0=W*.84,sy0=Hh*.14,r0=40*sc;x.fillStyle=hcA(wx=='dusk'?'o1':'y1',.5);x.beginPath();x.arc(sx0,sy0,r0*1.6,0,7);x.fill();x.fillStyle=hcC(wx=='dusk'?'o':'y');x.beginPath();x.arc(sx0,sy0,r0,0,7);x.fill()}
-  x.globalAlpha=wx=='night'?.25:.9;for(let i=0;i<5;i++){const px=((i*420-H.camX*.08*sc-T*12*R.dpr)%(W+300)+W+300)%(W+300)-150;x.drawImage(R.cloud,Math.round(px),Math.round(Hh*(.06+(i%3)*.08)))}x.globalAlpha=1}
+// the car body; GFX-PET: with the rig, the back layer (.front: the front layer, .seat: the driver's [x, y, r] in body units)
+function hcBody(R,H){const rig=typeof PETRIG!='undefined',P=rig?null:hcPetSpr(),k='body'+H.veh+H.paint+(H.top||'')+(P&&P.c?1:0)+(rig?'r':'');if(R.spr[k])return R.spr[k];const V=VEH[H.veh]||VEH.jeep,sc=R.sc,w=(V.L+160)*sc,h=170*sc;
+  const c=hcCan(w,h);HC_CUT=rig?{}:null;try{drawVehicle(c.getContext('2d'),H.veh,c.width/2,h*.6,0,sc,H.paint,null,null,0,{top:H.top})}finally{var cut=HC_CUT;HC_CUT=null}
+  const ink=b=>{b.ox=c.width/2;b.oy=h*.6;return typeof JFX!='undefined'?JFX.ink(b,Math.max(1.5,2.4*sc),{mix:.68}):b};
+  if(!cut||!cut.back)return R.spr[k]=ink(c);
+  const b=ink(cut.back);b.front=ink(c);b.seat=cut.seat;return R.spr[k]=b}
+// GFX-PET: the driver, the child's pet rig (59c-petrig.js), in the window: it leans with the tilt and against the gas and brake,
+// throws its arms up in the air (surprised in a flip), squashes on a landing, says oops on a crash and cheers at the flag
+function hcDriver(H,R,dt){const b=hcBody(R,H),st=b.seat;if(!st||typeof PETRIG=='undefined')return null;
+  const px=Math.round(4.4*st[2]*R.sc);if(!H.rig||Math.abs(H.rig.px-px)>px*.15){H.rig=PETRIG.make({px,ink:[Math.max(1,px/70),'--ill-ink',.7]});H.rig.px=px}
+  const g=H.rig,ang=hcAng(H),air=H.air>.15&&H.crashT<=0;
+  if(H.wasUp&&!air&&H.crashT<=0){g.land(H.sq||.5);if((H.sq||0)>.6)g.face('surprised',.4)}H.wasUp=air;
+  if(H.result=='win')g.set('cheer');else if(H.crashT>0)g.set('oops');
+  else if(air){g.set(Math.abs(H.airRot)>2.4?'fall':'jump',.3);if(H.air>.8&&Math.abs(H.airRot)<2.4)g.face('cheer',.2)}
+  else g.set('steer',Math.max(-1,Math.min(1,ang*1.6+(H.brake&&(H.speed||0)>30?.45:0)-(H.gas?.35:0))));
+  g.look(1,air?.5:-Math.max(-.6,Math.min(.6,ang*1.5)));g.update(dt,H.calm);return g}
+// the driver between the body's two layers, in the body's frame (canvas pixels, origin at the body's origin): a little bigger than
+// the old still picture, so head and shoulders fill the window and its face reads
+function hcDriverDraw(x,b,g,sc){const[cx,cy,r]=b.seat,q=hcSeatBox(b.seat);x.save();x.beginPath();x.rect(q[0]*sc,q[1]*sc,(q[2]-q[0])*sc,(q[3]-q[1])*sc);x.clip();g.draw(x,cx*sc,(cy+r*1.9)*sc,r*4.4*sc);x.restore()}
+// HERO-HILL: the 2D look's car as one picture: the body's back layer, the driver, the front layer, put together every other frame
+// (copies 1:1 and the rig's parts at 30 a second), so a frame turns one picture with the car's tilt, not three
+function hcCarPic(R,H,body,sc){if(!body.front)return body;let c=R.carc;if(!c||c.width!=body.width||c.height!=body.height||R.carB!==body){c=R.carc=hcCan(body.width,body.height);R.carB=body;R.carN=0}
+  if(R.carN++%2)return c;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(body,0,0);
+  if(H.rig&&H.rig.ready){x.save();x.translate(body.ox,body.oy);hcDriverDraw(x,body,H.rig,sc);x.restore()}x.drawImage(body.front,0,0);return c}
+// the sun with its glow (or the moon, or the Earth seen from the Moon) and the drifting clouds, just after the sky's strip
+function hcSun(x,R,wx,Wd){const H=HC,W=R.W,Hh=R.Hh,sc=R.sc,T=H.calm?0:H.t,sn=R.sun===undefined?(R.sun=HART.sun(R.A,sc)):R.sun;
+  if(sn)x.drawImage(sn.c,Math.round(W*sn.x-sn.c.width/2),Math.round(Hh*sn.y-sn.c.height/2));
+  const cl=HART.clouds(R);if(!cl)return;x.globalAlpha=cl.al;
+  for(let i=0;i<5;i++){const a=cl.at[i],p=hcCloudAt(H,R,a,i,T);x.drawImage(cl.c,a[0],a[1],a[2],a[3],Math.round(p[0]),Math.round(p[1]),a[2],a[3])}x.globalAlpha=1}
+// where cloud i (a: its box in the clouds' canvas) is at time T: each drifts at its own speed and moves a little with the camera
+const hcCloudAt=(H,R,a,i,T)=>{const sp=R.W+a[2]+60*R.sc;return[(((i*.23+.07)*sp-H.camX*(.03+(i%2)*.025)*R.sc-T*(5+(i%3)*4)*R.dpr)%sp+sp)%sp-a[2],R.Hh*(.03+((i*7)%5)*.05)]};
 function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2,ang=hcAng(H);
   if(Math.abs(x.canvas.width-x.canvas.clientWidth*dpr)>2)H.size();
-  const R=hcRC(H,W,Hh,dpr),sc=R.sc,sp=H.speed||0,T=H.calm?0:H.t;
-  if(H.camX==null){H.camX=cx;H.camY=cy}
-  H.camX+=(cx+W*.1/sc-H.camX)*.09;H.camY+=(cy+30-H.camY)*.07;if(H.shake>0)H.shake-=1/60;
-  const sh=H.shake>0&&!H.calm?Math.round((Math.random()-.5)*14*H.shake*dpr):0;
-  const SX=wxp=>(wxp-H.camX)*sc+W*.38+sh,SY=wy=>Hh*R.base-(wy-H.camY)*sc+sh,WX=sx=>(sx-W*.38)/sc+H.camX;H.sk=sc;H.sx0=W*.38+sh;H.sy0=Hh*R.base+sh;
-  {const now=performance.now(),fdt=H.lastF?(now-H.lastF)/1000:0;H.lastF=now;if(typeof JFX!='undefined'){H.fxp=H.fxp||JFX.pool(30);H.fxp.frame(fdt);H.pcap=H.fxp.cap}
-   const gas=!!H.gas;if(gas&&!H.gas0&&(H.speed||0)<80&&!H.calm)H.ant=.16;H.gas0=gas;H.ant=Math.max(0,(H.ant||0)-fdt)}
+  const R=hcRC(H,W,Hh,dpr),sc=R.sc,sp=H.speed||0,T=H.calm?0:H.t,glOn=!!(H.gl&&!H.gl.off);
+  if(H.camX==null){H.camX=cx;H.camY=cy;H.zm=1;H.ld=0;H.pit=0;H.sus=[0,0,0,0]}
+  const now=performance.now(),fdt=H.lastF?Math.min(.1,(now-H.lastF)/1000):0,f60=fdt*60;H.lastF=now;
+  // HERO-HILL: the camera looks further ahead the faster the car goes; the 3D look also steps back a little at speed and in the
+  // air (the 2D look copies its cached pictures 1:1, so it keeps its scale). Calm mode: a steady camera
+  {const u=Math.min(1,sp/(H.maxV*1.05));H.ld+=((H.calm?.35:u)-H.ld)*Math.min(1,.04*f60);H.zm+=((glOn&&!H.calm?1-.15*u-(H.air>.3?.04:0):1)-H.zm)*Math.min(1,.035*f60)}
+  H.camX+=(cx+W*(.07+.13*H.ld)/sc-H.camX)*Math.min(1,.09*f60);H.camY+=(cy+30-H.camY)*Math.min(1,.07*f60);if(H.shake>0)H.shake-=1/60;
+  const sh=H.shake>0&&!H.calm?Math.round((Math.random()-.5)*14*H.shake*dpr):0,zm=glOn?H.zm:1,zs=sc*zm;
+  const SX=wxp=>(wxp-H.camX)*sc+W*.38+sh,SY=wy=>Hh*R.base-(wy-H.camY)*sc+sh,WX=sx=>(sx-W*.38)/zs+H.camX;H.sk=zs;H.sx0=W*.38+sh;H.sy0=Hh*R.base+sh;
+  {if(typeof JFX!='undefined'){H.fxp=H.fxp||JFX.pool(30);H.fxp.frame(fdt);H.pcap=H.fxp.cap}
+   const gas=!!H.gas;if(gas&&!H.gas0&&(H.speed||0)<80&&!H.calm)H.ant=.16;H.gas0=gas;H.ant=Math.max(0,(H.ant||0)-fdt);hcDriver(H,R,fdt);
+   // the suspension, drawing only: each wheel hangs down in the air and springs back on the ground; the body squats on the gas
+   // and dips on the brake (H.pit). None of it in calm mode
+   const su=H.sus,dn=H.calm?0:1;for(let j=0;j<2;j++){const wh=j?H.w2:H.w1,tg=wh.g?0:6*dn;su[j+2]+=((tg-su[j])*170-su[j+2]*15)*fdt;su[j]=Math.max(-4,Math.min(8,su[j]+su[j+2]*fdt))}
+   H.pit+=((H.calm||!(H.w1.g||H.w2.g)?0:H.brake&&sp>40?.055:H.gas&&H.fuel>0?-.04*(1-Math.min(1,sp/H.maxV)*.6):0)-H.pit)*Math.min(1,.14*f60)}
   // GL-01: the 3D look draws the sky, ranges, ground and car on its own canvas; this one is cleared and carries the rest
   const gl=!!(H.gl&&!H.gl.off&&hcGlFrame(H,W,Hh,dpr,sh)),left=WX(0)-80,right=WX(W)+80;
   if(typeof FPS!='undefined')FPS.tag=gl?'3D':'2D'; // GL-01: the speed box says which look is drawing
@@ -1005,61 +986,65 @@ function hcDraw(x,W,Hh,dpr){const H=HC,C=H.C,Wd=HCW[H.wi],wx=H.wx||'day',cx=(H.w
   // sky, clouds, parallax strips
   for(const q of R.lay){const l=hcStrip(R,H,q,H.camX);x.drawImage(q.c,Math.round(l),q.top);if(q.sky)hcSun(x,R,wx,Wd)}
   // the ground: cached chunks, and plain earth under them
-  const dirt=hcC(Wd.dirt2);
+  const dirt=HART.css(HART.mx(R.A.tone(Wd.dirt),'k',.5));
   for(let k=Math.floor(WX(0)/HC_CW);k<=Math.floor(WX(W)/HC_CW);k++){const ch=hcChunk(R,H,k),px=Math.round(SX(k*HC_CW)),py=Math.round(SY(ch.top));x.drawImage(ch.c,px,py);
     const yb=py+ch.c.height;if(yb<Hh){x.fillStyle=dirt;x.fillRect(px,yb-1,ch.c.width,Hh-yb+1)}}}
   x.textAlign='center';x.textBaseline='middle';
+  // the 3D look's step back: the small things on this canvas are drawn through the same zoom, about the camera's point
+  if(zm!==1)x.setTransform(zm,0,0,zm,(W*.38+sh)*(1-zm),(Hh*R.base+sh)*(1-zm));
   if(gl)hcGlLabels(x,H,SX,SY,left,right,sc);
   // checkpoints, the finish, the best
   C.cps.forEach((cpx,k)=>{if(!k||cpx<left||cpx>right)return;hcFlag(x,SX(cpx),SY(hcH(C,cpx)),sc,k<=H.cpi?'g':'o',C.endless?Math.round((cpx-60)/20)+' m':'')});
   if(H.best>5){const bx=60+H.best*20;if(bx>left&&bx<right)hcFlag(x,SX(bx),SY(hcH(C,bx)),sc*1.2,'y','Best')}
   if(H.dayX&&H.dayX>left&&H.dayX<right)hcFlag(x,SX(H.dayX),SY(hcH(C,H.dayX)),sc*1.3,H.dayHit?'g':'y','Today');
-  if(C.fin!=null&&C.fin>left&&C.fin<right+200){const fin=hcSpr(R,'fin',120*sc,200*sc,(y,w,h)=>{const s=sc,px=w/2,ht=150*s;y.fillStyle=hcC('e1');y.fillRect(px-50*s,h-ht,8*s,ht);y.fillRect(px+42*s,h-ht,8*s,ht);
-      for(let r=0;r<2;r++)for(let c=0;c<10;c++){y.fillStyle=hcC((r+c)%2?'k':'w');y.fillRect(px-50*s+c*10*s,h-ht-20*s+r*10*s,10*s,10*s)}
-      y.fillStyle=hcC('r');rr(y,px-46*s,h-ht-48*s,92*s,26*s,6*s);y.fill();y.fillStyle=hcC('w');y.font=`bold ${17*s}px sans-serif`;y.textAlign='center';y.textBaseline='middle';y.fillText('FINISH',px,h-ht-35*s)});
-    x.drawImage(fin,Math.round(SX(C.fin)-fin.width/2),Math.round(SY(hcH(C,C.fin))-fin.height))}
+  if(C.fin!=null&&C.fin>left&&C.fin<right+200){const fin=HART.spr(R,'gate',150,220);x.drawImage(fin,Math.round(SX(C.fin)-fin.width/2),Math.round(SY(hcH(C,C.fin))-fin.height))}
   // pick-ups
-  const can=hcSpr(R,'fuel',56*sc,56*sc,(y,w,h)=>{const px=w/2,py=h/2,s=sc;y.fillStyle=hcA('y',.35);y.beginPath();y.arc(px,py,26*s,0,7);y.fill();y.fillStyle=hcC('r2');rr(y,px-12*s,py-14*s,24*s,30*s,4*s);y.fill();
-    y.fillStyle=hcC('y');y.font=`bold ${14*s}px sans-serif`;y.textAlign='center';y.textBaseline='middle';y.fillText('F',px,py+2*s);y.strokeStyle=hcC('r3');y.lineWidth=3*s;y.beginPath();y.moveTo(px-6*s,py-14*s);y.lineTo(px-6*s,py-20*s);y.lineTo(px+6*s,py-20*s);y.stroke()});
-  for(let k=0;k<C.fuel.length;k++){const fx=C.fuel[k];if(fx<left||fx>right||H.took.has('f'+k))continue;x.drawImage(can,Math.round(SX(fx)-can.width/2),Math.round(SY(hcH(C,fx)+H.R+22+Math.sin(T*3)*4)-can.height/2))}
+  const can=HART.spr(R,'can',60,60);
+  for(let k=0;k<C.fuel.length;k++){const fx=C.fuel[k];if(fx<left||fx>right||H.took.has('f'+k))continue;x.drawImage(can,Math.round(SX(fx)-can.width/2),Math.round(SY(hcH(C,fx)+H.R+24+Math.sin(T*3)*4)-can.height/2))}
   if(H.A.ball)for(let k=0;k<C.balloons.length;k++){const bx=C.balloons[k];if(bx<left||bx>right||H.took.has('a'+k))continue;hcBalloons(x,SX(bx),SY(hcH(C,bx)+60+Math.sin(T*2)*6),sc)}
-  for(const z of C.looks){if(z.x1<left||z.x0>right)continue;const on=H.stopped,lk=hcSpr(R,'look'+(on?1:0),120*sc,120*sc,(y,w,h)=>{const s=sc,px=w/2;y.fillStyle=hcC('n2');y.fillRect(px-4*s,h-70*s,8*s,70*s);
-      y.fillStyle=hcC(on?'g3':'b2');rr(y,px-52*s,h-112*s,104*s,44*s,8*s);y.fill();y.fillStyle=hcC('w');y.font=`bold ${16*s}px sans-serif`;y.textAlign='center';y.textBaseline='middle';y.fillText('LOOKOUT',px,h-90*s)});
-    x.fillStyle=hcA(on?'g':'b',.35);for(let q=z.x0;q<z.x1;q+=20){const a=SX(q),b=SY(hcH(C,q)),c=SX(q+12),d=SY(hcH(C,q+12));x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineTo(c,d+6*sc);x.lineTo(a,b+6*sc);x.fill()}
+  for(const z of C.looks){if(z.x1<left||z.x0>right)continue;const on=H.stopped,lk=HART.spr(R,'sign',130,130,on);
+    x.fillStyle=hcA(on?'g':'b',.4);for(let q=z.x0;q<z.x1;q+=20){const a=SX(q),b=SY(hcH(C,q)),c=SX(q+12),d=SY(hcH(C,q+12));x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.lineTo(c,d+6*sc);x.lineTo(a,b+6*sc);x.fill()}
     const mx=(z.x0+z.x1)/2;x.drawImage(lk,Math.round(SX(mx)-lk.width/2),Math.round(SY(hcH(C,mx))-lk.height))}
-  for(let k=0;k<C.stars.length;k++){const s=C.stars[k];if(s.x<left||s.x>right||H.took.has('s'+k))continue;hcStarD(x,SX(s.x),SY(s.y),18*sc*(1+Math.sin(T*4)*.08))}
-  for(const px of C.pads){if(px<left||px>right)continue;x.fillStyle=hcC('o');for(let j=0;j<3;j++){const ax=SX(px+j*20),ay=SY(hcH(C,px+j*20));x.beginPath();x.moveTo(ax,ay-14*sc);x.lineTo(ax+12*sc,ay-8*sc);x.lineTo(ax,ay-2*sc);x.fill()}}
-  const nut=hcSpr(R,'nut',28*sc,28*sc,(y,w,h)=>{const px=w/2,py=h/2,s=sc;y.fillStyle=hcC('y');y.strokeStyle=hcC('y3');y.lineWidth=2.5*s;y.beginPath();for(let q=0;q<6;q++){const a=q*1.047+.5;y[q?'lineTo':'moveTo'](px+Math.cos(a)*11*s,py+Math.sin(a)*11*s)}y.closePath();y.fill();y.stroke();
-    y.fillStyle=hcC('y3');y.beginPath();y.arc(px,py,4*s,0,7);y.fill();y.fillStyle=hcA('w',.7);y.beginPath();y.arc(px-4*s,py-4*s,2*s,0,7);y.fill()});
-  for(let j=Math.max(0,H.ci-3);j<C.coins.length;j++){const o=C.coins[j];if(o.x>right)break;if(o.x<left||H.took.has(j))continue;x.drawImage(nut,Math.round(SX(o.x)-nut.width/2),Math.round(SY(o.y)+Math.sin(T*4+j)*3*sc-nut.height/2))}
+  for(let k=0;k<C.stars.length;k++){const s=C.stars[k];if(s.x<left||s.x>right||H.took.has('s'+k))continue;const st=HART.spr(R,'star',60,60),z=1+Math.sin(T*4)*.08;x.drawImage(st,SX(s.x)-st.width*z/2,SY(s.y)-st.height*z/2,st.width*z,st.height*z)}
+  for(const px of C.pads){if(px<left||px>right)continue;for(let j=0;j<3;j++){const ax=SX(px+j*20),ay=SY(hcH(C,px+j*20)),u=H.calm?1:.55+.45*Math.sin(T*9-j*1.3);x.fillStyle=hcA('y1',.5*u);x.beginPath();x.moveTo(ax-3*sc,ay-18*sc);x.lineTo(ax+16*sc,ay-8*sc);x.lineTo(ax-3*sc,ay+2*sc);x.fill();x.fillStyle=hcC('o');x.beginPath();x.moveTo(ax,ay-14*sc);x.lineTo(ax+12*sc,ay-8*sc);x.lineTo(ax,ay-2*sc);x.fill()}}
+  // bolts: gold nuts that turn as they hover (still in calm mode); each step of the turn is its own sprite, copied 1:1
+  for(let j=Math.max(0,H.ci-3);j<C.coins.length;j++){const o=C.coins[j];if(o.x>right)break;if(o.x<left||H.took.has(j))continue;const nut=HART.turn(R,'nut',40,40,H.calm?0:Math.floor(T*7+j*1.3)%6);x.drawImage(nut,Math.round(SX(o.x)-nut.width/2),Math.round(SY(o.y)+Math.sin(T*4+j)*3*sc-nut.height/2))}
   if(H.pops.length){x.fillStyle=hcC('y');x.strokeStyle=hcC('n3');x.lineWidth=3*sc;x.font=`bold ${16*sc}px sans-serif`;for(const p of H.pops){x.globalAlpha=Math.min(1,p.l*2);x.strokeText('+1',SX(p.x),SY(p.y));x.fillText('+1',SX(p.x),SY(p.y))}x.globalAlpha=1}
-  for(let pi=0,pn=H.parts.length+(H.jp?H.jp.length:0);pi<pn;pi++){const d=pi<H.parts.length?H.parts[pi]:H.jp[pi-H.parts.length];x.globalAlpha=Math.max(0,Math.min(1,d.l*1.4))*(d.smoke?.5:1);if(d.star)hcStarD(x,SX(d.x),SY(d.y),7*sc);else{const r=(d.smoke?d.s+(.8-d.l)*18:d.s)*sc;x.drawImage(hcDot(R,d.c),SX(d.x)-r,SY(d.y)-r,r*2,r*2)}}x.globalAlpha=1;
+  // bits: shaped and lit (HART.bitAt: each kept at a few sizes and copied 1:1): puffs grow as they fade
+  for(let pi=0,pn=H.parts.length+(H.jp?H.jp.length:0);pi<pn;pi++){const d=pi<H.parts.length?H.parts[pi]:H.jp[pi-H.parts.length];x.globalAlpha=Math.max(0,Math.min(1,d.l*1.6))*(d.smoke?.55:1);if(d.star)hcStarD(x,SX(d.x),SY(d.y),7*sc);
+    else{const kd=d.k||(d.smoke?'puff':'dot'),r=(kd=='puff'?d.s*1.5+(.8-Math.min(.8,d.l))*(d.smoke?20:26):d.s*1.3)*sc,b=HART.bitAt(R,kd,d.c,r*2);x.drawImage(b,Math.round(SX(d.x)-b.width/2),Math.round(SY(d.y)-b.height/2))}}x.globalAlpha=1;
   if(H.boss)hcRivalDraw(x,R,H,SX,SY,sc,left,right,T); // G-MOVES: the rival (both looks draw it here, behind the car)
   // the car from its sprites (it blinks while it starts again); in the 3D look only its balloons are drawn here
   if(gl){if(H.ballT>0&&(H.crashT<=0||Math.floor(H.crashT*8)%2)){const lift=H.R+6,bx=SX(cx)-Math.sin(ang)*lift*sc,by=SY(cy)-Math.cos(ang)*lift*sc;hcBalloons(x,bx,by-90*sc,sc,bx,by-40*sc)}}
-  else if(H.crashT<=0||Math.floor(H.crashT*8)%2){const dist=Math.max(0,(cy-hcH(C,cx))*sc);x.globalAlpha=Math.max(.05,.25-dist/600);x.drawImage(hcDot(R,'k'),SX(cx)-64*sc,SY(hcH(C,cx))-5*sc,128*sc,14*sc);x.globalAlpha=1;
+  else if(H.crashT<=0||Math.floor(H.crashT*8)%2){const dist=Math.max(0,(cy-hcH(C,cx))*sc),V=VEH[H.veh]||VEH.jeep,sd=hcSpr(R,'shd'+H.veh,(V.L+70)*sc,22*sc,(y,w,h)=>y.drawImage(HART.bit(R,'puff','k'),0,0,w,h));x.globalAlpha=Math.max(.12,.55-dist/420);x.drawImage(sd,Math.round(SX(cx)-sd.width/2),Math.round(SY(hcH(C,cx))-9*sc));x.globalAlpha=1;
     const lift=H.R+6,bx=SX(cx)-Math.sin(ang)*lift*sc,by=SY(cy)-Math.cos(ang)*lift*sc;
     if(H.ballT>0)hcBalloons(x,bx,by-90*sc,sc,bx,by-40*sc);
-    const body=hcBody(R,H);x.save();x.translate(bx,by);x.rotate(-ang);x.translate(0,-H.bob*sc);{const q=H.sq||0;if(q)x.scale(1+.08*q,1-.15*q);if(H.ant>0)x.rotate(-.05*Math.sin(H.ant/.16*Math.PI))}x.drawImage(body,-body.ox,-body.oy);
-    if(H.crates){x.scale(sc,sc);const cp={jeep:[-44,-18],buggy:[-30,-12],monster:[-50,-30],bike:[-26,-20],tractor:[14,-26],bus:[-30,-50]}[H.veh]||[-40,-18];
-      for(let i=0;i<H.crates;i++){const ox=cp[0]+(i==2?9:i*18),oy=cp[1]-(i==2?17:0)-17;x.fillStyle=hcC('n');x.strokeStyle=hcC('n3');x.lineWidth=2;x.fillRect(ox,oy,17,17);x.strokeRect(ox,oy,17,17);x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+17,oy+17);x.moveTo(ox+17,oy);x.lineTo(ox,oy+17);x.stroke()}}
+    const body=hcBody(R,H),q=H.sq||0,su=H.sus;x.save();x.translate(bx,by);x.rotate(-ang);x.save();x.translate(0,-H.bob*sc);x.rotate(H.pit);{if(q)x.scale(1+.08*q,1-.15*q);if(H.ant>0)x.rotate(-.05*Math.sin(H.ant/.16*Math.PI))}x.drawImage(hcCarPic(R,H,body,sc),-body.ox,-body.oy);
+    if(H.crates){x.scale(sc,sc);const cp={jeep:[-46,-27],buggy:[-30,-12],monster:[-50,-30],bike:[-26,-20],tractor:[14,-26],bus:[-30,-50]}[H.veh]||[-40,-18];
+      for(let i=0;i<H.crates;i++){const ox=cp[0]+(i==2?9:i*18),oy=cp[1]-(i==2?17:0)-17;x.fillStyle=hcC('n');x.strokeStyle=hcC('n3');x.lineWidth=2;x.fillRect(ox,oy,17,17);x.strokeRect(ox,oy,17,17);x.fillStyle=hcA('w',.3);x.fillRect(ox+1,oy+1,15,3);x.beginPath();x.moveTo(ox,oy);x.lineTo(ox+17,oy+17);x.moveTo(ox+17,oy);x.lineTo(ox,oy+17);x.stroke()}}
     x.restore();
-    const V=VEH[H.veh]||VEH.jeep,wr=V.R*sc,wh=hcSpr(R,'wh'+H.veh+H.paint+(H.rim||''),wr*2+8*sc,wr*2+8*sc,(y,w,h)=>wheel(y,w/2,h/2,0,sc,0,0,0,H.paint,V.R,H.rim)),c0=Math.cos(-ang),s0=Math.sin(-ang),wy=V.R+6;
-    [[-V.L/2,H.w1.rot],[V.L/2,H.w2.rot]].forEach(([ox,rot])=>{const px=bx+(ox*c0-wy*s0)*sc,py=by+(ox*s0+wy*c0)*sc;x.save();x.translate(px,py);x.rotate(rot);x.drawImage(wh,-wh.width/2,-wh.height/2);x.restore()})}
+    // the wheels on their springs: they hang lower in the air and flatten a little under the load of a landing
+    const wr=V.R*sc,wh=hcSpr(R,'wh'+H.veh+H.paint+(H.rim||''),wr*2+12*sc,wr*2+12*sc,(y,w,h)=>wheel(y,w/2,h/2,0,sc,0,0,0,H.paint,V.R,H.rim)),wy=V.R+6,fl=H.calm?0:.035+.11*q;
+    [[-V.L/2,H.w1.rot,su[0]],[V.L/2,H.w2.rot,su[1]]].forEach(([ox,rot,dz])=>{x.save();x.translate(ox*sc,(wy+dz+V.R*fl)*sc);x.scale(1+fl*.7,1-fl);x.rotate(rot+ang);x.drawImage(wh,-wh.width/2,-wh.height/2);x.restore()});
+    x.restore()}
+  if(zm!==1)x.setTransform(1,0,0,1,0,0);
   // the foreground strip (in front of the earth at the bottom)
   if(!gl){const l=hcFore(R,H,H.camX);x.drawImage(R.fore.c,Math.round(l),Hh-R.fore.c.height)}
   // weather: one path a frame
   if(wx=='rain'||wx=='snow'||wx=='ash'||wx=='dust'){const n=wx=='rain'?70:50,fall=wx=='rain'?520:wx=='dust'?30:90,drift=wx=='dust'?-260:-40;x.fillStyle=x.strokeStyle=hcC(wx=='ash'?'e3':wx=='dust'?'t':'w');x.globalAlpha=wx=='rain'?.55:.8;x.lineWidth=1.5*dpr;x.beginPath();
-    for(let i=0;i<n;i++){const px=(((i*97.3+T*drift*dpr-H.camX*sc*.6)%W)+W)%W,py=(((i*61.7+T*fall*dpr)%Hh)+Hh)%Hh;if(wx=='rain'){x.moveTo(px,py);x.lineTo(px-3*dpr,py+12*dpr)}else x.rect(px,py,3*dpr,3*dpr)}
+    for(let i=0;i<n;i++){const px=(((i*97.3+T*drift*dpr-H.camX*sc*.6)%W)+W)%W,py=(((i*61.7+T*fall*dpr)%Hh)+Hh)%Hh;if(wx=='rain'){x.moveTo(px,py);x.lineTo(px-3*dpr,py+12*dpr)}else{const z=(2+(i%3))*dpr;x.rect(px,py,z,z)}}
     wx=='rain'?x.stroke():x.fill();x.globalAlpha=1}
+  // embers rising over the volcano (a few squares in one path; still in calm mode)
+  if(R.A.embers&&wx!='rain'){x.fillStyle=hcC('o1');x.globalAlpha=.8;x.beginPath();for(let i=0;i<16;i++){const px=(((i*137.3-T*(14+i%5*6)*dpr-H.camX*sc*.2)%W)+W)%W,py=Hh-(((i*83.1+T*(26+i%4*9)*dpr)%(Hh*.8))+Hh*.8)%(Hh*.8),z=(1.6+(i%3))*dpr;x.rect(px+Math.sin(T*2+i)*6*dpr,py,z,z)}x.fill();x.globalAlpha=1}
   // night: the dark is one shape with holes for the headlights and the glow round the car
-  if(wx=='night'){const vx=SX(cx),vy=SY(cy)-20*sc,dx=Math.cos(ang),dy=-Math.sin(ang),L1=520*sc,s2=.42;x.fillStyle=hcA('sc-night',.72);x.beginPath();x.rect(0,0,W,Hh);
-    x.moveTo(vx+dx*30*sc,vy+dy*30*sc);x.lineTo(vx+(dx*Math.cos(s2)-dy*Math.sin(s2))*L1,vy+(dy*Math.cos(s2)+dx*Math.sin(s2))*L1);x.lineTo(vx+(dx*Math.cos(-s2)-dy*Math.sin(-s2))*L1,vy+(dy*Math.cos(-s2)+dx*Math.sin(-s2))*L1);x.closePath();
-    x.moveTo(vx+110*sc,vy);x.arc(vx,vy,110*sc,0,7);x.fill('evenodd');x.fillStyle=hcA('sc-night',.3);x.beginPath();x.moveTo(vx+110*sc,vy);x.arc(vx,vy,110*sc,0,7);x.fill()}
-  // speedometer
-  const gr=Math.min(W,Hh)*.085,gx=W/2,gy=Hh-gr*.55-10*dpr,spd=Math.round(sp/20*3.6),fr=Math.min(1,sp/(H.maxV*1.15));
-  x.fillStyle=hcA('k',.65);x.beginPath();x.arc(gx,gy,gr,Math.PI,0);x.fill();x.lineWidth=gr*.12;x.strokeStyle=hcC(sp/H.maxV>.85?'r':'g');x.beginPath();x.arc(gx,gy,gr*.82,Math.PI,Math.PI+Math.PI*fr);x.stroke();
-  x.fillStyle=hcC('w');x.font=`bold ${gr*.38}px sans-serif`;x.fillText(spd,gx,gy-gr*.28);x.font=`${gr*.18}px sans-serif`;x.fillText('km/h',gx,gy-gr*.02);
+  if(wx=='night'){const vx=W*.38+sh+(cx-H.camX)*zs,vy=Hh*R.base+sh-(cy-H.camY)*zs-20*zs,dx=Math.cos(ang),dy=-Math.sin(ang),L1=520*zs,s2=.42;x.fillStyle=hcA('sc-night',.62);x.beginPath();x.rect(0,0,W,Hh);
+    x.moveTo(vx+dx*30*zs,vy+dy*30*zs);x.lineTo(vx+(dx*Math.cos(s2)-dy*Math.sin(s2))*L1,vy+(dy*Math.cos(s2)+dx*Math.sin(s2))*L1);x.lineTo(vx+(dx*Math.cos(-s2)-dy*Math.sin(-s2))*L1,vy+(dy*Math.cos(-s2)+dx*Math.sin(-s2))*L1);x.closePath();
+    x.moveTo(vx+120*zs,vy);x.arc(vx,vy,120*zs,0,7);x.fill('evenodd');x.fillStyle=hcA('sc-night',.26);x.beginPath();x.moveTo(vx+120*zs,vy);x.arc(vx,vy,120*zs,0,7);x.fill()}
+  // speedometer: the dial is a sprite (HART.dial); the needle, the lit part of the band and the number are drawn each frame
+  const gr=Math.round(Math.min(W,Hh)*.09),gx=W/2,gy=Hh-Math.round(8*dpr),spd=Math.round(sp/20*3.6),fr=Math.min(1,sp/(H.maxV*1.15)),dl=HART.dial(R,gr),na=Math.PI+Math.PI*fr;
+  x.drawImage(dl,Math.round(gx-dl.width/2),Math.round(gy-dl.height+4));x.lineWidth=gr*.1;x.strokeStyle=hcC(sp/H.maxV>.85?'r':fr>.55?'y':'g');x.beginPath();x.arc(gx,gy,gr*.84,Math.PI,na);x.stroke();
+  x.strokeStyle=hcC('w');x.lineWidth=gr*.05;x.lineCap='round';x.beginPath();x.moveTo(gx+Math.cos(na)*gr*.62,gy+Math.sin(na)*gr*.62);x.lineTo(gx+Math.cos(na)*gr*.94,gy+Math.sin(na)*gr*.94);x.stroke();x.lineCap='butt';
+  x.fillStyle=hcC('w');x.font=`bold ${gr*.4}px sans-serif`;x.fillText(spd,gx,gy-gr*.3);x.font=`${gr*.18}px sans-serif`;x.fillText('km/h',gx,gy-gr*.04);
   hcHud(H)}
 function hcBalloons(x,px,py,sc,tx,ty){const cols=['r','y','b'];x.strokeStyle=hcC('e2');x.lineWidth=1.5*sc;for(let i=0;i<3;i++){const bx=px+(i-1)*16*sc,by=py-(i==1?10:0)*sc;x.beginPath();x.moveTo(bx,by+16*sc);x.lineTo(tx??px,ty??py+50*sc);x.stroke()}
   for(let i=0;i<3;i++){const bx=px+(i-1)*16*sc,by=py-(i==1?10:0)*sc;x.fillStyle=hcC(cols[i]);x.beginPath();x.ellipse(bx,by,12*sc,15*sc,0,0,7);x.fill();x.fillStyle=hcA('w',.6);x.beginPath();x.ellipse(bx-4*sc,by-5*sc,3*sc,5*sc,-.4,0,7);x.fill()}}

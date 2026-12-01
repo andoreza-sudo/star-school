@@ -2,7 +2,7 @@ import base64, json, os, re, sys
 # Build: python3 tools/build.py   (run from anywhere; writes index.html, bt/games/data.<VER>.js, sw.js, manifest.json, icons to the repo root)
 # (BRAND, v193: the icons are copied from docs/brand/icons/, drawn by tools/brand-icons.js; the build no longer needs Pillow)
 # Bump VER on every release so tablets pick up the update.
-VER = 'v205'
+VER = 'v206'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = ROOT
 F = os.path.join(ROOT, 'tools', 'fonts', 'andika-latin-%s-normal.woff2')
@@ -252,8 +252,10 @@ PARTS = [
     ('bt', r'\d+-bt-[\w-]+\.(js|css)|d-(puz-[a-z]+|riddles|memory|words-bt)\.js'),  # Brain Teaser puzzle types NN-bt-*.js and NN-bt-*.css (74-teasers.js, the framework, stays); TRIM-START (v196): and the src/data files only those types read (PUZ, RIDDLES, MEMW, BTW, 130 KB, read only inside functions), off the start-up path
     ('games', r'(60-gl|62-hill|62b-hill-gl|64-gtimer|66-colornum|68-lowpoly|70-art|72-shapes|59-game-hub|59b-fx)\.js|(40-games-room|48-game-hub|61-hill)\.css'),  # the Game Room: hub (P4-16) and the first games (G-02b moved Star Rally to games2, G-RALLY2 to rally, G-BB2 Block Builder to games3); GL-01: the shared WebGL layer and Hill Climb's 3D look; ROOM-CSS (v204): 40-games-room.css, the Game Room's own rules once in 40-games.css (index.html)
     ('rally', r'(63-game-race|63b-rally-gl)\.js|49-game-race\.css'),  # G-RALLY2: Star Rally on its own (games2 had passed its 400 KB warning); loads after games, before games2; GL-02: its 3D look (on games' GLX)
-    ('games2', r'(?!60-game-blocks)\d+-game-[\w-]+\.(js|css)'),  # G-04a: every newer Game Room game NN-game-*.js / .css (Snack Stand, Sky Hop ...)
-    ('games3', r'(60-blocks|61-bb-gl)\.js|60-game-blocks\.css'),  # G-BB2: Block Builder and its WebGL renderer (games was over its 400 KB warning)
+    ('games2', r'(?!60-game-blocks)\d+-game-[\w-]+\.(js|css)|59c-fx2\.js'),  # G-04a: every newer Game Room game NN-game-*.js / .css (Snack Stand, Sky Hop ...); GFX-JUICE: the juice kit v2 (games is near its 400 KB warning; the Game Room loads its parts together)
+    ('games3', r'(60-blocks|61-bb-gl|61b-bb-hero)\.js|60-game-blocks\.css'),  # G-BB2: Block Builder and its WebGL renderer (games was over its 400 KB warning); HERO-BB: 61b-bb-hero.js, its living world (sky, sea and shore, dust, the pet)
+    ('petrig', r'59c-petrig\.js'),  # GFX-PET: the pet rig every Game Room game draws the child's pet with (PETRIG: parts, poses, faces), its own small part loaded with the Game Room (GAME_PARTS): games was 19 KB under its 400 KB warning
+    ('hillart', r'62c-hill-art\.js'),  # HERO-HILL: Hill Climb's art (HART: the worlds' skies, ranges, props, ground, vehicles, bits, the garage and menu scenes), its own Game Room part (GAME_PARTS): games is 10 KB under its 400 KB warning
     ('teach', r'52-lesson\.css|(52-lesson|52b-know|52c-scripts|52d-notebook)\.js'),  # TEACH-1: Sparky teaches (the lesson engine, the learner record and plan, the lesson scripts); TEACH-2: the notebook and the report's lessons card
     ('teach12', r'(52e-words|52f-bench|52g-drafted|d-teach-audio)\.js'),  # TEACH-2b: the grade 1-2 lessons (drafted words, their workbench pieces, their scripts): after teach, so the teach part stays under 150 KB
     ('teach35', r'(52h-words|52i-bench35|52j-lessons35|52n-bench3b|52o-lessons3b)\.js|(52h-teach35|52n-teach3b)\.css'),  # TEACH-3: the grade 3-5 lessons (their reviewed words, workbench, Check me, scripts): after teach12, which they build on; TEACH-3b: the grade 3-5 lessons TEACH-3 left out, and their models
@@ -280,7 +282,9 @@ PARTS = [
 # STORIES-7: teachrd also carries the decodable mini-stories and their reader; a Stories stop on the reading map loads it with teach and teach12.
 # RELA-SIZE: sprint (the Find my level quiz and the Fact Sprint screens), loaded by the tap that opens one (partThen, 90-app.js); start-up was over 2.5 MB again.
 # SPLIT-WHY: discwhy (the Discover why lines, d-why.js), loaded by the Discover map beside teaches.
-LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')
+# GFX-PET: petrig (the pet rig of the games, 59c-petrig.js), one of the Game Room's parts (GAME_PARTS).
+# HERO-HILL: hillart (Hill Climb's art, 62c-hill-art.js), one of the Game Room's parts (GAME_PARTS).
+LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')
 def part_of(name):
     return next((stem for stem, rx in PARTS if re.fullmatch(rx, name)), None)
 def cat(sub, ext, part=None):

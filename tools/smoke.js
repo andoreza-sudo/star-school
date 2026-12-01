@@ -820,7 +820,7 @@ async function main() {
       const files = g.files.map(f => f[0] + '.' + g.dv + '.js'), want = 'data.' + g.dv + '.js';
       const startFiles = g.files.filter(f => !g.lazy.includes(f[0])).map(f => f[0] + '.' + g.dv + '.js'); // P6-02: the <script> tags at start
       const btF = 'bt.' + g.dv + '.js', gamesF = 'games.' + g.dv + '.js'; // A11c: the order of the parts is build.py's, so name them
-      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]' || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
+      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]' || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
         || g.spell !== 'function' || !g.vq || g.pz !== 'later' || g.ix < 0) {
         fail('A11 data globals: ' + JSON.stringify(g));
       }
@@ -11169,7 +11169,7 @@ async function main() {
           const ver = DATA_VER, c = await caches.open('starschool-' + ver);
           return { ver, cached: (await c.keys()).map(r => r.url.split('/').pop()).sort(), tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')) };
         });
-        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy'].map(x => x + '.' + c1.ver + '.js'); // SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6
+        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy'].map(x => x + '.' + c1.ver + '.js'); // SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6
         if (!lazyF.every(f => c1.cached.includes(f)) || !c1.cached.includes('index.html')) bad.push('the service worker did not precache the on-demand parts: ' + c1.cached.join(' '));
         // PET-AGE2: Home itself loads petage for a grade 3+ child (petAgeWarm), so its tag may be there; the others may not
         if (lazyF.filter(f => !/^petage\./.test(f)).some(f => c1.tags.includes(f))) bad.push('index.html loaded an on-demand part at start: ' + c1.tags.join(' '));
@@ -11209,7 +11209,7 @@ async function main() {
           return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
             tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).join() };
         });
-        if (!s2.ready || s2.games !== 'undefined' || s2.parts !== 'false,false,false,false,false,false,false,false,false,false,false,false,false,false' || // SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
+        if (!s2.ready || s2.games !== 'undefined' || s2.parts !== 'false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false' || // GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
             s2.css !== 'main,css-gen2' || lazyF.some(f => s2.tags.includes(f))) bad.push('offline cold start: ' + JSON.stringify(s2));
         // 3. Home -> Game Room with real taps: the waiting screen, then the hub from the cached games parts
         // (the waiting screen is seen by an observer: from the cache it can be gone before the next look)
@@ -11227,7 +11227,7 @@ async function main() {
           cards: document.querySelectorAll('.gh-card').length, games: GH.games.map(g => g.id).join() }));
         if (!wait || wait.line !== 'Getting the games ready...' || !wait.back || wait.hub) bad.push('no "Getting the games ready..." screen first: ' + JSON.stringify(wait));
         // P6-03: the Game Room loads only the games parts, not bt
-        if (s3.parts !== 'false,true,true,true,true,false,false,false,false,false,false,false,false,false' || // SPLIT-WHY: discwhy is the Discover map's, not the Game Room's; RELA-SIZE: sprint is not the Game Room's; RC-1: gate is not the Game Room's; TEACH-6M: teach6 is the math map's, not the Game Room's; // TEACH-2b: teach and teach12 are the math map's (TEACH-3: and teach35; TEACH-4: teachrd, the reading map's; TEACH-5S: teaches, the Spanish and Discover maps')
+        if (s3.parts !== 'false,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false' || // GFX-PET: petrig is the Game Room's (GAME_PARTS); SPLIT-WHY: discwhy is the Discover map's, not the Game Room's; RELA-SIZE: sprint is not the Game Room's; RC-1: gate is not the Game Room's; TEACH-6M: teach6 is the math map's, not the Game Room's; // TEACH-2b: teach and teach12 are the math map's (TEACH-3: and teach35; TEACH-4: teachrd, the reading map's; TEACH-5S: teaches, the Spanish and Discover maps')
             s3.css !== 'main,css-gen2,css-games,css-rally,css-games2,css-games3' || s3.cards < 5 || !/snack/.test(s3.games)) bad.push('Game Room offline: ' + JSON.stringify(s3));
         // 4. a game from games2 starts: Snack Stand's card, then its Open button, then the day is on screen with the shared Pause
         await p2.click('#gsnack');
@@ -11497,7 +11497,7 @@ async function main() {
           await pg.waitForFunction(() => HP && HP.ready && !HP.st.wait && HP.st.p.gr, null, { timeout: 15000 });
           const ui = await pg.evaluate(() => ({ pause: !!document.querySelector('.gh-top #gpause'), chips: ['hpst', 'hpclk', 'gtm'].every(i => document.getElementById(i)),
             btn: [...document.querySelectorAll('.hp-btn')].map(b => Math.round(Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))),
-            mode: HP.st.mode, course: HP.c.id, pet: !!(HP.v.pet.happy.c && HP.v.pet.cheer.c), px: HP.cv.width, bg: !!HP.v.bg, ghost: !!HP.gh }));
+            mode: HP.st.mode, course: HP.c.id, pet: !!(HP.v.pet.happy.c && HP.rig && HP.rig.ready), px: HP.cv.width, bg: !!HP.v.bg, ghost: !!HP.gh }));
           if (!ui.pause || !ui.chips || ui.btn.length !== 1 || ui.btn[0] < 96 || ui.mode !== 'one' || ui.course !== 'm1' || !ui.pet || !ui.bg || ui.ghost) bad.push(at + 'course screen ' + JSON.stringify(ui));
           for (const o of await pg.evaluate(look)) bad.push(at + 'course: ' + o);
           // a touch on the sky: the pet hops
@@ -12773,7 +12773,9 @@ async function main() {
               if (k < 0 || BB.get(i, j, k) != 1) continue;
               for (const [u, v] of [[.5, .5], [.3, .3], [.7, .7]]) {
                 const p = BB.proj(i + u, j + v, k + 1), hh = BB.hit(p[0], p[1]);
-                if (hh && hh.i == i && hh.j == j && hh.k == k && hh.f == 'top' && p[0] > 0 && p[1] > 0 && p[0] < r.width * d && p[1] < r.height * d) return { i, j, k, xy: [r.left + p[0] / d, r.top + p[1] / d] };
+                // HERO-BB: the camera's round buttons are on the scene now: a spot under one of them is not a spot of the scene
+                if (hh && hh.i == i && hh.j == j && hh.k == k && hh.f == 'top' && p[0] > 0 && p[1] > 0 && p[0] < r.width * d && p[1] < r.height * d &&
+                  document.elementFromPoint(r.left + p[0] / d, r.top + p[1] / d) === $('#bbc')) return { i, j, k, xy: [r.left + p[0] / d, r.top + p[1] / d] };
               }
             }
             return null;
@@ -15222,6 +15224,8 @@ async function main() {
           await pg.waitForFunction(() => PLAY.own && /unlocked for every child/.test(document.querySelector('#plmsg').textContent), null, { timeout: 5000 })
             .catch(() => bad.push(at + 'the purchase did not unlock'));
           const by = await pg.evaluate(() => ({ log: window.__pl.log.join(), st: JSON.parse(localStorage.getItem(PLAY.KEY)), done: document.querySelector('#plno').textContent }));
+          // FIX-PLAYUI (owner report 2026-11-30): once bought, the open sheet no longer says what is free now
+          if (await pg.evaluate(() => /Free now/.test(document.querySelector('#plsheet').textContent))) bad.push(at + 'after the purchase the sheet still shows the Free now line');
           if (by.log !== 'pr unlock_all,show,complete success,post tok1 unlock_all' || by.st.own !== 1 || !(by.st.ackd || []).includes('tok1') || !/Done/.test(by.done))
             bad.push(at + 'the purchase: ' + JSON.stringify(by));
           await vwait(pg, 500);
@@ -15257,6 +15261,7 @@ async function main() {
             await pg.waitForFunction(() => PLAY.own && document.querySelector('#plmsg') && /already has the unlock/.test(document.querySelector('#plmsg').textContent), null, { timeout: 5000 })
               .catch(() => bad.push(at + how + ': the reinstall was not restored as the sheet opened'));
             if (await pg.evaluate(() => window.__pl.log.some(x => /^pr|show/.test(x)))) bad.push(at + how + ': restore started a payment');
+            if (await pg.evaluate(() => /Free now/.test(document.querySelector('#plsheet').textContent))) bad.push(at + how + ': after the restore the sheet still shows the Free now line'); // FIX-PLAYUI
             await pg.click('#plno');
             await pg.waitForFunction(() => document.querySelector('#ab-ed') && document.querySelector('#ab-ed').textContent === 'Unlocked on Google Play', null, { timeout: 8000 })
               .catch(() => bad.push(at + how + ': Grown-ups did not redraw as unlocked'));

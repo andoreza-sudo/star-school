@@ -69,7 +69,7 @@ function bbRgb(t) {
 const bbA = (t, a) => 'rgba(' + bbRgb(t).join(',') + ',' + a + ')';
 
 /* ---- block faces, drawn in the app's object-art style: soft volume, light from the top left (R-02 C2) ---- */
-const BBT = 32, BBTEX = {};
+const BBT = 32, BBTP = 96, BBTEX = {}; // a face: 32 drawing units on BBTP canvas pixels (HERO-BB)
 function bbCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -87,42 +87,63 @@ function bbRR(x, X, Y, W, H, r) {
 }
 function bbTex(k) {
   if (BBTEX[k]) return BBTEX[k];
-  let x, r;
-  const mk = f => {
-    const c = bbCanvas(BBT);
+  let x, r, TOP = 0;
+  // HERO-BB: a face is drawn in 32 units on a canvas of BBTP pixels (smooth when a block is big on the screen)
+  const mk = (f, isTop) => {
+    const c = bbCanvas(BBTP);
     x = c.getContext('2d');
+    x.scale(BBTP / BBT, BBTP / BBT);
     r = rng(k.length * 131 + k.charCodeAt(0) * 7 + 3);
+    TOP = isTop ? 1 : 0;
     f();
     x.globalAlpha = 1;
     return c;
   };
+  const mkTop = f => mk(f, 1);
+  // a face used for the top and the sides: the same drawing, the side with its soft shade toward the ground
+  const both = f => { side = mk(f, 0); top = mkTop(f, 1); };
   const fill = (t, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.fillRect(0, 0, BBT, BBT); };
   const rect = (t, X, Y, W, H, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.fillRect(X, Y, W, H); };
   const rr = (t, X, Y, W, H, rad, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); bbRR(x, X, Y, W, H, rad); x.fill(); };
   const dot = (t, X, Y, R, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.beginPath(); x.arc(X, Y, R, 0, 7); x.fill(); };
-  const ell = (t, X, Y, rx, ry, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.beginPath(); x.ellipse(X, Y, rx, ry, 0, 0, 7); x.fill(); };
+  const ell = (t, X, Y, rx, ry, a = 1, rot = 0) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.beginPath(); x.ellipse(X, Y, rx, ry, rot, 0, 7); x.fill(); };
   const line = (t, w, pts, a = 1) => {
     x.globalAlpha = a; x.strokeStyle = bbCol(t); x.lineWidth = w; x.lineCap = x.lineJoin = 'round';
     x.beginPath(); pts.forEach(([X, Y], i) => i ? x.lineTo(X, Y) : x.moveTo(X, Y)); x.stroke();
   };
+  const poly = (t, pts, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.beginPath(); pts.forEach(([X, Y], i) => i ? x.lineTo(X, Y) : x.moveTo(X, Y)); x.closePath(); x.fill(); };
+  // a soft fade of one colour down the face (from alpha a0 at y0 to a1 at y1)
+  const fade = (t, y0, y1, a0, a1) => {
+    const g = x.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, bbA(t, a0)); g.addColorStop(1, bbA(t, a1));
+    x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, Math.min(y0, y1), BBT, Math.abs(y1 - y0));
+  };
   const R = (a, b) => a + r() * (b - a);
-  // the soft edge every opaque face gets: a light rim top and left, a shade rim bottom and right
+  // the soft edge every opaque face gets (HERO-BB: clean, no grain): a light rim along the top edge and a fine line round the face;
+  // a side also fades to a soft shade toward the ground, a top keeps its colour even
   const bevel = (s = 1) => {
-    rect('white', 0, 0, BBT, 2.5, .3 * s); rect('white', 0, 0, 2.5, BBT, .2 * s);
-    rect('ink', 0, BBT - 2.5, BBT, 2.5, .16 * s); rect('ink', BBT - 2.5, 0, 2.5, BBT, .1 * s);
+    if (TOP) {
+      x.globalAlpha = .1 * s; x.strokeStyle = bbCol('ink'); x.lineWidth = .9; x.strokeRect(.2, .2, BBT - .4, BBT - .4);
+      rect('white', .7, .7, BBT - 1.4, 1, .22 * s); rect('white', .7, .7, 1, BBT - 1.4, .14 * s);
+      return;
+    }
+    fade('ink', 12, BBT, 0, .17 * s);
+    rect('white', 0, 0, BBT, 1.4, .36 * s); rect('white', 0, 1.4, BBT, 1.2, .14 * s); rect('white', 0, 0, 1.1, BBT, .12 * s);
+    rect('ink', BBT - 1, 0, 1, BBT, .07 * s); rect('ink', 0, BBT - 1.1, BBT, 1.1, .1 * s);
   };
   const dirt = () => {
-    fill('brown');
-    for (let i = 0; i < 7; i++) { const X = R(3, 29), Y = R(10, 29), q = R(1.4, 2.6); ell('brown-2', X + .6, Y + .7, q, q * .75, .7); ell('brown-1', X, Y, q, q * .75, .8); }
+    fill('brown'); fade('brown-1', 0, BBT, .28, 0);
+    for (const [X, Y, W, H] of [[5, 15, 5, 3], [20, 12, 6, 3.4], [11, 23, 6.5, 3.4], [24, 24, 4, 2.6], [3, 26, 3.4, 2.2]]) { rr('brown-2', X + .5, Y + .7, W, H, 1.4, .45); rr('brown-1', X, Y, W, H, 1.4, .6); }
   };
-  // a soft frosting on top of a side face (grass, snow): scallops with a shade under them
+  // the top layer hanging over a side face (grass, snow): a soft wavy edge with a shade under it and a light rim
   const cap = (t, sh, hi) => {
     const sc = (dy, c, a) => {
-      x.globalAlpha = a; x.fillStyle = bbCol(c); x.beginPath(); x.moveTo(0, 0); x.lineTo(32, 0); x.lineTo(32, 7 + dy);
-      for (let i = 3; i >= 0; i--) x.arc(4 + i * 8, 7 + dy, 4, 0, Math.PI, false);
+      x.globalAlpha = a; x.fillStyle = bbCol(c); x.beginPath(); x.moveTo(0, 0); x.lineTo(32, 0); x.lineTo(32, 8 + dy);
+      x.bezierCurveTo(28, 12 + dy, 24, 11.5 + dy, 21.5, 8.5 + dy); x.bezierCurveTo(19, 6 + dy, 15.5, 7 + dy, 13.5, 10 + dy);
+      x.bezierCurveTo(11.5, 13 + dy, 7.5, 12 + dy, 6, 9 + dy); x.bezierCurveTo(4.5, 6.5 + dy, 1.5, 7 + dy, 0, 8.5 + dy);
       x.closePath(); x.fill();
     };
-    sc(1.6, sh, .55); sc(0, t, 1); rect(hi, 0, 0, BBT, 2.4, .8);
+    sc(1.8, 'ink', .18); sc(.9, sh, .8); sc(0, t, 1); rect(hi, 0, 0, BBT, 2.2, .75);
   };
   const knit = (b, d, h) => {
     fill(b);
@@ -132,66 +153,64 @@ function bbTex(k) {
   let top, side;
   switch (k) {
     case 'grass':
-      top = mk(() => {
-        fill('green');
-        for (let i = 0; i < 5; i++) dot('green-1', R(4, 28), R(4, 28), R(3, 5), .38);
-        for (let i = 0; i < 7; i++) ell('green-2', R(3, 29), R(3, 29), 1, 2.4, .5);
-        bevel();
+      top = mkTop(() => {
+        fill('green'); fade('green-1', 0, BBT, .16, 0);
+        for (const [X, Y] of [[9, 11], [23, 20]]) { line('green-2', 1.3, [[X - 1.6, Y - 2.4], [X, Y], [X + 1.8, Y - 2.2]], .42); line('green-1', 1.1, [[X - .2, Y - 3], [X, Y]], .7); }
+        bevel(.8);
       });
-      side = mk(() => { dirt(); cap('green', 'green-3', 'green-1'); bevel(); });
+      side = mk(() => { dirt(); cap('green', 'green-2', 'green-1'); bevel(); });
       break;
-    case 'dirt': top = side = mk(() => { dirt(); bevel(); }); break;
+    case 'dirt': both(() => { dirt(); bevel(); }); break;
     case 'stone':
-      top = side = mk(() => {
-        fill('grey-2');
-        for (const [X, Y, W, H] of [[1, 1, 14, 9], [16, 1, 15, 12], [1, 11, 10, 10], [12, 14, 19, 8], [1, 22, 13, 9], [15, 23, 16, 8]]) {
-          rr('grey', X, Y, W - 1, H - 1, 3); rr('grey-1', X + 1.5, Y + 1.2, (W - 1) * .55, 2, 1, .75);
-        }
-        bevel(.6);
+      both(() => {
+        fill('grey');
+        poly('grey-1', [[0, 0], [19, 0], [14, 11], [0, 14]], .55); poly('grey-2', [[32, 13], [32, 32], [13, 32], [18, 21]], .3);
+        poly('grey-1', [[19, 0], [32, 0], [32, 13], [14, 11]], .22);
+        line('grey-2', 1.1, [[14, 11], [18, 21], [13, 32]], .5); line('grey-2', 1.1, [[0, 14], [14, 11], [19, 0]], .4); line('grey-2', 1, [[18, 21], [32, 13]], .35);
+        bevel(.7);
       });
       break;
     case 'planks':
-      top = side = mk(() => {
-        fill('tan');
-        for (const y of [0, 8, 16, 24]) {
-          rect('tan-1', 0, y + 1, BBT, 1.2, .7);
-          line('tan-2', 1, [[R(2, 8), y + 4], [R(14, 22), y + 4.5]], .55);
-          rect('tan-3', 0, y + 7, BBT, 1.4, .75);
-          rect('tan-3', [9, 23, 5, 18][y / 8], y, 1.4, 8, .6);
+      both(() => {
+        fill('tan'); fade('tan-1', 0, BBT, .35, 0);
+        for (const [y, j] of [[0, 20], [10.67, 9], [21.33, 24]]) {
+          rect('tan-1', 0, y + .9, BBT, 1.1, .7); rect('tan-3', 0, y + 9.7, BBT, 1.1, .7); rect('tan-3', j, y + 1, 1, 8.7, .5);
+          line('tan-2', .9, [[j > 16 ? 3 : 18, y + 5.4], [j > 16 ? 13 : 28, y + 5.8]], .45);
+          dot('tan-3', j - 2.2, y + 3, .8, .7); dot('tan-3', j + 3.2, y + 3, .8, .7);
         }
-        bevel();
+        bevel(.8);
       });
       break;
     case 'log':
       side = mk(() => {
-        fill('brown-2');
-        for (let i = 0; i < 5; i++) { rr('brown', 2 + i * 6.4, 0, 3.4, BBT, 1.7, .85); rect('brown-1', 2.6 + i * 6.4, 0, 1, BBT, .4); }
+        fill('brown'); fade('brown-1', 0, BBT, .22, 0);
+        for (const [X, y0, y1] of [[5, 0, 32], [11.5, 4, 22], [17, 12, 32], [23, 0, 18], [28, 8, 32]]) { line('brown-2', 2.2, [[X, y0], [X + .6, (y0 + y1) / 2], [X, y1]], .55); line('brown-1', .8, [[X + 1.7, y0 + 1], [X + 2, y1 - 1]], .35); }
         bevel();
       });
-      top = mk(() => {
-        fill('brown-2'); dot('tan', 16, 16, 13);
-        x.globalAlpha = .8; x.strokeStyle = bbCol('tan-2'); x.lineWidth = 1.4;
-        for (const q of [4, 8, 11]) { x.beginPath(); x.arc(16, 16, q, 0, 7); x.stroke(); }
-        dot('tan-3', 16, 16, 1.6); dot('tan-1', 11, 11, 3, .5);
+      top = mkTop(() => {
+        fill('brown-2'); dot('tan', 16, 16, 13.4);
+        x.globalAlpha = .75; x.strokeStyle = bbCol('tan-2'); x.lineWidth = 1.3;
+        for (const q of [4.5, 8.5, 11.6]) { x.beginPath(); x.arc(16, 16, q, 0, 7); x.stroke(); }
+        dot('tan-3', 16, 16, 1.6); ell('tan-1', 11, 10.5, 4, 2.4, .5, -.6); bevel(.5);
       });
       break;
     case 'leaves':
-      top = side = mk(() => {
-        fill('green-2');
-        for (let i = 0; i < 14; i++) dot('green', R(2, 30), R(2, 30), R(3.5, 5));
-        for (let i = 0; i < 9; i++) dot('green-1', R(3, 29), R(3, 29), R(1.4, 2.4), .8);
-        for (let i = 0; i < 5; i++) dot('green-3', R(3, 29), R(3, 29), 1.2, .5);
+      both(() => {
+        fill('green');
+        for (const [X, Y, q] of [[7, 8, 8], [24, 6, 7], [16, 18, 9], [28, 24, 7], [5, 26, 7]]) { dot('green-2', X + 1.2, Y + 1.6, q, .5); dot('green', X, Y, q, 1); ell('green-1', X - q * .25, Y - q * .3, q * .55, q * .4, .5, -.5); }
+        for (const [X, Y] of [[13, 5], [22, 15], [9, 17], [20, 28], [29, 12]]) ell('green-2', X, Y, 1.6, .9, .6, .7);
+        if (!TOP) fade('ink', 14, BBT, 0, .14);
       });
       break;
     case 'glass':
-      top = side = mk(() => {
+      both(() => {
         fill('aqua-1', .35);
         x.globalAlpha = .95; x.strokeStyle = bbCol('white'); x.lineWidth = 3; x.strokeRect(1.5, 1.5, 29, 29);
         line('white', 2, [[7, 21], [15, 13]], .8); line('white', 2, [[11, 25], [21, 15]], .55);
       });
       break;
     case 'brick':
-      top = side = mk(() => {
+      both(() => {
         fill('cream-2');
         for (let row = 0; row < 4; row++) for (let c = -1; c < 3; c++) {
           const X = c * 16 + (row % 2) * 8 + 1, Y = row * 8 + 1;
@@ -201,28 +220,28 @@ function bbTex(k) {
       });
       break;
     case 'sand':
-      top = side = mk(() => {
-        fill('tan-1');
-        for (let i = 0; i < 18; i++) dot('tan', R(2, 30), R(2, 30), R(.8, 1.5), .85);
-        line('tan-2', 1.2, [[4, 12], [8, 10], [12, 12], [16, 10]], .4); line('tan-2', 1.2, [[16, 24], [20, 22], [24, 24], [28, 22]], .4);
-        bevel(.8);
+      both(() => {
+        fill('tan-1'); fade('cream', 0, BBT, .4, 0);
+        line('tan', 1.2, [[4, 11], [8, 9.4], [12, 11], [16, 9.4]], .6); line('tan', 1.2, [[15, 23], [19, 21.4], [23, 23], [27, 21.4]], .6);
+        for (const [X, Y] of [[24, 8], [8, 20], [27, 28], [5, 28], [19, 15]]) dot('tan', X, Y, .9, .7);
+        bevel(.7);
       });
       break;
     case 'water':
-      top = side = mk(() => {
-        fill('blue', .72);
-        for (const [X, Y] of [[5, 8], [17, 5], [10, 19], [22, 17], [6, 28], [24, 27]]) line('blue-1', 1.6, [[X, Y], [X + 3, Y - 2], [X + 6, Y]], .9);
-        dot('white', 9, 7, 1.2, .55); dot('white', 24, 22, 1, .45);
+      both(() => {
+        fill('blue', .7); fade('blue-1', 0, BBT, .35, 0);
+        for (const [X, Y] of [[5, 9], [19, 6], [11, 20], [23, 24]]) line('blue-1', 1.5, [[X, Y], [X + 2.5, Y - 1.6], [X + 5, Y]], .8);
+        dot('white', 9, 7, 1.1, .5);
       });
       break;
     case 'snow':
-      top = mk(() => { fill('white'); for (let i = 0; i < 6; i++) dot('white-2', R(4, 28), R(4, 28), R(3, 5), .55); bevel(.6); });
+      top = mkTop(() => { fill('white'); fade('white-2', 0, BBT, 0, .35); dot('blue-1', 24, 9, .8, .45); dot('blue-1', 9, 23, .7, .4); bevel(.5); });
       side = mk(() => { dirt(); cap('white', 'white-3', 'white'); bevel(); });
       break;
-    case 'wool': top = side = mk(() => { knit('pink', 'pink-2', 'pink-1'); bevel(); }); break;
-    case 'blue': top = side = mk(() => { knit('blue', 'blue-2', 'blue-1'); bevel(); }); break;
+    case 'wool': both(() => { knit('pink', 'pink-2', 'pink-1'); bevel(); }); break;
+    case 'blue': both(() => { knit('blue', 'blue-2', 'blue-1'); bevel(); }); break;
     case 'gold':
-      top = side = mk(() => {
+      both(() => {
         fill('yellow');
         x.globalAlpha = .7; x.fillStyle = bbCol('yellow-1'); x.beginPath(); x.moveTo(4, 0); x.lineTo(14, 0); x.lineTo(0, 14); x.lineTo(0, 4); x.fill();
         x.beginPath(); x.moveTo(20, 0); x.lineTo(24, 0); x.lineTo(0, 24); x.lineTo(0, 20); x.fill();
@@ -231,7 +250,7 @@ function bbTex(k) {
       });
       break;
     case 'diamond':
-      top = side = mk(() => {
+      both(() => {
         fill('aqua');
         for (const [a, b, c, t, al] of [[[0, 0], [16, 0], [0, 16], 'aqua-1', .7], [[32, 32], [16, 32], [32, 16], 'aqua-2', .6], [[16, 0], [32, 0], [16, 16], 'aqua-1', .35]]) {
           x.globalAlpha = al; x.fillStyle = bbCol(t); x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.lineTo(...c); x.fill();
@@ -241,7 +260,7 @@ function bbTex(k) {
       });
       break;
     case 'rainbow':
-      top = side = mk(() => {
+      both(() => {
         ['red', 'orange', 'yellow', 'green', 'blue', 'purple'].forEach((t, i) => rect(t, 0, i * 32 / 6, BBT, 32 / 6 + .5));
         rect('white', 0, 0, BBT, 12, .18); bevel(.6);
       });
@@ -254,13 +273,13 @@ function bbTex(k) {
           x.globalAlpha = 1; x.fillStyle = bbCol(t); x.beginPath(); bolt.forEach(([X, Y], i) => i ? x.lineTo(X + d, Y + d) : x.moveTo(X + d, Y + d)); x.fill();
         }
       });
-      top = mk(() => {
+      top = mkTop(() => {
         fill('red-2'); rr('red', 3, 3, 26, 26, 5); dot('cream', 16, 16, 6.5);
         line('ink-2', 2.6, [[16, 16], [19, 12], [16, 9], [20, 6]]); dot('yellow', 21, 5.5, 2.8); dot('orange', 21, 5.5, 1.3);
       });
       break;
     case 'lava':
-      top = side = mk(() => {
+      both(() => {
         fill('orange-2');
         for (let i = 0; i < 8; i++) dot('orange', R(3, 29), R(3, 29), R(3.5, 6));
         for (let i = 0; i < 7; i++) dot('yellow', R(3, 29), R(3, 29), R(1.4, 2.6), .9);
@@ -268,7 +287,7 @@ function bbTex(k) {
       });
       break;
     case 'lamp':
-      top = side = mk(() => {
+      both(() => {
         fill('yellow-2');
         const g = x.createRadialGradient(16, 16, 2, 16, 16, 15);
         g.addColorStop(0, bbCol('yellow-1')); g.addColorStop(1, bbCol('yellow'));
@@ -284,7 +303,7 @@ function bbTex(k) {
         for (const X of [3, 11, 19, 27]) rect('orange-1', X, 2, 1.6, 26, .5);
         bevel();
       });
-      top = mk(() => { fill('orange'); dot('orange-2', 16, 16, 9, .35); rr('green-2', 13.5, 11, 5, 9, 2); ell('green', 22, 15, 4.5, 2.6); bevel(); });
+      top = mkTop(() => { fill('orange'); dot('orange-2', 16, 16, 9, .35); rr('green-2', 13.5, 11, 5, 9, 2); ell('green', 22, 15, 4.5, 2.6); bevel(); });
       break;
     case 'cactus':
       side = mk(() => {
@@ -293,10 +312,10 @@ function bbTex(k) {
         for (const X of [8, 16, 24]) rect('green-1', X - .8, 0, 1.6, BBT, .6);
         for (let i = 0; i < 8; i++) dot('cream-1', R(3, 29), R(3, 29), .9);
       });
-      top = mk(() => { fill('green-2'); dot('green', 16, 16, 12); dot('green-1', 14, 14, 5, .8); dot('pink', 16, 16, 2.6); bevel(.6); });
+      top = mkTop(() => { fill('green-2'); dot('green', 16, 16, 12); dot('green-1', 14, 14, 5, .8); dot('pink', 16, 16, 2.6); bevel(.6); });
       break;
     case 'obsidian':
-      top = side = mk(() => {
+      both(() => {
         fill('purple-3');
         for (let i = 0; i < 7; i++) dot('ink-2', R(3, 29), R(3, 29), R(2.5, 5), .7);
         for (let i = 0; i < 5; i++) dot('purple-1', R(3, 29), R(3, 29), R(.8, 1.4), .9);
@@ -304,14 +323,14 @@ function bbTex(k) {
       });
       break;
     case 'ice':
-      top = side = mk(() => {
+      both(() => {
         fill('aqua-1', .8);
         line('white', 1.2, [[4, 6], [10, 12], [9, 18], [15, 24]], .8); line('white', 1.2, [[22, 4], [20, 12], [27, 17]], .7);
         rect('white', 5, 4, 7, 1.6, .6); x.globalAlpha = .9; x.strokeStyle = bbCol('white'); x.lineWidth = 2; x.strokeRect(1, 1, 30, 30);
       });
       break;
     case 'coral':
-      top = side = mk(() => {
+      both(() => {
         fill('pink');
         for (let i = 0; i < 7; i++) dot('orange-1', R(4, 28), R(4, 28), R(2.5, 4.5), .8);
         for (let i = 0; i < 9; i++) dot('pink-2', R(3, 29), R(3, 29), R(.9, 1.6), .7);
@@ -319,10 +338,10 @@ function bbTex(k) {
       });
       break;
     case 'stripe':
-      top = side = mk(() => { for (let i = 0; i < 4; i++) rect(i % 2 ? 'white' : 'blue', i * 8, 0, 8, BBT); rect('blue-2', 0, 0, BBT, 2, .4); bevel(); });
+      both(() => { for (let i = 0; i < 4; i++) rect(i % 2 ? 'white' : 'blue', i * 8, 0, 8, BBT); rect('blue-2', 0, 0, BBT, 2, .4); bevel(); });
       break;
     case 'icebrick':
-      top = side = mk(() => {
+      both(() => {
         fill('white');
         for (let row = 0; row < 4; row++) for (let c = -1; c < 3; c++) {
           const X = c * 16 + (row % 2) * 8 + 1, Y = row * 8 + 1;
@@ -332,14 +351,14 @@ function bbTex(k) {
       });
       break;
     case 'roof':
-      top = side = mk(() => {
+      both(() => {
         fill('red-2');
         for (const y of [0, 8, 16, 24]) for (let c = -1; c < 4; c++) { const X = c * 8 + (y % 16 ? 4 : 0); rr('red', X + .5, y, 7, 7.2, 3.4); rect('red-1', X + 2, y + 1, 3, 1.1, .6); }
         bevel();
       });
       break;
     case 'cloud':
-      top = side = mk(() => {
+      both(() => {
         fill('white');
         for (let i = 0; i < 6; i++) dot('white-2', R(4, 28), R(8, 28), R(4, 6), .55);
         for (let i = 0; i < 5; i++) dot('white', R(4, 28), R(4, 24), R(3, 5));
@@ -347,7 +366,7 @@ function bbTex(k) {
       });
       break;
     case 'crystal':
-      top = side = mk(() => {
+      both(() => {
         fill('purple');
         for (const [a, b, c, t, al] of [[[0, 0], [16, 0], [0, 16], 'purple-1', .8], [[32, 32], [16, 32], [32, 16], 'purple-2', .7], [[16, 32], [0, 32], [0, 16], 'purple-1', .35]]) {
           x.globalAlpha = al; x.fillStyle = bbCol(t); x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.lineTo(...c); x.fill();
@@ -357,7 +376,7 @@ function bbTex(k) {
       });
       break;
     case 'starb':
-      top = side = mk(() => {
+      both(() => {
         fill('yellow');
         x.globalAlpha = 1; x.beginPath();
         for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 5 : 12; x.lineTo(16 + Math.cos(a) * q, 17 + Math.sin(a) * q); }
@@ -366,7 +385,7 @@ function bbTex(k) {
         bevel(.7);
       });
       break;
-    default: top = side = mk(() => { fill('grey'); bevel(); });
+    default: both(() => { fill('grey'); bevel(); });
   }
   return (BBTEX[k] = { top, side });
 }
@@ -376,11 +395,11 @@ function bbFaceImgs(v) {
   if (BBFACE[v]) return BBFACE[v];
   const T = bbTex(BLOCKS[v].k), o = {};
   const shade = (src, a, night) => {
-    const c = bbCanvas(BBT), x = c.getContext('2d');
+    const c = bbCanvas(BBTP), x = c.getContext('2d');
     x.drawImage(src, 0, 0);
     x.globalCompositeOperation = 'source-atop';
-    if (a) { x.fillStyle = bbA('ink', a); x.fillRect(0, 0, BBT, BBT); }
-    if (night) { x.fillStyle = bbA('purple-3', .38); x.fillRect(0, 0, BBT, BBT); }
+    if (a) { x.fillStyle = bbA('ink', a); x.fillRect(0, 0, BBTP, BBTP); }
+    if (night) { x.fillStyle = bbA('purple-3', .38); x.fillRect(0, 0, BBTP, BBTP); }
     return c;
   };
   o.t = shade(T.top, 0); o.l = shade(T.side, .1); o.r = shade(T.side, .26);
@@ -394,7 +413,7 @@ function bbFlat3(v) {
   const avg = img => {
     let c = [128, 128, 128];
     try {
-      const d = img.getContext('2d').getImageData(0, 0, BBT, BBT).data, s = [0, 0, 0];
+      const d = img.getContext('2d').getImageData(0, 0, BBTP, BBTP).data, s = [0, 0, 0];
       let n = 0;
       for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; n++; }
       if (n) c = s.map(q => Math.round(q / n));
@@ -1296,7 +1315,7 @@ function bbMake(w, goal, mode) {
         const eu = .7 / (Math.hypot(u0, u1) || 1), ev = .7 / (Math.hypot(v0, v1) || 1);
         o0 -= (u0 * eu + v0 * ev) / 2; o1 -= (u1 * eu + v1 * ev) / 2; u0 *= 1 + eu; u1 *= 1 + eu; v0 *= 1 + ev; v1 *= 1 + ev;
       }
-      x.setTransform(u0 / BBT, u1 / BBT, v0 / BBT, v1 / BBT, o0, o1);
+      x.setTransform(u0 / BBTP, u1 / BBTP, v0 / BBTP, v1 / BBTP, o0, o1);
       x.drawImage(img, 0, 0);
     };
     const poly4 = (O, U, V) => [O, [O[0] + U[0], O[1] + U[1]], [O[0] + U[0] + V[0], O[1] + U[1] + V[1]], [O[0] + V[0], O[1] + V[1]]];
@@ -1568,9 +1587,10 @@ const BBI = {
 const bbIco = (n, sz = 24, cls = '') => BBI[n]
   ? `<svg class="ic${cls ? ' ' + cls : ''}" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${BBI[n]}</svg>`
   : ico(n, sz, cls);
-// a labelled tool button (48 px and up): icon over a short label
-const bbTB = (id, icon, label, o = {}) => `<button class="bb-tb${o.cls ? ' ' + o.cls : ''}" id="${id}"${o.v ? ` data-tool="${o.v}"` : ''}` +
-  ` aria-label="${esc(o.aria || label)}"${o.on != null ? ` aria-pressed="${o.on ? 'true' : 'false'}"` : ''}>${bbIco(icon)}<span>${esc(label)}</span></button>`;
+// a tool button (HERO-BB: 64 px and up, the picture first): a big icon over a short label; o.fab: a round button in the scene with
+// the icon only (its name stays as the spoken label)
+const bbTB = (id, icon, label, o = {}) => `<button class="bb-tb${o.cls ? ' ' + o.cls : ''}${o.fab ? ' bb-fab' : ''}" id="${id}"${o.v ? ` data-tool="${o.v}"` : ''}` +
+  ` aria-label="${esc(o.aria || label)}"${o.on != null ? ` aria-pressed="${o.on ? 'true' : 'false'}"` : ''}>${bbIco(icon, o.fab ? 30 : 32)}${o.fab ? '' : `<span>${esc(label)}</span>`}</button>`;
 
 /* ---- a small picture of blocks (blueprint cards, stamps, worlds, palette): the same drawing at a fixed view ---- */
 function bbMini(cv, cells, o = {}) {
@@ -1616,13 +1636,13 @@ function blockBuilder(ci) {
     const b = BLOCKS[i], left = need ? 0 : lockLeft(b), jl = need ? null : bbBlockLock(i);
     const lab = left ? ': ' + left + ' more stars to unlock' : jl ? ': ' + jl.why : '';
     return `<button class="bb-k${left || jl ? ' lock' : ''}" data-b="${i}" aria-pressed="false" aria-label="${esc(b.n + lab)}">` +
-      `<canvas width="96" height="96" data-bc="${i}" aria-hidden="true"></canvas>` +
+      `<canvas width="128" height="128" data-bc="${i}" aria-hidden="true"></canvas>` +
       (left ? `<span class="bb-kn bb-kl">${ico('lock', 16)}${left} more</span>` : jl ? `<span class="bb-kn bb-kl">${ico('lock', 16)}${esc(jl.short)}</span>` : `<span class="bb-kn">${esc(b.n)}</span>`) + '</button>';
   };
   const groups = need ? [['Blocks for this build', need]] : BB_GROUPS;
   const pal = groups.map(([g, ids]) => `<div class="bb-grp"><span class="bb-gh">${esc(g)}</span><div class="bb-gb">${ids.map(blockBtn).join('')}</div></div>`).join('');
   const stamps = BBSTAMPS.map((t, i) => { const ok = bbStampOk(t); return `<button class="bb-k bb-sk${ok ? '' : ' lock'}" data-stamp="${i}" aria-pressed="${i == 0}" aria-label="${esc(t.n + (ok ? '' : ': open ' + BB_CHS[t.ch].n + ' to unlock'))}">` +
-    `<canvas width="96" height="96" data-sc="${i}" aria-hidden="true"></canvas>` + (ok ? `<span class="bb-kn">${esc(t.n)}</span>` : `<span class="bb-kn bb-kl">${ico('lock', 16)}${esc(BB_CHS[t.ch].n.split(' ').pop())}</span>`) + '</button>'; }).join('');
+    `<canvas width="128" height="128" data-sc="${i}" aria-hidden="true"></canvas>` + (ok ? `<span class="bb-kn">${esc(t.n)}</span>` : `<span class="bb-kn bb-kl">${ico('lock', 16)}${esc(BB_CHS[t.ch].n.split(' ').pop())}</span>`) + '</button>'; }).join('');
   // G-01b: the task of a build, in the scene: what to do, and for a picture or a fix the picture of the finished build (tap: bigger)
   const task = bp ? `<div class="bb-task" id="bbtask">${mode == 'pic' || mode == 'fix' ? `<button class="bb-tpic" id="bbtpic" aria-label="The picture of the build. Tap to make it bigger" aria-pressed="false"><canvas width="240" height="180" id="bbtpc" aria-hidden="true"></canvas></button>` : ''}` +
     `<p class="bb-tt"><span class="bb-tm">${ico(BB_MODES[mode][1], 22)}${esc(BB_MODES[mode][0])}</span><span id="bbtaskt">${esc(bbTask(bp))}</span></p></div>` : '';
@@ -1630,22 +1650,27 @@ function blockBuilder(ci) {
     `${bbTB('bbm-break', 'break', 'Break', { v: 'break', on: false })}${bbTB('bbm-stamp', 'stamp', 'Stamp', { v: 'stamp', on: false })}` +
     `${bbPaintOpen() ? bbTB('bbm-paint', 'paint', 'Paint', { v: 'paint', on: false, aria: 'Paint: change a block' }) : ''}</div>`;
   const hist = bbTB('bbundo', 'undo', 'Undo') + bbTB('bbredo', 'redo', 'Redo');
-  const cam = bbTB('bbrl', 'rotate', 'Left', { aria: 'Turn left', cls: 'bb-flip' }) + bbTB('bbrr', 'rotate', 'Right', { aria: 'Turn right' }) +
-    bbTB('bbzo', 'farther', 'Farther', { aria: 'Zoom out' }) + bbTB('bbzi', 'closer', 'Closer', { aria: 'Zoom in' });
-  const bar = bp ? `<div class="bb-row">${hist}${cam}</div>`
-    : `<div class="bb-row">${seg}${hist}</div><div class="bb-row">${cam}${bbTB('bbboom', 'boom', 'Boom', { v: 'boom', on: false, aria: 'Boom: light a TNT block' })}` +
+  // HERO-BB: the camera's four buttons are round picture buttons on the scene itself (turn at the left and right edge, zoom in the
+  // corner), so the bar keeps a few big buttons: the tool switch, then Undo, Redo, Boom and More
+  const cam = bbTB('bbrl', 'rotate', 'Left', { aria: 'Turn left', cls: 'bb-flip', fab: 1 }) + bbTB('bbrr', 'rotate', 'Right', { aria: 'Turn right', fab: 1 }) +
+    bbTB('bbzi', 'closer', 'Closer', { aria: 'Zoom in', fab: 1 }) + bbTB('bbzo', 'farther', 'Farther', { aria: 'Zoom out', fab: 1 });
+  const bar = bp ? `<div class="bb-row">${hist}</div>`
+    : `<div class="bb-row">${seg}</div><div class="bb-row">${hist}${bbTB('bbboom', 'boom', 'Boom', { v: 'boom', on: false, aria: 'Boom: light a TNT block' })}` +
       `${bbTB('bbmore', 'more', 'More', { aria: 'More tools' })}</div>`;
   const chips = bp ? `<span class="stat gh-st bb-prog" aria-label="Blocks built">${ico('blocks', 28)}<b id="bbprog"></b></span>`
     : `<span class="stat gh-st bb-prog" aria-label="Goals done">${ico('target', 28)}<b id="bbgoal"></b></span>`;
+  // HERO-BB: where WebGL is drawn by the CPU the sky stands still (moving clouds cost that path a tenth of its frames)
+  const skyStill = bbS().gl !== 0 && !BB_NOGL && typeof bbGlSoft == 'function' && bbGlSoft();
   view(`${GH.top('blocks', { play: true, sub: bp ? bp.n : world.name, chips })}
-   <div class="bb-wrap${bp ? ' bb-isbp' : ''}"><div class="bb-cv" id="bbcv"><canvas id="bbgl" aria-hidden="true" hidden></canvas><canvas id="bbc" role="img" aria-label="Your build"></canvas><div class="bb-msg" id="bbmsg" aria-live="polite"></div><div class="bb-tip" id="bbtip"></div>${task}${bp ? '' : '<button class="bb-pj" id="bbpj" hidden></button>'}</div>
+   <div class="bb-wrap${bp ? ' bb-isbp' : ''}"><div class="bb-cv" id="bbcv">${BBH.sky(E)}<canvas id="bbgl" aria-hidden="true" hidden></canvas><canvas id="bbc" role="img" aria-label="Your build"></canvas><div class="bb-msg" id="bbmsg" aria-live="polite"></div><div class="bb-tip" id="bbtip"></div>${task}${bp ? '' : '<button class="bb-pj" id="bbpj" hidden></button>'}<div class="bb-cam">${cam}</div></div>
     <div class="bb-side"><div class="bb-bar">${bar}</div>
      <div class="bb-pal" id="bbpal"><div class="bb-ps">${pal}</div></div>${bp ? '' : `<div class="bb-pal" id="bbst" hidden><div class="bb-ps"><div class="bb-grp"><span class="bb-gh">Stamps</span><div class="bb-gb">${stamps}</div></div></div></div>`}</div></div>`);
   const cv = $('#bbc'), x = cv.getContext('2d'), wrap = $('#bbcv'), glcv = $('#bbgl');
   const bg = bbCanvas(1), bgx = bg.getContext('2d');
   let dpr = Math.min(2, devicePixelRatio || 1);
-  const FX = { parts: [], fuses: [], lit: new Set(), shake: 0, dirty: 1, last: 0, flash: [], anim: null, hold: null, t0: performance.now(), key: '', ft: [], scale: 1 };
+  const FX = { parts: [], fuses: [], lit: new Set(), shake: 0, dirty: 1, last: 0, flash: [], anim: null, hold: null, t0: performance.now(), key: '', ft: [], scale: 1, nk: 0 };
   E.animals = [];
+  const HFX = BBH.fx(E, FX); // HERO-BB: dust and chips
   const pet = () => bbPetImg(() => { E.dirty = 1; });
   const redraw = () => { E.dirty = 1; };
   /* G-BB2: the 3D look (61-bb-gl.js) when WebGL works and it is not turned off (S.bb.gl = 0); else the 2D drawing as before */
@@ -1655,41 +1680,28 @@ function blockBuilder(ci) {
     if (G3) { glcv.hidden = false; bbCam3(E); E.gl = G3; } else BB_NOGL = 1;
   }
   E.look = G3 ? '3d' : '2d';
-  // the sky behind the 3D canvas: the scene tokens as a CSS gradient (drawn by the browser, not every frame), the sun or the moon
-  function sky3() {
-    const [a, b] = E.night ? ['night', 'night-1'] : E.sky;
-    const sun = E.night ? 'radial-gradient(circle at 86% 12%, var(--ill-yellow-1) 0 3.2%, transparent 3.5%)'
-      : 'radial-gradient(circle at 86% 12%, var(--ill-yellow) 0 4%, var(--ill-yellow-1) 4.3% 5.4%, transparent 5.8%)';
-    wrap.style.background = sun + ', linear-gradient(var(--sc-' + a + '), var(--sc-' + b + '))';
-  }
-  if (G3) sky3();
+  // HERO-BB: what stands round the world (the shore, the sea, far rocks), and the child's pet living in it
+  const wkind = world ? wt : chap ? chap.world : 'island';
+  if (G3) { try { const ar = BBH.around(E.w, bp ? (chap && chap.g == 'sky' ? 'sky' : chap && chap.g == 'snow' ? 'snow' : 'flat') : wkind); G3.setExtra(ar.m, ar.sea); } catch (e) { try { logErr('Block Builder: ' + e.message); } catch (er) {} } }
+  const PAL = E.pal = BBH.pal(E, { goal: E.goal, gl: !!G3 });
+  // the sky behind the scene (BBH.sky: drawn and moved by the browser), day or night
+  function sky3() { BBH.skySet(wrap, FX.nk); }
+  sky3();
 
   // the whole scene into the back buffer (only when something changed); fast = flat colours while the view turns
   function scene(fast) {
     if (G3) { FX.dirty = 1; return; }
     const W = cv.width, H = cv.height, A = E.a();
-    const g = bgx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, bbCol(E.night ? 'sc:night' : 'sc:' + E.sky[0]));
-    g.addColorStop(1, bbCol(E.night ? 'sc:night-1' : 'sc:' + E.sky[1]));
     bgx.setTransform(1, 0, 0, 1, 0, 0);
-    bgx.fillStyle = g; bgx.fillRect(0, 0, W, H);
-    if (E.night) {
-      bgx.fillStyle = bbCol('white');
-      for (let n = 0; n < 50; n++) { bgx.globalAlpha = .4 + (n % 3) * .2; bgx.fillRect((n * 97) % W, (n * 53) % (H * .5), 2 * dpr, 2 * dpr); }
-      bgx.globalAlpha = 1;
-      const mx = W * .86, my = H * .12, mr = Math.min(W, H) * .05;
-      bgx.fillStyle = bbCol('yellow-1'); bgx.beginPath(); bgx.arc(mx, my, mr, 0, 7); bgx.fill();
-      bgx.fillStyle = bbCol('sc:night'); bgx.beginPath(); bgx.arc(mx + mr * .45, my - mr * .25, mr * .85, 0, 7); bgx.fill();
-    } else {
-      const sx = W * .86, sy = H * .12, sr = Math.min(W, H) * .05;
-      bgx.fillStyle = bbA('yellow-1', .5); bgx.beginPath(); bgx.arc(sx, sy, sr * 1.25, 0, 7); bgx.fill();
-      bgx.fillStyle = bbCol('yellow'); bgx.beginPath(); bgx.arc(sx, sy, sr, 0, 7); bgx.fill();
-      bgx.fillStyle = bbA('white', .55); bgx.beginPath(); bgx.ellipse(sx - sr * .35, sy - sr * .38, sr * .32, sr * .2, -.6, 0, 7); bgx.fill();
+    bgx.clearRect(0, 0, W, H); // HERO-BB: the sky is behind the canvas (BBH.sky)
+    // the sea the world stands in (a sea of clouds for the sky worlds): a soft round patch that melts into the sky
+    {
+      const c0 = E.proj(BW / 2, BD / 2, .9), rx = A * (BW + BD) * .8, sea = E.sky[0] == 'peach' ? 'white' : E.night ? 'blue-3' : 'blue-1';
+      bgx.save(); bgx.translate(c0[0], c0[1]); bgx.scale(1, .5);
+      const g = bgx.createRadialGradient(0, 0, rx * .2, 0, 0, rx);
+      g.addColorStop(0, bbA(sea, .95)); g.addColorStop(.62, bbA(sea, .8)); g.addColorStop(1, bbA(sea, 0));
+      bgx.fillStyle = g; bgx.beginPath(); bgx.arc(0, 0, rx, 0, 7); bgx.fill(); bgx.restore();
     }
-    // a soft shadow under the island
-    const c = [E.proj(0, 0, 0), E.proj(BW, 0, 0), E.proj(BW, BD, 0), E.proj(0, BD, 0)];
-    bgx.fillStyle = bbA('ink', .1); bgx.beginPath();
-    c.forEach(([X, Y], n) => n ? bgx.lineTo(X, Y + A * .6) : bgx.moveTo(X, Y + A * .6)); bgx.closePath(); bgx.fill();
     E.render({ x: bgx, fast, pet: pet() });
     // glow of lava and lamps
     const glows = [];
@@ -1709,7 +1721,7 @@ function blockBuilder(ci) {
   function size() {
     const r = wrap.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    dpr = G3 ? Math.min(1, devicePixelRatio || 1) * FX.scale : Math.min(BB_DPR2, devicePixelRatio || 1);
+    dpr = G3 ? Math.min(BB3.soft ? 1 : BB_DPR3, devicePixelRatio || 1) * FX.scale : Math.min(BB_DPR2, devicePixelRatio || 1);
     const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
     if (E.sized && W == cv.width && H == cv.height) return;
     cv.width = W;
@@ -1741,12 +1753,7 @@ function blockBuilder(ci) {
 
   /* ---- effects ---- */
   const cellXYZ = n => [n % BW, Math.floor(n / BW) % BD, Math.floor(n / (BW * BD))];
-  function puff(i, j, k, v) {
-    const B = BLOCKS[v];
-    if (!B) return;
-    const p = E.proj(i + .5, j + .5, k + .5), A = E.a(), col = B.deco ? bbCol('green') : bbFlat3(v)[0];
-    for (let n = 0; n < 8; n++) FX.parts.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * A * .25, vy: -Math.random() * A * .3, l: .6 + Math.random() * .3, c: col, s: A * (.14 + Math.random() * .12) });
-  }
+  function puff(i, j, k, v) { if (BLOCKS[v]) HFX.burst(i, j, k, v); } // HERO-BB: chips in the block's colours and a little dust
   function flash(cells) { FX.flash = cells.slice(0, 200).map(n => ({ n, t: performance.now() })); }
   function light(i, j, k, t) {
     const n = bbI(i, j, k);
@@ -1790,7 +1797,7 @@ function blockBuilder(ci) {
         const k = pick(BB_AN);
         bbAnimalImg(k, () => { FX.dirty = 1; });
         E.animals.push({ k, x: a, y: b, z, fx: a, fy: b, fz: z, tx: a, ty: b, tz: z, hop: 1, t: .5, dir: 1, ph: Math.random() * 6 });
-        tone(660, .08, 0, 'sine', .12); tone(990, .08, .08, 'sine', .12);
+        if (FX.last) { tone(660, .08, 0, 'sine', .12); tone(990, .08, .08, 'sine', .12); }
         if (E.animals.length >= 5) goal('zoo');
         themed();
         return;
@@ -1919,10 +1926,15 @@ function blockBuilder(ci) {
   function result(r) {
     if (r.kind == 'place') {
       const top = Math.max(...r.cells.map(n => cellXYZ(n)[2]));
-      if (r.cells.length == 1) E.drop = { i: r.cells[0], t: performance.now(), dz: 1.2 };
-      tone(300 + top * 50, .08, 0, 'square', .08); tone(600 + top * 50, .06, .04, 'sine', .1);
-      if (r.cells.length > 3) { tone(800, .08, .08, 'sine', .1); tone(1000, .1, .14, 'sine', .1); }
+      // HERO-BB: the block drops in and lands with a squash, dust and chips; a soft knock and a note that climbs block by block;
+      // the pet looks and cheers, an animal standing next to it hops
+      const c0 = cellXYZ(r.cells[0]);
+      if (r.cells.length == 1) { E.drop = { i: r.cells[0], t: performance.now(), dz: bbCalm() ? 0 : 1.1, b: [c0[0] + .5, c0[1] + .5, c0[2]], q: [1, 1, 1], v: E.w[r.cells[0]], at: c0 }; if (bbCalm()) E.drop.hit = 1; }
+      else r.cells.slice(0, 12).forEach((n, q) => { const c = cellXYZ(n); if (q % 2 == 0) HFX.land(c[0], c[1], c[2], E.w[n], 1); });
+      BBH.thock(top, r.cells.length);
       if (typeof buzz == 'function') buzz(15); // R-03 A4: a short buzz on a block placed (Grown-ups "Buzz", never in Calm mode)
+      if (PAL) PAL.built(...c0);
+      for (const an of E.animals) if (an.hop >= 1 && Math.hypot(an.x - c0[0], an.y - c0[1]) < 1.6 && !bbCalm()) Object.assign(an, { fx: an.x, fy: an.y, fz: an.z, tx: an.x, ty: an.y, tz: an.z, hop: 0 });
       flash(r.cells);
       after();
       if (bp) { if (r.win) setTimeout(bbWin, 450); else layerNote(); } else checkGoals(r.cells, r.tool);
@@ -1933,7 +1945,7 @@ function blockBuilder(ci) {
       checkGoals(r.cells, 'paint');
     } else if (r.kind == 'break') {
       if (E.mk) for (const n of r.cells) E.mk[n] = 0;
-      SFX.hit(); puff(...r.at, r.v); after();
+      BBH.crack(); puff(...r.at, r.v); after();
     } else if (r.kind == 'light') {
       light(...r.at, 1.6); say1('Stand back! 3, 2, 1...', 'info', 1500);
     } else if (r.kind == 'notnt') {
@@ -1978,10 +1990,31 @@ function blockBuilder(ci) {
       if (p >= 1) { if (a.ang != null) E.ang = a.ang; FX.anim = null; }
       E.dirty = 1;
     }
-    if (E.drop) { const p = (now - E.drop.t) / 170; E.drop.dz = p >= 1 ? 0 : (1 - p) * (1 - p) * 1.2; if (p >= 1) E.drop = null; E.dirty = 1; }
+    if (E.drop) { // HERO-BB: the block falls (130 ms), then squashes and springs back (the 2D look and calm mode: it only lands)
+      const d = E.drop, p = (now - d.t) / 130;
+      if (E.w[d.i] != d.v) E.drop = null; // undone while it fell
+      else if (p < 1 && !d.hit) d.dz = 1.1 * (1 - p * p);
+      else {
+        d.dz = 0;
+        if (!d.hit) { d.hit = 1; HFX.land(d.at[0], d.at[1], d.at[2], d.v); }
+        const u = (now - d.t - 130) / 300, sq = u >= 1 || bbCalm() || !G3 ? 0 : Math.sin(u * 7.2 + .5) * Math.exp(-u * 4.2) * .26;
+        d.q = [1 + sq * .55, 1 + sq * .55, 1 - sq];
+        if (u >= 1 || bbCalm() || !G3) E.drop = null;
+      }
+      E.dirty = 1;
+    }
+    { // day turns to night (and back) over about a second: the light, the water and the sky fade together
+      const to = E.night ? 1 : 0;
+      if (FX.nk != to) { FX.nk = bbCalm() ? to : to > FX.nk ? Math.min(to, FX.nk + dt / 1.1) : Math.max(to, FX.nk - dt / 1.1); sky3(); E.dirty = 1; }
+    }
+    E.petAt = null;
+    if (PAL) { if (FX.pn == null || E.dirty) { FX.pn = E.w.indexOf(BB_PET); } E.petAt = FX.pn >= 0 ? FX.pn : null; PAL.step(dt, now); }
     for (const f of FX.fuses) { f.t -= dt; if (f.t <= 0) { f.done = 1; boom(f); } }
     FX.fuses = FX.fuses.filter(f => !f.done);
+    const still = bbCalm();
+    if (!still && !skyStill && (FX.sk = (FX.sk | 0) + 1) % 3 == 0) BBH.skyTick(wrap, (now - FX.t0) / 1000); // the sky drifts (20 steps a second)
     for (const an of E.animals) {
+      an.tilt = an.hop < 1 ? Math.sin(an.hop * Math.PI * 2) * .1 : 0;
       if (an.hop < 1) {
         an.hop = Math.min(1, an.hop + dt / .32);
         const k = an.hop;
@@ -1992,7 +2025,7 @@ function blockBuilder(ci) {
         if (cz > 0 && cz != an.z) an.z = cz;
         an.gz = an.z;
         an.t -= dt;
-        if (an.t <= 0) {
+        if (an.t <= 0 && !still) { // calm mode: the animals stay where they are
           an.t = .5 + Math.random() * 1.4;
           const [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), nx = Math.round(an.x) + dx, ny = Math.round(an.y) + dy, nz = E.topZ(nx, ny);
           if (nx >= 0 && ny >= 0 && nx < BW && ny < BD && nz > 0 && nz < BH && Math.abs(nz - Math.round(an.z)) <= 1 && E.get(nx, ny, nz - 1) != 10) {
@@ -2002,7 +2035,7 @@ function blockBuilder(ci) {
         }
       }
     }
-    for (const p of FX.parts) { p.l -= dt; if (p.vx !== undefined) { p.x += p.vx * dt * 20; p.y += p.vy * dt * 20; if (!p.smoke) p.vy += E.a() * dt * 1.6; } }
+    for (const p of FX.parts) { p.l -= dt; if (p.vx !== undefined) { p.x += p.vx * dt * 20; p.y += p.vy * dt * 20; if (!p.smoke && !p.dust) p.vy += E.a() * dt * 1.6; if (p.vr) p.rot += p.vr * dt; } }
     FX.parts = FX.parts.filter(p => p.l > 0);
     FX.flash = FX.flash.filter(f => now - f.t < 900);
     if (FX.pulse && now - FX.pulse.t > 1200) FX.pulse = null;
@@ -2019,8 +2052,9 @@ function blockBuilder(ci) {
       let sh = [0, 0];
       if (FX.shake > 0) { FX.shake -= dt; if (!bbCalm()) sh = [(Math.random() - .5) * .5 * FX.shake, (Math.random() - .5) * .5 * FX.shake]; }
       E.F[0] += sh[0]; E.F[1] += sh[1];
-      const fog = bbRgb(E.night ? 'sc:night-1' : 'sc:' + E.sky[1]).map(v => v / 255);
-      const ok = G3.draw(E, { t: (now - FX.t0) / 1000, night: E.night, fog, animals: E.animals, pet: pet() });
+      const lk = BBH.look(E, FX.nk);
+      const ok = G3.draw(E, { t: still ? 0 : (now - FX.t0) / 1000, k: still ? 0 : 1, n: FX.nk, fog: lk.fog, tint: lk.tint, water: lk.water, animals: E.animals,
+        pet: PAL ? null : pet(), rigs: PAL && PAL.ok ? [PAL.g] : [] });
       for (const an of E.animals) { const p = E.proj(an.x + .5, an.y + .5, an.z + .45); an.sx = p[0]; an.sy = p[1]; }
       E.F[0] -= sh[0]; E.F[1] -= sh[1];
       if (!ok) { bbLost(); return; }
@@ -2035,7 +2069,7 @@ function blockBuilder(ci) {
       if (!busy3) { FX.dirty = 0; return; }
       FX.dirty = 1;
     } else {
-      const busy = FX.parts.length || FX.fuses.length || E.animals.length || FX.shake > 0 || FX.flash.length || FX.pulse || G1.aim || G1.hold;
+      const busy = FX.parts.length || FX.fuses.length || E.animals.length || FX.shake > 0 || FX.flash.length || FX.pulse || G1.aim || G1.hold || (PAL && PAL.ok);
       if (!busy) { if (FX.dirty) { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(bg, 0, 0); FX.dirty = 0; } return; }
       FX.dirty = 1;
       let sh = 0;
@@ -2091,9 +2125,11 @@ function blockBuilder(ci) {
         else { x.fillStyle = bbCol('pink'); x.beginPath(); x.arc(0, -A * .45, A * .38, 0, 7); x.fill(); }
         x.restore();
       }
+      if (PAL) PAL.draw2(x);
     }
     for (const p of FX.parts) {
       x.globalAlpha = Math.min(1, p.l * 1.5);
+      if (HFX.draw(x, p)) continue;
       if (p.flash) {
         const g2 = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s);
         g2.addColorStop(0, bbCol('white')); g2.addColorStop(.4, bbA('yellow', .8)); g2.addColorStop(1, bbA('orange', 0));
@@ -2138,6 +2174,7 @@ function blockBuilder(ci) {
   /* adaptive size (like Star Rally): when frames keep coming slowly, draw fewer pixels (85, 70, 60 %); back up when there is room */
   function bbAdapt(now) {
     const ft = FX.ft;
+    if (BB3.hq) return; // pictures of the game keep the full size
     ft.push(now);
     if (ft.length < 40) return;
     const per = (ft[ft.length - 1] - ft[0]) / (ft.length - 1);
@@ -2257,9 +2294,13 @@ function blockBuilder(ci) {
     const p = cpos(e.clientX, e.clientY);
     // an animal under the finger turns round with a heart; the tap still builds (R-02 #4: animals never get in the way)
     const an = E.animals.find(a => a.sx && Math.hypot(a.sx - p[0], a.sy - p[1]) < E.a() * .6);
-    if (an) {
+    if (an) { // HERO-BB: it turns round, hops where it stands and chirps
       an.dir *= -1;
       FX.parts.push({ x: an.sx, y: an.sy - E.a() * .4, vx: 0, vy: -E.a() * .05, l: 1, heart: 1, smoke: 1, s: E.a() * .8 });
+      if (an.hop >= 1 && !bbCalm()) Object.assign(an, { fx: an.x, fy: an.y, fz: an.z, tx: an.x, ty: an.y, tz: an.z, hop: 0 });
+      BBH.chirp();
+    } else if (PAL && PAL.ok && Math.hypot(PAL.sx - p[0], PAL.sy - p[1]) < E.a() * .7) { // the child's pet: a jump and hearts
+      PAL.tap(); HFX.hearts(PAL.sx, PAL.sy - E.a() * .5); BBH.chirp();
     }
     G1.g = { id: e.pointerId, p0: p, p, last: p, t0: performance.now(), mode: 'wait' };
     G1.hold = { x: p[0], y: p[1], t: performance.now() };
@@ -2427,13 +2468,13 @@ function blockBuilder(ci) {
     for (const b of s.el.querySelectorAll('[data-mt]')) b.onclick = () => {
       const k = b.dataset.mt;
       s.close();
-      if (k == 'night') { E.night = !E.night; E.dirty = 1; if (G3) sky3(); SFX.whoosh(); if (E.night && E.w.includes(22)) goal('night'); themed(); return; }
+      if (k == 'night') { E.night = !E.night; E.dirty = 1; SFX.whoosh(); if (E.night && E.w.includes(22)) goal('night'); themed(); return; }
       if (k == 'pet') { spawn(); return; }
       setTool(E.tool == k ? 'build' : k);
       SFX.pop(1);
     };
   }
-  E.setNight = on => { E.night = !!on; E.dirty = 1; if (G3) sky3(); };
+  E.setNight = on => { E.night = !!on; E.dirty = 1; };
   // G-01b: a picture of this world into the gallery (12 at most: a full gallery asks to delete one on the menu first)
   function galSave() {
     const gal = bbGal();
@@ -2488,7 +2529,8 @@ const BB_HOLD = 300, BB_SLOP = 10; // ms a finger rests before aiming starts; CS
    a hidden page or Quit saves at once */
 let BB_SAVE_T = 0, BB_NOGL = 0;
 // the 2D look draws at most 1.25 canvas pixels a CSS pixel (it was 2): a software canvas paints every pixel of the scene again after a tap
-const BB_DPR2 = 1.25;
+// HERO-BB: the 3D look draws up to 1.5 (it was 1: soft on every tablet); bbAdapt still lowers it when frames come slowly
+const BB_DPR2 = 1.25, BB_DPR3 = 1.5;
 function bbSaveSoon() {
   if (BB_SAVE_T) return;
   BB_SAVE_T = 1;
@@ -2665,7 +2707,7 @@ function bbIcon(x, i, sz) {
     return;
   }
   const im = bbFaceImgs(i), a = sz * .42, cx = sz / 2, top = sz * .08;
-  const f = (img, O, U, V) => { x.setTransform(U[0] / BBT, U[1] / BBT, V[0] / BBT, V[1] / BBT, O[0], O[1]); x.drawImage(img, 0, 0); };
+  const f = (img, O, U, V) => { x.setTransform(U[0] / BBTP, U[1] / BBTP, V[0] / BBTP, V[1] / BBTP, O[0], O[1]); x.drawImage(img, 0, 0); };
   f(im.t, [cx, top], [a, a / 2], [-a, a / 2]);
   f(im.l, [cx - a, top + a / 2], [a, a / 2], [0, a]);
   f(im.r, [cx, top + a], [a, -a / 2], [0, a]);
