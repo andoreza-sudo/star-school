@@ -1,5 +1,5 @@
-/* Whistlestop hillart v205. BUILT by tools/build.py from 62c-hill-art.js: never edit by hand.
-   index.html v205 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v205.js. */
+/* Whistlestop hillart v206. BUILT by tools/build.py from 62c-hill-art.js: never edit by hand.
+   index.html v206 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v206.js. */
 /* ---------- HART: the art of 4x4 Hill Climb (HERO-HILL) ----------
    Its own Game Room part (hillart.<VER>.js, tools/build.py PARTS; GAME_PARTS loads it with the games). Only pictures: the drive
    (62-hill.js), its WebGL look (62b-hill-gl.js), the menu and the garage ask HART for canvases and stamp them. Everything is drawn
@@ -673,4 +673,4 @@ const HART = (() => {
 })();
 
 
-var HILLART_VER='v205'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var HILLART_VER='v206'; // last line: the whole file ran (checked by dataReady() before the app starts)
