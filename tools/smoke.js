@@ -12773,7 +12773,9 @@ async function main() {
               if (k < 0 || BB.get(i, j, k) != 1) continue;
               for (const [u, v] of [[.5, .5], [.3, .3], [.7, .7]]) {
                 const p = BB.proj(i + u, j + v, k + 1), hh = BB.hit(p[0], p[1]);
-                if (hh && hh.i == i && hh.j == j && hh.k == k && hh.f == 'top' && p[0] > 0 && p[1] > 0 && p[0] < r.width * d && p[1] < r.height * d) return { i, j, k, xy: [r.left + p[0] / d, r.top + p[1] / d] };
+                // HERO-BB: the camera's round buttons are on the scene now: a spot under one of them is not a spot of the scene
+                if (hh && hh.i == i && hh.j == j && hh.k == k && hh.f == 'top' && p[0] > 0 && p[1] > 0 && p[0] < r.width * d && p[1] < r.height * d &&
+                  document.elementFromPoint(r.left + p[0] / d, r.top + p[1] / d) === $('#bbc')) return { i, j, k, xy: [r.left + p[0] / d, r.top + p[1] / d] };
               }
             }
             return null;

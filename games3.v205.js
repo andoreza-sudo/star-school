@@ -1,6 +1,6 @@
-/* Whistlestop games3 v205. BUILT by tools/build.py from 60-game-blocks.css, 60-blocks.js, 61-bb-gl.js: never edit by hand.
+/* Whistlestop games3 v205. BUILT by tools/build.py from 60-game-blocks.css, 60-blocks.js, 61-bb-gl.js, 61b-bb-hero.js: never edit by hand.
    index.html v205 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v205.js. */
-(function(){var s=document.createElement('style');s.id='css-games3';s.textContent="/* Block Builder (G-01; src/js/60-blocks.js). Goes into games3.<VER>.js with the game (G-BB2). Tokens only.\n   Play screen: the scene, then the tool bar and the palette under it (portrait) or beside it (landscape). Every button 48 px and up. */\n.bb-wrap{flex:1;display:flex;flex-direction:column;min-height:0;gap:var(--s-2);padding:0 var(--s-2) var(--s-2)}\n.bb-cv{flex:1;position:relative;min-height:160px;border-radius:var(--r-card);overflow:hidden;background:var(--sc-sky);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-cv canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}\n/* G-BB2: the 3D scene under the 2D canvas (which takes the touches and draws outlines and effects over it) */\n.bb-cv #bbgl{position:absolute;inset:0;pointer-events:none}\n.bb-cv #bbgl[hidden]{display:none}\n.bb-cv [id=\"bbc\"]{position:relative}\n.bb-side{flex:none;display:flex;flex-direction:column;gap:var(--s-2);min-height:0;min-width:0}\n.bb-bar{display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-row{display:flex;gap:var(--s-1);align-items:stretch}\n.bb-tb{flex:1 1 0;min-width:48px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;\n  padding:4px 2px;border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.1;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-tb span{white-space:nowrap}\n.bb-tb .ic{width:26px;height:26px;flex:none}\n.bb-tb:active{transform:translateY(2px)}\n.bb-tb[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-tb[aria-disabled=\"true\"]{color:var(--ink-3)}\n.bb-flip .ic{transform:scaleX(-1)}\n#bbboom[aria-pressed=\"true\"]{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 3px var(--try),0 3px 0 var(--try-ink)}\n.bb-seg{flex:3 1 0;display:flex;gap:2px;padding:3px;border-radius:var(--r-btn);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-seg .bb-tb{min-height:52px;background:transparent;box-shadow:none}\n.bb-seg .bb-tb[aria-pressed=\"true\"]{background:var(--surface);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 2px 0 var(--brand-shade)}\n/* the palette: groups with a heading, scrolls; soft fades show there is more on a side */\n.bb-pal{position:relative;flex:none;min-height:0;min-width:0}\n.bb-pal[hidden]{display:none}\n.bb-ps{display:flex;gap:var(--s-3);overflow-x:auto;overflow-y:hidden;padding:6px var(--s-1) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}\n.bb-ps::-webkit-scrollbar{display:none}\n.bb-grp{flex:none;display:flex;flex-direction:column;gap:2px}\n.bb-gh{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);padding-left:4px;white-space:nowrap}\n.bb-gb{display:flex;gap:var(--s-1)}\n.bb-k{flex:none;position:relative;width:72px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:4px 2px 6px;\n  border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-size:var(--fs-2);font-weight:700;line-height:1.05;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-k canvas{width:46px;height:46px;flex:none}\n.bb-kn{display:flex;align-items:center;justify-content:center;gap:2px;text-align:center;min-height:30px}\n.bb-kl{color:var(--ink-2)}\n.bb-kl .ic{width:16px;height:16px;flex:none}\n.bb-k[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade);transform:translateY(-2px)}\n.bb-k.lock canvas{opacity:.35}\n.bb-k.hint{box-shadow:inset 0 0 0 4px var(--try),0 3px 0 var(--try-ink);animation:bb-hint .6s var(--ease) 3}\n@keyframes bb-hint{50%{transform:translateY(-6px) scale(1.06)}}\n.bb-pal::before,.bb-pal::after{content:\"\";position:absolute;z-index:1;pointer-events:none;opacity:0;transition:opacity var(--t)}\n.bb-pal::before{left:0;top:0;bottom:0;width:28px;background:linear-gradient(90deg,var(--paper),transparent)}\n.bb-pal::after{right:0;top:0;bottom:0;width:28px;background:linear-gradient(270deg,var(--paper),transparent)}\n.bb-pal.vert::before{right:0;bottom:auto;width:auto;height:28px;background:linear-gradient(180deg,var(--paper),transparent)}\n.bb-pal.vert::after{left:0;top:auto;width:auto;height:28px;background:linear-gradient(0deg,var(--paper),transparent)}\n.bb-pal.can-a::before,.bb-pal.can-b::after{opacity:1}\n/* messages inside the scene, under the top bar (never over Pause or the progress chip) */\n.bb-msg{position:absolute;left:50%;top:var(--s-2);z-index:2;display:flex;align-items:center;gap:var(--s-2);max-width:calc(100% - 16px);\n  padding:6px 14px 6px 6px;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--line);\n  font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.25;pointer-events:none;opacity:0;transform:translate(-50%,-8px);\n  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-msg.on{opacity:1;transform:translate(-50%,0)}\n.bb-mi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--surface)}\n.bb-msg.try{color:var(--try-ink)}.bb-msg.try .bb-mi{background:var(--try);color:var(--try-ink)}\n.bb-msg.good{color:var(--good-ink)}.bb-msg.good .bb-mi{background:var(--good)}\n.bb-tip{position:absolute;left:50%;bottom:var(--s-2);z-index:2;max-width:calc(100% - 16px);padding:6px 14px;border-radius:var(--r-pill);\n  background:var(--ink);color:var(--surface);font-size:var(--fs-2);line-height:1.3;text-align:center;pointer-events:none;opacity:0;\n  transform:translate(-50%,8px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-tip.on{opacity:.92;transform:translate(-50%,0)}\n.gh-top .bb-prog b{white-space:nowrap}\n/* landscape (tablets, phones on their side): the tools and the palette in a column beside the scene */\n@media (min-aspect-ratio:5/4) and (min-width:640px){\n  .bb-wrap{flex-direction:row}\n  .bb-side{width:322px}\n  .bb-pal{flex:1}\n  .bb-ps{flex-direction:column;height:100%;overflow-x:hidden;overflow-y:auto;padding:2px 2px 6px}\n  .bb-gb{flex-wrap:wrap}\n}\n/* sheets: Clear area, More, delete a world, pick a world */\n.bb-sheet h2{margin:var(--s-2) 0;font-size:var(--fs-5)}\n.bb-sheet h3{margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-4)}\n.bb-sheet p{margin:0 0 var(--s-3);color:var(--ink-2)}\n.bb-sheet .acts{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-4)}\n.bb-mts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-bottom:var(--s-3)}\n.bb-mt{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:var(--r-btn);\n  background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}\n.bb-mt[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-goals li{display:flex;align-items:center;gap:var(--s-2);min-height:40px;font-size:var(--fs-2);color:var(--ink-2);text-align:left}\n.bb-goals li .ic{flex:none;color:var(--ink-3)}\n.bb-goals li.on{color:var(--good-ink)}.bb-goals li.on .ic{color:var(--good)}\n/* the menu */\n.bb-menu{padding-top:var(--s-1)}\n.bb-sec{margin:0 0 var(--s-5)}\n.bb-sec h2{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 var(--s-1);font-size:var(--fs-5)}\n.bb-sec h2 .ic{flex:none;color:var(--es)}\n.bb-sc{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-3);color:var(--ink-2)}\n.bb-lead{margin:0 0 var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpg{display:flex;gap:var(--s-2);overflow-x:auto;margin:0 -14px;padding:6px 14px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}\n.bb-bpg .bb-bp{flex:none;width:118px}\n.bb-bp{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:148px;padding:var(--s-2) var(--s-1);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer;text-align:center}\n.bb-bp.done{background:var(--es-tint)}\n.bb-bp.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-bpic{position:relative;display:grid;place-items:center;width:100%;height:66px}\n.bb-bp.lock canvas{opacity:.35}\n.bb-lk{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}\n.bb-bpic canvas{width:88px;height:66px}\n.bb-bpn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2}\n.bb-bps{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpl{font-size:var(--fs-2);line-height:1.2}\n.bb-wl{display:flex;flex-direction:column;gap:var(--s-2)}\n.bb-wrow{display:flex;gap:var(--s-2);align-items:center}\n.bb-w{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-3);min-height:88px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);\n  color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;text-align:left;cursor:pointer}\n.bb-wpic{flex:none;display:grid;place-items:center;width:110px;height:75px;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-wpic canvas{width:110px;height:75px}\n.bb-plus{color:var(--es)}\n.bb-wi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-wi b{font-family:var(--font-display);font-size:var(--fs-4);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.bb-wg{display:inline-flex;align-items:center;gap:4px}\n.bb-go{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--es);color:var(--surface)}\n.bb-how ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}\n.bb-how li{display:flex;align-items:center;gap:var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-how li .ic{flex:none;color:var(--es)}\n@media (min-width:860px){.bb-how ul{grid-template-columns:1fr 1fr}}\n\n/* P6-01: the palette scrolls and clips, so a block's focus ring sits inside its button */\n.bb-k:focus-visible{outline-offset:-4px}\n\n/* G-01b: the task of a build in the scene (bottom left): its kind, what to do, and for a picture or a fix the picture (tap: bigger) */\n.bb-task{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;align-items:flex-end;gap:var(--s-2);max-width:calc(100% - 16px);pointer-events:none}\n.bb-tt{margin:0;display:flex;flex-direction:column;gap:2px;max-width:260px;padding:6px 12px 8px;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:var(--shadow),inset 0 0 0 2px var(--line);font-size:var(--fs-2);line-height:1.25}\n.bb-tm{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700;color:var(--es-shade)}\n.bb-tm .ic{flex:none;color:var(--es)}\n.bb-tpic{pointer-events:auto;flex:none;display:grid;place-items:center;width:96px;height:76px;padding:2px;border:0;border-radius:var(--r-card);\n  background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 3px var(--es);cursor:pointer;transform-origin:0 100%;transition:transform var(--t) var(--ease)}\n.bb-tpic canvas{width:100%;height:100%}\n.bb-tpic[aria-pressed=\"true\"]{transform:scale(1.9)}\n@media (max-width:420px){.bb-tt{max-width:200px}}\n/* the menu: the next goal line, chapters, the day's build, the gallery */\n.bb-goal{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0 var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font-size:var(--fs-3);line-height:1.3;box-shadow:inset 0 0 0 2px var(--es-tint),0 4px 0 var(--ledge-soft)}\n.bb-gi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--es-tint);color:var(--es-shade)}\n.bb-sep{display:inline-block;width:var(--s-2)}\n.bb-chap{margin:0 0 var(--s-3);padding:var(--s-2) 0 0;border-radius:var(--r-card)}\n.bb-chh{display:flex;align-items:center;gap:var(--s-2);margin:0 0 2px;padding:var(--s-1) var(--s-2);border-radius:var(--r-btn);background:var(--sc-green);color:var(--ink);font-size:var(--fs-3)}\n.s-beach .bb-chh{background:var(--sc-sand)}.s-snow .bb-chh{background:var(--sc-sea)}.s-sky .bb-chh{background:var(--sc-peach)}\n.bb-chap.lock .bb-chh{background:var(--surface-2)}\n.bb-chi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--es-shade)}\n.bb-cht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}\n.bb-cht b{font-family:var(--font-display);font-size:var(--fs-4)}\n.bb-cht span{font-size:var(--fs-2);font-weight:400;color:var(--ink-2)}\n.bb-chn{flex:none;display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-size:var(--fs-3)}\n.bb-bm{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-2);color:var(--es-shade);font-weight:700}\n.bb-bm .ic{flex:none}\n.bb-bp.lock .bb-bm{color:var(--ink-3)}\n.bb-bpg .bb-bp{min-height:170px}\n.bb-w.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-w.lock canvas{opacity:.35}\n.bb-wpic{position:relative}\n.bb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--s-2)}\n.bb-gc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:120px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer}\n.bb-gpic{display:grid;place-items:center;width:100%;aspect-ratio:22/15;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gpic canvas{width:100%;height:100%}\n.bb-gcn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2;text-align:center}\n.bb-gbig canvas{display:block;width:100%;max-width:600px;aspect-ratio:3/2;margin:0 auto;border-radius:var(--r-card);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gn{font-family:var(--font-body);font-size:var(--fs-2);font-weight:400;color:var(--ink-2);margin-left:var(--s-2)}\n.bb-alldone{display:flex;align-items:center;gap:var(--s-2);color:var(--good-ink)}\n.bb-sheet .btn.wide{margin-top:var(--s-2)}\n/* the end card: the child's build (or the trophy) as its picture */\n.gh-epic>.bb-epic{display:block;width:100%;height:100%;object-fit:contain}\n.gh-epic>.bb-etro{display:block;height:100%;margin:0 auto}\n/* G-BB3: a goal in More reads itself aloud; the big projects with a dot a step; the project in the scene (bottom left, a tap reads it) */\n.bb-gl{flex:1;display:flex;align-items:center;gap:var(--s-2);min-height:48px;padding:4px var(--s-2);border:0;border-radius:var(--r-btn);background:var(--surface-2);\n  color:var(--ink-2);font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-gl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}\n.bb-gl .ic{flex:none;color:var(--ink-3)}\n.bb-gl.on{color:var(--good-ink)}.bb-gl.on .ic{color:var(--good)}\n.bb-pjr b{font-family:var(--font-display);color:var(--ink)}\n.bb-pjd{display:flex;gap:4px}\n.bb-pjd i{width:12px;height:12px;border-radius:50%;background:var(--line)}\n.bb-pjd i.on{background:var(--good)}\n.bb-pjd i.now{background:var(--surface);box-shadow:inset 0 0 0 3px var(--es)}\n.bb-pj{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:48px;max-width:min(300px,calc(100% - 16px));\n  padding:6px 12px 8px;border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--es-tint);\n  font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-pj[hidden]{display:none}\n.bb-pjh{display:flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700}\n.bb-pjh .ic{flex:none;color:var(--es)}\n.bb-pjn{margin-left:4px;color:var(--es-shade)}\n.bb-pjt{color:var(--ink-2)}\n@media (max-width:420px){.bb-pj{max-width:210px}.bb-pjh b{font-size:var(--fs-2)}}\n/* G-MOVES (v188): Bea's mirror build card under each chapter; her face on the end card */\n.bb-boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;min-height:72px;margin-top:var(--s-1);\n  padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;\n  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.bb-boss:active{transform:translateY(3px)}\n.bb-boss.lock{opacity:.75}\n.bb-bface{display:block;width:60px;height:60px}\n.bb-bt{display:flex;flex-direction:column;min-width:0}\n.bb-bt small{font-size:var(--fs-2);font-weight:700;color:var(--ink-2)}\n.bb-epic2{display:grid;place-items:center;width:100%;height:100%}\n.bb-epic2 .gh-face{height:90%;width:auto}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+(function(){var s=document.createElement('style');s.id='css-games3';s.textContent="/* Block Builder (G-01; src/js/60-blocks.js). Goes into games3.<VER>.js with the game (G-BB2). Tokens only.\n   Play screen: the scene, then the tool bar and the palette under it (portrait) or beside it (landscape).\n   HERO-BB: every button 64 px and up, the picture first; the camera's buttons are round ones on the scene; the sky (a gradient, a\n   soft sun, drifting clouds, the night) is markup behind the canvases, moved by the browser (transform and opacity only). */\n.bb-wrap{flex:1;display:flex;flex-direction:column;min-height:0;gap:var(--s-2);padding:0 var(--s-2) var(--s-2)}\n.bb-cv{flex:1;position:relative;min-height:160px;border-radius:var(--r-card);overflow:hidden;background:var(--sc-sky);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-cv canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}\n/* G-BB2: the 3D scene under the 2D canvas (which takes the touches and draws outlines and effects over it) */\n.bb-cv #bbgl{position:absolute;inset:0;pointer-events:none}\n.bb-cv #bbgl[hidden]{display:none}\n.bb-cv [id=\"bbc\"]{position:relative}\n.bb-side{flex:none;display:flex;flex-direction:column;gap:var(--s-2);min-height:0;min-width:0}\n.bb-bar{display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-row{display:flex;gap:var(--s-1);align-items:stretch}\n.bb-tb{flex:1 1 0;min-width:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;\n  padding:4px 2px;border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.1;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-tb span{white-space:nowrap}\n.bb-tb .ic{width:32px;height:32px;flex:none}\n.bb-tb:active{transform:translateY(2px)}\n.bb-tb[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-tb[aria-disabled=\"true\"]{color:var(--ink-3)}\n.bb-flip .ic{transform:scaleX(-1)}\n#bbboom[aria-pressed=\"true\"]{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 3px var(--try),0 3px 0 var(--try-ink)}\n.bb-seg{flex:1 1 0;display:flex;gap:2px;padding:3px;border-radius:var(--r-btn);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-seg .bb-tb{min-height:64px;background:transparent;box-shadow:none}\n.bb-seg .bb-tb[aria-pressed=\"true\"]{background:var(--surface);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 2px 0 var(--brand-shade)}\n/* the palette: groups with a heading, scrolls; soft fades show there is more on a side */\n.bb-pal{position:relative;flex:none;min-height:0;min-width:0}\n.bb-pal[hidden]{display:none}\n.bb-ps{display:flex;gap:var(--s-3);overflow-x:auto;overflow-y:hidden;padding:6px var(--s-1) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}\n.bb-ps::-webkit-scrollbar{display:none}\n.bb-grp{flex:none;display:flex;flex-direction:column;gap:2px}\n.bb-gh{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);padding-left:4px;white-space:nowrap}\n.bb-gb{display:flex;gap:var(--s-1)}\n.bb-k{flex:none;position:relative;width:84px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:4px 2px 6px;\n  border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-size:var(--fs-2);font-weight:700;line-height:1.05;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-k canvas{width:60px;height:60px;flex:none}\n.bb-kn{display:flex;align-items:center;justify-content:center;gap:2px;text-align:center;min-height:26px}\n.bb-kl{color:var(--ink-2)}\n.bb-kl .ic{width:16px;height:16px;flex:none}\n.bb-k[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade);transform:translateY(-2px)}\n.bb-k.lock canvas{opacity:.35}\n.bb-k.hint{box-shadow:inset 0 0 0 4px var(--try),0 3px 0 var(--try-ink);animation:bb-hint .6s var(--ease) 3}\n@keyframes bb-hint{50%{transform:translateY(-6px) scale(1.06)}}\n.bb-pal::before,.bb-pal::after{content:\"\";position:absolute;z-index:1;pointer-events:none;opacity:0;transition:opacity var(--t)}\n.bb-pal::before{left:0;top:0;bottom:0;width:28px;background:linear-gradient(90deg,var(--paper),transparent)}\n.bb-pal::after{right:0;top:0;bottom:0;width:28px;background:linear-gradient(270deg,var(--paper),transparent)}\n.bb-pal.vert::before{right:0;bottom:auto;width:auto;height:28px;background:linear-gradient(180deg,var(--paper),transparent)}\n.bb-pal.vert::after{left:0;top:auto;width:auto;height:28px;background:linear-gradient(0deg,var(--paper),transparent)}\n.bb-pal.can-a::before,.bb-pal.can-b::after{opacity:1}\n/* messages inside the scene, under the top bar (never over Pause or the progress chip) */\n.bb-msg{position:absolute;left:50%;top:var(--s-2);z-index:2;display:flex;align-items:center;gap:var(--s-2);max-width:calc(100% - 16px);\n  padding:6px 14px 6px 6px;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--line);\n  font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.25;pointer-events:none;opacity:0;transform:translate(-50%,-8px);\n  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-msg.on{opacity:1;transform:translate(-50%,0)}\n.bb-mi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--surface)}\n.bb-msg.try{color:var(--try-ink)}.bb-msg.try .bb-mi{background:var(--try);color:var(--try-ink)}\n.bb-msg.good{color:var(--good-ink)}.bb-msg.good .bb-mi{background:var(--good)}\n.bb-tip{position:absolute;left:50%;bottom:var(--s-2);z-index:2;max-width:calc(100% - 16px);padding:6px 14px;border-radius:var(--r-pill);\n  background:var(--ink);color:var(--surface);font-size:var(--fs-2);line-height:1.3;text-align:center;pointer-events:none;opacity:0;\n  transform:translate(-50%,8px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-tip.on{opacity:.92;transform:translate(-50%,0)}\n.gh-top .bb-prog b{white-space:nowrap}\n/* landscape (tablets, phones on their side): the tools and the palette in a column beside the scene */\n@media (min-aspect-ratio:5/4) and (min-width:640px){\n  .bb-wrap{flex-direction:row}\n  .bb-side{width:322px}\n  .bb-pal{flex:1}\n  .bb-ps{flex-direction:column;height:100%;overflow-x:hidden;overflow-y:auto;padding:2px 2px 6px}\n  .bb-gb{display:grid;grid-template-columns:repeat(3,1fr)}\n  .bb-k{width:auto}\n}\n/* sheets: Clear area, More, delete a world, pick a world */\n.bb-sheet h2{margin:var(--s-2) 0;font-size:var(--fs-5)}\n.bb-sheet h3{margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-4)}\n.bb-sheet p{margin:0 0 var(--s-3);color:var(--ink-2)}\n.bb-sheet .acts{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-4)}\n.bb-mts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-bottom:var(--s-3)}\n.bb-mt{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:var(--r-btn);\n  background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}\n.bb-mt[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-goals li{display:flex;align-items:center;gap:var(--s-2);min-height:40px;font-size:var(--fs-2);color:var(--ink-2);text-align:left}\n.bb-goals li .ic{flex:none;color:var(--ink-3)}\n.bb-goals li.on{color:var(--good-ink)}.bb-goals li.on .ic{color:var(--good)}\n/* the menu */\n.bb-menu{padding-top:var(--s-1)}\n.bb-sec{margin:0 0 var(--s-5)}\n.bb-sec h2{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 var(--s-1);font-size:var(--fs-5)}\n.bb-sec h2 .ic{flex:none;color:var(--es)}\n.bb-sc{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-3);color:var(--ink-2)}\n.bb-lead{margin:0 0 var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpg{display:flex;gap:var(--s-2);overflow-x:auto;margin:0 -14px;padding:6px 14px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}\n.bb-bpg .bb-bp{flex:none;width:118px}\n.bb-bp{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:148px;padding:var(--s-2) var(--s-1);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer;text-align:center}\n.bb-bp.done{background:var(--es-tint)}\n.bb-bp.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-bpic{position:relative;display:grid;place-items:center;width:100%;height:66px}\n.bb-bp.lock canvas{opacity:.35}\n.bb-lk{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}\n.bb-bpic canvas{width:88px;height:66px}\n.bb-bpn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2}\n.bb-bps{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpl{font-size:var(--fs-2);line-height:1.2}\n.bb-wl{display:flex;flex-direction:column;gap:var(--s-2)}\n.bb-wrow{display:flex;gap:var(--s-2);align-items:center}\n.bb-w{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-3);min-height:88px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);\n  color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;text-align:left;cursor:pointer}\n.bb-wpic{flex:none;display:grid;place-items:center;width:110px;height:75px;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-wpic canvas{width:110px;height:75px}\n.bb-plus{color:var(--es)}\n.bb-wi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-wi b{font-family:var(--font-display);font-size:var(--fs-4);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.bb-wg{display:inline-flex;align-items:center;gap:4px}\n.bb-go{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--es);color:var(--surface)}\n.bb-how ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}\n.bb-how li{display:flex;align-items:center;gap:var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-how li .ic{flex:none;color:var(--es)}\n@media (min-width:860px){.bb-how ul{grid-template-columns:1fr 1fr}}\n\n/* P6-01: the palette scrolls and clips, so a block's focus ring sits inside its button */\n.bb-k:focus-visible{outline-offset:-4px}\n\n/* G-01b: the task of a build in the scene (bottom left): its kind, what to do, and for a picture or a fix the picture (tap: bigger) */\n.bb-task{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;align-items:flex-end;gap:var(--s-2);max-width:calc(100% - 16px);pointer-events:none}\n.bb-tt{margin:0;display:flex;flex-direction:column;gap:2px;max-width:260px;padding:6px 12px 8px;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:var(--shadow),inset 0 0 0 2px var(--line);font-size:var(--fs-2);line-height:1.25}\n.bb-tm{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700;color:var(--es-shade)}\n.bb-tm .ic{flex:none;color:var(--es)}\n.bb-tpic{pointer-events:auto;flex:none;display:grid;place-items:center;width:96px;height:76px;padding:2px;border:0;border-radius:var(--r-card);\n  background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 3px var(--es);cursor:pointer;transform-origin:0 100%;transition:transform var(--t) var(--ease)}\n.bb-tpic canvas{width:100%;height:100%}\n.bb-tpic[aria-pressed=\"true\"]{transform:scale(1.9)}\n@media (max-width:420px){.bb-tt{max-width:200px}}\n/* the menu: the next goal line, chapters, the day's build, the gallery */\n.bb-goal{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0 var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font-size:var(--fs-3);line-height:1.3;box-shadow:inset 0 0 0 2px var(--es-tint),0 4px 0 var(--ledge-soft)}\n.bb-gi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--es-tint);color:var(--es-shade)}\n.bb-sep{display:inline-block;width:var(--s-2)}\n.bb-chap{margin:0 0 var(--s-3);padding:var(--s-2) 0 0;border-radius:var(--r-card)}\n.bb-chh{display:flex;align-items:center;gap:var(--s-2);margin:0 0 2px;padding:var(--s-1) var(--s-2);border-radius:var(--r-btn);background:var(--sc-green);color:var(--ink);font-size:var(--fs-3)}\n.s-beach .bb-chh{background:var(--sc-sand)}.s-snow .bb-chh{background:var(--sc-sea)}.s-sky .bb-chh{background:var(--sc-peach)}\n.bb-chap.lock .bb-chh{background:var(--surface-2)}\n.bb-chi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--es-shade)}\n.bb-cht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}\n.bb-cht b{font-family:var(--font-display);font-size:var(--fs-4)}\n.bb-cht span{font-size:var(--fs-2);font-weight:400;color:var(--ink-2)}\n.bb-chn{flex:none;display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-size:var(--fs-3)}\n.bb-bm{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-2);color:var(--es-shade);font-weight:700}\n.bb-bm .ic{flex:none}\n.bb-bp.lock .bb-bm{color:var(--ink-3)}\n.bb-bpg .bb-bp{min-height:170px}\n.bb-w.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-w.lock canvas{opacity:.35}\n.bb-wpic{position:relative}\n.bb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--s-2)}\n.bb-gc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:120px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer}\n.bb-gpic{display:grid;place-items:center;width:100%;aspect-ratio:22/15;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gpic canvas{width:100%;height:100%}\n.bb-gcn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2;text-align:center}\n.bb-gbig canvas{display:block;width:100%;max-width:600px;aspect-ratio:3/2;margin:0 auto;border-radius:var(--r-card);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gn{font-family:var(--font-body);font-size:var(--fs-2);font-weight:400;color:var(--ink-2);margin-left:var(--s-2)}\n.bb-alldone{display:flex;align-items:center;gap:var(--s-2);color:var(--good-ink)}\n.bb-sheet .btn.wide{margin-top:var(--s-2)}\n/* the end card: the child's build (or the trophy) as its picture */\n.gh-epic>.bb-epic{display:block;width:100%;height:100%;object-fit:contain}\n.gh-epic>.bb-etro{display:block;height:100%;margin:0 auto}\n/* G-BB3: a goal in More reads itself aloud; the big projects with a dot a step; the project in the scene (bottom left, a tap reads it) */\n.bb-gl{flex:1;display:flex;align-items:center;gap:var(--s-2);min-height:48px;padding:4px var(--s-2);border:0;border-radius:var(--r-btn);background:var(--surface-2);\n  color:var(--ink-2);font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-gl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}\n.bb-gl .ic{flex:none;color:var(--ink-3)}\n.bb-gl.on{color:var(--good-ink)}.bb-gl.on .ic{color:var(--good)}\n.bb-pjr b{font-family:var(--font-display);color:var(--ink)}\n.bb-pjd{display:flex;gap:4px}\n.bb-pjd i{width:12px;height:12px;border-radius:50%;background:var(--line)}\n.bb-pjd i.on{background:var(--good)}\n.bb-pjd i.now{background:var(--surface);box-shadow:inset 0 0 0 3px var(--es)}\n.bb-pj{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:48px;max-width:min(300px,calc(100% - 16px));\n  padding:6px 12px 8px;border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--es-tint);\n  font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-pj[hidden]{display:none}\n.bb-pjh{display:flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700}\n.bb-pjh .ic{flex:none;color:var(--es)}\n.bb-pjn{margin-left:4px;color:var(--es-shade)}\n.bb-pjt{color:var(--ink-2)}\n@media (max-width:420px){.bb-pj{max-width:210px}.bb-pjh b{font-size:var(--fs-2)}}\n/* G-MOVES (v188): Bea's mirror build card under each chapter; her face on the end card */\n.bb-boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;min-height:72px;margin-top:var(--s-1);\n  padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;\n  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.bb-boss:active{transform:translateY(3px)}\n.bb-boss.lock{opacity:.75}\n.bb-bface{display:block;width:60px;height:60px}\n.bb-bt{display:flex;flex-direction:column;min-width:0}\n.bb-bt small{font-size:var(--fs-2);font-weight:700;color:var(--ink-2)}\n.bb-epic2{display:grid;place-items:center;width:100%;height:100%}\n.bb-epic2 .gh-face{height:90%;width:auto}\n\n/* HERO-BB: the sky behind the scene. Day: the chapter's two scene tokens with a deeper tone at the top, a soft sun with a slow\n   glow, five clouds. Night: a layer that fades in (stars and a moon). Nothing here moves by itself (no keyframes: DS 8.1): the\n   game's frame loop drifts the clouds and breathes the glow and the stars (BBH.skyTick, transform and opacity only), and leaves\n   them where they are in calm mode and with reduced motion. */\n.bb-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}\n.bb-sky i,.bb-sky b{position:absolute;display:block}\n.bb-sk1{inset:0 0 30% 0;background:linear-gradient(var(--ill-blue-1),transparent);opacity:.85}\n.bb-s-lilac .bb-sk1{background:linear-gradient(var(--ill-purple-1),transparent);opacity:.6}\n.bb-s-peach .bb-sk1{background:linear-gradient(var(--ill-pink),transparent);opacity:.55}\n.bb-sun{right:5%;top:3%;width:min(30%,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--ill-cream-1) 0 14%,var(--ill-yellow-1) 22%,transparent 66%)}\n.bb-sun b{inset:-40%;border-radius:50%;background:radial-gradient(circle,var(--ill-yellow-1),transparent 60%);opacity:.45}\n.bb-ng{inset:0;opacity:0;background:linear-gradient(var(--sc-night),var(--ill-purple-3) 60%,var(--sc-night-1))}\n.bb-st{inset:0;opacity:.85;background-image:radial-gradient(circle,var(--ill-white) 0 1.2px,transparent 1.9px),radial-gradient(circle,var(--ill-yellow-1) 0 1px,transparent 1.7px);\n  background-size:97px 83px,61px 71px;background-position:13px 9px,40px 31px}\n.bb-st2{background-size:131px 113px,89px 97px;background-position:70px 50px,20px 60px}\n.bb-moon{right:10%;top:7%;width:min(13%,80px);aspect-ratio:1;border-radius:50%;box-shadow:inset -12px 7px 0 0 var(--ill-yellow-1)}\n.bb-dk{inset:30% 0 0 0;opacity:0;background:linear-gradient(transparent,var(--ill-orange-1))}\n.bb-cl{left:-30%;top:7%;width:26%;aspect-ratio:3/1;opacity:.95;transform:translateX(330%)}\n.bb-cl b{inset:40% 0 0 0;border-radius:999px;background:linear-gradient(var(--ill-white),var(--sc-sky-1))}\n.bb-cl::before,.bb-cl::after{content:\"\";position:absolute;border-radius:50%;background:var(--ill-white)}\n.bb-cl::before{left:13%;top:16%;width:36%;height:78%}\n.bb-cl::after{left:40%;top:0;width:42%;height:100%}\n.bb-c2{top:24%;width:17%;opacity:.8;transform:translateX(160%)}\n.bb-c3{top:3%;width:20%;opacity:.85;transform:translateX(120%)}\n.bb-c4{top:38%;width:14%;opacity:.7;transform:translateX(560%)}\n.bb-c5{top:15%;width:22%;opacity:.9;transform:translateX(420%)}\n.bb-night .bb-cl{opacity:.22}\n/* HERO-BB: the camera's round buttons on the scene: turn at the left and the right edge, zoom in the bottom right corner */\n.bb-cam{position:absolute;inset:0;z-index:2;pointer-events:none}\n.bb-tb.bb-fab{position:absolute;pointer-events:auto;flex:none;width:64px;height:64px;min-width:64px;min-height:64px;padding:0;border-radius:50%;opacity:.95;\n  box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line)}\n.bb-fab .ic{width:30px;height:30px}\n[id=\"bbrl\"]{left:8px;top:50%;margin-top:-32px}\n[id=\"bbrr\"]{right:8px;top:50%;margin-top:-32px}\n[id=\"bbzi\"]{right:8px;bottom:80px}\n[id=\"bbzo\"]{right:8px;bottom:8px}\n.bb-isbp [id=\"bbzi\"]{top:8px;bottom:auto}\n.bb-isbp [id=\"bbzo\"]{top:80px;bottom:auto}\n/* a build's task card sits along the bottom, so its zoom buttons are in the top corner and its messages keep clear of them */\n.bb-isbp .bb-msg{left:8px;max-width:calc(100% - 96px);transform:translateY(-8px)}\n.bb-isbp .bb-msg.on{transform:none}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- Block Builder (isometric) ----------
    G-01 (R-02 section 3): rebuilt so a 5-year-old can build by touch and a 10-year-old has depth. The world data, the saved
    worlds and the blocks' ids are unchanged; the play screen, the camera, the tools, the blueprints, the menu and the look are new.
@@ -72,7 +72,7 @@ function bbRgb(t) {
 const bbA = (t, a) => 'rgba(' + bbRgb(t).join(',') + ',' + a + ')';
 
 /* ---- block faces, drawn in the app's object-art style: soft volume, light from the top left (R-02 C2) ---- */
-const BBT = 32, BBTEX = {};
+const BBT = 32, BBTP = 96, BBTEX = {}; // a face: 32 drawing units on BBTP canvas pixels (HERO-BB)
 function bbCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
@@ -90,42 +90,63 @@ function bbRR(x, X, Y, W, H, r) {
 }
 function bbTex(k) {
   if (BBTEX[k]) return BBTEX[k];
-  let x, r;
-  const mk = f => {
-    const c = bbCanvas(BBT);
+  let x, r, TOP = 0;
+  // HERO-BB: a face is drawn in 32 units on a canvas of BBTP pixels (smooth when a block is big on the screen)
+  const mk = (f, isTop) => {
+    const c = bbCanvas(BBTP);
     x = c.getContext('2d');
+    x.scale(BBTP / BBT, BBTP / BBT);
     r = rng(k.length * 131 + k.charCodeAt(0) * 7 + 3);
+    TOP = isTop ? 1 : 0;
     f();
     x.globalAlpha = 1;
     return c;
   };
+  const mkTop = f => mk(f, 1);
+  // a face used for the top and the sides: the same drawing, the side with its soft shade toward the ground
+  const both = f => { side = mk(f, 0); top = mkTop(f, 1); };
   const fill = (t, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.fillRect(0, 0, BBT, BBT); };
   const rect = (t, X, Y, W, H, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.fillRect(X, Y, W, H); };
   const rr = (t, X, Y, W, H, rad, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); bbRR(x, X, Y, W, H, rad); x.fill(); };
   const dot = (t, X, Y, R, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.beginPath(); x.arc(X, Y, R, 0, 7); x.fill(); };
-  const ell = (t, X, Y, rx, ry, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.beginPath(); x.ellipse(X, Y, rx, ry, 0, 0, 7); x.fill(); };
+  const ell = (t, X, Y, rx, ry, a = 1, rot = 0) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.beginPath(); x.ellipse(X, Y, rx, ry, rot, 0, 7); x.fill(); };
   const line = (t, w, pts, a = 1) => {
     x.globalAlpha = a; x.strokeStyle = bbCol(t); x.lineWidth = w; x.lineCap = x.lineJoin = 'round';
     x.beginPath(); pts.forEach(([X, Y], i) => i ? x.lineTo(X, Y) : x.moveTo(X, Y)); x.stroke();
   };
+  const poly = (t, pts, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.beginPath(); pts.forEach(([X, Y], i) => i ? x.lineTo(X, Y) : x.moveTo(X, Y)); x.closePath(); x.fill(); };
+  // a soft fade of one colour down the face (from alpha a0 at y0 to a1 at y1)
+  const fade = (t, y0, y1, a0, a1) => {
+    const g = x.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, bbA(t, a0)); g.addColorStop(1, bbA(t, a1));
+    x.globalAlpha = 1; x.fillStyle = g; x.fillRect(0, Math.min(y0, y1), BBT, Math.abs(y1 - y0));
+  };
   const R = (a, b) => a + r() * (b - a);
-  // the soft edge every opaque face gets: a light rim top and left, a shade rim bottom and right
+  // the soft edge every opaque face gets (HERO-BB: clean, no grain): a light rim along the top edge and a fine line round the face;
+  // a side also fades to a soft shade toward the ground, a top keeps its colour even
   const bevel = (s = 1) => {
-    rect('white', 0, 0, BBT, 2.5, .3 * s); rect('white', 0, 0, 2.5, BBT, .2 * s);
-    rect('ink', 0, BBT - 2.5, BBT, 2.5, .16 * s); rect('ink', BBT - 2.5, 0, 2.5, BBT, .1 * s);
+    if (TOP) {
+      x.globalAlpha = .1 * s; x.strokeStyle = bbCol('ink'); x.lineWidth = .9; x.strokeRect(.2, .2, BBT - .4, BBT - .4);
+      rect('white', .7, .7, BBT - 1.4, 1, .22 * s); rect('white', .7, .7, 1, BBT - 1.4, .14 * s);
+      return;
+    }
+    fade('ink', 12, BBT, 0, .17 * s);
+    rect('white', 0, 0, BBT, 1.4, .36 * s); rect('white', 0, 1.4, BBT, 1.2, .14 * s); rect('white', 0, 0, 1.1, BBT, .12 * s);
+    rect('ink', BBT - 1, 0, 1, BBT, .07 * s); rect('ink', 0, BBT - 1.1, BBT, 1.1, .1 * s);
   };
   const dirt = () => {
-    fill('brown');
-    for (let i = 0; i < 7; i++) { const X = R(3, 29), Y = R(10, 29), q = R(1.4, 2.6); ell('brown-2', X + .6, Y + .7, q, q * .75, .7); ell('brown-1', X, Y, q, q * .75, .8); }
+    fill('brown'); fade('brown-1', 0, BBT, .28, 0);
+    for (const [X, Y, W, H] of [[5, 15, 5, 3], [20, 12, 6, 3.4], [11, 23, 6.5, 3.4], [24, 24, 4, 2.6], [3, 26, 3.4, 2.2]]) { rr('brown-2', X + .5, Y + .7, W, H, 1.4, .45); rr('brown-1', X, Y, W, H, 1.4, .6); }
   };
-  // a soft frosting on top of a side face (grass, snow): scallops with a shade under them
+  // the top layer hanging over a side face (grass, snow): a soft wavy edge with a shade under it and a light rim
   const cap = (t, sh, hi) => {
     const sc = (dy, c, a) => {
-      x.globalAlpha = a; x.fillStyle = bbCol(c); x.beginPath(); x.moveTo(0, 0); x.lineTo(32, 0); x.lineTo(32, 7 + dy);
-      for (let i = 3; i >= 0; i--) x.arc(4 + i * 8, 7 + dy, 4, 0, Math.PI, false);
+      x.globalAlpha = a; x.fillStyle = bbCol(c); x.beginPath(); x.moveTo(0, 0); x.lineTo(32, 0); x.lineTo(32, 8 + dy);
+      x.bezierCurveTo(28, 12 + dy, 24, 11.5 + dy, 21.5, 8.5 + dy); x.bezierCurveTo(19, 6 + dy, 15.5, 7 + dy, 13.5, 10 + dy);
+      x.bezierCurveTo(11.5, 13 + dy, 7.5, 12 + dy, 6, 9 + dy); x.bezierCurveTo(4.5, 6.5 + dy, 1.5, 7 + dy, 0, 8.5 + dy);
       x.closePath(); x.fill();
     };
-    sc(1.6, sh, .55); sc(0, t, 1); rect(hi, 0, 0, BBT, 2.4, .8);
+    sc(1.8, 'ink', .18); sc(.9, sh, .8); sc(0, t, 1); rect(hi, 0, 0, BBT, 2.2, .75);
   };
   const knit = (b, d, h) => {
     fill(b);
@@ -135,66 +156,64 @@ function bbTex(k) {
   let top, side;
   switch (k) {
     case 'grass':
-      top = mk(() => {
-        fill('green');
-        for (let i = 0; i < 5; i++) dot('green-1', R(4, 28), R(4, 28), R(3, 5), .38);
-        for (let i = 0; i < 7; i++) ell('green-2', R(3, 29), R(3, 29), 1, 2.4, .5);
-        bevel();
+      top = mkTop(() => {
+        fill('green'); fade('green-1', 0, BBT, .16, 0);
+        for (const [X, Y] of [[9, 11], [23, 20]]) { line('green-2', 1.3, [[X - 1.6, Y - 2.4], [X, Y], [X + 1.8, Y - 2.2]], .42); line('green-1', 1.1, [[X - .2, Y - 3], [X, Y]], .7); }
+        bevel(.8);
       });
-      side = mk(() => { dirt(); cap('green', 'green-3', 'green-1'); bevel(); });
+      side = mk(() => { dirt(); cap('green', 'green-2', 'green-1'); bevel(); });
       break;
-    case 'dirt': top = side = mk(() => { dirt(); bevel(); }); break;
+    case 'dirt': both(() => { dirt(); bevel(); }); break;
     case 'stone':
-      top = side = mk(() => {
-        fill('grey-2');
-        for (const [X, Y, W, H] of [[1, 1, 14, 9], [16, 1, 15, 12], [1, 11, 10, 10], [12, 14, 19, 8], [1, 22, 13, 9], [15, 23, 16, 8]]) {
-          rr('grey', X, Y, W - 1, H - 1, 3); rr('grey-1', X + 1.5, Y + 1.2, (W - 1) * .55, 2, 1, .75);
-        }
-        bevel(.6);
+      both(() => {
+        fill('grey');
+        poly('grey-1', [[0, 0], [19, 0], [14, 11], [0, 14]], .55); poly('grey-2', [[32, 13], [32, 32], [13, 32], [18, 21]], .3);
+        poly('grey-1', [[19, 0], [32, 0], [32, 13], [14, 11]], .22);
+        line('grey-2', 1.1, [[14, 11], [18, 21], [13, 32]], .5); line('grey-2', 1.1, [[0, 14], [14, 11], [19, 0]], .4); line('grey-2', 1, [[18, 21], [32, 13]], .35);
+        bevel(.7);
       });
       break;
     case 'planks':
-      top = side = mk(() => {
-        fill('tan');
-        for (const y of [0, 8, 16, 24]) {
-          rect('tan-1', 0, y + 1, BBT, 1.2, .7);
-          line('tan-2', 1, [[R(2, 8), y + 4], [R(14, 22), y + 4.5]], .55);
-          rect('tan-3', 0, y + 7, BBT, 1.4, .75);
-          rect('tan-3', [9, 23, 5, 18][y / 8], y, 1.4, 8, .6);
+      both(() => {
+        fill('tan'); fade('tan-1', 0, BBT, .35, 0);
+        for (const [y, j] of [[0, 20], [10.67, 9], [21.33, 24]]) {
+          rect('tan-1', 0, y + .9, BBT, 1.1, .7); rect('tan-3', 0, y + 9.7, BBT, 1.1, .7); rect('tan-3', j, y + 1, 1, 8.7, .5);
+          line('tan-2', .9, [[j > 16 ? 3 : 18, y + 5.4], [j > 16 ? 13 : 28, y + 5.8]], .45);
+          dot('tan-3', j - 2.2, y + 3, .8, .7); dot('tan-3', j + 3.2, y + 3, .8, .7);
         }
-        bevel();
+        bevel(.8);
       });
       break;
     case 'log':
       side = mk(() => {
-        fill('brown-2');
-        for (let i = 0; i < 5; i++) { rr('brown', 2 + i * 6.4, 0, 3.4, BBT, 1.7, .85); rect('brown-1', 2.6 + i * 6.4, 0, 1, BBT, .4); }
+        fill('brown'); fade('brown-1', 0, BBT, .22, 0);
+        for (const [X, y0, y1] of [[5, 0, 32], [11.5, 4, 22], [17, 12, 32], [23, 0, 18], [28, 8, 32]]) { line('brown-2', 2.2, [[X, y0], [X + .6, (y0 + y1) / 2], [X, y1]], .55); line('brown-1', .8, [[X + 1.7, y0 + 1], [X + 2, y1 - 1]], .35); }
         bevel();
       });
-      top = mk(() => {
-        fill('brown-2'); dot('tan', 16, 16, 13);
-        x.globalAlpha = .8; x.strokeStyle = bbCol('tan-2'); x.lineWidth = 1.4;
-        for (const q of [4, 8, 11]) { x.beginPath(); x.arc(16, 16, q, 0, 7); x.stroke(); }
-        dot('tan-3', 16, 16, 1.6); dot('tan-1', 11, 11, 3, .5);
+      top = mkTop(() => {
+        fill('brown-2'); dot('tan', 16, 16, 13.4);
+        x.globalAlpha = .75; x.strokeStyle = bbCol('tan-2'); x.lineWidth = 1.3;
+        for (const q of [4.5, 8.5, 11.6]) { x.beginPath(); x.arc(16, 16, q, 0, 7); x.stroke(); }
+        dot('tan-3', 16, 16, 1.6); ell('tan-1', 11, 10.5, 4, 2.4, .5, -.6); bevel(.5);
       });
       break;
     case 'leaves':
-      top = side = mk(() => {
-        fill('green-2');
-        for (let i = 0; i < 14; i++) dot('green', R(2, 30), R(2, 30), R(3.5, 5));
-        for (let i = 0; i < 9; i++) dot('green-1', R(3, 29), R(3, 29), R(1.4, 2.4), .8);
-        for (let i = 0; i < 5; i++) dot('green-3', R(3, 29), R(3, 29), 1.2, .5);
+      both(() => {
+        fill('green');
+        for (const [X, Y, q] of [[7, 8, 8], [24, 6, 7], [16, 18, 9], [28, 24, 7], [5, 26, 7]]) { dot('green-2', X + 1.2, Y + 1.6, q, .5); dot('green', X, Y, q, 1); ell('green-1', X - q * .25, Y - q * .3, q * .55, q * .4, .5, -.5); }
+        for (const [X, Y] of [[13, 5], [22, 15], [9, 17], [20, 28], [29, 12]]) ell('green-2', X, Y, 1.6, .9, .6, .7);
+        if (!TOP) fade('ink', 14, BBT, 0, .14);
       });
       break;
     case 'glass':
-      top = side = mk(() => {
+      both(() => {
         fill('aqua-1', .35);
         x.globalAlpha = .95; x.strokeStyle = bbCol('white'); x.lineWidth = 3; x.strokeRect(1.5, 1.5, 29, 29);
         line('white', 2, [[7, 21], [15, 13]], .8); line('white', 2, [[11, 25], [21, 15]], .55);
       });
       break;
     case 'brick':
-      top = side = mk(() => {
+      both(() => {
         fill('cream-2');
         for (let row = 0; row < 4; row++) for (let c = -1; c < 3; c++) {
           const X = c * 16 + (row % 2) * 8 + 1, Y = row * 8 + 1;
@@ -204,28 +223,28 @@ function bbTex(k) {
       });
       break;
     case 'sand':
-      top = side = mk(() => {
-        fill('tan-1');
-        for (let i = 0; i < 18; i++) dot('tan', R(2, 30), R(2, 30), R(.8, 1.5), .85);
-        line('tan-2', 1.2, [[4, 12], [8, 10], [12, 12], [16, 10]], .4); line('tan-2', 1.2, [[16, 24], [20, 22], [24, 24], [28, 22]], .4);
-        bevel(.8);
+      both(() => {
+        fill('tan-1'); fade('cream', 0, BBT, .4, 0);
+        line('tan', 1.2, [[4, 11], [8, 9.4], [12, 11], [16, 9.4]], .6); line('tan', 1.2, [[15, 23], [19, 21.4], [23, 23], [27, 21.4]], .6);
+        for (const [X, Y] of [[24, 8], [8, 20], [27, 28], [5, 28], [19, 15]]) dot('tan', X, Y, .9, .7);
+        bevel(.7);
       });
       break;
     case 'water':
-      top = side = mk(() => {
-        fill('blue', .72);
-        for (const [X, Y] of [[5, 8], [17, 5], [10, 19], [22, 17], [6, 28], [24, 27]]) line('blue-1', 1.6, [[X, Y], [X + 3, Y - 2], [X + 6, Y]], .9);
-        dot('white', 9, 7, 1.2, .55); dot('white', 24, 22, 1, .45);
+      both(() => {
+        fill('blue', .7); fade('blue-1', 0, BBT, .35, 0);
+        for (const [X, Y] of [[5, 9], [19, 6], [11, 20], [23, 24]]) line('blue-1', 1.5, [[X, Y], [X + 2.5, Y - 1.6], [X + 5, Y]], .8);
+        dot('white', 9, 7, 1.1, .5);
       });
       break;
     case 'snow':
-      top = mk(() => { fill('white'); for (let i = 0; i < 6; i++) dot('white-2', R(4, 28), R(4, 28), R(3, 5), .55); bevel(.6); });
+      top = mkTop(() => { fill('white'); fade('white-2', 0, BBT, 0, .35); dot('blue-1', 24, 9, .8, .45); dot('blue-1', 9, 23, .7, .4); bevel(.5); });
       side = mk(() => { dirt(); cap('white', 'white-3', 'white'); bevel(); });
       break;
-    case 'wool': top = side = mk(() => { knit('pink', 'pink-2', 'pink-1'); bevel(); }); break;
-    case 'blue': top = side = mk(() => { knit('blue', 'blue-2', 'blue-1'); bevel(); }); break;
+    case 'wool': both(() => { knit('pink', 'pink-2', 'pink-1'); bevel(); }); break;
+    case 'blue': both(() => { knit('blue', 'blue-2', 'blue-1'); bevel(); }); break;
     case 'gold':
-      top = side = mk(() => {
+      both(() => {
         fill('yellow');
         x.globalAlpha = .7; x.fillStyle = bbCol('yellow-1'); x.beginPath(); x.moveTo(4, 0); x.lineTo(14, 0); x.lineTo(0, 14); x.lineTo(0, 4); x.fill();
         x.beginPath(); x.moveTo(20, 0); x.lineTo(24, 0); x.lineTo(0, 24); x.lineTo(0, 20); x.fill();
@@ -234,7 +253,7 @@ function bbTex(k) {
       });
       break;
     case 'diamond':
-      top = side = mk(() => {
+      both(() => {
         fill('aqua');
         for (const [a, b, c, t, al] of [[[0, 0], [16, 0], [0, 16], 'aqua-1', .7], [[32, 32], [16, 32], [32, 16], 'aqua-2', .6], [[16, 0], [32, 0], [16, 16], 'aqua-1', .35]]) {
           x.globalAlpha = al; x.fillStyle = bbCol(t); x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.lineTo(...c); x.fill();
@@ -244,7 +263,7 @@ function bbTex(k) {
       });
       break;
     case 'rainbow':
-      top = side = mk(() => {
+      both(() => {
         ['red', 'orange', 'yellow', 'green', 'blue', 'purple'].forEach((t, i) => rect(t, 0, i * 32 / 6, BBT, 32 / 6 + .5));
         rect('white', 0, 0, BBT, 12, .18); bevel(.6);
       });
@@ -257,13 +276,13 @@ function bbTex(k) {
           x.globalAlpha = 1; x.fillStyle = bbCol(t); x.beginPath(); bolt.forEach(([X, Y], i) => i ? x.lineTo(X + d, Y + d) : x.moveTo(X + d, Y + d)); x.fill();
         }
       });
-      top = mk(() => {
+      top = mkTop(() => {
         fill('red-2'); rr('red', 3, 3, 26, 26, 5); dot('cream', 16, 16, 6.5);
         line('ink-2', 2.6, [[16, 16], [19, 12], [16, 9], [20, 6]]); dot('yellow', 21, 5.5, 2.8); dot('orange', 21, 5.5, 1.3);
       });
       break;
     case 'lava':
-      top = side = mk(() => {
+      both(() => {
         fill('orange-2');
         for (let i = 0; i < 8; i++) dot('orange', R(3, 29), R(3, 29), R(3.5, 6));
         for (let i = 0; i < 7; i++) dot('yellow', R(3, 29), R(3, 29), R(1.4, 2.6), .9);
@@ -271,7 +290,7 @@ function bbTex(k) {
       });
       break;
     case 'lamp':
-      top = side = mk(() => {
+      both(() => {
         fill('yellow-2');
         const g = x.createRadialGradient(16, 16, 2, 16, 16, 15);
         g.addColorStop(0, bbCol('yellow-1')); g.addColorStop(1, bbCol('yellow'));
@@ -287,7 +306,7 @@ function bbTex(k) {
         for (const X of [3, 11, 19, 27]) rect('orange-1', X, 2, 1.6, 26, .5);
         bevel();
       });
-      top = mk(() => { fill('orange'); dot('orange-2', 16, 16, 9, .35); rr('green-2', 13.5, 11, 5, 9, 2); ell('green', 22, 15, 4.5, 2.6); bevel(); });
+      top = mkTop(() => { fill('orange'); dot('orange-2', 16, 16, 9, .35); rr('green-2', 13.5, 11, 5, 9, 2); ell('green', 22, 15, 4.5, 2.6); bevel(); });
       break;
     case 'cactus':
       side = mk(() => {
@@ -296,10 +315,10 @@ function bbTex(k) {
         for (const X of [8, 16, 24]) rect('green-1', X - .8, 0, 1.6, BBT, .6);
         for (let i = 0; i < 8; i++) dot('cream-1', R(3, 29), R(3, 29), .9);
       });
-      top = mk(() => { fill('green-2'); dot('green', 16, 16, 12); dot('green-1', 14, 14, 5, .8); dot('pink', 16, 16, 2.6); bevel(.6); });
+      top = mkTop(() => { fill('green-2'); dot('green', 16, 16, 12); dot('green-1', 14, 14, 5, .8); dot('pink', 16, 16, 2.6); bevel(.6); });
       break;
     case 'obsidian':
-      top = side = mk(() => {
+      both(() => {
         fill('purple-3');
         for (let i = 0; i < 7; i++) dot('ink-2', R(3, 29), R(3, 29), R(2.5, 5), .7);
         for (let i = 0; i < 5; i++) dot('purple-1', R(3, 29), R(3, 29), R(.8, 1.4), .9);
@@ -307,14 +326,14 @@ function bbTex(k) {
       });
       break;
     case 'ice':
-      top = side = mk(() => {
+      both(() => {
         fill('aqua-1', .8);
         line('white', 1.2, [[4, 6], [10, 12], [9, 18], [15, 24]], .8); line('white', 1.2, [[22, 4], [20, 12], [27, 17]], .7);
         rect('white', 5, 4, 7, 1.6, .6); x.globalAlpha = .9; x.strokeStyle = bbCol('white'); x.lineWidth = 2; x.strokeRect(1, 1, 30, 30);
       });
       break;
     case 'coral':
-      top = side = mk(() => {
+      both(() => {
         fill('pink');
         for (let i = 0; i < 7; i++) dot('orange-1', R(4, 28), R(4, 28), R(2.5, 4.5), .8);
         for (let i = 0; i < 9; i++) dot('pink-2', R(3, 29), R(3, 29), R(.9, 1.6), .7);
@@ -322,10 +341,10 @@ function bbTex(k) {
       });
       break;
     case 'stripe':
-      top = side = mk(() => { for (let i = 0; i < 4; i++) rect(i % 2 ? 'white' : 'blue', i * 8, 0, 8, BBT); rect('blue-2', 0, 0, BBT, 2, .4); bevel(); });
+      both(() => { for (let i = 0; i < 4; i++) rect(i % 2 ? 'white' : 'blue', i * 8, 0, 8, BBT); rect('blue-2', 0, 0, BBT, 2, .4); bevel(); });
       break;
     case 'icebrick':
-      top = side = mk(() => {
+      both(() => {
         fill('white');
         for (let row = 0; row < 4; row++) for (let c = -1; c < 3; c++) {
           const X = c * 16 + (row % 2) * 8 + 1, Y = row * 8 + 1;
@@ -335,14 +354,14 @@ function bbTex(k) {
       });
       break;
     case 'roof':
-      top = side = mk(() => {
+      both(() => {
         fill('red-2');
         for (const y of [0, 8, 16, 24]) for (let c = -1; c < 4; c++) { const X = c * 8 + (y % 16 ? 4 : 0); rr('red', X + .5, y, 7, 7.2, 3.4); rect('red-1', X + 2, y + 1, 3, 1.1, .6); }
         bevel();
       });
       break;
     case 'cloud':
-      top = side = mk(() => {
+      both(() => {
         fill('white');
         for (let i = 0; i < 6; i++) dot('white-2', R(4, 28), R(8, 28), R(4, 6), .55);
         for (let i = 0; i < 5; i++) dot('white', R(4, 28), R(4, 24), R(3, 5));
@@ -350,7 +369,7 @@ function bbTex(k) {
       });
       break;
     case 'crystal':
-      top = side = mk(() => {
+      both(() => {
         fill('purple');
         for (const [a, b, c, t, al] of [[[0, 0], [16, 0], [0, 16], 'purple-1', .8], [[32, 32], [16, 32], [32, 16], 'purple-2', .7], [[16, 32], [0, 32], [0, 16], 'purple-1', .35]]) {
           x.globalAlpha = al; x.fillStyle = bbCol(t); x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.lineTo(...c); x.fill();
@@ -360,7 +379,7 @@ function bbTex(k) {
       });
       break;
     case 'starb':
-      top = side = mk(() => {
+      both(() => {
         fill('yellow');
         x.globalAlpha = 1; x.beginPath();
         for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 5 : 12; x.lineTo(16 + Math.cos(a) * q, 17 + Math.sin(a) * q); }
@@ -369,7 +388,7 @@ function bbTex(k) {
         bevel(.7);
       });
       break;
-    default: top = side = mk(() => { fill('grey'); bevel(); });
+    default: both(() => { fill('grey'); bevel(); });
   }
   return (BBTEX[k] = { top, side });
 }
@@ -379,11 +398,11 @@ function bbFaceImgs(v) {
   if (BBFACE[v]) return BBFACE[v];
   const T = bbTex(BLOCKS[v].k), o = {};
   const shade = (src, a, night) => {
-    const c = bbCanvas(BBT), x = c.getContext('2d');
+    const c = bbCanvas(BBTP), x = c.getContext('2d');
     x.drawImage(src, 0, 0);
     x.globalCompositeOperation = 'source-atop';
-    if (a) { x.fillStyle = bbA('ink', a); x.fillRect(0, 0, BBT, BBT); }
-    if (night) { x.fillStyle = bbA('purple-3', .38); x.fillRect(0, 0, BBT, BBT); }
+    if (a) { x.fillStyle = bbA('ink', a); x.fillRect(0, 0, BBTP, BBTP); }
+    if (night) { x.fillStyle = bbA('purple-3', .38); x.fillRect(0, 0, BBTP, BBTP); }
     return c;
   };
   o.t = shade(T.top, 0); o.l = shade(T.side, .1); o.r = shade(T.side, .26);
@@ -397,7 +416,7 @@ function bbFlat3(v) {
   const avg = img => {
     let c = [128, 128, 128];
     try {
-      const d = img.getContext('2d').getImageData(0, 0, BBT, BBT).data, s = [0, 0, 0];
+      const d = img.getContext('2d').getImageData(0, 0, BBTP, BBTP).data, s = [0, 0, 0];
       let n = 0;
       for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { s[0] += d[i]; s[1] += d[i + 1]; s[2] += d[i + 2]; n++; }
       if (n) c = s.map(q => Math.round(q / n));
@@ -1299,7 +1318,7 @@ function bbMake(w, goal, mode) {
         const eu = .7 / (Math.hypot(u0, u1) || 1), ev = .7 / (Math.hypot(v0, v1) || 1);
         o0 -= (u0 * eu + v0 * ev) / 2; o1 -= (u1 * eu + v1 * ev) / 2; u0 *= 1 + eu; u1 *= 1 + eu; v0 *= 1 + ev; v1 *= 1 + ev;
       }
-      x.setTransform(u0 / BBT, u1 / BBT, v0 / BBT, v1 / BBT, o0, o1);
+      x.setTransform(u0 / BBTP, u1 / BBTP, v0 / BBTP, v1 / BBTP, o0, o1);
       x.drawImage(img, 0, 0);
     };
     const poly4 = (O, U, V) => [O, [O[0] + U[0], O[1] + U[1]], [O[0] + U[0] + V[0], O[1] + U[1] + V[1]], [O[0] + V[0], O[1] + V[1]]];
@@ -1571,9 +1590,10 @@ const BBI = {
 const bbIco = (n, sz = 24, cls = '') => BBI[n]
   ? `<svg class="ic${cls ? ' ' + cls : ''}" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">${BBI[n]}</svg>`
   : ico(n, sz, cls);
-// a labelled tool button (48 px and up): icon over a short label
-const bbTB = (id, icon, label, o = {}) => `<button class="bb-tb${o.cls ? ' ' + o.cls : ''}" id="${id}"${o.v ? ` data-tool="${o.v}"` : ''}` +
-  ` aria-label="${esc(o.aria || label)}"${o.on != null ? ` aria-pressed="${o.on ? 'true' : 'false'}"` : ''}>${bbIco(icon)}<span>${esc(label)}</span></button>`;
+// a tool button (HERO-BB: 64 px and up, the picture first): a big icon over a short label; o.fab: a round button in the scene with
+// the icon only (its name stays as the spoken label)
+const bbTB = (id, icon, label, o = {}) => `<button class="bb-tb${o.cls ? ' ' + o.cls : ''}${o.fab ? ' bb-fab' : ''}" id="${id}"${o.v ? ` data-tool="${o.v}"` : ''}` +
+  ` aria-label="${esc(o.aria || label)}"${o.on != null ? ` aria-pressed="${o.on ? 'true' : 'false'}"` : ''}>${bbIco(icon, o.fab ? 30 : 32)}${o.fab ? '' : `<span>${esc(label)}</span>`}</button>`;
 
 /* ---- a small picture of blocks (blueprint cards, stamps, worlds, palette): the same drawing at a fixed view ---- */
 function bbMini(cv, cells, o = {}) {
@@ -1619,13 +1639,13 @@ function blockBuilder(ci) {
     const b = BLOCKS[i], left = need ? 0 : lockLeft(b), jl = need ? null : bbBlockLock(i);
     const lab = left ? ': ' + left + ' more stars to unlock' : jl ? ': ' + jl.why : '';
     return `<button class="bb-k${left || jl ? ' lock' : ''}" data-b="${i}" aria-pressed="false" aria-label="${esc(b.n + lab)}">` +
-      `<canvas width="96" height="96" data-bc="${i}" aria-hidden="true"></canvas>` +
+      `<canvas width="128" height="128" data-bc="${i}" aria-hidden="true"></canvas>` +
       (left ? `<span class="bb-kn bb-kl">${ico('lock', 16)}${left} more</span>` : jl ? `<span class="bb-kn bb-kl">${ico('lock', 16)}${esc(jl.short)}</span>` : `<span class="bb-kn">${esc(b.n)}</span>`) + '</button>';
   };
   const groups = need ? [['Blocks for this build', need]] : BB_GROUPS;
   const pal = groups.map(([g, ids]) => `<div class="bb-grp"><span class="bb-gh">${esc(g)}</span><div class="bb-gb">${ids.map(blockBtn).join('')}</div></div>`).join('');
   const stamps = BBSTAMPS.map((t, i) => { const ok = bbStampOk(t); return `<button class="bb-k bb-sk${ok ? '' : ' lock'}" data-stamp="${i}" aria-pressed="${i == 0}" aria-label="${esc(t.n + (ok ? '' : ': open ' + BB_CHS[t.ch].n + ' to unlock'))}">` +
-    `<canvas width="96" height="96" data-sc="${i}" aria-hidden="true"></canvas>` + (ok ? `<span class="bb-kn">${esc(t.n)}</span>` : `<span class="bb-kn bb-kl">${ico('lock', 16)}${esc(BB_CHS[t.ch].n.split(' ').pop())}</span>`) + '</button>'; }).join('');
+    `<canvas width="128" height="128" data-sc="${i}" aria-hidden="true"></canvas>` + (ok ? `<span class="bb-kn">${esc(t.n)}</span>` : `<span class="bb-kn bb-kl">${ico('lock', 16)}${esc(BB_CHS[t.ch].n.split(' ').pop())}</span>`) + '</button>'; }).join('');
   // G-01b: the task of a build, in the scene: what to do, and for a picture or a fix the picture of the finished build (tap: bigger)
   const task = bp ? `<div class="bb-task" id="bbtask">${mode == 'pic' || mode == 'fix' ? `<button class="bb-tpic" id="bbtpic" aria-label="The picture of the build. Tap to make it bigger" aria-pressed="false"><canvas width="240" height="180" id="bbtpc" aria-hidden="true"></canvas></button>` : ''}` +
     `<p class="bb-tt"><span class="bb-tm">${ico(BB_MODES[mode][1], 22)}${esc(BB_MODES[mode][0])}</span><span id="bbtaskt">${esc(bbTask(bp))}</span></p></div>` : '';
@@ -1633,22 +1653,27 @@ function blockBuilder(ci) {
     `${bbTB('bbm-break', 'break', 'Break', { v: 'break', on: false })}${bbTB('bbm-stamp', 'stamp', 'Stamp', { v: 'stamp', on: false })}` +
     `${bbPaintOpen() ? bbTB('bbm-paint', 'paint', 'Paint', { v: 'paint', on: false, aria: 'Paint: change a block' }) : ''}</div>`;
   const hist = bbTB('bbundo', 'undo', 'Undo') + bbTB('bbredo', 'redo', 'Redo');
-  const cam = bbTB('bbrl', 'rotate', 'Left', { aria: 'Turn left', cls: 'bb-flip' }) + bbTB('bbrr', 'rotate', 'Right', { aria: 'Turn right' }) +
-    bbTB('bbzo', 'farther', 'Farther', { aria: 'Zoom out' }) + bbTB('bbzi', 'closer', 'Closer', { aria: 'Zoom in' });
-  const bar = bp ? `<div class="bb-row">${hist}${cam}</div>`
-    : `<div class="bb-row">${seg}${hist}</div><div class="bb-row">${cam}${bbTB('bbboom', 'boom', 'Boom', { v: 'boom', on: false, aria: 'Boom: light a TNT block' })}` +
+  // HERO-BB: the camera's four buttons are round picture buttons on the scene itself (turn at the left and right edge, zoom in the
+  // corner), so the bar keeps a few big buttons: the tool switch, then Undo, Redo, Boom and More
+  const cam = bbTB('bbrl', 'rotate', 'Left', { aria: 'Turn left', cls: 'bb-flip', fab: 1 }) + bbTB('bbrr', 'rotate', 'Right', { aria: 'Turn right', fab: 1 }) +
+    bbTB('bbzi', 'closer', 'Closer', { aria: 'Zoom in', fab: 1 }) + bbTB('bbzo', 'farther', 'Farther', { aria: 'Zoom out', fab: 1 });
+  const bar = bp ? `<div class="bb-row">${hist}</div>`
+    : `<div class="bb-row">${seg}</div><div class="bb-row">${hist}${bbTB('bbboom', 'boom', 'Boom', { v: 'boom', on: false, aria: 'Boom: light a TNT block' })}` +
       `${bbTB('bbmore', 'more', 'More', { aria: 'More tools' })}</div>`;
   const chips = bp ? `<span class="stat gh-st bb-prog" aria-label="Blocks built">${ico('blocks', 28)}<b id="bbprog"></b></span>`
     : `<span class="stat gh-st bb-prog" aria-label="Goals done">${ico('target', 28)}<b id="bbgoal"></b></span>`;
+  // HERO-BB: where WebGL is drawn by the CPU the sky stands still (moving clouds cost that path a tenth of its frames)
+  const skyStill = bbS().gl !== 0 && !BB_NOGL && typeof bbGlSoft == 'function' && bbGlSoft();
   view(`${GH.top('blocks', { play: true, sub: bp ? bp.n : world.name, chips })}
-   <div class="bb-wrap${bp ? ' bb-isbp' : ''}"><div class="bb-cv" id="bbcv"><canvas id="bbgl" aria-hidden="true" hidden></canvas><canvas id="bbc" role="img" aria-label="Your build"></canvas><div class="bb-msg" id="bbmsg" aria-live="polite"></div><div class="bb-tip" id="bbtip"></div>${task}${bp ? '' : '<button class="bb-pj" id="bbpj" hidden></button>'}</div>
+   <div class="bb-wrap${bp ? ' bb-isbp' : ''}"><div class="bb-cv" id="bbcv">${BBH.sky(E)}<canvas id="bbgl" aria-hidden="true" hidden></canvas><canvas id="bbc" role="img" aria-label="Your build"></canvas><div class="bb-msg" id="bbmsg" aria-live="polite"></div><div class="bb-tip" id="bbtip"></div>${task}${bp ? '' : '<button class="bb-pj" id="bbpj" hidden></button>'}<div class="bb-cam">${cam}</div></div>
     <div class="bb-side"><div class="bb-bar">${bar}</div>
      <div class="bb-pal" id="bbpal"><div class="bb-ps">${pal}</div></div>${bp ? '' : `<div class="bb-pal" id="bbst" hidden><div class="bb-ps"><div class="bb-grp"><span class="bb-gh">Stamps</span><div class="bb-gb">${stamps}</div></div></div></div>`}</div></div>`);
   const cv = $('#bbc'), x = cv.getContext('2d'), wrap = $('#bbcv'), glcv = $('#bbgl');
   const bg = bbCanvas(1), bgx = bg.getContext('2d');
   let dpr = Math.min(2, devicePixelRatio || 1);
-  const FX = { parts: [], fuses: [], lit: new Set(), shake: 0, dirty: 1, last: 0, flash: [], anim: null, hold: null, t0: performance.now(), key: '', ft: [], scale: 1 };
+  const FX = { parts: [], fuses: [], lit: new Set(), shake: 0, dirty: 1, last: 0, flash: [], anim: null, hold: null, t0: performance.now(), key: '', ft: [], scale: 1, nk: 0 };
   E.animals = [];
+  const HFX = BBH.fx(E, FX); // HERO-BB: dust and chips
   const pet = () => bbPetImg(() => { E.dirty = 1; });
   const redraw = () => { E.dirty = 1; };
   /* G-BB2: the 3D look (61-bb-gl.js) when WebGL works and it is not turned off (S.bb.gl = 0); else the 2D drawing as before */
@@ -1658,41 +1683,28 @@ function blockBuilder(ci) {
     if (G3) { glcv.hidden = false; bbCam3(E); E.gl = G3; } else BB_NOGL = 1;
   }
   E.look = G3 ? '3d' : '2d';
-  // the sky behind the 3D canvas: the scene tokens as a CSS gradient (drawn by the browser, not every frame), the sun or the moon
-  function sky3() {
-    const [a, b] = E.night ? ['night', 'night-1'] : E.sky;
-    const sun = E.night ? 'radial-gradient(circle at 86% 12%, var(--ill-yellow-1) 0 3.2%, transparent 3.5%)'
-      : 'radial-gradient(circle at 86% 12%, var(--ill-yellow) 0 4%, var(--ill-yellow-1) 4.3% 5.4%, transparent 5.8%)';
-    wrap.style.background = sun + ', linear-gradient(var(--sc-' + a + '), var(--sc-' + b + '))';
-  }
-  if (G3) sky3();
+  // HERO-BB: what stands round the world (the shore, the sea, far rocks), and the child's pet living in it
+  const wkind = world ? wt : chap ? chap.world : 'island';
+  if (G3) { try { const ar = BBH.around(E.w, bp ? (chap && chap.g == 'sky' ? 'sky' : chap && chap.g == 'snow' ? 'snow' : 'flat') : wkind); G3.setExtra(ar.m, ar.sea); } catch (e) { try { logErr('Block Builder: ' + e.message); } catch (er) {} } }
+  const PAL = E.pal = BBH.pal(E, { goal: E.goal, gl: !!G3 });
+  // the sky behind the scene (BBH.sky: drawn and moved by the browser), day or night
+  function sky3() { BBH.skySet(wrap, FX.nk); }
+  sky3();
 
   // the whole scene into the back buffer (only when something changed); fast = flat colours while the view turns
   function scene(fast) {
     if (G3) { FX.dirty = 1; return; }
     const W = cv.width, H = cv.height, A = E.a();
-    const g = bgx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, bbCol(E.night ? 'sc:night' : 'sc:' + E.sky[0]));
-    g.addColorStop(1, bbCol(E.night ? 'sc:night-1' : 'sc:' + E.sky[1]));
     bgx.setTransform(1, 0, 0, 1, 0, 0);
-    bgx.fillStyle = g; bgx.fillRect(0, 0, W, H);
-    if (E.night) {
-      bgx.fillStyle = bbCol('white');
-      for (let n = 0; n < 50; n++) { bgx.globalAlpha = .4 + (n % 3) * .2; bgx.fillRect((n * 97) % W, (n * 53) % (H * .5), 2 * dpr, 2 * dpr); }
-      bgx.globalAlpha = 1;
-      const mx = W * .86, my = H * .12, mr = Math.min(W, H) * .05;
-      bgx.fillStyle = bbCol('yellow-1'); bgx.beginPath(); bgx.arc(mx, my, mr, 0, 7); bgx.fill();
-      bgx.fillStyle = bbCol('sc:night'); bgx.beginPath(); bgx.arc(mx + mr * .45, my - mr * .25, mr * .85, 0, 7); bgx.fill();
-    } else {
-      const sx = W * .86, sy = H * .12, sr = Math.min(W, H) * .05;
-      bgx.fillStyle = bbA('yellow-1', .5); bgx.beginPath(); bgx.arc(sx, sy, sr * 1.25, 0, 7); bgx.fill();
-      bgx.fillStyle = bbCol('yellow'); bgx.beginPath(); bgx.arc(sx, sy, sr, 0, 7); bgx.fill();
-      bgx.fillStyle = bbA('white', .55); bgx.beginPath(); bgx.ellipse(sx - sr * .35, sy - sr * .38, sr * .32, sr * .2, -.6, 0, 7); bgx.fill();
+    bgx.clearRect(0, 0, W, H); // HERO-BB: the sky is behind the canvas (BBH.sky)
+    // the sea the world stands in (a sea of clouds for the sky worlds): a soft round patch that melts into the sky
+    {
+      const c0 = E.proj(BW / 2, BD / 2, .9), rx = A * (BW + BD) * .8, sea = E.sky[0] == 'peach' ? 'white' : E.night ? 'blue-3' : 'blue-1';
+      bgx.save(); bgx.translate(c0[0], c0[1]); bgx.scale(1, .5);
+      const g = bgx.createRadialGradient(0, 0, rx * .2, 0, 0, rx);
+      g.addColorStop(0, bbA(sea, .95)); g.addColorStop(.62, bbA(sea, .8)); g.addColorStop(1, bbA(sea, 0));
+      bgx.fillStyle = g; bgx.beginPath(); bgx.arc(0, 0, rx, 0, 7); bgx.fill(); bgx.restore();
     }
-    // a soft shadow under the island
-    const c = [E.proj(0, 0, 0), E.proj(BW, 0, 0), E.proj(BW, BD, 0), E.proj(0, BD, 0)];
-    bgx.fillStyle = bbA('ink', .1); bgx.beginPath();
-    c.forEach(([X, Y], n) => n ? bgx.lineTo(X, Y + A * .6) : bgx.moveTo(X, Y + A * .6)); bgx.closePath(); bgx.fill();
     E.render({ x: bgx, fast, pet: pet() });
     // glow of lava and lamps
     const glows = [];
@@ -1712,7 +1724,7 @@ function blockBuilder(ci) {
   function size() {
     const r = wrap.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    dpr = G3 ? Math.min(1, devicePixelRatio || 1) * FX.scale : Math.min(BB_DPR2, devicePixelRatio || 1);
+    dpr = G3 ? Math.min(BB3.soft ? 1 : BB_DPR3, devicePixelRatio || 1) * FX.scale : Math.min(BB_DPR2, devicePixelRatio || 1);
     const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
     if (E.sized && W == cv.width && H == cv.height) return;
     cv.width = W;
@@ -1744,12 +1756,7 @@ function blockBuilder(ci) {
 
   /* ---- effects ---- */
   const cellXYZ = n => [n % BW, Math.floor(n / BW) % BD, Math.floor(n / (BW * BD))];
-  function puff(i, j, k, v) {
-    const B = BLOCKS[v];
-    if (!B) return;
-    const p = E.proj(i + .5, j + .5, k + .5), A = E.a(), col = B.deco ? bbCol('green') : bbFlat3(v)[0];
-    for (let n = 0; n < 8; n++) FX.parts.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * A * .25, vy: -Math.random() * A * .3, l: .6 + Math.random() * .3, c: col, s: A * (.14 + Math.random() * .12) });
-  }
+  function puff(i, j, k, v) { if (BLOCKS[v]) HFX.burst(i, j, k, v); } // HERO-BB: chips in the block's colours and a little dust
   function flash(cells) { FX.flash = cells.slice(0, 200).map(n => ({ n, t: performance.now() })); }
   function light(i, j, k, t) {
     const n = bbI(i, j, k);
@@ -1793,7 +1800,7 @@ function blockBuilder(ci) {
         const k = pick(BB_AN);
         bbAnimalImg(k, () => { FX.dirty = 1; });
         E.animals.push({ k, x: a, y: b, z, fx: a, fy: b, fz: z, tx: a, ty: b, tz: z, hop: 1, t: .5, dir: 1, ph: Math.random() * 6 });
-        tone(660, .08, 0, 'sine', .12); tone(990, .08, .08, 'sine', .12);
+        if (FX.last) { tone(660, .08, 0, 'sine', .12); tone(990, .08, .08, 'sine', .12); }
         if (E.animals.length >= 5) goal('zoo');
         themed();
         return;
@@ -1922,10 +1929,15 @@ function blockBuilder(ci) {
   function result(r) {
     if (r.kind == 'place') {
       const top = Math.max(...r.cells.map(n => cellXYZ(n)[2]));
-      if (r.cells.length == 1) E.drop = { i: r.cells[0], t: performance.now(), dz: 1.2 };
-      tone(300 + top * 50, .08, 0, 'square', .08); tone(600 + top * 50, .06, .04, 'sine', .1);
-      if (r.cells.length > 3) { tone(800, .08, .08, 'sine', .1); tone(1000, .1, .14, 'sine', .1); }
+      // HERO-BB: the block drops in and lands with a squash, dust and chips; a soft knock and a note that climbs block by block;
+      // the pet looks and cheers, an animal standing next to it hops
+      const c0 = cellXYZ(r.cells[0]);
+      if (r.cells.length == 1) { E.drop = { i: r.cells[0], t: performance.now(), dz: bbCalm() ? 0 : 1.1, b: [c0[0] + .5, c0[1] + .5, c0[2]], q: [1, 1, 1], v: E.w[r.cells[0]], at: c0 }; if (bbCalm()) E.drop.hit = 1; }
+      else r.cells.slice(0, 12).forEach((n, q) => { const c = cellXYZ(n); if (q % 2 == 0) HFX.land(c[0], c[1], c[2], E.w[n], 1); });
+      BBH.thock(top, r.cells.length);
       if (typeof buzz == 'function') buzz(15); // R-03 A4: a short buzz on a block placed (Grown-ups "Buzz", never in Calm mode)
+      if (PAL) PAL.built(...c0);
+      for (const an of E.animals) if (an.hop >= 1 && Math.hypot(an.x - c0[0], an.y - c0[1]) < 1.6 && !bbCalm()) Object.assign(an, { fx: an.x, fy: an.y, fz: an.z, tx: an.x, ty: an.y, tz: an.z, hop: 0 });
       flash(r.cells);
       after();
       if (bp) { if (r.win) setTimeout(bbWin, 450); else layerNote(); } else checkGoals(r.cells, r.tool);
@@ -1936,7 +1948,7 @@ function blockBuilder(ci) {
       checkGoals(r.cells, 'paint');
     } else if (r.kind == 'break') {
       if (E.mk) for (const n of r.cells) E.mk[n] = 0;
-      SFX.hit(); puff(...r.at, r.v); after();
+      BBH.crack(); puff(...r.at, r.v); after();
     } else if (r.kind == 'light') {
       light(...r.at, 1.6); say1('Stand back! 3, 2, 1...', 'info', 1500);
     } else if (r.kind == 'notnt') {
@@ -1981,10 +1993,31 @@ function blockBuilder(ci) {
       if (p >= 1) { if (a.ang != null) E.ang = a.ang; FX.anim = null; }
       E.dirty = 1;
     }
-    if (E.drop) { const p = (now - E.drop.t) / 170; E.drop.dz = p >= 1 ? 0 : (1 - p) * (1 - p) * 1.2; if (p >= 1) E.drop = null; E.dirty = 1; }
+    if (E.drop) { // HERO-BB: the block falls (130 ms), then squashes and springs back (the 2D look and calm mode: it only lands)
+      const d = E.drop, p = (now - d.t) / 130;
+      if (E.w[d.i] != d.v) E.drop = null; // undone while it fell
+      else if (p < 1 && !d.hit) d.dz = 1.1 * (1 - p * p);
+      else {
+        d.dz = 0;
+        if (!d.hit) { d.hit = 1; HFX.land(d.at[0], d.at[1], d.at[2], d.v); }
+        const u = (now - d.t - 130) / 300, sq = u >= 1 || bbCalm() || !G3 ? 0 : Math.sin(u * 7.2 + .5) * Math.exp(-u * 4.2) * .26;
+        d.q = [1 + sq * .55, 1 + sq * .55, 1 - sq];
+        if (u >= 1 || bbCalm() || !G3) E.drop = null;
+      }
+      E.dirty = 1;
+    }
+    { // day turns to night (and back) over about a second: the light, the water and the sky fade together
+      const to = E.night ? 1 : 0;
+      if (FX.nk != to) { FX.nk = bbCalm() ? to : to > FX.nk ? Math.min(to, FX.nk + dt / 1.1) : Math.max(to, FX.nk - dt / 1.1); sky3(); E.dirty = 1; }
+    }
+    E.petAt = null;
+    if (PAL) { if (FX.pn == null || E.dirty) { FX.pn = E.w.indexOf(BB_PET); } E.petAt = FX.pn >= 0 ? FX.pn : null; PAL.step(dt, now); }
     for (const f of FX.fuses) { f.t -= dt; if (f.t <= 0) { f.done = 1; boom(f); } }
     FX.fuses = FX.fuses.filter(f => !f.done);
+    const still = bbCalm();
+    if (!still && !skyStill && (FX.sk = (FX.sk | 0) + 1) % 3 == 0) BBH.skyTick(wrap, (now - FX.t0) / 1000); // the sky drifts (20 steps a second)
     for (const an of E.animals) {
+      an.tilt = an.hop < 1 ? Math.sin(an.hop * Math.PI * 2) * .1 : 0;
       if (an.hop < 1) {
         an.hop = Math.min(1, an.hop + dt / .32);
         const k = an.hop;
@@ -1995,7 +2028,7 @@ function blockBuilder(ci) {
         if (cz > 0 && cz != an.z) an.z = cz;
         an.gz = an.z;
         an.t -= dt;
-        if (an.t <= 0) {
+        if (an.t <= 0 && !still) { // calm mode: the animals stay where they are
           an.t = .5 + Math.random() * 1.4;
           const [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), nx = Math.round(an.x) + dx, ny = Math.round(an.y) + dy, nz = E.topZ(nx, ny);
           if (nx >= 0 && ny >= 0 && nx < BW && ny < BD && nz > 0 && nz < BH && Math.abs(nz - Math.round(an.z)) <= 1 && E.get(nx, ny, nz - 1) != 10) {
@@ -2005,7 +2038,7 @@ function blockBuilder(ci) {
         }
       }
     }
-    for (const p of FX.parts) { p.l -= dt; if (p.vx !== undefined) { p.x += p.vx * dt * 20; p.y += p.vy * dt * 20; if (!p.smoke) p.vy += E.a() * dt * 1.6; } }
+    for (const p of FX.parts) { p.l -= dt; if (p.vx !== undefined) { p.x += p.vx * dt * 20; p.y += p.vy * dt * 20; if (!p.smoke && !p.dust) p.vy += E.a() * dt * 1.6; if (p.vr) p.rot += p.vr * dt; } }
     FX.parts = FX.parts.filter(p => p.l > 0);
     FX.flash = FX.flash.filter(f => now - f.t < 900);
     if (FX.pulse && now - FX.pulse.t > 1200) FX.pulse = null;
@@ -2022,8 +2055,9 @@ function blockBuilder(ci) {
       let sh = [0, 0];
       if (FX.shake > 0) { FX.shake -= dt; if (!bbCalm()) sh = [(Math.random() - .5) * .5 * FX.shake, (Math.random() - .5) * .5 * FX.shake]; }
       E.F[0] += sh[0]; E.F[1] += sh[1];
-      const fog = bbRgb(E.night ? 'sc:night-1' : 'sc:' + E.sky[1]).map(v => v / 255);
-      const ok = G3.draw(E, { t: (now - FX.t0) / 1000, night: E.night, fog, animals: E.animals, pet: pet() });
+      const lk = BBH.look(E, FX.nk);
+      const ok = G3.draw(E, { t: still ? 0 : (now - FX.t0) / 1000, k: still ? 0 : 1, n: FX.nk, fog: lk.fog, tint: lk.tint, water: lk.water, animals: E.animals,
+        pet: PAL ? null : pet(), rigs: PAL && PAL.ok ? [PAL.g] : [] });
       for (const an of E.animals) { const p = E.proj(an.x + .5, an.y + .5, an.z + .45); an.sx = p[0]; an.sy = p[1]; }
       E.F[0] -= sh[0]; E.F[1] -= sh[1];
       if (!ok) { bbLost(); return; }
@@ -2038,7 +2072,7 @@ function blockBuilder(ci) {
       if (!busy3) { FX.dirty = 0; return; }
       FX.dirty = 1;
     } else {
-      const busy = FX.parts.length || FX.fuses.length || E.animals.length || FX.shake > 0 || FX.flash.length || FX.pulse || G1.aim || G1.hold;
+      const busy = FX.parts.length || FX.fuses.length || E.animals.length || FX.shake > 0 || FX.flash.length || FX.pulse || G1.aim || G1.hold || (PAL && PAL.ok);
       if (!busy) { if (FX.dirty) { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(bg, 0, 0); FX.dirty = 0; } return; }
       FX.dirty = 1;
       let sh = 0;
@@ -2094,9 +2128,11 @@ function blockBuilder(ci) {
         else { x.fillStyle = bbCol('pink'); x.beginPath(); x.arc(0, -A * .45, A * .38, 0, 7); x.fill(); }
         x.restore();
       }
+      if (PAL) PAL.draw2(x);
     }
     for (const p of FX.parts) {
       x.globalAlpha = Math.min(1, p.l * 1.5);
+      if (HFX.draw(x, p)) continue;
       if (p.flash) {
         const g2 = x.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s);
         g2.addColorStop(0, bbCol('white')); g2.addColorStop(.4, bbA('yellow', .8)); g2.addColorStop(1, bbA('orange', 0));
@@ -2141,6 +2177,7 @@ function blockBuilder(ci) {
   /* adaptive size (like Star Rally): when frames keep coming slowly, draw fewer pixels (85, 70, 60 %); back up when there is room */
   function bbAdapt(now) {
     const ft = FX.ft;
+    if (BB3.hq) return; // pictures of the game keep the full size
     ft.push(now);
     if (ft.length < 40) return;
     const per = (ft[ft.length - 1] - ft[0]) / (ft.length - 1);
@@ -2260,9 +2297,13 @@ function blockBuilder(ci) {
     const p = cpos(e.clientX, e.clientY);
     // an animal under the finger turns round with a heart; the tap still builds (R-02 #4: animals never get in the way)
     const an = E.animals.find(a => a.sx && Math.hypot(a.sx - p[0], a.sy - p[1]) < E.a() * .6);
-    if (an) {
+    if (an) { // HERO-BB: it turns round, hops where it stands and chirps
       an.dir *= -1;
       FX.parts.push({ x: an.sx, y: an.sy - E.a() * .4, vx: 0, vy: -E.a() * .05, l: 1, heart: 1, smoke: 1, s: E.a() * .8 });
+      if (an.hop >= 1 && !bbCalm()) Object.assign(an, { fx: an.x, fy: an.y, fz: an.z, tx: an.x, ty: an.y, tz: an.z, hop: 0 });
+      BBH.chirp();
+    } else if (PAL && PAL.ok && Math.hypot(PAL.sx - p[0], PAL.sy - p[1]) < E.a() * .7) { // the child's pet: a jump and hearts
+      PAL.tap(); HFX.hearts(PAL.sx, PAL.sy - E.a() * .5); BBH.chirp();
     }
     G1.g = { id: e.pointerId, p0: p, p, last: p, t0: performance.now(), mode: 'wait' };
     G1.hold = { x: p[0], y: p[1], t: performance.now() };
@@ -2430,13 +2471,13 @@ function blockBuilder(ci) {
     for (const b of s.el.querySelectorAll('[data-mt]')) b.onclick = () => {
       const k = b.dataset.mt;
       s.close();
-      if (k == 'night') { E.night = !E.night; E.dirty = 1; if (G3) sky3(); SFX.whoosh(); if (E.night && E.w.includes(22)) goal('night'); themed(); return; }
+      if (k == 'night') { E.night = !E.night; E.dirty = 1; SFX.whoosh(); if (E.night && E.w.includes(22)) goal('night'); themed(); return; }
       if (k == 'pet') { spawn(); return; }
       setTool(E.tool == k ? 'build' : k);
       SFX.pop(1);
     };
   }
-  E.setNight = on => { E.night = !!on; E.dirty = 1; if (G3) sky3(); };
+  E.setNight = on => { E.night = !!on; E.dirty = 1; };
   // G-01b: a picture of this world into the gallery (12 at most: a full gallery asks to delete one on the menu first)
   function galSave() {
     const gal = bbGal();
@@ -2491,7 +2532,8 @@ const BB_HOLD = 300, BB_SLOP = 10; // ms a finger rests before aiming starts; CS
    a hidden page or Quit saves at once */
 let BB_SAVE_T = 0, BB_NOGL = 0;
 // the 2D look draws at most 1.25 canvas pixels a CSS pixel (it was 2): a software canvas paints every pixel of the scene again after a tap
-const BB_DPR2 = 1.25;
+// HERO-BB: the 3D look draws up to 1.5 (it was 1: soft on every tablet); bbAdapt still lowers it when frames come slowly
+const BB_DPR2 = 1.25, BB_DPR3 = 1.5;
 function bbSaveSoon() {
   if (BB_SAVE_T) return;
   BB_SAVE_T = 1;
@@ -2668,7 +2710,7 @@ function bbIcon(x, i, sz) {
     return;
   }
   const im = bbFaceImgs(i), a = sz * .42, cx = sz / 2, top = sz * .08;
-  const f = (img, O, U, V) => { x.setTransform(U[0] / BBT, U[1] / BBT, V[0] / BBT, V[1] / BBT, O[0], O[1]); x.drawImage(img, 0, 0); };
+  const f = (img, O, U, V) => { x.setTransform(U[0] / BBTP, U[1] / BBTP, V[0] / BBTP, V[1] / BBTP, O[0], O[1]); x.drawImage(img, 0, 0); };
   f(im.t, [cx, top], [a, a / 2], [-a, a / 2]);
   f(im.l, [cx - a, top + a / 2], [a, a / 2], [0, a]);
   f(im.r, [cx, top + a], [a, -a / 2], [0, a]);
@@ -2857,7 +2899,11 @@ function bbMenu() {
      in the same shape the 2D renderer's hit test returns, so every tap rule in bbMake (build on top, blueprints, aims) is unchanged.
    - The 2D renderer in 60-blocks.js stays: it is used when WebGL is missing, when the context is lost or a shader fails, and when
      a grown-up turns the 3D look off (More: "3D look", saved as S.bb.gl = 0).
-   Colours come from the --ill-* and --sc-* tokens (bbCol / bbRgb); nothing here is a raw colour. */
+   Colours come from the --ill-* and --sc-* tokens (bbCol / bbRgb); nothing here is a raw colour.
+   HERO-BB: the faces atlas is smooth (96 px faces in 128 px cells with a gutter, mipmaps), the light is tinted (warm sun, cool
+   shade; the tints, the water colours and the night come in as uniforms, so day turns to night smoothly), water is drawn by the
+   shader (ripples and glints, the same for water blocks and the sea around the world), leaves and plants sway, a block lands with a
+   squash, the canvas is antialiased. The sea, the shore and the child's pet (a live picture) are made in 61b-bb-hero.js. */
 
 const BB3 = { fov: .62, tilt: .62, tMin: .3, tMax: 1.2, near: .2, CH: 4, dMin: 3.2 };
 BB3.sun = (() => { const v = [-.36, .58, .73], l = Math.hypot(...v); return v.map(q => q / l); })();
@@ -2997,7 +3043,10 @@ function bbGlDirty(cells) {
    alpha, kind, ...], i: [indices]}. skip: a cell index meshed as empty (the block dropping in). kind: 0 block, 1 water top edge
    (moves), 2 glow. Light = sun and sky x corner shade x shadow, in 0.35 .. 1.05. */
 const BB3_AO = [.5, .68, .84, 1];
-function bbGlMesh(w, cx, cy, skip = -1) {
+// a face's corner in the atlas: tile n (16 a row), cells of 128 px with the 96 px face in the middle (2048 x 1024)
+const bbGlUV = (n, u, v) => [((n % 16) * 128 + 16.5 + u * 95) / 2048, (Math.floor(n / 16) * 128 + 16.5 + v * 95) / 1024];
+// sea: the world stands in a sea (61b-bb-hero.js), so water at the world's edge shows no side
+function bbGlMesh(w, cx, cy, skip = -1, sea = 0) {
   const CH = BB3.CH, s = BB3.sun, o = { v: [], i: [] }, t = { v: [], i: [] };
   const at = (i, j, k) => (i < 0 || j < 0 || k < 0 || i >= BW || j >= BD || k >= BH ? 0 : w[bbI(i, j, k)]);
   const get = (i, j, k) => { const n = bbI(i, j, k); return n == skip && i >= 0 && j >= 0 && k >= 0 && i < BW && j < BD && k < BH ? 0 : at(i, j, k); };
@@ -3015,13 +3064,14 @@ function bbGlMesh(w, cx, cy, skip = -1) {
     const v = get(i, j, k), B = v && BLOCKS[v];
     if (!B || B.deco) continue;
     const see = !!B.see, open = dv => !bbOpaque(dv) && !(see && dv == v);
-    const water = B.k == 'water', glow = !!B.glow, tr = water || B.k == 'glass' || B.k == 'ice', out = tr ? t : o;
+    const water = B.k == 'water', glow = !!B.glow, tr = water || B.k == 'glass' || B.k == 'ice', out = tr ? t : o, leaf = B.k == 'leaves';
     const al = water ? .8 : B.k == 'glass' ? .62 : B.k == 'ice' ? .84 : 1;
     for (let f = 0; f < 6; f++) {
       const [nx, ny, nz] = BB3_N[f];
       if (f == 1 && k == 0) continue; // the island's underside is never seen
       if (!open(get(i + nx, j + ny, k + nz))) continue;
-      const base = out.v.length / 8, ao = [], tile = 2 * v + (f < 2 ? 0 : 1);
+      if (sea && water && !k && (i + nx < 0 || j + ny < 0 || i + nx >= BW || j + ny >= BD)) continue;
+      const base = out.v.length / 8, ao = [], tile = water ? 1 : 2 * v + (f < 2 ? 0 : 1); // water: the glints tile
       const lit = .58 + .5 * Math.max(0, nx * s[0] + ny * s[1] + nz * s[2]) + (nz > 0 ? .02 : 0);
       BB3_Q[f].forEach(([a, b, c], q) => {
         // the corner's shade: the two cells beside it and the one across, in the layer the face looks into
@@ -3033,9 +3083,12 @@ function bbGlMesh(w, cx, cy, skip = -1) {
         const a3 = s1 && s2 ? 0 : 3 - s1 - s2 - cr;
         ao.push(a3);
         const sh = lit > .7 ? shadow(X + nx * .05 + (a ? -.02 : .02), Y + ny * .05 + (b ? -.02 : .02), Z + nz * .05 + (c ? -.02 : .02)) : 1;
-        const [u0, v0] = BB3_UV[f][q], tu = (tile % 16) * 32, tv = Math.floor(tile / 16) * 32;
-        const kind = glow ? 2 : water && c == 1 && get(i, j, k + 1) != v ? 1 : 0;
-        out.v.push(X, Y, Z, (tu + .5 + u0 * 31) / 512, (tv + .5 + v0 * 31) / 256, glow ? 1 : lit * BB3_AO[a3] * sh, al, kind);
+        const uv = bbGlUV(tile, BB3_UV[f][q][0], BB3_UV[f][q][1]);
+        // kind: 1 a water corner that moves (the top edge), 1.25 the rest of the water, 2 glow, 4 leaves (they sway)
+        const kind = glow ? 2 : water ? (c == 1 && get(i, j, k + 1) != v ? 1 : 1.25) : leaf ? 4 : 0;
+        // water carries no light: its first number says a corner of its top touches land (the shallows there are paler)
+        const shore = water && f == 0 && (opq(X, Y, k) || opq(X - 1, Y, k) || opq(X, Y - 1, k) || opq(X - 1, Y - 1, k)) ? 1 : 0;
+        out.v.push(X, Y, Z, uv[0], uv[1], water ? shore : glow ? 1 : lit * BB3_AO[a3] * sh, al, kind);
       });
       // split the quad along the brighter diagonal, so the shade does not show a crease
       if (ao[0] + ao[2] > ao[1] + ao[3]) out.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
@@ -3055,9 +3108,9 @@ function bbGlGhost(E) {
     const al = pat ? (cur ? .5 : .12) : cur ? .62 : .1;
     for (let f = 0; f < 6; f++) {
       if (f == 1 && k == 0) continue;
-      const base = m.v.length / 8, tile = pat ? 0 : 2 * g + (f < 2 ? 0 : 1), tu = (tile % 16) * 32, tv = Math.floor(tile / 16) * 32;
+      const base = m.v.length / 8, tile = pat ? 0 : 2 * g + (f < 2 ? 0 : 1);
       const [nx, ny, nz] = BB3_N[f], lit = .62 + .45 * Math.max(0, nx * BB3.sun[0] + ny * BB3.sun[1] + nz * BB3.sun[2]);
-      BB3_Q[f].forEach(([a, b, c], q) => { const [u0, v0] = BB3_UV[f][q]; m.v.push(i + a, j + b, k + c, (tu + .5 + u0 * 31) / 512, (tv + .5 + v0 * 31) / 256, lit, al, 3); });
+      BB3_Q[f].forEach(([a, b, c], q) => { const uv = bbGlUV(tile, BB3_UV[f][q][0], BB3_UV[f][q][1]); m.v.push(i + a, j + b, k + c, uv[0], uv[1], lit, al, 3); });
       m.i.push(base, base + 1, base + 2, base, base + 2, base + 3);
     }
   }
@@ -3105,26 +3158,48 @@ function bbHopShape(h, t) {
 }
 
 /* ---- the renderer ---- */
-const BB3_VS = 'attribute vec3 p;attribute vec2 t;attribute vec3 l;uniform mat4 M;uniform vec3 O,Y;uniform float T;' +
-  'varying vec2 vt;varying vec3 vl;varying float vd;varying vec3 vp;' +
-  'void main(){vec3 q=p+O;if(l.z>.5&&l.z<1.5)q.z+=sin(T*1.7+q.x*1.3+q.y*.9)*.05-.12;vt=t;vl=l;vp=q;vd=distance(q,Y);gl_Position=M*vec4(q,1.);}';
-const BB3_FS = 'precision mediump float;uniform sampler2D S;uniform float W,N,C,A;uniform vec3 F;uniform vec2 R;' +
-  'varying vec2 vt;varying vec3 vl;varying float vd;varying vec3 vp;' +
-  'void main(){vec4 c=texture2D(S,vt);float a=c.a*vl.y*A;if(a<C)discard;vec3 k=c.rgb*vl.x;' +
-  'if(vl.z>.5&&vl.z<1.5)k+=.06*sin(W*2.3+(vp.x-vp.y)*2.6)+.05*sin(W*1.3+vp.y*3.1)+.03;' +
-  'if(vl.z>1.5&&vl.z<2.5)k=c.rgb*(1.02+.08*sin(W*3.+vp.x+vp.y));else k=mix(k,k*vec3(.46,.44,.72),N);' +
-  'k=mix(k,F,clamp((vd-R.x)/(R.y-R.x),0.,1.)*.55);gl_FragColor=vec4(k*a,a);}';
-// sprites: b the foot (world), o the corner offset (x along the camera's right, y up; or on the ground when m = 1)
-const BB3_SVS = 'attribute vec3 b;attribute vec2 o;attribute vec2 t;attribute vec2 m;uniform mat4 M;uniform vec3 R,U;' +
-  'varying vec2 vt;varying float va;void main(){vec3 q=m.x>.5?b+vec3(o,.03):b+R*o.x+U*o.y;vt=t;va=m.y;gl_Position=M*vec4(q,1.);}';
-const BB3_SFS = 'precision mediump float;uniform sampler2D S;uniform float N;uniform float C;varying vec2 vt;varying float va;' +
-  'void main(){vec4 c=texture2D(S,vt);float a=c.a*va;if(a<C)discard;vec3 k=mix(c.rgb,c.rgb*vec3(.5,.48,.75),N);gl_FragColor=vec4(k*a,a);}';
+/* blocks. l = (light, alpha, kind). The light, the water's colour and its fade are worked out for each corner (the vertex stage),
+   so a pixel costs one texture read and a mix: the sea fills the screen, and a cheap tablet (or WebGL on the CPU) must keep up.
+   Uniforms: O offset, B and Q the pivot and the scale of a block that lands (squash), T time, K 1 when things may move (0 in calm
+   mode), U0 / U1 the tints of shade and sun, Wc / Wd the water near and far from the world, H / F the haze colour, R where the
+   haze starts and ends, G the glints' colour. Kinds: 1 water (its texture is the glints tile), 2 glow, 3 blueprint, 4 leaves, 5 the
+   sea (fades out away from the world; for water l.x is 1 at a corner that touches land: pale shallows), 6 a sea of clouds, 7 the sea bed (plain water colour). vm = (alpha, haze, glints, water). */
+const BB3_VS = 'attribute vec3 p;attribute vec2 t;attribute vec3 l;uniform mat4 M;uniform vec3 O,Y,B,Q,U0,U1,Wc,Wd,H;uniform float T,K;uniform vec2 R;' +
+  'varying vec2 vt;varying vec3 vc;varying vec4 vm;' +
+  'void main(){vec3 q=(p-B)*Q+B+O;float z=l.z,a=l.y,g=0.,w=0.;if(z>.5&&z<1.1)q.z+=sin(T*1.7+q.x*1.3+q.y*.9)*.04-.12;' +
+  'if(z>3.5&&z<4.5)q.xy+=vec2(sin(T*1.3+q.z*1.7+q.y*.8),cos(T*1.1+q.x*.9+q.z*1.3))*.03*K;' +
+  'float f=clamp((distance(q,Y)-R.x)/(R.y-R.x),0.,1.);' +
+  'if((z>.5&&z<1.5)||z>4.5){float d=length(max(abs(q.xy-8.)-8.,0.)),e=clamp((d-5.)/19.,0.,1.);w=1.;f=0.;e=1.-e*e*(3.-2.*e);' +
+  'if(z>6.5)vc=Wc;else if(z>5.5){vc=mix(vec3(1.),H,.25+.25*sin(q.x*.4+T*.12)*sin(q.y*.46-T*.09))*mix(U0,U1,.8);a*=e;}' +
+  'else{vc=mix(Wc,Wd,clamp(d*.085,0.,1.))*(1.+.04*(sin(q.x*.9+T*1.1)+sin(q.y*1.1-T*.9)+sin((q.x+q.y)*.6+T*.6)));' +
+  'vc=mix(vc,vec3(1.),l.x*(.34+.08*sin(T*1.9+q.x*2.3+q.y*1.7)));g=K*smoothstep(.3,1.,sin(T*1.1+q.x*.7+q.y*1.3));if(z>4.5)a*=e;}}' +
+  'else if(z>1.5&&z<2.5)vc=vec3(1.03+.07*sin(T*3.+q.x+q.y));else vc=l.x*mix(U0,U1,smoothstep(.5,1.,l.x));' +
+  'vt=t;vm=vec4(a,f,g,w);gl_Position=M*vec4(q,1.);}';
+const BB3_FS = 'precision mediump float;uniform sampler2D S;uniform float C,A;uniform vec3 F,G;varying vec2 vt;varying vec3 vc;varying vec4 vm;' +
+  'void main(){vec4 c=texture2D(S,vt);float a=vm.x*A;vec3 k;if(vm.w>.5)k=vc+G*(c.a*vm.z);else{a*=c.a;if(a<C)discard;k=c.rgb*vc;}' +
+  'k=mix(k,F,vm.y*.5);gl_FragColor=vec4(k*a,a);}';
+// sprites: b the foot (world), o the corner offset (x along the camera's right, y up; or on the ground when m.x = 1; m.x = 2:
+// a plant, its top sways), m.y alpha; N the night tint
+const BB3_SVS = 'attribute vec3 b;attribute vec2 o;attribute vec2 t;attribute vec2 m;uniform mat4 M;uniform vec3 R,U;uniform float T;' +
+  'varying vec2 vt;varying float va;void main(){vec3 q=m.x>.5&&m.x<1.5?b+vec3(o,.03):b+R*(o.x+(m.x>1.5?sin(T*1.6+b.x*1.7+b.y*1.3)*.07*o.y:0.))+U*o.y;' +
+  'vt=t;va=m.y;gl_Position=M*vec4(q,1.);}';
+const BB3_SFS = 'precision mediump float;uniform sampler2D S;uniform vec3 N;uniform float C;varying vec2 vt;varying float va;' +
+  'void main(){vec4 c=texture2D(S,vt);float a=c.a*va;if(a<C)discard;gl_FragColor=vec4(c.rgb*N*a,a);}';
 // the sprite sheet (1024 x 512): row 0 cells of 64 px: flower, mush, shell, pine, flag, a soft round shadow; animals in 128 px
 // cells from y 128 (8 a row); the child's pet at x 0, y 384 (128 px)
 const BB3_SPK = ['flower', 'mush', 'shell', 'pine', 'flag'];
+// WebGL drawn by the CPU (SwiftShader, llvmpipe: no graphics chip, or one the browser does not trust), asked once: the 3D look
+// then draws fewer pixels and without antialiasing (BB3.soft; BB3.hq = 1 keeps the full look, for pictures of the game)
+function bbGlSoft() {
+  if (BB3.soft != null) return BB3.soft;
+  let n = '';
+  try { const g = bbCanvas(2).getContext('webgl'), x = g.getExtension('WEBGL_debug_renderer_info'); n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || ''); const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } catch (e) {}
+  return (BB3.soft = !BB3.hq && /swiftshader|llvmpipe|softpipe|software/i.test(n));
+}
 function bbGL(cv) {
+  bbGlSoft();
   let gl = null;
-  try { gl = cv.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, depth: true, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+  try { gl = cv.getContext('webgl', { alpha: true, antialias: !BB3.soft, premultipliedAlpha: true, depth: true, powerPreference: 'low-power' }); } catch (e) { gl = null; }
   if (!gl) return null;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(s)); return s; };
   const prog = (vs, fs, at) => {
@@ -3142,35 +3217,54 @@ function bbGL(cv) {
     R.P = prog(BB3_VS, BB3_FS, ['p', 't', 'l']);
     R.Q = prog(BB3_SVS, BB3_SFS, ['b', 'o', 't', 'm']);
   } catch (e) { try { logErr('Block Builder 3D: ' + e.message); } catch (er) {} return null; }
-  // the block faces atlas (512 x 256): tile 2v the top of block v, 2v + 1 its side; tile 0 plain white (a pattern build's blocks)
-  const atlas = bbCanvas(512, 256), ax = atlas.getContext('2d');
-  ax.fillStyle = bbCol('white'); ax.fillRect(0, 0, 32, 32);
+  // the block faces atlas (2048 x 1024; half that on a small screen): tile 2v the top of block v, 2v + 1 its side, each a 96 px
+  // face in a 128 px cell over a stretched copy of itself (the gutter: far-away faces never pick up their neighbours' colours);
+  // tile 0 plain white (a pattern build's blocks)
+  const ak = (typeof devicePixelRatio == 'number' && devicePixelRatio > 1.2) && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 2048 ? 1 : .5;
+  const atlas = bbCanvas(2048 * ak, 1024 * ak), ax = atlas.getContext('2d');
+  ax.scale(ak, ak);
+  ax.fillStyle = bbCol('white'); ax.fillRect(0, 0, 128, 128);
+  // tile 1: the glints on water (small bright dashes on nothing; the shader lets them come and go)
+  for (const [X, Y, w, h] of [[30, 26, 7, 1.8], [92, 50, 5, 1.6], [50, 88, 8, 1.9], [100, 104, 2, 2]]) {
+    ax.globalAlpha = .9; ax.beginPath(); ax.ellipse(128 + X, Y, w, h, -.12, 0, 7); ax.fill();
+  }
+  ax.globalAlpha = 1;
   for (let v = 1; v < BLOCKS.length; v++) {
     if (BLOCKS[v].deco) continue;
     try {
       const T = bbTex(BLOCKS[v].k);
-      for (const [n, img] of [[2 * v, T.top], [2 * v + 1, T.side]]) ax.drawImage(img, (n % 16) * 32, Math.floor(n / 16) * 32);
+      for (const [n, img] of [[2 * v, T.top], [2 * v + 1, T.side]]) {
+        const X = (n % 16) * 128, Y = Math.floor(n / 16) * 128;
+        ax.drawImage(img, X, Y, 128, 128); ax.clearRect(X + 16, Y + 16, 96, 96); ax.drawImage(img, X + 16, Y + 16, 96, 96);
+      }
     } catch (e) {}
   }
-  const tex = (src, smooth) => {
+  const tex = (src, mip) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, smooth ? gl.LINEAR : gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, smooth ? gl.LINEAR : gl.NEAREST);
+    mip = mip && !BB3.soft; // WebGL on the CPU: mipmaps cost it a third of its frames
+    if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_NEAREST : gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   };
   R.tA = tex(atlas, true);
+  R.tex = tex;
   // the sprite sheet: drawn now, animals and the pet added when their pictures are ready
   const sp = R.sheet = bbCanvas(1024, 512), sx = sp.getContext('2d');
   BB3_SPK.forEach((k, n) => { try { sx.drawImage(bbSprite(k), n * 64, 0); } catch (e) {} });
   const g = sx.createRadialGradient(5 * 64 + 32, 32, 0, 5 * 64 + 32, 32, 31);
   g.addColorStop(0, bbA('ink', .5)); g.addColorStop(.55, bbA('ink', .3)); g.addColorStop(1, bbA('ink', 0));
   sx.fillStyle = g; sx.fillRect(5 * 64, 0, 64, 64);
-  R.tS = tex(sp, true);
+  // a soft white dot: the glow round a lamp, lava, crystal or star block (added to the scene, tinted with the block's colour)
+  const g2 = sx.createRadialGradient(6 * 64 + 32, 32, 0, 6 * 64 + 32, 32, 31);
+  g2.addColorStop(0, bbA('white', .55)); g2.addColorStop(.4, bbA('white', .2)); g2.addColorStop(1, bbA('white', 0));
+  sx.fillStyle = g2; sx.fillRect(6 * 64, 0, 64, 64);
+  R.tS = tex(sp, false);
   R.sheetDirty = false;
   R.anOk = {};
   R.addAnimal = k => {
@@ -3190,33 +3284,47 @@ function bbGL(cv) {
   };
   const buf = () => ({ vb: gl.createBuffer(), ib: gl.createBuffer(), no: 0, nt: 0 });
   for (let n = 0; n < R.N * R.N; n++) R.ch.push(buf());
-  R.gb = buf(); R.db = buf(); R.sb = gl.createBuffer();
+  R.gb = buf(); R.db = buf(); R.xb = buf(); R.sb = gl.createBuffer();
   const upload = (b, m) => {
     const v = new Float32Array(m.o.v.concat(m.t.v)), off = m.o.v.length / 8, idx = new Uint16Array(m.o.i.concat(m.t.i.map(q => q + off)));
     gl.bindBuffer(gl.ARRAY_BUFFER, b.vb); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
     b.no = m.o.i.length; b.nt = m.t.i.length;
   };
-  R.build = (w, n, skip) => { const m = bbGlMesh(w, n % R.N, Math.floor(n / R.N), skip); upload(R.ch[n], m); R.built++; };
-  // what changed since the last frame: rebuild only the chunks those cells reach (and the one the dropping block is in)
+  R.build = (w, n, skip) => { const m = bbGlMesh(w, n % R.N, Math.floor(n / R.N), skip, R.sea); upload(R.ch[n], m); R.built++; };
+  // HERO-BB: what stands round the world (the sea, the shore, far rocks: 61b-bb-hero.js), made once: {o, t} like a chunk
+  R.setExtra = (m, sea) => { upload(R.xb, m); R.sea = sea ? 1 : 0; };
+  R.live = new Map(); // live pictures (the child's pet): canvas -> its texture
+  /* what changed since the last frame. HERO-BB (a tap must show at once, R-03 B1): the chunks that hold a changed cell or touch
+     it are built again now; the chunks only its shade and shadow reach wait in R.todo, one a frame. A block that is dropping in is
+     not in the world's mesh yet (it is drawn by itself, R.db) and joins it when it has landed. */
+  R.todo = new Set();
   R.sync = E => {
-    const w = E.w, d = E.drop ? E.drop.i : -1, changed = [];
-    let first = false;
-    if (!R.prev) { R.prev = new Uint8Array(w.length); first = true; }
-    for (let n = 0; n < w.length; n++) if (w[n] != R.prev[n]) changed.push(n);
-    if (d != R.drop) { if (d >= 0) changed.push(d); if (R.drop >= 0) changed.push(R.drop); }
-    if (!changed.length && !first) return 0;
-    R.prev.set(w);
-    const dirty = first ? new Set(R.ch.map((_, n) => n)) : bbGlDirty(changed);
-    for (const n of dirty) R.build(w, n, d);
+    const w = E.w, d = E.drop ? E.drop.i : -1, changed = [], N = R.N, CH = BB3.CH;
+    let first = false, any = d != R.drop;
+    if (!R.prev) { R.prev = new Uint8Array(w.length); R.prev.set(w); first = any = true; }
+    else for (let n = 0; n < w.length; n++) if (w[n] != R.prev[n]) { any = true; if (n != d) { changed.push(n); R.prev[n] = w[n]; } }
     if (d != R.drop) {
       R.drop = d;
-      if (d >= 0) { const v = w[d], one = new Uint8Array(w.length); one[d] = v; const m = bbGlMesh(one, Math.floor(d % BW / BB3.CH), Math.floor(Math.floor(d / BW) % BD / BB3.CH)); upload(R.db, m); }
+      if (d >= 0) { const one = new Uint8Array(w.length); one[d] = w[d]; upload(R.db, bbGlMesh(one, Math.floor(d % BW / CH), Math.floor(Math.floor(d / BW) % BD / CH))); }
     }
-    R.deco = [];
-    for (let n = 0; n < w.length; n++) if (w[n] && BLOCKS[w[n]] && BLOCKS[w[n]].deco) R.deco.push(n);
-    R.lastDirty = dirty.size;
-    return dirty.size;
+    const now = new Set();
+    if (first) for (let n = 0; n < N * N; n++) now.add(n);
+    else if (changed.length) {
+      for (const n of bbGlDirty(changed)) R.todo.add(n);
+      for (const n of changed) {
+        const i = n % BW, j = Math.floor(n / BW) % BD;
+        for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i + a, y = j + b; if (x >= 0 && y >= 0 && x < BW && y < BD) now.add(Math.floor(y / CH) * N + Math.floor(x / CH)); }
+      }
+    }
+    if (!now.size && R.todo.size) now.add(R.todo.values().next().value);
+    for (const n of now) { R.todo.delete(n); R.build(w, n, -1); }
+    if (any) {
+      R.deco = []; R.glow = [];
+      for (let n = 0; n < w.length; n++) { const B = w[n] && BLOCKS[w[n]]; if (B && B.deco) R.deco.push(n); else if (B && B.glow && n != d && R.glow.length < 24) R.glow.push(n); }
+    }
+    R.lastDirty = now.size;
+    return now.size;
   };
   // the see-through blueprint blocks, built again when the world or the layer changes
   R.syncGhost = E => {
@@ -3237,7 +3345,9 @@ function bbGL(cv) {
     return M;
   };
   const attribs = (list, stride) => { list.forEach(([n, size, off]) => { gl.enableVertexAttribArray(n); gl.vertexAttribPointer(n, size, gl.FLOAT, false, stride, off); }); };
-  /* one frame: o = {t: seconds, night, fog: [r, g, b] 0..1, animals: [{k, x, y, z, hop, dir, t}], pet: image or null} */
+  /* one frame: o = {t: seconds, k: 1 when things may move, n: night 0..1, fog, tint: [shade, sun], water: [near, far] (each
+     [r, g, b] 0..1; tint also holds the sprites' tint and the glow's colour), animals: [{k, x, y, z, hop, dir, t, tilt}], pet: image or null, rigs: [{c: canvas, x, y, z, w, h, flip,
+     fresh}] live pictures drawn as sprites} */
   R.draw = (E, o) => {
     if (R.lost || gl.isContextLost()) { R.lost = true; return false; }
     R.sync(E); R.syncGhost(E);
@@ -3253,13 +3363,16 @@ function bbGL(cv) {
     const P = R.P;
     gl.useProgram(P.p);
     gl.uniformMatrix4fv(P.u.M, false, M);
-    gl.uniform3fv(P.u.Y, q.eye); gl.uniform1f(P.u.T, o.t); gl.uniform1f(P.u.W, o.t % 1000); gl.uniform1f(P.u.N, o.night ? 1 : 0);
-    gl.uniform3fv(P.u.F, o.fog); gl.uniform2f(P.u.R, q.dist + 4, q.dist + 26);
+    gl.uniform3fv(P.u.Y, q.eye); gl.uniform1f(P.u.T, o.t % 3600); gl.uniform1f(P.u.K, o.k);
+    gl.uniform3fv(P.u.F, o.fog); gl.uniform3fv(P.u.H, o.fog); gl.uniform2f(P.u.R, q.dist + 6, q.dist + 30);
+    gl.uniform3fv(P.u.U0, o.tint[0]); gl.uniform3fv(P.u.U1, o.tint[1]); gl.uniform3fv(P.u.Wc, o.water[0]); gl.uniform3fv(P.u.Wd, o.water[1]);
+    gl.uniform3fv(P.u.G, o.tint[1].map(v => v * .42));
     gl.uniform1i(P.u.S, 0); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, R.tA);
     gl.disableVertexAttribArray(3);
-    const drawBuf = (b, from, count, off) => {
+    const Z3 = [0, 0, 0], I3 = [1, 1, 1];
+    const drawBuf = (b, from, count, off, sq) => {
       if (!count) return;
-      gl.uniform3fv(P.u.O, off || [0, 0, 0]);
+      gl.uniform3fv(P.u.O, off || Z3); gl.uniform3fv(P.u.B, sq && sq.q ? sq.b : Z3); gl.uniform3fv(P.u.Q, sq && sq.q ? sq.q : I3);
       gl.bindBuffer(gl.ARRAY_BUFFER, b.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib);
       attribs([[0, 3, 0], [1, 2, 12], [2, 3, 20]], 32);
       gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, from * 2);
@@ -3267,13 +3380,15 @@ function bbGL(cv) {
     gl.disable(gl.BLEND); gl.depthMask(true);
     gl.uniform1f(P.u.C, .5); gl.uniform1f(P.u.A, 1);
     for (const b of R.ch) drawBuf(b, 0, b.no);
-    if (R.drop >= 0 && E.drop) drawBuf(R.db, 0, R.db.no, [0, 0, E.drop.dz || 0]);
+    drawBuf(R.xb, 0, R.xb.no);
+    if (R.drop >= 0 && E.drop) drawBuf(R.db, 0, R.db.no, [0, 0, E.drop.dz || 0], E.drop);
     // sprites and the soft round shadows under them
-    const sv = [], put = (bx, by, bz, w, h, u, v, us, vs, flat, a, flip) => {
+    // flat: 1 on the ground, 2 a plant that sways; tilt: the picture leans (an animal's waddle)
+    const sv = [], put = (bx, by, bz, w, h, u, v, us, vs, flat, a, flip, tilt) => {
       const c = [[-w / 2, 0, 0, 1], [w / 2, 0, 1, 1], [w / 2, h, 1, 0], [-w / 2, h, 0, 0]];
       for (const [ox, oy, tu, tv] of [c[0], c[1], c[2], c[0], c[2], c[3]]) {
         const uu = flip ? 1 - tu : tu;
-        sv.push(bx, by, bz, flat ? ox : ox, flat ? oy - h / 2 : oy, (u + uu * us) / 1024, (v + tv * vs) / 512, flat ? 1 : 0, a);
+        sv.push(bx, by, bz, ox + (tilt ? oy * tilt : 0), flat == 1 ? oy - h / 2 : oy, (u + uu * us) / 1024, (v + tv * vs) / 512, flat || 0, a);
       }
     };
     const shadows = [];
@@ -3283,33 +3398,53 @@ function bbGL(cv) {
       if (k == 'pet') { if (R.petOk) { put(i + .5, j + .5, z + dz - .08, 1.55, 1.55, 0, 384, 128, 128, 0, 1); shadows.push([i + .5, j + .5, z, .5]); } continue; }
       const c = BB3_SPK.indexOf(k);
       if (c < 0) continue;
-      put(i + .5, j + .5, z + dz - .04, 1.02, 1.02, c * 64, 0, 64, 64, 0, 1);
+      put(i + .5, j + .5, z + dz - .04, 1.02, 1.02, c * 64, 0, 64, 64, o.k ? 2 : 0, 1);
       shadows.push([i + .5, j + .5, z, .34]);
     }
     for (const an of o.animals || []) {
       const n = BB_AN.indexOf(an.k);
       if (n < 0 || !R.anOk[an.k]) { if (n >= 0) R.addAnimal(an.k); continue; }
       const [up, sw, shh] = bbHopShape(an.hop, o.t + (an.ph || 0)), s = .92;
-      put(an.x + .5, an.y + .5, an.z + up - .03, s * sw, s * shh, (n % 8) * 128, 128 + Math.floor(n / 8) * 128, 128, 128, 0, 1, an.dir < 0);
+      put(an.x + .5, an.y + .5, an.z + up - .03, s * sw, s * shh, (n % 8) * 128, 128 + Math.floor(n / 8) * 128, 128, 128, 0, 1, an.dir < 0, an.tilt);
       shadows.push([an.x + .5, an.y + .5, an.gz != null ? an.gz : Math.floor(an.z + .01), .36 * (1 - up * .6)]);
     }
+    const rigs = (o.rigs || []).filter(g => g.c);
+    for (const g of rigs) shadows.push([g.x + .5, g.y + .5, g.gz, .4 * (1 - Math.min(.6, (g.z - g.gz) * .5))]);
     const nSpr = sv.length / 9;
     for (const [x, y, z, r] of shadows) put(x, y, z, r * 2, r * 2, 5 * 64, 0, 64, 64, 1, .9);
+    const nSh = sv.length / 9;
+    // the glow round the blocks that shine: small by day, wide at night
+    const gr = .9 + 1.5 * o.n;
+    for (const n of R.glow || []) put(n % BW + .5 - q.f[0] * 1.4, Math.floor(n / BW) % BD + .5 - q.f[1] * 1.4, Math.floor(n / (BW * BD)) + .5 - gr - q.f[2] * 1.4, gr * 2, gr * 2, 6 * 64, 0, 64, 64, 0, .35 + .65 * o.n);
+    const nAll = sv.length / 9;
+    for (const g of rigs) put(g.x + .5, g.y + .5, g.z, g.w, g.h, 0, 0, 1024, 512, 0, 1, g.flip);
     if (sv.length) {
       const Q = R.Q;
       gl.useProgram(Q.p);
       gl.uniformMatrix4fv(Q.u.M, false, M);
       const hl = Math.hypot(q.r[0], q.r[1]) || 1;
       gl.uniform3f(Q.u.R, q.r[0] / hl, q.r[1] / hl, 0); gl.uniform3fv(Q.u.U, q.u);
-      gl.uniform1f(Q.u.N, o.night ? 1 : 0);
+      gl.uniform3fv(Q.u.N, o.tint[2]); gl.uniform1f(Q.u.T, o.k ? o.t : 0);
       gl.uniform1i(Q.u.S, 0); gl.bindTexture(gl.TEXTURE_2D, R.tS);
       gl.bindBuffer(gl.ARRAY_BUFFER, R.sb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sv), gl.DYNAMIC_DRAW);
       attribs([[0, 3, 0], [1, 2, 12], [2, 2, 20], [3, 2, 28]], 36);
-      gl.uniform1f(Q.u.C, .5);
+      // the pictures blend at their edges (smooth, not cut out) and still hide what is behind them
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.uniform1f(Q.u.C, .12);
       gl.drawArrays(gl.TRIANGLES, 0, nSpr);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.depthMask(false);
       gl.uniform1f(Q.u.C, .01);
-      gl.drawArrays(gl.TRIANGLES, nSpr, sv.length / 9 - nSpr);
+      gl.drawArrays(gl.TRIANGLES, nSpr, nSh - nSpr);
+      if (nAll > nSh) { gl.blendFunc(gl.ONE, gl.ONE); gl.uniform3fv(Q.u.N, o.tint[3]); gl.drawArrays(gl.TRIANGLES, nSh, nAll - nSh); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform3fv(Q.u.N, o.tint[2]); }
+      // the live pictures: each its own small texture, sent again only when its picture changed
+      gl.depthMask(true); gl.uniform1f(Q.u.C, .12);
+      rigs.forEach((g, n) => {
+        let t = R.live.get(g.c);
+        if (!t) { R.live.set(g.c, t = tex(g.c, false)); g.fresh = 0; }
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        if (g.fresh) { try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, g.c); } catch (e) {} g.fresh = 0; }
+        gl.drawArrays(gl.TRIANGLES, nAll + n * 6, 6);
+      });
       gl.disableVertexAttribArray(3);
       gl.useProgram(P.p);
       gl.bindTexture(gl.TEXTURE_2D, R.tA);
@@ -3317,9 +3452,10 @@ function bbGL(cv) {
     // the see-through blocks (far chunks first), then the blueprint's
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     gl.uniform1f(P.u.C, .01);
+    drawBuf(R.xb, R.xb.no, R.xb.nt);
     const far = R.ch.map((b, n) => { const cx = (n % R.N + .5) * BB3.CH, cy = (Math.floor(n / R.N) + .5) * BB3.CH; return [Math.hypot(cx - q.eye[0], cy - q.eye[1]), b]; }).sort((a, b) => b[0] - a[0]);
     for (const [, b] of far) drawBuf(b, b.no, b.nt);
-    if (R.drop >= 0 && E.drop) drawBuf(R.db, R.db.no, R.db.nt, [0, 0, E.drop.dz || 0]);
+    if (R.drop >= 0 && E.drop) drawBuf(R.db, R.db.no, R.db.nt, [0, 0, E.drop.dz || 0], E.drop);
     if (R.gb.no) drawBuf(R.gb, 0, R.gb.no);
     gl.depthMask(true); gl.disable(gl.BLEND);
     R.frames++;
@@ -3327,5 +3463,316 @@ function bbGL(cv) {
   };
   return R;
 }
+/* ---------- Block Builder: the living world (HERO-BB) ----------
+   What makes the block world feel alive, kept apart from the renderer (61-bb-gl.js, which has a size limit) and from the game's
+   rules (60-blocks.js). It goes into games3.<VER>.js with them (tools/build.py PARTS). Everything here is drawn by code: no
+   picture files, no copied art. Colours come from the --ill-* and --sc-* tokens (bbCol / bbRgb); the only numbers that look like
+   colours are light tints (how much of red, green and blue a light keeps), not colours of things.
+     BBH.sky(E)            the sky behind the scene, as markup: a gradient, a soft sun with a glow, drifting clouds, and the night
+                           (stars, a moon) as a layer that fades in. The browser draws and moves it (CSS transforms and opacity
+                           only). BBH.skySet(wrap, n) fades day (0) to night (1); BBH.skyTick(wrap, t) drifts the clouds
+                           and breathes the glow (the game's loop calls it every third frame, never in calm mode).
+     BBH.look(E, n)        the light for the time of day: the tints of shade and sun, the water colours, the haze
+     BBH.around(w, type)   what stands round the 16 x 16 world, so it no longer ends in a hard edge: a shore that steps down into
+                           the sea, the sea out to where it melts into the sky, a few far rocks (a sea of clouds for sky worlds)
+     BBH.fx(E, FX)         puffs of dust and chips in the block's colour when a block lands or breaks (none in calm mode)
+     BBH.thock(top, n)     the sound of a block landing: a soft knock and a note that climbs with each block built in a row
+     BBH.pal(E, o)         the child's own pet (PETRIG, 59c-petrig.js) living in the world: it walks about, watches where the
+                           child builds, cheers, hops out of the way, and jumps with hearts when it is tapped. With the My Pet
+                           block placed it stays on that block. In calm mode it stands and breathes. */
+const BBH = (() => {
+  const rgb = t => bbRgb(t).map(v => v / 255);
+  const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const calm = () => (typeof bbCalm == 'function' ? bbCalm() : false);
+
+  /* ---- the sky ---- */
+  const TOPS = { sky: 'sky', sun: 'sky', lilac: 'lilac', peach: 'peach' };
+  function sky(E) {
+    const k = TOPS[E.sky[0]] || 'sky';
+    const cl = [1, 2, 3, 4, 5].map(n => `<i class="bb-cl bb-c${n}"><b></b></i>`).join('');
+    return `<div class="bb-sky bb-s-${k}" aria-hidden="true" style="background:linear-gradient(var(--sc-${E.sky[0]}),var(--sc-${E.sky[1]}))">` +
+      `<i class="bb-sk1"></i><i class="bb-sun"><b></b></i><i class="bb-ng"><i class="bb-st"></i><i class="bb-st bb-st2"></i><i class="bb-moon"></i></i>` +
+      `<i class="bb-dk"></i>${cl}</div>`;
+  }
+  function skySet(wrap, n) {
+    const s = wrap && wrap.querySelector('.bb-sky');
+    if (!s) return;
+    const q = c => s.querySelector(c);
+    q('.bb-ng').style.opacity = n.toFixed(3);
+    q('.bb-dk').style.opacity = (Math.sin(Math.PI * n) * .9).toFixed(3);
+    q('.bb-sun').style.opacity = (1 - n).toFixed(3);
+    s.classList.toggle('bb-night', n > .5);
+  }
+
+  // the clouds drift, the sun's glow and half the stars breathe: called from the game's frame loop (t seconds), never in calm mode
+  const DRIFT = [[110, .53], [150, .26], [130, .19], [170, .9], [120, .68]]; // a cloud: seconds to cross, where it starts (0..1)
+  function skyTick(wrap, t) {
+    let k = wrap._sky;
+    if (!k) { const s = wrap.querySelector('.bb-sky'); if (!s) return; k = wrap._sky = { cl: [...s.querySelectorAll('.bb-cl')], glow: s.querySelector('.bb-sun b'), st: s.querySelector('.bb-st2') }; }
+    k.cl.forEach((e, n) => { const d = DRIFT[n % DRIFT.length]; e.style.transform = 'translateX(' + (((t / d[0] + d[1]) % 1) * 620).toFixed(1) + '%)'; });
+    if (k.glow) { const g = .5 + .5 * Math.sin(t * .9); k.glow.style.transform = 'scale(' + (1 + .14 * g).toFixed(3) + ')'; k.glow.style.opacity = (.45 - .15 * g).toFixed(3); }
+    if (k.st) k.st.style.opacity = (.55 + .3 * Math.sin(t * 2)).toFixed(3);
+  }
+
+  /* ---- the light of the time of day (n: 0 day .. 1 night; in between the sun goes down warm) ---- */
+  const DAY = [[.8, .87, 1.06], [1.05, 1.02, .97]], NIGHT = [[.36, .4, .76], [.54, .56, .88]];
+  function look(E, n) {
+    const d = Math.sin(Math.PI * n), sh = mix(DAY[0], NIGHT[0], n), su = mix(DAY[1], NIGHT[1], n);
+    su[0] += .2 * d; su[2] -= .1 * d; sh[0] += .06 * d;
+    const icy = E.sky[0] == 'lilac', dim = mix([1, 1, 1], [.42, .46, .82], n);
+    const near = mix(rgb('aqua'), rgb(icy ? 'aqua-1' : 'blue-1'), icy ? .55 : .3).map((v, i) => v * dim[i]);
+    const far = mix(rgb('blue'), rgb(icy ? 'blue-1' : 'blue-2'), icy ? .5 : .12).map((v, i) => v * dim[i]);
+    return { tint: [sh, su, mix([1, 1, 1], [.56, .56, .84], n), mix(rgb('yellow'), rgb('orange-1'), .5)], water: [near, far], fog: mix(rgb('sc:' + E.sky[1]), rgb('sc:night-1'), n) };
+  }
+
+  /* ---- round the world: a shore, the sea, far rocks (one mesh, made once; the format of a chunk: 8 numbers a corner) ---- */
+  const NAT = { 1: 1, 2: 1, 3: 1, 9: 1, 11: 1 }; // grass, dirt, stone, sand, snow: the ground a shore grows from
+  function around(w, type) {
+    const o = { v: [], i: [] }, t = { v: [], i: [] }, s = BB3.sun;
+    const quad = (m, P, tile, lit, al, kind) => {
+      const b = m.v.length / 8;
+      P.forEach(([X, Y, Z], q) => { const uv = bbGlUV(tile, [0, 1, 1, 0][q], [0, 0, 1, 1][q]); m.v.push(X, Y, Z, uv[0], uv[1], lit, al, kind); });
+      m.i.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    };
+    const flat = (m, x0, y0, x1, y1, z, al, kind, tile) => quad(m, [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], tile || 0, 1, al, kind);
+    // the sea is a grid of cells (the shader works its colour, ripples and fade out for each corner), out to where it has faded
+    const L = 28, grid = (z, kind, st, tile, hole) => { for (let y = -L; y < BD + L; y += st) for (let x = -L; x < BW + L; x += st) if (!hole || x < 0 || y < 0 || x >= BW || y >= BD) flat(t, x, y, x + st, y + st, z, 1, kind, tile); };
+    if (type == 'sky') { // a sea of clouds far under the islands
+      grid(-2.4, 6, 4, 0, 0);
+      return { m: { o, t }, sea: 0 };
+    }
+    // the sea bed under the world (seen through its water), then the sea round it (a hole where the world is)
+    flat(o, -4, -4, BW + 4, BD + 4, .02, 1, 7);
+    // the ground of an edge column: how many natural blocks from the bottom, and what its top is made of
+    const nat = (i, j) => { let k = 0; while (k < BH && NAT[w[bbI(i, j, k)]]) k++; return [k, k ? w[bbI(i, j, k - 1)] : 0]; };
+    const r = rng(BW * 7 + (type ? type.length : 0)), p0 = r() * 6, cols = new Map(), key = (x, y) => (y + 8) * 64 + x + 8;
+    for (let y = -4; y < BD + 4; y++) for (let x = -4; x < BW + 4; x++) {
+      if (x >= 0 && y >= 0 && x < BW && y < BD) continue;
+      const ex = Math.max(0, Math.min(BW - 1, x)), ey = Math.max(0, Math.min(BD - 1, y)), d = Math.hypot(x - ex, y - ey), [h0, v0] = nat(ex, ey);
+      // a slow wave along the edge, so the shore comes and goes in long stretches (not a block here and there)
+      const n1 = .5 + .5 * Math.sin(x * .55 + y * .8 + p0), n2 = .5 + .5 * Math.sin(x * .9 - y * .6 + p0 * 2);
+      const h = Math.min(BH - 2, Math.floor(h0 + .9 - (d - 1) * (1.05 + n2 * .5) - n1 * 1.15));
+      if (h >= 1) cols.set(key(x, y), [h, h == 1 && type != 'snow' && type != 'mountain' ? 9 : v0]);
+    }
+    // a few rocks far out in the sea, each with a green top
+    for (let n = 0; n < 5; n++) {
+      const a = n * 1.31 + r() * .6, q = 15 + r() * 7, x = Math.round(8 + Math.cos(a) * q), y = Math.round(8 + Math.sin(a) * q), h = 2 + Math.floor(r() * 2);
+      for (const [dx, dy, dh] of [[0, 0, h], [1, 0, h - 1], [0, 1, Math.max(1, h - 1)], [-1, 0, h - 2]]) if (dh >= 1) cols.set(key(x + dx, y + dy), [dh, dh > 1 ? (type == 'snow' ? 11 : type == 'desert' || type == 'beach' ? 9 : 1) : 3]);
+    }
+    const hAt = (x, y) => {
+      if (x >= 0 && y >= 0 && x < BW && y < BD) { let k = BH; while (k > 0 && !bbOpaque(w[bbI(x, y, k - 1)])) k--; return k; }
+      const c = cols.get(key(x, y));
+      return c ? c[0] : 0;
+    };
+    for (const [kk, [h, v]] of cols) {
+      const x = kk % 64 - 8, y = Math.floor(kk / 64) - 8;
+      quad(o, [[x, y, h], [x + 1, y, h], [x + 1, y + 1, h], [x, y + 1, h]], 2 * v, .6 + .5 * s[2], 1, 0);
+      for (const [nx, ny] of BB_D4) {
+        const hn = hAt(x + nx, y + ny), lit = .58 + .5 * Math.max(0, nx * s[0] + ny * s[1]);
+        for (let z = Math.max(0, hn); z < h; z++) {
+          const vv = z == h - 1 ? v : v == 9 || v == 3 ? v : z < h - 3 ? 3 : 2;
+          const [a, b] = nx == 1 ? [[x + 1, y], [x + 1, y + 1]] : nx == -1 ? [[x, y + 1], [x, y]] : ny == 1 ? [[x + 1, y + 1], [x, y + 1]] : [[x, y], [x + 1, y]];
+          quad(o, [[a[0], a[1], z + 1], [b[0], b[1], z + 1], [b[0], b[1], z], [a[0], a[1], z]], 2 * vv + 1, lit, 1, 0);
+        }
+      }
+    }
+    // the sea: cells of 1 near the world (a corner that touches the shore or the world's land is pale: shallows), of 4 far out
+    const land = (x, y) => hAt(x, y) >= 1, pale = (x, y) => (land(x, y) || land(x - 1, y) || land(x, y - 1) || land(x - 1, y - 1) ? 1 : 0);
+    const cell = (x, y, st, near) => {
+      const b = t.v.length / 8;
+      [[x, y], [x + st, y], [x + st, y + st], [x, y + st]].forEach(([X, Y], q) => { const uv = bbGlUV(1, [0, 1, 1, 0][q], [0, 0, 1, 1][q]); t.v.push(X, Y, .88, uv[0], uv[1], near ? pale(X, Y) : 0, 1, 5); });
+      t.i.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    };
+    for (let y = -L; y < BD + L; y += 4) for (let x = -L; x < BW + L; x += 4) {
+      if (x >= -4 && y >= -4 && x < BW + 4 && y < BD + 4) { for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) if (x + a < 0 || y + b < 0 || x + a >= BW || y + b >= BD) cell(x + a, y + b, 1, 1); }
+      else cell(x, y, 4, 0);
+    }
+    return { m: { o, t }, sea: 1 };
+  }
+
+  /* ---- dust and chips (drawn on the 2D canvas over the scene; canvas px) ---- */
+  function fx(E, FX) {
+    const add = p => { if (FX.parts.length < 90) FX.parts.push(p); };
+    const cols = v => { const B = BLOCKS[v]; if (!B || B.deco) return [bbCol('green'), bbCol('green-2')]; const f = bbFlat3(v); return [f[0], f[1], f[2]]; };
+    return {
+      // a block landed on cell (i, j, k): a ring of dust along the ground and a few chips
+      land(i, j, k, v, few) {
+        if (calm()) return;
+        const A = E.a(), c = E.proj(i + .5, j + .5, k), cs = cols(v);
+        for (let n = 0; n < (few ? 3 : 7); n++) {
+          const a = n / (few ? 3 : 7) * 6.283 + Math.random() * .6, p = E.proj(i + .5 + Math.cos(a) * .55, j + .5 + Math.sin(a) * .55, k);
+          add({ x: p[0], y: p[1], vx: (p[0] - c[0]) * .2, vy: (p[1] - c[1]) * .2 - A * .012, l: .34 + Math.random() * .16, l0: .5, dust: 1, s: A * (.2 + Math.random() * .12) });
+        }
+        for (let n = 0; n < (few ? 1 : 6); n++) add({ x: c[0] + (Math.random() - .5) * A * .7, y: c[1] - A * .3, vx: (Math.random() - .5) * A * .22, vy: -A * (.16 + Math.random() * .16), l: .45 + Math.random() * .2, c: cs[n % cs.length], s: A * (.1 + Math.random() * .07), rot: Math.random() * 6, vr: (Math.random() - .5) * 14 });
+      },
+      // a block broke: chips fly out in its colours, a little dust
+      burst(i, j, k, v) {
+        if (calm()) return;
+        const A = E.a(), c = E.proj(i + .5, j + .5, k + .5), cs = cols(v);
+        for (let n = 0; n < 11; n++) {
+          const a = n / 11 * 6.283 + Math.random() * .5, sp = A * (.14 + Math.random() * .2);
+          add({ x: c[0] + Math.cos(a) * A * .25, y: c[1] + Math.sin(a) * A * .25, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .7 - A * .16, l: .5 + Math.random() * .3, c: cs[n % cs.length], s: A * (.11 + Math.random() * .1), rot: a, vr: (Math.random() - .5) * 16 });
+        }
+        for (let n = 0; n < 3; n++) add({ x: c[0] + (Math.random() - .5) * A * .5, y: c[1], vx: (Math.random() - .5) * A * .06, vy: -A * .03, l: .4, l0: .4, dust: 1, s: A * .3 });
+      },
+      hearts(x, y, n = 3) {
+        if (calm()) n = 1;
+        const A = E.a();
+        for (let q = 0; q < n; q++) add({ x: x + (q - (n - 1) / 2) * A * .4, y: y - A * .2, vx: (q - (n - 1) / 2) * A * .02, vy: -A * (.05 + q * .012), l: .9 + q * .12, heart: 1, smoke: 1, s: A * (.6 + (q % 2) * .2) });
+      },
+      // draw a chip or a puff of dust (the screen draws its own older kinds); true when it was one of these
+      draw(x, p) {
+        if (p.dust) {
+          const u = 1 - p.l / p.l0;
+          x.globalAlpha = Math.max(0, .8 * (1 - u)); x.fillStyle = bbCol('white');
+          x.beginPath(); x.arc(p.x, p.y, p.s * (.7 + u * 1.1), 0, 7); x.fill();
+          return true;
+        }
+        if (p.rot == null) return false;
+        const c = Math.cos(p.rot), s = Math.sin(p.rot), h = p.s / 2;
+        x.globalAlpha = Math.min(1, p.l * 3);
+        x.setTransform(c, s, -s, c, p.x, p.y);
+        x.fillStyle = p.c; bbRR(x, -h, -h, p.s, p.s, p.s * .28); x.fill();
+        x.fillStyle = bbA('white', .28); x.fillRect(-h * .6, -h * .7, p.s * .6, p.s * .22);
+        x.setTransform(1, 0, 0, 1, 0, 0);
+        return true;
+      },
+    };
+  }
+
+  /* ---- sounds (tone() and noise() are silent with Sound effects off) ---- */
+  const COMBO = { n: 0, t: 0 };
+  function thock(top, cells) {
+    const now = performance.now();
+    COMBO.n = now - COMBO.t < 1700 ? Math.min(14, COMBO.n + 1) : 0;
+    COMBO.t = now;
+    noise(.05, 0, .09, 1100, 320);
+    tone(196 + top * 9, .1, 0, 'sine', .13, 118);
+    if (typeof JFX != 'undefined' && JFX.note) JFX.note(COMBO.n, { vol: .05, d: .16, root: 67, t: .03, type: 'sine' });
+    else tone(520 + COMBO.n * 40, .12, .03, 'sine', .06);
+    if (cells > 3) { tone(784, .1, .1, 'sine', .07); tone(1047, .14, .17, 'sine', .07); }
+    return COMBO.n;
+  }
+  function crack() { noise(.09, 0, .11, 2600, 500); tone(240, .08, 0, 'triangle', .08, 110); }
+  function chirp() { tone(880, .07, 0, 'sine', .07, 1320); tone(1320, .09, .08, 'sine', .06, 1760); }
+
+  /* ---- the child's pet in the world ----
+     o: {goal: cells a blueprint needs (the pet keeps off those columns), redraw()}. P.step(dt, now) moves it; P.rig() gives the
+     live picture for the 3D look ({c, x, y, z, gz, w, h, flip, fresh}); P.draw2(x) draws it on the 2D canvas. */
+  const PX = 192, PH = 128, PS = 1.45; // the pet's canvas, its 200-unit box drawn that tall on it, and that box in blocks
+  function pal(E, o = {}) {
+    if (typeof PETRIG == 'undefined' || typeof document == 'undefined') return null;
+    let rg = null;
+    try { rg = PETRIG.make({ px: PH }); } catch (e) { rg = null; }
+    if (!rg) return null;
+    const cv = bbCanvas(PX), cx = cv.getContext('2d');
+    const P = { x: 0, y: 0, z: 0, fx: 0, fy: 0, fz: 0, tx: 0, ty: 0, tz: 0, mv: 1, t: 1.2, dir: 1, hop: 0, home: -1, mood: 0, eye: null, tick: 0, sx: 0, sy: 0,
+      g: { c: null, x: 0, y: 0, z: 0, gz: 0, w: PX / PH * PS, h: PX / PH * PS, flip: false, fresh: 0 } };
+    const keep = new Set();
+    if (o.goal) for (const n of o.goal.keys()) keep.add(n % (BW * BD));
+    const free = (i, j) => i >= 0 && j >= 0 && i < BW && j < BD && !keep.has(j * BW + i);
+    const stand = (i, j) => { // the height a pet can stand at on column (i, j), or -1 (water, lava, the top of the world, nothing there)
+      if (!free(i, j)) return -1;
+      const z = E.topZ(i, j), u = z > 0 ? E.get(i, j, z - 1) : 0;
+      return z > 0 && z < BH - 1 && u != 10 && u != 21 ? z : -1;
+    };
+    const put = (i, j, z) => { P.x = P.fx = P.tx = i; P.y = P.fy = P.ty = j; P.z = P.fz = P.tz = z; P.mv = 1; };
+    // a place to start: near the middle (or beside the build), on the ground
+    P.spawn = () => {
+      const c = o.goal ? [E.F[0] + 2.5, E.F[1] + 2.5] : [BW / 2 + 3, BD / 2 + 3]; // in front, where the child sees it
+      let best = null, bd = 1e9;
+      for (let j = 0; j < BD; j++) for (let i = 0; i < BW; i++) {
+        const z = stand(i, j);
+        if (z < 0) continue;
+        let d = Math.hypot(i + .5 - c[0], j + .5 - c[1]) + Math.abs(z - E.F[2]) * .6;
+        if (d >= bd) continue;
+        // not behind a tree or a wall: the block the eye meets on the way to the pet should be the one it stands on
+        try { const p = E.proj(i + .5, j + .5, z + .4), h = E.hit(p[0], p[1]); if (h && (h.i != i || h.j != j)) d += 6; } catch (e) {}
+        if (d < bd) { bd = d; best = [i, j, z]; }
+      }
+      if (best) put(...best);
+      P.ok = !!best;
+    };
+    const go = (i, j, z, jump) => {
+      const p0 = E.proj(P.x + .5, P.y + .5, P.z), p1 = E.proj(i + .5, j + .5, z);
+      if (Math.abs(p1[0] - p0[0]) > 1) P.dir = Math.sign(p1[0] - p0[0]);
+      Object.assign(P, { fx: P.x, fy: P.y, fz: P.z, tx: i, ty: j, tz: z, mv: 0, hop: jump || z != Math.round(P.z) ? 1 : 0 });
+      if (P.hop) rg.jump();
+    };
+    // the child built at (i, j): look there and cheer; standing in the way, hop off first
+    P.built = (i, j, k) => {
+      if (!P.ok) return;
+      P.eye = [i, j, k]; P.mood = 1.1;
+      rg.set('cheer'); rg.face('cheer', 1.1);
+      if (Math.round(P.x) == i && Math.round(P.y) == j && P.home < 0) P.away();
+    };
+    P.away = () => {
+      let best = null, bd = 4; // the neighbour nearest its own height (at most 3 up or down)
+      for (const [dx, dy] of shuffle(BB_D4.concat([[1, 1], [-1, 1], [1, -1], [-1, -1]]))) {
+        const i = Math.round(P.x) + dx, j = Math.round(P.y) + dy, z = stand(i, j);
+        if (z >= 0 && Math.abs(z - P.z) < bd) { bd = Math.abs(z - P.z); best = [i, j, z]; }
+      }
+      if (best) go(best[0], best[1], best[2], 1); else P.z = E.topZ(Math.round(P.x), Math.round(P.y));
+    };
+    P.tap = () => { P.mood = 1.3; P.jump = .5; rg.jump(); rg.face('happy', 1.3); rg.set('cheer'); };
+    P.step = (dt, now) => {
+      if (!P.ok) { P.spawn(); if (!P.ok) return; }
+      const still = calm();
+      // the My Pet block: the pet lives on it
+      let home = -1;
+      if (E.petAt != null) home = E.petAt;
+      if (home != P.home) { P.home = home; if (home >= 0) put(home % BW, Math.floor(home / BW) % BD, Math.floor(home / (BW * BD))); else P.spawn(); }
+      if (P.jump > 0) P.jump = Math.max(0, P.jump - dt);
+      if (P.mv < 1) {
+        P.mv = Math.min(1, P.mv + dt / (P.hop ? .4 : .5));
+        const k = P.mv, e = k * k * (3 - 2 * k);
+        P.x = P.fx + (P.tx - P.fx) * e; P.y = P.fy + (P.ty - P.fy) * e; P.z = P.fz + (P.tz - P.fz) * e;
+        if (P.mv >= 1) { if (P.hop) rg.land(.5); P.t = .5 + Math.random() * 1.6; }
+        else if (!P.hop) rg.set('run', .55);
+      } else if (home < 0) {
+        const cz = stand(Math.round(P.x), Math.round(P.y));
+        if (cz < 0 || cz > P.z + 1) P.away(); else if (cz != P.z) { if (cz > P.z) { P.z = cz; rg.land(.4); } else P.z = cz; } // built over: it hops out
+        P.t -= dt;
+        if (P.mood > 0) { P.mood -= dt; if (P.mood <= 0) rg.set('idle'); }
+        else if (P.t <= 0 && !still) {
+          P.t = .7 + Math.random() * 2;
+          // a step: mostly toward where the child last built (it keeps the child company), never onto water
+          const want = P.eye && Math.hypot(P.eye[0] - P.x, P.eye[1] - P.y) > 2.5 && Math.random() < .7 ? P.eye : null;
+          let pickd = null, bd = 1e9;
+          for (const [dx, dy] of shuffle(BB_D4.slice())) {
+            const i = Math.round(P.x) + dx, j = Math.round(P.y) + dy, z = stand(i, j);
+            if (z < 0 || Math.abs(z - P.z) > 1) continue;
+            const d = want ? Math.hypot(want[0] - i, want[1] - j) : Math.random();
+            if (d < bd) { bd = d; pickd = [i, j, z]; }
+          }
+          if (pickd && Math.random() < .8) go(...pickd); else rg.set('idle');
+        } else if (P.mv >= 1 && P.mood <= 0) rg.set('idle');
+      } else if (P.mood > 0) { P.mood -= dt; if (P.mood <= 0) rg.set('idle'); }
+      if (P.eye) { const a = E.proj(P.x + .5, P.y + .5, P.z + .5), b = E.proj(P.eye[0] + .5, P.eye[1] + .5, P.eye[2] + .5), dx = (b[0] - a[0]) * P.dir; rg.look(Math.max(-1, Math.min(1, dx / (E.a() * 3))), Math.max(-1, Math.min(1, (b[1] - a[1]) / (E.a() * 3)))); }
+      rg.update(dt);
+      const up = (P.mv < 1 && P.hop ? Math.sin(P.mv * Math.PI) * .55 : 0) + (P.jump > 0 && !still ? Math.sin((1 - P.jump / .5) * Math.PI) * .5 : 0);
+      P.up = up;
+      const g = P.g;
+      g.x = P.x; g.y = P.y; g.gz = P.mv < 1 ? Math.max(P.fz, P.tz) : P.z; g.z = P.z + up - (PX - 170) / PH * PS; g.flip = P.dir < 0;
+      const p = E.proj(P.x + .5, P.y + .5, P.z + up + .5);
+      P.sx = p[0]; P.sy = p[1];
+      // the live picture for the 3D look: drawn again every other frame
+      if (o.gl && rg.ready && (P.tick++ & 1) == 0) {
+        cx.clearRect(0, 0, PX, PX);
+        rg.draw(cx, PX / 2, 170, PH);
+        g.c = cv; g.fresh = 1;
+      }
+    };
+    // the 2D look: straight onto the canvas over the scene
+    P.draw2 = x => {
+      if (!P.ok || !rg.ready) return;
+      const A = E.a(), p = E.proj(P.x + .5, P.y + .5, P.z + (P.up || 0)), gd = E.proj(P.x + .5, P.y + .5, P.g.gz);
+      x.fillStyle = bbA('ink', .18); x.beginPath(); x.ellipse(gd[0], gd[1], A * .42, A * .18, 0, 0, 7); x.fill();
+      rg.draw(x, p[0], p[1] + A * .1, A * 1.8, { flip: P.dir < 0 });
+    };
+    return P;
+  }
+  return { sky, skySet, skyTick, look, around, fx, thock, crack, chirp, pal, mix, rgb };
+})();
 
 var GAMES3_VER='v205'; // last line: the whole file ran (checked by dataReady() before the app starts)

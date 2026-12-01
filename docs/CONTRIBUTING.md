@@ -222,7 +222,7 @@ The rule lives in one place, `PARTS` in `tools/build.py`: a file stem and a regu
 - `games2` (G-04a, v142): every other `src/js/NN-game-*.js` and `src/css/NN-game-*.css`, so a new game goes here by itself (G-04a: `65-game-snack.js`
   and `49-game-snack.css`, Snack Stand; G-04b: `67-game-skyhop.js` and `49-game-skyhop.css`, Sky Hop). It was added when the games file reached 394 KB of its 400 KB warning. It loads after `games`, so a game here
   may call `GH.reg` and the `gh*` drawing helpers while it loads; `appFiles()` lists it, so a missing or stale games2 file stops the start-up like the others.
-- `games3` (G-BB2, v164): Block Builder (`60-blocks.js`, `60-game-blocks.css`) and its WebGL renderer `61-bb-gl.js`, moved out of `games` when that
+- `games3` (G-BB2, v164): Block Builder (`60-blocks.js`, `60-game-blocks.css`), its WebGL renderer `61-bb-gl.js` and (HERO-BB) its living world `61b-bb-hero.js` (`BBH`: the sky, the sea and shore round the world, dust and chips, the landing sound, the child's pet), moved out of `games` when that
   file passed its 400 KB warning (games 419 -> 263 KB). LAZY like the other two, loaded after games2; the games2 rule skips `60-game-blocks.css` by name.
 
 Loaded on demand (P6-02): `LAZY` in `tools/build.py` (`('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')`) names the parts that index.html does not load at start, and
