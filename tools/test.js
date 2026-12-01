@@ -21125,6 +21125,73 @@ run('HERO-BB Block Builder living world: sea and shore, light, dust, sounds, too
   return{problems:r,note:'61b-bb-hero.js '+Buffer.byteLength(h)+' bytes'};
 });
 
+// HERO2 (owner decision 2026-12-01: "yes add the choice"): Hill Climb's first stage has one moment that needs a choice. The rule
+// for First Hills is now: an unhelped driver who holds the gas all the way does NOT reach the flag (the big jump after the first
+// checkpoint flips the starter car), a driver who lets go of the gas for the marked jump does, and so does a held gas with driving
+// help (Some or Most: what Auto gives the youngest; and Auto's own step up after three flips). Block Builder: the animals are small
+// models (src/js/61c-bb-animals.js) in both looks, the menu is picture first, the phone's camera buttons are one row.
+run('HERO2 Hill Climb first-stage choice, Block Builder animal models, picture menu, phone camera row',()=>{
+  const r=eval(js+`;(()=>{const bad=[];
+    // -- Hill Climb: First Hills (owner decision 2026-12-01) --
+    const st=HC_ST[0][0],C=hcCourse(st,0);
+    if(st[1]!=='First Hills'||C.eases.length!==1)bad.push('First Hills should have one marked jump (piece E), has '+C.eases.length);
+    const z=C.eases[0]||{x0:0,x1:0},cp=C.cps.filter(c=>c<z.x0).pop();
+    if(!C.kicks.some(k=>k.x0===z.x1))bad.push('the marked zone should end at the top of a jump');
+    if(!(z.x0-cp>100&&z.x0-cp<=300))bad.push('a checkpoint should stand 5 to 15 m before the marked ramp (a retry is fast): '+Math.round((z.x0-cp)/20)+' m');
+    HC_ST.forEach((ws,w)=>ws.forEach((s,i)=>{if((w||i)&&hcCourse(s,w).eases.length)bad.push(s[1]+': only First Hills has a marked jump')}));
+    const drive=(kind,o,max)=>{const H=hcNew(0,0,o);while(!H.over&&H.t<(max||60)){H.brake=false;H.gas=kind=='gas'||!hcEaseAt(H);hcStep(H,1/120)}return H};
+    const tell=H=>H.result+' '+Math.round((H.maxX-60)/20)+' m '+H.crashes+' flips';
+    const N=drive('gas',{as:0}),E=drive('ease',{as:0}),A2=drive('gas',{as:2}),A3=drive('gas',{as:3}),AU=drive('gas',{as:0,auto:true},90),E3=drive('ease',{as:3});
+    if(N.result==='win'||N.crashes<3||N.maxX>z.x1+900)bad.push('no help, the gas held all the way, should flip at the jump every time: '+tell(N));
+    if(E.result!=='win'||E.crashes)bad.push('no help, letting go of the gas for the marked jump, should reach the flag with no flip: '+tell(E));
+    if(A2.result!=='win'||A2.crashes||A3.result!=='win'||A3.crashes)bad.push('driving help (Some, Most) with the gas held should reach the flag: '+tell(A2)+' / '+tell(A3));
+    if(E3.result!=='win'||E3.crashes)bad.push('Most help, letting go for the jump, should reach the flag too: '+tell(E3));
+    if(AU.result!=='win'||!AU.asUp)bad.push('Auto help should step up after the flips and bring a held gas to the flag: '+tell(AU));
+    // the marks: the pedal's ring is on from before the ramp until the car is down again, and never after a crash
+    {const H=hcNew(0,0,{as:0});let on=0,before=0;while(!H.over&&H.t<20){H.gas=true;const cx=(H.w1.x+H.w2.x)/2;if(hcEaseAt(H)){on++;if(cx<z.x0-80||H.crashT>0)before++}hcStep(H,1/120);if(H.crashes)break}
+      if(on<60||before)bad.push('the gas pedal ring should show on the marked ramp and in the air after it only: '+on+' steps, '+before+' out of place')}
+    // -- Block Builder: the animals as models --
+    const fin=m=>m&&m.v.length%8===0&&Array.from(m.v).every(Number.isFinite)&&Array.from(m.i).every(q=>q<m.v.length/8)&&m.i.length===m.n;
+    for(const k of BB_AN){const m=BBA.model(k);if(!BBA.M[k]||m.box.length<6)bad.push(k+': no model of its own');
+      if(!m.box.some(b=>b.p=='h')||!m.box.some(b=>b.p=='b')||!m.box.some(b=>b.p=='f'))bad.push(k+': a model needs a body, a head and legs')}
+    if(new Set(BB_AN.map(k=>BBA.M[k])).size!==BB_AN.length)bad.push('two animals share a model');
+    const zoo=h=>BB_AN.map((k,n)=>({k,x:n,y:2,z:1,fx:n,fy:2,fz:1,tx:n+(h<1?1:0),ty:2,tz:1,hop:h,dir:1,ph:n}));
+    const still=BBA.mesh(zoo(1),0),sv=still&&Array.from(still.v),av=Array.from(BBA.mesh(zoo(1),0).v),hop=BBA.mesh(zoo(.5),0); // one buffer is used again: copies
+    if(!fin(still)||!fin(hop))bad.push('the animals mesh is not whole');
+    else{if(sv.join()!==av.join())bad.push('with no time (calm mode) a standing animal should not move');
+      let d=0;for(let n=0;n<sv.length;n+=8)d=Math.max(d,Math.abs(sv[n+2]-hop.v[n+2]));if(d<.15)bad.push('a hop should lift and stretch the model: '+d.toFixed(2))}
+    const P0=BBA.pose('rabbit',1,0,0),P1=BBA.pose('rabbit',.5,0,0),P2=BBA.pose('hen',.5,0,0);
+    if(P0.f||P0.e||P0.t||!(P1.f>.5)||!(P1.e>.5)||!(P2.w>.5))bad.push('poses: legs and long ears move in a hop, wings flap, nothing moves standing with no time');
+    if(BBA.mesh([],0)!==null)bad.push('no animals, no mesh');
+    return bad})()`);
+  const rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),an=rd('js/61c-bb-animals.js'),gl=rd('js/61-bb-gl.js'),src=rd('js/60-blocks.js'),hill=rd('js/62-hill.js'),art=rd('js/62c-hill-art.js'),
+    css=rd('css/60-game-blocks.css').replace(/\/\*[\s\S]*?\*\//g,''),hcss=rd('css/61-hill.css').replace(/\/\*[\s\S]*?\*\//g,'');
+  if(partOf('61c-bb-animals.js')!=='games3')r.push('61c-bb-animals.js must ship in games3 (PARTS)');
+  const gf=LAZY_FILES[LAZY.indexOf('games3')],gsz=gf&&fs.existsSync(path.join(ROOT,gf))?fs.statSync(path.join(ROOT,gf)).size:0;
+  if(!gsz||!fs.readFileSync(path.join(ROOT,gf),'utf8').includes('const BBA ='))r.push('the built part games3 has no BBA (run tools/build.py)');
+  if(gsz>380000)r.push('games3 is '+gsz+' bytes: over 380 KB the animals belong in a part of their own');
+  if(/#[0-9a-fA-F]{3,8}\b(?![\w-])|rgba?\(\s*\d|hsla?\(/.test(an))r.push('61c-bb-animals.js: a raw colour');
+  if(/\p{Extended_Pictographic}/u.test(an)||/\bimport\b|require\(/.test(an))r.push('61c-bb-animals.js: emoji or a library');
+  if(/bbAnimalImg|bbSvgCanvas/.test(gl+src))r.push('the animals should be models now, not pictures made from the object art');
+  if(!/BBA\.mesh\(o\.animals, o\.t, R\.anOk\)/.test(gl)||!/BBA\.draw2\(x, E, an, bbCalm\(\) \? 0 : /.test(src))r.push('both looks should draw the animals from BBA (the 2D look with no time in calm mode)');
+  // Hill: the sign is a picture (no words), the pedal's ring has a still form in calm mode
+  if(!/\bease\(x, w, h, s\)/.test(art)||/fillText/.test(art.slice(art.indexOf('ease(x, w, h, s)'),art.indexOf('const spr ='))))r.push('the "let go of the gas" sign should be a picture without words (HART ease)');
+  if(!/\.pedal\.gas\.ease\{[^}]*box-shadow:[^}]*animation:hcease/.test(hcss)||!/classList\.toggle\('ease',ez\)/.test(hill))r.push('the gas pedal should wear a ring on the marked jump');
+  if(!/owner decision 2026-12-01/.test(hill))r.push('62-hill.js should cite the owner decision for the first stage');
+  // the menu: one hero (the child's world under its sky, one large Play button), the worlds as picture tiles, the old ids kept
+  const menu=src.slice(src.indexOf('function bbMenu()'));
+  if(!/class="bb-hero"><div class="bb-hpic">\$\{BBH\.sky\(/.test(menu)||!/id="bbhc"/.test(menu)||!/UI\.btn\('Play ' \+ cw\.name, \{ kind: 'primary', size: 'lg', icon: 'play', id: 'bbgo' \}\)/.test(menu))r.push('the menu should open with the world as a scene and one large Play button (#bbgo, "Play <world>")');
+  if((menu.match(/UI\.btn\([^)]*kind: 'primary'/g)||[]).length!==3)r.push('the menu itself should have one primary button (the other two are in its sheets)');
+  for(const id of ['bbnext','bbday','bbnew'])if(!menu.includes('id="'+id+'"'))r.push('the menu lost #'+id);
+  if(!/data-w="\$\{i\}" aria-label="\$\{esc\('Play ' \+ w\.name\)\}"/.test(menu)||!/data-wc="\$\{i\}"/.test(menu)||!/data-del="\$\{i\}"/.test(menu))r.push('a world should be a picture tile that plays it, with its delete button');
+  if(!/\.bb-hero \.bb-w\{[^}]*flex-direction:column/.test(css))r.push('world tiles should be picture over name');
+  // the phone: the four camera buttons in one row along the bottom of the scene (not three down its right edge), still 64 px, icon only
+  const ph=(css.match(/@media \(max-width:520px\)\{([\s\S]*?)\n\}/)||[])[1]||'';
+  if(!/\[id="bbrl"\],\[id="bbrr"\],\[id="bbzi"\],\[id="bbzo"\][^{]*\{top:auto;bottom:8px/.test(ph)||!/\[id="bbzo"\][^{]*\{left:calc\(50% - 68px\);right:auto\}/.test(ph)||!/\[id="bbzi"\][^{]*\{left:calc\(50% \+ 4px\);right:auto\}/.test(ph)||!/\.bb-task,\.bb-pj,\.bb-tip\{bottom:80px\}/.test(ph))
+    r.push('on a phone the camera buttons should be one row along the bottom of the scene, the cards above them');
+  return{problems:r,note:'61c-bb-animals.js '+Buffer.byteLength(an)+' bytes, games3 '+gsz+' bytes'};
+});
+
 // ---- KINDS2 batch B (docs/KINDS2-SPEC.md 2.3, 3, 6): the line kind ----
 // K2_LINE: the stops switched to line and the share planned (spec 3; cnt 1 and 4 at 40%, not 30%: 30% leaves the number pad at 70%).
 // K2_OFF0: md5 (12 hex) of JSON.stringify(genQ(sk, lv, s)) for s = 1..150, ART emptied, of the stops batches B and C switch, from the
