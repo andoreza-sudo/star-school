@@ -5112,7 +5112,7 @@ Object.assign(PLAY, {
     return `<ul class="pl-inc">${li('map', 'Every world and stop of Math, Reading, Spanish and Discover, Pre-K to 6th grade')}` +
       li('puzzle', 'Every Brain Teaser') + li('users', 'Up to 4 children on this tablet, each with their own progress') +
       li('check-circle', 'One payment. No ads, no subscription.') + '</ul>' +
-      (PLAY.own ? '' : `<p class="gw-sub">Free now: the first ${PLAY.FREE_STOPS} stops of each subject at your child's grade; every Game Room game (game time is earned by learning); the Puzzle of the Day; one child.</p>`);
+      (PLAY.own ? '' : `<p class="gw-sub pl-free">Free now: the first ${PLAY.FREE_STOPS} stops of each subject at your child's grade; every Game Room game (game time is earned by learning); the Puzzle of the Day; one child.</p>`);
   },
   // Grown-ups: what the unlock is, no price and no way to pay here; "Unlock or restore" asks the grown-up question first
   card() {
@@ -5146,6 +5146,9 @@ Object.assign(PLAY, {
       msg(k);
       const pr = q('#plprice'), bb = q('#plbuy'), l = q('#pllaunch'), n = q('#plno span');
       if (pr) pr.textContent = 'Unlocked. Thank you!';
+      // FIX-PLAYUI (owner report 2026-11-30): the sheet was drawn before the unlock, so its "Free now" line stayed under
+      // "Unlocked. Thank you!"; it goes with the Unlock button (incHTML leaves it out once PLAY.own)
+      for (const f of root.querySelectorAll('.pl-free')) f.remove();
       if (bb) bb.remove();
       if (l) l.remove();
       if (n) n.textContent = 'Done';
