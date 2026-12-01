@@ -3,23 +3,23 @@
    card per registered game, how to earn more. Every game screen: one top bar .gh-top (back or pause, badge and name, tools, chips,
    the time chip, sound), the pause sheet .gh-sheet and the end card .gh-end. Game canvases are not restyled. */
 
-/* ---- the hub ---- */
+/* ---- the hub (HERO-ART: the fair scene is a strip of 108 px, it was a banner of 220 px, so the games show sooner) ---- */
 .gh-room{display:flex;flex-direction:column;flex:1;min-height:0}
 .gh-scroll{padding:var(--s-1) var(--s-4) var(--s-7)}
-.gh-hero{position:relative;height:220px;max-width:1040px;margin:0 auto var(--s-5);border-radius:var(--r-hero);overflow:hidden;
+.gh-hero{position:relative;height:108px;max-width:1040px;margin:0 auto var(--s-3);border-radius:var(--r-hero);overflow:hidden;
   background:linear-gradient(var(--sc-sky-1),var(--sc-sky) 62%,var(--sc-green) 63%);box-shadow:inset 0 0 0 2px var(--wash),0 5px 0 var(--sc-green-2)}
 .gh-scene{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.gh-tk{position:absolute;left:50%;bottom:14px;width:min(300px,82%);aspect-ratio:300/104;transform:translateX(-50%)}
+.gh-tk{position:absolute;left:27%;bottom:9px;width:min(236px,60%);aspect-ratio:300/104;transform:translateX(-50%)}
 .gh-tks{position:absolute;inset:0;display:block;width:100%;height:100%}
 .gh-tkt{position:absolute;left:34%;right:5%;top:13%;bottom:18%;display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;line-height:1;color:var(--ink)}
-.gh-tkt b{font-family:var(--font-display);font-size:var(--fs-7);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.gh-tkt b{font-family:var(--font-display);font-size:var(--fs-6);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em}
 .gh-tkt span{margin-top:var(--s-1);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);white-space:nowrap}
 .gh-hero.off .gh-tkt b{color:var(--ink-3)}
 .gh-why{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);margin:0 auto var(--s-6);text-align:center}
 .gh-why .btn.lg{padding-left:var(--s-5);padding-right:var(--s-5)}
 @media (max-width:480px){.gh-why .btn.lg{font-size:var(--fs-4)}}
-.gh-why.on{margin-bottom:var(--s-4)}
+.gh-why.on{margin-bottom:var(--s-3)}.gh-why.on p{max-width:60ch}
 .gh-why p{max-width:34ch;margin:0;font-size:var(--fs-3);font-weight:700;line-height:1.35;color:var(--ink-2)}
 
 /* a card per game: the drawn picture on its backdrop, the name and one line, the play disc */
@@ -152,18 +152,13 @@
 /* the hub on phones and in short landscape */
 @media (max-width:480px){
   .gh-scroll{padding:var(--s-1) var(--s-3) var(--s-7)}
-  .gh-hero{height:196px}
-  .gh-tk{width:min(256px,76%);bottom:10px}
-  .gh-tkt b{font-size:var(--fs-6)}
+  .gh-tk{left:34%}
   .gh-pic{height:132px}
   .gh-name{font-size:var(--fs-4)}
   .gh-go{width:56px;height:56px}.gh-go .ic{width:26px;height:26px}
   .gh-earn{padding:var(--s-4)}.gh-earn li{font-size:var(--fs-2)}
 }
 @media (max-height:620px) and (orientation:landscape){
-  .gh-hero{height:196px;margin-bottom:var(--s-4)}
-  .gh-tk{width:min(256px,40%);bottom:10px}
-  .gh-tkt b{font-size:var(--fs-6)}
   .gh-pic{height:118px}
 }
 
