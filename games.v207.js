@@ -1503,7 +1503,7 @@ function hcStart(world,si,day,boss){const wi=typeof world=='number'?world:Math.m
   const ctx=cv.getContext('2d',{alpha:!!H.gl});
   cv.setAttribute('role','img');cv.setAttribute('aria-label','The hill and your vehicle'); // P6-01
   // at most 1 million pixels; a slow tablet draws fewer (the canvas is stretched to the screen): 1, 0.85, 0.7 of them
-  H.q=1;let slow=0,fast=0,k=dpr;const size=()=>{const cw=Math.max(1,cv.clientWidth),ch=Math.max(1,cv.clientHeight);k=Math.min(dpr,Math.sqrt(1e6/(cw*ch)))*H.q;cv.width=Math.round(cw*k);cv.height=Math.round(ch*k)};size();H.size=size;
+  H.q=1;let slow=0,fast=0,sdt=0,k=dpr;const size=()=>{const cw=Math.max(1,cv.clientWidth),ch=Math.max(1,cv.clientHeight);k=Math.min(dpr,Math.sqrt(1e6/(cw*ch)))*H.q;cv.width=Math.round(cw*k);cv.height=Math.round(ch*k)};size();H.size=size;
   const hc=$('#hc');
   const setP=()=>{const ids=Object.values(H.ptIn);H.gas=ids.includes('g');H.brake=ids.includes('b');$('#pg').classList.toggle('on',H.gas);$('#pb').classList.toggle('on',H.brake)};H.ptIn={};
   hc.addEventListener('pointerdown',e=>{if(HC!==H||e.target.closest('.gh-top')||e.target.closest('#hchop'))return;e.preventDefault();H.ptIn[e.pointerId]=e.clientX>innerWidth/2?'g':'b';setP()});
@@ -1522,7 +1522,13 @@ function hcStart(world,si,day,boss){const wi=typeof world=='number'?world:Math.m
   let last=0;const loop=ts=>{if(HC!==H)return;const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;
     if(!document.hidden&&!H.over&&!H.paused){hcAdvance(H,dt);if(!H.over)hcTime(H,dt)}
     hcMusic(H);
-    if(H.gl&&hcGlPace(H,dt))slow=fast=0;else if(dt>.026)slow++;else if(dt>0)fast++;if(slow+fast>=45){if(slow>30&&H.q>.71){H.q=H.q>.9?.85:.7;size()}else if(H.gl&&!H.gl.off&&slow>36){if(++H.gl.slow>=3)hcGlDrop(H,'slow')}else if(H.gl)H.gl.slow=0;slow=fast=0} // GL-01: still slow at the lowest scale: the 2D look
+    // HERO2: a clearly slow machine (16 slow frames in a window that take over 36 ms on average: many of them miss two screen
+    // refreshes; or 8 that take 0.6 s together) goes to the smallest picture at once in the 2D look, but not in a drive's first half second (its pictures are
+    // still being made). Before, it took two windows of 45 such frames (about 5 s of a choppy drive) to get there one step at a
+    // time; the steps below stay for a machine that is only a little slow
+    if(H.gl&&hcGlPace(H,dt))slow=fast=sdt=0;else if(dt>.026){slow++;sdt+=dt}else if(dt>0)fast++;
+    if((!H.gl||H.gl.off)&&(slow>=16||slow>=8&&sdt>.6)&&sdt>slow*.036&&H.q>.71&&H.t>.5){H.q=.7;size();slow=fast=sdt=0}
+    if(slow+fast>=45){sdt=0;if(slow>30&&H.q>.71){H.q=H.q>.9?.85:.7;size()}else if(H.gl&&!H.gl.off&&slow>36){if(++H.gl.slow>=3)hcGlDrop(H,'slow')}else if(H.gl)H.gl.slow=0;slow=fast=0} // GL-01: still slow at the lowest scale: the 2D look
     if(H.result&&!H.shown){H.result=='win'?hcWin():hcEnd(H.result)}
     if(HC===H){hcDraw(ctx,cv.width,cv.height,k);H.raf=requestAnimationFrame(loop)}};H.raf=requestAnimationFrame(loop)}
 function hcMsg(t,ms=1500){const m=$('#hcm');if(!m)return;m.textContent=t;m.classList.add('on');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('on'),ms)}

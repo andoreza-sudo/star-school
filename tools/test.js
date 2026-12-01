@@ -21380,6 +21380,9 @@ run('HERO2 Hill Climb first-stage choice, Block Builder animal models, picture m
   if(!/\bease\(x, w, h, s\)/.test(art)||/fillText/.test(art.slice(art.indexOf('ease(x, w, h, s)'),art.indexOf('const spr ='))))r.push('the "let go of the gas" sign should be a picture without words (HART ease)');
   if(!/\.pedal\.gas\.ease\{[^}]*box-shadow:[^}]*animation:hcease/.test(hcss)||!/classList\.toggle\('ease',ez\)/.test(hill))r.push('the gas pedal should wear a ring on the marked jump');
   if(!/owner decision 2026-12-01/.test(hill))r.push('62-hill.js should cite the owner decision for the first stage');
+  // a clearly slow machine goes to the smallest picture at once in the 2D look (it took about 5 s of 20 frames a second, one step
+  // a window, which is what the G-HC2 smoke measured at 6x throttle); the steps stay for a machine that is a little slow
+  if(!/if\(\(!H\.gl\|\|H\.gl\.off\)&&\(slow>=16\|\|slow>=8&&sdt>\.6\)&&sdt>slow\*\.036&&H\.q>\.71&&H\.t>\.5\)\{H\.q=\.7;size\(\);slow=fast=sdt=0\}/.test(hill)||!/H\.q=H\.q>\.9\?\.85:\.7/.test(hill))r.push('a clearly slow machine should drop to the smallest picture at once (2D look), the steps kept');
   // the menu: one hero (the child's world under its sky, one large Play button), the worlds as picture tiles, the old ids kept
   const menu=src.slice(src.indexOf('function bbMenu()'));
   if(!/class="bb-hero"><div class="bb-hpic">\$\{BBH\.sky\(/.test(menu)||!/id="bbhc"/.test(menu)||!/UI\.btn\('Play ' \+ cw\.name, \{ kind: 'primary', size: 'lg', icon: 'play', id: 'bbgo' \}\)/.test(menu))r.push('the menu should open with the world as a scene and one large Play button (#bbgo, "Play <world>")');
