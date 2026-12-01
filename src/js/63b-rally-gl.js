@@ -2,30 +2,47 @@
    Only the drawing changes: rlNew / rlStep, the controls, tracks, rivals, stars and saves are the same code as the 2D look, and the
    3D view uses the 2D look's own projection (the camera RL_PZ behind the car, RL_CAMH up, the same bends and hills), so every
    car, hazard, pad and pick-up is exactly where the 2D look puts it. rlRace puts a WebGL canvas (#rlgl) under the 2D canvas
-   (#rlcv); each frame rlDraw calls rlGlFrame and the 2D canvas, cleared, carries only the small things on top (the shield, dizzy
-   stars and drift sparks of the child's car, the speed lines, rain and snow). The 2D look stays and is used when WebGL is missing
-   or fails or is drawn by the CPU (no GPU: RGL.soft turns 3D on there anyway, for tools/smoke.js and the screenshots), when the
-   context is lost, when it is turned off (the Star Rally menu, "3D look": S.rlGl = false), and for the rest of the visit when
-   frames stay slow even at the lowest pixel scale (rlGlPace, rlGlDrop).
+   (#rlcv); each frame rlDraw calls rlGlFrame and the 2D canvas carries only the small things on top (the shield, dizzy stars and
+   drift sparks of the child's car, rain and snow; GFX-RALLY: it is cleared and drawn only while there is any of that, so while
+   driving it stays empty and costs nothing to show). The 2D look stays and is used when WebGL is missing or fails or is drawn by
+   the CPU (no GPU: RGL.soft turns 3D on there anyway, for tools/smoke.js and the screenshots), when the context is lost, when it is
+   turned off (the Star Rally menu, "3D look": S.rlGl = false), and for the rest of the visit when frames stay slow even at the
+   lowest pixel scale (rlGlPace, rlGlDrop).
    The scene (camera space: x right, y up, z ahead; world units as the simulation's; heights scaled like the 2D look's, AK):
-   - The ground is one mesh, rebuilt each frame into one buffer (the road bends round the camera, as in the 2D look), drawn far to
-     near in a single draw call with the depth test off and depth written, so a nearer hill top covers the road behind it as the
-     2D look's clip line does, and the depth buffer then hides the sprites behind it. Each row: water by bridges, the land on both
-     sides (flat by the road, then rising into hills that are fixed in track space, lit by their slope and hazy far away), the
-     raised kerbs, the road with its bands, lanes, puddles, sand, ice, pads and the start line, rails and walls as lit boxes, the
-     split's divider, bridge decks on pillars, tunnels with walls, a roof, lamps and a face round their mouth in a hill.
-   - Behind: the sky, the sun and clouds, the place's two painted layers (the 2D look's), a haze band. Ahead of the ground's own
-     haze (distance fog toward the sky colour, much more in Fog).
+   - The ground is one mesh, rebuilt each frame into one buffer (the road bends round the camera, as in the 2D look). GFX-RALLY: it
+     has its own small program (RGL_VS / RGL_FS: position, texture, a lit colour, the haze and a gloss; one texture read a pixel)
+     and two textures per place, made once (rgGroundPic): the road's (a soft asphalt grain, worn patches, darker tyre lines, painted
+     edge lines and lane dashes, all one continuous surface: no light and dark bands), with the kerbs (blocks with a rounded face) and
+     a white corner for things of one colour (walls, water, pads); and the land's (grass, sand, snow, pavement or leaves with their own
+     colour variation), laid flat on the land in track space so it never turns into streaks or stripes. The buffer has two parts:
+     the land, drawn first, nearest first, with the depth test (a nearer hill hides a farther one), then the road, kerbs, walls,
+     rails, tunnels and water against its depth (a hill top hides the road behind it; what is painted on the road lies RGL_UP over
+     it); the depth buffer then hides the sprites behind them. The road's sheen is worked out per vertex: the sky's colour on the far
+     road at a low angle and the sun's glint toward the sun, stronger on a wet road, on water, puddles and ice. Each row: water by
+     bridges, the land on both sides (flat by the road, then rising into hills that are fixed in track space, lit by their slope and
+     hazy far away; textured where it is near enough to see it), the raised kerbs (two lit faces), the road, puddles, sand, ice, pads
+     and the start line, rails and walls as lit boxes, the split's divider, bridge decks on pillars, tunnels with walls, a roof,
+     lamps and a face round their mouth in a hill. At night the street lamps light pools on the road (added, like the headlights).
+   - Behind: the sky, the sun and clouds (GFX-RALLY: flat shapes in the sky's colours), the place's two painted layers (the 2D
+     look's, in upright slices from where each picture starts), a haze band. Ahead of the ground's own haze (distance fog toward the
+     sky colour, much more in Fog).
    - Sprites: the roadside things, sparkles, pick-ups, hazards, the rivals and the ghost are the 2D look's art in one texture atlas
-     (mipmapped, so far things do not shimmer), drawn far to near in one batch with the depth test on; flat soft shadows under the
-     cars and the big roadside things. The child's car is drawn where the 2D look draws it, with the depth test off (so a hill or a
-     wall never hides it, the FIX3 lesson of Hill Climb's bridge rail), then only the sprites nearer than it, as in the 2D look.
+     (mipmapped, so far things do not shimmer; GFX-RALLY: each cut to the part of its picture with anything in it), drawn far to
+     near in one batch with the depth test on; soft contact shadows under the cars and the big roadside things. GFX-RALLY: skid
+     marks lie on the road under everything; the puffs (drift smoke, dust, sand, splashes, snow) stand among the sprites by their
+     distance; a rival rolls into its turns and bounces (rlFx). The child's car is drawn where the 2D look draws it, with the depth
+     test off (so a hill or a wall never hides it, the FIX3 lesson of Hill Climb's bridge rail): its wheels, the driver
+     (rlDriverPic, the hook for a later rig), the body on its springs, the exhaust puffs and the boost flames, then only the sprites
+     nearer than it, as in the 2D look; the wind and the speed lines over everything. While a zoom lasts the view widens (the camera
+     pulls back, rlFx's zf).
    - Each race has its own light (rlMood, from the race's seed; drawing only): the sun's side and height, a warm or cool tint, where
      the painted layers start, the clouds, and the shape of the hills, so no two races look quite the same. The 2D look uses the
      sun's place and the layers' start too.
-   About 10 draw calls a frame; the buffers, matrices and draw options are made once per race. Colours are the --ill-* and --sc-*
-   tokens (rlCol). */
-const RGL = { soft: false, near: 100, far: 40000, AT: 1024, MAXF: 168000, DL: [0, .5, 1.3, 2.6, 4.5, 8, 15, 30, 150] };
+   About 12-18 draw calls a frame; the buffers, matrices, textures and draw options are made once per race. GFX-RALLY: what the
+   textured ground costs a cheap tablet is won back elsewhere: the sky only above the horizon, flat clouds, the painted layers and
+   the sprites without their empty parts, the far land without its texture, an empty 2D canvas left alone. Colours are the --ill-*
+   and --sc-* tokens (rlCol). */
+const RGL = { soft: false, near: 100, far: 40000, AT: 1024, MAXF: 300000, FLAT: 110000, LAND: 190000, ST: 10, DL: [0, .5, 1.3, 2.6, 4.5, 8, 15, 30, 150] };
 let RL_GLOFF = false; // set for the rest of the visit when the 3D look was too slow (rlGlDrop)
 // the 3D look is wanted: not turned off (Star Rally menu), not dropped for speed this visit
 const rlGlWant = () => S.rlGl !== false && !RL_GLOFF;
@@ -36,19 +53,51 @@ function rlMood(seed) {
   return { sx, bg: r() * 2, side, warm, ph: r() * 60, hill: .75 + r() * .5, cl: r(), L: L.map(v => v / l),
     tint: warm > 0 ? [1, 1 - .03 * warm, 1 - .09 * warm] : [1 + .02 * warm, 1, 1 - .05 * warm] };
 }
+// GFX-RALLY: the ground's program. Per vertex: aP position, aU texture, aC the lit colour (already faded by the haze), aF the haze
+// (0-1) and the gloss; the sheen (the sky's colour at a low angle, the sun's glint) is worked out here per vertex, so a cheap GPU does
+// one texture read and an add per pixel (the land is drawn with its own texture bound, the rest with the road's)
+const RGL_VS = 'attribute vec3 aP;attribute vec2 aU;attribute vec3 aC;attribute vec2 aF;uniform mat4 uMVP;uniform vec3 uL;' +
+  'varying vec2 vU;varying vec3 vC;varying vec2 vF;void main(){vec3 v=normalize(-aP);float fr=pow(1.-max(v.y,0.),5.);' +
+  'float sn=pow(max(dot(vec3(-uL.x,uL.y,-uL.z),v),0.),10.);vU=aU;vC=aC;vF=vec2(aF.x,aF.y*(fr*.7+sn*.5)*(1.-aF.x));' +
+  'gl_Position=uMVP*vec4(aP,1.);}';
+const RGL_FS = 'precision mediump float;uniform sampler2D uS;uniform vec3 uF;uniform vec3 uK;varying vec2 vU;varying vec3 vC;varying vec2 vF;' +
+  'void main(){gl_FragColor=vec4(texture2D(uS,vU).rgb*vC+uF*vF.x+uK*vF.y,1.);}';
+// the same for the ground's one-colour parts (walls, rails, water, pads, the far land): no texture to read
+const RGL_FSF = 'precision mediump float;uniform vec3 uF;uniform vec3 uK;varying vec2 vU;varying vec3 vC;varying vec2 vF;' +
+  'void main(){gl_FragColor=vec4(vC+uF*vF.x+uK*vF.y,1.);}';
+// make the ground's program on the GLX context (null when it does not compile: the 2D look takes over)
+function rgProg(X, fs) {
+  const gl = X.gl, sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error('shader'); return x; };
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, RGL_VS));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs || RGL_FS));
+  ['aP', 'aU', 'aC', 'aF'].forEach((a, n) => gl.bindAttribLocation(p, n, a));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link');
+  const u = {};
+  for (const k of ['uMVP', 'uL', 'uS', 'uF', 'uK']) u[k] = gl.getUniformLocation(p, k);
+  return { p, u };
+}
 // make the renderer on canvas cv for race R; null when WebGL is missing or fails (the race then draws in 2D)
 function rlGlStart(R, cv) {
   if (!rlGlWant()) return null;
   const X = GLX.init(cv);
   if (!X) return null;
   if (X.soft && !RGL.soft) { GLX.end(X); R.glWhy = 'software'; return null; }
+  let pg = null, pf = null;
+  try { pg = rgProg(X); pf = rgProg(X, RGL_FSF); } catch (e) { GLX.end(X); R.glWhy = 'shader'; return null; }
   const f = new Float32Array(RGL.MAXF), D = 154;
-  const G = { R: X, cv, off: false, q: 1, fq: 0, slow: 0, frames: 0, f, k: 0, gm: GLX.mesh(X, 'grad', f, 0, true), B: GLX.batch(X, 900),
+  const G = { R: X, cv, off: false, q: 1, fq: 0, slow: 0, frames: 0, f, k: 0, gm: GLX.mesh(X, 'grad', f, 0, true), B: GLX.batch(X, 1200), pg, pf, st: RGL.ST,
     VP: new Float32Array(16), SCR: new Float32Array(16), ex: new Float64Array(D), ez: new Float64Array(D), ey: new Float64Array(D), ew: new Float64Array(D),
     ys: new Float64Array(D), bx: new Float64Array(8), by: new Float64Array(4), ei: new Int32Array(D), ok: new Uint8Array(D), cr: new Int8Array(8), cd: new Float64Array(8), L: [0, 1, 0], amb: .6, l0: 1,
-    T: [1, 1, 1], F: [1, 1, 1], f0: 0, fk: 0, fm: 0, col: {}, tid: '', at: null, W: 0, H: 0, V: null, tex: null, gq: null, gate: null, O: {} };
-  G.O = { gnd: { n: 0 }, lt: { n: 0, first: 0 }, spr: { tex: null }, me: { tex: null }, far: { tex: null }, near: { tex: null }, gate: { tex: null } };
+    T: [1, 1, 1], F: [1, 1, 1], f0: 0, fk: 0, fm: 0, col: {}, tid: '', at: null, W: 0, H: 0, V: null, tex: null, gq: null, gate: null, O: {}, KX: 1, KY: 1,
+    gt: null, gpl: '', vb: 0, lp: new Float64Array(96), nl: 0, ph0: new Int16Array(D), pnx: new Int16Array(RL_NP), pp: new Float64Array(4) };
+  G.cf = new Float32Array(4 * RGL_CLOUD.length * 15 * 21); G.cm = GLX.mesh(X, 'grad', G.cf, 0, true); G.cn = 0;
+  G.O = { gnd: { n: 0 }, lt: { n: 0, first: 0 }, cl: { n: 0 }, spr: { tex: null }, me: { tex: null }, far: { tex: null }, near: { tex: null }, gate: { tex: null } };
   G.put = (k, x, y, sz, a) => rgTrailPut(G, k, x, y, sz, a);
+  // GFX-RALLY: the exhaust puffs and the speed lines are drawn in this picture too (so the 2D canvas over it stays empty while driving)
+  G.pput = (x, y, r, a) => rgSQ(G, x, y, 2 * r, 2 * r, 0, G.cell.puff, a);
+  G.line = (x0, y0, x1, y1, lw, a) => rgSQ(G, (x0 + x1) / 2, (y0 + y1) / 2, Math.hypot(x1 - x0, y1 - y0) + lw, lw * 2.4, Math.atan2(y1 - y0, x1 - x0), G.cell.streak, a);
   return G;
 }
 // the 3D look stops for this race (and for the rest of the visit when it was too slow); the 2D look takes over at once
@@ -109,17 +158,164 @@ function rgTh(G, i, s, d) {
   if (bd > 0) h += (G.WD - h) * (bd >= .99 ? 1 : bd * rgRamp(d, 0, .8));
   return h;
 }
-// ---- the ground buffer: lit, hazy vertices (grad program: x, y, z, r, g, b, a) ----
-function rgV(G, x, y, z, c, l, a) {
-  const f = G.f, F = G.F, T = G.T, t = Math.min(G.fm, Math.max(0, (z - G.f0) * G.fk));
+// ---- GFX-RALLY: the ground's textures, made once a visit for each place (512 x 512, repeating, with smaller copies so far things do
+// not shimmer). One holds columns side by side, each repeating along the track (v: 8 segments a texture): the road, the kerbs, and a
+// white corner for things of one colour (they take it from their vertices). The land has a texture of its own that repeats both ways,
+// laid flat on the land in track space (1600 world units a texture each way, RGL_LU), so its texels are square everywhere: nothing
+// turns into streaks or stripes ----
+const RGL_RU0 = 2 / 512, RGL_RU1 = 254 / 512, RGL_KU0 = 258 / 512, RGL_KU1 = 318 / 512, RGL_WU = 509 / 512, RGL_LU = 1 / 1600;
+const RGL_GC = {}; // the pictures, by place (kept for the visit)
+// a soft round patch on a texture, drawn again a texture away on each side it crosses, so it repeats without a seam (wx: across too)
+const RGL_DOT = {}; // soft round patches by colour (64 px, made once)
+function rgBlob(x, px, py, r, col, a, wx) {
+  const d = RGL_DOT[col] || (RGL_DOT[col] = rlSoft(64, 64, col, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, col); gr.addColorStop(1, 'transparent'); return gr; }));
+  x.globalAlpha = a;
+  for (let ox = wx ? -512 : 0; ox <= (wx ? 512 : 0); ox += 512) for (let oy = -512; oy <= 512; oy += 512) {
+    const qx = px + ox, qy = py + oy;
+    if (qx + r < 0 || qx - r > 512 || qy + r < 0 || qy - r > 512) continue;
+    x.drawImage(d, qx - r, qy - r, 2 * r, 2 * r);
+  }
+}
+function rgGroundPic(pl) {
+  if (RGL_GC[pl.id]) return RGL_GC[pl.id];
+  const c = document.createElement('canvas'), r = rlRng(rlHash('ground-' + pl.id)), GD = RL_GROUND[pl.id] || RL_GROUND.meadow, K = rlCol;
+  let x = c.getContext('2d');
+  c.width = c.height = 512;
+  // the road: its colour, big soft patches (worn and newer asphalt), a fine grain, two darker tyre lines, a lighter crown
+  x.fillStyle = K(pl.road[0]);
+  x.fillRect(0, 0, 256, 512);
+  for (let j = 0; j < 34; j++) rgBlob(x, 8 + r() * 240, r() * 512, 16 + r() * 46, K(j % 3 ? pl.road[1] : 'k2'), .08 + r() * .1);
+  for (const u of [.27, .73]) for (const [hw, a] of [[18, .05], [10, .06], [5, .05]]) { x.globalAlpha = a; x.fillStyle = K('k2'); x.fillRect(u * 256 - hw, 0, 2 * hw, 512); }
+  x.globalAlpha = .05;
+  x.fillStyle = K('w');
+  x.fillRect(110, 0, 36, 512);
+  for (let j = 0; j < 5200; j++) {
+    x.globalAlpha = .08 + r() * .16;
+    x.fillStyle = K(j % 3 ? 'k2' : j % 2 ? 'w' : pl.road[1]);
+    x.fillRect(r() * 256, r() * 512, .8 + r() * 1.6, .8 + r() * 1.6);
+  }
+  // the painted lines: along each edge, and the lane dashes (4 segments on, 4 off, as the 2D look's), a little worn
+  x.globalAlpha = .93;
+  x.fillStyle = K(GD.edge);
+  x.fillRect(128 * (1 - .965), 0, 128 * .04, 512);
+  x.fillRect(128 * (1 + .925), 0, 128 * .04, 512);
+  x.fillStyle = K(pl.lane);
+  x.fillRect(128 * (1 - .36), 0, 128 * .03, 256);
+  x.fillRect(128 * (1 + .33), 0, 128 * .03, 256);
+  for (let j = 0; j < 500; j++) {
+    x.globalAlpha = .15 + r() * .2;
+    x.fillStyle = K(pl.road[0]);
+    const u = [128 * (1 - .945), 128 * (1 + .945), 128 * (1 - .345), 128 * (1 + .345)][j & 3];
+    x.fillRect(u - 3 + r() * 6, r() * 512, 1 + r() * 2, 1 + r() * 3);
+  }
+  // the kerbs: blocks two segments long in the place's two colours, a rounded face (light by the road, darker at the outer edge)
+  // and a thin gap between blocks
+  x.globalAlpha = 1;
+  for (let b = 0; b < 4; b++) { x.fillStyle = K(pl.rumble[b & 1]); x.fillRect(256, b * 128, 64, 128); }
+  x.fillStyle = K('w');
+  for (const [u, w, a] of [[262, 18, .1], [266, 10, .12], [269, 4, .1]]) { x.globalAlpha = a; x.fillRect(u, 0, w, 512); }
+  x.fillStyle = K('k');
+  for (const [u, a] of [[294, .06], [302, .08], [310, .1], [315, .12]]) { x.globalAlpha = a; x.fillRect(u, 0, 320 - u, 512); }
+  x.globalAlpha = .35;
+  x.fillStyle = K('k');
+  for (let b = 0; b < 4; b++) x.fillRect(256, b * 128, 64, 2);
+  // the rest: the land's colour (only ever seen in the smallest copies), then the white corner, written as numbers so it is exactly
+  // white
+  x.globalAlpha = 1;
+  x.fillStyle = K(pl.grass[0]);
+  x.fillRect(320, 0, 184, 512);
+  const wd = x.getImageData(504, 0, 8, 512);
+  wd.data.fill(255);
+  x.putImageData(wd, 504, 0);
+  // the land: the place's ground with its colour varied at a few sizes, small round things (blades seen from above, grains, snow
+  // crystals, slab joints, leaves) and a few flowers or shells; every patch drawn wrapped both ways
+  const l = document.createElement('canvas'), g = pl.grass;
+  l.width = l.height = 512;
+  x = l.getContext('2d');
+  x.fillStyle = K(g[0]);
+  x.fillRect(0, 0, 512, 512);
+  const blobs = (n, cols, r0, r1, a0, a1) => { for (let j = 0; j < n; j++) rgBlob(x, r() * 512, r() * 512, r0 + r() * (r1 - r0), K(cols[j % cols.length]), a0 + r() * (a1 - a0), true); };
+  const dots = (n, cols, r0, r1, a0, a1) => {
+    for (let j = 0; j < n; j++) {
+      x.globalAlpha = a0 + r() * (a1 - a0);
+      x.fillStyle = K(cols[j % cols.length]);
+      const rr = r0 + r() * (r1 - r0);
+      x.beginPath();
+      x.ellipse(4 + r() * 504, 4 + r() * 504, rr, rr * (.7 + r() * .3), r() * 3, 0, 6.3);
+      x.fill();
+    }
+  };
+  if (GD.kind == 'tuft') {
+    blobs(40, [g[1], GD.v[0], 'g3', g[1]], 30, 90, .14, .28);
+    blobs(90, [g[1], GD.v[0]], 8, 24, .12, .24);
+    dots(5200, [GD.v[0], g[1], 'g3', g[1]], .7, 1.6, .25, .5);
+    dots(120, ['y', 'w', 'p1', 'y1'], 1.4, 2.2, .85, 1);
+  } else if (GD.kind == 'pebble') {
+    blobs(40, [g[1], 't', 'm'], 30, 90, .14, .28);
+    for (let j = 0; j < 40; j++) {
+      x.globalAlpha = .1 + r() * .08;
+      x.fillStyle = K('t2');
+      const y0 = r() * 512, ph = r() * 6;
+      for (let u = 0; u < 512; u += 2) x.fillRect(u, rlMod(y0 + 5 * Math.sin(u * Math.PI * 2 / 128 + ph), 512), 2, 1.6);
+    }
+    dots(3000, ['t2', 'm', 't'], .6, 1.4, .2, .45);
+    dots(60, ['w', 'p1', 'n1'], 1.4, 2.4, .8, 1);
+  } else if (GD.kind == 'drift') {
+    blobs(50, ['c1', 'w2', 'c1'], 30, 100, .08, .18);
+    dots(2000, ['w2', 'w3'], .6, 1.4, .15, .3);
+    dots(300, ['w', 'c1'], .8, 1.4, .7, 1);
+  } else if (GD.kind == 'slab') {
+    blobs(40, ['v3', 'e3', 'k'], 20, 70, .1, .22);
+    x.globalAlpha = .4;
+    x.fillStyle = K('v3');
+    for (let u = 0; u < 512; u += 64) x.fillRect(u, 0, 2, 512);
+    for (let v = 0; v < 512; v += 64) x.fillRect(0, v, 512, 2);
+    dots(1800, ['v3', 'k', 'e3'], .6, 1.4, .15, .35);
+  } else {
+    blobs(50, ['t', 'o2', g[1]], 20, 80, .12, .26);
+    for (let j = 0; j < 1400; j++) {
+      x.globalAlpha = .6 + r() * .4;
+      x.fillStyle = K(['o', 'r', 'y', 'o2', 'n1'][j % 5]);
+      x.beginPath();
+      x.ellipse(5 + r() * 502, 5 + r() * 502, 2.4 + r() * 3, 1.2 + r() * 1.6, r() * 3, 0, 6.3);
+      x.fill();
+    }
+  }
+  x.globalAlpha = 1;
+  // the land texture's average colour (what it is far away, where the land is drawn without it)
+  const ld = x.getImageData(0, 0, 512, 512).data, av = [0, 0, 0];
+  for (let j = 0; j < ld.length; j += 4 * 7) { av[0] += ld[j]; av[1] += ld[j + 1]; av[2] += ld[j + 2]; }
+  const nn = ld.length / 28;
+  return (RGL_GC[pl.id] = [c, l, av.map(v => v / nn / 255)]);
+}
+// the two textures on the GPU (the land's on texture unit 1)
+function rgGroundTex(G, pl) {
+  if (G.gpl === pl.id && G.gt) return G.gt;
+  const gl = G.R.gl, pics = rgGroundPic(pl);
+  G.gt = G.gt || gl.createTexture();
+  G.lt = G.lt || gl.createTexture();
+  for (let j = 0; j < 2; j++) {
+    gl.bindTexture(gl.TEXTURE_2D, j ? G.lt : G.gt);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pics[j]);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  }
+  G.gpl = pl.id;
+  G.lav = pics[2];
+  return G.gt;
+}
+// ---- the ground buffer: x, y, z, u, v, the lit colour faded by the haze, the haze, the gloss (RGL.ST floats a vertex) ----
+function rgV(G, x, y, z, u, v, c, l, gs) {
+  const f = G.f, T = G.T, t = Math.min(G.fm, Math.max(0, (z - G.f0) * G.fk)), k1 = l * (1 - t);
   let k = G.k;
-  const r = c[0] * l * T[0], g = c[1] * l * T[1], b = c[2] * l * T[2];
-  f[k++] = x; f[k++] = y; f[k++] = z; f[k++] = r + (F[0] - r) * t; f[k++] = g + (F[1] - g) * t; f[k++] = b + (F[2] - b) * t; f[k++] = a;
+  f[k++] = x; f[k++] = y; f[k++] = z; f[k++] = u; f[k++] = v; f[k++] = c[0] * T[0] * k1; f[k++] = c[1] * T[1] * k1; f[k++] = c[2] * T[2] * k1; f[k++] = t; f[k++] = gs;
   G.k = k;
 }
-// a quad a b c d (a to b across, a to d along), colour c lit by its slope (lit false: as it is); a its alpha
-function rgQ(G, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, c, lit, a) {
-  if (G.k + 42 > G.f.length) return;
+// a quad a b c d (a to b across, a to d along), colour c lit by its slope (lit false: as it is); gs its gloss; the texture at each
+// corner (none: the white corner, so the colour is c)
+function rgQ(G, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, c, lit, gs, ua, va, ub, vb, uc, vc, ud, vd) {
+  if (G.k + 60 > G.ke) return;
   let l = 1;
   if (lit !== false) {
     const ux = dx - ax, uy = dy - ay, uz = dz - az, vx = bx - ax, vy = by - ay, vz = bz - az, L = G.L;
@@ -128,14 +324,18 @@ function rgQ(G, ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, c, lit, a) {
     const nl = Math.hypot(nx, ny, nz) || 1;
     l = Math.min(1.25, (G.amb + (1 - G.amb) * Math.max(0, (nx * L[0] + ny * L[1] + nz * L[2]) / nl)) / G.l0);
   }
-  if (a == null) a = 1;
-  rgV(G, ax, ay, az, c, l, a); rgV(G, bx, by, bz, c, l, a); rgV(G, cx, cy, cz, c, l, a);
-  rgV(G, ax, ay, az, c, l, a); rgV(G, cx, cy, cz, c, l, a); rgV(G, dx, dy, dz, c, l, a);
+  if (gs == null) gs = 0;
+  // (a quad of one colour goes in the buffer's one-colour part: drawn without reading the texture)
+  const k = G.k, flat = ua == null;
+  if (flat) { if (G.kf + 60 > RGL.LAND) return; G.k = G.kf; ua = ub = uc = ud = RGL_WU; va = vb = vc = vd = .5; }
+  rgV(G, ax, ay, az, ua, va, c, l, gs); rgV(G, bx, by, bz, ub, vb, c, l, gs); rgV(G, cx, cy, cz, uc, vc, c, l, gs);
+  rgV(G, ax, ay, az, ua, va, c, l, gs); rgV(G, cx, cy, cz, uc, vc, c, l, gs); rgV(G, dx, dy, dz, ud, vd, c, l, gs);
+  if (flat) { G.kf = G.k; G.k = k; }
 }
-// a strip along the row from edge e0 to e1 between u0 and u1 (world units from the road's middle) at heights h0, h1 over the road
-function rgS(G, e0, e1, u0, u1, h, c, lit) {
+// a strip along the row from edge e0 to e1 between u0 and u1 (world units from the road's middle) at height h over the road
+function rgS(G, e0, e1, u0, u1, h, c, lit, gs) {
   const ex = G.ex, ey = G.ey, ez = G.ez;
-  rgQ(G, ex[e0] + u0, ey[e0] + h, ez[e0], ex[e0] + u1, ey[e0] + h, ez[e0], ex[e1] + u1, ey[e1] + h, ez[e1], ex[e1] + u0, ey[e1] + h, ez[e1], c, lit);
+  rgQ(G, ex[e0] + u0, ey[e0] + h, ez[e0], ex[e0] + u1, ey[e0] + h, ez[e0], ex[e1] + u1, ey[e1] + h, ez[e1], ex[e1] + u0, ey[e1] + h, ez[e1], c, lit, gs);
 }
 // the same, but u in road half-widths of each edge (the road's own width changes along the track)
 function rgSW(G, e0, e1, u0, u1, h, c, lit) {
@@ -147,94 +347,117 @@ function rgWall(G, e0, e1, s, uw, ux, h0, h1, c) {
   const ex = G.ex, ey = G.ey, ez = G.ez, xa = ex[e0] + s * (G.ew[e0] * uw + ux), xb = ex[e1] + s * (G.ew[e1] * uw + ux);
   rgQ(G, xa, ey[e0] + h0, ez[e0], xb, ey[e1] + h0, ez[e1], xb, ey[e1] + h1, ez[e1], xa, ey[e0] + h1, ez[e0], c);
 }
-const RGL_MIX = [0, 0, 0];
+const RGL_MIX = [0, 0, 0], RGL_MIX2 = [0, 0, 0], RGL_ONE = [1, 1, 1];
 const rgMix = (a, b, t, o = RGL_MIX) => { o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = a[2] + (b[2] - a[2]) * t; return o; };
 // one row of the ground, from edge n to edge n + s (s > 1 far away, where one segment is a pixel or two)
 function rgRow(G, R, n, s) {
   const st = R.st, T = st.T, N = T.n, RW = RL_ROADW, AK = G.AK, e0 = n, e1 = n + s, i = G.ei[n], i1 = G.ei[e1], fl = T.fl[i];
   let ok = 0;
   for (let q = 0; q < s; q++) ok |= G.ok[n + q];
-  const fine = s == 1 && G.ys[e0] - G.ys[e1] >= 2 * R.v.k, band = fine ? Math.floor(i / 3) & 1 : 0, C = G.cc, z0 = G.ez[e0];
-  const DL = RGL.DL, J = z0 > 20000 ? RGL_JF : z0 > 8000 ? RGL_JM : RGL_JN, kw = .14 * RW, tun = fl & 1;
-  // water by bridges (the land dips to it), shimmering in bands
-  if (G.bd[i] > .01 || G.bd[i1] > .01) rgS(G, e0, e1, -150 * RW, 150 * RW, G.WL, band ? C.wat2 : C.wat, false);
-  // the land on both sides, from far out in to the kerb (the nearer piece is drawn over the farther one)
+  const fine = s == 1 && G.ys[e0] - G.ys[e1] >= 2 * R.v.k, C = G.cc, z0 = G.ez[e0], z1 = G.ez[e1], ex = G.ex, ey = G.ey, ew = G.ew;
+  const DL = RGL.DL, J = z0 > 20000 ? RGL_JF : z0 > 8000 ? RGL_JM : RGL_JN, kw = .14 * RW, tun = fl & 1, va = (e0 - G.vb) / 8, vz = (e1 - G.vb) / 8;
+  // water by bridges (the land dips to it), with the sky's sheen on it
+  if (G.bd[i] > .01 || G.bd[i1] > .01) rgS(G, e0, e1, -150 * RW, 150 * RW, G.WL, C.wat, false, 1.3);
+  // the land on both sides, from far out in to the kerb, textured where it is near enough to see it (far out, and far ahead, it is the
+  // texture's own average colour: the same look for a cheap tablet's fewer texture reads)
   for (let sd = -1; sd <= 1; sd += 2) {
     for (let q = J.length - 1; q > 0; q--) {
       const j0 = J[q - 1], j1 = J[q], d0 = DL[j0], d1 = DL[j1];
-      const xa0 = G.ex[e0] + sd * (G.ew[e0] + kw + d0 * RW), xa1 = G.ex[e0] + sd * (G.ew[e0] + kw + d1 * RW);
-      const xb0 = G.ex[e1] + sd * (G.ew[e1] + kw + d0 * RW), xb1 = G.ex[e1] + sd * (G.ew[e1] + kw + d1 * RW);
-      const c = d0 < 1.2 ? (band ? C.g1 : C.g0) : rgMix(C.g0, C.gf, rgRamp(d0, 1.2, 12) * .8);
-      if (d0 >= 1.2 && (i + q + sd) % 3 == 0) { c[0] *= .96; c[1] *= .97; c[2] *= .97; } // a low-poly mottle
-      rgQ(G, xa0, G.ey[e0] + rgTh(G, i, sd, d0), z0, xa1, G.ey[e0] + rgTh(G, i, sd, d1), z0, xb1, G.ey[e1] + rgTh(G, i1, sd, d1), G.ez[e1],
-        xb0, G.ey[e1] + rgTh(G, i1, sd, d0), G.ez[e1], c);
+      const xa0 = ex[e0] + sd * (ew[e0] + kw + d0 * RW), xa1 = ex[e0] + sd * (ew[e0] + kw + d1 * RW);
+      const xb0 = ex[e1] + sd * (ew[e1] + kw + d0 * RW), xb1 = ex[e1] + sd * (ew[e1] + kw + d1 * RW);
+      const c = d0 < 1.2 ? RGL_ONE : rgMix(RGL_ONE, C.gr, rgRamp(d0, 1.2, 12) * .8), a0 = ew[e0] + kw, a1 = ew[e1] + kw;
+      if (d0 >= 2.6 || z0 > 9000) {
+        const la = G.lav, cf = RGL_MIX2;
+        cf[0] = c[0] * la[0]; cf[1] = c[1] * la[1]; cf[2] = c[2] * la[2];
+        rgQ(G, xa0, ey[e0] + rgTh(G, i, sd, d0), z0, xa1, ey[e0] + rgTh(G, i, sd, d1), z0, xb1, ey[e1] + rgTh(G, i1, sd, d1), z1,
+          xb0, ey[e1] + rgTh(G, i1, sd, d0), z1, cf, true, G.lg);
+        continue;
+      }
+      if (G.kl - 60 < RGL.LAND) continue;
+      // the land goes in its own part of the buffer, filled from its end backwards: drawn first, nearest first, so the land a hill hides
+      // is turned away by the depth test before it is painted (its own texture)
+      const k = G.k, ke = G.ke;
+      G.k = G.kl - 60; G.ke = G.kl;
+      rgQ(G, xa0, ey[e0] + rgTh(G, i, sd, d0), z0, xa1, ey[e0] + rgTh(G, i, sd, d1), z0, xb1, ey[e1] + rgTh(G, i1, sd, d1), z1,
+        xb0, ey[e1] + rgTh(G, i1, sd, d0), z1, c, true, G.lg, sd * (a0 + d0 * RW) * RGL_LU, va, sd * (a0 + d1 * RW) * RGL_LU, va,
+        sd * (a1 + d1 * RW) * RGL_LU, vz, sd * (a1 + d0 * RW) * RGL_LU, vz);
+      G.kl -= 60; G.k = k; G.ke = ke;
     }
   }
   // bridge pillars down to the water (every 5th segment)
   if (fl & 2 && i % 5 == 0) for (let sd = -1; sd <= 1; sd += 2) {
-    const x = G.ex[e0] + sd * G.ew[e0] * .7, y = G.ey[e0];
+    const x = ex[e0] + sd * ew[e0] * .7, y = ey[e0];
     rgQ(G, x - .07 * RW, y + G.WL, z0 + 1, x + .07 * RW, y + G.WL, z0 + 1, x + .07 * RW, y - 120 * AK, z0 + 1, x - .07 * RW, y - 120 * AK, z0 + 1, C.wa);
   }
   // the road's sides: a deck edge on bridges, a bank down to low land, a wall up to high land (a cutting before a tunnel)
   for (let sd = -1; sd <= 1; sd += 2) {
     const h0 = rgTh(G, i, sd, 0), h1 = rgTh(G, i1, sd, 0);
     if (fl & 2) rgWall(G, e0, e1, sd, 1, kw, -140 * AK, 0, C.lb);
-    else if (h0 < -5 || h1 < -5) rgQ(G, G.ex[e0] + sd * (G.ew[e0] + kw), G.ey[e0] + Math.min(0, h0), z0, G.ex[e1] + sd * (G.ew[e1] + kw), G.ey[e1] + Math.min(0, h1), G.ez[e1],
-      G.ex[e1] + sd * (G.ew[e1] + kw), G.ey[e1], G.ez[e1], G.ex[e0] + sd * (G.ew[e0] + kw), G.ey[e0], z0, C.e);
-    else if (h0 > 5 || h1 > 5) rgQ(G, G.ex[e0] + sd * (G.ew[e0] + kw), G.ey[e0], z0, G.ex[e1] + sd * (G.ew[e1] + kw), G.ey[e1], G.ez[e1],
-      G.ex[e1] + sd * (G.ew[e1] + kw), G.ey[e1] + Math.max(0, h1), G.ez[e1], G.ex[e0] + sd * (G.ew[e0] + kw), G.ey[e0] + Math.max(0, h0), z0, band ? C.wb : C.wa);
+    else if (h0 < -5 || h1 < -5) rgQ(G, ex[e0] + sd * (ew[e0] + kw), ey[e0] + Math.min(0, h0), z0, ex[e1] + sd * (ew[e1] + kw), ey[e1] + Math.min(0, h1), z1,
+      ex[e1] + sd * (ew[e1] + kw), ey[e1], z1, ex[e0] + sd * (ew[e0] + kw), ey[e0], z0, C.e);
+    else if (h0 > 5 || h1 > 5) rgQ(G, ex[e0] + sd * (ew[e0] + kw), ey[e0], z0, ex[e1] + sd * (ew[e1] + kw), ey[e1], z1,
+      ex[e1] + sd * (ew[e1] + kw), ey[e1] + Math.max(0, h1), z1, ex[e0] + sd * (ew[e0] + kw), ey[e0] + Math.max(0, h0), z0, C.wa);
   }
   // over a tunnel: the hill's top across the road (under the tunnel's roof, seen only from outside)
   if (tun) {
     const h0 = rgTh(G, i, 1, 2.6), h1 = rgTh(G, i1, 1, 2.6);
-    rgQ(G, G.ex[e0] - G.ew[e0] - kw, G.ey[e0] + h0, z0, G.ex[e0] + G.ew[e0] + kw, G.ey[e0] + h0, z0, G.ex[e1] + G.ew[e1] + kw, G.ey[e1] + h1, G.ez[e1],
-      G.ex[e1] - G.ew[e1] - kw, G.ey[e1] + h1, G.ez[e1], C.gf);
+    rgQ(G, ex[e0] - ew[e0] - kw, ey[e0] + h0, z0, ex[e0] + ew[e0] + kw, ey[e0] + h0, z0, ex[e1] + ew[e1] + kw, ey[e1] + h1, z1,
+      ex[e1] - ew[e1] - kw, ey[e1] + h1, z1, C.gf);
   }
   if (ok) {
-    // the raised kerbs (the 2D look's rumble strips), then the road with its bands
-    const hk = .025 * RW * AK, rc = band ? C.ra : C.rb;
+    // the kerbs: a raised edge with a rounded top (a face up from the road, a top falling to the land, a little face down to it), in
+    // blocks from the texture; then the road: one textured surface with its painted lines and its sheen
+    const hk = .03 * RW * AK, kr = .45 * kw, ku = RGL_KU0 + (RGL_KU1 - RGL_KU0) * .45, ka = va, kz = vz;
     for (let sd = -1; sd <= 1; sd += 2) {
-      rgQ(G, G.ex[e0] + sd * G.ew[e0], G.ey[e0] + hk, z0, G.ex[e0] + sd * (G.ew[e0] + kw), G.ey[e0] + hk, z0, G.ex[e1] + sd * (G.ew[e1] + kw), G.ey[e1] + hk, G.ez[e1],
-        G.ex[e1] + sd * G.ew[e1], G.ey[e1] + hk, G.ez[e1], rc);
-      rgWall(G, e0, e1, sd, 1, 0, 0, hk, rgMix(rc, C.k, .25));
+      const a0 = ex[e0] + sd * ew[e0], a1 = ex[e1] + sd * ew[e1];
+      rgQ(G, a0, ey[e0], z0, a0 + sd * kr, ey[e0] + hk, z0, a1 + sd * kr, ey[e1] + hk, z1, a1, ey[e1], z1, RGL_ONE, true, .25, RGL_KU0, ka, ku, ka, ku, kz, RGL_KU0, kz);
+      rgQ(G, a0 + sd * kr, ey[e0] + hk, z0, a0 + sd * kw, ey[e0] + hk * .35, z0, a1 + sd * kw, ey[e1] + hk * .35, z1, a1 + sd * kr, ey[e1] + hk, z1, RGL_ONE, true, .25,
+        ku, ka, RGL_KU1, ka, RGL_KU1, kz, ku, kz);
+      rgWall(G, e0, e1, sd, 1, kw, 0, hk * .35, C.kd);
     }
-    rgSW(G, e0, e1, -1, 1, 0, band ? C.da : C.db);
+    rgQ(G, ex[e0] - ew[e0], ey[e0], z0, ex[e0] + ew[e0], ey[e0], z0, ex[e1] + ew[e1], ey[e1], z1, ex[e1] - ew[e1], ey[e1], z1, RGL_ONE, true, G.rg,
+      RGL_RU0, va, RGL_RU1, va, RGL_RU1, vz, RGL_RU0, vz);
     if (fine) {
       const sf = T.sfAt[i], rr = T.rw[i];
-      if (sf) for (const [a, b, k] of sf) rgS(G, e0, e1, Math.max(a, -rr - .1) * RW, Math.min(b, rr + .1) * RW, 0, rgMix(band ? C.da : C.db, C['s' + k], k == 's' ? .9 : k == 'p' ? .7 : .85), false);
-      if ((i & 7) < 4 && !T.dv[i]) { rgSW(G, e0, e1, -.36, -.33, 0, C.ln, false); rgSW(G, e0, e1, .33, .36, 0, C.ln, false); }
-      if (i == RL_START || i == RL_START + 1) for (let q = 0; q < 8; q++) rgSW(G, e0, e1, -1 + q / 4, -.75 + q / 4, 0, (q + i) & 1 ? C.w : C.k, false);
+      if (sf) for (const [a, b, k] of sf) rgS(G, e0, e1, Math.max(a, -rr - .1) * RW, Math.min(b, rr + .1) * RW, RGL_UP, rgMix(C.da, C['s' + k], k == 's' ? .9 : k == 'p' ? .7 : .85), false, k == 'p' ? 1.6 : k == 'i' ? 1.2 : 0);
+      if (i == RL_START || i == RL_START + 1) for (let q = 0; q < 8; q++) rgSW(G, e0, e1, -1 + q / 4, -.75 + q / 4, RGL_UP, (q + i) & 1 ? C.w : C.k, false);
       const px = T.padAt[i];
-      if (px != null) { rgS(G, e0, e1, (px - .22) * RW, (px + .22) * RW, 0, i & 1 ? C.pa : C.pb, false); rgS(G, e0, e1, (px - .1) * RW, (px + .1) * RW, 0, i & 1 ? C.pb : C.pa, false); }
+      if (px != null) { rgS(G, e0, e1, (px - .22) * RW, (px + .22) * RW, RGL_UP, i & 1 ? C.pa : C.pb, false, .4); rgS(G, e0, e1, (px - .1) * RW, (px + .1) * RW, RGL_UP * 2, i & 1 ? C.pb : C.pa, false, .4); }
     }
   }
-  // rails or walls on both sides: lit boxes in the place's two colours, a light top
+  // street lamps at night light the road under them (a pool each, added after the ground)
+  if (G.night && T.pr[i] && G.nl < 12 && z0 < 12000) {
+    const pr = T.pr[i];
+    for (let j = 0; j < pr.length; j += 2) if (pr[j] == 'lamp' && G.nl < 12) { const o = G.nl++ * 4; G.lp[o] = ex[e0] + RW * pr[j + 1] * .62; G.lp[o + 1] = ey[e0] + RGL_UP; G.lp[o + 2] = z0; G.lp[o + 3] = .8 * RW; }
+  }
+  // rails or walls on both sides: lit boxes, the post colour with a light top (no stripes)
   if (fl & 4 && !tun) {
-    const h = .16 * RW * AK, lc = band ? C.lb : C.la;
+    const h = .16 * RW * AK;
     for (let sd = -1; sd <= 1; sd += 2) {
-      rgWall(G, e0, e1, sd, 1, .14 * RW, 0, h, rgMix(lc, C.k, .2));
-      rgWall(G, e0, e1, sd, 1, .1 * RW, 0, h, lc);
-      rgQ(G, G.ex[e0] + sd * (G.ew[e0] + .1 * RW), G.ey[e0] + h, z0, G.ex[e0] + sd * (G.ew[e0] + .14 * RW), G.ey[e0] + h, z0,
-        G.ex[e1] + sd * (G.ew[e1] + .14 * RW), G.ey[e1] + h, G.ez[e1], G.ex[e1] + sd * (G.ew[e1] + .1 * RW), G.ey[e1] + h, G.ez[e1], rgMix(lc, C.w, .3));
+      rgWall(G, e0, e1, sd, 1, .14 * RW, 0, h, C.lbd);
+      rgWall(G, e0, e1, sd, 1, .1 * RW, 0, h * .55, C.lb);
+      rgWall(G, e0, e1, sd, 1, .1 * RW, h * .55, h, C.la);
+      rgQ(G, ex[e0] + sd * (ew[e0] + .1 * RW), ey[e0] + h, z0, ex[e0] + sd * (ew[e0] + .14 * RW), ey[e0] + h, z0,
+        ex[e1] + sd * (ew[e1] + .14 * RW), ey[e1] + h, z1, ex[e1] + sd * (ew[e1] + .1 * RW), ey[e1] + h, z1, C.lat);
     }
   }
-  // the split's divider: a low striped wall with a top (the face nearer the camera drawn last)
+  // the split's divider: a low wall with a top (the face nearer the camera drawn last)
   if (T.dv[i]) {
-    const h = .14 * RW * AK, lc = band ? C.lb : C.la, sd = G.ex[e0] > 0 ? -1 : 1;
-    rgWall(G, e0, e1, sd, 0, .14 * RW, 0, h, lc);
-    rgWall(G, e0, e1, -sd, 0, .14 * RW, 0, h, lc);
+    const h = .14 * RW * AK, sd = ex[e0] > 0 ? -1 : 1;
+    rgWall(G, e0, e1, sd, 0, .14 * RW, 0, h, C.lb);
+    rgWall(G, e0, e1, -sd, 0, .14 * RW, 0, h, C.lb);
     rgS(G, e0, e1, -.14 * RW, .14 * RW, h, C.la);
-    if (!T.dv[rlMod(i - 1, N)]) rgQ(G, G.ex[e0] - .14 * RW, G.ey[e0], z0, G.ex[e0] + .14 * RW, G.ey[e0], z0, G.ex[e0] + .14 * RW, G.ey[e0] + h, z0, G.ex[e0] - .14 * RW, G.ey[e0] + h, z0, C.lb);
+    if (!T.dv[rlMod(i - 1, N)]) rgQ(G, ex[e0] - .14 * RW, ey[e0], z0, ex[e0] + .14 * RW, ey[e0], z0, ex[e0] + .14 * RW, ey[e0] + h, z0, ex[e0] - .14 * RW, ey[e0] + h, z0, C.lb);
   }
   // a tunnel: walls, the roof, a lamp on each wall every 4th segment
   if (tun) {
-    const h = 1.25 * RW * AK, wc = band ? C.wb : C.wa;
+    const h = 1.25 * RW * AK, wc = C.wa;
     for (let sd = -1; sd <= 1; sd += 2) rgWall(G, e0, e1, sd, 1, .1 * RW, 0, h, wc);
-    rgQ(G, G.ex[e0] - G.ew[e0] - .1 * RW, G.ey[e0] + h, z0, G.ex[e0] + G.ew[e0] + .1 * RW, G.ey[e0] + h, z0, G.ex[e1] + G.ew[e1] + .1 * RW, G.ey[e1] + h, G.ez[e1],
-      G.ex[e1] - G.ew[e1] - .1 * RW, G.ey[e1] + h, G.ez[e1], rgMix(C.wb, C.k, .35), false);
+    rgQ(G, ex[e0] - ew[e0] - .1 * RW, ey[e0] + h, z0, ex[e0] + ew[e0] + .1 * RW, ey[e0] + h, z0, ex[e1] + ew[e1] + .1 * RW, ey[e1] + h, z1,
+      ex[e1] - ew[e1] - .1 * RW, ey[e1] + h, z1, rgMix(C.wb, C.k, .35), false);
     if (fine && i % 4 == 0) for (let sd = -1; sd <= 1; sd += 2) {
-      const x0 = G.ex[e0] + sd * (G.ew[e0] + .09 * RW), x1 = G.ex[e1] + sd * (G.ew[e1] + .09 * RW), y0 = G.ey[e0] + h * .72, y1 = G.ey[e1] + h * .72;
-      rgQ(G, x0, y0, z0, x0 + (x1 - x0) * .5, y0 + (y1 - y0) * .5, z0 + (G.ez[e1] - z0) * .5, x0 + (x1 - x0) * .5, y0 + (y1 - y0) * .5 + .05 * RW * AK, z0 + (G.ez[e1] - z0) * .5,
+      const x0 = ex[e0] + sd * (ew[e0] + .09 * RW), x1 = ex[e1] + sd * (ew[e1] + .09 * RW), y0 = ey[e0] + h * .72, y1 = ey[e1] + h * .72;
+      rgQ(G, x0, y0, z0, x0 + (x1 - x0) * .5, y0 + (y1 - y0) * .5, z0 + (z1 - z0) * .5, x0 + (x1 - x0) * .5, y0 + (y1 - y0) * .5 + .05 * RW * AK, z0 + (z1 - z0) * .5,
         x0, y0 + .05 * RW * AK, z0, C.lamp, false);
     }
   }
@@ -242,7 +465,7 @@ function rgRow(G, R, n, s) {
   for (let q = 0; q < s; q++) {
     const iq = G.ei[n + q];
     if (!(T.fl[iq] & 1) || T.fl[rlMod(iq - 1, N)] & 1) continue;
-    const e = n + q, x = G.ex[e], y = G.ey[e], z = G.ez[e] - 2, a = G.ew[e] + .1 * RW, b = a + 2.2 * RW, h = 1.25 * RW * AK, top = Math.max(h + .9 * RW * AK, rgTh(G, iq, 1, 2.6));
+    const e = n + q, x = ex[e], y = ey[e], z = G.ez[e] - 2, a = ew[e] + .1 * RW, b = a + 2.2 * RW, h = 1.25 * RW * AK, top = Math.max(h + .9 * RW * AK, rgTh(G, iq, 1, 2.6));
     rgQ(G, x - b, y, z, x - a, y, z, x - a, y + top, z, x - b, y + top, z, C.wa);
     rgQ(G, x + a, y, z, x + b, y, z, x + b, y + top, z, x + a, y + top, z, C.wa);
     rgQ(G, x - a, y + h, z, x + a, y + h, z, x + a, y + top, z, x - a, y + top, z, C.wa);
@@ -253,8 +476,49 @@ function rgRow(G, R, n, s) {
     rgQ(G, x - a - r, y + h, z - 1, x + a + r, y + h, z - 1, x + a + r, y + h + r * AK, z - 1, x - a - r, y + h + r * AK, z - 1, C.wb);
   }
 }
-const RGL_JN = [0, 1, 2, 3, 4, 5, 6, 7, 8], RGL_JM = [0, 2, 4, 6, 8], RGL_JF = [0, 4, 8];
-// ---- sprites: one atlas of the place's things, the rivals, the sun, a shadow, a cloud, a glow and the trail's pieces ----
+const RGL_JN = [0, 1, 2, 3, 5, 7, 8], RGL_JM = [0, 2, 4, 6, 8], RGL_JF = [0, 4, 8];
+// GFX-RALLY: how far the things painted on the road (puddles, sand, ice, pads, the start line) lie over it: enough that the depth test
+// keeps them in front of the road even with a 16-bit depth buffer, far too little to see
+const RGL_UP = 6;
+// draw part of the ground buffer with the ground's program (first and n in vertices; fog and sheen colours as set)
+function rgGnd(G, VP, first, n, F, K, tex, P) {
+  const X = G.R, gl = X.gl, u = P.u, S = RGL.ST * 4;
+  gl.useProgram(P.p);
+  X.cur = null; // GLX sets its own program again on its next draw
+  gl.bindBuffer(gl.ARRAY_BUFFER, G.gm.b);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, S, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, S, 12);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, S, 20);
+  gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, S, 32);
+  gl.uniformMatrix4fv(u.uMVP, false, VP);
+  gl.uniform3f(u.uL, G.L[0], G.L[1], G.L[2]);
+  gl.uniform3f(u.uF, F[0], F[1], F[2]);
+  gl.uniform3f(u.uK, K[0], K[1], K[2]);
+  if (tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(u.uS, 0); }
+  gl.drawArrays(gl.TRIANGLES, first, n);
+  gl.disableVertexAttribArray(3);
+  X.draws++;
+}
+// GFX-RALLY: a cloud's round puffs (x, y, r in a 224 x 96 box) and its flat base (x, y, w, h); drawn as triangle fans in screen pixels
+// (rgCloud), white mixed with the sky behind it (the old pictures were drawn at 80 % over the sky), a little more of the sky at the rim
+const RGL_CLOUD = [[60, 62, 30], [104, 48, 40], [150, 60, 32], [180, 70, 22], [36, 74, 18]], RGL_CBASE = [36, 62, 150, 30], RGL_CSEG = 14;
+function rgCloud(G, x0, y0, cw, ch, hz) {
+  const f = G.cf, k1 = cw / 224, s0 = G.s0, s1 = G.s1, wt = G.cc.w;
+  const col = (y, m, o) => { const a = Math.max(0, Math.min(1, y / hz)); for (let q = 0; q < 3; q++) o[q] = (s0[q] + (s1[q] - s0[q]) * a) * (1 - m) + wt[q] * m; return o; };
+  const ci = col(y0, .8, G.ca), cr = col(y0 + ch * .3, .66, G.cb);
+  const put = (x, y, c) => { let k = G.cn; f[k++] = x; f[k++] = y; f[k++] = 0; f[k++] = c[0]; f[k++] = c[1]; f[k++] = c[2]; f[k++] = 1; G.cn = k; };
+  const bx = x0 - cw / 2 + RGL_CBASE[0] * k1, by = y0 - ch / 2 + RGL_CBASE[1] * k1, bw = RGL_CBASE[2] * k1, bh = RGL_CBASE[3] * k1;
+  put(bx, by, ci); put(bx + bw, by, ci); put(bx + bw, by + bh, cr); put(bx, by, ci); put(bx + bw, by + bh, cr); put(bx, by + bh, cr);
+  for (const [a, b, r] of RGL_CLOUD) {
+    const cx = x0 - cw / 2 + a * k1, cy = y0 - ch / 2 + b * k1, rr = r * k1;
+    for (let s = 0; s < RGL_CSEG; s++) {
+      const a0 = s / RGL_CSEG * Math.PI * 2, a1 = (s + 1) / RGL_CSEG * Math.PI * 2;
+      put(cx, cy - rr * .15, ci); put(cx + Math.cos(a0) * rr, cy + Math.sin(a0) * rr, cr); put(cx + Math.cos(a1) * rr, cy + Math.sin(a1) * rr, cr);
+    }
+  }
+}
+// ---- sprites: one atlas of the place's things, the rivals (their bodies and their wheels), the sun, a shadow, a cloud, a glow, a
+// puff, a skid mark, a flame and the trail's pieces ----
 function rgAtlas(G, R) {
   if (G.at) return true;
   const st = R.st, pl = st.T.pl, r = rlPeek();
@@ -265,6 +529,7 @@ function rgAtlas(G, R) {
       G.want.push(['pr-' + k, rlSprite('pr-' + k, P.vb[0], P.vb[1], P.art(), Math.min(256, Math.max(64, P.wr * 190))), P.wr]);
     }
     for (const rv of RL_RIVALS) G.want.push(['rv-' + rv.id, rlSprite('rv-' + rv.id, 120, 84, rlCarArt('kart', rv.car, '', rv.id), 224)]);
+    G.want.push(['flame', rlSprite('flame', 40, 60, RL_FLAME_ART(), 64)]);
     G.want.push(['sky', rlSprite('sky-' + pl.id, 100, 100, RL_SKY[pl.id](), 160)]);
     if (r.trail && RL_TRAIL_ART[r.trail]) RL_TRAIL_ART[r.trail]().forEach((a, i) => G.want.push(['tr' + i, rlSprite('tr-' + r.trail + i, 40, 40, a, 64)]));
     const P = RL_PROPS.gate;
@@ -274,30 +539,42 @@ function rgAtlas(G, R) {
   // shelves of cells (6 pixels apart, so a mipmap does not mix two), smaller when they do not fit
   const A = RGL.AT, c = document.createElement('canvas');
   c.width = c.height = A;
-  const x = c.getContext('2d'), cells = G.want.map(([k, s]) => [k, s.c]);
+  const x = c.getContext('2d'), cells = G.want.map(([k, s]) => [k, s.c, /^(pr|rv)-/.test(k) ? rlBox(s) : null]);
   const mk = (w, h, f) => { const q = document.createElement('canvas'); q.width = w; q.height = h; f(q.getContext('2d'), w, h); return q; };
-  cells.push(['shadow', mk(96, 48, (y, w, h) => { const g = y.createRadialGradient(w / 2, h / 2, 1, w / 2, h / 2, h / 2); g.addColorStop(0, rlCol('k')); g.addColorStop(1, 'transparent');
-    y.setTransform(w / h, 0, 0, 1, 0, 0); y.fillStyle = g; y.fillRect(0, 0, h, h); y.globalAlpha = 1; })]);
-  cells.push(['glow', mk(64, 64, (y, w, h) => { const g = y.createRadialGradient(32, 32, 1, 32, 32, 31); g.addColorStop(0, rlCol('y1')); g.addColorStop(1, 'transparent'); y.fillStyle = g; y.fillRect(0, 0, w, h); })]);
+  // GFX-RALLY: the soft cells fade by their see-through-ness only (rlSoft), so they have no grey rim
+  const soft = (w, h, col, f) => rlSoft(w, h, rlCol(col), f);
+  cells.push(['shadow', soft(96, 48, 'k', g => { const r = g.createRadialGradient(48, 24, 1, 48, 24, 24); r.addColorStop(0, rlCol('k')); r.addColorStop(1, 'transparent'); g.setTransform(2, 0, 0, 1, -48, 0); return r; })]);
+  cells.push(['glow', soft(64, 64, 'y1', g => { const r = g.createRadialGradient(32, 32, 1, 32, 32, 31); r.addColorStop(0, rlCol('y1')); r.addColorStop(1, 'transparent'); return r; })]);
   cells.push(['cloud', mk(224, 96, (y) => { y.fillStyle = rlCol('w'); for (const [a, b, rr] of [[60, 62, 30], [104, 48, 40], [150, 60, 32], [180, 70, 22], [36, 74, 18]]) { y.beginPath(); y.arc(a, b, rr, 0, 7); y.fill(); }
     y.fillRect(36, 62, 150, 30); })]);
+  // GFX-RALLY: a soft white puff (tinted per kind as it is drawn) and a skid mark (dark across its middle, soft at its sides)
+  cells.push(['puff', soft(64, 64, 'w', g => { const r = g.createRadialGradient(30, 29, 1, 32, 32, 31); r.addColorStop(0, rlCol('w')); r.addColorStop(.5, rlCol('w')); r.addColorStop(1, 'transparent'); return r; })]);
+  cells.push(['streak', soft(64, 8, 'w', g => { const r = g.createLinearGradient(0, 0, 64, 0); r.addColorStop(0, 'transparent'); r.addColorStop(.25, rlCol('w')); r.addColorStop(.75, rlCol('w')); r.addColorStop(1, 'transparent'); return r; })]);
+  cells.push(['skid', soft(16, 32, 'k', g => { const r = g.createLinearGradient(0, 0, 16, 0); r.addColorStop(0, 'transparent'); r.addColorStop(.3, rlCol('k')); r.addColorStop(.7, rlCol('k')); r.addColorStop(1, 'transparent'); return r; })]);
   let k = 1;
   for (; k > .4; k *= .85) {
     let px = 6, py = 6, rh = 0, fit = true;
     const pos = [];
-    for (const [, cv] of cells.slice().sort((a, b) => b[1].height - a[1].height)) {
-      const w = Math.ceil(cv.width * k), h = Math.ceil(cv.height * k);
+    for (const [, cv, bb] of cells.slice().sort((a, b) => b[1].height * (b[2] ? b[2][3] - b[2][1] : 1) - a[1].height * (a[2] ? a[2][3] - a[2][1] : 1))) {
+      const w = Math.ceil(cv.width * k * (bb ? bb[2] - bb[0] : 1)), h = Math.ceil(cv.height * k * (bb ? bb[3] - bb[1] : 1));
       if (px + w + 6 > A) { px = 6; py += rh + 8; rh = 0; }
       if (py + h + 6 > A) { fit = false; break; }
-      pos.push([cv, px, py, w, h]);
+      pos.push([cv, px, py, w, h, bb]);
       px += w + 8; rh = Math.max(rh, h);
     }
     if (!fit) continue;
     G.cell = {};
-    for (const [cv, px2, py2, w, h] of pos) {
-      x.drawImage(cv, px2, py2, w, h);
+    for (const [cv, px2, py2, w, h, bb] of pos) {
       const key = cells.find(q => q[1] === cv)[0];
-      G.cell[key] = [px2 / A, py2 / A, (px2 + w) / A, (py2 + h) / A, cv.height / cv.width];
+      if (bb) {
+        // GFX-RALLY: a sprite stands in the atlas cut to the part with anything in it; its cell keeps where that part is in the whole
+        // picture (u[5] to u[8]), so rgBB draws only those pixels
+        x.drawImage(cv, bb[0] * cv.width, bb[1] * cv.height, (bb[2] - bb[0]) * cv.width, (bb[3] - bb[1]) * cv.height, px2, py2, w, h);
+        G.cell[key] = [px2 / A, py2 / A, (px2 + w) / A, (py2 + h) / A, cv.height / cv.width, bb[0], bb[1], bb[2], bb[3]];
+      } else {
+        x.drawImage(cv, px2, py2, w, h);
+        G.cell[key] = [px2 / A, py2 / A, (px2 + w) / A, (py2 + h) / A, cv.height / cv.width];
+      }
     }
     break;
   }
@@ -340,10 +617,13 @@ function rgGate(G, R) {
 function rgBB(G, x, y, z, ww, ar, a, u, r, g, b, al) {
   const B = G.B;
   if (B.n >= B.max || z < RGL.near) return;
-  const zx = z / G.KX, zy = z / G.KY, w = ww / zx, h = w * ar, f = B.f, c = Math.cos(a), sn = Math.sin(a), hw = w / 2, hh = h / 2, my = y + hh * zy;
+  const zx = z / G.KX, zy = z / G.KY, w = ww / zx, h = w * ar, f = B.f, c = Math.cos(a), sn = Math.sin(a), my = y + h / 2 * zy;
+  // (a cell cut to its picture's filled part: only that part, in its place)
+  let hw = w / 2, hh = h / 2, ox = 0, oy = 0;
+  if (u.length > 5) { ox = ((u[5] + u[7]) / 2 - .5) * w; oy = ((u[6] + u[8]) / 2 - .5) * h; hw = (u[7] - u[5]) * w / 2; hh = (u[8] - u[6]) * h / 2; }
   let k = B.n * 54;
   for (let v = 0; v < 6; v++) {
-    const cn = RGL_TRI[v], px = cn & 1 ? hw : -hw, py = cn & 2 ? hh : -hh;
+    const cn = RGL_TRI[v], px = ox + (cn & 1 ? hw : -hw), py = oy + (cn & 2 ? hh : -hh);
     f[k++] = x + (px * c - py * sn) * zx; f[k++] = my - (px * sn + py * c) * zy; f[k++] = z;
     f[k++] = cn & 1 ? u[2] : u[0]; f[k++] = cn & 2 ? u[3] : u[1]; f[k++] = r; f[k++] = g; f[k++] = b; f[k++] = al;
   }
@@ -360,6 +640,19 @@ function rgFlat(G, x, y, z, sw, sd, u, al) {
     const cn = RGL_TRI[v];
     f[k++] = x + (cn & 1 ? sw : -sw) / 2; f[k++] = y; f[k++] = z + (cn & 2 ? -sd : sd) / 2;
     f[k++] = cn & 1 ? u[2] : u[0]; f[k++] = cn & 2 ? u[3] : u[1]; f[k++] = 1; f[k++] = 1; f[k++] = 1; f[k++] = al;
+  }
+  B.n++;
+}
+// GFX-RALLY: a ribbon on the ground from (ax, ay, az) to (bx, by, bz), hw half wide across x (a skid mark), tinted c, alpha al
+function rgFQ(G, ax, ay, az, bx, by, bz, hw, u, c, al) {
+  const B = G.B;
+  if (B.n >= B.max || az < RGL.near || bz < RGL.near) return;
+  const f = B.f;
+  let k = B.n * 54;
+  for (let v = 0; v < 6; v++) {
+    const cn = RGL_TRI[v], far = cn & 2 ? 0 : 1;
+    f[k++] = (far ? bx : ax) + (cn & 1 ? hw : -hw); f[k++] = far ? by : ay; f[k++] = far ? bz : az;
+    f[k++] = cn & 1 ? u[2] : u[0]; f[k++] = cn & 2 ? u[3] : u[1]; f[k++] = c[0]; f[k++] = c[1]; f[k++] = c[2]; f[k++] = al;
   }
   B.n++;
 }
@@ -384,12 +677,23 @@ const RGL_FULL = [0, 0, 1, 1];
 function rgRowOf(d, camD, frac) { const u = (d - camD) / RL_SEG + frac; return u < 1 && u > .4 ? 1 : Math.floor(u); }
 // the haze of a sprite at depth z (it fades into the hazy distance, more in Fog)
 const rgHaze = (G, z) => 1 - Math.min(G.fm, Math.max(0, (z - G.f0) * G.fk)) * .95;
+// GFX-RALLY: a point in track space (d along the track, x in road half-widths from the middle line, h up) in camera space, into
+// G.pp (x, y, z); false when it is not on the rows drawn
+function rgAt(G, d, x, h, camD, frac, D) {
+  const u = (d - camD) / RL_SEG + frac, n = Math.floor(u), f = u - n, ex = G.ex, ey = G.ey, ez = G.ez;
+  if (n < 0 || n >= D) return false;
+  G.pp[0] = ex[n] + (ex[n + 1] - ex[n]) * f + RL_ROADW * x;
+  G.pp[1] = ey[n] + (ey[n + 1] - ey[n]) * f + h * G.AK;
+  G.pp[2] = ez[n] + (ez[n + 1] - ez[n]) * f;
+  return true;
+}
 // the projection (camera space to clip space, column-major): the 2D look's own, x at W / 2 + KX x / z and y at hz - KY y / z (game
-// pixels), shifted by a crash's shake sh as rlDraw shifts its canvas; w = z, depth -1 at RGL.near and 1 at RGL.far
-function rgVP(o, W, H, hz, KX, KY, sh) {
+// pixels), shifted by a crash's shake sh as rlDraw shifts its canvas (sy: its own up-down shift, sh * .3 when not given); w = z,
+// depth -1 at RGL.near and 1 at RGL.far
+function rgVP(o, W, H, hz, KX, KY, sh, sy) {
   const n = RGL.near, f = RGL.far;
   o.fill(0);
-  o[0] = 2 * KX / W; o[5] = 2 * KY / H; o[8] = 2 * sh / W; o[9] = 1 - 2 * (hz + sh * .3) / H; o[10] = (f + n) / (f - n); o[11] = 1; o[14] = -2 * f * n / (f - n);
+  o[0] = 2 * KX / W; o[5] = 2 * KY / H; o[8] = 2 * sh / W; o[9] = 1 - 2 * (hz + (sy == null ? sh * .3 : sy)) / H; o[10] = (f + n) / (f - n); o[11] = 1; o[14] = -2 * f * n / (f - n);
   return o;
 }
 // sizes, colours and the screen meshes for this screen (rlSize makes a new R.v on a resize)
@@ -398,22 +702,34 @@ function rgScreen(G, R) {
   G.W = W; G.H = H; G.V = V; G.KX = V.KX; G.KY = V.KY; G.AK = V.KX / V.KY;
   const sky = !pl.night && wx.sky ? wx.sky : pl.sky, s0 = rgC(G, 'sc-' + sky[0]), s1 = rgC(G, 'sc-' + sky[1]);
   const cc = {};
-  for (const [k, v] of [['g0', pl.grass[0]], ['g1', pl.grass[1]], ['ra', pl.rumble[0]], ['rb', pl.rumble[1]], ['da', pl.road[0]], ['db', pl.road[1]], ['ln', pl.lane],
-    ['w', 'w'], ['k', 'k2'], ['pa', 'o'], ['pb', 'y'], ['la', pl.rail[0]], ['lb', pl.rail[1]], ['wa', pl.wall[0]], ['wb', pl.wall[1]], ['wat', pl.water], ['sp', 'c'],
-    ['ss', 't'], ['si', 'c1'], ['e', 'e3'], ['lamp', 'y1']]) cc[k] = rgC(G, v);
-  cc.g1 = GLX.mix(cc.g0, cc.g1, .55); // the 2D look's band (g1 at 55 % over g0)
+  for (const [k, v] of [['g0', pl.grass[0]], ['da', pl.road[0]], ['w', 'w'], ['k', 'k2'], ['pa', 'o'], ['pb', 'y'], ['la', pl.rail[0]], ['lb', pl.rail[1]], ['wa', pl.wall[0]],
+    ['wb', pl.wall[1]], ['wat', pl.water], ['sp', 'c'], ['ss', 't'], ['si', 'c1'], ['e', 'e3'], ['lamp', 'y1']]) cc[k] = rgC(G, v);
   cc.gf = { meadow: rgC(G, 'g2'), beach: rgC(G, 't'), snow: rgC(G, 'w2'), city: rgC(G, 'v3'), woods: rgC(G, 'o2') }[pl.id] || cc.g0;
-  cc.wat2 = GLX.mix(cc.wat, cc.w, .12);
+  // GFX-RALLY: the land's texture is in the place's own colours; far away it turns toward gf (gr: gf as a share of g0)
+  cc.gr = [0, 1, 2].map(j => Math.min(1.6, cc.gf[j] / Math.max(.05, cc.g0[j])));
+  cc.kd = GLX.mix(rgC(G, pl.rumble[0]), cc.k, .45);
+  cc.lbd = GLX.mix(cc.lb, cc.k, .25);
+  cc.lat = GLX.mix(cc.la, cc.w, .3);
   G.cc = cc;
+  G.s0 = s0; G.s1 = s1; G.ca = [0, 0, 0]; G.cb = [0, 0, 0];
   // the light: the race's sun, a lower light at night; the ground's own haze toward the sky's horizon colour
   G.L = mood.L; G.T = mood.tint; G.amb = pl.night ? .72 : .58; G.l0 = G.amb + (1 - G.amb) * Math.max(0, G.L[1]);
   G.F = s1; G.f0 = wx.fog ? 1200 : 5000; G.fm = wx.fog ? .94 : pl.night ? .55 : .62; G.fk = 1 / (wx.fog ? 6500 : 26000);
   G.amp = ({ meadow: 1, beach: .35, snow: 1.35, city: 0, woods: 1.1 }[pl.id] || 0) * mood.hill; G.ph = mood.ph;
   G.Hm = 2.15 * RL_ROADW * G.AK; G.WL = -420; G.WD = -600;
-  // the sky (screen pixels): the gradient to the horizon, the horizon colour below it; then a haze band over the painted layers
+  // the sheen: the sky's horizon colour (warmer toward the sun), stronger on a wet road; the road's, the land's gloss
+  const wet = wx.fall == 'rain';
+  G.K = GLX.mulc(GLX.mix(s1, rgC(G, 'y1'), pl.night ? .05 : .2), pl.night ? .5 : .62);
+  G.Z0 = [0, 0, 0];
+  G.rg = wet ? 1.15 : pl.night ? .55 : .42;
+  G.lg = pl.id == 'snow' || wx.fall == 'snow' ? .35 : wet ? .12 : 0;
+  G.night = !!pl.night;
+  G.pc = RL_FX_COL(pl).map(k => rgC(G, k));
+  G.ink = rgC(G, 'k');
+  // the sky (screen pixels): the gradient down to the horizon (the ground covers everything under it); a haze band over the painted
+  // layers
   const o = [], A = (c, a) => [c[0], c[1], c[2], a], hb = [];
-  GLX.quad(o, 'grad', [-40, -40, 0], [W + 40, -40, 0], [W + 40, hz, 0], [-40, hz, 0], A(s0, 1), A(s0, 1), A(s1, 1), A(s1, 1));
-  GLX.quad(o, 'grad', [-40, hz, 0], [W + 40, hz, 0], [W + 40, H + 40, 0], [-40, H + 40, 0], A(s1, 1));
+  GLX.quad(o, 'grad', [-40, -40, 0], [W + 40, -40, 0], [W + 40, hz + 2, 0], [-40, hz + 2, 0], A(s0, 1), A(s0, 1), A(s1, 1), A(s1, 1));
   const fog = !!wx.fog, y0 = hz - H * (fog ? .1 : .02), y1 = hz + H * (fog ? .06 : .03), al = fog ? .85 : .7;
   GLX.quad(hb, 'grad', [-40, y0, 0], [W + 40, y0, 0], [W + 40, hz, 0], [-40, hz, 0], A(s1, 0), A(s1, 0), A(s1, al), A(s1, al));
   GLX.quad(hb, 'grad', [-40, hz, 0], [W + 40, hz, 0], [W + 40, y1, 0], [-40, y1, 0], A(s1, al), A(s1, al), A(s1, 0), A(s1, 0));
@@ -427,17 +743,20 @@ function rgFrame(R) {
   if (!G || G.off) return false;
   const X = G.R, gl = X.gl;
   if (X.lost || gl.isContextLost()) { rlGlDrop(R, 'lost'); return false; }
-  const V = R.v, st = R.st, T = st.T, N = T.n, P = st.P, wx = st.W, calm = R.calm, t = R.t || 0;
-  if (!V || !V.me.c || !V.far.c || !V.near.c || !V.sun.c) return false;
+  const V = R.v, st = R.st, T = st.T, N = T.n, P = st.P, wx = st.W, calm = R.calm, t = R.t || 0, F = R.fx;
+  if (!V || !V.me.c || !V.meW.c || !V.far.c || !V.near.c || !V.sun.c) return false;
   if (!rgAtlas(G, R)) return false;
   rgTrackOf(G, T);
+  rgGroundTex(G, T.pl);
   if (G.V !== V) rgScreen(G, R);
   if (G.fq !== G.q) { GLX.fit(G.cv, { dpr: 1.5, px: 1.2e6, q: G.q }); G.fq = G.q; }
   const W = V.W, H = V.H, hz = V.hz, D = Math.min(wx.fog ? 80 : RL_DRAW, G.ex.length - 3), RW = RL_ROADW, AK = G.AK, mood = R.mood, cell = G.cell, O = G.O;
-  const sh = !calm && R.shake > 0 ? Math.sin(t * 70) * R.shake * 20 * V.k : 0;
+  // the camera: a crash's shake and the bumps' (rlFx); a wider view while a zoom lasts
+  const sh = !calm && R.shake > 0 ? Math.sin(t * 70) * R.shake * 20 * V.k : 0, shx = sh + F.shx, shy = sh * .3 + F.shy;
+  G.KX = V.KX * F.zf; G.KY = V.KY * F.zf;
   gl.viewport(0, 0, G.cv.width, G.cv.height);
   X.draws = 0;
-  const VP = rgVP(G.VP, W, H, hz, G.KX, G.KY, sh), f0 = RGL.far;
+  const VP = rgVP(G.VP, W, H, hz, G.KX, G.KY, shx, shy), f0 = RGL.far;
   // the edges of the segments ahead, exactly as the 2D look finds them (rlDraw), in camera space
   const ex = G.ex, ey = G.ey, ez = G.ez, ew = G.ew, ei = G.ei, ys = G.ys, okr = G.ok;
   const camD = P.d - RL_PZ, base = Math.floor(camD / RL_SEG), frac = camD / RL_SEG - base;
@@ -452,6 +771,8 @@ function rgFrame(R) {
     ex[e] -= camX; ez[e] = (e - frac) * RL_SEG; ey[e] = T.hy[i] - camY; ew[e] = RW * T.rw[i]; ei[e] = i;
     ys[e] = ez[e] > 1 ? hz - ey[e] * G.KY / ez[e] : 1e9;
   }
+  // GFX-RALLY: the textures run along the track from a segment that is a multiple of 8 (vb, so the lane dashes keep their place)
+  G.vb = -rlMod(base, 8);
   // a row behind a hill top is not drawn (the 2D look's clip line): its road is hidden by a nearer one
   let maxy = H;
   for (let n = 1; n < D; n++) { okr[n] = 0; const y1 = ys[n], y2 = ys[n + 1]; if (y2 >= maxy || y2 >= y1) continue; okr[n] = 1; maxy = y2; }
@@ -459,64 +780,116 @@ function rgFrame(R) {
   gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.BLEND);
   gl.clearColor(G.F[0], G.F[1], G.F[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   GLX.draw(X, G.sky, G.SCR);
+  // GFX-RALLY: the clouds are flat shapes in the sky's own colours (round puffs on a flat base; one plain colour a pixel, no picture to
+  // read and nothing to blend: far cheaper for a tablet than the cloud pictures they replace)
+  if (!wx.fall && !wx.fog && !T.pl.night) {
+    G.cn = 0;
+    for (let j = 0; j < 4; j++) {
+      const cw = W * (.22 + .1 * ((j + mood.cl * 7) % 3)), ch = cw * 96 / 224, span = W + cw * 2;
+      rgCloud(G, rlMod(W * ((mood.cl * 3.7 + j * .29) % 1) - R.bgx * W * .06 + t * W * .004 * (1 + j % 2), span) - cw, hz * (.16 + .17 * ((j * 7 + Math.floor(mood.cl * 9)) % 4) / 3), cw, ch, hz);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, G.cm.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.cf.subarray(0, G.cn));
+    O.cl.n = G.cn / 7; GLX.draw(X, G.cm, G.SCR, O.cl);
+  }
   gl.enable(gl.BLEND);
   if (!wx.fall && !wx.fog) rgSQ(G, W * mood.sx + V.sun.w * V.sc / 2, hz * .12 + V.sun.h * V.sc / 2, V.sun.w * V.sc, V.sun.h * V.sc, 0, cell.sky, 1);
-  if (!wx.fall && !wx.fog && !T.pl.night) for (let j = 0; j < 4; j++) {
-    const cw = W * (.22 + .1 * ((j + mood.cl * 7) % 3)), ch = cw * cell.cloud[4], span = W + cw * 2;
-    rgSQ(G, rlMod(W * ((mood.cl * 3.7 + j * .29) % 1) - R.bgx * W * .06 + t * W * .004 * (1 + j % 2), span) - cw, hz * (.16 + .17 * ((j * 7 + Math.floor(mood.cl * 9)) % 4) / 3), cw, ch, 0, cell.cloud, .8);
-  }
   rgFlush(G, G.SCR, G.at);
+  // the painted layers, each tile in upright slices from where its picture starts (GFX-RALLY: the empty sky over the hills is not drawn)
+  const su = G.su || (G.su = [0, 0, 1, 1]), K = RL_SLICES;
   for (const [s, off, key] of [[V.far, R.bgx * V.far.w * V.sc * .5, 'far'], [V.near, R.bgx * V.near.w * V.sc, 'near']]) {
-    const w = s.w * V.sc, h = s.h * V.sc;
-    for (let xx = -rlMod(off, w); xx < W; xx += w) rgSQ(G, Math.round(xx) + w / 2, hz + 2 - h / 2, Math.ceil(w) + .5, Math.ceil(h), 0, RGL_FULL, 1);
+    const w = s.w * V.sc, h = s.h * V.sc, tp = rlTops(s), sw = w / K;
+    for (let xx = -rlMod(off, w); xx < W; xx += w) for (let j = 0; j < K; j++) {
+      const xa = Math.round(xx) + j * sw;
+      if (xa > W || xa + sw < 0 || tp[j] >= 1) continue;
+      su[0] = j / K; su[1] = tp[j]; su[2] = (j + 1) / K; su[3] = 1;
+      rgSQ(G, xa + sw / 2, hz + 2 - h * (1 - tp[j]) / 2, sw + .5, h * (1 - tp[j]), 0, su, 1);
+    }
     rgFlush(G, G.SCR, GLX.tex(X, key, s.c));
   }
   GLX.draw(X, G.haze, G.SCR);
   gl.disable(gl.BLEND);
   // ---- the ground: one mesh, far to near, depth written but not tested ----
-  G.k = 0;
+  // GFX-RALLY: the buffer in two parts: from 0 the road, kerbs, walls, rails, tunnels, water and what is painted on the road (then the
+  // light), and from the end back to RGL.LAND the land (it has its own texture)
+  G.k = 0; G.ke = RGL.FLAT; G.kf = RGL.FLAT; G.kl = RGL.MAXF;
+  G.nl = 0;
   // a far ground plane up to the horizon (under the farthest row)
   const zf = ez[D] * 1.02, C = G.cc;
   rgQ(G, -400 * RW, ey[D] - 1, zf, 400 * RW, ey[D] - 1, zf, 400 * RW, ey[D] - 1, f0 * .98, -400 * RW, ey[D] - 1, f0 * .98, C.gf, false);
   for (let n = D - 1; n >= 1;) {
-    const s = n > 90 ? 3 : n > 55 ? 2 : 1, a = Math.max(1, n - s + 1);
+    const s = n > 80 ? 3 : n > 50 ? 2 : 1, a = Math.max(1, n - s + 1);
     rgRow(G, R, a, n - a + 1);
     n = a - 1;
   }
   const kg = G.k;
   // headlights (at night and in or near tunnels, never by day): two warm beams lying on the road from the car's lamps, widening
-  // ahead in the road's perspective and fading out, added to the light of the road (the sprites, rivals too, are drawn over them)
+  // ahead in the road's perspective and fading out, added to the light of the road (the sprites, rivals too, are drawn over them);
+  // GFX-RALLY: and the pools of light under the street lamps at night
   const dark = T.pl.night || wx.fog || T.fl[pi] & 1 || T.fl[rlMod(pi + 6, N)] & 1, lamps = T.pl.night || T.fl[pi] & 1 || T.fl[rlMod(pi + 6, N)] & 1;
-  if (lamps) {
-    const ly = rgC(G, 'y'), lh = .03 * RW * AK, fm = G.fm, NS = 9;
+  if (lamps || G.nl) {
+    const ly = rgC(G, 'y'), lh = .03 * RW * AK, fm = G.fm, NS = 9, B = G.bx, Y = G.by;
     G.fm = 0; // light is not hazed
-    for (let q = -1; q <= 1; q += 2) for (let j = 0; j < NS; j++) {
+    if (lamps) for (let q = -1; q <= 1; q += 2) for (let j = 0; j < NS; j++) {
       const k0 = j / NS, k1 = (j + 1) / NS;
       for (let h = 0; h < 2; h++) {
         const kk = h ? k1 : k0, z = RL_PZ + 90 + kk * 1500, f = z / RL_SEG + frac, e = Math.min(D - 1, Math.floor(f)), t2 = f - e;
         const cx = ex[e] + (ex[e + 1] - ex[e]) * t2 + P.x * RW + q * (.1 + .32 * kk) * RW, cy = ey[e] + (ey[e + 1] - ey[e]) * t2 + lh, w = (.06 + .62 * kk) * RW, al = .36 * (1 - kk) * (1 - kk);
-        G.bx[h * 4] = cx - w; G.bx[h * 4 + 1] = cx; G.bx[h * 4 + 2] = cx + w; G.bx[h * 4 + 3] = al; G.by[h * 2] = cy; G.by[h * 2 + 1] = z;
+        B[h * 4] = cx - w; B[h * 4 + 1] = cx; B[h * 4 + 2] = cx + w; B[h * 4 + 3] = al; Y[h * 2] = cy; Y[h * 2 + 1] = z;
       }
-      const B = G.bx, Y = G.by;
       for (let c = 0; c < 2; c++) { // the bright middle to each soft edge
         const o = c * 2;
-        rgV(G, B[o], Y[0], Y[1], ly, 1, c ? B[3] : 0); rgV(G, B[o + 1], Y[0], Y[1], ly, 1, c ? 0 : B[3]); rgV(G, B[4 + o + 1], Y[2], Y[3], ly, 1, c ? 0 : B[7]);
-        rgV(G, B[o], Y[0], Y[1], ly, 1, c ? B[3] : 0); rgV(G, B[4 + o + 1], Y[2], Y[3], ly, 1, c ? 0 : B[7]); rgV(G, B[4 + o], Y[2], Y[3], ly, 1, c ? B[7] : 0);
+        rgV(G, B[o], Y[0], Y[1], RGL_WU, .5, ly, c ? B[3] : 0, 0); rgV(G, B[o + 1], Y[0], Y[1], RGL_WU, .5, ly, c ? 0 : B[3], 0); rgV(G, B[4 + o + 1], Y[2], Y[3], RGL_WU, .5, ly, c ? 0 : B[7], 0);
+        rgV(G, B[o], Y[0], Y[1], RGL_WU, .5, ly, c ? B[3] : 0, 0); rgV(G, B[4 + o + 1], Y[2], Y[3], RGL_WU, .5, ly, c ? 0 : B[7], 0); rgV(G, B[4 + o], Y[2], Y[3], RGL_WU, .5, ly, c ? B[7] : 0, 0);
+      }
+    }
+    // a lamp's pool: a soft diamond of light, bright in the middle (its far half is drawn first: far to near is how the ground goes)
+    const lc = C.lamp, lp = G.lp;
+    for (let j = 0; j < G.nl; j++) {
+      const o = j * 4, px = lp[o], py = lp[o + 1], pz = lp[o + 2], r = lp[o + 3], a = .42;
+      if (pz - r < RGL.near || G.k + 120 > G.f.length) continue;
+      for (let s = 0; s < 4; s++) {
+        const ax = s == 0 ? -r : s == 2 ? r : 0, az = s == 1 ? r : s == 3 ? -r : 0, bx = s == 0 ? 0 : s == 1 ? r : s == 2 ? 0 : -r, bz = s == 0 ? r : s == 1 ? 0 : s == 2 ? -r : 0;
+        rgV(G, px, py, pz, RGL_WU, .5, lc, a, 0); rgV(G, px + ax, py, pz + az * .8, RGL_WU, .5, lc, 0, 0); rgV(G, px + bx, py, pz + bz * .8, RGL_WU, .5, lc, 0, 0);
       }
     }
     G.fm = fm;
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, G.gm.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, G.f.subarray(0, G.k));
-  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.ALWAYS); gl.depthMask(true);
-  O.gnd.n = kg / 7; GLX.draw(X, G.gm, VP, O.gnd);
-  if (G.k > kg) { gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); O.lt.first = kg / 7; O.lt.n = (G.k - kg) / 7; GLX.draw(X, G.gm, VP, O.lt); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+  gl.bufferSubData(gl.ARRAY_BUFFER, RGL.FLAT * 4, G.f.subarray(RGL.FLAT, G.kf));
+  gl.bufferSubData(gl.ARRAY_BUFFER, G.kl * 4, G.f.subarray(G.kl, RGL.MAXF));
+  const st0 = RGL.ST;
+  // the land first, near to far (a nearer hill hides a farther one, depth written), then the rest against its depth: a hill hides the
+  // road behind it, the road in front covers the land behind (real depth: both parts are the same 3D ground)
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
+  rgGnd(G, VP, G.kl / st0, (RGL.MAXF - G.kl) / st0, G.F, G.K, G.lt, G.pg);
+  rgGnd(G, VP, RGL.FLAT / st0, (G.kf - RGL.FLAT) / st0, G.F, G.K, null, G.pf);
+  O.gnd.n = kg / st0; rgGnd(G, VP, 0, kg / st0, G.F, G.K, G.gt, G.pg);
+  if (G.k > kg) { gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); O.lt.first = kg / st0; O.lt.n = (G.k - kg) / st0; rgGnd(G, VP, O.lt.first, O.lt.n, G.Z0, G.Z0, null, G.pf); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
   // ---- sprites, far to near, against the ground's depth (a hill top or a wall hides what is behind it) ----
   gl.depthFunc(gl.LEQUAL); gl.depthMask(false); gl.enable(gl.BLEND);
   // RL-BLINK: many phones give WebGL a 16-bit depth buffer, where a rival standing 4 units in front of the road behind it (and
   // its shadow 3 units over the road) round to the road's own depth and flicker frame to frame; a few steps of offset toward the
   // camera keep them in front (still far less than a hill top, which hides what is behind it as before)
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -8);
-  const tn = G.T, sp = T.spAt, prA = T.pr;
+  const tn = G.T, sp = T.spAt, prA = T.pr, pp = G.pp;
+  // GFX-RALLY: the skid marks first (they lie on the road, under everything), then the puffs sorted into the rows they are in
+  const now = R.t || 0, sk = cell.skid;
+  for (let j = 0; j < RL_NS; j++) {
+    const age = now - F.st[j];
+    if (age > 7 || F.s1[j] < camD + 150) continue;
+    if (!rgAt(G, F.s0[j], F.sx0[j], 0, camD, frac, D)) continue;
+    const ax = pp[0], ay = pp[1] + 2, az = pp[2];
+    if (!rgAt(G, F.s1[j], F.sx1[j], 0, camD, frac, D)) continue;
+    rgFQ(G, ax, ay, az, pp[0], pp[1] + 2, pp[2], .035 * RW, sk, G.ink, .34 * (1 - age / 7) * rgHaze(G, az));
+  }
+  const ph = G.ph0, pn = G.pnx;
+  ph.fill(0);
+  for (let j = 0; j < RL_NP; j++) {
+    if (F.life[j] <= 0) continue;
+    const n = rgRowOf(F.d[j], camD, frac);
+    if (n < 1 || n >= D) continue;
+    pn[j] = ph[n]; ph[n] = j + 1;
+  }
   // the cars by row, as the 2D look sorts them (the ghost too): cr row, cd distance; the player is index 7
   const cars = st.cars, nc = cars.length, cr = G.cr, cdv = G.cd;
   for (let j = 0; j < 8; j++) cr[j] = -1;
@@ -538,7 +911,8 @@ function rgFrame(R) {
       const k = 'pr-' + pr[j], u = cell[k];
       if (!u) continue;
       const xr = pr[j + 1], wr = G.wr[k], sd = xr < 0 ? -1 : 1, d = Math.abs(xr) - T.rw[i] - .14, hy = d > 0 ? rgTh(G, i, sd, d) : 0, px = X0 + RW * xr;
-      if (wr >= .75 && Z < 9000) rgFlat(G, px + mood.L[0] * -.35 * RW * wr, Y0 + hy + 3, Z + 60, wr * RW * 1.25, wr * RW * .7, cell.shadow, .3 * hzA);
+      // GFX-RALLY: every roadside thing nearby stands on a soft contact shadow, thrown a little away from the sun
+      if (wr >= .75 && Z < 10000) rgFlat(G, px + mood.L[0] * -.35 * RW * wr, Y0 + hy + 3, Z + 60, wr * RW * 1.3, wr * RW * .62, cell.shadow, (wr >= .75 ? .34 : .26) * hzA);
       rgBB(G, px, Y0 + hy, Z, wr * RW, u[4], 0, u, tr, tg, tb, hzA);
     }
     if (st.quiz && i == T.gate) {
@@ -567,7 +941,7 @@ function rgFrame(R) {
       if (st.knL[k] == zl) {
         const a = st.rt - st.kn[k];
         if (a < .8) rgBB(G, X0 + RW * (o.x + st.knS[k] * a * 1.8), Y0 + Math.sin(a * 4) * .25 * RW * AK, Z, G.wr[key] * RW, u[4], st.knS[k] * a * 9, u, tr, tg, tb, hzA);
-      } else rgBB(G, X0 + RW * o.x, Y0, Z, G.wr[key] * RW, u[4], 0, u, tr, tg, tb, hzA);
+      } else { rgFlat(G, X0 + RW * o.x, Y0 + 2, Z + 40, G.wr[key] * RW * 1.1, G.wr[key] * RW * .45, cell.shadow, .26 * hzA); rgBB(G, X0 + RW * o.x, Y0, Z, G.wr[key] * RW, u[4], 0, u, tr, tg, tb, hzA); }
     }
     const mv = T.mvAt[i];
     if (mv) for (const k of mv) {
@@ -599,43 +973,84 @@ function rgFrame(R) {
         O.me.tex = GLX.tex(X, 'me', V.me.c); rgFlush(G, VP, O.me.tex);
         continue;
       }
+      // a rival: its shadow, then the kart rolling into its turns and bouncing (rlFx), lamps in the dark
       const car = cars[j], key = 'rv-' + car.rv.id, u = cell[key], w = RL_CARW * RW, cx = px + RW * car.x, ang = rlSpinA(car, t, calm);
-      rgFlat(G, cx - mood.L[0] * .04 * RW, py + 3, z + 40, RL_CARW * RW * 1.12, 160, cell.shadow, .3 * hz3);
-      rgBB(G, cx, py, z, w, u[4], ang, u, tr, tg, tb, hz3);
+      rgFlat(G, cx - mood.L[0] * .04 * RW, py + 3, z + 40, RL_CARW * RW * 1.12, 160, cell.shadow, .34 * hz3);
+      rgBB(G, cx, py + w * F.rb[j] * AK, z, w, u[4], ang + F.rr[j], u, tr, tg, tb, hz3);
       if (dark && !ang) for (let q = -1; q <= 1; q += 2) rgBB(G, cx + q * w * .25, py + w * u[4] * AK * .35, z - 6, w * .24, 1, 0, cell.glow, 1, 1, 1, .7 * hz3);
       if (car.spin > 0 || car.dizzy > 0) for (let q = 0; q < 3; q++) {
         const a = t * 6 + q * 2.1, us = cell['pr-pstar'];
         rgBB(G, cx + Math.cos(a) * w * .32, py + w * u[4] * AK * 1.05 - Math.sin(a) * w * .06 * AK, z - 8, w * .2, us[4], 0, us, 1, 1, 1, hz3);
       }
     }
+    // the puffs in this row: they grow and fade as they drift up and out
+    for (let q = ph[n]; q; q = pn[q - 1]) {
+      const j = q - 1, L = F.life[j] / F.max[j], sz = F.sz[j] * (1 + (1 - L) * 1.6), c = G.pc[F.k[j]];
+      if (!rgAt(G, F.d[j], F.x[j], F.h[j], camD, frac, D) || pp[2] < 450) continue; // (gone before it fills the view)
+      rgBB(G, pp[0], pp[1] - sz * AK * .5, pp[2], sz, 1, 0, cell.puff, c[0] * tn[0], c[1] * tn[1], c[2] * tn[2], Math.min(1, L * 1.6) * (F.k[j] ? .55 : .45) * rgHaze(G, pp[2]) * rgRamp(pp[2], 450, 750));
+    }
   }
   if (!meOK) { rgFlush(G, VP, tex); rgMe(G, R, sh); }
   rgFlush(G, VP, tex);
+  // GFX-RALLY: the wind and the speed lines over everything (screen pixels)
+  gl.disable(gl.DEPTH_TEST);
+  rlSpeedFx(R, G.line);
+  rgFlush(G, G.SCR, G.at);
+  gl.enable(gl.DEPTH_TEST);
   gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.disable(gl.BLEND); gl.depthMask(true); gl.depthFunc(gl.LEQUAL);
   G.frames++;
   return true;
 }
-// the child's car where the 2D look draws it (screen pixels, rlDrawMe's place, lean and spin), over the world; the trail under it
+// the child's car where the 2D look draws it (screen pixels, rlMePose: its place, lean, springs and spin), over the world; the trail
+// under it; GFX-RALLY: its wheels, the driver (rlDriverPic, the hook for a later rig), the body, then the boost flames
 function rgMe(G, R, sh) {
-  const X = G.R, gl = X.gl, V = R.v, P = R.st.P, s = V.me, t = R.t || 0, calm = R.calm, w = RL_CARW * V.rw, h = w * s.ar;
-  const bob = P.off && !calm ? Math.sin(t * 40) * 2 * V.k : Math.sin(t * 9) * .6 * V.k;
-  const ang = P.s * .05 + (P.drifting ? Math.sign(P.s) * .12 : 0) + rlSpinA(P, t, calm), x = V.W / 2 + P.s * w * .06 + sh, y = V.ground + bob + sh * .3;
+  const X = G.R, gl = X.gl, V = R.v, s = V.me, t = R.t || 0, calm = R.calm, F = R.fx, m = rlMePose(R), w = m.w, h = m.h;
+  const x = m.x + sh + F.shx, y0 = m.y + sh * .3 + F.shy, y = y0 + m.by, ang = m.ab;
   gl.disable(gl.DEPTH_TEST);
-  if (V.trail && G.trc && G.trc.length) { rlTrail(R, x, y, w, h, G.put); rgFlush(G, G.SCR, G.at); }
+  if (V.trail && G.trc && G.trc.length) { rlTrail(R, x, y0, w, h, G.put); rgFlush(G, G.SCR, G.at); }
+  // (the wheels and the driver are drawn as only the part of their box they fill: fewer pixels for a cheap tablet)
+  const bw = rlBox(V.meW), c0 = Math.cos(m.a0), s0 = Math.sin(m.a0), wx = ((bw[0] + bw[2]) / 2 - .5) * w, wy = ((bw[1] + bw[3]) / 2 - .5) * h;
+  rgSQ(G, x + wx * c0 - wy * s0, y0 - h / 2 + wx * s0 + wy * c0, (bw[2] - bw[0]) * w, (bw[3] - bw[1]) * h, m.a0, bw, 1);
+  G.O.me.tex = GLX.tex(X, 'mew', V.meW.c);
+  rgFlush(G, G.SCR, G.O.me.tex);
+  const dp = rlDriverPic(R, RL_POSE);
+  if (dp && dp.c) {
+    // round the neck: the neck turns with the body, the driver turns a little more round it
+    const nk = h * RL_NECK, cb = y - h / 2, nx = x - nk * Math.sin(ang), ny = cb + nk * Math.cos(ang), a2 = ang + RL_POSE.lean;
+    if (dp.dirty) { dp.c._dirty = true; dp.dirty = false; }
+    const bd = dp === V.drv ? rlBox(dp) : RGL_FULL, c2 = Math.cos(a2), s2 = Math.sin(a2), dx2 = ((bd[0] + bd[2]) / 2 - .5) * w, dy2 = ((bd[1] + bd[3]) / 2 - .5) * h;
+    const dcx = nx + nk * s2, dcy = ny - nk * c2;
+    rgSQ(G, dcx + dx2 * c2 - dy2 * s2, dcy + dx2 * s2 + dy2 * c2, (bd[2] - bd[0]) * w, (bd[3] - bd[1]) * h, a2, bd, 1);
+    G.O.me.tex = GLX.tex(X, 'drv', dp.c);
+    rgFlush(G, G.SCR, G.O.me.tex);
+  }
   rgSQ(G, x, y - h / 2, w, h, ang, RGL_FULL, 1);
   G.O.me.tex = GLX.tex(X, 'me', s.c);
   rgFlush(G, G.SCR, G.O.me.tex);
+  if (!calm) rlPuffs(R, x, y0, w, h, G.pput);
+  if (m.fl > 0 && G.cell.flame) {
+    const pp = m.pipes, c = Math.cos(ang), sn = Math.sin(ang), cy = y - h / 2;
+    for (let j = 0; j < pp.length; j += 2) {
+      const fk = calm ? .9 : .8 + .35 * Math.abs(Math.sin(t * 37 + j * 2)), fw = w * .17 * fk * (.6 + .4 * m.fl), fh = fw * 1.5, ox = w * pp[j], oy = h * pp[j + 1] + fh * .38;
+      rgSQ(G, x + ox * c - oy * sn, cy + ox * sn + oy * c, fw, fh, ang, G.cell.flame, .65 + .35 * m.fl);
+    }
+  }
+  rgFlush(G, G.SCR, G.at);
   gl.enable(gl.DEPTH_TEST);
 }
-// in the 3D look the 2D canvas carries only what is drawn over the car: its shield, dizzy stars, drift sparks, the speed lines,
-// and the rain or snow
+// in the 3D look the 2D canvas carries only what is drawn over the car: its shield, dizzy stars, drift sparks, and the rain or snow.
+// GFX-RALLY: only while there is any of that; an empty canvas left alone costs nothing to show (cleared once when it empties)
 function rlGlTop(R) {
-  const c = R.ctx, V = R.v, t = R.t || 0;
-  const sh = !R.calm && R.shake > 0 ? Math.sin(t * 70) * R.shake * 20 * V.k : 0;
+  const c = R.ctx, V = R.v, t = R.t || 0, F = R.fx, P = R.st.P;
+  const need = P.shield > 0 || P.spin > 0 || P.dizzy > 0 || P.drifting || !!R.st.W.fall;
+  if (!need && !R.ovl) return;
   c.clearRect(0, 0, V.W, V.H);
+  R.ovl = need;
+  if (!need) return;
+  const sh = !R.calm && R.shake > 0 ? Math.sin(t * 70) * R.shake * 20 * V.k : 0;
   c.save();
-  if (sh) c.translate(sh, sh * .3);
+  if (sh || F.shx || F.shy) c.translate(Math.round(sh + F.shx), Math.round(sh * .3 + F.shy));
   rlDrawMe(R, true);
   rlFall(R);
   c.restore();

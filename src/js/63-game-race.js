@@ -41,7 +41,12 @@
    Maple tracks use the same maps (stars, best, lap, ghost) under their own ids ('meadow-0m', 'woods-1').
    Drawing: object-art style (DESIGN_SYSTEM 6.5). Sprites are SVG in the --a-* roles, turned into cached canvases once (with
    half-size copies for far away, so small things do not shimmer); the road is drawn as one path per colour each frame; the sky and
-   two parallax layers are cached canvases. No raw colours anywhere in this file. */
+   two parallax layers are cached canvases. No raw colours anywhere in this file.
+   GFX-RALLY: the road is one surface (no light and dark bands) with painted edge lines, kerbs in blocks with a darker outer face,
+   the land one colour with small things on the verge fixed in track space; the karts move on their own (rlFx: the body rolls into
+   turns and bounces on its springs, drift smoke, dust, skid marks, boost flames), the view widens while a zoom lasts, the wind and
+   speed lines show speed, the camera shakes a little on kerbs and grass (none of that motion in calm mode). The child's car is
+   three layers (wheels, driver, body); rlDriverPic is where an animated driver can be put in later. The 3D look: 63b-rally-gl.js. */
 
 /* ---- sizes and speeds (world units: a road segment is RL_SEG long; the road is 2 x RL_ROADW wide) ---- */
 const RL_SEG = 200;
@@ -528,14 +533,20 @@ function rlBackHead(who, h) {
     ghR(47, 33, 26, 5, 2.5, 'k2');
 }
 // a car seen from behind, viewBox 120 x 84 (ground at 80): body kart | buggy | rocket, paint hue h, sticker st, driver who;
-// lite leaves out the small details (pipes, glints, tread) for small pictures
-function rlCarArt(body, h, st, who, lite, kx) {
-  let s = ghShad(60, 79, 56, 5, .18);
+// lite leaves out the small details (pipes, glints, tread) for small pictures. GFX-RALLY: part picks one layer of the same drawing (in
+// the same viewBox, so the layers put back together are the whole car): 'w' the wheels, the shadow and the chassis bar, 'h' the
+// driver's head (and the light bar behind it), 'b' the body, 'bh' the head and the body; none: the whole car (menus, garage)
+function rlCarArt(body, h, st, who, lite, kx, part) {
+  const pw = !part || part == 'w', ph = !part || part == 'h' || part == 'bh', pb = !part || part == 'b' || part == 'bh';
+  let s = pw ? ghShad(60, 79, 56, 5, .18) : '';
   const kit = (kx && kx.kit) || '', whl = (kx && kx.whl) || '', over = kit ? rlKitArt(kit, body, h, 'over') : '', under = kit ? rlKitArt(kit, body, h, 'under') : '';
   // the light bar sits behind the driver's head; the spoiler and the fins in front of it
-  const head = (kit == 'lights' ? over : '') + rlBackHead(who, h), front = kit == 'lights' ? '' : over;
+  const head = ph ? (kit == 'lights' ? over : '') + rlBackHead(who, h) : '', front = kit == 'lights' ? '' : over;
+  if (part == 'h') return head;
   if (body == 'rocket') {
-    return s + rlWheel(12, 62, 16, 16, lite, whl) + rlWheel(92, 62, 16, 16, lite, whl) + head +
+    const wh = pw ? rlWheel(12, 62, 16, 16, lite, whl) + rlWheel(92, 62, 16, 16, lite, whl) : '';
+    if (part == 'w') return s + wh;
+    return s + wh + head +
       ghP('M30 36L6 72H34Z', h + '2') + ghP('M30 36.6L8.6 70.6H32.6Z', h) + ghP('M90 36L114 72H86Z', h + '2') + ghP('M90 36.6L111.4 70.6H87.4Z', h) +
       ghR(25, 31, 72, 40, 18, h + '2') + ghR(23, 29, 71, 38, 17, h) + ghR(30, 32, 36, 5, 2.5, h + '1', .85) +
       ghR(27, 56, 66, 9, 4.5, h + '3', .45) + ghC(60, 51, 12, 'e3') + ghC(59.4, 50.4, 10.6, 'e1') + ghC(60, 51, 8, 'o') +
@@ -543,7 +554,9 @@ function rlCarArt(body, h, st, who, lite, kx) {
       rlStk(st, 40, 42, 7.5) + front;
   }
   const big = body == 'buggy', ty = big ? 40 : 46, th = big ? 38 : 31, tw = big ? 27 : 24;
-  s += rlWheel(big ? 3 : 6, ty, tw, th, lite, whl) + rlWheel(90, ty, tw, th, lite, whl) + ghR(26, 58, 68, 6, 3, 'k2') + head;
+  if (pw) s += rlWheel(big ? 3 : 6, ty, tw, th, lite, whl) + rlWheel(90, ty, tw, th, lite, whl) + ghR(26, 58, 68, 6, 3, 'k2');
+  if (part == 'w') return s;
+  s += head;
   if (big) s += ghL('M35 38C35 7 85 7 85 38', 'e3', 5.4) + ghL('M34.2 36C34.2 8.6 83.6 8.6 83.6 34', 'e1', 2, .9);
   return s + ghR(20, 35, 82, 34, 13, h + '2') + ghR(18, 33, 80, 32, 12, h) + ghR(25, 36, 42, 5, 2.5, h + '1', .85) +
     ghR(21, 55, 78, 8, 4, h + '3', .4) + under +
@@ -1653,6 +1666,7 @@ function rlSprite(key, vw, vh, inner, pxw, ink) {
     }
     s.m = m;
     s.c = m[0];
+    rlBox(s); // GFX-RALLY: the part with anything in it (both looks draw only that)
   };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${vw} ${vh}" ` +
     `width="${w}" height="${h}">${rlRes(inner)}</svg>`);
@@ -1692,8 +1706,12 @@ function rlSize(R) {
   V.sun = rlSprite('sky-' + pl.id, 100, 100, RL_SKY[pl.id](), hz / sc * .4);
   // cars: the player's and the five rivals'; props, sparkle, arch, gate, hazards and pick-ups at a size they are often seen at
   const rs = rw / sc, cw2 = Math.min(360, RL_CARW * rs * 1.25), r = rlS();
-  const kx = rlMyKx(r);
-  V.me = rlSprite(`me-${r.body}-${r.paint}-${r.stk}-${kx.kit}-${kx.whl}`, 120, 84, rlCarArt(r.body, r.paint, r.stk, 'you', false, kx), cw2, [Math.max(1.5, cw2 / 70), .68]);
+  const kx = rlMyKx(r), mk = `${r.body}-${r.paint}-${r.stk}-${kx.kit}-${kx.whl}`, ink = [Math.max(1.5, cw2 / 70), .68];
+  // GFX-RALLY: the child's car in three layers that move on their own: the wheels (on the road), the driver, the body (on its springs)
+  V.me = rlSprite('me-' + mk, 120, 84, rlCarArt(r.body, r.paint, r.stk, 'you', false, kx, 'b'), cw2, ink);
+  V.meW = rlSprite('mew-' + mk, 120, 84, rlCarArt(r.body, r.paint, r.stk, 'you', false, kx, 'w'), cw2, ink);
+  V.drv = rlSprite('drv-' + mk, 120, 84, rlCarArt(r.body, r.paint, r.stk, 'you', false, kx, 'h'), cw2, ink);
+  V.flame = rlSprite('flame', 40, 60, RL_FLAME_ART(), Math.max(16, cw2 * .2));
   // G-RALLY2: the trail's pieces (small sprites, made once) and a fixed pool of 32 pieces (no allocation while racing)
   V.trail = r.trail && RL_TRAIL_ART[r.trail] ? RL_TRAIL_ART[r.trail]().map((a, i) => rlSprite('tr-' + r.trail + i, 40, 40, a, Math.max(8, cw2 * .22))) : null;
   if (!R.tr) R.tr = { x: new Float32Array(32), y: new Float32Array(32), vx: new Float32Array(32), vy: new Float32Array(32), life: new Float32Array(32),
@@ -1711,6 +1729,15 @@ function rlSize(R) {
     ['db', pl.road[1]], ['ln', pl.lane], ['w', 'w'], ['k', 'k2'], ['pa', 'o'], ['pb', 'y'], ['ink', 'k'], ['edge', pl.edge], ['spk', 'y1'],
     ['dr1', 'c1'], ['dr2', 'o1'], ['la', pl.rail[0]], ['lb', pl.rail[1]], ['wa', pl.wall[0]], ['wb', pl.wall[1]], ['wat', pl.water],
     ['sp', 'c'], ['ss', 't'], ['si', 'c1'], ['sh', 'c1'], ['shl', 'c']]) V.col[k2] = rlCol(v);
+  // GFX-RALLY: the 2D look's land and road are each one even fill (no bands), faded into the sky's colour in the distance; the
+  // verge's small things
+  const GD = RL_GROUND[pl.id] || RL_GROUND.meadow, far = rlCol('sc-' + sky[1]), dd = ground - hz;
+  for (const [k2, v] of [['gf', GD.far], ['v1', GD.v[0]], ['v2', GD.v[1]], ['v3', GD.v[2]], ['kd', 'k'], ['ed', GD.edge]]) V.col[k2] = rlCol(v);
+  V.dist = c.createLinearGradient(0, hz - H * .02, 0, hz + dd * .12);
+  V.dist.addColorStop(0, far);
+  V.dist.addColorStop(1, 'transparent');
+  V.puff = RL_FX_COL(pl).map(role => rlPuffPic(rlCol(role)));
+  V.shd = rlSoft(64, 16, V.col.ink, g => { const r = g.createRadialGradient(32, 8, 0, 32, 8, 8); r.addColorStop(0, V.col.ink); r.addColorStop(.6, V.col.ink); r.addColorStop(1, 'transparent'); g.setTransform(4, 0, 0, 1, -96, 0); return r; });
   const D = RL_DRAW + 2;
   V.e = {};
   for (const a of ['x', 'X', 'Y', 'Wd', 'R', 'clip', 'cx', 'cy', 'cw', 'cr']) V.e[a] = new Float64Array(D);
@@ -1720,11 +1747,33 @@ function rlSize(R) {
   for (let i = 0; i < 90; i++) V.fall.push([(Math.sin(i * 12.9898) * 43758.5453) % 1, (Math.sin(i * 78.233) * 12543.123) % 1].map(Math.abs));
   R.v = V;
 }
-// draw a layer (a cached canvas) repeated across the screen, shifted by off pixels, with its bottom at y
+// draw a layer (a cached canvas) repeated across the screen, shifted by off pixels, with its bottom at y. GFX-RALLY: in RL_SLICES
+// upright slices, each from where its picture starts (the empty sky over the hills is not drawn: fewer pixels)
+const RL_SLICES = 8;
 function rlTile(c, s, off, y, W, sc) {
   if (!s.c) return;
-  const w = s.w * sc, h = s.h * sc;
-  for (let x = -rlMod(off, w); x < W; x += w) c.drawImage(s.c, Math.round(x), Math.round(y - h), Math.ceil(w), Math.ceil(h));
+  const w = s.w * sc, h = s.h * sc, cv = s.c, CW = cv.width, CH = cv.height;
+  // (slices only when the picture is drawn at its own size: whole pixels, a plain copy; scaled, one draw is cheaper)
+  const one = Math.abs(w - CW) > .5 || Math.abs(h - CH) > .5, tp = one ? null : rlTops(s);
+  for (let x = -rlMod(off, w); x < W; x += w) {
+    const x0 = Math.round(x), y0 = Math.round(y - h);
+    if (one) { c.drawImage(cv, x0, y0, Math.ceil(w), Math.ceil(h)); continue; }
+    for (let j = 0; j < RL_SLICES; j++) {
+      const sa = Math.floor(j * CW / RL_SLICES), sb = Math.floor((j + 1) * CW / RL_SLICES), sy = Math.floor(tp[j] * CH);
+      if (x0 + sa > W || x0 + sb < 0 || sy >= CH) continue;
+      c.drawImage(cv, sa, sy, sb - sa, CH - sy, x0 + sa, y0 + sy, sb - sa, CH - sy);
+    }
+  }
+}
+// where each of a layer's RL_SLICES upright slices starts (share of its height from the top), found once
+function rlTops(s) {
+  if (s.tops) return s.tops;
+  const c = s.c, W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, t = new Float32Array(RL_SLICES).fill(1);
+  for (let j = 0; j < RL_SLICES; j++) {
+    const xa = Math.floor(j * W / RL_SLICES), xb = Math.ceil((j + 1) * W / RL_SLICES);
+    find: for (let y = 0; y < H; y++) for (let x = xa; x < xb; x++) if (d[(y * W + x) * 4 + 3] > 2) { t[j] = Math.max(0, y - 2) / H; break find; }
+  }
+  return (s.tops = t);
 }
 // a sprite standing on the road: centre x, ground y, width w, hidden below the clip line; ang turns it round its middle
 function rlStand(c, s, x, y, w, clip, alpha, ang) {
@@ -1739,9 +1788,17 @@ function rlStand(c, s, x, y, w, clip, alpha, ang) {
     c.rotate(ang);
     c.drawImage(m, -w / 2, -h / 2, w, h);
     c.restore();
-  } else c.drawImage(m, 0, 0, m.width, m.height * vis, x - w / 2, top, w, h * vis);
+  } else {
+    // GFX-RALLY: only the part of the picture with anything in it (fewer pixels to blend on a slow tablet), cut at the clip line
+    const b = s.bb || RL_BB1, dy = top + b[1] * h, dh = (b[3] - b[1]) * h;
+    if (dh > 0 && dy < clip) {
+      const v = Math.min(1, (clip - dy) / dh);
+      c.drawImage(m, b[0] * m.width, b[1] * m.height, (b[2] - b[0]) * m.width, (b[3] - b[1]) * m.height * v, x - w / 2 + b[0] * w, dy, (b[2] - b[0]) * w, dh * v);
+    }
+  }
   if (alpha != null) c.globalAlpha = 1;
 }
+const RL_BB1 = [0, 0, 1, 1];
 // a trapezoid of the road from a near edge (x1, y1, half-width w1) to a far edge, between a and b (in half-widths)
 function rlQuad(p, x1, y1, w1, x2, y2, w2, a, b) {
   p.moveTo(x1 + w1 * a, y1);
@@ -1768,20 +1825,207 @@ function rlDizzy(R, x, y, w) {
     rlStand(R.ctx, s, x + Math.cos(a) * w * .32, y + Math.sin(a) * w * .06, w * .2, 1e9);
   }
 }
+/* ---- GFX-RALLY: how the karts move and how speed feels (both looks; drawing only, never the race) ----
+   rlFx runs once a frame before either look draws. It keeps, in R.fx (typed arrays made once a race; nothing is made while racing):
+   - the child's kart on its springs: the body's bounce (sy, a share of the car's height) and roll (ro, radians), pushed by the
+     steering, a drift, the road's crests and dips, the kerbs and the grass, a bump or a wall; the wheels stay on the road
+   - puffs (RL_NP): drift smoke, dust off the road and on sand, splashes in puddles, snow sprays, from the child's kart and from the
+     rivals' in tight bends, kept in track space (d along the track, x in road half-widths, h up), so they stay where they were made
+     and the karts drive away from them; none in calm mode
+   - skid marks (RL_NS): short dark ribbons on the road behind a drifting or spinning kart, in track space, fading out
+   - the camera: a wider view while a zoom lasts (zf, the view pulls back), a little shake on kerbs, grass and bumps (none in calm
+     mode); the wind: thin streaks flying past at speed (none in calm mode)
+   While the race waits (paused, the Pause sheet, a hidden page) the kart is drawn at rest. */
+const RL_NP = 64, RL_NS = 120, RL_NW = 12;
+// the land beside the road, per place: far (its colour in the distance), v (the verge's small things: two shades and a bright one),
+// kind (what they are), edge (the painted line along each side of the road)
+const RL_GROUND = {
+  meadow: { far: 'g2', v: ['g2', 'g1', 'y'], kind: 'tuft', edge: 'w' },
+  beach: { far: 't', v: ['t2', 'm2', 'w'], kind: 'pebble', edge: 'w' },
+  snow: { far: 'w2', v: ['w3', 'w2', 'c1'], kind: 'drift', edge: 'w' },
+  city: { far: 'v3', v: ['v2', 'v3', 'y1'], kind: 'slab', edge: 'w' },
+  woods: { far: 'o2', v: ['o', 'r', 'y'], kind: 'leaf', edge: 'w' },
+};
+// the colours of the puffs: smoke, dust off the road (the place's), a splash, sand
+const RL_FX_COL = pl => ['w', { meadow: 'n1', beach: 't1', snow: 'w', city: 'e1', woods: 'o1' }[pl.id] || 'n1', 'c1', 't1'];
+// a soft round puff in one colour (32 px; drawn at any size)
+function rlPuffPic(col) {
+  return rlSoft(32, 32, col, g => { const gr = g.createRadialGradient(15, 14, 1, 16, 16, 16); gr.addColorStop(0, col); gr.addColorStop(.55, col); gr.addColorStop(1, 'transparent'); return gr; });
+}
+// a w x h picture in one colour whose shape is only its see-through-ness (shape(g) gives a gradient that fades to 'transparent'): a
+// gradient to 'transparent' alone would pass through grey at its edge (a dark rim on a puff, a glow, a soft patch)
+function rlSoft(w, h, col, shape) {
+  const q = document.createElement('canvas'), g = q.getContext('2d');
+  q.width = w;
+  q.height = h;
+  g.fillStyle = col;
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'destination-in';
+  g.fillStyle = shape(g);
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'source-over';
+  return q;
+}
+// a boost flame out of an exhaust (viewBox 40 x 60, the pipe at the top)
+const RL_FLAME_ART = () => ghP('M20 3C33 3 37 15 33 28C29 40 25 48 20 59C15 48 11 40 7 28C3 15 7 3 20 3Z', 'o', .9) +
+  ghP('M20 6C29 6 31 16 28 26C25 35 23 41 20 48C17 41 15 35 12 26C9 16 11 6 20 6Z', 'y') + ghE(20, 15, 6, 9, 'y1') + ghE(20, 12, 3, 4.6, 'w', .9);
+// GFX-RALLY: the hook for the driver. Both looks ask rlDriverPic for the picture of the child's driver this frame and draw it
+// between the wheels and the body, in the car's own 120 x 84 box, turned by pose.lean round the neck (pose: lean, bob, cheer). Today
+// it is the head seen from behind (V.drv, a sprite: {c, m, ar}); an animated rig can replace this function and return its own
+// picture each frame (with .dirty set when it changed, so the 3D look loads it again).
+let rlDriverPic = (R, pose) => R.v.drv;
+const RL_POSE = { lean: 0, bob: 0, cheer: 0 };
+function rlFxNew(R) {
+  const f = n => new Float64Array(n);
+  return (R.fx = { t: R.t || 0, sy: 0, vy: 0, ro: 0, vr: 0, bump: 0, zb: 0, zf: 1, shx: 0, shy: 0, hy0: null, wind: 0,
+    d: f(RL_NP), x: f(RL_NP), h: f(RL_NP), vd: f(RL_NP), vx: f(RL_NP), vh: f(RL_NP), life: f(RL_NP), max: f(RL_NP), sz: f(RL_NP),
+    k: new Uint8Array(RL_NP), np: 0, acc: f(8), dacc: f(8),
+    s0: f(RL_NS), sx0: f(RL_NS), s1: f(RL_NS), sx1: f(RL_NS), st: f(RL_NS).fill(-99), ns: 0, wd: f(12), wx: f(12), won: new Uint8Array(12),
+    rx: f(8), rr: f(8), rb: f(8), wa: f(RL_NW), wr: f(RL_NW), wn: 0 });
+}
+// a new puff (the oldest one is reused when all are in use)
+function rlPuff(F, d, x, h, vd, vx, vh, life, sz, k) {
+  const i = F.np = (F.np + 1) % RL_NP;
+  F.d[i] = d; F.x[i] = x; F.h[i] = h; F.vd[i] = vd; F.vx[i] = vx; F.vh[i] = vh; F.life[i] = F.max[i] = life; F.sz[i] = sz; F.k[i] = k;
+}
+// a wheel's skid mark: from where it was to (d, x); on (0 / 1) whether it marks now
+function rlSkid(F, w, d, x, on, now) {
+  if (!on) { F.won[w] = 0; return; }
+  if (!F.won[w]) { F.won[w] = 1; F.wd[w] = d; F.wx[w] = x; return; }
+  if (d - F.wd[w] < 90) return;
+  const i = F.ns = (F.ns + 1) % RL_NS;
+  F.s0[i] = F.wd[w]; F.sx0[i] = F.wx[w]; F.s1[i] = d; F.sx1[i] = x; F.st[i] = now;
+  F.wd[w] = d; F.wx[w] = x;
+}
+// a knock from the race (a bump, a wall, a crash): the body jumps on its springs, the camera shakes a little
+function rlFxKick(R, k) {
+  const F = R.fx;
+  if (!F) return;
+  F.vy -= k * 1.4;
+  F.vr += (F.ro > 0 ? -1 : 1) * k * 1.2;
+  F.bump = Math.max(F.bump, k);
+}
+function rlFx(R) {
+  const st = R.st, P = st.P, T = st.T, N = T.n, F = R.fx || rlFxNew(R), calm = R.calm, now = R.t || 0, V = R.v;
+  let dt = now - F.t;
+  F.t = now;
+  dt = dt > 0 ? Math.min(.1, dt) : 0;
+  if (R.paused || (typeof GH != 'undefined' && GH.held)) {
+    // the race waits: the kart at rest, the view as it is without a zoom
+    F.sy = F.vy = F.ro = F.vr = F.zb = F.bump = 0;
+    F.zf = 1; F.shx = F.shy = 0;
+    return F;
+  }
+  const seg = rlMod(Math.floor(P.d / RL_SEG), N), rw = T.rw[seg], sp = P.v / RL_VMAX, run = dt > 0 && st.cd <= 0 && !st.done;
+  // the body's roll: into the turn as it steers and drifts, with a little sway (springs that settle; calmer in calm mode)
+  const rt = P.spin > 0 ? 0 : P.s * (calm ? .05 : .08) * Math.min(1, sp * 1.4) + (P.drifting ? Math.sign(P.s) * (calm ? .04 : .09) : 0);
+  // the bounce: a dip pushes the body down, a crest lets it rise (the road's bend up or down at this speed)
+  const c2 = (T.hy[(seg + 1) % N] - 2 * T.hy[seg] + T.hy[rlMod(seg - 1, N)]) / RL_SEG;
+  const yt = Math.max(-.06, Math.min(.06, c2 * sp * sp * 2.2));
+  if (dt > 0) {
+    const kk = calm ? .5 : 1, n = Math.max(1, Math.ceil(dt / .008)), h = dt / n;
+    for (let j = 0; j < n; j++) {
+      F.vr += (140 * (rt - F.ro) - (calm ? 24 : 11) * F.vr) * h;
+      F.ro += F.vr * h;
+      F.vy += (180 * (yt * kk - F.sy) - (calm ? 26 : 12) * F.vy) * h;
+      F.sy += F.vy * h;
+    }
+    F.ro = Math.max(-.25, Math.min(.25, F.ro));
+    F.sy = Math.max(-.12, Math.min(.12, F.sy));
+  }
+  // kerbs and grass rumble under the wheels
+  const ax = Math.abs(P.x), kerb = ax > rw - .1 && ax < rw + .16, rough = run && sp > .15 && (P.off || kerb);
+  if (rough) {
+    F.bump = Math.max(F.bump, P.off ? .45 : .28);
+    if (!calm) F.sy += (Math.sin(now * 57) * .5 + Math.sin(now * 31)) * (P.off ? .006 : .004);
+  }
+  F.bump = Math.max(0, F.bump - dt * 2.2);
+  // the camera: a crest seen at speed lifts the view a hair; a zoom pulls it back (wider) and lets it come in again
+  F.zb += (Math.min(1, P.boost / .45) - F.zb) * Math.min(1, dt * 7);
+  F.zf = calm ? 1 : 1 - .1 * F.zb;
+  F.shx = calm ? 0 : Math.sin(now * 61) * F.bump * 3.2 * V.k;
+  F.shy = calm ? 0 : Math.cos(now * 43) * F.bump * 2.4 * V.k;
+  // the wind at speed: streaks that start near the middle of the view and fly out past the edges
+  F.wind = calm ? 0 : Math.max(0, Math.min(1, (sp - .55) * 2.6)) + (P.boost > 0 ? .6 : 0);
+  if (dt > 0) for (let j = 0; j < RL_NW; j++) {
+    F.wr[j] += dt * (.5 + F.wr[j] * 2.4) * (.6 + sp);
+    if (F.wr[j] > 1.25 || F.wr[j] <= 0) { F.wn++; F.wa[j] = (Math.sin(F.wn * 12.9898 + j) * 43758.5453) % 1 * Math.PI * 2; F.wr[j] = .12 + ((F.wn * .618) % 1) * .3; }
+  }
+  // skid marks: the rear wheels of a drifting or spinning kart (the child's, and the rivals' in a tight bend)
+  const mark = run && sp > .3 && (P.drifting || P.spin > 0) && ax < rw;
+  for (let s = 0; s < 2; s++) rlSkid(F, s, P.d - 40, P.x + (s ? .11 : -.11), mark, now);
+  const cars = st.cars;
+  for (let j = 0; j < cars.length && j < 5; j++) {
+    const c = cars[j], ci = rlMod(Math.floor(c.d / RL_SEG), N), near = c.d > P.d - RL_PZ && c.d < P.d + 70 * RL_SEG;
+    const tight = near && run && Math.abs(T.cv[ci]) >= 3 && c.v > RL_VMAX * .7 && Math.abs(c.x) < T.rw[ci];
+    for (let s = 0; s < 2; s++) rlSkid(F, 2 + j * 2 + s, c.d - 40, c.x + (s ? .1 : -.1), run && c.spin > 0 && near, now);
+    // their bodies roll with how fast they move across the road, and bounce a little
+    const vx = dt > 0 ? (c.x - F.rx[j]) / dt : 0;
+    F.rx[j] = c.x;
+    if (dt > 0) F.rr[j] += (Math.max(-.09, Math.min(.09, vx * (calm ? .04 : .07) + T.cv[ci] * .004)) - F.rr[j]) * Math.min(1, dt * 8);
+    F.rb[j] = calm ? 0 : Math.sin(now * 9 + j * 1.7) * .006 + (Math.abs(c.x) > T.rw[ci] ? Math.sin(now * 50 + j) * .01 : 0);
+    // puffs from a rival: smoke in a tight bend, dust off the road
+    if (!calm && near && run && c.v > RL_VMAX * .3) {
+      const off = Math.abs(c.x) > T.rw[ci] + .02, rate = off ? 10 : tight ? 6 : 0;
+      F.acc[j] += dt * rate;
+      for (; F.acc[j] >= 1; F.acc[j]--) {
+        const sd = F.acc[j] > 1.5 ? 1 : (j + Math.floor(now * 37)) & 1 ? 1 : -1;
+        rlPuff(F, c.d - 80, c.x + sd * .1, 30, c.v * .3, sd * .25, 140, .8, 150, off ? 1 : 0);
+      }
+    }
+  }
+  // puffs from the child's kart: drift smoke, dust off the road, sand, splashes; a light spray of snow when it turns hard
+  if (!calm && run && sp > .2) {
+    const snow = T.pl.id == 'snow', surf = P.surf;
+    let rate = 0, k = 0, life = .9, sz = 130, vh = 150;
+    if (P.drifting) { rate = 40; k = P.off ? 1 : 0; }
+    else if (P.off) { rate = 26; k = 1; life = .7; }
+    else if (surf == 's') { rate = 22; k = 3; life = .7; }
+    else if (surf == 'p') { rate = 30; k = 2; life = .45; sz = 100; vh = 420; }
+    else if (snow && Math.abs(P.vx) > .45) { rate = 14; k = 1; life = .6; sz = 130; }
+    F.acc[7] += dt * rate * Math.min(1, sp * 1.5);
+    for (; F.acc[7] >= 1; F.acc[7]--) {
+      const sd = (F.np & 1) ? 1 : -1;
+      rlPuff(F, P.d - 70, P.x + sd * .12, 25, P.v * (P.drifting ? .82 : .88), sd * (.25 + .2 * ((F.np * .37) % 1)) - P.vx * .3, vh, life, sz, k);
+    }
+  }
+  for (let j = 0; j < RL_NP; j++) {
+    if (F.life[j] <= 0) continue;
+    F.life[j] -= dt;
+    F.d[j] += F.vd[j] * dt;
+    F.x[j] += F.vx[j] * dt;
+    F.h[j] += F.vh[j] * dt;
+    F.vd[j] *= 1 - Math.min(1, dt * 1.6);
+    F.vx[j] *= 1 - Math.min(1, dt * 2);
+    F.vh[j] *= 1 - Math.min(1, dt * 2.5);
+  }
+  return F;
+}
 function rlDraw(R) {
+  rlFx(R);
   // GL-02: the 3D look (63b-rally-gl.js) draws the world on #rlgl under this canvas, which then carries only what is over the car
   const gl = !!(R.gl && !R.gl.off && rlGlFrame(R));
   if (typeof FPS != 'undefined') FPS.tag = gl ? '3D' : '2D'; // the speed box says which look is drawing
   if (gl) return rlGlTop(R);
   const c = R.ctx, V = R.v, st = R.st, T = st.T, N = T.n, P = st.P, W = V.W, H = V.H, hz = V.hz, col = V.col, E = V.e, wx = st.W;
-  const D = wx.fog ? 80 : RL_DRAW, calm = R.calm, t = R.t || 0;
-  // a short shake after a crash (none in calm mode or with reduced motion)
+  const D = wx.fog ? 80 : RL_DRAW, calm = R.calm, t = R.t || 0, F = R.fx, KX = V.KX * F.zf, KY = V.KY * F.zf;
+  R.ovl = 1; // (this canvas has a whole picture on it: the 3D look clears it once when it takes over)
+  // a short shake after a crash, a little on kerbs and grass (none in calm mode or with reduced motion)
   const sh = !calm && R.shake > 0 ? Math.sin(t * 70) * R.shake * 20 * V.k : 0;
   c.save();
-  if (sh) c.translate(sh, sh * .3);
-  c.fillStyle = V.sky;
-  c.fillRect(-30, -30, W + 60, hz + 32);
-  if (V.sun.c && !wx.fall && !wx.fog) c.drawImage(V.sun.c, W * (R.mood ? R.mood.sx : .1), hz * .12, V.sun.w * V.sc, V.sun.h * V.sc);
+  if (sh || F.shx || F.shy) c.translate(Math.round(sh + F.shx), Math.round(sh * .3 + F.shy)); // whole pixels: the pictures stay sharp and cheap
+  // GFX-RALLY: the sky and its sun are one picture made once (a plain copy each frame, cheaper than painting the gradient)
+  if (!V.skyC || (!V.skyS && V.sun.c)) {
+    const q = V.skyC || (V.skyC = document.createElement('canvas')), g = q.getContext('2d');
+    q.width = W + 60;
+    q.height = Math.ceil(hz + 32);
+    g.translate(30, 30);
+    g.fillStyle = V.sky;
+    g.fillRect(-30, -30, W + 60, hz + 32);
+    if (V.sun.c && !wx.fall && !wx.fog) g.drawImage(V.sun.c, W * (R.mood ? R.mood.sx : .1), hz * .12, V.sun.w * V.sc, V.sun.h * V.sc);
+    V.skyS = !!V.sun.c;
+  }
+  c.drawImage(V.skyC, -30, -30);
   rlTile(c, V.far, R.bgx * V.far.w * V.sc * .5, hz + 2, W, V.sc);
   rlTile(c, V.near, R.bgx * V.near.w * V.sc, hz + 2, W, V.sc);
   // edges of the segments ahead: x of the bending road, then projection (camera RL_PZ behind the player, following the car)
@@ -1798,15 +2042,21 @@ function rlDraw(R) {
   const camY = RL_CAMH + T.hy[pi] + (T.hy[(pi + 1) % N] - T.hy[pi]) * pf;
   for (let e = 1; e <= D; e++) {
     const p = 1 / ((e - frac) * RL_SEG), i = rlMod(base + e, N);
-    E.X[e] = W / 2 + (E.x[e] - camX) * p * V.KX;
-    E.Y[e] = hz + (camY - T.hy[i]) * p * V.KY;
-    E.Wd[e] = RL_ROADW * p * V.KX;
+    E.X[e] = W / 2 + (E.x[e] - camX) * p * KX;
+    E.Y[e] = hz + (camY - T.hy[i]) * p * KY;
+    E.Wd[e] = RL_ROADW * p * KX;
     E.R[e] = E.Wd[e] * T.rw[i];
   }
-  // the road, near to far, each colour in one path; a segment behind a hill top is skipped, one partly behind it is cut
-  const pG = new Path2D(), pRa = new Path2D(), pRb = new Path2D(), pDa = new Path2D(), pDb = new Path2D(), pL = new Path2D();
+  // GFX-RALLY: the road as one surface (no light and dark bands): one path for all of it, filled with a fade from the far colour to
+  // the near one; a painted line along each edge, the lane dashes; kerbs in blocks one segment long with a darker outer face (a
+  // raised edge), one even colour when they are too small to see; the land one fill (fading into the distance) with small things on
+  // the verge (tufts, pebbles, snow, slabs, leaves) fixed in track space, so they rush past; a segment behind a hill top is skipped,
+  // one partly behind it is cut
+  const pRd = new Path2D(), pRa = new Path2D(), pRb = new Path2D(), pRm = new Path2D(), pRs = new Path2D(), pEd = new Path2D(), pL = new Path2D();
   const pW = new Path2D(), pK = new Path2D(), pPa = new Path2D(), pPb = new Path2D(), pWa = new Path2D(), pDv = new Path2D();
-  const pS = { p: new Path2D(), s: new Path2D(), i: new Path2D() };
+  const pS = { p: new Path2D(), s: new Path2D(), i: new Path2D() }, pV = R.vg || (R.vg = new Float32Array(600));
+  pV.n = 0;
+  const GD = RL_GROUND[T.pl.id] || RL_GROUND.meadow;
   let maxy = H;
   for (let n = 1; n < D; n++) {
     E.clip[n] = maxy;
@@ -1826,12 +2076,21 @@ function rlDraw(R) {
     E.cy[n] = y1;
     E.cw[n] = w1;
     E.cr[n] = r1;
-    const i = rlMod(base + n, N), fine = y1 - y2 >= 2 * V.k, band = fine ? Math.floor(i / 3) & 1 : 0, rr1 = r1 / w1, rr2 = r2 / w2;
+    const i = rlMod(base + n, N), fine = y1 - y2 >= 2 * V.k, rr1 = r1 / w1, kw = .14 / rr1;
     if (T.fl[i] & 2) pWa.rect(0, y2, W, y1 - y2 + 1);
-    else if (band) pG.rect(0, y2, W, y1 - y2 + 1);
-    rlQuad(band ? pRa : pRb, x1, y1, r1, x2, y2, r2, -1 - .14 / rr1, -1);
-    rlQuad(band ? pRa : pRb, x1, y1, r1, x2, y2, r2, 1, 1 + .14 / rr1);
-    rlQuad(band ? pDa : pDb, x1, y1 + .5, r1, x2, y2, r2, -1, 1);
+    else if (n < 24 && y1 - y2 >= 1.2 * V.k) rlVerge(pV, GD.kind, i, x1, y1, w1, r1, x2, y2, w2, r2);
+    const kb = fine ? (i & 1 ? pRa : pRb) : pRm;
+    rlQuad(kb, x1, y1, r1, x2, y2, r2, -1 - kw, -1);
+    rlQuad(kb, x1, y1, r1, x2, y2, r2, 1, 1 + kw);
+    rlQuad(pRd, x1, y1 + .5, r1, x2, y2, r2, -1, 1);
+    if (fine) {
+      rlQuad(pEd, x1, y1, r1, x2, y2, r2, -.965, -.925);
+      rlQuad(pEd, x1, y1, r1, x2, y2, r2, .925, .965);
+      if (y1 - y2 >= 4 * V.k) {
+        rlQuad(pRs, x1, y1, r1, x2, y2, r2, -1 - kw, -1 - kw * .45);
+        rlQuad(pRs, x1, y1, r1, x2, y2, r2, 1 + kw * .45, 1 + kw);
+      }
+    }
     const sf = T.sfAt[i];
     if (sf) for (const [a, b, k] of sf) rlQuad(pS[k], x1, y1, w1, x2, y2, w2, Math.max(a, -rr1 - .1), Math.min(b, rr1 + .1));
     if (fine && (i & 7) < 4 && !T.dv[i]) {
@@ -1848,35 +2107,40 @@ function rlDraw(R) {
     maxy = y2;
   }
   for (let n = D; n < D + 2; n++) E.clip[n] = maxy;
-  // the ground, up to the horizon or to the top of a hill that hides it
+  // the ground, up to the horizon or to the top of a hill that hides it (its colour fades into the distance)
   c.fillStyle = col.g0;
   c.fillRect(-30, Math.min(hz, maxy), W + 60, H + 30);
   const fill = (p, k, a) => {
-    c.fillStyle = col[k];
+    c.fillStyle = typeof k == 'string' ? col[k] : k;
     if (a) c.globalAlpha = a;
     c.fill(p);
     if (a) c.globalAlpha = 1;
   };
-  fill(pG, 'g1', .55);
+  rlVergeFill(c, pV, col);
   fill(pWa, 'wat');
+  fill(pRm, 'ra');
   fill(pRa, 'ra');
   fill(pRb, 'rb');
-  fill(pDa, 'da');
-  fill(pDb, 'db');
+  fill(pRs, 'kd', .22);
+  fill(pRd, 'da');
   fill(pS.s, 'ss', .9);
   fill(pS.p, 'sp', .7);
   fill(pS.i, 'si', .85);
+  fill(pEd, 'ed', .9);
   fill(pL, 'ln');
   fill(pW, 'w');
   fill(pK, 'k');
   fill(pPa, 'pa');
   fill(pPb, 'pb');
   fill(pDv, 'edge');
-  c.fillStyle = V.haze;
-  c.globalAlpha = .7;
-  c.fillRect(-30, hz - H * .02, W + 60, H * .08);
+  // skid marks on the road (behind a hill top: not drawn)
+  rlSkid2(R, camD, frac, D);
+  // the distance fades into the sky's horizon colour
+  c.fillStyle = V.dist;
+  c.globalAlpha = .75;
+  c.fillRect(-30, hz - H * .02, W + 60, (V.ground - hz) * .12 + H * .02);
   c.globalAlpha = 1;
-  // cars, the ghost and the player by the segment they are in (u: in units of the edges above, which start frac behind)
+  // cars, the ghost, the puffs and the player by the segment they are in (u: in units of the edges above, which start frac behind)
   const at = R.at || (R.at = []);
   at.length = 0;
   const add = (it, d) => {
@@ -1885,6 +2149,8 @@ function rlDraw(R) {
   };
   for (const car of st.cars) add(car, car.d);
   add(P, P.d);
+  const pz = R.pz || (R.pz = []);
+  for (let j = 0; j < RL_NP; j++) if (F.life[j] > 0) add(pz[j] || (pz[j] = { puff: j }), F.d[j]);
   if (st.gh && P.lap <= st.laps) {
     const g = rlGhostAt(st.gh, st.rt - P.lap0);
     if (g) {
@@ -1893,7 +2159,8 @@ function rlDraw(R) {
     }
   }
   const lapOf = d => Math.floor(d / T.L) + 1;
-  // rails, divider and tunnel walls are collected and filled just before the next sprite (so a nearer one covers a farther one)
+  // rails, divider and tunnel walls are collected and filled just before the next sprite (so a nearer one covers a farther one):
+  // a rail is its post colour with a lighter bar along the top (no stripes); a tunnel is one colour with a dark rim at its mouth
   let pLa = new Path2D(), pLb = new Path2D(), pTa = new Path2D(), any = 0;
   const flush = () => {
     if (!any) return;
@@ -1918,7 +2185,6 @@ function rlDraw(R) {
     const i = rlMod(base + n, N), X = E.X[n], Y = E.Y[n], Wd = E.Wd[n], clip = E.clip[n], fl = T.fl[i];
     if (E.ok[n]) {
       const x1 = E.cx[n], y1 = E.cy[n], w1 = E.cw[n], r1 = E.cr[n], x2 = E.X[n + 1], y2 = E.Y[n + 1], w2 = E.Wd[n + 1], r2 = E.R[n + 1];
-      const fine = y1 - y2 >= 2 * V.k, band = fine ? Math.floor(i / 3) & 1 : 0;
       if (fl & 1) {
         // a tunnel slice: everything round its far opening (and its piece of road) is wall
         flush();
@@ -1931,20 +2197,25 @@ function rlDraw(R) {
         p.lineTo(x2 + a2, y2);
         p.lineTo(x1 + a1, y1);
         p.closePath();
-        c.fillStyle = band ? col.wb : col.wa;
+        c.fillStyle = !(T.fl[rlMod(i - 1, N)] & 1) ? col.wb : col.wa;
         c.fill(p, 'evenodd');
       } else if (fl & 4) {
-        // rails or walls on both sides, striped in the place's two colours
-        const pp = band ? pLb : pLa, a1 = r1 + .1 * w1, a2 = r2 + .1 * w2, h1 = w1 * .16, h2 = w2 * .16;
-        rlFence(pp, x1 - a1, y1, h1, x2 - a2, y2, h2);
-        rlFence(pp, x1 + a1, y1, h1, x2 + a2, y2, h2);
+        // rails or walls on both sides: the post colour, a lighter bar along the top
+        const a1 = r1 + .1 * w1, a2 = r2 + .1 * w2, h1 = w1 * .16, h2 = w2 * .16;
+        const top = y1 - y2 >= 2 * V.k ? .45 : 1, pb = top < 1 ? pLb : pLa;
+        rlFence(pb, x1 - a1, y1, h1, x2 - a2, y2, h2);
+        rlFence(pb, x1 + a1, y1, h1, x2 + a2, y2, h2);
+        if (top < 1) {
+          rlFence(pLa, x1 - a1, y1 - h1 * .55, h1 * .45, x2 - a2, y2 - h2 * .55, h2 * .45);
+          rlFence(pLa, x1 + a1, y1 - h1 * .55, h1 * .45, x2 + a2, y2 - h2 * .55, h2 * .45);
+        }
         any = 1;
       }
       if (T.dv[i]) {
-        // the split's divider: a low striped wall with a top
+        // the split's divider: a low wall with a light top
         const h1 = w1 * .14, h2 = w2 * .14;
-        rlFence(band ? pLb : pLa, x1 - .14 * w1, y1, h1, x2 - .14 * w2, y2, h2);
-        rlFence(band ? pLb : pLa, x1 + .14 * w1, y1, h1, x2 + .14 * w2, y2, h2);
+        rlFence(pLb, x1 - .14 * w1, y1, h1, x2 - .14 * w2, y2, h2);
+        rlFence(pLb, x1 + .14 * w1, y1, h1, x2 + .14 * w2, y2, h2);
         rlQuad(pTa, x1, y1 - h1, w1, x2, y2 - h2, w2, -.14, .14);
         if (!T.dv[rlMod(i - 1, N)]) rlFence(pLb, x1 - .14 * w1, y1, h1, x1 + .14 * w1, y1, h1);
         any = 1;
@@ -1957,7 +2228,10 @@ function rlDraw(R) {
     if (pr) {
       for (let j = 0; j < pr.length; j += 2) {
         const s = V.pr[pr[j]];
-        if (s) rlStand(c, s, X + Wd * pr[j + 1], Y, s.wr * Wd, clip);
+        if (!s) continue;
+        // a soft contact shadow on the ground under the big things nearby
+        if (s.wr >= 1 && n < 16 && Y < clip) rlShadow(c, V, X + Wd * pr[j + 1] - (R.mood ? R.mood.L[0] : 0) * Wd * .25 * s.wr, Y, s.wr * Wd * 1.1, .2);
+        rlStand(c, s, X + Wd * pr[j + 1], Y, s.wr * Wd, clip);
       }
     }
     if (st.quiz && i == T.gate) rlDrawGate(R, X, Y, Wd, clip);
@@ -1985,6 +2259,7 @@ function rlDraw(R) {
     if (mv) for (const k of mv) {
       const m = T.mv[k], s = V.pr[m.k], mx = rlMvX(m, st.rt), crit = !!RL_CRIT[m.k];
       const hop = crit && !calm ? Math.abs(Math.sin(t * 9 + k)) * Wd * .05 : 0;
+      if (Y < clip) rlShadow(c, V, X + Wd * mx, Y, s.wr * Wd * .9, .2);
       rlStand(c, s, X + Wd * mx, Y - hop, s.wr * Wd, clip, null, crit ? 0 : mx * 3.2);
     }
     if (cs) {
@@ -1992,17 +2267,109 @@ function rlDraw(R) {
       for (const [d, car] of cs) {
         if (car === P) { rlDrawMe(R); meOK = 1; continue; }
         const f = (d - camD) / RL_SEG + frac - n, cx = X + (E.X[n + 1] - X) * f, cy = Y + (E.Y[n + 1] - Y) * f, cw = Wd + (E.Wd[n + 1] - Wd) * f;
-        if (car.ghost) { rlStand(c, V.me, cx + cw * car.x, cy, RL_CARW * cw, clip, .45); continue; }
-        const s = V.rv[car.rv.id], w = RL_CARW * cw;
-        rlStand(c, s, cx + cw * car.x, cy, w, clip, null, rlSpinA(car, t, calm));
-        if ((car.spin > 0 || car.dizzy > 0) && cy - w * s.ar < clip) rlDizzy(R, cx + cw * car.x, cy - w * s.ar * 1.05, w);
+        if (car.puff != null) {
+          // a puff: grows and fades as it drifts up and out
+          const j = car.puff, L = F.life[j] / F.max[j], r = F.sz[j] * (1 + (1 - L) * 1.6) * cw / RL_ROADW, py = cy - F.h[j] * cw / RL_ROADW * V.KY / V.KX, z = d - camD;
+          if (py - r < clip && r > 1 && z > 450 && z < 7000) { // (gone before it fills the view; too small to matter far away)
+            c.globalAlpha = Math.min(1, L * 1.6) * (F.k[j] == 0 ? .42 : .5) * Math.min(1, (z - 450) / 300);
+            c.drawImage(V.puff[F.k[j]], cx + cw * F.x[j] - r, py - r, 2 * r, 2 * r);
+            c.globalAlpha = 1;
+          }
+          continue;
+        }
+        if (car.ghost) { rlStand(c, rlMeC(V) || V.me, cx + cw * car.x, cy, RL_CARW * cw, clip, .45); continue; }
+        // a rival (one picture here: its roll shows once it is big enough to see, its bounce always)
+        const s = V.rv[car.rv.id], w = RL_CARW * cw, j = st.cars.indexOf(car), ang = rlSpinA(car, t, calm) + (w > 44 && Math.abs(F.rr[j]) > .02 ? F.rr[j] : 0), cxx = cx + cw * car.x;
+        if (cy < clip) rlShadow(c, V, cxx, cy, w * 1.05, .28);
+        rlStand(c, s, cxx, cy - Math.round(w * F.rb[j]), w, clip, null, ang);
+        if ((car.spin > 0 || car.dizzy > 0) && cy - w * s.ar < clip) rlDizzy(R, cxx, cy - w * s.ar * 1.05, w);
       }
     }
   }
   flush();
   if (!meOK) rlDrawMe(R);
   rlFall(R);
+  rlSpeedFx(R);
   c.restore();
+}
+// GFX-RALLY: the verge's small things for one segment (2D look): one on each side, placed by the segment's number (so they stay put
+// on the land and rush past), out to about 2 road widths; kind: tuft (three blades of grass, now and then a flower), pebble, drift
+// (a snow mound), slab (a pavement joint), leaf. They are small rectangles kept in B (x, y, w, h, shade 0-2; B.n of them), filled
+// by rlVergeFill: plain rectangles are the cheapest thing a slow tablet can fill
+function rlVerge(B, kind, i, x1, y1, w1, r1, x2, y2, w2, r2) {
+  const put = (x, y, w, h, k) => { if (B.n >= 120) return; const o = B.n++ * 5; B[o] = x; B[o + 1] = y; B[o + 2] = w; B[o + 3] = h; B[o + 4] = k; };
+  for (let q = 0; q < 2; q++) {
+    const hsh = Math.abs(Math.sin(i * 12.9898 + q * 78.233) * 43758.5453) % 1, sd = q ? 1 : -1, f = hsh * .6;
+    const y = y1 + (y2 - y1) * f, w = w1 + (w2 - w1) * f, r = r1 + (r2 - r1) * f, x = x1 + (x2 - x1) * f + w * sd * (r / w + .3 + hsh * 1.8), s = w * .05, k = i & 1;
+    if (s < 1.2) continue;
+    if (kind == 'tuft') {
+      put(x - s, y - s * 2, s * .45, s * 2, k); put(x, y - s * 2.6, s * .45, s * 2.6, k); put(x + s * .8, y - s * 1.8, s * .45, s * 1.8, k);
+      if (hsh > .8) put(x - s * .1, y - s * 3.2, s * .7, s * .7, 2);
+    } else if (kind == 'pebble') put(x - s, y - s * .45, s * 2, s * .7, k);
+    else if (kind == 'drift') put(x - s * 2.4, y - s * .6, s * 4.8, s * .6, k);
+    else if (kind == 'slab') {
+      const a = x1 + w1 * sd * (r1 / w1 + .2), b = x1 + w1 * sd * (r1 / w1 + 1.4), h = Math.max(.8, (y1 - y2) * .12);
+      put(Math.min(a, b), y1 - h, Math.abs(b - a), h, k);
+    } else put(x - s * 1.2, y - s * .4, s * 2.4, s * .6, hsh > .5 ? 2 : k);
+  }
+}
+function rlVergeFill(c, B, col) {
+  for (let k = 0; k < 3; k++) {
+    c.fillStyle = col['v' + (k + 1)];
+    for (let j = 0; j < B.n; j++) { const o = j * 5; if (B[o + 4] == k) c.fillRect(B[o], B[o + 1], B[o + 2], B[o + 3]); }
+  }
+}
+// GFX-RALLY: the part of a sprite that has anything in it, as shares of its width and height [x0, y0, x1, y1] with a small margin,
+// found once (the 3D look draws only that part: fewer pixels)
+function rlBox(s) {
+  if (s.bb) return s.bb;
+  if (!s.c) return [0, 0, 1, 1];
+  const c = s.c, W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return (s.bb = x1 < 0 ? [0, 0, 0, 0] : [Math.max(0, x0 - 2) / W, Math.max(0, y0 - 2) / H, Math.min(W, x1 + 3) / W, Math.min(H, y1 + 3) / H]);
+}
+// a soft shadow on the ground (2D look): middle x, ground y, width w, how dark (one small picture, stretched)
+function rlShadow(c, V, x, y, w, a) {
+  if (w < 3) return;
+  c.globalAlpha = a;
+  c.drawImage(V.shd, x - w / 2, y - w * .13, w, w * .22);
+  c.globalAlpha = 1;
+}
+// the child's car as one picture (wheels, driver, body), made once its three layers are in (the 2D look draws it in one go, cheap on
+// a slow tablet; it then rolls and bounces as one)
+function rlMeC(V) {
+  if (V.meC) return V.meC;
+  if (!V.me.c || !V.meW.c || !V.drv.c) return null;
+  const q = document.createElement('canvas'), g = q.getContext('2d');
+  q.width = V.me.c.width;
+  q.height = V.me.c.height;
+  for (const s of [V.meW, V.drv, V.me]) g.drawImage(s.c, 0, 0, q.width, q.height);
+  return (V.meC = { c: q, m: [q], ar: V.me.ar, w: q.width, h: q.height });
+}
+// the skid marks on the road (2D look), one path; behind a hill top they are not drawn
+function rlSkid2(R, camD, frac, D) {
+  const F = R.fx, E = R.v.e, c = R.ctx, now = R.t || 0, q = R.sq || (R.sq = new Float64Array(6));
+  // a point of a mark on the screen, into q[o..o+2] (x, y, half width); false when it is not on a row drawn
+  const at = (d, x, o) => {
+    const u = (d - camD) / RL_SEG + frac, n = Math.floor(u), f = u - n;
+    if (n < 1 || n >= D - 1 || !E.ok[n]) return false;
+    const Y = E.Y[n] + (E.Y[n + 1] - E.Y[n]) * f, Wd = E.Wd[n] + (E.Wd[n + 1] - E.Wd[n]) * f;
+    if (Y > E.clip[n] + 1) return false;
+    q[o] = E.X[n] + (E.X[n + 1] - E.X[n]) * f + Wd * x; q[o + 1] = Y; q[o + 2] = Wd * .035;
+    return true;
+  };
+  let p = null;
+  for (let j = 0; j < RL_NS; j++) {
+    if (now - F.st[j] > 7 || !at(F.s0[j], F.sx0[j], 0) || !at(F.s1[j], F.sx1[j], 3)) continue;
+    p = p || new Path2D();
+    p.moveTo(q[0] - q[2], q[1]); p.lineTo(q[0] + q[2], q[1]); p.lineTo(q[3] + q[5], q[4]); p.lineTo(q[3] - q[5], q[4]); p.closePath();
+  }
+  if (!p) return;
+  c.fillStyle = R.v.col.ink;
+  c.globalAlpha = .22;
+  c.fill(p);
+  c.globalAlpha = 1;
 }
 // rain or snow falling (both looks)
 function rlFall(R) {
@@ -2038,25 +2405,74 @@ function rlDrawGate(R, X, Y, Wd, clip) {
   c.textBaseline = 'middle';
   R.st.q.opts.forEach((o, i) => c.fillText(String(o), X - w / 2 + w * [77, 150, 223][i] / 300, Y - h + h * 47 / 112));
 }
-// the player's car: centred near the bottom, leaning into turns, shaking a little on the grass, spinning after a crash;
-// drift sparks, the shield bubble, dizzy stars and speed lines
-// (top: the 3D look has drawn the car and its trail; only what is over the car is drawn here)
+// the player's car: centred near the bottom, spinning after a crash; GFX-RALLY: in three layers (rlMePose): the wheels on the road,
+// leaning a little into turns; the driver (rlDriverPic, the hook for a future rig) and the body on their springs, rolling into the
+// turn and bouncing on crests, dips, kerbs and grass; boost flames from the exhausts; then drift sparks, the shield bubble, dizzy stars
+// (top: the 3D look has drawn the car, its flames and its trail; only what is over the car is drawn here)
+function rlMePose(R) {
+  const V = R.v, P = R.st.P, F = R.fx, t = R.t || 0, calm = R.calm, m = R.mp || (R.mp = {}), zf = F ? F.zf : 1;
+  const w = RL_CARW * V.rw * zf, h = w * V.me.ar, bob = P.off && !calm ? Math.sin(t * 40) * 2 * V.k : Math.sin(t * 9) * .6 * V.k;
+  m.w = w;
+  m.h = h;
+  m.a0 = P.s * .03 + (P.drifting ? Math.sign(P.s) * .05 : 0) + rlSpinA(P, t, calm);
+  m.ab = m.a0 + (F ? F.ro : 0);
+  if (Math.abs(m.ab) < .006) m.ab = 0; // (upright: drawn as a plain copy, cheap)
+  m.x = V.W / 2 + P.s * w * .06 + (P.drifting ? Math.sign(P.s) * w * .04 : 0);
+  m.y = V.hz + (V.ground - V.hz) * zf + bob;
+  m.by = F ? F.sy * h : 0;
+  RL_POSE.lean = (F ? F.ro * .9 : 0) + P.s * .05;
+  RL_POSE.bob = m.by;
+  RL_POSE.cheer = R.st.done && P.place <= 3 ? 1 : 0;
+  m.fl = P.boost > 0 ? Math.min(1, P.boost / .3) : 0;
+  m.pipes = R.rocket ? RL_PIPES.rocket : RL_PIPES.kart;
+  return m;
+}
+// the exhausts in the car's 120 x 84 box, from its middle (share of its width, of its height)
+const RL_PIPES = { kart: [-.108, .345, .108, .345], rocket: [0, .107] };
+// where the driver's neck is in the car's box (share of its height from the middle): the driver turns round it
+const RL_NECK = 38 / 84 - .5;
 function rlDrawMe(R, top) {
-  const c = R.ctx, V = R.v, P = R.st.P, s = V.me, w = RL_CARW * V.rw, t = R.t || 0, calm = R.calm;
+  const c = R.ctx, V = R.v, P = R.st.P, s = V.me, t = R.t || 0, calm = R.calm;
   if (!s.c) return;
-  const h = w * s.ar, bob = P.off && !calm ? Math.sin(t * 40) * 2 * V.k : Math.sin(t * 9) * .6 * V.k;
-  const ang = P.s * .05 + (P.drifting ? Math.sign(P.s) * .12 : 0) + rlSpinA(P, t, calm), x = V.W / 2 + P.s * w * .06, y = V.ground + bob;
+  const m = rlMePose(R), w = m.w, h = m.h, x = m.x, y = m.y;
   if (!top) {
     if (V.trail) rlTrail(R, x, y, w, h);
+    // its shadow, the wheels, the driver, the body, the flames (one picture when the driver is the usual one)
+    rlShadow(c, V, x, y - h * .03, w * 1.1, .32);
+    const dp = rlDriverPic(R, RL_POSE), one = dp === V.drv && rlMeC(V);
+    if (V.meW.c && !one) {
+      c.save();
+      c.translate(x, y - h / 2);
+      c.rotate(m.a0);
+      c.drawImage(V.meW.c, -w / 2, -h / 2, w, h);
+      c.restore();
+    }
     c.save();
-    c.translate(x, y - h / 2);
-    c.rotate(ang);
-    c.drawImage(s.c, -w / 2, -h / 2, w, h);
+    c.translate(x, Math.round(y - h / 2 + m.by));
+    c.rotate(m.ab);
+    if (one) c.drawImage(one.c, -w / 2, -h / 2, w, h);
+    else if (dp && dp.c) {
+      c.save();
+      c.translate(0, h * RL_NECK);
+      c.rotate(RL_POSE.lean);
+      c.drawImage(dp.c, -w / 2, -h / 2 - h * RL_NECK, w, h);
+      c.restore();
+    }
+    if (!one) c.drawImage(s.c, -w / 2, -h / 2, w, h);
+    if (m.fl > 0 && V.flame.c) {
+      const pp = m.pipes;
+      for (let j = 0; j < pp.length; j += 2) {
+        const fk = calm ? .9 : .8 + .35 * Math.abs(Math.sin(t * 37 + j * 2)), fw = w * .17 * fk * (.6 + .4 * m.fl), fh = fw * 1.5;
+        c.globalAlpha = .65 + .35 * m.fl;
+        c.drawImage(rlMip(V.flame, fw), w * pp[j] - fw / 2, h * pp[j + 1] - fh * .12, fw, fh);
+      }
+      c.globalAlpha = 1;
+    }
     c.restore();
   }
   if (P.shield > 0) {
     const p = new Path2D(), a = P.shield < 2 && !calm ? .35 + .25 * Math.sin(t * 12) : .55;
-    p.ellipse(x, y - h * .5, w * .66, h * .78, 0, 0, Math.PI * 2);
+    p.ellipse(x, y - h * .5 + m.by, w * .66, h * .78, 0, 0, Math.PI * 2);
     c.globalAlpha = a * .35;
     c.fillStyle = V.col.sh;
     c.fill(p);
@@ -2066,7 +2482,7 @@ function rlDrawMe(R, top) {
     c.stroke(p);
     c.globalAlpha = 1;
   }
-  if (!calm) rlPuffs(R, x, y, w, h);
+  if (!calm && !top) rlPuffs(R, x, y, w, h);
   if (P.spin > 0 || P.dizzy > 0) rlDizzy(R, x, y - h * 1.05, w);
   if (P.drifting) {
     // review fix (v186, perf): the dots move every frame, so they go straight into the context's own path (no new Path2D a frame)
@@ -2079,25 +2495,46 @@ function rlDrawMe(R, top) {
     c.fillStyle = P.dsp > 1 ? V.col.dr2 : V.col.dr1;
     c.fill();
   }
-  if (P.boost > 0) {
-    const p = new Path2D(), cx = V.W / 2, cy = V.hz + (V.ground - V.hz) * .3;
-    for (let i = 0; i < 12; i++) {
-      const a = i / 12 * Math.PI * 2 + t * 3, r0 = V.W * (.42 + (i % 3) * .05), r1 = r0 + V.W * .12;
-      p.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0 * .7);
-      p.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * .7);
+}
+// GFX-RALLY: speed you can feel (both looks, over everything; none in calm mode): thin wind streaks flying out past the edges at speed,
+// and while a zoom lasts, long speed lines rushing out from the middle of the view. line: the 3D look's drawing of one line
+// (x0, y0, x1, y1, width, alpha), so it draws them in its own picture; else they are drawn on the 2D canvas
+function rlSpeedFx(R, line) {
+  const F = R.fx, V = R.v, c = R.ctx, P = R.st.P, t = R.t || 0;
+  if (R.calm || !F || (F.wind <= 0 && !(P.boost > 0))) return;
+  const cx = V.W / 2, cy = V.hz + (V.ground - V.hz) * .25, rr = Math.hypot(V.W, V.H) * .6;
+  if (!line) c.strokeStyle = V.col.w;
+  if (F.wind > 0) {
+    const al = Math.min(.5, F.wind * .35), lw = 1.8 * V.k;
+    if (!line) c.beginPath();
+    for (let j = 0; j < RL_NW; j++) {
+      const r = F.wr[j], a = F.wa[j], ca = Math.cos(a), sa = Math.sin(a);
+      if (r < .4) continue;
+      const r0 = r * rr, r1 = r0 + rr * (.03 + .09 * r) * (.5 + F.wind), x0 = cx + ca * r0, y0 = cy + sa * r0 * .72, x1 = cx + ca * r1, y1 = cy + sa * r1 * .72;
+      if (line) line(x0, y0, x1, y1, lw, al);
+      else { c.moveTo(x0, y0); c.lineTo(x1, y1); }
     }
-    c.strokeStyle = V.col.w;
-    c.globalAlpha = .55;
-    c.lineWidth = 3 * V.k;
-    c.stroke(p);
-    c.globalAlpha = 1;
+    if (!line) { c.globalAlpha = al; c.lineWidth = lw; c.stroke(); }
   }
+  if (P.boost > 0) {
+    const al = .5 * Math.min(1, P.boost / .4), lw = 3 * V.k;
+    if (!line) c.beginPath();
+    for (let i = 0; i < 20; i++) {
+      const a = i / 20 * Math.PI * 2 + Math.sin(i * 7.3) * .15, ph = (t * 2.4 + i * .618) % 1, r0 = rr * (.5 + ph * .55), r1 = r0 + rr * (.1 + .06 * (i % 3));
+      const x0 = cx + Math.cos(a) * r0, y0 = cy + Math.sin(a) * r0 * .7, x1 = cx + Math.cos(a) * r1, y1 = cy + Math.sin(a) * r1 * .7;
+      if (line) line(x0, y0, x1, y1, lw, al);
+      else { c.moveTo(x0, y0); c.lineTo(x1, y1); }
+    }
+    if (!line) { c.globalAlpha = al; c.lineWidth = lw; c.stroke(); }
+  }
+  c.globalAlpha = 1;
 }
 
 // GFX-1: little exhaust puffs from behind the car while it drives (a pool of 12 from the shared kit, one soft sprite made once;
 // none in calm mode, none while the race waits). fix v194: the slow-frame throttle (E.frame) takes the real time between frames (the
-// race clock stops and runs at its own pace); no new object or closure a frame (one emit object reused, a plain loop to draw)
-function rlPuffs(R, x, y, w, h) {
+// race clock stops and runs at its own pace); no new object or closure a frame (one emit object reused, a plain loop to draw).
+// GFX-RALLY: put: the 3D look's drawing of one puff (x, y, radius, alpha), so they are in its own picture
+function rlPuffs(R, x, y, w, h, put) {
   if (typeof JFX == 'undefined') return;
   const c = R.ctx, P = R.st.P, t = R.t || 0, dt = Math.max(0, Math.min(.1, t - (R.pf0 == null ? t : R.pf0))), E = R.ex || (R.ex = JFX.pool(12));
   const now = performance.now();
@@ -2126,6 +2563,7 @@ function rlPuffs(R, x, y, w, h) {
   })());
   for (const q of E.list) {
     const f = q.life / q.max, r = q.r * (1 + (1 - f) * 1.8);
+    if (put) { put(q.x, q.y, r, f * .5); continue; }
     c.globalAlpha = f * .5;
     c.drawImage(S, q.x - r, q.y - r, 2 * r, 2 * r);
   }
@@ -2659,7 +3097,7 @@ function rlRace(tid, o = {}) {
     glr = rlGlStart(R0, glc);
     if (!glr) glc.remove();
   }
-  RL = { st, cv, ctx: cv.getContext('2d', { alpha: !!glr }), gl: glr, glWhy: R0.glWhy || '', mood, ptr: {}, key: {}, tilt: 0, bgx: mood.bg, t: 0, acc: 0, last: 0, raf: 0, paused: false, ft: [], fi: [],
+  RL = { st, cv, ctx: cv.getContext('2d', { alpha: !!glr }), gl: glr, rocket: r.body == 'rocket', glWhy: R0.glWhy || '', mood, ptr: {}, key: {}, tilt: 0, bgx: mood.bg, t: 0, acc: 0, last: 0, raf: 0, paused: false, ft: [], fi: [],
     cd: 4, chips: {}, q: 1, fc: 0, qAt: 0, cup, trial, twist, shake: 0, calm: rlCalm(), msgT: 0, hornT: 0, horn: r.horn || 'beep' };
   rlSize(RL);
   RL.rs = () => { if (RL) rlSize(RL); };
@@ -2817,8 +3255,9 @@ function rlEvents() {
       SFX.whoosh();
       rlMsg(k == 'pad' ? 'Zoom!' : 'Drift zoom!', 700);
     } else if (k == 'drift') rlTone(1800, .1, 0, 'sine', .05, 2400);
-    else if (k == 'bump' || k == 'wall') rlTone(300, .25, 0, 'triangle', .14, 120);
+    else if (k == 'bump' || k == 'wall') { rlTone(300, .25, 0, 'triangle', .14, 120); rlFxKick(RL, .5); }
     else if (k == 'crash') {
+      rlFxKick(RL, .8);
       // a cartoon spin: a wobbly falling whistle and a boing
       rlTone(900, .5, 0, 'sine', .09, 260);
       rlTone(180, .2, .05, 'triangle', .12, 90);
