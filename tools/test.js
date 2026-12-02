@@ -18271,7 +18271,9 @@ run('Hill Climb journey G-HC2',()=>{
         if(s[3].some(m=>m[0]=='star')&&!s[5].includes('S'))bad(tag+': a star mission with no hidden star');
         if(!WX.includes(s[4]))bad(tag+': weather '+s[4]);wxs.add(s[4]);
         const C=hcCourse(s,w);
-        if(!(C.fin>2000&&C.fin<12000))bad(tag+': length '+C.fin);if(C.cps.length<2)bad(tag+': no checkpoint');
+        // (owner decision 2026-12-02 (longer roads): the roads grow world by world, Green Meadow 300-400 m to the Moon's 1100-1200 m
+        // (was: under 600 m), checked with the longer roads of older children in HERO-HILL-LONG)
+        if(!(C.fin>2000&&C.fin<(w?26000:8000)))bad(tag+': length '+C.fin);if(C.cps.length<2)bad(tag+': no checkpoint');
         if(C.h.some(v=>!isFinite(v)))bad(tag+': a height that is not a number');
         for(let x=0;x<C.fin;x+=10){const a=hcSlope(C,x);if(!(C.fl[hcIx(C,x)]&1)&&!(C.fl[hcIx(C,x-20)]&1)&&!(C.fl[hcIx(C,x+20)]&1)&&C.rocks.concat(C.kicks).every(q=>x<q.x0-20||x>q.x1+20)&&Math.abs(a)>.75){bad(tag+': a slope too steep at '+Math.round(x/20)+' m ('+a.toFixed(2)+')');break}}
         if(C.balloons.length&&C.balloons.some(b=>!C.pits.some(q=>q.x0>b&&q.x0-b<=320)))bad(tag+': a balloon that is not just before a gap');
@@ -18305,7 +18307,8 @@ run('Hill Climb journey G-HC2',()=>{
       if(D.result!=='win')bad(tag+': the driver without easy driving did not reach the flag ('+Math.round((D.maxX-60)/20)+' m, '+D.crashes+' restarts)');
       if(K.crashes>1)bad(tag+': easy driving restarted '+K.crashes+' times');
       const b=hcBitsOf(K)|hcBitsOf(D)|hcBitsOf(drive(w,i,'careful'));if(b!==7)bad(tag+': no bot won every star ('+b+')');
-      if(K.t>60||D.t>60)bad(tag+': longer than 60 s');
+      // (owner decision 2026-12-02 (longer roads): a drive of Green Meadow still within 60 s; a later world's longer road within 150 s)
+      if(K.t>(w?150:60)||D.t>(w?150:60))bad(tag+': longer than '+(w?150:60)+' s');
       kidCr+=K.crashes;naiveCr+=N.crashes;naiveFail+=N.result!=='win';tk+=K.t;td+=D.t}));
     // HERO-HILL-PLAY (owner decision 2026-12-01: fuel matters, the drive ends when the tank is empty; in the air Gas tips the nose
     // down): a held gas with no help flips less than it did (it lands on its nose and wobbles) but runs the tank dry, which ends the
@@ -18475,7 +18478,8 @@ run('Hill Climb art HERO-HILL',()=>{
   if(!/HART\.bitAt\(R,kd,d\.c,r\*2\)/.test(hill)||!/HART\.turn\(R,'nut',40,40,/.test(hill)||!/function hcCarPic\(/.test(hill))p.push('62-hill.js: bits, bolts and the 2D car should be 1:1 copies');
   // stage 1 has a jump
   // (HERO-HILL-PLAY, owner decision 2026-12-01: every stage's two missions are its hidden stars and its target time)
-  if(!/\['m1','First Hills',\['flag'\],\[\['star'\],\['time',\d+\]\],'day','[^']*\bk\d/.test(hill))p.push('First Hills should have a jump');
+  // (owner decision 2026-12-02 (longer roads): a time mission names a target for each road length: ['time',base,3rd grade,4th-6th])
+  if(!/\['m1','First Hills',\['flag'\],\[\['star'\],\['time',\d+(,\d+)*\]\],'day','[^']*\bk\d/.test(hill))p.push('First Hills should have a jump');
   return{problems:[...new Set(p)].slice(0,40),note:'hillart '+size+' bytes, '+o.things+' kinds of things'};
 });
 
@@ -21486,9 +21490,11 @@ run('HERO-HILL-PLAY Hill Climb: air control, flat landings, fuel, hidden stars, 
     S.garage=keepG;S.grade=keepGr;
     return{bad,note:'first world: '+read+' boosts for the race drives, '+held+' for a held gas, '+rough+' rough landings held'}})()`);
   const p=r.bad;
-  // the words: nothing new is shown; the sentences that wait for the owner are behind HC_NEW_WORDS, which is off
-  if(!/HC_NEW_WORDS=false/.test(hill))p.push('HC_NEW_WORDS should be off');
-  for(const t of ['Gas tips you forward and Brake tips you back','An empty tank ends the drive'])if(!new RegExp('HC_NEW_WORDS\\?[^\\n]{0,160}'+t).test(hill))p.push('the new sentence "'+t+'" should sit behind HC_NEW_WORDS');
+  // the words: the sentences behind HC_NEW_WORDS are on (owner approval 2026-12-02: the owner approved all the Hill Climb words;
+  // the checkpoint line revised to say a broken truck ends the drive too); the hidden-star line names the 3 stars
+  if(!/HC_NEW_WORDS=true/.test(hill))p.push('HC_NEW_WORDS should be on (owner approval 2026-12-02)');
+  if(!hill.includes("star:'find the 3 hidden stars'")||hill.includes("'find the hidden star'"))p.push('the star line should be "find the 3 hidden stars" (owner approval 2026-12-02)');
+  for(const t of ['Gas tips you forward and Brake tips you back','An empty tank or a broken truck ends the drive. Nothing is lost.'])if(!new RegExp('HC_NEW_WORDS\\?[^\\n]{0,160}'+t).test(hill))p.push('the new sentence "'+t+'" should sit behind HC_NEW_WORDS');
   if(/Gas tips you back and Brake tips you forward/.test(hill))p.push('the old air-control sentence is no longer true and should not be shown');
   // the pictures: the full-speed sign has no words; the hidden stars and the clock are in the drive's second row; the pedals' coach
   if(!/\bgosign\(x, w, h, s\)/.test(art)||/fillText/.test(art.slice(art.indexOf('gosign(x, w, h, s)'),art.indexOf('const spr ='))))p.push('the full-speed sign should be a picture without words (HART gosign)');
@@ -21571,7 +21577,9 @@ run('HERO-HILL-GAUGES Hill Climb: two gauges, the why of a knock, the broken-tru
   const rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),hill=rd('js/62-hill.js'),play=rd('js/62d-hill-play.js'),css=rd('css/61b-hill-gauges.css');
   const r=eval(js+`;(()=>{const bad=[],keepG=S.garage,keepV=S.voice,keepC=hcCard;S.garage={};S.voice=false;
     // the gauge: stage drives only, 5 segments, the vehicle's own name as its label while the words are off
-    {const H=hcNew(1,1,{});const e=hcHpEl(H);if((e.match(/<i><b><\\/b><\\/i>/g)||[]).length!==HC_SEG||!e.includes('aria-label="'+VEH.jeep.n+'"'))bad.push('the truck gauge: '+e.slice(0,120));
+    // (owner approval 2026-12-02: the words are on, so the gauge's label is "Your truck"; with them off, the truck's name)
+    {const H=hcNew(1,1,{});const e=hcHpEl(H);if((e.match(/<i><b><\\/b><\\/i>/g)||[]).length!==HC_SEG||!e.includes('aria-label="'+(HC_W2?'Your truck':VEH.jeep.n)+'"'))bad.push('the truck gauge: '+e.slice(0,120));
+      HC_W2=false;if(!hcHpEl(H).includes('aria-label="'+VEH.jeep.n+'"'))bad.push('the truck gauge with the words off: the truck\\'s name');HC_W2=true;
       if(hcHpEl(hcNew(1,null,{}))||hcHpEl(hcNew(1,null,{boss:{n:0}})))bad.push('no truck gauge on a distance drive or a rival run')}
     // the knocks: each kind and what it costs; the pedal held counts with an empty tank too; nothing costs fuel
     {const k=(f,a)=>{const H=hcNew(1,1,{as:a||0});f(H);return[100-hcHp(H),H.fuel]};
@@ -21580,25 +21588,34 @@ run('HERO-HILL-GAUGES Hill Climb: two gauges, the why of a knock, the broken-tru
       const got=[t,sv,sp,hop,bu,dry,nose].map(x=>x[0]).join(),want=[40,40,50,20,10,50,50].join();if(got!==want)bad.push('knock costs (crash, help save, gas landing, gas on a hop, bump, pedal held dry, nose-first on the gas): '+got+' want '+want);
       if([t,sv,sp,hop,bu,nose].some(x=>x[1]!==100))bad.push('a knock should cost no fuel')}
     // the fail cards, words off: only existing words; words on: the owner's sentences
-    hcCard=(H,c)=>c;const H=hcNew(1,1,{});H.bolts=7;
+    // owner approval 2026-12-02: the words are on; the cards with them off are still the existing words
+    hcCard=(H,c)=>c;const H=hcNew(1,1,{});H.bolts=7;if(HC_W2!==true)bad.push('the gauges\\' words should be on (owner approval 2026-12-02)');HC_W2=false;
     const b=hcFailCard(H,'broke',50,300),f=hcFailCard(H,'fuel',50,300);
     if(b.title!=='Oops! Try again!'||b.lines[2][1]!=='Land on both wheels.'||f.title!=='Out of gas!'||!/hc-why brk/.test(b.extra)||!/hc-why dry/.test(f.extra))bad.push('the cards with the words off: '+JSON.stringify([b.title,b.lines[2],f.title]));
     HC_W2=true;const b2=hcFailCard(H,'broke',50,300),f2=hcFailCard(H,'fuel',50,300),tip=hcTipHp(),el=hcHpEl(H);HC_W2=false;
     if(b2.title!=='Your truck needs a fix!'||b2.lines[2][1]!==HC_W2T.broke||f2.lines[2][1]!==HC_W2T.fuel||!tip.includes(HC_W2T.tip)||!/aria-label="Your truck"/.test(el))bad.push('the cards with the words on');
     if(hcTipHp())bad.push('the menu line about the gauges shows only with the words on');
+    // owner approval 2026-12-02: the knock's words show the first 3 times each cause happens to a child (S.garage.pw), then the
+    // picture alone; the count is kept in the save and checked like the other fields
+    HC_W2=true;S.garage={};{const said=[];for(let n=0;n<5;n++)for(const c of['spin','bump','tow'])said.push(hcPwSay(c)?1:0);
+      if(said.join('')!=='111111111000000')bad.push('the knock words: the first 3 times per cause only ('+said.join('')+')');
+      if(JSON.stringify(garageS().pw)!=='{"spin":3,"bump":3,"tow":3}')bad.push('the knock words count is saved: '+JSON.stringify(S.garage.pw))
+      S.garage={pw:{spin:2,bump:'x',zz:1,tow:9}};garageS();if(JSON.stringify(S.garage.pw)!=='{"spin":2}')bad.push('a damaged count is mended: '+JSON.stringify(S.garage.pw));
+      S.garage={pw:[1]};garageS();if('pw' in S.garage)bad.push('a damaged count list is dropped');
+      S.garage={};garageS();if('pw' in S.garage)bad.push('an old save starts with no count (0)')}
     // the preview switch: a *.vercel.app address or this computer with ?hcwords=1, never the Play app or the app's own address
     const pv=(h,q,p)=>hcW2Preview({hostname:h,search:q},p);
     if(!pv('star-school-abc.vercel.app','?hcwords=1')||!pv('localhost','?x=1&hcwords=1'))bad.push('the preview switch should work on a preview');
     if(pv('app.whistlestoplearning.com','?hcwords=1')||pv('star-school-abc.vercel.app','?hcwords=1',true)||pv('andoreza-sudo.github.io','?hcwords=1')||pv('','?hcwords=1')||pv('x.vercel.app','?hcwords=0')||pv('x.vercel.app',''))bad.push('the preview switch must stay off in the app, the Play app and without ?hcwords=1');
     hcCard=keepC;S.garage=keepG;S.voice=keepV;return bad})()`);
   const p=r;
-  if(!/^var HC_W2=false;/m.test(play))p.push('HC_W2 should be off');
+  if(!/^var HC_W2=true;const HC_PW_N=3;/m.test(play))p.push('HC_W2 should be on and the knock words shown 3 times a cause (owner approval 2026-12-02)');
   // the new sentences are only in HC_W2T (62d-hill-play.js) and only shown behind HC_W2
   const W=['Your truck needs a fix!','Too many bumpy landings.','Grab the fuel cans on the way.','Let go of the gas in the air!','Bumpy landing!','Two gauges: fuel to drive'];
   for(const t of W){const n=play.split(t).length-1;if(n!==1)p.push('"'+t+'" should be written once, in HC_W2T ('+n+')');
     for(const f of fs.readdirSync(path.join(SRC,'js')))if(f!=='62d-hill-play.js'&&rd('js/'+f).includes(t))p.push('"'+t+'" is in '+f)}
   for(const u of ['HC_W2T.brokeT','HC_W2T.broke','HC_W2T.fuel','HC_W2T.tip'])if(!new RegExp('HC_W2\\?[^\\n]{0,40}'+u.replace('.','\\.')).test(play))p.push(u+' should be shown only behind HC_W2');
-  if(!/HC_W2&&w\?`<b>/.test(play))p.push('the pop-up\'s words only behind HC_W2');
+  if(!/w=HC_W2&&hcPwSay\(c\)\?HC_W2T\[c\]:''/.test(play))p.push('the pop-up\'s words only behind HC_W2, the first 3 times a cause (owner approval 2026-12-02)');
   // in hillart, nothing per frame: the segments change only when a knock lands (no call from the frame's HUD), tokens only
   if(partOf('61b-hill-gauges.css')!=='hillart'||partOf('62d-hill-play.js')!=='hillart')p.push('the gauges should ship in hillart');
   const hud=hill.slice(hill.indexOf('function hcHud('),hill.indexOf('function hcRivalDraw('));if(/hp|hcHpSet|hcOuch/.test(hud))p.push('the frame\'s HUD should not touch the truck gauge');
@@ -21607,6 +21624,71 @@ run('HERO-HILL-GAUGES Hill Climb: two gauges, the why of a knock, the broken-tru
   const gsz=fs.statSync(path.join(ROOT,'games.'+BUILD_VER+'.js')).size,hsz=fs.statSync(path.join(ROOT,'hillart.'+BUILD_VER+'.js')).size;
   if(gsz>=PART_WARN||hsz>=PART_WARN)p.push('games '+gsz+', hillart '+hsz+' bytes');
   return{problems:p,note:'games '+gsz+' bytes, hillart '+hsz+' bytes'};
+});
+
+// ---- HERO-HILL-LONG (owner decision 2026-12-02, after v210: "As the kids get older, as the game progresses, the tracks need to get
+// longer and maybe a little more difficult"): 4x4 Hill Climb's roads grow world by world (src/js/62e-hill-long.js, hillart: hcLong
+// adds sections of the same pieces after each stage's own road), get harder, and are longer for older children (hcGv: 3rd grade, 4th
+// to 6th); bests and ghosts per length variant, a target time per variant, a repair now and then on the added road, the fuel cans
+// after a checkpoint back on a restart. The young child's pass rates by world: node tools/hill-bots.js --bots --gv 0,1,2.
+run('HERO-HILL-LONG Hill Climb: longer roads by world and grade, harder sections, bests per length, repairs',()=>{
+  const rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),long=rd('js/62e-hill-long.js'),hill=rd('js/62-hill.js');
+  const r=eval(js+`;(()=>{const bad=[],notes=[],keepG=S.garage,keepGr=S.grade;
+    const len=(w,i,gv)=>(hcCourse(HC_ST[w][i],w,null,null,gv).fin)/HC_PX,avg=(w,gv)=>HC_ST[w].reduce((a,_,i)=>a+len(w,i,gv),0)/HC_SPW;
+    // -- lengths: Green Meadow's base roads as they were; then longer world by world, stage 5 longer than stage 1, the Moon 900-1250 m
+    HC_ST[0].forEach((s,i)=>{if(Math.abs(len(0,i,0)-hcPLen(s[5]))>.01)bad.push(s[0]+': Green Meadow keeps its base road')});
+    const A0=HC_ST.map((_,w)=>avg(w,0));for(let w=1;w<A0.length;w++)if(!(A0[w]>A0[w-1]+60))bad.push('world '+w+' should be longer than the one before ('+A0.map(Math.round)+')');
+    HC_ST.forEach((ws,w)=>{if(!(len(w,4,0)>len(w,0,0)))bad.push(HCW[w].n+': stage 5 should be longer than stage 1')});
+    if(!(A0[0]>=280&&A0[0]<=420&&A0[5]>=900&&A0[5]<=1250))bad.push('Green Meadow 280-420 m and the Moon 900-1250 m on average: '+A0.map(Math.round));
+    // -- the grade: Pre-K to 2nd the base road, 3rd about a fifth more, 4th to 6th about a third more; the longer road starts as the base road
+    const g=S.grade;const gvs=[-1,0,1,2,3,4,5,6].map(x=>{S.grade=x;return hcGv()});S.grade=g;if(gvs.join()!=='0,0,0,0,1,2,2,2')bad.push('length variants by grade: '+gvs);
+    HC_ST.forEach((ws,w)=>ws.forEach((s,i)=>{const b=len(w,i,0);for(const[gv,k]of[[1,1.2],[2,1.35]]){const L=len(w,i,gv);if(Math.abs(L/b-k)>.08)bad.push(s[0]+' variant '+gv+': '+Math.round(L)+' m against '+Math.round(b)+' m');
+      const C0=hcCourse(s,w),C=hcCourse(s,w,null,null,gv);for(let x=0;x<C0.fin;x+=10)if(hcH(C,x)!==hcH(C0,x)){bad.push(s[0]+' variant '+gv+' should start as the base road');break}
+      if(C.stars.length+C.looks.length!==3)bad.push(s[0]+' variant '+gv+': three hidden stars')}
+      if(/[SLEGA]/.test(hcLong(s,w,2)))bad.push(s[0]+': the added road has no hidden stars, lookouts, signs or balloons')}));
+    // -- the same road every time (ghosts and best times stay valid)
+    {const a=hcLong(HC_ST[5][4],5,2);for(const k in HC_LCC)delete HC_LCC[k];for(const k in HC_CC)delete HC_CC[k];if(hcLong(HC_ST[5][4],5,2)!==a)bad.push('the added road should be the same when built again')}
+    // -- harder: more jumps and gaps a stage and longer gaps between fuel cans on the added road in later worlds; checkpoints close together
+    // (jumps, gaps, rocks, fords and soft ground a stage: each world's own kinds, so the Moon has no fords or mud; the young child's pass
+    // rates by world are the real measure, tools/hill-bots.js --bots)
+    const feat=w=>HC_ST[w].reduce((a,s,i)=>{const C=hcCourse(s,w);return a+C.kicks.length+C.pits.length+C.rocks.length+C.fords.length+C.soft.length},0)/HC_SPW;
+    const F=HC_ST.map((_,w)=>feat(w)),fa=(a,b)=>(F[a]+F[b])/2;if(!(F.slice(1).every(v=>v>2*F[0])&&fa(3,4)>fa(1,2)&&fa(4,5)>fa(2,3)&&F[5]>fa(1,2)))bad.push('more jumps, gaps and rocks a stage in later worlds: '+F.map(v=>v.toFixed(1)));
+    const fgap=w=>Math.max(...HC_ST[w].map(s=>{const C=hcCourse(s,w),lx=hcPLen(s[5])*HC_PX,f=C.fuel.filter(x=>x>=lx);let m=0;for(let k=1;k<f.length;k++)m=Math.max(m,f[k]-f[k-1]);return m/HC_PX}));
+    const FG=HC_ST.map((_,w)=>fgap(w));if(!(FG[5]>FG[1]+40))bad.push('fuel cans further apart on the Moon than in the desert: '+FG.map(Math.round));
+    HC_ST.forEach((ws,w)=>ws.forEach((s,i)=>{for(const gv of[0,2]){const C=hcCourse(s,w,null,null,gv),lx=hcPLen(s[5])*HC_PX,cp=C.cps.filter(x=>x>=lx-10).concat(C.fin);for(let k=1;k<cp.length;k++)if(cp[k]-cp[k-1]>170*HC_PX){bad.push(s[0]+' variant '+gv+': '+Math.round((cp[k]-cp[k-1])/HC_PX)+' m between checkpoints');break}
+      const fu=C.fuel.filter(x=>x>=lx);if(lx<C.fin-400&&(!fu.length||C.fin-fu[fu.length-1]>190*HC_PX))bad.push(s[0]+' variant '+gv+': a can near the flag');
+      if(s[2][0]=='cargo'&&C.pits.some(p=>p.x0>lx))bad.push(s[0]+': no gaps on a delivery\\'s added road')}}));
+    notes.push('base road by world '+A0.map(Math.round).join('/')+' m, longest variant '+HC_ST.map((_,w)=>Math.round(avg(w,2))).join('/')+' m; jumps, gaps, rocks, fords and soft ground a stage '+F.map(v=>v.toFixed(1)).join('/')+'; longest gap between cans on the added road '+FG.map(Math.round).join('/')+' m');
+    // -- targets: one per variant, longer for longer roads; the race drive under each with time to spare, no help and the longest road
+    HC_ST.forEach((ws,w)=>ws.forEach((s,i)=>{const m=s[3][1];if(m.length!==4||!(m[1]<m[2]&&m[2]<m[3]))bad.push(s[0]+': three target times, base, 3rd grade, 4th-6th: '+m);
+      if(hcTg(m,0)!==m[1]||hcTg(m,2)!==m[3])bad.push('hcTg')}));
+    {S.grade=5;if(hcMisText(HC_ST[1][0][3][1])!=='reach the flag in '+HC_ST[1][0][3][1][3]+' seconds')bad.push('the mission line names the target of the child\\'s road');S.grade=g}
+    // -- the skilled driver: 3 stars on every stage of the longest road with no help (the base road: G-FEEL1)
+    let s3=0;const miss=[];HC_ST.forEach((ws,w)=>ws.forEach((s,i)=>{let b=0;for(const mode of['stars','race']){const H=hcNew(w,i,{as:0,gv:2});while(!H.over&&H.t<400){hcBot(H,mode);hcStep(H,1/120)}b|=hcBitsOf(H)}if(b==7)s3++;else miss.push(s[0]+':'+b)}));
+    if(s3!==30)bad.push('the skilled driver, longest road, no help: 3 stars on '+s3+' of 30 ('+miss.join(' ')+')');
+    // -- bests and ghosts per variant; old saves: Green Meadow's kept, the grown roads' dropped once, the stars kept
+    {S.garage={bolts:5,sv:2,st:{m1:7,d1:3},bt:{m1:13.5,d1:20,'d1~2':40,'m1~3':9,'zz~1':5},gh:{m1:'00000','d1~1':'00000'}};const q=garageS();
+      if(q.bt.m1!==13.5||'d1' in q.bt||'m1~3' in q.bt||'zz~1' in q.bt||'d1' in q.gh||q.gh.m1!=='00000'||q.st.d1!==3||q.rv!==1)bad.push('an old save: '+JSON.stringify([q.bt,q.gh,q.st,q.rv]));
+      q.bt['d1~2']=40;garageS();if(q.bt['d1~2']!==40)bad.push('a variant\\'s best is kept');
+      const H=hcNew(1,0,{gv:2,rec:true});while(!H.over&&H.t<400){hcBot(H,'race');hcStep(H,1/120)}const B=hcBank(H);
+      if(!(q.bt['d1~2']>0)||q.bt['d1~2']===40&&B.tm<40||!q.gh['d1~2']||q.gh['d1~2'].length>2000||q.bt.d1)bad.push('a best on the longest road is kept as its own: '+JSON.stringify(q.bt));
+      const G=q.gh['d1~2'],n=G.length/5;let worst=0;for(let k=0;k<n-1;k++){const p=hcGhostAt(G,k*H.gdt,H.gdt);worst=Math.max(worst,Math.abs(p.x-H.rec[k*3]),Math.abs(p.y-H.rec[k*3+1]))}
+      {const O=hcNew(5,3,{gv:2,rec:true});while(!O.over&&O.t<400){hcBot(O,'race');hcStep(O,1/120)}const g2=hcGhostPack(O.rec,O.gdt/HC_GH_DT),e=hcGhostAt(g2,(g2.length/5-2)*O.gdt,O.gdt);if(!e||Math.abs(e.x-O.rec[O.rec.length-6])>12)bad.push('the Moon\\'s longest road: the ghost reaches the flag')}
+      if(!(H.gdt>HC_GH_DT)||worst>6||n<60)bad.push('the ghost of a long road: '+n+' samples every '+H.gdt+' s, '+worst.toFixed(1)+' px off');
+      const M=hcNew(0,0,{});if(M.gdt!==HC_GH_DT)bad.push('Green Meadow\\'s ghosts keep their 0.15 s step')}
+    // -- the truck mended on the added road (not on the stage's own road), the cans after a checkpoint back after a restart
+    {const H=hcNew(4,2,{as:0}),C=H.C,lx=hcPLen(H.st[5])*HC_PX,on=C.cps.filter(x=>x>=lx+HC_LONG_FIX[4]*HC_PX)[0],off=C.cps.filter(x=>x<lx&&x>60)[0];
+      H.hp=40;H.cp=off;hcCpFix(H);if(H.hp!==40)bad.push('no repair on the stage\\'s own road');H.cp=on;hcCpFix(H);if(H.hp!==100)bad.push('a repair at a checkpoint far enough along the added road');
+      H.hp=40;H.cp=on;hcCpFix(H);if(H.hp!==40)bad.push('one repair a stretch');
+      const k=C.fuel.findIndex(x=>x>=on);H.took.add('f'+k);H.why='flip';hcRespawn(H);if(H.took.has('f'+k))bad.push('a restart at a checkpoint brings back the fuel cans after it')}
+    S.garage=keepG;S.grade=keepGr;return{bad,note:notes.join('; ')}})()`);
+  const p=r.bad;
+  if(partOf('62e-hill-long.js')!=='hillart')p.push('62e-hill-long.js should be in hillart');
+  if(!/owner decision 2026-12-02/.test(long)||/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d/.test(long)||/magic|spell|evolution/i.test(long))p.push('62e-hill-long.js: cite the owner decision; tokens only');
+  if(!/typeof hcLong=='function'\?' '\+hcLong\(st,wi,gv\)/.test(hill))p.push('hcCourse should add the added road');
+  const gsz=fs.statSync(path.join(ROOT,'games.'+BUILD_VER+'.js')).size,hsz=fs.statSync(path.join(ROOT,'hillart.'+BUILD_VER+'.js')).size;
+  if(gsz>=PART_WARN||hsz>=PART_WARN)p.push('games '+gsz+', hillart '+hsz+' bytes');
+  return{problems:p,note:r.note+'; games '+gsz+' bytes, hillart '+hsz+' bytes'};
 });
 
 run('HERO-RALLY Star Rally: first race weather, road maps, pet matrices, sounds, menu, part',()=>{

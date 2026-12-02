@@ -64,6 +64,8 @@ const HCW=[
 const HC_NEED=[0,4,9,15,22,30]; // stars to open each stage world (the Moon: 30 of 75 before it)
 const SOFT={mud:{grip:.38,drag:.996,c:'n3',c2:'n2',label:'MUD'},sand:{grip:.5,drag:.997,c:'y2',c2:'y3',label:'SAND'},ice:{grip:.22,drag:1,c:'c1',c2:'w',label:'ICE'},
   ash:{grip:.45,drag:.996,c:'e3',c2:'e',label:'ASH'},oil:{grip:.24,drag:1,c:'k',c2:'v3',label:'OIL'}};
+// HERO-HILL-LONG (owner decision 2026-12-02, longer roads): a time mission is ['time', base road, 3rd grade, 4th-6th grade] (hcTg; the
+// roads in 62e-hill-long.js), each from the skilled driver's race drive (its slowest at No, Little and Most help, plus 1 s and 3%)
 // a stage: [id, name, goal, missions, weather, pieces]. goal: ['flag'] | ['coins', n] | ['cargo', crates]. missions: [kind, n]:
 // bolts n (in one run), time s (reach the flag in s), flips n, air n (big airs), nocrash (no restarts), crates (all crates), star (the hidden star),
 // stop (G-FEEL1: stop at the lookout, piece L). A hidden star for the star mission sits low in a dip just past a jump (ease off to drop onto it).
@@ -74,36 +76,36 @@ const SOFT={mud:{grip:.38,drag:.996,c:'n3',c2:'n2',label:'MUD'},sand:{grip:.5,dr
 // and a held gas still wins. E marks the jump for the child: a road sign with the gas pedal crossed out, yellow stripes up the
 // ramp, and the gas pedal's own ring while the car is on them (hcEaseAt). A flip starts again at the checkpoint 10 m before the ramp.
 const HC_ST=[
-  [['m1','First Hills',['flag'],[['star'],['time',14]],'day','f12 $5 h30,2.5 f4 S1.6 f6 c E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $5 f12 h36,3.5 f12 L6 f8 c w48,1,4 $8 f6 F h44,5.2 $5 f8 k3 $4 f16 v26,2 $4 f12'],
-   ['m2','Muddy Puddles',['flag'],[['star'],['time',14]],'day','f12 m18 $5 f20 G k3.5 f4 S5.2 f20 c f6 k3 $4 f18 m16 v30,2 $6 f12 L5 f10 u22,4 $5 f8 k3 f16 d26,4 c m14 $5 f8 F E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $6 f12'],
-   ['m3','Over the Pond',['flag'],[['star'],['time',16]],'day','f12 $5 h30,3 f8 b26 $8 f10 c o16 $4 f10 G k3 f4 F4.2 f24 A f2 p4 $4 f12 h40,5 $6 f12 L5 f6 c E f18 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f8 k3.5 f4 S5.2 f20 $5 f10'],
-   ['m4','Farm Delivery',['cargo',3],[['star'],['time',17]],'dusk','f14 $5 h40,3 f10 c w44,1,3 $6 E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f6 b22 $5 f8 h44,4 c F f12 L6 f12 v36,2.5 $6 f10 G k3 f4 S4.2 f18 u22,3 $5 f16'],
-   ['m5','Rolling Rollers',['coins',30],[['star'],['time',18]],'day','f12 $8 w60,1.6,4 $8 c E f18 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 $5 f5 w60,2,4 $8 f8 c G k3.5 f4 S5.2 f20 F h50,5 $6 f12 L5 f8 A f2 p5 $5 f12 w50,1.4,4 $8 f12']],
-  [['d1','Dune Sea',['flag'],[['star'],['time',16]],'day','f12 m24 $5 h50,5 $6 f8 k3 f4 S4.2 f18 h60,6 c m18 $6 f12 L5 f8 w60,2,3 F $6 h50,5 $5 E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 m16 $5 f14'],
-   ['d2','Cactus Canyon',['flag'],[['star'],['time',14]],'day','f12 r3 f10 $5 u26,5 f8 k3.5 f4 S5.2 f20 r2 $4 d26,5 c F $6 f10 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f5 r3 $6 h44,4 f12 L5 f8 r2 $5 f14'],
-   ['d3','Oasis Jumps',['flag'],[['star'],['time',15]],'dust','f6 L5 f6 $5 h32,3 f8 k3 $4 f20 c o18 $5 f12 k4.5 f4 S5.8 f34 F A f2 p6 $4 f12 c $6 h50,5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f12 k3 $4 f22'],
-   ['d4','Camel Post',['cargo',2],[['star'],['time',17]],'dusk','f14 m16 $5 h44,4 f10 c w50,1.4,3 $6 f8 r2 f14 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f6 b24 $5 c F h56,5 $6 f12 L6 f10 m20 v40,3 $5 f8 k3 f4 S4.2 f18'],
-   ['d5','Starry Dunes',['coins',30],[['star'],['time',18]],'night','f12 $6 h46,4 $6 f8 w56,1.8,3 $8 c f10 k3 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 $5 f7 h60,6 $6 F f12 c L5 f6 w60,2,4 $8 f8 k3.5 f4 S5.2 f20 A f2 p5 $5 f12 $6 f8']],
-  [['j1','River Fords',['flag'],[['star'],['time',15]],'day','f12 $5 o14 f10 h40,4 $6 c o20 $5 f8 k3 f4 S4.2 f18 m20 h36,3.5 $5 f8 F o16 $5 f12 L5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 w44,1.4,3 $6 f14'],
-   ['j2','Log Bridges',['flag'],[['star'],['time',15]],'rain','f12 $5 b20 f10 h40,4 c $6 b30 $6 f12 L5 f8 o14 $4 f14 k3.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f7 c F b24 $6 f10 k3 f4 S4.2 f18 h44,4.5 $5 f14'],
-   ['j3','Monkey Hills',['coins',30],[['star'],['time',17]],'day','f12 $8 w70,2.4,4 $8 f8 c h60,7 $6 f8 F w70,2.6,4 $8 c f10 k3.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 $5 f12 L5 f6 k3.5 f4 S5.2 f20 w60,2,4 $8 f14'],
-   ['j4','Banana Run',['cargo',3],[['star'],['time',16]],'dusk','f14 $5 m16 h40,3.5 f10 c o16 $5 f8 k3 f4 S4.2 f18 w50,1.2,4 $6 c F b26 $5 f10 u24,4 m14 $5 f12 L5 f10 d24,4 f10 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f12'],
-   ['j5','Waterfall Climb',['flag'],[['star'],['time',18]],'rain','f12 $5 u30,6 f8 $5 u30,6 f6 c $6 h40,4 f8 F A f2 p6 $4 f12 c u34,7 $5 f10 k3 f4 S4.2 f18 d40,8 $6 f14 L5 f8 o16 $5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f12']],
-  [['s1','Icy Slopes',['flag'],[['star'],['time',12]],'snow','f12 i14 $5 h40,4 f10 i20 $6 f8 k3 f4 S4.2 f18 c w50,1.2,3 $6 i16 f10 F h44,4.5 $5 f14 L5 f8 i22 $5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f12'],
-   ['s2','Frozen Lake',['flag'],[['star'],['time',13]],'day','f12 $5 i40 f32 L5 f8 c $6 h40,4 f8 b20 $4 f6 i30 F f24 k3.5 f4 S5.2 f20 $6 c f6 k3 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f7 i20 h36,3 $5 f14'],
-   ['s3','Snowball Jumps',['coins',30],[['star'],['time',14]],'day','f12 $5 k3.5 $5 f18 k3 f4 S4.2 f18 c h44,4 F $6 f10 k4.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $6 f13 c w50,1.6,3 $8 f12 L5 f6 k4 $5 f18 h40,4 $6 f14'],
-   ['s4','Mountain Post',['cargo',3],[['star'],['time',15]],'snow','f14 $5 u30,5 f10 i14 $5 c h40,4 f10 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 F w44,1.2,3 $6 c b24 $5 u30,5 f8 L5 f10 i16 d30,5 $6 f8 k3 f4 S4.2 f18'],
-   ['s5','Northern Lights',['flag'],[['star'],['time',15]],'night','f12 $5 h44,4 i16 f10 c $6 o14 f8 k3.5 f4 S5.2 f20 A f2 p5 $4 f12 F w50,1.6,3 $6 c f10 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f7 i20 f14 L5 f6 h50,5 $6 f14']],
-  [['v1','Ash Road',['flag'],[['star'],['time',16]],'ash','f12 m20 $5 h44,4.5 f8 r3 $5 c m24 $6 f6 k3 f4 S4.2 f18 w50,1.6,3 F f8 h50,5 $5 r2 f14 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f6 m14 $5 f12 L5 f10'],
-   ['v2','Lava Leaps',['flag'],[['star'],['time',17]],'day','f12 $5 h30,3 f10 L5 f8 A f2 p5 $4 f12 c $5 h40,4 f10 k3.5 f4 S5.2 f20 F c A f2 p6 $4 f22 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f20 A f2 p5 $4 f10 h40,4 $5 f14'],
-   ['v3','Rumble Rocks',['coins',28],[['star'],['time',14]],'day','f12 r4 $5 f8 h40,4 $6 c r3 f10 k3 f4 S4.2 $5 f18 F r4 $6 c w60,2,4 $8 f12 L5 f8 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 r3 $5 f14'],
-   ['v4','Hot Delivery',['cargo',2],[['star'],['time',14]],'dusk','f14 $5 m16 h44,4 f10 c b26 $5 f8 r2 F f12 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 u30,5 $5 c d30,5 m18 f12 L5 f10 k3 f4 S4.2 f18 b20 $5 f16'],
-   ['v5','Crater Rim',['flag'],[['star'],['time',19]],'ash','f12 $5 u36,7 f8 $5 h40,4 c A f2 p6 $4 f12 F u40,8 $6 f10 k3.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f9 c f8 L5 f6 d40,8 r3 $5 f10 k3.5 f4 S5.2 f20 w50,1.8,3 $6 f14']],
-  [['o1','Moon Walk',['flag'],[['star'],['time',16]],'day','f12 $5 h50,4 $5 f10 k3 f12 S8 f30 w60,2,3 $6 c F h60,6 $6 f18 L5 f10 r3 $5 f18 k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f14'],
-   ['o2','Crater Hops',['flag'],[['star'],['time',15]],'day','f12 $5 f6 p6 $4 f14 c h50,5 $5 p7 $4 f24 L5 f12 F c k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f24 k3 f12 S8 f36 p6 $4 f20'],
-   ['o3','Space Rocks',['coins',25],[['star'],['time',17]],'day','f6 L5 f6 r3 $5 f10 k3 f12 S8 $6 f30 c w70,2.4,3 $8 F r4 $5 c k4 $6 f34 h60,6 $6 f18 k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f14'],
-   ['o4','Moon Base Post',['cargo',3],[['star'],['time',18]],'day','f14 $5 h50,4 f8 L5 f10 c f8 k3 f12 S8 f30 p6 $4 f14 r3 F $5 c w60,2,3 $6 f14 k3 f1 d3,1.5 S0.5 d2,1 f1 u5,2.5 f32 p5 $4 f20'],
-   ['o5','Earthrise',['flag'],[['star'],['time',18]],'day','f24 $5 k3 f12 S8 $5 f30 c h60,7 $6 p7 $4 f14 F c u40,7 $5 f12 k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f16 c f8 L5 f6 d40,7 p6 $4 f10 w50,2,3 $6 f14']]];
+  [['m1','First Hills',['flag'],[['star'],['time',14,18,19]],'day','f12 $5 h30,2.5 f4 S1.6 f6 c E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $5 f12 h36,3.5 f12 L6 f8 c w48,1,4 $8 f6 F h44,5.2 $5 f8 k3 $4 f16 v26,2 $4 f12'],
+   ['m2','Muddy Puddles',['flag'],[['star'],['time',14,16,18]],'day','f12 m18 $5 f20 G k3.5 f4 S5.2 f20 c f6 k3 $4 f18 m16 v30,2 $6 f12 L5 f10 u22,4 $5 f8 k3 f16 d26,4 c m14 $5 f8 F E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $6 f12'],
+   ['m3','Over the Pond',['flag'],[['star'],['time',16,19,21]],'day','f12 $5 h30,3 f8 b26 $8 f10 c o16 $4 f10 G k3 f4 F4.2 f24 A f2 p4 $4 f12 h40,5 $6 f12 L5 f6 c E f18 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f8 k3.5 f4 S5.2 f20 $5 f10'],
+   ['m4','Farm Delivery',['cargo',3],[['star'],['time',17,21,23]],'dusk','f14 $5 h40,3 f10 c w44,1,3 $6 E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f6 b22 $5 f8 h44,4 c F f12 L6 f12 v36,2.5 $6 f10 G k3 f4 S4.2 f18 u22,3 $5 f16'],
+   ['m5','Rolling Rollers',['coins',30],[['star'],['time',18,19,23]],'day','f12 $8 w60,1.6,4 $8 c E f18 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 $5 f5 w60,2,4 $8 f8 c G k3.5 f4 S5.2 f20 F h50,5 $6 f12 L5 f8 A f2 p5 $5 f12 w50,1.4,4 $8 f12']],
+  [['d1','Dune Sea',['flag'],[['star'],['time',25,30,33]],'day','f12 m24 $5 h50,5 $6 f8 k3 f4 S4.2 f18 h60,6 c m18 $6 f12 L5 f8 w60,2,3 F $6 h50,5 $5 E f18 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 m16 $5 f14'],
+   ['d2','Cactus Canyon',['flag'],[['star'],['time',21,25,31]],'day','f12 r3 f10 $5 u26,5 f8 k3.5 f4 S5.2 f20 r2 $4 d26,5 c F $6 f10 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f5 r3 $6 h44,4 f12 L5 f8 r2 $5 f14'],
+   ['d3','Oasis Jumps',['flag'],[['star'],['time',24,29,33]],'dust','f6 L5 f6 $5 h32,3 f8 k3 $4 f20 c o18 $5 f12 k4.5 f4 S5.8 f34 F A f2 p6 $4 f12 c $6 h50,5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f12 k3 $4 f22'],
+   ['d4','Camel Post',['cargo',2],[['star'],['time',25,30,39]],'dusk','f14 m16 $5 h44,4 f10 c w50,1.4,3 $6 f8 r2 f14 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f6 b24 $5 c F h56,5 $6 f12 L6 f10 m20 v40,3 $5 f8 k3 f4 S4.2 f18'],
+   ['d5','Starry Dunes',['coins',30],[['star'],['time',26,31,34]],'night','f12 $6 h46,4 $6 f8 w56,1.8,3 $8 c f10 k3 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 $5 f7 h60,6 $6 F f12 c L5 f6 w60,2,4 $8 f8 k3.5 f4 S5.2 f20 A f2 p5 $5 f12 $6 f8']],
+  [['j1','River Fords',['flag'],[['star'],['time',30,37,41]],'day','f12 $5 o14 f10 h40,4 $6 c o20 $5 f8 k3 f4 S4.2 f18 m20 h36,3.5 $5 f8 F o16 $5 f12 L5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 w44,1.4,3 $6 f14'],
+   ['j2','Log Bridges',['flag'],[['star'],['time',30,38,41]],'rain','f12 $5 b20 f10 h40,4 c $6 b30 $6 f12 L5 f8 o14 $4 f14 k3.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f7 c F b24 $6 f10 k3 f4 S4.2 f18 h44,4.5 $5 f14'],
+   ['j3','Monkey Hills',['coins',30],[['star'],['time',31,40,44]],'day','f12 $8 w70,2.4,4 $8 f8 c h60,7 $6 f8 F w70,2.6,4 $8 c f10 k3.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 $5 f12 L5 f6 k3.5 f4 S5.2 f20 w60,2,4 $8 f14'],
+   ['j4','Banana Run',['cargo',3],[['star'],['time',36,44,49]],'dusk','f14 $5 m16 h40,3.5 f10 c o16 $5 f8 k3 f4 S4.2 f18 w50,1.2,4 $6 c F b26 $5 f10 u24,4 m14 $5 f12 L5 f10 d24,4 f10 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 f12'],
+   ['j5','Waterfall Climb',['flag'],[['star'],['time',33,39,43]],'rain','f12 $5 u30,6 f8 $5 u30,6 f6 c $6 h40,4 f8 F A f2 p6 $4 f12 c u34,7 $5 f10 k3 f4 S4.2 f18 d40,8 $6 f14 L5 f8 o16 $5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f12']],
+  [['s1','Icy Slopes',['flag'],[['star'],['time',34,41,47]],'snow','f12 i14 $5 h40,4 f10 i20 $6 f8 k3 f4 S4.2 f18 c w50,1.2,3 $6 i16 f10 F h44,4.5 $5 f14 L5 f8 i22 $5 f10 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f12'],
+   ['s2','Frozen Lake',['flag'],[['star'],['time',41,48,53]],'day','f12 $5 i40 f32 L5 f8 c $6 h40,4 f8 b20 $4 f6 i30 F f24 k3.5 f4 S5.2 f20 $6 c f6 k3 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f7 i20 h36,3 $5 f14'],
+   ['s3','Snowball Jumps',['coins',30],[['star'],['time',37,47,53]],'day','f12 $5 k3.5 $5 f18 k3 f4 S4.2 f18 c h44,4 F $6 f10 k4.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 $6 f13 c w50,1.6,3 $8 f12 L5 f6 k4 $5 f18 h40,4 $6 f14'],
+   ['s4','Mountain Post',['cargo',3],[['star'],['time',38,47,53]],'snow','f14 $5 u30,5 f10 i14 $5 c h40,4 f10 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 F w44,1.2,3 $6 c b24 $5 u30,5 f8 L5 f10 i16 d30,5 $6 f8 k3 f4 S4.2 f18'],
+   ['s5','Northern Lights',['flag'],[['star'],['time',39,46,50]],'night','f12 $5 h44,4 i16 f10 c $6 o14 f8 k3.5 f4 S5.2 f20 A f2 p5 $4 f12 F w50,1.6,3 $6 c f10 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f7 i20 f14 L5 f6 h50,5 $6 f14']],
+  [['v1','Ash Road',['flag'],[['star'],['time',47,55,59]],'ash','f12 m20 $5 h44,4.5 f8 r3 $5 c m24 $6 f6 k3 f4 S4.2 f18 w50,1.6,3 F f8 h50,5 $5 r2 f14 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f6 m14 $5 f12 L5 f10'],
+   ['v2','Lava Leaps',['flag'],[['star'],['time',43,51,56]],'day','f12 $5 h30,3 f10 L5 f8 A f2 p5 $4 f12 c $5 h40,4 f10 k3.5 f4 S5.2 f20 F c A f2 p6 $4 f22 k3 d3,1.5 S0.5 d2,1 f1 u5,2.5 f20 A f2 p5 $4 f10 h40,4 $5 f14'],
+   ['v3','Rumble Rocks',['coins',28],[['star'],['time',45,53,59]],'day','f12 r4 $5 f8 h40,4 $6 c r3 f10 k3 f4 S4.2 $5 f18 F r4 $6 c w60,2,4 $8 f12 L5 f8 k2.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 r3 $5 f14'],
+   ['v4','Hot Delivery',['cargo',2],[['star'],['time',49,58,66]],'dusk','f14 $5 m16 h44,4 f10 c b26 $5 f8 r2 F f12 k2.5 d3,1.5 S0.5 d2,1 f1 u5,2.5 u30,5 $5 c d30,5 m18 f12 L5 f10 k3 f4 S4.2 f18 b20 $5 f16'],
+   ['v5','Crater Rim',['flag'],[['star'],['time',44,51,59]],'ash','f12 $5 u36,7 f8 $5 h40,4 c A f2 p6 $4 f12 F u40,8 $6 f10 k3.5 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f9 c f8 L5 f6 d40,8 r3 $5 f10 k3.5 f4 S5.2 f20 w50,1.8,3 $6 f14']],
+  [['o1','Moon Walk',['flag'],[['star'],['time',47,57,65]],'day','f12 $5 h50,4 $5 f10 k3 f12 S8 f30 w60,2,3 $6 c F h60,6 $6 f18 L5 f10 r3 $5 f18 k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f14'],
+   ['o2','Crater Hops',['flag'],[['star'],['time',51,63,68]],'day','f12 $5 f6 p6 $4 f14 c h50,5 $5 p7 $4 f24 L5 f12 F c k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f24 k3 f12 S8 f36 p6 $4 f20'],
+   ['o3','Space Rocks',['coins',25],[['star'],['time',57,66,74]],'day','f6 L5 f6 r3 $5 f10 k3 f12 S8 $6 f30 c w70,2.4,3 $8 F r4 $5 c k4 $6 f34 h60,6 $6 f18 k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f14'],
+   ['o4','Moon Base Post',['cargo',3],[['star'],['time',50,60,67]],'day','f14 $5 h50,4 f8 L5 f10 c f8 k3 f12 S8 f30 p6 $4 f14 r3 F $5 c w60,2,3 $6 f14 k3 f1 d3,1.5 S0.5 d2,1 f1 u5,2.5 f32 p5 $4 f20'],
+   ['o5','Earthrise',['flag'],[['star'],['time',52,63,72]],'day','f24 $5 k3 f12 S8 $5 f30 c h60,7 $6 p7 $4 f14 F c u40,7 $5 f12 k3 f1 d3,1.5 S0.5 d2,1 F0.6 f1 u5,2.5 f16 c f8 L5 f6 d40,7 p6 $4 f10 w50,2,3 $6 f14']]];
 const HC_SPW=5; // stages per world
 const hcStage=id=>{for(let w=0;w<HC_ST.length;w++){const i=HC_ST[w].findIndex(s=>s[0]==id);if(i>=0)return{w,i,s:HC_ST[w][i]}}return null};
 
@@ -146,7 +148,9 @@ function garageS(){const g=S.garage||(S.garage={});
   // HERO-HILL-PLAY: an older save keeps each first star and its star count as a key (os); sv 2: the new stars (62d-hill-play.js)
   if(g.sv!==2){let n=0;for(const k of Object.keys(g.st)){n+=hcBits(g.st[k]);g.st[k]=1}if(n>0)g.os=Math.max(g.os>0?Math.floor(g.os):0,n);g.sv=2}
   if(g.os!=null&&!(g.os>=1&&g.os<=90&&Number.isInteger(g.os)))delete g.os;
-  for(const f of['bt','gh']){if(!g[f]||typeof g[f]!='object'||Array.isArray(g[f]))g[f]={};for(const k of Object.keys(g[f])){const v=g[f][k];if(!hcStage(k)||(f=='bt'?!(v>0&&v<1e4):typeof v!='string'||v.length>1500||v.length%5))delete g[f][k]}}
+  // HERO-HILL-LONG (owner decision 2026-12-02, longer roads): bests and ghosts per length variant (hcBk: 'd1', 'd1~1', 'd1~2'); the
+  // roads after Green Meadow grew, so their older bests and ghosts go once (rv 1); a ghost holds up to 400 samples
+  for(const f of['bt','gh']){if(!g[f]||typeof g[f]!='object'||Array.isArray(g[f]))g[f]={};for(const k of Object.keys(g[f])){const v=g[f][k],q=/^([a-z]\d)(~[12])?$/.exec(k),t=q&&hcStage(q[1]);if(!t||(g.rv!==1&&t.w>0)||(f=='bt'?!(v>0&&v<1e4):typeof v!='string'||v.length>2000||v.length%5))delete g[f][k]}}g.rv=1;
   // old missions (v155 and before): a mission done but not claimed pays its bolts once; missions are per stage now
   if(Array.isArray(g.missions)){for(const m of g.missions)if(m&&m.done&&m.r>0)g.bolts+=Math.floor(m.r);g.missions=[]}
   if(g.easy!==true&&g.easy!==false)delete g.easy;
@@ -161,9 +165,13 @@ function garageS(){const g=S.garage||(S.garage={});
   if(typeof g.day!='string')delete g.day;
   // G-MOVES: hop (1 once the Hop's card was seen), bs (the rival runs: {worldId: {n: runs not won, w: wins}})
   if(g.hop!==1)delete g.hop;
+  // owner approval 2026-12-02: pw {spin|bump|tow: 1-3}, how often the knock's words were shown (62d-hill-play.js hcPwSay)
+  if(g.pw!=null){if(typeof g.pw!='object'||Array.isArray(g.pw))delete g.pw;else for(const k of Object.keys(g.pw))if(!/^(spin|bump|tow)$/.test(k)||!(g.pw[k]>=1&&g.pw[k]<=3&&Number.isInteger(g.pw[k])))delete g.pw[k]}
   g.bs=GH.bossRec(g.bs,k=>HC_BOSS.some((_,w)=>HCW[w].id===k));
   return g}
 const hcBits=n=>(n&1)+(n>>1&1)+(n>>2&1);
+// HERO-HILL-LONG: a drive's key for bests and ghosts (its length variant), a time mission's target for a variant (the child's own)
+const hcBk=H=>H.st[0]+(H.gv?'~'+H.gv:''),hcTg=(m,gv=typeof hcGv=='function'?hcGv():0)=>m[1+gv]||m[1];
 const hcStars=id=>hcBits((garageS().st[id])||0);
 const hcWStars=w=>HC_ST[w].reduce((a,s)=>a+hcStars(s[0]),0);
 const hcTot=()=>HC_ST.reduce((a,_,w)=>a+hcWStars(w),0);
@@ -191,7 +199,7 @@ const HC_AS=[{air:1,lift:1,lvl:0,free:0,band:0,wh:0,tc:0,soft:0,ball:0,save:0,bu
   {air:.95,lift:.85,lvl:0,free:.15,wait:.3,lg:6,look:.3,band:.25,wh:.01,tc:.5,soft:130,ball:1,save:1,burn:.9,airb:3,rough:.9},
   {air:.9,lift:.6,lvl:0,free:.2,wait:.3,lg:7,look:.3,band:.2,wh:.02,tc:1,soft:200,ball:1,save:1,burn:.85,airb:3,rough:.8}];
 // HERO-HILL-PLAY (owner decision 2026-12-01): the drive needs skill; the rules these numbers set are told in 62d-hill-play.js
-const HC_TIP=-1,HC_FLAT=.2,HC_ROUGH=.35,HC_WOB=.5,HC_BOOST=1.4,HC_BV=1.5,HC_BA=1.8,HC_LAND_AIR=.3,HC_TANK=10,HC_VMAX=1100,HC_GH_DT=.15,HC_NEW_WORDS=false; // HC_NEW_WORDS: the sentences that wait for the owner's yes (docs/PROGRESS.md HERO-HILL-PLAY "Needs approval"); off: existing words only
+const HC_TIP=-1,HC_FLAT=.2,HC_ROUGH=.35,HC_WOB=.5,HC_BOOST=1.4,HC_BV=1.5,HC_BA=1.8,HC_LAND_AIR=.3,HC_TANK=10,HC_VMAX=1100,HC_GH_DT=.15,HC_NEW_WORDS=true; // HC_NEW_WORDS: the sentences of HERO-HILL-PLAY, on (owner approval 2026-12-02)
 const HC_AS_DOWN=9,HC_AS_CR=3,HC_AS_RS=2;
 const hcAsN=v=>Math.max(0,Math.min(3,Math.round(+v||0)));
 // the grown-ups choice: 'auto' or 0-3
@@ -220,8 +228,8 @@ function hcNextGoal(){
   if(m)return{w:m.w,i:m.i,t:`Win every star: ${hcMisText(m.s[3][m.k])} on ${m.s[1]}.`};
   return{w:0,i:null,t:`Every star won! Try a distance drive and beat your best.`}}
 const hcGoalText=s=>s[2][0]=='coins'?`collect ${s[2][1]} bolts and reach the flag`:s[2][0]=='cargo'?`carry ${s[2][1]} crates to the flag`:'reach the flag';
-const hcMisText=m=>({bolts:`collect ${m[1]} bolts`,time:`reach the flag in ${m[1]} seconds`,flips:m[1]>1?`do ${m[1]} flips`:'do a flip',air:m[1]>1?`get big air ${m[1]} times`:'get big air',perfect:m[1]>1?`land ${m[1]} jumps on both wheels`:'land a jump on both wheels',
-  nocrash:'finish with no restarts',crates:'keep every crate on',star:'find the hidden star',stop:'stop at the lookout sign'})[m[0]]||'';
+const hcMisText=m=>({bolts:`collect ${m[1]} bolts`,time:`reach the flag in ${hcTg(m)} seconds`,flips:m[1]>1?`do ${m[1]} flips`:'do a flip',air:m[1]>1?`get big air ${m[1]} times`:'get big air',perfect:m[1]>1?`land ${m[1]} jumps on both wheels`:'land a jump on both wheels',
+  nocrash:'finish with no restarts',crates:'keep every crate on',star:'find the 3 hidden stars',stop:'stop at the lookout sign'})[m[0]]||'';
 const HC_MIC={bolts:'nut',time:'timer',flips:'rotate',air:'arrow-up',perfect:'check-circle',nocrash:'heart',crates:'gift',star:'star',stop:'eye'};
 const HC_GIC={flag:'go',coins:'nut',cargo:'gift'};
 // G-HC3 (R-03 A2): garage level 2 opens with stars; the next thing to save for (the cheapest thing not bought yet: a vehicle, an
@@ -339,11 +347,12 @@ function hcMusic(H){const a=typeof AC!='undefined'&&AC;
 const HC_PX=20,HC_CC={};
 function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
 const hcParse=s=>s.trim().split(/\s+/).map(t=>{const m=t.match(/^([a-zA-Z$>])([\d.,]*)$/);return m?[m[1],...(m[2]?m[2].split(',').map(Number):[])]:null}).filter(Boolean);
-function hcCourse(st,wi,endless,ekey){const key=endless?ekey||'E'+wi:st[0];if(HC_CC[key])return HC_CC[key];
+function hcCourse(st,wi,endless,ekey,gv){const key=endless?ekey||'E'+wi:st[0]+(gv?'~'+gv:'');if(HC_CC[key])return HC_CC[key];
   const W=HCW[wi],h=[0],C={key,w:wi,pits:[],fords:[],bridges:[],soft:[],rocks:[],kicks:[],cps:[60],coins:[],fuel:[],fuelH:[],balloons:[],stars:[],pads:[],looks:[],eases:[],gos:[],fin:null};let y=0;
   const X=()=>(h.length-1)*10,add=(n,f)=>{const y0=y;for(let i=1;i<=n;i++){y=f(i/n,y0);h.push(y)}y=h[h.length-1]};
   const cosE=t=>(1-Math.cos(Math.PI*t))/2;
-  for(const [k,a=0,b=0,c=1] of hcParse(endless||st[5])){const n=Math.max(1,Math.round(a*2)),H=b*HC_PX;
+  for(const [k,a=0,b=0,c=1] of hcParse(endless||st[5]+(typeof hcLong=='function'?' '+hcLong(st,wi,gv):''))){ // HERO-HILL-LONG: the added road (62e-hill-long.js)
+   const n=Math.max(1,Math.round(a*2)),H=b*HC_PX;
     if(k=='f')add(n,(t,y0)=>y0);
     else if(k=='u')add(n,(t,y0)=>y0+H*cosE(t));
     else if(k=='d')add(n,(t,y0)=>y0-H*cosE(t));
@@ -388,33 +397,14 @@ const hcSlopeL=(C,x,d=40)=>Math.atan((hcHL(C,x+d)-hcHL(C,x-d))/(2*d));
 const hcPitAt=(C,x)=>C.fl[hcIx(C,x)]&1?C.pits.find(p=>x>=p.x0-10&&x<=p.x1+10):null;
 const hcFordAt=(C,x)=>C.fl[hcIx(C,x)]&2?C.fords.find(p=>x>=p.x0&&x<=p.x1):null;
 const hcSoftAt=(C,x)=>{const k=C.sk[hcIx(C,x)];return k?SOFT[HC_SK[k]]:null};
-// the distance drive: 4 km of seeded pieces per world, harder as it goes, fuel cans further apart, a checkpoint every 100 m
-// seed: 0 the old fixed road, else the day's road (hcSeed); tw: today's twist (jumps: more ramps and gaps, bolts: twice the bolts,
-// fuel: cans closer together); the same seed and twist always build the same road
-function hcEndless(wi,seed=0,tw=''){const key='E'+wi+(seed||tw?'/'+seed+'/'+tw:'');if(HC_CC[key])return HC_CC[key];const W=HCW[wi],r=rng(seed?seed:4242+wi*977),p=['f16 $5'];let d=16,nf=110,nc=100;
-  const R=(a,b)=>a+r()*(b-a),jumps=tw=='jumps',fuel=tw=='fuel',nb=tw=='bolts'?2:1;
-  while(d<4000){const lv=Math.min(1,d/2500);let t=r(),s,L;
-    if(jumps&&t>=.68&&r()<.5)t=.52+r()*.16;
-    if(d>=nc){p.push('c');nc+=100}
-    if(d>=nf){p.push('F');nf+=fuel?60+d*.03:120+d*.07}
-    if(t<.28){L=Math.round(R(30,60));s=`h${L},${R(2,3.5+lv*3).toFixed(1)}`}
-    else if(t<.42){L=Math.round(R(40,70));s=`w${L},${R(1,1.6+lv).toFixed(1)},${Math.round(R(2,4))}`}
-    else if(t<.52){L=Math.round(R(26,40));s=`${r()<.5?'u':'d'}${L},${R(2,3+lv*3).toFixed(1)}`}
-    else if(t<.6){s=`k${R(2.5,3+lv).toFixed(1)}`;L=12}
-    else if(t<.68&&d>150){s=`p${Math.round(R(4,5+lv*2))}`;L=16}
-    else if(t<.74){s=`r${Math.round(R(2,4))}`;L=24}
-    else if(t<.84&&W.soft){L=Math.round(R(16,30));s=`m${L} f${L}`}
-    else if(t<.9&&W.pit=='water'){L=Math.round(R(14,24));s=r()<.5?`b${L}`:`o${L}`}
-    else{L=Math.round(R(8,18));s='f'+L}
-    p.push(s,'$'+Math.round(R(3,6))*nb,'f'+Math.round(R(6,12)));d+=L+9}
-  const C=hcCourse(null,wi,p.join(' '),key);C.endless=1;return C}
+// the distance drive (hcEndless): 62e-hill-long.js, in hillart (HERO-HILL-LONG: games is at its 400 KB warning)
 
 /* ---- the simulation (no page needed): hcNew makes a run, hcStep moves it 1/120 s ---- */
 // o: veh, up (upgrades), as (driving help 0-3; G-FEEL1) or easy (true: as 3, the old switch), auto (Auto may turn the help up during the drive), ui (true: messages, sounds and the end card), paint; G-HC3: seed (the day's road of a distance
 // drive), day (today's drive, hcDay: its road, twist and gold flag)
-function hcNew(wi,si,o={}){const st=o.boss?hcBossSt(wi):si==null?null:HC_ST[wi][si],day=st?null:o.day||null,C=st?hcCourse(st,wi):day?hcEndless(wi,day.seed,day.tw):hcEndless(wi,o.seed||0),sp=hcSpec(o.veh||'jeep',o.up),x0=60,
+function hcNew(wi,si,o={}){const st=o.boss?hcBossSt(wi):si==null?null:HC_ST[wi][si],day=st?null:o.day||null,C=st?hcCourse(st,wi,null,null,o.boss?0:o.gv|0):day?hcEndless(wi,day.seed,day.tw):hcEndless(wi,o.seed||0),sp=hcSpec(o.veh||'jeep',o.up),x0=60,
   y1=hcH(C,x0)+sp.R+2,y2=hcH(C,x0+sp.L)+sp.R+2,crates=st&&st[2][0]=='cargo'?st[2][1]:0,as=hcAsN(o.as!=null?o.as:o.easy?3:0);
-  return Object.assign(sp,{wi,w:HCW[wi].id,st,si,C,veh:o.veh||'jeep',as,A:hcAsOf(o.boss,as),auto:!!o.auto,asUp:0,cpCr:0,saves:HC_AS[as].save,saved:0,stopT:0,stopped:false,easy:as>=2,ui:!!o.ui,tankSec:st&&!o.boss?sp.tankSt:sp.tankSec*(st?1.5:1),fuel:100,starN:0,starNeed:C.stars.length+C.looks.length,rough:0,boosts:0,wobT:0,rec:o.rec?[]:null,recT:0,
+  return Object.assign(sp,{wi,w:HCW[wi].id,st,si,C,gv:o.boss?0:o.gv|0,gdt:HC_GH_DT*Math.max(1,Math.ceil((C.fin||0)/8400)),veh:o.veh||'jeep',as,A:hcAsOf(o.boss,as),auto:!!o.auto,asUp:0,cpCr:0,saves:HC_AS[as].save,saved:0,stopT:0,stopped:false,easy:as>=2,ui:!!o.ui,tankSec:st&&!o.boss?sp.tankSt:sp.tankSec*(st?1.5:1),fuel:100,starN:0,starNeed:C.stars.length+C.looks.length,rough:0,boosts:0,wobT:0,rec:o.rec?[]:null,recT:0,
     w1:{x:x0,y:y1,px:x0,py:y1,rot:0,g:true},w2:{x:x0+sp.L,y:y2,px:x0+sp.L,py:y2,rot:0,g:true},gas:false,brake:false,
     t0:o.ui?1:0,bolts:0,maxX:x0,cp:x0,cpi:0,cpCrates:crates,crates,crates0:crates,crashT:0,safeT:0,stuckT:0,lockT:o.ui?1:0,over:false,result:null,
     took:new Set(),ci:0,t:0,air:0,airRot:0,lastAng:Math.atan2(y2-y1,sp.L),flips:0,perfect:0,airs:0,wheelieT:0,wheelies:0,crashes:0,
@@ -427,7 +417,7 @@ const hcAV=H=>{let d=hcAng(H)-Math.atan2(H.w2.py-H.w1.py,H.w2.px-H.w1.px);if(d>M
 const hcWrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,ui=H.ui;
   H.t+=dt;if(H.sq)H.sq=Math.max(0,H.sq-dt/.14);H.bobV+=(-H.bob*260-H.bobV*(14+H.susp*4))*dt;H.bob+=H.bobV*dt;
-  if(H.rec&&H.t>=H.recT&&H.rec.length<720){H.recT+=HC_GH_DT;H.rec.push((H.w1.x+H.w2.x)/2,(H.w1.y+H.w2.y)/2,hcAng(H))}
+  if(H.rec&&H.t>=H.recT&&H.rec.length<1200){H.recT+=H.gdt;H.rec.push((H.w1.x+H.w2.x)/2,(H.w1.y+H.w2.y)/2,hcAng(H))}
   if(H.wobT>0)H.wobT-=dt;
   if(H.boss){H.boss.x=hcRivalX(H);if(!H.boss.lost&&H.boss.x>=C.fin){H.boss.lost=true;if(ui){hcMsg(`${HC_BOSS[H.wi][0]} is at the flag! Keep going!`,2200)}}} // G-MOVES
   if(H.crashT>0){H.crashT-=dt;hcParts(H,dt);if(H.crashT<=0&&!hcDry(H))hcRespawn(H);return}
@@ -501,7 +491,7 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
   if(C.fin!=null&&cx>=C.fin){H.over=true;H.result='win';return}
   if(ui&&H.best>20&&!H.passedBest&&(cx-60)/20>H.best){H.passedBest=true;hcPop('New record!');SFX.fanfare()}
   // checkpoints: a flip or an empty tank starts again here (crates as they were)
-  while(H.cpi+1<C.cps.length&&cx>=C.cps[H.cpi+1]){H.cpi++;H.cp=C.cps[H.cpi];H.cpCrates=Math.max(1,H.crates);H.saves=A.save;H.cpCr=0;
+  while(H.cpi+1<C.cps.length&&cx>=C.cps[H.cpi+1]){H.cpi++;H.cp=C.cps[H.cpi];H.cpCrates=Math.max(1,H.crates);H.saves=A.save;H.cpCr=0;if(typeof hcCpFix=='function')hcCpFix(H);
     if(C.endless)H.bolts+=5;if(ui){HSND.cp(H.cpi);hcMsg(C.endless?`${Math.round((H.cp-60)/20)} m! Plus 5 bolts`:'Checkpoint! A flip starts again here.',1600)}}
   for(let k=0;k<C.fuel.length;k++){const fx=C.fuel[k],fh=C.fuelH[k];if(Math.abs(fx-cx)<60&&(!fh||Math.abs(hcH(C,fx)+fh*HC_PX-cy)<60)&&!H.took.has('f'+k)){H.took.add('f'+k);H.fuel=100;if(ui){HSND.fuel();hcPop('Full tank!')}}}
   if(A.ball)for(let k=0;k<C.balloons.length;k++){const bx=C.balloons[k];if(Math.abs(bx-cx)<70&&!H.took.has('a'+k)&&H.crashT<=0){H.took.add('a'+k);H.ballT=2.6;if(ui){HSND.balloon();hcPop('Balloons! Float over!')}}}
@@ -567,17 +557,19 @@ function hcRespawn(H){const R=H.R,x=H.cp,C=H.C,y=hcH(C,x)+R+4,y2=hcH(C,x+H.L)+R+
   H.stuckT=0;H.safeT=1.2;H.air=0;H.airRot=0;H.wasAir=false;H.lastAng=Math.atan2(y2-y,H.L);H.ballT=0;H.boostT=0;H.bob=0;H.bobV=0;
   if(!hcRun(H)&&(H.why=='fuel'||H.fuel<30))H.fuel=H.why=='fuel'?100:30;if(H.crates0)H.crates=Math.max(H.crates,H.cpCrates);H.why='';
   // a balloon used before this checkpoint can be taken again
-  for(let k=0;k<C.balloons.length;k++)if(C.balloons[k]>x)H.took.delete('a'+k)}
+  for(let k=0;k<C.balloons.length;k++)if(C.balloons[k]>x)H.took.delete('a'+k);
+  // HERO-HILL-LONG (owner decision 2026-12-02, longer roads): and the fuel cans after it come back (a restart never strands a truck with the cans behind it)
+  for(let k=0;k<C.fuel.length;k++)if(C.fuel[k]>=x)H.took.delete('f'+k)}
 // the result of a finished stage: bits (1 goal, 2 mission 1, 4 mission 2)
 function hcBitsOf(H){const s=H.st;if(!s||H.result!='win')return 0;const g=s[2];let b=0;
   if(g[0]=='flag'||(g[0]=='coins'&&H.bolts>=g[1])||(g[0]=='cargo'&&H.crates>=1))b|=1;
-  s[3].forEach((m,k)=>{const ok={bolts:H.bolts>=m[1],time:H.t-(H.t0||0)<=m[1],flips:H.flips>=m[1],air:H.airs>=m[1],perfect:H.perfect>=m[1],nocrash:H.crashes==0,crates:H.crates0>0&&H.crates==H.crates0,star:H.gotStar,stop:H.stopped}[m[0]];if(ok)b|=2<<k});
+  s[3].forEach((m,k)=>{const ok={bolts:H.bolts>=m[1],time:H.t-(H.t0||0)<=hcTg(m,H.gv),flips:H.flips>=m[1],air:H.airs>=m[1],perfect:H.perfect>=m[1],nocrash:H.crashes==0,crates:H.crates0>0&&H.crates==H.crates0,star:H.gotStar,stop:H.stopped}[m[0]];if(ok)b|=2<<k});
   return b}
 // save a finished stage: new stars pay bolts (more in later worlds); returns {bits, old, gain, opened: [lines]}
 function hcBank(H){const gs=garageS(),id=H.st?H.st[0]:null,bits=hcBitsOf(H),old=id?gs.st[id]||0:0,wasW=HCW.map((_,w)=>hcWOpen(w)),nxt=H.st&&H.si+1<HC_SPW?hcSOpen(H.wi,H.si+1):true;
   const fresh=bits&~old,gain=hcBits(fresh)*(8+4*H.wi);if(id&&bits)gs.st[id]=old|bits;gs.bolts+=H.bolts+gain;if(id){H.noted=1;hcAsNote(H)}
   // HERO-HILL-PLAY: the best time of a won stage, and that drive as the ghost to race next time
-  let best=false;const tm=Math.round((H.t-(H.t0||0))*100)/100;if(id&&hcStage(id)&&bits&1&&tm>0&&!(gs.bt[id]<=tm)){best=gs.bt[id]>0;gs.bt[id]=tm;if(H.rec&&H.rec.length>=6)gs.gh[id]=hcGhostPack(H.rec)}
+  let best=false;const tm=Math.round((H.t-(H.t0||0))*100)/100,bk=hcBk(H);if(id&&hcStage(id)&&bits&1&&tm>0&&!(gs.bt[bk]<=tm)){best=gs.bt[bk]>0;gs.bt[bk]=tm;if(H.rec&&H.rec.length>=6)gs.gh[bk]=hcGhostPack(H.rec,H.gdt/HC_GH_DT)}
   const opened=[];HCW.forEach((W,w)=>{if(!wasW[w]&&hcWOpen(w))opened.push(W.n)});
   const nextOpen=H.st&&H.si+1<HC_SPW&&!nxt&&hcSOpen(H.wi,H.si+1)?HC_ST[H.wi][H.si+1][1]:null;
   return{bits,old,gain,opened,nextOpen,best,tm}}
@@ -599,18 +591,18 @@ function hcAdvance(H,dt){H.acu=(H.acu||0)+Math.min(.1,Math.max(0,dt));let n=0;
 // road); day: today's drive (hcDay) instead of the distance drive
 function hcStart(world,si,day,boss){const wi=typeof world=='number'?world:Math.max(0,HCW.findIndex(W=>W.id==world)),gs=garageS();
   if(si!=null&&!HC_ST[wi])si=null;if(si!=null)day=null;if(boss&&!hcBossOpen(wi))boss=false;if(boss){si=null;day=null}
-  const H=hcNew(wi,si,{veh:gs.veh,up:gs.up,as:hcAsLevel(),auto:hcAsPick()=='auto',ui:true,rec:si!=null,seed:hcSeed(wi),day,hop:hcHopOpen(),boss:boss?{n:hcBossRec(wi).n}:null}),st=H.st,C=H.C;H.calm=hcCalm();H.paint=hcC(gs.paint)||hcC('r');H.best=st||day?0:gs.best[H.w];
+  const H=hcNew(wi,si,{gv:typeof hcGv=='function'?hcGv():0,veh:gs.veh,up:gs.up,as:hcAsLevel(),auto:hcAsPick()=='auto',ui:true,rec:si!=null,seed:hcSeed(wi),day,hop:hcHopOpen(),boss:boss?{n:hcBossRec(wi).n}:null}),st=H.st,C=H.C;H.calm=hcCalm();H.paint=hcC(gs.paint)||hcC('r');H.best=st||day?0:gs.best[H.w];
   H.wx=st?st[4]:day&&day.wx||'day';H.rim=gs.rim;H.top=gs.top;H.trail=gs.trail;
   // HERO-HILL-PLAY: the ghost of the best drive (or the demo ghost of a first-world stage not won yet); the pedals coach the tilt in the first world
   const g3=st&&!H.boss?st[3].find(m=>m[0]=='time'):null;
-  if(g3){H.gho=gs.gh[st[0]]||'';if(!H.gho&&wi==0&&!hcStars(st[0])){try{H.gho=hcGhostDemo(wi,si);H.ghoDemo=1}catch(e){H.gho=''}}H.coach=wi==0;H.tgt=g3[1]}
+  if(g3){H.gho=gs.gh[hcBk(H)]||'';if(!H.gho&&wi==0&&!hcStars(st[0])){try{H.gho=hcGhostDemo(wi,si,H.gv);H.ghoDemo=1}catch(e){H.gho=''}}H.coach=wi==0;H.tgt=hcTg(g3,H.gv)}
   const ticks=st?C.cps.slice(1).map(x=>`<i class="hc-tick" style="left:${(x/C.fin*100).toFixed(1)}%"></i>`).join(''):'';
   view(`<div class="hc" id="hc"><canvas id="hcv"></canvas>
    ${GH.top('hill',{play:true,hud:true,sub:H.boss?`${HCW[wi].n}: race ${HC_BOSS[wi][0]}`:st?`${HCW[wi].n}, stage ${si+1}: ${st[1]}`:day?`Today's drive: ${HCW[wi].n}`:`${HCW[wi].n}, distance drive`,timeId:'hct',
     chips:`<span class="stat gh-nut" aria-label="Bolts">${ico('nut',32)}<b id="hcb">0</b></span>`,sound:GH.tool(HC_SNDI[S.hcSnd||0],'Sound','hcsnd')})}
    <div class="hc-hud2"><div class="hc-fuel" id="hcfuel" role="img" aria-label="Fuel">${ico('drop',28)}<span class="hc-gauge"><i id="hcf"></i></span></div>${hcHpEl(H)}
    <div class="hc-prog"><b id="hcd">0 m</b><span class="hc-track"><i id="hcpb"></i>${ticks}<i class="hc-bestm" id="hcbest"></i>${H.boss?'<span class="hc-rvw" id="hcrv"><i class="hc-rv"></i></span>':''}</span></div>
-   ${g3?`<div class="hc-goal3" aria-hidden="true"><span class="hc-st3" id="hcst">${ico('star',28).repeat(H.starNeed)}</span><span class="hc-tm" id="hctm">${ico('timer',24)}<b id="hctt">0</b><i>/ ${g3[1]}</i></span></div>`:''}</div>
+   ${g3?`<div class="hc-goal3" aria-hidden="true"><span class="hc-st3" id="hcst">${ico('star',28).repeat(H.starNeed)}</span><span class="hc-tm" id="hctm">${ico('timer',24)}<b id="hctt">0</b><i>/ ${H.tgt}</i></span></div>`:''}</div>
    <div class="pedal brake" id="pb">${ico('chevron-left',48)}<small>Brake</small></div><div class="pedal gas" id="pg">${ico('chevron-right',48)}<small>Gas</small></div>
    ${H.hop?`<button class="hc-hop" id="hchop" aria-label="Hop">${ico('arrow-up',40)}<small>Hop</small></button>`:''}
    <div class="hcmsg" id="hcm" role="status"></div><div class="hcpop" id="hcp" aria-hidden="true"></div><div class="hccombo" id="hcc" aria-hidden="true"></div></div>`);
@@ -770,7 +762,7 @@ function garage(){const gs=garageS(),ng=hcNextGoal(),day=hcDay(),DW=HCW[day.wi];
    <li>${ico('chevron-right',24)}<span>Hold <b>Gas</b> (right side) to go. Hold <b>Brake</b> (left side) to slow down and back up.</span></li>
    <li>${ico('rotate',24)}<span>${HC_NEW_WORDS?'In the air, Gas tips you forward and Brake tips you back. Land flat on both wheels for a boost.':'Land on both wheels.'}</span></li>
    ${hcHopOpen()?`<li>${ico('arrow-up',24)}<span>Tap <b>Hop</b> to jump over bumps and logs.</span></li>`:''}
-   ${HC_NEW_WORDS?`<li>${ico('pin',24)}<span>A flip starts again at the last checkpoint. An empty tank ends the drive. Nothing is lost.</span></li>`:''}
+   ${HC_NEW_WORDS?`<li>${ico('pin',24)}<span>A flip starts again at the last checkpoint. An empty tank or a broken truck ends the drive. Nothing is lost.</span></li>`:''}
    ${hcTipHp()}<li>${ico('nut',24)}<span>Bolts buy vehicles and upgrades in the garage. Stars open new stages and worlds.</span></li></ul></div>`);
   GH.wire({back:gameRoom});hcPics();
   $$('[data-vc]').forEach(hcVehPic);

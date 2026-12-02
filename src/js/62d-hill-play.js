@@ -39,14 +39,17 @@ function hcBot(H,mode){const C=H.C,air=!H.w1.g&&!H.w2.g,cx=(H.w1.x+H.w2.x)/2,vx=
    about 0.6 KB a stage. hcGhostAt gives the place at a time, null once the ghost is at the flag. A stage of the first world not
    won yet shows a demo ghost instead: the stars drive of the driver who reads the road (hcBot), made when the stage starts. */
 const HC_GC='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_',HC_GD={};
-function hcGhostPack(rec){let s='';for(let i=0;i+2<rec.length;i+=3){const x=Math.max(0,Math.min(4095,Math.round(rec[i]/3))),y=Math.max(0,Math.min(4095,Math.round(rec[i+1]/2)+2048)),a=Math.max(0,Math.min(63,Math.round((hcWrap(rec[i+2])+Math.PI)/(2*Math.PI)*63)));
+// HERO-HILL-LONG (owner decision 2026-12-02, longer roads): a road longer than 420 m keeps a sample every k*0.15 s (H.gdt) and its
+// places in steps of 3k px (k from the road's length, so 4095 steps reach past its flag); Green Meadow's base roads keep k=1 and their
+// saved ghosts read as before
+function hcGhostPack(rec,k=1){let s='';for(let i=0;i+2<rec.length;i+=3){const x=Math.max(0,Math.min(4095,Math.round(rec[i]/(3*k)))),y=Math.max(0,Math.min(4095,Math.round(rec[i+1]/2)+2048)),a=Math.max(0,Math.min(63,Math.round((hcWrap(rec[i+2])+Math.PI)/(2*Math.PI)*63)));
   s+=HC_GC[x>>6]+HC_GC[x&63]+HC_GC[y>>6]+HC_GC[y&63]+HC_GC[a]}return s}
-function hcGhostAt(g,t){const n=g.length/5|0,f=t/HC_GH_DT,i=Math.floor(f);if(!(i>=0)||i>=n-1)return null;
-  const at=k=>{const o=k*5,c=j=>HC_GC.indexOf(g[o+j]);return[(c(0)*64+c(1))*3,(c(2)*64+c(3)-2048)*2,c(4)/63*2*Math.PI-Math.PI]},a=at(i),b=at(i+1),u=f-i;
+function hcGhostAt(g,t,dt=HC_GH_DT){const n=g.length/5|0,f=t/dt,i=Math.floor(f),xu=3*Math.max(1,Math.round(dt/HC_GH_DT));if(!(i>=0)||i>=n-1)return null;
+  const at=k=>{const o=k*5,c=j=>HC_GC.indexOf(g[o+j]);return[(c(0)*64+c(1))*xu,(c(2)*64+c(3)-2048)*2,c(4)/63*2*Math.PI-Math.PI]},a=at(i),b=at(i+1),u=f-i;
   return{x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,a:a[2]+hcWrap(b[2]-a[2])*u}}
-function hcGhostDemo(wi,si){const id=HC_ST[wi][si][0];if(HC_GD[id])return HC_GD[id];const H=hcNew(wi,si,{rec:true});let n=0;while(!H.over&&n++<7200){hcBot(H,'stars');hcStep(H,1/120)}return HC_GD[id]=hcGhostPack(H.rec)}
+function hcGhostDemo(wi,si,gv){const id=HC_ST[wi][si][0]+'~'+(gv|0);if(HC_GD[id])return HC_GD[id];const H=hcNew(wi,si,{rec:true,gv});let n=0;while(!H.over&&n++<24000){hcBot(H,'stars');hcStep(H,1/120)}return HC_GD[id]=hcGhostPack(H.rec,H.gdt/HC_GH_DT)}
 // HERO-HILL-PLAY: the ghost: the car's own picture, faint, where the best drive was at this time (a small star over the demo ghost)
-function hcGhostDraw(x,R,H,SX,SY,sc,left,right){const p=hcGhostAt(H.gho,H.t-(H.ghoDemo?H.t0:0));if(!p||p.x<left||p.x>right)return;
+function hcGhostDraw(x,R,H,SX,SY,sc,left,right){const p=hcGhostAt(H.gho,H.t-(H.ghoDemo?H.t0:0),H.gdt);if(!p||p.x<left||p.x>right)return;
   // the car drawn once, washed pale (the same in both looks), then copied at its place and tilt
   const V=VEH[H.veh]||VEH.jeep,g=hcSpr(R,'ghost'+H.veh+H.paint,(V.L+130)*sc,190*sc,(y,w,h)=>{drawVehicle(y,H.veh,w/2,h/2,0,sc,H.paint,0,0,0,{});y.globalCompositeOperation='source-atop';y.fillStyle=hcA('w',.55);y.fillRect(0,0,w,h)});
   const lift=H.R+6,bx=SX(p.x)-Math.sin(p.a)*lift*sc,by=SY(p.y)-Math.cos(p.a)*lift*sc;
@@ -119,10 +122,12 @@ function hcDryT(H,dt){if(!hcRun(H))return false;const k=Math.round(H.t/dt);H.dry
    hcFailCard  the card of a drive that ran out of gas or broke the truck (hcStageCard, 62-hill.js), with the empty gauge's picture
    Why a truck and segments, not hearts: the bar belongs to the truck the child drives, so it reads as "how is my truck", not as
    lives; a knock takes whole segments a child can count (a crash two, a landing on the gas two and a half, a bump half of one). */
-// HC_W2: the new sentences (owner decision pending, docs/PROGRESS.md HERO-HILL-GAUGES "Needs approval"); off: existing words only.
-// On a preview of the web app (a *.vercel.app address or this computer, never the Play app or app.whistlestoplearning.com),
-// ?hcwords=1 in the address turns them on so the owner can read them before saying yes (hcW2Preview)
-var HC_W2=false;
+// HC_W2: the gauges' sentences, on (owner approval 2026-12-02: the owner approved all the Hill Climb words). The preview switch
+// (?hcwords=1 on a *.vercel.app address or this computer, hcW2Preview) is kept but harmless now: it can only turn them on.
+// The pop-up's words (spin, bump, tow) show the first HC_PW_N times each cause happens to a child (owner approval 2026-12-02: "the
+// pop-ups for the first couple of times through them, that way they know how they're breaking their truck"; S.garage.pw
+// {cause: times shown}, checked in garageS), then the picture alone
+var HC_W2=true;const HC_PW_N=3;
 const HC_W2T={spin:'Let go of the gas in the air!',bump:'Bumpy landing!',tow:'Crash!',
   brokeT:'Your truck needs a fix!',broke:'Too many bumpy landings. Let go of the gas in the air and land on both wheels.',
   fuel:'Grab the fuel cans on the way. The gas pedal uses fuel.',tip:'Two gauges: fuel to drive, and your truck. Bad landings hurt your truck.'};
@@ -163,9 +168,12 @@ function hcOuch(H,k){hcHpSet(H,true);const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.
   let o=document.getElementById('hcou');if(!o){o=document.createElement('div');o.id='hcou';o.className='hc-ouch';o.setAttribute('aria-hidden','true');hc.appendChild(o)}
   // over the truck: its place from the last frame's camera (no layout read); the camera follows the truck, so it stays near it
   let l=38,t=40;if(cv&&H.sk!=null&&cv.width){l=((cx-H.camX)*H.sk+H.sx0)/cv.width*100;t=(H.sy0-(cy+H.R+96-H.camY)*H.sk)/cv.height*100}
-  o.style.left=Math.max(12,Math.min(88,l)).toFixed(1)+'%';o.style.top=Math.max(30,Math.min(80,t)).toFixed(1)+'%';
-  const w=HC_W2T[k=='save'?'tow':k];o.className='hc-ouch k-'+k;o.innerHTML=hcSvg(k,'hc-oui')+(HC_W2&&w?`<b>${esc(w)}</b>`:'');
+  // (with words, nearer the middle: the words wrap within 60% of the screen, so they stay on it at 380 px)
+  const c=k=='save'?'tow':k,w=HC_W2&&hcPwSay(c)?HC_W2T[c]:'',m=w?31:12;
+  o.style.left=Math.max(m,Math.min(100-m,l)).toFixed(1)+'%';o.style.top=Math.max(30,Math.min(80,t)).toFixed(1)+'%';o.className='hc-ouch k-'+k;o.innerHTML=hcSvg(k,'hc-oui')+(w?`<b>${esc(w)}</b>`:'');
   void o.offsetWidth;o.classList.add('on');clearTimeout(o._t);o._t=setTimeout(()=>o.classList.remove('on'),HC_OUCH_MS)}
+// the pop-up's words for cause c: true (and counted, saved with the drive) the first HC_PW_N times for this child
+function hcPwSay(c){const g=garageS(),p=g.pw&&typeof g.pw=='object'?g.pw:(g.pw={}),n=p[c]|0;if(n>=HC_PW_N)return false;p[c]=n+1;return true}
 // the clank of a knock (under the truck sounds switch, hs): a metal hit, lower and longer for a crash
 function hcClank(k){if(typeof hs!='function'||!hs())return;const big=k!='bump';
   tone(big?520:760,.09,0,'square',.05,big?300:520);tone(big?1170:1530,.12,.015,'triangle',.045,big?900:1300);noise(.08,0,.05,1800,5000);

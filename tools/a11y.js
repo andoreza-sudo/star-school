@@ -544,6 +544,20 @@ const SCREENS = {
   },
   'hill-knock': { run: async p => { await p.evaluate(() => { gtime(); hcStart(0, 1); }); await p.waitForTimeout(800); await p.evaluate(() => { HC.air = .8; hcHit(HC, 'bump', 0, true); }); await p.waitForTimeout(300); },
     main: '.pedal', sheet: pauseSheet },
+  // HERO-HILL-LONG (owner decision 2026-12-02, longer roads; owner approval 2026-12-02 of the words): the knock's pop with no words once
+  // the cause has been told 3 times (S.garage.pw); a 5th grader's Moon road (the longest) driven 40 s in, on the added road; the menu's
+  // How to drive lines (the air line, the checkpoint line) in view
+  'hill-knock-icon': { run: async p => { await p.evaluate(() => { gtime(); garageS().pw = { spin: 3, bump: 3, tow: 3 }; hcStart(0, 1); }); await p.waitForTimeout(800); await p.evaluate(() => { HC.air = .8; hcHit(HC, 'bump', 0, true); }); await p.waitForTimeout(300); },
+    main: '.pedal', sheet: pauseSheet },
+  // the words' pop with the truck at the screen's right edge: the words stay on the screen (they wrap at 380 px)
+  'hill-knock-edge': { run: async p => { await p.evaluate(() => { gtime(); hcStart(0, 1); }); await p.waitForTimeout(800); await p.evaluate(() => { HC.sx0 = document.getElementById('hcv').width; HC.air = .8; hcHit(HC, 'bump', 0, true); }); await p.waitForTimeout(300); },
+    main: '.pedal', sheet: pauseSheet },
+  'hill-long': { run: async p => { await p.evaluate(() => { gtime(); S.grade = 5; S.garage = { st: { m5: 7, d5: 7, j5: 7, s5: 7, v5: 7, o1: 7, o2: 7, o3: 7, o4: 7 }, sv: 2, rv: 1 }; hcStart(5, 4); }); await p.waitForTimeout(600);
+    await p.evaluate(() => { for (let n = 0; n < 4300 && !HC.over; n++) { hcBot(HC, 'race'); hcStep(HC, 1 / 120); } }); await p.waitForTimeout(700); },
+    main: '.pedal', sheet: pauseSheet },
+  // the stage tiles of Green Meadow (First Hills' star line: "find the 3 hidden stars", owner approval 2026-12-02)
+  'hill-tiles': { run: async p => { await p.evaluate(() => { gtime(); garage(); }); await p.waitForTimeout(500); await p.evaluate(() => { const t = document.querySelector('.hc-stages'); if (t) t.scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(400); } },
+  'hill-howto': { run: async p => { await p.evaluate(() => { gtime(); garage(); }); await p.waitForTimeout(500); await p.evaluate(() => { const t = document.querySelector('.hc-tips'); if (t) t.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(400); } },
   // G-HC2: the garage (vehicles, upgrades, paint), a stage's drive in the rain and its end card with stars and missions
   'hill-shop': { run: ev(() => { gtime(); garageS().bolts = 200; hcGarage(); }) },
   'hill-stage': { run: ev(() => { gtime(); hcStart(2, 1); }), main: '.pedal', sheet: pauseSheet },
