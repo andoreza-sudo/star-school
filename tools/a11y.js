@@ -536,6 +536,14 @@ const SCREENS = {
     run: async p => { await p.evaluate(() => { gtime(); hcStart(0, 0); }); await p.waitForTimeout(600); await p.evaluate(() => hcEnd('fuel')); await p.waitForTimeout(900); },
     sheet: async () => ({ close: 'enter' }),
   },
+  // HERO-HILL-GAUGES: a stage drive ended by a broken truck (its own card, Play again and Home); a drive just after a knock (the truck
+  // gauge beside the fuel gauge, the pop-up of the knock's cause over the truck)
+  'hill-broke': {
+    run: async p => { await p.evaluate(() => { gtime(); hcStart(0, 1); }); await p.waitForTimeout(600); await p.evaluate(() => { HC.hp = 0; hcEnd('broke'); }); await p.waitForTimeout(900); },
+    sheet: async () => ({ close: 'enter' }),
+  },
+  'hill-knock': { run: async p => { await p.evaluate(() => { gtime(); hcStart(0, 1); }); await p.waitForTimeout(800); await p.evaluate(() => { HC.air = .8; hcHit(HC, 'bump', 0, true); }); await p.waitForTimeout(300); },
+    main: '.pedal', sheet: pauseSheet },
   // G-HC2: the garage (vehicles, upgrades, paint), a stage's drive in the rain and its end card with stars and missions
   'hill-shop': { run: ev(() => { gtime(); garageS().bolts = 200; hcGarage(); }) },
   'hill-stage': { run: ev(() => { gtime(); hcStart(2, 1); }), main: '.pedal', sheet: pauseSheet },

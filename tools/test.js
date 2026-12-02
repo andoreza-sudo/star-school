@@ -8699,7 +8699,7 @@ run('performance P6-02',()=>{
     if(asked.join()!==GAME_FILES.join())p.push('the Game Room asked for '+asked.join(', ')+', expected '+GAME_FILES.join(', ')+' one after the other');
     s=state(pg);
     const hub=pg.app.innerHTML,ids=pg.run('GH.games.map(g=>g.btn)');
-    if(s.parts!==parts_(true)||!/class="gh-room"/.test(hub)||ids.length<5||ids.some(b=>!hub.includes('id="'+b+'"'))||pg.styles.join()!=='css-gen2,css-games,css-rally,css-games2,css-games3,css-hopart,css-snackart'/* HERO-HOP: hopart has rules of its own (the Sky Hop menu): one more style tag */)
+    if(s.parts!==parts_(true)||!/class="gh-room"/.test(hub)||ids.length<5||ids.some(b=>!hub.includes('id="'+b+'"'))||pg.styles.join()!=='css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart'/* HERO-HOP: hopart has rules of its own (the Sky Hop menu): one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge and knock rules (src/css/61b-hill-gauges.css, kept out of games for its size): one more */)
       p.push('after the lazy load: '+JSON.stringify(s)+' hub '+/gh-room/.test(hub)+' cards '+ids+' styles '+pg.styles.join());
     for(const [id,want] of [['snack','snopen'],['art',''],['rally','rlgar']]){ // a games2 game (Snack Stand), a games one (Coloring), Star Rally (rally), through their hub cards
       try{const b=pg.run(`GH.get('${id}').btn`);pg.el(b).onclick();const h=pg.app.innerHTML;
@@ -20659,10 +20659,10 @@ run('game feel: assist dial G-FEEL1',()=>{
     //    flag); but at no help level does it win more than the flag's star anywhere. The driver who reads the road wins 3 stars on every
     //    stage with no help, Little help and Most help, and on nearly every stage with Some help.
     const lv=[0,1,2,3],G={},K={},rows=[];
-    for(const a of lv){G[a]={fin:0,st:0,dry:0};K[a]={fin:0,s3:0,miss:[]}}
+    for(const a of lv){G[a]={fin:0,st:0,dry:0,brk:0};K[a]={fin:0,s3:0,miss:[]}}
     HC_ST.forEach((ws,w)=>ws.forEach((s,i)=>{const row={id:s[0]},T=s[3][1][1];
       for(const a of lv){const g=drive(w,i,'gas',a),c=drive(w,i,'stars',a),q=drive(w,i,'race',a),gb=hcBitsOf(g),cb=hcBitsOf(c)|hcBitsOf(q);
-        G[a].fin+=g.result=='win';G[a].st+=hcBits(gb);G[a].dry+=g.result=='fuel';
+        G[a].fin+=g.result=='win';G[a].st+=hcBits(gb);G[a].dry+=g.result=='fuel';G[a].brk+=g.result=='broke';
         K[a].fin+=c.result=='win'&&q.result=='win';if(cb==7)K[a].s3++;else K[a].miss.push(s[0]+':'+cb);
         if(hcBits(gb)>1)bad(s[0]+': holding the gas won '+hcBits(gb)+' stars with driving help '+a);
         if(g.result=='win'&&g.t<=T)bad(s[0]+': holding the gas with driving help '+a+' beat the target time ('+g.t.toFixed(1)+' s, target '+T+' s)');
@@ -20679,9 +20679,11 @@ run('game feel: assist dial G-FEEL1',()=>{
     // HERO-HILL-FAIL (owner decision 2026-12-02): the dial no longer carries a held gas (it finished 0/0/0/1 stages at help 0/1/2/3,
     // the 1 the first lesson); what the dial gives is measured with the young child driver in the check HERO-HILL-FAIL
     if(lv.map(a=>G[a].fin).join('/')!=='0/0/0/1')bad('the dial: gas-only finishes '+lv.map(a=>G[a].fin).join('/')+' stages at help 0/1/2/3');
-    // fuel matters: a held gas that does not reach the flag runs the tank dry (the drive ends) at every help level
-    if(lv.some(a=>G[a].dry!==30-G[a].fin))bad('fuel: a held gas ran dry on '+lv.map(a=>G[a].dry).join('/')+' stages at help 0/1/2/3');
-    r.notes.push('Hill gas-only finished '+lv.map(a=>G[a].fin).join('/')+', stars '+lv.map(a=>G[a].st).join('/')+' of 90, ran dry '+lv.map(a=>G[a].dry).join('/')+' at help 0/1/2/3; the driver who reads the road: 3 stars on '+lv.map(a=>K[a].s3).join('/')+' of 30');
+    // fuel matters: a held gas that does not reach the flag runs the tank dry (the drive ends) at every help level. HERO-HILL-GAUGES
+    // (owner decision 2026-12-02: two gauges, fuel and the truck): or breaks the truck first (its landings on the gas), which is now
+    // the usual end; either way the drive ends, never by the 120 s limit
+    if(lv.some(a=>G[a].dry+G[a].brk!==30-G[a].fin))bad('fuel or truck: a held gas ran dry on '+lv.map(a=>G[a].dry).join('/')+' and broke the truck on '+lv.map(a=>G[a].brk).join('/')+' stages at help 0/1/2/3');
+    r.notes.push('Hill gas-only finished '+lv.map(a=>G[a].fin).join('/')+', stars '+lv.map(a=>G[a].st).join('/')+' of 90, ran dry '+lv.map(a=>G[a].dry).join('/')+', broke the truck '+lv.map(a=>G[a].brk).join('/')+' at help 0/1/2/3; the driver who reads the road: 3 stars on '+lv.map(a=>K[a].s3).join('/')+' of 30');
     // 3. Auto: from the grade (K: Most help), one step down for each world with 9 stars, one up after struggling, back down after a clean win
     S.garage={};S.grade=0;let g=garageS();
     if(hcAsPick()!=='auto'||hcAsLevel()!==3)bad('a fresh K child: Auto at Most help, got '+hcAsPick()+' '+hcAsLevel());
@@ -21499,7 +21501,8 @@ run('HERO-HILL-PLAY Hill Climb: air control, flat landings, fuel, hidden stars, 
 });
 
 // ---- HERO-HILL-FAIL (owner decision 2026-12-02: "There needs to be a way to fail a level and skill to pass it"): 4x4 Hill Climb's
-// stage drives can be failed at every help level (mistakes cost fuel, an empty tank ends the drive: 62d-hill-play.js HC_FAIL) and
+// stage drives can be failed at every help level (HERO-HILL-GAUGES, owner decision 2026-12-02: mistakes cost the truck, HC_HP in
+// 62d-hill-play.js, and a broken truck or an empty tank ends the drive; v209: mistakes cost fuel) and
 // passing needs skill. The drivers are tools/hill-bots.js makeBots (held gas, mash, random, a young child, the driver who reads the
 // road); G-FEEL1 and G-HC2 above drive every stage with a held gas and the skilled driver at every help level.
 run('HERO-HILL-FAIL Hill Climb: fail a stage, skill to pass it, the fail card, Auto help after fails',()=>{
@@ -21507,20 +21510,25 @@ run('HERO-HILL-FAIL Hill Climb: fail a stage, skill to pass it, the fail card, A
   const r=eval(js+`;(()=>{const bad=[],notes=[],keepG=S.garage,keepGr=S.grade;S.garage={};S.grade=1;
     const {bots,drive,pass,seedOf}=require(path.join(ROOT,'tools','hill-bots.js')).makeBots({hcNew,hcStep,hcBot,hcBitsOf,hcWrap,hcAng,hcSlopeL});
     const air=H=>{H.safeT=0;for(const q of[H.w1,H.w2]){q.y+=400;q.py=q.y;q.g=false}};
-    // -- the rules: a crash costs fuel on a stage at every help level, not on a rival run or a distance drive --
-    for(const as of[0,1,2,3]){const H=hcNew(1,1,{as});hcCrash(H,'flip');if(Math.abs(H.fuel-(100-HC_FAIL.tow))>.01)bad.push('help '+as+': a crash should cost '+HC_FAIL.tow+' of the tank ('+H.fuel+')')}
-    {const B=hcNew(1,null,{boss:{n:0}}),E=hcNew(1,null,{});hcCrash(B,'flip');hcCrash(E,'flip');if(B.fuel!==100||E.fuel!==100)bad.push('a crash should cost no fuel on a rival run or a distance drive ('+B.fuel+', '+E.fuel+')')}
-    // landing with the gas held is a rough landing that costs fuel (not on First Hills with Most help, the first lesson)
+    // -- the rules. HERO-HILL-GAUGES (owner decision 2026-12-02: "2 gauges one for gas and one for health"): a crash costs the truck
+    //    (HC_HP), not fuel, on a stage at every help level; nothing on a rival run or a distance drive --
+    for(const as of[0,1,2,3]){const H=hcNew(1,1,{as});hcCrash(H,'flip');if(Math.abs(hcHp(H)-(100-HC_HP.tow))>.01||H.fuel!==100)bad.push('help '+as+': a crash should cost the truck '+HC_HP.tow+' and no fuel ('+hcHp(H)+', '+H.fuel+')')}
+    {const B=hcNew(1,null,{boss:{n:0}}),E=hcNew(1,null,{});hcCrash(B,'flip');hcCrash(E,'flip');if(B.fuel!==100||E.fuel!==100||hcHp(B)!==100||hcHp(E)!==100)bad.push('a crash should cost nothing on a rival run or a distance drive ('+B.fuel+', '+E.fuel+')')}
+    // landing with the gas held is a rough landing that costs the truck (not on First Hills with Most help, the first lesson)
     const land=(w,i,as,gas)=>{const H=hcNew(w,i,{as});air(H);let n=0;while(n++<600&&!(H.w1.g||H.w2.g)){H.gas=gas&&Math.min(H.w1.y-hcH(H.C,H.w1.x),H.w2.y-hcH(H.C,H.w2.x))-H.R<40;H.brake=false;hcStep(H,1/120)}return H};
-    {const a=land(1,1,0,true),b=land(1,1,0,false);if(!(a.nspin>=1)||!(a.fuel<b.fuel-HC_FAIL.spin/2))bad.push('landing on the gas should cost fuel ('+a.fuel.toFixed(0)+' against '+b.fuel.toFixed(0)+')');
-     const t=land(0,0,3,true);if(t.nspin)bad.push('First Hills with Most help: landing on the gas should cost nothing (the first lesson)')}
+    {const a=land(1,1,0,true),b=land(1,1,0,false);if(!(a.nspin>=1)||!(hcHp(a)<=hcHp(b)-HC_HP.spin*HC_HP.hop))bad.push('landing on the gas should cost the truck ('+hcHp(a).toFixed(0)+' against '+hcHp(b).toFixed(0)+')');
+     const t=land(0,0,3,true);if(t.nspin||hcHp(t)!==100)bad.push('First Hills with Most help: landing on the gas should cost nothing (the first lesson)')}
     // an empty tank ends a stage drive at every help level, also while the car still rolls (HC_DRY s); a rival run refills at the checkpoint
     for(const as of[0,3]){const H=hcNew(1,1,{as});for(let k=0;k<240;k++){H.gas=true;hcStep(H,1/120)}H.fuel=0;let n=0;while(!H.over&&n++<1200){H.gas=true;hcStep(H,1/120)}
       if(H.result!=='fuel'||H.t>2+HC_DRY+.6)bad.push('help '+as+': an empty tank should end the drive within '+HC_DRY+' s ('+H.result+' at '+H.t.toFixed(1)+' s)')}
     {const B=hcNew(1,null,{boss:{n:0}});B.fuel=0;let n=0;while(!B.over&&n++<1200){B.gas=true;hcStep(B,1/120)}if(B.over||B.crashes<1)bad.push('a rival run should start again at the checkpoint with a full tank ('+B.result+')')}
     {const E=hcNew(1,null,{});E.fuel=0;let n=0;while(!E.over&&n++<1200){E.gas=true;hcStep(E,1/120)}if(E.result!=='fuel')bad.push('a distance drive should still end on an empty tank ('+E.result+')')}
-    // a crash with an empty tank ends the drive instead of the restart
-    {const H=hcNew(1,1,{as:3});H.fuel=HC_FAIL.tow;hcCrash(H,'flip');let n=0;while(!H.over&&n++<400)hcStep(H,1/120);if(H.result!=='fuel')bad.push('a crash that empties the tank should end the drive ('+H.result+')')}
+    // a crash with an empty tank ends the drive instead of the restart; a crash that breaks the truck ends it as 'broke'
+    {const H=hcNew(1,1,{as:3});H.fuel=0;hcCrash(H,'flip');let n=0;while(!H.over&&n++<400)hcStep(H,1/120);if(H.result!=='fuel')bad.push('a crash with an empty tank should end the drive ('+H.result+')')}
+    {const H=hcNew(1,1,{as:3});H.hp=HC_HP.tow;hcCrash(H,'flip');let n=0;while(!H.over&&n++<400)hcStep(H,1/120);if(H.result!=='broke')bad.push('a crash that breaks the truck should end the drive ('+H.result+')')}
+    // a rough landing that breaks the truck stops it where it is (the crash's pause), then ends the drive, with no restart
+    {const H=hcNew(1,1,{as:0});H.hp=5;air(H);H.air=.8;hcHit(H,'bump',0,false);if(!(H.crashT>0)||H.why!=='broke')bad.push('a knock that breaks the truck should stop it ('+H.crashT+' '+H.why+')');
+      const cr=H.crashes;let n=0;while(!H.over&&n++<400)hcStep(H,1/120);if(H.result!=='broke'||H.crashes!==cr)bad.push('a broken truck should end the drive without a restart ('+H.result+')')}
     // -- the drivers: held gas, mash and random fail nearly every stage; the young child passes with help; the skilled driver always --
     const NS=4,lv=[0,3],P={};
     for(const as of lv){P[as]={mash:0,rand:0,kid:0,kidW:[0,0,0,0,0,0],w1:[]};
@@ -21540,17 +21548,65 @@ run('HERO-HILL-FAIL Hill Climb: fail a stage, skill to pass it, the fail card, A
       notes.push('Auto from no help on Lava Leaps with the young child: help '+a0+' -> '+hcAsLevel()+' after '+k+' drives')}
     S.garage=keepG;S.grade=keepGr;return{bad,note:notes.join('; ')}})()`);
   const p=r.bad;
-  // the fail card: existing words only, one Try again; the menu no longer says an empty tank starts again
-  const card=hill.slice(hill.indexOf('function hcStageCard('),hill.indexOf('const hcGuard='));
-  if(!/title:'Out of gas!'/.test(card)||!/NAV\.end3\(\{again:'hcagain',home:'hchome'\}\)/.test(card))p.push('the fail card: "Out of gas!" with Try again');
-  if(!card.includes('Ease off the gas in the air to save fuel.')||!hill.slice(hill.indexOf('function hcEnd(')).includes("'Fuel cans are further apart the farther you go. Ease off the gas in the air to save fuel.'"))p.push('the fail card\'s tip should be the existing distance-drive line');
+  // the fail card: existing words only, one Try again; the menu no longer says an empty tank starts again. HERO-HILL-GAUGES (owner
+  // decision 2026-12-02): the card is hcFailCard (62d-hill-play.js), for an empty tank and for a broken truck
+  const card=play.slice(play.indexOf('function hcFailCard('),play.indexOf('const hcTipHp='));
+  if(!/title:br\?\(HC_W2\?HC_W2T\.brokeT:'Oops! Try again!'\):'Out of gas!'/.test(card)||!/NAV\.end3\(\{again:'hcagain',home:'hchome'\}\)/.test(card)||!/if\(why=='fuel'\|\|why=='broke'\)return hcFailCard\(H,why,m,L\)/.test(hill))p.push('the fail card: "Out of gas!" or the broken truck, with Try again');
+  if(!card.includes("'Fuel cans are further apart the farther you go. Ease off the gas in the air to save fuel.'")||!hill.slice(hill.indexOf('function hcEnd(')).includes("'Fuel cans are further apart the farther you go. Ease off the gas in the air to save fuel.'"))p.push('the fail card\'s tip (words off) should be the existing distance-drive line');
   if(/A flip or an empty tank starts again at the last checkpoint/.test(hill))p.push('the menu should not say an empty tank starts again at the checkpoint');
   if(/\.tank\b/.test(hill.slice(hill.indexOf('const HC_AS='),hill.indexOf('const HC_TIP='))))p.push('HC_AS: no help level refills the tank any more');
   // a quick fail (under 8 s) counts for Auto too
   if(!/HC\.result!='win'&&!HC\.noted&&\(HC\.t>=8\|\|HC\.result\)/.test(hill))p.push('stopHC: a failed drive counts for Auto however short');
-  if(!/const HC_FAIL=\{tow:30,save:30,bump:8,spin:50,nose:\.9\}/.test(play))p.push('62d-hill-play.js: HC_FAIL');
+  // HERO-HILL-GAUGES (owner decision 2026-12-02): the knocks cost the truck (HC_HP), no longer fuel (HC_FAIL is gone)
+  if(!/const HC_HP=\{tow:40,save:40,spin:50,bump:10,nose:\.9,air:\.5,hop:\.4\}/.test(play)||/HC_FAIL/.test(play))p.push('62d-hill-play.js: HC_HP');
   if(partOf('62d-hill-play.js')!=='hillart')p.push('the fail rules should be in hillart');
   return{problems:p,note:r.note};
+});
+
+// ---- HERO-HILL-GAUGES (owner decision 2026-12-02, after v209: "needs to tell them why they are running out of gas ... 2 gauges one
+// for gas and one for health"): 4x4 Hill Climb's stage drives have two gauges, fuel (only driving burns it) and the truck (the knocks
+// cost it, HC_HP in 62d-hill-play.js), each with its own card; the cause of a knock pops up over the truck as a picture. The new
+// sentences wait behind HC_W2 (off). The drivers' table is in the check HERO-HILL-FAIL above and node tools/hill-bots.js --bots.
+run('HERO-HILL-GAUGES Hill Climb: two gauges, the why of a knock, the broken-truck card, words behind a flag',()=>{
+  const rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),hill=rd('js/62-hill.js'),play=rd('js/62d-hill-play.js'),css=rd('css/61b-hill-gauges.css');
+  const r=eval(js+`;(()=>{const bad=[],keepG=S.garage,keepV=S.voice,keepC=hcCard;S.garage={};S.voice=false;
+    // the gauge: stage drives only, 5 segments, the vehicle's own name as its label while the words are off
+    {const H=hcNew(1,1,{});const e=hcHpEl(H);if((e.match(/<i><b><\\/b><\\/i>/g)||[]).length!==HC_SEG||!e.includes('aria-label="'+VEH.jeep.n+'"'))bad.push('the truck gauge: '+e.slice(0,120));
+      if(hcHpEl(hcNew(1,null,{}))||hcHpEl(hcNew(1,null,{boss:{n:0}})))bad.push('no truck gauge on a distance drive or a rival run')}
+    // the knocks: each kind and what it costs; the pedal held counts with an empty tank too; nothing costs fuel
+    {const k=(f,a)=>{const H=hcNew(1,1,{as:a||0});f(H);return[100-hcHp(H),H.fuel]};
+      const t=k(H=>hcCrash(H,'flip')),sv=k(H=>hcSave(H,(H.w1.x+H.w2.x)/2),1),sp=k(H=>{H.air=.8;hcHit(H,'bump',0,true)}),hop=k(H=>{H.air=.35;hcHit(H,'bump',0,true)}),bu=k(H=>{H.air=.8;hcHit(H,'bump',0,false)}),
+        dry=k(H=>{H.fuel=0;H.gas=true;H.air=.8;hcHit(H,'bump',0,false)}),nose=k(H=>{H.air=.8;H.gas=true;if(hcHit(H,'bump',1.2,true))hcCrash(H,'flip')});
+      const got=[t,sv,sp,hop,bu,dry,nose].map(x=>x[0]).join(),want=[40,40,50,20,10,50,50].join();if(got!==want)bad.push('knock costs (crash, help save, gas landing, gas on a hop, bump, pedal held dry, nose-first on the gas): '+got+' want '+want);
+      if([t,sv,sp,hop,bu,nose].some(x=>x[1]!==100))bad.push('a knock should cost no fuel')}
+    // the fail cards, words off: only existing words; words on: the owner's sentences
+    hcCard=(H,c)=>c;const H=hcNew(1,1,{});H.bolts=7;
+    const b=hcFailCard(H,'broke',50,300),f=hcFailCard(H,'fuel',50,300);
+    if(b.title!=='Oops! Try again!'||b.lines[2][1]!=='Land on both wheels.'||f.title!=='Out of gas!'||!/hc-why brk/.test(b.extra)||!/hc-why dry/.test(f.extra))bad.push('the cards with the words off: '+JSON.stringify([b.title,b.lines[2],f.title]));
+    HC_W2=true;const b2=hcFailCard(H,'broke',50,300),f2=hcFailCard(H,'fuel',50,300),tip=hcTipHp(),el=hcHpEl(H);HC_W2=false;
+    if(b2.title!=='Your truck needs a fix!'||b2.lines[2][1]!==HC_W2T.broke||f2.lines[2][1]!==HC_W2T.fuel||!tip.includes(HC_W2T.tip)||!/aria-label="Your truck"/.test(el))bad.push('the cards with the words on');
+    if(hcTipHp())bad.push('the menu line about the gauges shows only with the words on');
+    // the preview switch: a *.vercel.app address or this computer with ?hcwords=1, never the Play app or the app's own address
+    const pv=(h,q,p)=>hcW2Preview({hostname:h,search:q},p);
+    if(!pv('star-school-abc.vercel.app','?hcwords=1')||!pv('localhost','?x=1&hcwords=1'))bad.push('the preview switch should work on a preview');
+    if(pv('app.whistlestoplearning.com','?hcwords=1')||pv('star-school-abc.vercel.app','?hcwords=1',true)||pv('andoreza-sudo.github.io','?hcwords=1')||pv('','?hcwords=1')||pv('x.vercel.app','?hcwords=0')||pv('x.vercel.app',''))bad.push('the preview switch must stay off in the app, the Play app and without ?hcwords=1');
+    hcCard=keepC;S.garage=keepG;S.voice=keepV;return bad})()`);
+  const p=r;
+  if(!/^var HC_W2=false;/m.test(play))p.push('HC_W2 should be off');
+  // the new sentences are only in HC_W2T (62d-hill-play.js) and only shown behind HC_W2
+  const W=['Your truck needs a fix!','Too many bumpy landings.','Grab the fuel cans on the way.','Let go of the gas in the air!','Bumpy landing!','Two gauges: fuel to drive'];
+  for(const t of W){const n=play.split(t).length-1;if(n!==1)p.push('"'+t+'" should be written once, in HC_W2T ('+n+')');
+    for(const f of fs.readdirSync(path.join(SRC,'js')))if(f!=='62d-hill-play.js'&&rd('js/'+f).includes(t))p.push('"'+t+'" is in '+f)}
+  for(const u of ['HC_W2T.brokeT','HC_W2T.broke','HC_W2T.fuel','HC_W2T.tip'])if(!new RegExp('HC_W2\\?[^\\n]{0,40}'+u.replace('.','\\.')).test(play))p.push(u+' should be shown only behind HC_W2');
+  if(!/HC_W2&&w\?`<b>/.test(play))p.push('the pop-up\'s words only behind HC_W2');
+  // in hillart, nothing per frame: the segments change only when a knock lands (no call from the frame's HUD), tokens only
+  if(partOf('61b-hill-gauges.css')!=='hillart'||partOf('62d-hill-play.js')!=='hillart')p.push('the gauges should ship in hillart');
+  const hud=hill.slice(hill.indexOf('function hcHud('),hill.indexOf('function hcRivalDraw('));if(/hp|hcHpSet|hcOuch/.test(hud))p.push('the frame\'s HUD should not touch the truck gauge');
+  if(!/\$\{hcHpEl\(H\)\}/.test(hill)||!/\$\{hcTipHp\(\)\}/.test(hill))p.push('62-hill.js should place the gauge and the menu line');
+  const g=play.slice(play.indexOf('/* ---- HERO-HILL-GAUGES: the truck gauge'));if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d/.test(g+css))p.push('a raw colour in the gauges');
+  const gsz=fs.statSync(path.join(ROOT,'games.'+BUILD_VER+'.js')).size,hsz=fs.statSync(path.join(ROOT,'hillart.'+BUILD_VER+'.js')).size;
+  if(gsz>=PART_WARN||hsz>=PART_WARN)p.push('games '+gsz+', hillart '+hsz+' bytes');
+  return{problems:p,note:'games '+gsz+' bytes, hillart '+hsz+' bytes'};
 });
 
 run('HERO-RALLY Star Rally: first race weather, road maps, pet matrices, sounds, menu, part',()=>{

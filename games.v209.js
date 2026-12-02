@@ -930,7 +930,7 @@ const GLX = {
    (hcMusic); a buzz on a crash or a flip (hcBuzz); garage level 2 (HC_T2: rims, trails, toppers, open from 30 stars) and a
    "save for" line on the menu (hcSaveLine).
    HERO-HILL-PLAY (owner decision 2026-12-01) changed the rules above: the stars are the goal, three hidden stars and a target
-   time; Gas tips the nose down in the air; fuel can end a stage drive; help softens. Told in 62d-hill-play.js. */
+   time; Gas tips the nose down in the air; fuel or (HERO-HILL-GAUGES) a broken truck can end a stage drive; help softens. Told in 62d-hill-play.js. */
 /* truck sound pack */
 const ENG={jeep:[46,'sawtooth',0],buggy:[64,'sawtooth',0],monster:[33,'sawtooth',5],bike:[82,'square',0],tractor:[28,'square',9],bus:[37,'sawtooth',3]};
 const hs=()=>S.sound&&(S.hcSnd||0)<2;
@@ -1515,7 +1515,7 @@ function hcStart(world,si,day,boss){const wi=typeof world=='number'?world:Math.m
   view(`<div class="hc" id="hc"><canvas id="hcv"></canvas>
    ${GH.top('hill',{play:true,hud:true,sub:H.boss?`${HCW[wi].n}: race ${HC_BOSS[wi][0]}`:st?`${HCW[wi].n}, stage ${si+1}: ${st[1]}`:day?`Today's drive: ${HCW[wi].n}`:`${HCW[wi].n}, distance drive`,timeId:'hct',
     chips:`<span class="stat gh-nut" aria-label="Bolts">${ico('nut',32)}<b id="hcb">0</b></span>`,sound:GH.tool(HC_SNDI[S.hcSnd||0],'Sound','hcsnd')})}
-   <div class="hc-hud2"><div class="hc-fuel" id="hcfuel" role="img" aria-label="Fuel">${ico('drop',28)}<span class="hc-gauge"><i id="hcf"></i></span></div>
+   <div class="hc-hud2"><div class="hc-fuel" id="hcfuel" role="img" aria-label="Fuel">${ico('drop',28)}<span class="hc-gauge"><i id="hcf"></i></span></div>${hcHpEl(H)}
    <div class="hc-prog"><b id="hcd">0 m</b><span class="hc-track"><i id="hcpb"></i>${ticks}<i class="hc-bestm" id="hcbest"></i>${H.boss?'<span class="hc-rvw" id="hcrv"><i class="hc-rv"></i></span>':''}</span></div>
    ${g3?`<div class="hc-goal3" aria-hidden="true"><span class="hc-st3" id="hcst">${ico('star',28).repeat(H.starNeed)}</span><span class="hc-tm" id="hctm">${ico('timer',24)}<b id="hctt">0</b><i>/ ${g3[1]}</i></span></div>`:''}</div>
    <div class="pedal brake" id="pb">${ico('chevron-left',48)}<small>Brake</small></div><div class="pedal gas" id="pg">${ico('chevron-right',48)}<small>Gas</small></div>
@@ -1596,9 +1596,8 @@ function hcEnd(why){const H=HC;if(!H||H.shown)return;H.shown=true;H.over=true;co
   o.querySelector('#hgar').onclick=()=>go(home)}
 // game time ran out in a stage: bolts kept, no stars lost
 function hcStageCard(H,why){SFX.chime();const C=H.C,m=Math.min(Math.floor((H.maxX-60)/20),Math.floor((C.fin-60)/20)),L=Math.floor((C.fin-60)/20);
-  // HERO-HILL-PLAY: an empty tank ends the drive (HERO-HILL-FAIL: at every help level): the same card with Play again
-  if(why=='fuel'){if(S.voice)say('So close! Try again!');return hcCard(H,{title:'Out of gas!',extra:UI.meter(m/L,{lg:true,kind:'good',label:`${m} of ${L} m`}),lines:[['nut',`Your ${H.bolts} bolts are saved.`],['go',`Only <b>${Math.max(0,L-m)} m</b> to the flag next time!`],['drop','Fuel cans are further apart the farther you go. Ease off the gas in the air to save fuel.']],
-    btns:ptLeft()<=0?NAV.end3({next:'hcnext',home:'hchome'}):NAV.end3({again:'hcagain',home:'hchome'})})}
+  // HERO-HILL-GAUGES: an empty tank or a broken truck ends a stage drive: its own card (62d-hill-play.js)
+  if(why=='fuel'||why=='broke')return hcFailCard(H,why,m,L);
   if(S.voice)say(`Game time is up! Let's learn and earn more!`);
   hcCard(H,{title:"Game time's up!",extra:UI.meter(m/L,{lg:true,kind:'good',label:`${m} of ${L} m`}),lines:[['nut',`Your ${H.bolts} bolts are saved.`],['go',`Only <b>${Math.max(0,L-m)} m</b> to the flag next time!`]],
    btns:NAV.end3({next:'hcnext',home:'hchome'})})} // NAV-01: no game time left: Next goes to Learn
@@ -1679,7 +1678,7 @@ function garage(){const gs=garageS(),ng=hcNextGoal(),day=hcDay(),DW=HCW[day.wi];
    <li>${ico('rotate',24)}<span>${HC_NEW_WORDS?'In the air, Gas tips you forward and Brake tips you back. Land flat on both wheels for a boost.':'Land on both wheels.'}</span></li>
    ${hcHopOpen()?`<li>${ico('arrow-up',24)}<span>Tap <b>Hop</b> to jump over bumps and logs.</span></li>`:''}
    ${HC_NEW_WORDS?`<li>${ico('pin',24)}<span>A flip starts again at the last checkpoint. An empty tank ends the drive. Nothing is lost.</span></li>`:''}
-   <li>${ico('nut',24)}<span>Bolts buy vehicles and upgrades in the garage. Stars open new stages and worlds.</span></li></ul></div>`);
+   ${hcTipHp()}<li>${ico('nut',24)}<span>Bolts buy vehicles and upgrades in the garage. Stars open new stages and worlds.</span></li></ul></div>`);
   GH.wire({back:gameRoom});hcPics();
   $$('[data-vc]').forEach(hcVehPic);
   $$('[data-w]').forEach(b=>b.onclick=()=>{const k=+b.dataset.w;if(!hcWOpen(k)){SFX.wrong();fb(`Win ${HC_NEED[k]-hcKey()} more stars to open ${HCW[k].n}.`,'warn long',2600);return}SFX.pop(1);hcMW=k;garage()});

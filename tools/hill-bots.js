@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path');
 const src=['62-hill.js','62d-hill-play.js'].map(f=>fs.readFileSync(path.join(__dirname,'..','src','js',f),'utf8')).join('\n');
 const S={grade:1,garage:{}},GH={bossRec:b=>b&&typeof b=='object'?b:{}};
 const A=new Function('S','GH','today',src+';return{hcNew,hcStep,hcBitsOf,HC_ST,HCW,hcAng,hcWrap,hcSlopeL,hcH,hcCourse,hcEaseAt,hcPitAt,HC_AS,garageS,'+
-  'hcBot:typeof hcBot=="undefined"?null:hcBot,HC_FAIL,setLet:v=>{HC_BOT_LET=v},hcAsNote,garageS,hcBitsOf}')(S,GH,()=>'2026-12-01');
+  'hcBot:typeof hcBot=="undefined"?null:hcBot,HC_HP,hcHp,setLet:v=>{HC_BOT_LET=v},hcAsNote,garageS,hcBitsOf}')(S,GH,()=>'2026-12-01');
 // HERO-HILL-FAIL: the drivers. Each is made with a seed (and the stage and help level) and gives one step's pedals.
 //   gas   holds the gas (a child who does only that)
 //   mash  taps the gas at random: on 0.12-0.42 s, off 0.08-0.30 s
@@ -43,15 +43,19 @@ module.exports=A;
 if(require.main===module&&process.argv.includes('--bots')){
   const {HC_ST,HCW,hcBitsOf}=A,{bots,drive,pass,seedOf}=makeBots(A),arg=process.argv.slice(2),opt=k=>{const i=arg.indexOf('--'+k);return i>=0?arg[i+1]:null};
   const levels=(opt('as')||'0,1,2,3').split(',').map(Number),NS=+(opt('seeds')||8),only=arg.filter((a,k)=>!a.startsWith('--')&&!['--as','--seeds'].includes(arg[k-1]));
-  const cell=H=>(pass(H)?'ok ':H.result=='fuel'?'dry ':'dnf ')+String(Math.round((H.maxX-60)/20)).padStart(3)+'m'+(H.crashes?' r'+H.crashes:'')+' f'+Math.round(H.fuel);
-  for(const as of levels){const P={gas:0,mash:0,rand:0,kid:0,skill:0,s3:0},W={mash:[0,0,0,0,0,0],rand:[0,0,0,0,0,0],kid:[0,0,0,0,0,0]};
+  // HERO-HILL-GAUGES: what ended a drive that did not pass: dry (the tank), brk (the truck), dnf (neither: 120 s, or no goal star)
+  const why=H=>pass(H)?'ok':H.result=='fuel'?'dry':H.result=='broke'?'brk':'dnf';
+  const cell=H=>(why(H)+' ')+String(Math.round((H.maxX-60)/20)).padStart(3)+'m'+(H.crashes?' r'+H.crashes:'')+' f'+Math.round(H.fuel)+' h'+Math.round(A.hcHp(H));
+  for(const as of levels){const P={gas:0,mash:0,rand:0,kid:0,skill:0,s3:0},W={mash:[0,0,0,0,0,0],rand:[0,0,0,0,0,0],kid:[0,0,0,0,0,0]},E={};
+    const end=(b,H)=>{const e=E[b]||(E[b]={dry:0,brk:0,dnf:0,ok:0});e[why(H)]++;return H};
     console.log('help '+as+' ('+['No help','Little help','Some help','Most help'][as]+'): stage | held gas | mash | random | young child | skilled stars drive / race drive');
-    HC_ST.forEach((ws,w)=>ws.forEach((s,i)=>{if(only.length&&!only.includes(s[0]))return;const g=drive(w,i,as,bots.gas());P.gas+=pass(g);let row=s[0]+' '+s[1].padEnd(16)+' | '+cell(g);
-      for(const b of ['mash','rand','kid']){let n=0;for(let k=0;k<NS;k++)n+=pass(drive(w,i,as,bots[b](seedOf(w,i,k),w,i,as)));if(n*2>=NS){P[b]++;W[b][w]++}row+=' | '+b+' '+n+'/'+NS}
-      const c=drive(w,i,as,bots.stars()),q=drive(w,i,as,bots.race()),b3=(hcBitsOf(c)|hcBitsOf(q))==7;P.skill+=pass(c)&&pass(q);P.s3+=b3;
+    HC_ST.forEach((ws,w)=>ws.forEach((s,i)=>{if(only.length&&!only.includes(s[0]))return;const g=end('gas',drive(w,i,as,bots.gas()));P.gas+=pass(g);let row=s[0]+' '+s[1].padEnd(16)+' | '+cell(g);
+      for(const b of ['mash','rand','kid']){let n=0;for(let k=0;k<NS;k++)n+=pass(end(b,drive(w,i,as,bots[b](seedOf(w,i,k),w,i,as))));if(n*2>=NS){P[b]++;W[b][w]++}row+=' | '+b+' '+n+'/'+NS}
+      const c=end('skill',drive(w,i,as,bots.stars())),q=end('skill',drive(w,i,as,bots.race())),b3=(hcBitsOf(c)|hcBitsOf(q))==7;P.skill+=pass(c)&&pass(q);P.s3+=b3;
       console.log(row+' | '+cell(c)+' / '+cell(q)+(b3?' 3*':' <3*'))}));
     console.log('help '+as+': stages passed (half the seeds or more): held gas '+P.gas+', mash '+P.mash+', random '+P.rand+', young child '+P.kid+
-      ' (by world '+W.kid.join(',')+'), skilled '+P.skill+' with 3 stars on '+P.s3+'\n')}
+      ' (by world '+W.kid.join(',')+'), skilled '+P.skill+' with 3 stars on '+P.s3);
+    console.log('help '+as+': what ended each drive (ok passed, dry the tank, brk the truck, dnf neither): '+Object.entries(E).map(([b,e])=>b+' '+['ok','dry','brk','dnf'].map(k=>k+' '+e[k]).join(' ')).join(' | ')+'\n')}
   process.exit(0)}
 if(require.main===module){
   const {hcNew,hcStep,hcBitsOf,HC_ST,hcBot,hcH}=A,arg=process.argv.slice(2),ti=arg.indexOf('--traj'),ai=arg.indexOf('--as'),AS=ai>=0?+arg[ai+1]:0;
