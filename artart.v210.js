@@ -1,5 +1,5 @@
-/* Whistlestop artart v209. BUILT by tools/build.py from 73-artx.js, 73b-artx-pics.js: never edit by hand.
-   index.html v209 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v209.js. */
+/* Whistlestop artart v210. BUILT by tools/build.py from 73-artx.js, 73b-artx-pics.js: never edit by hand.
+   index.html v210 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v210.js. */
 /* ---------- AART: the Art Studio's art and feel (HERO-ART) ----------
    Its own Game Room part (artart.<VER>.js, tools/build.py PARTS; GAME_PARTS loads it with the games, after games). The Art Studio
    (66-colornum.js, 68-lowpoly.js, 70-art.js, 72-shapes.js) asks AART at run time and works as before without it (AART.on = false,
@@ -693,4 +693,4 @@ const AART = (() => {
   };
 })();
 
-var ARTART_VER='v209'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var ARTART_VER='v210'; // last line: the whole file ran (checked by dataReady() before the app starts)
