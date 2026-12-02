@@ -185,10 +185,11 @@ function hcSOpen(w,i){return hcWOpen(w)&&(i==0||hcStars(HC_ST[w][i-1][0])>0||hcS
    one for each world with HC_AS_DOWN stars or more, and steps up by one (S.garage.asu, at most 3) after HC_AS_CR crashes between two
    checkpoints in a drive or after HC_AS_RS struggling drives in a row on a stage (quit without the flag, or 3 crashes or more,
    S.garage.asf {s: stage id, n}); a clean win (at most one restart) steps it back down by one. ---- */
-const HC_AS=[{air:1,lift:1,lvl:0,free:0,band:0,wh:0,tc:0,soft:0,ball:0,save:0,burn:1,airb:2.5,rough:1,tank:0},
-  {air:1,lift:1,lvl:0,free:.07,band:.3,wh:0,tc:0,soft:60,ball:0,save:1,burn:.9,airb:2.5,rough:1,tank:0},
-  {air:.7,lift:.85,lvl:.02,free:.05,band:.3,wh:.01,tc:.5,soft:130,ball:1,save:1,burn:.75,airb:1.6,rough:.9,tank:1},
-  {air:.35,lift:.6,lvl:.07,free:0,band:.3,wh:.02,tc:1,soft:200,ball:1,save:1,burn:.6,airb:1,rough:.8,tank:1}];
+// HERO-HILL-FAIL (owner decision 2026-12-02): wait, lg, look and the fuel rules: 62d-hill-play.js
+const HC_AS=[{air:1,lift:1,lvl:0,free:0,band:0,wh:0,tc:0,soft:0,ball:0,save:0,burn:1,airb:3.5,rough:1},
+  {air:1,lift:1,lvl:0,free:.1,wait:.3,lg:4,look:.3,band:.3,wh:0,tc:0,soft:60,ball:0,save:1,burn:.95,airb:3,rough:1},
+  {air:.95,lift:.85,lvl:0,free:.15,wait:.3,lg:6,look:.3,band:.25,wh:.01,tc:.5,soft:130,ball:1,save:1,burn:.9,airb:3,rough:.9},
+  {air:.9,lift:.6,lvl:0,free:.2,wait:.3,lg:7,look:.3,band:.2,wh:.02,tc:1,soft:200,ball:1,save:1,burn:.85,airb:3,rough:.8}];
 // HERO-HILL-PLAY (owner decision 2026-12-01): the drive needs skill; the rules these numbers set are told in 62d-hill-play.js
 const HC_TIP=-1,HC_FLAT=.2,HC_ROUGH=.35,HC_WOB=.5,HC_BOOST=1.4,HC_BV=1.5,HC_BA=1.8,HC_LAND_AIR=.3,HC_TANK=10,HC_VMAX=1100,HC_GH_DT=.15,HC_NEW_WORDS=false; // HC_NEW_WORDS: the sentences that wait for the owner's yes (docs/PROGRESS.md HERO-HILL-PLAY "Needs approval"); off: existing words only
 const HC_AS_DOWN=9,HC_AS_CR=3,HC_AS_RS=2;
@@ -413,7 +414,7 @@ function hcEndless(wi,seed=0,tw=''){const key='E'+wi+(seed||tw?'/'+seed+'/'+tw:'
 // drive), day (today's drive, hcDay: its road, twist and gold flag)
 function hcNew(wi,si,o={}){const st=o.boss?hcBossSt(wi):si==null?null:HC_ST[wi][si],day=st?null:o.day||null,C=st?hcCourse(st,wi):day?hcEndless(wi,day.seed,day.tw):hcEndless(wi,o.seed||0),sp=hcSpec(o.veh||'jeep',o.up),x0=60,
   y1=hcH(C,x0)+sp.R+2,y2=hcH(C,x0+sp.L)+sp.R+2,crates=st&&st[2][0]=='cargo'?st[2][1]:0,as=hcAsN(o.as!=null?o.as:o.easy?3:0);
-  return Object.assign(sp,{wi,w:HCW[wi].id,st,si,C,veh:o.veh||'jeep',as,A:HC_AS[as],auto:!!o.auto,asUp:0,cpCr:0,saves:HC_AS[as].save,saved:0,stopT:0,stopped:false,easy:as>=2,ui:!!o.ui,tankSec:st&&!o.boss?sp.tankSt:sp.tankSec*(st?1.5:1),fuel:100,starN:0,starNeed:C.stars.length+C.looks.length,rough:0,boosts:0,wobT:0,rec:o.rec?[]:null,recT:0,
+  return Object.assign(sp,{wi,w:HCW[wi].id,st,si,C,veh:o.veh||'jeep',as,A:hcAsOf(o.boss,as),auto:!!o.auto,asUp:0,cpCr:0,saves:HC_AS[as].save,saved:0,stopT:0,stopped:false,easy:as>=2,ui:!!o.ui,tankSec:st&&!o.boss?sp.tankSt:sp.tankSec*(st?1.5:1),fuel:100,starN:0,starNeed:C.stars.length+C.looks.length,rough:0,boosts:0,wobT:0,rec:o.rec?[]:null,recT:0,
     w1:{x:x0,y:y1,px:x0,py:y1,rot:0,g:true},w2:{x:x0+sp.L,y:y2,px:x0+sp.L,py:y2,rot:0,g:true},gas:false,brake:false,
     t0:o.ui?1:0,bolts:0,maxX:x0,cp:x0,cpi:0,cpCrates:crates,crates,crates0:crates,crashT:0,safeT:0,stuckT:0,lockT:o.ui?1:0,over:false,result:null,
     took:new Set(),ci:0,t:0,air:0,airRot:0,lastAng:Math.atan2(y2-y1,sp.L),flips:0,perfect:0,airs:0,wheelieT:0,wheelies:0,crashes:0,
@@ -429,7 +430,7 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
   if(H.rec&&H.t>=H.recT&&H.rec.length<720){H.recT+=HC_GH_DT;H.rec.push((H.w1.x+H.w2.x)/2,(H.w1.y+H.w2.y)/2,hcAng(H))}
   if(H.wobT>0)H.wobT-=dt;
   if(H.boss){H.boss.x=hcRivalX(H);if(!H.boss.lost&&H.boss.x>=C.fin){H.boss.lost=true;if(ui){hcMsg(`${HC_BOSS[H.wi][0]} is at the flag! Keep going!`,2200)}}} // G-MOVES
-  if(H.crashT>0){H.crashT-=dt;hcParts(H,dt);if(H.crashT<=0)hcRespawn(H);return}
+  if(H.crashT>0){H.crashT-=dt;hcParts(H,dt);if(H.crashT<=0&&!hcDry(H))hcRespawn(H);return}
   if(H.hopT>0)H.hopT-=dt;if(H.hopQ){H.hopQ=0;hcHop(H,dt)} // G-MOVES: the Hop
   if(H.lockT>0)H.lockT-=dt;if(H.boostT>0)H.boostT-=dt;if(H.comboT>0){H.comboT-=dt;if(H.comboT<=0)H.combo=0}
   if(H.ballT>0){H.ballT-=dt;if(H.ballT<=0&&ui)hcPop('Pop!')}
@@ -467,10 +468,10 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
   // in the air with no pedal the spin slows; driving help turns the car to match the ground below (and eases a wheelie down)
   if(ground==0&&!gas&&!brk)rotPts(H,-av*.012);
   // HERO-HILL-PLAY: only beyond the help's band (inside it the car is the child's to level)
-  const lv=A.lvl+(gas||brk?0:A.free);if(ground==0&&lv&&Math.abs(err)>A.band)rotPts(H,(-(err-Math.sign(err)*A.band)*2.6*dt-av)*lv);
+  H.relT=gas||brk||ground?0:(H.relT||0)+dt;const lv=A.lvl+(H.relT<=(A.wait||0)?0:A.free),el=A.look?hcWrap(ang-hcSlopeL(C,cx+(H.w1.x-H.w1.px)/dt*A.look)):err;if(ground==0&&lv&&Math.abs(el)>A.band)rotPts(H,(-(el-Math.sign(el)*A.band)*(A.lg||2.6)*dt-av)*lv);
   // a rough landing (the first wheel down after real air, the car far off level) wobbles: speed is lost
-  if(ground&&H.wasAir&&!H.rghF&&H.air>HC_LAND_AIR&&H.safeT<=0&&Math.abs(err)>HC_ROUGH){H.rghF=1;const k=1-Math.min(HC_WOB,.12+(Math.abs(err)-HC_ROUGH)*.9)*A.rough;
-    for(const p of w){p.px=p.x-(p.x-p.px)*k;p.py=p.y-(p.y-p.py)*k}H.rough++;H.wobT=.5;H.bobV+=160;if(ui){HSND.land(700);if(!H.calm)H.shake=.2}}
+  if(ground&&H.wasAir&&!H.rghF&&H.air>HC_LAND_AIR&&H.safeT<=0&&(Math.abs(err)>HC_ROUGH||hcSpin(H,gas))){H.rghF=1;const k=1-Math.min(HC_WOB,.12+(Math.abs(err)-HC_ROUGH)*.9)*A.rough;
+    for(const p of w){p.px=p.x-(p.x-p.px)*k;p.py=p.y-(p.y-p.py)*k}H.rough++;H.wobT=.5;H.bobV+=160;if(ui){HSND.land(700);if(!H.calm)H.shake=.2}if(hcHit(H,'bump',-err,gas))return H.saves>0?hcSave(H,cx):hcCrash(H,'flip')}
   if(ground&&A.wh&&H.w1.g&&!H.w2.g&&err>.3)rotPts(H,-(err-.3)*A.wh);
   // suspension: a landing's bounce is soaked up (better suspension, less spin left after touching down)
   if(ground&&H.wasAir)rotPts(H,-av*(.25+H.susp*.1));
@@ -510,7 +511,7 @@ function hcStep(H,dt){const C=H.C,Wd=HCW[H.wi],R=H.R,L=H.L,w=[H.w1,H.w2],A=H.A,u
   while(H.ci<C.coins.length&&C.coins[H.ci].x<cx-90)H.ci++;
   for(let j=H.ci;j<C.coins.length&&C.coins[j].x<cx+90;j++){const o=C.coins[j];if(H.took.has(j))continue;if(Math.abs(o.x-cx)<46&&Math.abs(o.y-cy)<62){H.took.add(j);H.bolts+=C.endless?1+Math.floor(o.x/10000):1;if(ui){HSND.coin(H);H.pops.push({x:o.x,y:o.y,l:.7});hcJuice(H,o.x,o.y,2)}}}
   const sp=Math.hypot(H.w1.x-H.w1.px,H.w1.y-H.w1.py)/dt;H.speed=sp;
-  if(H.fuel<=0){if(sp<25&&ground)H.stuckT+=dt;else H.stuckT=0;if(H.stuckT>1.4){if(C.endless||(!H.boss&&!A.tank)){H.over=true;H.result='fuel';return}H.why='fuel';H.crashes++;H.crashT=.9;if(ui){hcMsg('Out of gas! Back to the checkpoint with a full tank.',2200);if(S.voice)say('Out of gas! Here is a full tank.')}return}}
+  if(H.fuel<=0){if(sp<25&&ground)H.stuckT+=dt;else H.stuckT=0;if(H.stuckT>1.4||hcDryT(H,dt)){if(!H.boss){H.over=true;H.result='fuel';return}H.why='fuel';H.crashes++;H.crashT=.9;if(ui){hcMsg('Out of gas! Back to the checkpoint with a full tank.',2200);if(S.voice)say('Out of gas! Here is a full tank.')}return}}
   if(ui)hcFx(H,gas,ang,cx,cy,sp,wet);
   hcParts(H,dt)}
 // GFX-1: a pick-up's little burst of stars and its flight to the bolts chip (JFX.fly, 59b-fx.js; neither in calm mode). fix v194: the
@@ -550,13 +551,13 @@ function hcCrate(H){if(!H.crates)return;H.crates--;if(H.ui){const cx=(H.w1.x+H.w
 // R-03 A4: a short buzz on a crash and on landing a flip (buzz() in 10-sfx.js: the Grown-ups Buzz switch, never in Calm mode)
 const hcBuzz=ms=>{try{if(typeof buzz=='function')buzz(ms)}catch(e){}};
 // driving help: set back on the wheels where the car is, slowly (not a restart: no crash counted)
-function hcSave(H,cx){const C=H.C,x=Math.max(H.cp,cx-H.L/2),y=hcH(C,x)+H.R+2,y2=hcH(C,x+H.L)+H.R+2;H.saves--;H.saved++;
+function hcSave(H,cx){const C=H.C,x=Math.max(H.cp,cx-H.L/2),y=hcH(C,x)+H.R+2,y2=hcH(C,x+H.L)+H.R+2;H.saves--;H.saved++;hcHit(H,'save');
   Object.assign(H.w1,{x,y,px:x,py:y,g:true});Object.assign(H.w2,{x:x+H.L,y:y2,px:x+H.L,py:y2,g:true});
   H.safeT=.6;H.air=0;H.airRot=0;H.wasAir=false;H.lastAng=Math.atan2(y2-y,H.L);H.tiltT=0;H.combo=0;
   if(H.ui){hcBuzz(15);hcMsg('Whoops! Back on the wheels. Ease off the gas on steep hills.',2000)}}
-function hcCrash(H,why){if(H.crates)hcCrate(H);H.crashT=1.5;H.crashes++;
+function hcCrash(H,why){if(H.crates)hcCrate(H);H.crashT=1.5;H.crashes++;hcHit(H,'tow');
   // Auto driving help: several crashes between two checkpoints turn the help up by one for the rest of the drive
-  if(H.auto&&H.as<3&&++H.cpCr>=HC_AS_CR){H.as++;H.A=HC_AS[H.as];H.asUp++;H.cpCr=0;H.saves=Math.max(H.saves,H.A.save);if(H.ui)hcPop('More driving help on!')}H.why=why;H.combo=0;if(!H.calm)H.shake=.4;if(!H.ui)return;hcBuzz(25);
+  if(H.auto&&H.as<3&&++H.cpCr>=HC_AS_CR){H.as++;H.A=hcAsOf(H.boss,H.as);H.asUp++;H.cpCr=0;H.saves=Math.max(H.saves,H.A.save);if(H.ui)hcPop('More driving help on!')}H.why=why;H.combo=0;if(!H.calm)H.shake=.4;if(!H.ui)return;hcBuzz(25);
   const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2,pk=HCW[H.wi].pit;
   if(why=='pit'&&pk!='crater'){pk=='lava'?(hs()&&(noise(.5,0,.3,400,100),tone(90,.4,0,'sawtooth',.1,40))):HSND.crash(1);for(let i=0;i<26;i++)H.parts.push({x:cx,y:cy,vx:(Math.random()-.5)*320,vy:150+Math.random()*260,l:1,c:pk=='lava'?['o','y','r'][i%3]:'c1',k:pk=='lava'?'spark':'drop',s:5+Math.random()*4,g:1})}
   else{HSND.crash();for(let i=0;i<12;i++)H.parts.push({x:cx,y:cy+20,vx:(Math.random()-.5)*260,vy:120+Math.random()*200,l:1,c:'y',s:5,g:.6,star:1})}
@@ -564,7 +565,7 @@ function hcCrash(H,why){if(H.crates)hcCrate(H);H.crashT=1.5;H.crashes++;
   if(S.voice)say(why=='pit'?'Splash! Go faster to jump!':'Oops! Ease off the gas!')}
 function hcRespawn(H){const R=H.R,x=H.cp,C=H.C,y=hcH(C,x)+R+4,y2=hcH(C,x+H.L)+R+4;Object.assign(H.w1,{x,y,px:x,py:y,g:true});Object.assign(H.w2,{x:x+H.L,y:y2,px:x+H.L,py:y2,g:true});
   H.stuckT=0;H.safeT=1.2;H.air=0;H.airRot=0;H.wasAir=false;H.lastAng=Math.atan2(y2-y,H.L);H.ballT=0;H.boostT=0;H.bob=0;H.bobV=0;
-  if(H.why=='fuel'||H.fuel<30)H.fuel=H.why=='fuel'?100:30;if(H.crates0)H.crates=Math.max(H.crates,H.cpCrates);H.why='';
+  if(!hcRun(H)&&(H.why=='fuel'||H.fuel<30))H.fuel=H.why=='fuel'?100:30;if(H.crates0)H.crates=Math.max(H.crates,H.cpCrates);H.why='';
   // a balloon used before this checkpoint can be taken again
   for(let k=0;k<C.balloons.length;k++)if(C.balloons[k]>x)H.took.delete('a'+k)}
 // the result of a finished stage: bits (1 goal, 2 mission 1, 4 mission 2)
@@ -585,7 +586,7 @@ function hcBank(H){const gs=garageS(),id=H.st?H.st[0]:null,bits=hcBitsOf(H),old=
 function stopHC(){for(const e of document.querySelectorAll('.nv-light'))if(e.stop)e.stop(); // G-FEEL2: a light end banner left open
   if(!HC)return;
   // G-FEEL1: a stage drive left without the flag after a while counts for Auto driving help (hcAsNote)
-  if(HC.st&&HC.result!='win'&&!HC.noted&&HC.t>=8){HC.noted=1;hcAsNote(HC);save()}cancelAnimationFrame(HC.raf);if(HC.eng){try{HC.eng.lfo&&HC.eng.lfo.stop();HC.eng.o.stop();HC.eng.o2.stop()}catch(e){}}removeEventListener('keydown',HC.kd);removeEventListener('keyup',HC.ku);if(HC.gl){GLX.end(HC.gl.R);HC.gl.off=true}if(typeof FPS!='undefined')FPS.tag=''; // GL-01: its WebGL context goes at once (a tablet keeps only a few)
+  if(HC.st&&HC.result!='win'&&!HC.noted&&(HC.t>=8||HC.result)){HC.noted=1;hcAsNote(HC);save()}cancelAnimationFrame(HC.raf);if(HC.eng){try{HC.eng.lfo&&HC.eng.lfo.stop();HC.eng.o.stop();HC.eng.o2.stop()}catch(e){}}removeEventListener('keydown',HC.kd);removeEventListener('keyup',HC.ku);if(HC.gl){GLX.end(HC.gl.R);HC.gl.off=true}if(typeof FPS!='undefined')FPS.tag=''; // GL-01: its WebGL context goes at once (a tablet keeps only a few)
   HC=null}
 const HC_SNDI=['sound-on','music','sound-off']; // P4-16: the sound button's icon for S.hcSnd (all, no engine, off)
 const hcCalm=()=>{try{return document.documentElement.classList.contains('calm')||matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -688,8 +689,8 @@ function hcEnd(why){const H=HC;if(!H||H.shown)return;H.shown=true;H.over=true;co
   o.querySelector('#hgar').onclick=()=>go(home)}
 // game time ran out in a stage: bolts kept, no stars lost
 function hcStageCard(H,why){SFX.chime();const C=H.C,m=Math.min(Math.floor((H.maxX-60)/20),Math.floor((C.fin-60)/20)),L=Math.floor((C.fin-60)/20);
-  // HERO-HILL-PLAY: an empty tank ends the drive (no help, Little help): the same card with Play again
-  if(why=='fuel'){if(S.voice)say('So close! Try again!');return hcCard(H,{title:'Out of gas!',extra:UI.meter(m/L,{lg:true,kind:'good',label:`${m} of ${L} m`}),lines:[['nut',`Your ${H.bolts} bolts are saved.`],['go',`Only <b>${Math.max(0,L-m)} m</b> to the flag next time!`]],
+  // HERO-HILL-PLAY: an empty tank ends the drive (HERO-HILL-FAIL: at every help level): the same card with Play again
+  if(why=='fuel'){if(S.voice)say('So close! Try again!');return hcCard(H,{title:'Out of gas!',extra:UI.meter(m/L,{lg:true,kind:'good',label:`${m} of ${L} m`}),lines:[['nut',`Your ${H.bolts} bolts are saved.`],['go',`Only <b>${Math.max(0,L-m)} m</b> to the flag next time!`],['drop','Fuel cans are further apart the farther you go. Ease off the gas in the air to save fuel.']],
     btns:ptLeft()<=0?NAV.end3({next:'hcnext',home:'hchome'}):NAV.end3({again:'hcagain',home:'hchome'})})}
   if(S.voice)say(`Game time is up! Let's learn and earn more!`);
   hcCard(H,{title:"Game time's up!",extra:UI.meter(m/L,{lg:true,kind:'good',label:`${m} of ${L} m`}),lines:[['nut',`Your ${H.bolts} bolts are saved.`],['go',`Only <b>${Math.max(0,L-m)} m</b> to the flag next time!`]],
@@ -770,7 +771,7 @@ function garage(){const gs=garageS(),ng=hcNextGoal(),day=hcDay(),DW=HCW[day.wi];
    <li>${ico('chevron-right',24)}<span>Hold <b>Gas</b> (right side) to go. Hold <b>Brake</b> (left side) to slow down and back up.</span></li>
    <li>${ico('rotate',24)}<span>${HC_NEW_WORDS?'In the air, Gas tips you forward and Brake tips you back. Land flat on both wheels for a boost.':'Land on both wheels.'}</span></li>
    ${hcHopOpen()?`<li>${ico('arrow-up',24)}<span>Tap <b>Hop</b> to jump over bumps and logs.</span></li>`:''}
-   ${HC_AS[hcAsLevel()].tank?`<li>${ico('pin',24)}<span>A flip or an empty tank starts again at the last checkpoint. Nothing is lost.</span></li>`:HC_NEW_WORDS?`<li>${ico('pin',24)}<span>A flip starts again at the last checkpoint. An empty tank ends the drive. Nothing is lost.</span></li>`:''}
+   ${HC_NEW_WORDS?`<li>${ico('pin',24)}<span>A flip starts again at the last checkpoint. An empty tank ends the drive. Nothing is lost.</span></li>`:''}
    <li>${ico('nut',24)}<span>Bolts buy vehicles and upgrades in the garage. Stars open new stages and worlds.</span></li></ul></div>`);
   GH.wire({back:gameRoom});hcPics();
   $$('[data-vc]').forEach(hcVehPic);

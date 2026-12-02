@@ -8,10 +8,10 @@
    together, the car level with the ground: HC_FLAT) gives a short boost (HC_BOOST s); a landing more than HC_ROUGH rad off level
    wobbles (speed lost, up to HC_WOB of it); far off it flips, as before.
    Fuel: on a stage the tank holds HC_TANK s of gas (more with the tank upgrade), coasting burns none, cans refill it (a can may
-   hang in the air on a line that needs speed, or sit low past a jump). With no help or Little help the drive ends when the tank
-   is empty; with Some or Most help it starts again at the checkpoint with a full tank, as before.
+   hang in the air on a line that needs speed, or sit low past a jump). HERO-HILL-FAIL: mistakes cost fuel and an empty tank
+   ends the drive at every help level (HC_FAIL, below).
    Driving help softens, it does not drive: it levels the car only when it is more than its band off level (so a flat landing is
-   always the child's own), burns less fuel, and softens a rough landing.
+   always the child's own) and the pedals are let go, burns less fuel, and softens a rough landing.
    Stars: 1 the stage's goal, 2 its three hidden stars (low past a jump: ease off; high over one: full speed; at the lookout: stop),
    3 its target time. A ghost of the child's best drive on each stage (S.garage.gh) drives along. */
 /* ---- the save (garageS in 62-hill.js) ----
@@ -26,12 +26,12 @@
 function hcBot(H,mode){const C=H.C,air=!H.w1.g&&!H.w2.g,cx=(H.w1.x+H.w2.x)/2,vx=(H.w1.x-H.w1.px)*120,av=hcAV(H)*120;
   let cap=1e9;
   if(mode!='race'){ // slow in good time: no faster than 0.8 of top speed from 45 m before (on the ground, no boost), then down to a crawl
-    C.stars.forEach((q,k)=>{const m=q.x-cx;if(!H.took.has('s'+k)&&q.hm<1&&m>-50&&m<1200)cap=Math.min(cap,H.maxV*.8,Math.sqrt(16900+1300*Math.max(0,m-300)))});
+    const pit=C.pits.some(p=>p.x0>cx-20&&p.x0<cx+HC_BOT_PIT);C.stars.forEach((q,k)=>{const m=q.x-cx;if(!pit&&!H.took.has('s'+k)&&q.hm<1&&m>-50&&m<1200)cap=Math.min(cap,H.maxV*.8,Math.sqrt(16900+1300*Math.max(0,m-300)))});
     if(!H.stopped)for(const z of C.looks){const m=(z.x0+z.x1)/2-cx;if(m>-40&&m<1200)cap=Math.min(cap,H.maxV*.8,m<400?Math.max(0,m*.7):Math.sqrt(78400+1300*(m-400)))}}
   if(air){ // where it comes down: the flight ahead in steps of 0.05 s
     const vy=((H.w1.y-H.w1.py)+(H.w2.y-H.w2.py))*60,g=HCW[H.wi].g*(H.ballT>0?.45:1)*(H.gm||1);let x=cx,y=(H.w1.y+H.w2.y)/2-H.R,t=0;
     while(t<3&&y>hcHL(C,x)){t+=.05;x=cx+vx*t;y=(H.w1.y+H.w2.y)/2-H.R+vy*t-g*t*t/2}
-    const e=hcWrap(hcAng(H)-hcSlopeL(C,x,30))+av*.14,up=HC_TIP<0?e>.07:e<-.07,dn=HC_TIP<0?e<-.07:e>.07;H.gas=up&&H.fuel>0;H.brake=dn}
+    const e=hcWrap(hcAng(H)-hcSlopeL(C,x,30))+av*.14,up=HC_TIP<0?e>.07:e<-.07,dn=HC_TIP<0?e<-.07:e>.07;H.gas=up&&H.fuel>0&&t>HC_BOT_LET;H.brake=dn}
   else{const err=hcWrap(hcAng(H)-hcSlopeL(C,cx,20)),low=H.fuel<35&&hcSlope(C,cx+30)<-.22&&vx>H.maxV*.6,wh=H.w1.g&&!H.w2.g&&err>.45; // wh: a wheelie
     H.gas=!wh&&vx<cap&&!low;H.brake=(wh&&err>.8)||(vx>cap+(cap<60?4:40)&&vx>0)}}
 /* ---- HERO-HILL-PLAY: the ghost, the child's best drive on a stage as a faint car to race. A drive is recorded every HC_GH_DT s
@@ -52,3 +52,40 @@ function hcGhostDraw(x,R,H,SX,SY,sc,left,right){const p=hcGhostAt(H.gho,H.t-(H.g
   const lift=H.R+6,bx=SX(p.x)-Math.sin(p.a)*lift*sc,by=SY(p.y)-Math.cos(p.a)*lift*sc;
   x.save();x.globalAlpha=.5;x.translate(bx,by);x.rotate(-p.a);x.drawImage(g,-g.width/2,-g.height/2);x.restore();
   if(H.ghoDemo){x.globalAlpha=.85;hcStarD(x,bx,by-78*sc,9*sc);x.globalAlpha=1}}
+/* ---- HERO-HILL-FAIL (owner decision 2026-12-02: "There needs to be a way to fail a level and skill to pass it") ----
+   One rule a young child can see: the fuel gauge. On a stage drive (not a rival run, not a distance or daily drive) every
+   mistake costs fuel (HC_FAIL), and an empty tank ends the drive: the "Out of gas!" card with Try again. No refill at a
+   checkpoint any more, at any help level. A mistake is:
+     tow   a crash (a flip, a pit): back to the checkpoint, 30 of the tank
+     save  driving help setting the car back on its wheels, 30
+     bump  a rough landing (more than HC_ROUGH off level), 8, and a crate falls off
+     spin  landing with the gas held down (the wheels spin: a rough landing whatever the angle), 50
+     nose  landing nose-first (more than .9 rad nose down) is a crash
+   Driving help still softens: the car levels itself in the air (gain A.lg, for the ground A.look s ahead), but only after the
+   pedals are let go for A.wait s (so holding the gas never lands well), and it burns less fuel. The drive ends HC_DRY s after the tank runs dry (or at once when stuck).
+   First Hills (m1) at Most help is the gentle first lesson (HC_TUT): landing on the gas, nose-first or set back on the wheels
+   by help costs nothing there, so a child who only holds the gas still reaches the flag; a crash (8 of them with
+   the gas held in the air) and a rough landing still cost fuel, and an empty tank still ends it. tools/hill-bots.js --bots checks
+   the rules with drivers who hold the gas, mash it, press at random, a young child (0.5 s late, some wrong presses) and an
+   expert. */
+const hcRun=H=>!!(H.st&&!H.boss);
+// a rival run keeps the help it had before (HERO-HILL-PLAY's HC_AS: it levels a car with the gas held), so the rival can still be
+// beaten by a held gas with Most help by the third run and always at the cap (G-MOVES); it is a race, not a stage to pass
+const HC_AS_RIVAL=[{air:1,lift:1,lvl:0,free:0,band:0,wh:0,tc:0,soft:0,ball:0,save:0,burn:1,airb:2.5,rough:1},
+  {air:1,lift:1,lvl:0,free:.07,band:.3,wh:0,tc:0,soft:60,ball:0,save:1,burn:.9,airb:2.5,rough:1},
+  {air:.7,lift:.85,lvl:.02,free:.05,band:.3,wh:.01,tc:.5,soft:130,ball:1,save:1,burn:.75,airb:1.6,rough:.9},
+  {air:.35,lift:.6,lvl:.07,free:0,band:.3,wh:.02,tc:1,soft:200,ball:1,save:1,burn:.6,airb:1,rough:.8}];
+const hcAsOf=(boss,as)=>(boss?HC_AS_RIVAL:HC_AS)[as];
+const HC_FAIL={tow:30,save:30,bump:8,spin:50,nose:.9},HC_DRY=2,HC_TUT=3;
+var HC_BOT_LET=.15,HC_BOT_PIT=400; // the expert lets go of the gas this many s before it lands
+const hcTut=H=>H.wi==0&&H.si==0&&H.as>=HC_TUT;
+// landing on the gas: a rough landing (not in the first lesson)
+const hcSpin=(H,gas)=>gas&&hcRun(H)&&!hcTut(H);
+// a mistake k ('tow', 'save', 'bump'; e: how far the nose was down); true when the landing is a crash
+function hcHit(H,k,e,gas){if(!hcRun(H))return false;const F=HC_FAIL,t=hcTut(H);if(t&&k!='tow')return false;
+  if(k=='bump'){if(e>F.nose&&!t){H.nnose=(H.nnose||0)+1;return true}if(gas&&!t)k='spin';if(H.crates)hcCrate(H)}
+  H.fuel=Math.max(0,H.fuel-F[k]);H['n'+k]=(H['n'+k]||0)+1;return false}
+// after a crash: an empty tank ends the drive instead of the restart
+function hcDry(H){if(!hcRun(H)||H.fuel>0)return false;H.over=true;H.result='fuel';return true}
+// the tank empty for HC_DRY s in a row (called each step while it is empty)
+function hcDryT(H,dt){if(!hcRun(H))return false;const k=Math.round(H.t/dt);H.dryT=H.dryK==k-1?H.dryT+dt:dt;H.dryK=k;return H.dryT>HC_DRY}
