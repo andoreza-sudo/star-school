@@ -21319,8 +21319,9 @@ run('Sky Hop gameplay HERO-HOP-PLAY',()=>{
   if(partOf('67d-hop-play.js')!=='hopart')p.push('67d-hop-play.js should be in the lazy part hopart (games2 is near its 400 KB warning)');
   if(/\p{Extended_Pictographic}/u.test(d)||/magic|spell|evolution/i.test(d))p.push('67d-hop-play.js: emoji or a banned word');
   if(/#[0-9a-fA-F]{3,8}\b/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('67d-hop-play.js: a raw colour (use roles)');
-  // the new words wait for the owner: off, and every use of them behind HOP_W2 (hopPop shows its words only with HOP_W2)
-  if(!/^var HOP_W2 = false;$/m.test(d))p.push('HOP_W2 should be off until the owner approves the words');
+  // every use of the new words behind HOP_W2 (hopPop shows its words only with HOP_W2)
+  // owner decision 2026-12-03 (Sky Hop gameplay): the owner approved all 13 words, so HOP_W2 is on (it was off until then)
+  if(!/^var HOP_W2 = true; \/\/ owner approved 2026-12-03/m.test(d))p.push('HOP_W2 should be on: the owner approved the words 2026-12-03');
   for(const [f,s] of [['67-game-skyhop.js',hop],['67d-hop-play.js',d]])for(const l of s.split('\n'))if(/HOP_W2T\.\w/.test(l)&&!/HOP_W2 \?|if \(HOP_W2\)|hopPop\(/.test(l))p.push(f+': new words not behind HOP_W2: '+l.trim().slice(0,90));
   // the per-frame fog: one rectangle and cached pictures only
   const fd=(d.split('function hopFogDraw(')[1]||'').split('\n}\n')[0],fr=fd.split('const G = V.fog')[1]||'';
@@ -21353,7 +21354,8 @@ run('Sky Hop gameplay HERO-HOP-PLAY',()=>{
     if(ho)bad.push('holding the screen down passed '+ho+' of '+n+' courses');
     // a fall costs a balloon; with none left it ends the run; the fog catches a pet that stands still; twists keep the old rules
     const st=hopNew('m1',{mode:'one',as:0});
-    if(st.bal!==HOP_AS[0].bal||!st.fog)bad.push('a course run should have balloons and the fog');
+    // owner decision 2026-12-03 (Sky Hop gameplay): difficulty smoothed world by world, so a world can add balloons (HOP_WD)
+    if(st.bal!==HOP_AS[0].bal+HOP_WD[0].b||!st.fog)bad.push('a course run should have balloons and the fog');
     const tw=hopNew('m1',{mode:'one',as:0,tw:Object.keys(HOP_TWB)[0]});if(tw.fog||tw.bal!=null)bad.push("today's twist keeps its own rules (no fog, no balloons)");
     const s2=hopNew('m1',{mode:'one',as:3});s2.wait=null;s2.fog.x=s2.p.x-.2;s2.t=5;hopStep(s2,{jump:false});
     if(s2.fail!=='fog')bad.push('the fog should end the run when it reaches the pet');

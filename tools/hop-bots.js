@@ -96,7 +96,9 @@ function skilled(id, as, gv, B = 40, gems = true) { // gems false: the safe way 
 function skilled3(id, as, gv) {
   const s = skilled(id, as, gv);
   if (s && bits(s.stars) == 3) return s;
-  return skilled(id, as, gv, 120) || s;
+  const w = skilled(id, as, gv, 120) || s;
+  if (w && bits(w.stars) == 3) return w;
+  return skilled(id, as, gv, 300) || w; // (wider again where it still missed one)
 }
 // the skilled run's presses as places: [{x, h: steps held, wait: the pet stood still when it pressed}]
 function plan(sk) {

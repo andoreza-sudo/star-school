@@ -1265,10 +1265,10 @@ function hopMenuPaint(r) {
      landing (the pet's feet reach HOP_AS lw tiles past a cloud's edge), a moment more to hop off an edge, and the wait at kite clouds.
      It never makes tapping all the time pass: the wide gaps need a big hop at every level (tools/hop-bots.js). */
 
-/* ---- words: the new sentences wait for the owner (HOP_W2 off: only existing words show; the pictures carry the why) ----
+/* ---- words: the new sentences (HOP_W2; off would show only the older words, the pictures carrying the why) ----
    Preview: ?hopwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play app
-   or on app.whistlestoplearning.com (hopW2Preview). */
-var HOP_W2 = false;
+   or on app.whistlestoplearning.com (hopW2Preview); kept for a later set of words. */
+var HOP_W2 = true; // owner approved 2026-12-03 (all 13 Sky Hop strings)
 const HOP_W2T = {
   gem: 'A gem!', gems: 'All three gems!', gemsAria: 'Gems found',
   one: 'One-touch: your pet runs by itself. Tap for a small hop. Hold for a big hop.',
@@ -1289,7 +1289,7 @@ function hopW2Preview(loc, play) {
 try { if (typeof location != 'undefined' && hopW2Preview(location, typeof PLAY != 'undefined' && PLAY.on)) HOP_W2 = true; } catch (e) {}
 
 /* ---- help levels (0 No help ... 3 Most help) ----
-   bal: balloons (falls before a fall ends the run); fog: the fog's pace as a share of the run speed (plus HOP_FOGW a world); lag: how
+   bal: balloons (falls before a fall ends the run); fog: the fog's pace as a share of the run speed (plus HOP_WD's a world); lag: how
    far behind the pet (tiles) the fog may lag at most (it hurries to keep up); back: when a balloon brings the pet back to a flag,
    the fog is at least this far behind it (a fall costs time, not the run); lw: the landing reaches this far past a cloud's edge;
    cy: extra time to hop off an edge (s); aw: the pet waits at the edge for a kite cloud (one-touch); ed: its speed on the last tile
@@ -1300,7 +1300,14 @@ const HOP_AS = [
   { bal: 4, fog: .75, lag: 40, back: 10, lw: .35, cy: .06, aw: 1, ed: 1 },
   { bal: 5, fog: .7, lag: 52, back: 12, lw: .55, cy: .1, aw: 1, ed: 1 },
 ];
-const HOP_FOGW = .012, HOP_FOG0 = 9, HOP_FOGT = 1.6; // per world; the fog starts this far behind the start, after this long
+const HOP_FOG0 = 9, HOP_FOGT = 1.6; // the fog starts this far behind the start, after this long
+// per world (owner decision 2026-12-03: each world no easier than the one before, smoothed with the young-child bot of
+// tools/hop-bots.js): f the fog's extra pace (a share of the run speed), b extra balloons, lw a wider landing (tiles; a narrower one
+// below 0, never past the edge), g extra balloons again on the longer courses (3rd grade and up); at every help level
+const HOP_WD = [
+  { f: 0, b: 1, lw: 0, g: 1 }, { f: .012, b: 0, lw: 0, g: 1 }, { f: .024, b: 0, lw: 0, g: -1 }, { f: .012, b: 1, lw: 0 },
+  { f: .07, b: 0, lw: -.04 }, { f: .02, b: 1, lw: 0 }, { f: .085, b: 0, lw: 0 }, { f: .058, b: 1, lw: 0 },
+];
 const hopAsBase = () => { const g = S.grade == null ? 0 : +S.grade; return g <= 2 ? 3 : g == 3 ? 1 : 0; };
 const hopAsLevel = (r = hopPeek()) => Math.max(0, Math.min(3, hopAsBase() + hopNum(r.asu, 0, 3)));
 // the length variant from the grade: 0 Pre-K to 2nd, 1 3rd (+20%), 2 4th to 6th (+35%)
@@ -1309,17 +1316,17 @@ const HOP_GVX = [1, 1.2, 1.35];
 // a run's rules (hopPlay gives the help level): a course run (not a twist, not a race) gets the fog, the balloons and the help's softening
 function hopRules(st, o) {
   if (o.as == null) return; // (no help level given: the old rules, as the tests of the engine and the twists' callers expect)
-  const as = Math.max(0, Math.min(3, o.as == null ? 3 : o.as | 0)), A = HOP_AS[as];
+  const as = Math.max(0, Math.min(3, o.as == null ? 3 : o.as | 0)), A = HOP_AS[as], D = HOP_WD[st.C.c.w] || HOP_WD[0];
   st.as = as;
-  st.lw = A.lw;
+  st.lw = Math.max(0, A.lw + D.lw);
   st.cy = A.cy;
   st.aw = A.aw;
   st.ed = A.ed;
   if (o.tw || o.boss || o.old) return;
   const C = st.C, x0 = C.cps[0].x;
-  st.bal = A.bal;
-  st.bal0 = A.bal;
-  st.fog = { x: x0 - HOP_FOG0, v: HOP_P.RUN * (A.fog + HOP_FOGW * C.c.w), lag: A.lag, back: A.back, far: x0 };
+  st.bal = A.bal + D.b + (C.gv > 0 ? 1 + (D.g || 0) : 0); // (a longer course for an older child: one balloon more, g more again)
+  st.bal0 = st.bal;
+  st.fog = { x: x0 - HOP_FOG0, v: HOP_P.RUN * (A.fog + D.f), lag: A.lag, back: A.back, far: x0 };
 }
 // a balloon brought the pet back to the flag at x: the fog stays back a little
 function hopFogBack(st, x) {

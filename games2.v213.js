@@ -2841,7 +2841,7 @@ for (const c of HOP_COURSES) HOP_BY[c.id] = c;
 const HOP_BUILT = {};
 // HERO-HOP-PLAY: gv, the length variant (0 the base course, 1 3rd grade, 2 4th to 6th: hopPlanOf in 67d-hop-play.js adds the world's
 // phrases; without that part every variant is the course's own plan)
-const HOP_BLINK = .6; // a blinking cloud is there for this share of its beat
+const HOP_BLINK = .7; // a blinking cloud is there for this share of its beat (.6 before: owner decision 2026-12-03, smoother worlds)
 function hopBuild(id, gv = 0) {
   const key = gv ? id + '~' + gv : id;
   if (HOP_BUILT[key]) return HOP_BUILT[key];
