@@ -21372,6 +21372,63 @@ run('Sky Hop gameplay HERO-HOP-PLAY',()=>{
   return{problems:[...new Set(p)].slice(0,40),note:o.note.join('; ')};
 });
 
+// ---- HERO-BB-PLAY (owner decision 2026-12-03: Block Builder gameplay: "all I got to do is hold down the gas... hop... copy in blocks.
+// Where's the gameplay? Why do I want to come back and play this again?"): src/js/61d-bb-play.js in games3. Challenges (Bridge, Star
+// Stairs, Farm) that must WORK when tested with Go!: a block budget, one walking rule, the why of a fail in pictures, stars by skill
+// kept for good, harder through the list and by grade, help that never lets spamming pass. The full bot tables: tools/bb-bots.js.
+run('Block Builder gameplay HERO-BB-PLAY',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/61d-bb-play.js'),bb=rd('js/60-blocks.js'),css=rd('css/60-game-blocks.css');
+  if(partOf('61d-bb-play.js')!=='games3')p.push('61d-bb-play.js should be in the lazy part games3 with the rest of Block Builder');
+  if(/\p{Extended_Pictographic}/u.test(d)||/magic|spell|evolution/i.test(d))p.push('61d-bb-play.js: emoji or a banned word');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('61d-bb-play.js: a raw colour (use roles and bbCol tokens)');
+  const cs=css.replace(/\/\*[\s\S]*?\*\//g,'').split('.bb-cst{')[1]||'';
+  if(!cs||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b/.test(cs))p.push('60-game-blocks.css: the challenge rules should use tokens only');
+  // the new words wait for the owner: off, and every use of them behind BB_W2
+  if(!/^var BB_W2 = false;$/m.test(d))p.push('BB_W2 should be off until the owner approves the words');
+  for(const [f,s] of [['60-blocks.js',bb],['61d-bb-play.js',d]])for(const l of s.split('\n'))if(/BB_W2T\.\w|BB_W2T\[/.test(l)&&!/BB_W2 \?|if \(BB_W2\)|BB_W2 &&/.test(l))p.push(f+': new words not behind BB_W2: '+l.trim().slice(0,90));
+  // the play screen keeps every other build as it was: a challenge only through 'c:<id>'
+  if(!/const CHP = CK \? E\.chp = bbcPlay\(E, CK,/.test(bb)||!/if \(CHP && CHP\.result\(r\)\) return;/.test(bb)||!/bbcMenuHtml\(\)/.test(bb))p.push('60-blocks.js: the challenge hooks (bbcPlay, result, the menu section)');
+  const T=function(){
+    const bad=[],note=[],rnd=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const L0=(h,q)=>({hostname:h,search:q});
+    if(!bbW2Preview(L0('localhost','?bbwords=1'))||!bbW2Preview(L0('127.0.0.1','?bbwords=1'))||!bbW2Preview(L0('x-y.vercel.app','?a=1&bbwords=1')))bad.push('?bbwords=1 should preview the words on localhost and *.vercel.app');
+    if(bbW2Preview(L0('app.whistlestoplearning.com','?bbwords=1'))||bbW2Preview(L0('localhost','?bbwords=1'),true)||bbW2Preview(L0('example.com','?bbwords=1'))||bbW2Preview(L0('localhost','')))bad.push('?bbwords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
+    if(BBC_IDS.length!==24)bad.push('24 challenges wanted, '+BBC_IDS.length+' found');
+    // every challenge, every length, no help and the most help: the cheapest build works, the gem build takes the gem, both fit
+    // the budget, the bare ground fails, and blocks dropped at random (the whole budget) almost never pass
+    const top=(w,x,y)=>{let z=BH-1;while(z>=0&&!bbSolid(w[bbI(x,y,z)]))z--;return z+1};
+    let spam=0,sn=0;const mean=[[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+    for(const id of BBC_IDS)for(const gv of [0,1,2])for(const as of [0,3]){
+      const K=bbcLevel(id,gv,as),L=K.L,tag=id+' gv'+gv+' help'+as;
+      const a=bbcCheck(bbcApply(L.w.slice(),K.lean.cells),L),g=bbcCheck(bbcApply(L.w.slice(),K.gem.cells),L),z=bbcCheck(L.w.slice(),L);
+      if(!a.ok||a.n>K.par||K.par>K.budget)bad.push(tag+': the cheapest build should work and earn the few-blocks star');
+      if(!g.ok||!g.gem||g.n>K.budget)bad.push(tag+': the gem build should work, take the gem and fit the budget');
+      if(z.ok)bad.push(tag+': the bare ground should fail');
+      if(z.fail&&!BBC_PIC[z.fail.why])bad.push(tag+': a fail needs its picture ('+(z.fail&&z.fail.why)+')');
+      if(as==0)mean[Math.floor(BBC_IDS.indexOf(id)/6)][gv]+=K.lean.n/6;
+      if(as==3&&gv==0)for(let s=1;s<=4;s++){const r=rnd(s*97+sn),w=L.w.slice(),[x0,y0,x1,y1]=L.zone;
+        for(let n=0;n<400&&K.budget-bbcUsed(w,L)>0;n++){const x=x0+Math.floor(r()*(x1-x0+1)),y=y0+Math.floor(r()*(y1-y0+1)),k=top(w,x,y);if(bbcFree(L,w,x,y,k))w[bbI(x,y,k)]=L.blk}
+        sn++;if(bbcCheck(w,L).ok)spam++}
+    }
+    if(spam>sn*.1)bad.push('blocks dropped at random passed '+spam+' of '+sn+' tries with the most help');
+    // harder through the list and for older grades, never easier
+    for(let g=0;g<4;g++)for(let v=0;v<3;v++){if(g&&!(mean[g][v]>mean[g-1][v]))bad.push('group '+g+' should need more blocks than group '+(g-1));if(v&&!(mean[g][v]>=mean[g][v-1]))bad.push('group '+g+': an older grade should never need fewer blocks')}
+    note.push('random blocks passed '+spam+'/'+sn+'; cheapest build, mean blocks by group (K-2/3rd/4th+): '+mean.map(r=>r.map(n=>n.toFixed(1)).join('/')).join(' '));
+    // stars: 1 it works, 2 the gem, 4 at most par blocks
+    if(bbcRate({ok:true,gem:true,n:3},3)!==7||bbcRate({ok:true,gem:false,n:4},3)!==1||bbcRate({ok:false,gem:true,n:1},3))bad.push('bbcRate: 1 it works, 2 the gem, 4 few blocks; nothing for a fail');
+    // old saves: no challenge data at all is fine; bad values are dropped, good ones kept; the first challenge is open, the rest wait
+    S.bb={bp:{brick:2}};bbcS();if(S.bb.cx||S.bb.cb||S.bb.casu||!S.bb.bp||S.bb.bp.brick!==2)bad.push('an old Block Builder save should stay as it was');
+    if(!bbcOpen('m1')||bbcOpen('m2')||bbcOpen('b1'))bad.push('a new player: the first challenge open, the next one and the next group locked');
+    S.bb.cx={m1:7,zz:3,m2:'x',m3:9};S.bb.cb={m1:4,'m1~2':5,'m1~7':3,b1:'x'};S.bb.casu=8;S.bb.casf={c:'m1',n:2};bbcS();
+    if(JSON.stringify(S.bb.cx)!=='{"m1":7,"m3":7}'||JSON.stringify(S.bb.cb)!=='{"m1":4,"m1~2":5}'||S.bb.casu!==3||!S.bb.casf)bad.push('bbcS should keep good challenge data and drop bad ('+JSON.stringify([S.bb.cx,S.bb.cb,S.bb.casu])+')');
+    if(!bbcOpen('m2')||!bbcOpen('m4'))bad.push('a done challenge opens the next');
+    return{bad,note};
+  };
+  const o=(()=>eval(js+';('+T.toString()+')()'))();
+  p.push(...o.bad);
+  return{problems:[...new Set(p)].slice(0,40),note:o.note.join('; ')};
+});
+
 // HERO-BB: Block Builder's living world (src/js/61b-bb-hero.js, games3 part) without a screen: the sea, the shore and the far rocks
 // round the world (a sea of clouds for sky worlds), water at the world's edge with no side, the light of day and night, dust only
 // when motion is on, the landing sound's note climbing block by block, the picture-first tool bar, and the part

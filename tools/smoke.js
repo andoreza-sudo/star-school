@@ -9513,7 +9513,9 @@ async function main() {
           await tapSel('#gbb');
           await pg.waitForSelector('.bb-menu [data-w="0"]');
           await pg.waitForTimeout(400);
-          const menu = await pg.evaluate(() => ({ bp: [...document.querySelectorAll('[data-ch]')].filter(e => e.getBoundingClientRect().bottom <= innerHeight).length,
+          // owner decision 2026-12-03: Block Builder gameplay: the challenges (HERO-BB-PLAY, [data-cx]) come before the blueprints on the
+          // menu, so the first build card in view may be a challenge
+          const menu = await pg.evaluate(() => ({ bp: [...document.querySelectorAll('[data-ch], [data-cx]')].filter(e => e.getBoundingClientRect().bottom <= innerHeight).length,
             how: document.querySelector('.bb-how').textContent }));
           if (menu.bp < 1) bad.push(at + 'menu: no blueprint visible without scrolling');
           if (!/Undo/.test(menu.how) || !/Boom/.test(menu.how) || /\p{Extended_Pictographic}/u.test(menu.how)) bad.push(at + 'menu tips do not match the buttons: ' + menu.how.slice(0, 80));
