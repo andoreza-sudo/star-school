@@ -44,8 +44,66 @@
   .hp-stage .hp-crss{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-2) var(--s-1)}
   .hp-stage .hp-crs:nth-child(odd){margin-top:0}
   .hp-stage .hp-crs:nth-child(3n+2){margin-top:var(--s-5)}
-  .hp-stage .hp-ci b{font-size:var(--fs-1)}
+  .hp-stage .hp-ci b{font-size:var(--fs-2)} /* (HERO-HOP-PLAY a11y: 16 px text at 380 px) */
   .hp-playrow{flex-wrap:wrap}
   .hp-playrow .btn{min-height:64px;font-size:var(--fs-4)}
   .hp-best{margin:0 auto}
+}
+
+/* ---- HERO-HOP-PLAY (owner decision 2026-12-01): the run bar (balloons left, the course with the pet, the fog and the flag), the picture
+   pops, the start tip, the fail card's why and the end card's star row. Pictures only; calm mode keeps them still. ---- */
+.hp-run{position:absolute;left:50%;top:calc(var(--s-7) + 52px);z-index:1;display:flex;align-items:center;gap:var(--s-2);width:min(560px,calc(100% - 32px));
+  padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);box-shadow:0 3px 0 var(--shadow-ink-2);transform:translateX(-50%);pointer-events:none}
+.hp-bals{display:flex;flex:none;gap:2px}
+.hp-bals i{position:relative;display:block;width:18px;height:24px}
+.hp-bals svg{position:absolute;inset:0;width:100%;height:100%}
+.hp-bals .hp-bal{opacity:0;transform:translateY(-6px);transition:opacity var(--t-slow) var(--ease),transform var(--t-slow) var(--ease)}
+.hp-bals i.on .hp-bal{opacity:1;transform:none}
+.hp-bals i.on .hp-nob{opacity:0}
+.hp-trk{position:relative;flex:1 1 auto;height:12px;margin:0 var(--s-4) 0 var(--s-2);border-radius:var(--r-pill);background:var(--disc-tint)}
+.hp-tf{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:var(--r-pill);background:var(--ink-3);opacity:.35;transform-origin:left center;transform:scaleX(0);will-change:transform}
+.hp-tfog,.hp-tpet{position:absolute;left:0;top:50%;transform:translate(0,-50%);will-change:transform}
+.hp-tend{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.hp-tfog{width:30px;height:24px}
+.hp-tfi{display:block;width:100%;height:100%}
+.hp-tpet{width:16px;height:16px;border-radius:50%;background:var(--star);box-shadow:inset 0 0 0 3px var(--star-shade)}
+.hp-tend{left:100%;width:16px;height:26px}
+.hp-tfl,.hp-pfl{display:block;width:100%;height:100%}
+.hp-run.near .hp-tfi{animation:hpnear var(--t-xl) var(--ease) 6 alternate} /* (a few pulses each time the fog comes near: nothing loops forever, P4-17) */
+@keyframes hpnear{to{transform:scale(1.25)}}
+.hp-pop{position:absolute;left:50%;top:34%;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-2) var(--s-3);
+  border-radius:var(--r-card);background:var(--surface);box-shadow:0 4px 0 var(--ledge-soft);font-family:var(--font-display);font-size:var(--fs-3);
+  color:var(--ink);pointer-events:none;opacity:0;transform:translate(-50%,8px) scale(.8);transition:opacity var(--t) var(--ease),transform var(--t) var(--spring)}
+.hp-pop.on{opacity:1;transform:translate(-50%,0) scale(1)}
+.hp-pop.k-bal.on{transform:translate(-50%,-24px) scale(1);transition-duration:var(--t-slow),var(--t-cele)}
+.hp-popi{display:block;width:48px;height:48px}
+.hp-tip{position:absolute;left:50%;top:calc(var(--s-7) + 100px);z-index:1;padding:var(--s-2) var(--s-3);border-radius:var(--r-card);background:var(--surface);
+  box-shadow:0 4px 0 var(--ledge-soft);transform:translateX(-50%);pointer-events:none;animation:hptip var(--t-slow) var(--spring)}
+@keyframes hptip{from{opacity:0;transform:translate(-50%,-8px)}}
+.hp-tipi{display:block;width:180px;height:90px}
+.hp-why{display:flex;justify-content:center;margin:0 auto var(--s-2)}
+.hp-whyi{display:block;width:132px;height:110px}
+.hp-prog{position:relative;display:flex;align-items:center;width:min(300px,100%);height:32px;margin:0 auto var(--s-2)}
+.hp-pbar{position:relative;flex:1 1 auto;height:12px;margin-right:var(--s-1);border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.hp-pbar b{position:absolute;inset:0;border-radius:var(--r-pill);background:var(--disc);transform-origin:left center}
+.hp-ppet{position:absolute;top:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--star);box-shadow:inset 0 0 0 3px var(--star-shade);transform:translateY(-50%)}
+.hp-pfl{flex:none;width:20px;height:32px}
+.hp-pbal{display:flex;justify-content:center;gap:var(--s-1);margin:0 auto var(--s-2)}
+.hp-pbal .hp-bal{display:block;width:22px;height:30px}
+.hp-srow{display:flex;align-items:center;justify-content:center;gap:var(--s-3);margin:0 auto var(--s-2)}
+.hp-srow>span{display:flex;align-items:center;gap:2px;min-height:var(--tap);padding:0 var(--s-2);border-radius:var(--r-pill);background:var(--line);opacity:.55}
+.hp-srow>span.on{background:var(--star-tint);opacity:1;box-shadow:inset 0 0 0 2px var(--star)}
+.hp-srow .hp-sr1 .hp-sri{width:18px;height:28px}
+.hp-sr2 i{display:block;opacity:.35}.hp-sr2 i.on{opacity:1}
+.hp-sr2 .hp-sri{display:block;width:26px;height:26px}
+.hp-sri{display:block}
+.hp-srow .ic{color:var(--ink-2)}
+.hp-srow b{font-size:var(--fs-3)}
+html.calm .hp-run.near .hp-tfi,html.calm .hp-tip{animation:none}
+.hp-tr small{font-size:var(--fs-2)} /* (the trails' star price: 16 px text, HERO-HOP-PLAY a11y) */
+@media (max-width:700px){
+  .hp-run{top:calc(var(--s-7) + 64px);padding:2px var(--s-2)}
+  .hp-bals i{width:14px;height:20px}
+  .hp-tipi{width:150px;height:75px}
+  .hp-srow{gap:var(--s-1)}
 }

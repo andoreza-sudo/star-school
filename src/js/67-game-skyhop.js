@@ -41,11 +41,13 @@ const HOP_P = {
   G: 38, // gravity
   RUN: 5, // one-touch: the speed the pet runs by itself
   FREE: 6.2, // free move: top speed
-  JUMP: 13.5, // hop (about 2.4 tiles high)
-  JUMP2: 11.5, // the second hop in the air (from Windy Peaks)
-  LOW: 5, // free move: letting go early cuts the hop to this speed
+  // HERO-HOP-PLAY (owner decision 2026-12-01, "hold to hop higher"): a press starts a hop at J0 (a tap: about 0.8 tiles high, 2 long);
+  // while it is held, for up to HOLD s on the way up, gravity is GH of itself (held all the way: about 2.5 high, 4.2 long; longer
+  // adds nothing). The second hop (from Windy Peaks) starts at J2 the same way. Holding no longer floats the pet down.
+  J0: 8, J2: 7, HOLD: .36, GH: .25,
+  BNC: [9, 19.5], // HERO-HOP-PLAY: a bouncy cloud throws the pet up this fast: a small bounce, or a big one with a press as it lands
+  SQ: .14, // (it squashes this long first: a press then, or just before, or holding, makes the big bounce)
   SPRING: 20, // a flower spring (about 5 tiles high)
-  FLOAT: -2.6, // holding: fall no faster than this
   FALL: -20,
   COY: 0.12, // a hop still works this long after running off an edge
   BUF: 0.16, // a tap this long before landing still counts
@@ -67,6 +69,8 @@ const HOP_P = {
      G-04b2: Q<n> a cloud floor that crumbles a moment after the pet lands on it and comes back later
      O<w>,<r> a cloud w wide that goes round a circle of radius r (fills w+2r)   Y<dx>,<dy> a key (opens the next door)
      Z a 1-tile floor with a door (opened by the key before it; a closed door bounces you back like a gate)
+     HERO-HOP-PLAY: J<n> a bouncy cloud (it bounces the pet up; a press as it lands bounces it high)
+     N<n>,<s>,<ph> a blinking cloud: there for HOP_BLINK of every s seconds (from ph of the way into its beat), then gone
    Phrases (HOP_PH) are named bits of course; a course's plan is phrase names and plain tokens. */
 // sky: the menu's two --sc-* colours; grad: the course sky from the top to the horizon (roles or sc- tokens); cloud: [base, shade, deep]
 const HOP_WORLDS = [
@@ -81,25 +85,32 @@ const HOP_WORLDS = [
   { id: 'castle', name: 'Star Castle', sky: ['lilac', 'candy'], grad: ['v1', 'sc-lilac-2', 'sc-candy'], cloud: ['w', 'v1', 'v'], dj: true, adds: 'All the tricks together', s2: 1 },
 ];
 const HOP_SEASONS = [[0, 'Season 1: Sky Trip'], [4, 'Season 2: Sky Remix']]; // [first world, title]
+// HERO-HOP-PLAY (owner decision 2026-12-01): the phrases ask for a choice of hop now: a 2-tile gap or stones a tap, a step up or a
+// 3-tile gap a longer press, a 4-tile gap, a ledge or a puff a big hop, a 6-tile gap (dbl) a big hop and a big second hop; the hidden
+// things (gems) sit on the riskier hops: high over a wide gap, low on a ledge in a gap, up a second hop
 const HOP_PH = {
   // Cloud Meadow
   gap: 'F6 G2 F5', gap3: 'F5 G3 F4', up: 'F4 U1 F5', down: 'F4 D1 F5', step: 'F4 U1 F4 U1 F5 D2 F5',
-  stones: 'F3 G2 F2 G2 F2 G2 F4', hole: 'F5 G2 F3 G3 F5', puff: 'F3 P3,1.2 F7', puffs: 'F3 P2,1.2 F5 P3,1.2 F6',
+  stones: 'F3 G2 F2 G2 F2 G2 F4', hole: 'F5 G2 F3 G4 F5', puff: 'F3 P3,.5 F7', puffs: 'F3 P2,.5 F6 P4,.5 F6',
   spring: 'F4 S G2 U3 F5 D3 F4', springg: 'F4 S G4 F5', ledge: 'F4 U2 F5 D2 F4',
-  row: 'o5 F7', bridge: 'F3 B6 F4', ups: 'F3 U1 F3 U1 F3 D1 F3 D1 F4',
-  starHigh: 'F4 S *2.6,5.2 F6', starLow: 'F5 f3,1,-3.2 *2.3,-2 G4 F2 U1 F5 D1', starNook: 'F4 f3,1.5,2.2 *2.8,3.2 F6',
-  starArc: 'F5 G3 *-1.6,3.4 F5', starSpring: 'F3 S f3,2,5 *3.5,6 F7',
-  // Windy Peaks
+  row: 'o5 F7', bridge: 'F3 B6 F4', ups: 'F3 U1 F3 U1 F3 D1 F3 D1 F4', gapB: 'F5 G4 F5', mix: 'F4 G2 F2 G4 F3 G2 F4',
+  starHigh: 'F5 G4 *-2,3.4 F5', starLow: 'F5 f3,.8,-2 *2.3,-1.2 G4 F6', starNook: 'F4 f3,1.5,2 *2.8,3 F6',
+  starArc: 'F5 G3 *-1.5,3.2 F5', starSpring: 'F3 S f3,2,5 *3.5,6 F7',
+  // Windy Peaks (HERO-HOP-PLAY: and bouncy clouds; bnc0 is the gentle first one)
   wind: 'W12,-2 F12', gust: 'W8,2.5 F4 G4 F5', lift: 'F4 L7,6 G7 F5', liftHi: 'F4 L6,7 G6 U3 F5 D3', dbl: 'F4 G5 F5',
-  dblUp: 'F4 U3 F5 D3', windGap: 'W10,-1.5 F4 G2 F5', starLift: 'F4 L6,8 *3,7 G6 F5', starDbl: 'F5 *2.5,4.4 F4',
-  // Starry Night
-  kite: 'F4 H3,4 F5', kiteV: 'F4 V3,3 G1 U3 F5 D3', kites: 'F4 H3,3 F2 H3,3 F5', kiteHi: 'F4 V3,4 G1 U4 F6 D4',
+  dblUp: 'F4 U3 F5 D3', windGap: 'W10,-1.5 F4 G3 F5', starLift: 'F4 L6,8 *3,7 G6 F5', starDbl: 'F5 *2.5,4.2 F4',
+  bnc0: 'F4 J4 F5', bnc: 'F3 J3 U3 F5 D3 F4', bncGap: 'F3 J2 G3 F4', starBnc: 'F3 J3 *1.6,4.2 F5',
+  // Starry Night (HERO-HOP-PLAY: kite0, the gentle first kite cloud)
+  kite: 'F4 H3,4 F5', kite0: 'F4 H3,1.5 F5', kiteV: 'F4 V3,3 G1 U3 F5 D3', kites: 'F4 H3,3 F2 H3,3 F5', kiteHi: 'F4 V3,4 G1 U4 F6 D4',
   starKite: 'F4 V3,5 *1.5,7.2 G1 F5', starKiteH: 'F4 H3,5 *4,4 F5',
   // Rainbow Bridge
-  gate: 'F3 R F3 U1 K D1 F2 X F5', gateHi: 'F3 R F2 U2 K D2 F2 X F5', gateLow: 'F3 R F2 G2 U1 K D1 F2 X F5',
-  rbow: 'F3 B7 F4', starGate: 'F3 R F2 U2 K *1,2.5 D2 F2 X F5',
+  // (HERO-HOP-PLAY: the switch's cloud is a tile wider, for the new hop)
+  gate: 'F3 R F3 U1 F1 K D1 F2 X F5', gateHi: 'F3 R F2 U2 F1 K D2 F2 X F5', gateLow: 'F3 R F2 G2 U1 F1 K D1 F2 X F5',
+  rbow: 'F3 B7 F4', starGate: 'F3 R F2 U2 F1 K *1,2.5 D2 F2 X F5',
+  // HERO-HOP-PLAY: blinking clouds (blink0 the gentle first one: a slow beat over small gaps)
+  blink0: 'F4 G1 N4,5,0 G1 F5', blink: 'F4 G2 N3,3.4,.3 G2 F4', blinks: 'F3 G2 N2,3,0 G2 N2,3,.5 G2 F4', starBlink: 'F4 G2 N3,3.4,.6 *1.5,3 G2 F4',
   // Sunset Isles: clouds that crumble a moment after you land on them (and come back)
-  crumble: 'F4 G1 Q3 G2 F5', crumbles: 'F4 G1 Q2 G2 Q2 G2 F5', crumbleUp: 'F4 G1 U1 Q3 G2 D1 F5', crumbleRow: 'F3 G2 Q2 G2 Q2 G2 Q2 G2 F5',
+  crumble: 'F4 G1 Q3 G2 F5', crumbles: 'F4 G1 Q2 G2 Q2 G2 F5', crumbleUp: 'F4 G1 U1 Q3 G2 D1 F5', crumbleRow: 'F3 G2 Q3 G2 Q3 G2 Q3 G2 F5',
   crumbleSpr: 'F4 S G2 U3 Q4 D3 G1 F4', starCrumble: 'F4 G1 Q2 *1,3.6 G2 F5', starCrumbleLow: 'F4 G1 Q2 f2,1.5,-2.6 *2.6,-1.6 G3 F5',
   // Whirly Heights: clouds that go round in a circle
   circ: 'F4 O3,2 F5', circHi: 'F4 O3,2 U2 F4 D2 F4', circs: 'F4 O3,1.5 F3 O3,1.5 F5', circWind: 'W10,2 F4 O3,1.5 F5',
@@ -110,30 +121,30 @@ const HOP_PH = {
 };
 // [id, name, world, gold target in seconds (the one-touch bot of tools/test.js with no falls, plus 3 s), plan]
 const HOP_COURSES = [
-  ['m1', 'First Hops', 0, 48, 'F8 starHigh gap row gap3 up down puff gap stones row gap bridge gap3 starArc up down hole starNook E'],
-  ['m2', 'Puffy Path', 0, 48, 'F8 starArc gap puff hole row stones up down gap3 puffs gap bridge step starLow gap starHigh E'],
-  ['m3', 'Spring Garden', 0, 46, 'F8 spring gap puff springg row starSpring gap3 step stones spring puffs starArc hole starHigh E'],
-  ['m4', 'Sunny Steps', 0, 45, 'F8 springg ups gap3 starNook step puff spring stones row ledge starLow hole gap3 starSpring E'],
-  ['m5', 'Daisy Drops', 0, 53, 'F8 springg stones puffs ledge starHigh gap3 hole spring row ups starLow step gap3 springg puff starSpring E'],
-  ['m6', 'Meadow Run', 0, 56, 'F8 spring hole puffs stones ups starSpring gap3 springg ledge row starLow step puff spring hole gap3 starNook E'],
-  ['p1', 'Breezy Start', 1, 50, 'F8 wind dbl gap3 row lift starDbl up gust down stones starLift spring dbl starHigh lift gust dbl E'],
-  ['p2', 'Updraft Hill', 1, 51, 'F8 lift dblUp windGap starLift puff liftHi row gust dbl starDbl stones lift spring starHigh lift gust dbl E'],
-  ['p3', 'Gusty Gaps', 1, 53, 'F8 gust windGap dbl lift starDbl puffs liftHi wind hole springg starLift dblUp gust starSpring lift gust dbl E'],
-  ['p4', 'Kite Valley', 1, 57, 'F8 windGap liftHi dbl starDbl gust stones lift puff dblUp starLift wind spring hole liftHi starHigh lift gust dbl E'],
-  ['p5', 'Peak Path', 1, 57, 'F8 dblUp gust lift starLift ledge windGap dbl puffs liftHi starDbl springg wind gap3 lift dblUp starSpring lift gust dbl E'],
-  ['p6', 'Top of the Wind', 1, 57, 'F8 liftHi gust dbl windGap starDbl lift ups puff starLift dblUp wind springg liftHi gust dbl starHigh lift gust dbl E'],
-  ['n1', 'Moonlight Kites', 2, 55, 'F8 kite gap3 row kiteV starKite dbl puff kites lift starKiteH stones kiteHi starDbl kite lift kiteV dbl E'],
+  ['m1', 'First Hops', 0, 48, 'F8 starHigh gap row stones up down gap starNook gap3 puff gap row bridge starArc up down hole E'],
+  ['m2', 'Puffy Path', 0, 48, 'F8 starArc gap puff hole row stones up down gapB puffs gap bridge step starLow gap starHigh E'],
+  ['m3', 'Spring Garden', 0, 46, 'F8 spring gap puff springg row starSpring mix step stones spring puffs starArc hole starHigh E'],
+  ['m4', 'Sunny Steps', 0, 45, 'F8 springg ups gap3 starNook step puff gapB stones row ledge starLow hole mix starSpring E'],
+  ['m5', 'Daisy Drops', 0, 53, 'F8 springg stones puffs ledge starHigh gap3 hole mix row ups starLow step gapB springg puff starSpring E'],
+  ['m6', 'Meadow Run', 0, 56, 'F8 spring hole puffs stones ups starSpring gap3 mix ledge row starLow step gapB spring hole gap3 starNook E'],
+  ['p1', 'Breezy Start', 1, 50, 'F8 wind bnc0 dbl gap3 row lift starDbl up gust down stones starLift bnc dbl starHigh lift gust dbl E'],
+  ['p2', 'Updraft Hill', 1, 51, 'F8 lift dblUp windGap starLift bnc liftHi row gust dbl starDbl bncGap lift spring starHigh lift gust dbl E'],
+  ['p3', 'Gusty Gaps', 1, 53, 'F8 gust windGap dbl lift starDbl puffs liftHi bnc hole springg starLift dblUp gust starBnc lift gust dbl E'],
+  ['p4', 'Kite Valley', 1, 57, 'F8 windGap liftHi dbl starDbl gust bncGap lift bnc dblUp starLift wind spring hole liftHi starHigh lift gust dbl E'],
+  ['p5', 'Peak Path', 1, 57, 'F8 dblUp gust lift starLift ledge windGap dbl bnc liftHi starDbl bncGap wind gap3 lift dblUp starBnc lift gust dbl E'],
+  ['p6', 'Top of the Wind', 1, 57, 'F8 liftHi gust dbl windGap starDbl lift bnc bncGap starLift dblUp wind springg liftHi gust dbl starHigh lift gust dbl E'],
+  ['n1', 'Moonlight Kites', 2, 55, 'F8 kite0 gap3 row kiteV starKite dbl puff kites lift starKiteH stones kiteHi starDbl kite lift kiteV dbl E'],
   ['n2', 'Lantern Lane', 2, 58, 'F8 kiteV kite starKiteH dbl lift puffs kites spring starKite gust kiteHi stones starDbl kite lift kiteV dbl E'],
   ['n3', 'Owl Hollow', 2, 56, 'F8 kites dblUp kiteV starKite windGap kite puff liftHi starKiteH kiteHi dbl springg starLift kite lift kiteV dbl E'],
   ['n4', 'Star Steps', 2, 59, 'F8 kiteHi kite starDbl gust kiteV lift kites starKite puffs dbl kiteV starKiteH springg kite kite lift kiteV dbl E'],
   ['n5', 'Comet Climb', 2, 63, 'F8 kiteV liftHi kites starKiteH dblUp kite gust starKite kiteHi puff lift kites starLift dbl kiteV kite lift kiteV dbl E'],
   ['n6', 'Night Sky High', 2, 61, 'F8 kites kiteHi starKite windGap kiteV dbl starKiteH liftHi kite puffs kiteHi gust kites starDbl kite lift kiteV dbl E'],
-  ['r1', 'Rainbow Start', 3, 59, 'F8 gate rbow gap3 row starGate dbl kite lift gateLow starHigh puff rbow gateHi starDbl gate kite liftHi gateLow rbow E'],
-  ['r2', 'Candy Gates', 3, 62, 'F8 gate kite rbow starGate lift gateLow puffs dblUp starKite gateHi wind kites starDbl gate kite liftHi gateLow rbow E'],
-  ['r3', 'Bridge of Colours', 3, 66, 'F8 rbow gateHi kiteV starGate liftHi gate dbl puffs starLift rbow kites gateLow kiteHi starKiteH gate kite liftHi gateLow rbow E'],
-  ['r4', 'Twisty Rainbow', 3, 64, 'F8 gateLow kites starGate windGap gate liftHi rbow starKite kiteV gateHi dbl puffs springg starDbl gate kite liftHi gateLow rbow E'],
-  ['r5', 'Sky Castle Road', 3, 64, 'F8 gateHi liftHi kites starGate gust gate kiteV dblUp starKiteH rbow gateLow kiteHi puffs starLift gate kite liftHi gateLow rbow E'],
-  ['r6', 'Over the Rainbow', 3, 66, 'F8 gate kiteHi starGate liftHi gateLow kites dblUp starKite rbow gateHi kiteV gust dbl lift starDbl gate kite liftHi gateLow rbow E'],
+  ['r1', 'Rainbow Start', 3, 59, 'F8 gate blink0 rbow gap3 row starGate dbl kite lift gate starHigh blink rbow gateHi starDbl kite liftHi rbow E'],
+  ['r2', 'Candy Gates', 3, 62, 'F8 gate kite rbow starGate lift gateLow blink dblUp starKite gateHi wind kites starDbl gate kite liftHi gateLow rbow E'],
+  ['r3', 'Bridge of Colours', 3, 66, 'F8 gateHi rbow kiteV starGate liftHi gate dbl blinks starLift rbow kites gateLow kiteHi starKiteH gate kite liftHi gateLow rbow E'],
+  ['r4', 'Twisty Rainbow', 3, 64, 'F8 gateLow kites starGate windGap gate liftHi rbow starKite kiteV gateHi dbl blinks springg starBlink gate kite liftHi gateLow rbow E'],
+  ['r5', 'Sky Castle Road', 3, 64, 'F8 gateHi liftHi kites starGate gust gate kiteV dblUp starKiteH rbow gateLow kiteHi blink starLift gate kite liftHi gateLow rbow E'],
+  ['r6', 'Over the Rainbow', 3, 66, 'F8 gate kiteHi starGate liftHi gateLow kites dblUp starKite rbow gateHi kiteV gust blinks lift starBlink gate kite liftHi gateLow rbow E'],
   // season 2: remixes of the season 1 bits with one new thing per world
   ['q1', 'Golden Hour', 4, 48, 'F8 crumble gap3 row starHigh crumbles spring dbl starCrumble puff crumbleUp bridge starArc crumble hole dbl E'],
   ['q2', 'Crumbly Clouds', 4, 46, 'F8 crumbles stones starCrumble springg crumbleUp dbl puffs starLow crumbleRow gap3 spring starSpring crumble E'],
@@ -165,18 +176,23 @@ for (const c of HOP_COURSES) HOP_BY[c.id] = c;
 
 /* ---- building a course from its plan ---- */
 const HOP_BUILT = {};
-function hopBuild(id) {
-  if (HOP_BUILT[id]) return HOP_BUILT[id];
+// HERO-HOP-PLAY: gv, the length variant (0 the base course, 1 3rd grade, 2 4th to 6th: hopPlanOf in 67d-hop-play.js adds the world's
+// phrases; without that part every variant is the course's own plan)
+const HOP_BLINK = .6; // a blinking cloud is there for this share of its beat
+function hopBuild(id, gv = 0) {
+  const key = gv ? id + '~' + gv : id;
+  if (HOP_BUILT[key]) return HOP_BUILT[key];
   const c = HOP_BY[id], W = HOP_WORLDS[c.w];
-  const C = { id, c, W, floors: [], movers: [], springs: [], puffs: [], winds: [], lifts: [], stars: [], spk: [], cps: [], pads: [], gates: [],
+  const C = { id, c, W, gv, floors: [], movers: [], springs: [], puffs: [], winds: [], lifts: [], stars: [], spk: [], cps: [], pads: [], gates: [],
     keys: [], side: [], goal: null, L: 0, dj: W.dj };
-  const toks = c.plan.split(/\s+/).flatMap(t => (HOP_PH[t] ? HOP_PH[t].split(' ') : [t]));
+  const plan = typeof hopPlanOf == 'function' ? hopPlanOf(c, gv) : c.plan;
+  const toks = plan.split(/\s+/).flatMap(t => (HOP_PH[t] ? HOP_PH[t].split(' ') : [t]));
   let x = 0, h = 2, lastCp = 0, retry = null, pad = null, prevEnd = null;
   const floor = (n, kind) => {
     const f = { x0: x, x1: x + n, y: h, k: kind };
     C.floors.push(f);
-    // a checkpoint at the start of a floor every ~36 tiles (none on the first, none on a cloud that crumbles)
-    if (n >= 2 && kind != 'q' && x - lastCp >= 36 && C.cps.length) {
+    // a checkpoint at the start of a floor every ~36 tiles (none on the first, none on a cloud that crumbles, bounces or blinks)
+    if (n >= 2 && kind == 'c' && x - lastCp >= 36 && C.cps.length) {
       C.cps.push({ x: x + 1.2, y: h });
       lastCp = x;
     }
@@ -198,6 +214,8 @@ function hopBuild(id) {
     if (k == 'F') floor(n, 'c');
     else if (k == 'B') floor(n, 'b');
     else if (k == 'Q') floor(n, 'q');
+    else if (k == 'J') floor(n, 'j');
+    else if (k == 'N') Object.assign(floor(n, 'k'), { bp: a[1] || 3, ph: a[2] || 0 });
     else if (k == 'G') x += n;
     else if (k == 'U') h += n;
     else if (k == 'D') h -= n;
@@ -241,13 +259,31 @@ function hopBuild(id) {
     }
   }
   C.L = x;
+  // HERO-HOP-PLAY: no little flag just before a puff (coming back there, the pet would have no run-up to hop over it)
+  const nearPuff = q => C.puffs.some(f => f.x > q.x - 1 && f.x < q.x + 7);
+  C.cps = C.cps.filter((q, i) => !i || !nearPuff(q));
+  // and never more than 44 tiles between little flags (a balloon brings the pet back to one): fill a long stretch on a plain cloud
+  for (let i = 1; i <= C.cps.length; i++) {
+    const a = C.cps[i - 1].x, b = i < C.cps.length ? C.cps[i].x : C.goal ? C.goal.x : a;
+    if (b - a <= 44) continue;
+    let best = null;
+    for (const f of C.floors) {
+      const q = { x: f.x0 + 1.2, y: f.y };
+      if (f.k == 'c' && f.x1 - f.x0 >= 2 && q.x > a + 16 && q.x < b - 8 && !nearPuff(q) && (!best || Math.abs(q.x - a - 34) < Math.abs(best.x - a - 34))) best = q;
+    }
+    if (best) C.cps.splice(i, 0, best);
+  }
   // a floor next to a lower one reaches down to it (a step is a wall, not a ledge to walk under)
   for (const f of C.floors) {
     f.dep = 1.2;
-    if (f.k != 's' && f.k != 'q') for (const g of C.floors) if (g.k != 's' && g.k != 'q' && (g.x1 == f.x0 || g.x0 == f.x1)) f.dep = Math.max(f.dep, f.y - g.y + 1.2);
+    if (f.k != 's' && f.k != 'q' && f.k != 'k') for (const g of C.floors) if (g.k != 's' && g.k != 'q' && g.k != 'k' && (g.x1 == f.x0 || g.x0 == f.x1)) f.dep = Math.max(f.dep, f.y - g.y + 1.2);
   }
-  // a floor a kite cloud starts next to: one-touch waits there for it
-  for (const f of C.floors) f.mv = C.movers.findIndex(m => Math.abs(m.x - f.x1) < .01 && Math.abs(m.y - f.y) < .01);
+  // a floor a kite cloud starts next to: one-touch waits there for it; HERO-HOP-PLAY: and at the edge before a blinking cloud (f.nb)
+  for (const f of C.floors) {
+    f.open = f.k != 's' && !C.floors.some(g => g !== f && g.k != 's' && Math.abs(g.x0 - f.x1) < .01 && g.y <= f.y);
+    f.mv = C.movers.findIndex(m => Math.abs(m.x - f.x1) < .01 && Math.abs(m.y - f.y) < .01);
+    f.nb = C.floors.findIndex(g => g.k == 'k' && g !== f && g.x0 > f.x1 - .01 && g.x0 < f.x1 + 3 && Math.abs(g.y - f.y) < .01);
+  }
   // a column index of the solid floors (collision looks only at the columns under the pet)
   C.col = [];
   for (let i = 0; i <= Math.ceil(x) + 2; i++) C.col.push([]);
@@ -263,7 +299,24 @@ function hopBuild(id) {
   C.springs.forEach(q => put(q.x, q.x, 'sp', q));
   C.puffs.forEach(q => put(q.x, q.x, 'pf', q));
   C.spk.forEach((q, j) => put(q.x, q.x, 'sk', j));
-  return (HOP_BUILT[id] = C);
+  // HERO-HOP-PLAY: what to draw, by chunks of 8 tiles (a frame looks only at the chunks on the screen, so a longer course costs
+  // nothing more a frame): per chunk the indices of the floors, kite clouds, springs, sparkles, gems, puffs, flags, winds and lifts
+  C.vis = [];
+  for (let i = 0; i <= Math.ceil(x / 8) + 1; i++) C.vis.push({ fl: [], mv: [], sp: [], sk: [], st: [], pf: [], cp: [], wd: [], lf: [], gt: [], pd: [], ky: [] });
+  const vput = (a, b, k, v) => { for (let i = Math.max(0, Math.floor(a / 8)); i <= Math.min(C.vis.length - 1, Math.floor(b / 8)); i++) C.vis[i][k].push(v); };
+  C.floors.forEach((f, j) => vput(f.x0, f.x1, 'fl', j));
+  C.movers.forEach((m, j) => vput(m.x - 1, m.x + m.w + m.ax + 2 * (m.r || 0) + 2, 'mv', j));
+  C.springs.forEach((q, j) => vput(q.x - 1, q.x + 1, 'sp', j));
+  C.spk.forEach((q, j) => vput(q.x - 1, q.x + 1, 'sk', j));
+  C.stars.forEach((q, j) => vput(q.x - 1, q.x + 1, 'st', j));
+  C.puffs.forEach((q, j) => vput(q.x - 1, q.x + 1, 'pf', j));
+  C.cps.forEach((q, j) => vput(q.x - 1, q.x + 1, 'cp', j));
+  C.winds.forEach((q, j) => vput(q.x0, q.x1, 'wd', j));
+  C.lifts.forEach((q, j) => vput(q.x0, q.x1, 'lf', j));
+  C.gates.forEach((q, j) => vput(q.x0 - 1, q.x1 + 1, 'gt', j));
+  C.pads.forEach((q, j) => vput(q.x0, q.x1, 'pd', j));
+  C.keys.forEach((q, j) => vput(q.x - 1, q.x + 1, 'ky', j));
+  return (HOP_BUILT[key] = C);
 }
 
 /* ---- the simulation (no DOM; the tests play whole courses) ---- */
@@ -288,15 +341,20 @@ const HOP_TW = [
 ];
 const HOP_TWB = {};
 for (const t of HOP_TW) HOP_TWB[t[0]] = t;
+// o: {mode, tw, dash, boss; HERO-HOP-PLAY: as the help level 0-3, gv the length variant (a twist or a race plays the base course)}
 function hopNew(id, o = {}) {
-  const C = hopBuild(id), c0 = C.cps[0], tw = HOP_TWB[o.tw] || HOP_TW[2];
-  return {
-    C, id, mode: o.mode == 'free' ? 'free' : 'one', t: 0, dj: C.dj, tw: HOP_TWB[o.tw] ? o.tw : '', gm: tw[3], jm: tw[4], sm: tw[5], crum: {},
-    p: { x: c0.x, y: c0.y, vx: 0, vy: 0, gr: true, on: -1, jl: 0, coy: 0, buf: 0, held: false, face: 1, kb: 0, hit: 0, dl: 0, dsh: 0 },
+  const gv = o.tw || o.boss ? 0 : Math.max(0, Math.min(2, o.gv | 0));
+  const C = hopBuild(id, gv), c0 = C.cps[0], tw = HOP_TWB[o.tw] || HOP_TW[2];
+  const st = {
+    C, id, gv, mode: o.mode == 'free' ? 'free' : 'one', t: 0, dj: C.dj, tw: HOP_TWB[o.tw] ? o.tw : '', gm: tw[3], jm: tw[4], sm: tw[5], crum: {},
+    p: { x: c0.x, y: c0.y, vx: 0, vy: 0, gr: true, on: -1, jl: 0, coy: 0, buf: 0, ht: 0, sq: 0, big: 0, held: false, face: 1, kb: 0, hit: 0, dl: 0, dsh: 0 },
+    lw: 0, cy: 0, aw: 1, ed: 1, fail: '', bal: null, fog: null,
     dash: !!o.dash, dashes: 0, boss: o.boss ? { w: o.boss.w, n: o.boss.n | 0, T: hopBossT(o.boss.w, o.boss.n), lost: false } : null, // G-MOVES
     cp: 0, cpF: C.cps.map(() => 0), falls: 0, bumps: 0, got: new Uint8Array(C.spk.length), spk: 0, stars: 0, gates: 0,
     wait: 'start', wt: .8, anim: null, offer: -1, helped: 0, done: false, ev: [],
   };
+  if (typeof hopRules == 'function') hopRules(st, o);
+  return st;
 }
 function hopClone(st) {
   const s = Object.assign({}, st);
@@ -306,14 +364,21 @@ function hopClone(st) {
   s.anim = st.anim && Object.assign({}, st.anim);
   s.crum = Object.assign({}, st.crum);
   s.boss = st.boss && Object.assign({}, st.boss);
+  s.fog = st.fog && Object.assign({}, st.fog);
   s.ev = [];
   return s;
 }
-// a floor is there unless it is a crumbling cloud that has fallen
-const hopThere = (st, j) => { const t0 = st.crum[j]; return t0 == null || st.t - t0 < HOP_CR.FALL || st.t - t0 >= HOP_CR.BACK; };
+// a floor is there unless it is a crumbling cloud that has fallen (or, HERO-HOP-PLAY, a blinking cloud in its gone part of the beat)
+const hopBlinkU = (f, t) => (t / f.bp + f.ph) % 1;
+const hopThere = (st, j) => {
+  const f = st.C.floors[j];
+  if (f.k == 'k') return hopBlinkU(f, st.t) < HOP_BLINK;
+  const t0 = st.crum[j];
+  return t0 == null || st.t - t0 < HOP_CR.FALL || st.t - t0 >= HOP_CR.BACK;
+};
 // the surfaces under the pet: floors (solid) and kite clouds (land on top only)
 function hopSupport(st, x, y, eps) {
-  const C = st.C, P = HOP_P, l = x - P.PW / 2 + .06, r = x + P.PW / 2 - .06;
+  const C = st.C, P = HOP_P, l = x - P.PW / 2 + .06 - st.lw, r = x + P.PW / 2 - .06 + st.lw;
   for (const j of C.col[Math.max(0, Math.min(C.col.length - 1, Math.floor(x)))] || []) {
     const f = C.floors[j];
     if (hopThere(st, j) && r > f.x0 && l < f.x1 && Math.abs(y - f.y) <= eps) return j;
@@ -324,16 +389,26 @@ function hopSupport(st, x, y, eps) {
   }
   return -1;
 }
+// HERO-HOP-PLAY: is the pet just over a bouncy cloud (falling onto it)?
+function hopOverJ(st) {
+  const C = st.C, p = st.p;
+  for (const j of C.col[Math.max(0, Math.min(C.col.length - 1, Math.floor(p.x)))] || []) {
+    const f = C.floors[j];
+    if (f.k == 'j' && p.x + .34 > f.x0 && p.x - .34 < f.x1 && p.y >= f.y && p.y - f.y < 1.6) return true;
+  }
+  return false;
+}
 const hopNear = (C, x) => C.near[Math.max(0, Math.min(C.near.length - 1, Math.floor(x)))];
 const hopIn = (z, x) => x >= z.x0 && x < z.x1;
 // one fixed step. inp: {jump: held (one-touch: the screen or the Hop button), dir: -1 | 0 | 1 (free move)}
 function hopStep(st, inp = {}) {
-  if (st.done || st.wait == 'offer') return;
+  if (st.done || st.fail || st.wait == 'offer') return;
   const C = st.C, P = HOP_P, p = st.p, dt = HOP_DT;
   const press = !!inp.jump && !p.held;
-  if (!inp.jump && p.held && st.mode == 'free' && p.vy > P.LOW * st.jm && !p.spr) p.vy = P.LOW * st.jm; // a short press: a small hop
   p.held = !!inp.jump;
+  if (!p.held) p.ht = 0; // HERO-HOP-PLAY: letting go ends the hold of a hop
   st.t += dt;
+  if (st.fog && hopFogStep(st)) return; // HERO-HOP-PLAY: the sleepy fog rolls on (and ends the run when it reaches the pet)
   if (st.boss) st.boss.x = hopRivalX(st); // G-MOVES: the bird's place, once a step (the drawing reads it)
   if (st.boss && !st.boss.lost && st.boss.x >= C.goal.x) { // G-MOVES: the bird is at the flag (the race goes on)
     st.boss.lost = true;
@@ -344,8 +419,9 @@ function hopStep(st, inp = {}) {
     if ((st.wt -= dt) > 0) return;
     const cp = C.cps[st.cp];
     Object.assign(p, { x: cp.x, y: cp.y, vx: 0, vy: 0, gr: true, on: -1, kb: 0, buf: 0, coy: 0, spr: false, dsh: 0 });
+    if (st.fog) hopFogBack(st, cp.x);
     st.ev.push(['back']);
-    if (st.cpF[st.cp] >= 3 && st.cp < C.cps.length - 1) {
+    if (st.bal == null && st.cpF[st.cp] >= 3 && st.cp < C.cps.length - 1) { // (a course run has its balloons instead)
       st.wait = 'offer';
       st.offer = st.cp;
       st.ev.push(['offer']);
@@ -391,13 +467,23 @@ function hopStep(st, inp = {}) {
   let stay = false;
   if (one && p.gr && p.on >= 1000) stay = hopSupport(st, p.x + .7, p.y, .06) < 0 || hopSupport(st, p.x + .7, p.y, .06) >= 1000;
   else if (one && p.gr && p.on >= 0) {
+    // HERO-HOP-PLAY: it always waits at the edge before a blinking cloud (hop on while it is there), and before a kite cloud with
+    // less help (hop on as it comes); with Some or Most help (st.aw) it walks onto a kite cloud that lines up, as before
     const f = C.floors[p.on];
-    if (f.mv >= 0 && p.x + P.PW / 2 >= f.x1 - .05) {
-      const m = C.movers[f.mv], q = hopMover(m, st.t);
-      stay = q.x > f.x1 + .2 || Math.abs(q.y - f.y) > .12;
+    if ((f.mv >= 0 || f.nb >= 0) && p.x + P.PW / 2 >= f.x1 - .05) {
+      if (f.mv >= 0 && st.aw) {
+        const m = C.movers[f.mv], q = hopMover(m, st.t);
+        stay = q.x > f.x1 + .2 || Math.abs(q.y - f.y) > .12;
+      } else stay = true;
     }
   }
-  const want = (one ? (ready && !stay ? P.RUN * st.sm : 0) : (ready ? (inp.dir || 0) * P.FREE * st.sm : 0)) + (ready ? wind : 0);
+  // HERO-HOP-PLAY: with help (st.ed) the pet slows down on the last tile before a gap: a little more time to hop
+  let run = P.RUN * st.sm;
+  if (one && st.ed < 1 && p.gr && p.on >= 0 && p.on < 1000) {
+    const f = C.floors[p.on];
+    if (f.open && f.x1 - p.x < 1.4) run *= st.ed;
+  }
+  const want = (one ? (ready && !stay ? run : 0) : (ready ? (inp.dir || 0) * P.FREE * st.sm : 0)) + (ready ? wind : 0);
   // G-MOVES: the Dash, in the air, once until the pet lands
   if (p.gr) p.dl = 1;
   if (inp.dash && st.dash && !p.gr && p.dl > 0 && ready && p.kb <= 0) {
@@ -419,29 +505,50 @@ function hopStep(st, inp = {}) {
   // hops: on the ground, just after an edge (coyote time), or a second hop in the air; a press is remembered a moment
   if (press) p.buf = P.BUF;
   if (p.gr) p.jl = st.dj ? 1 : 0;
+  // HERO-HOP-PLAY: on a bouncy cloud the pet squashes a moment, then it is thrown up (high with a press, or held)
+  if (p.sq > 0) {
+    if (p.buf > 0) p.big = 1;
+    p.buf = 0;
+    if (!(p.gr && p.on >= 0 && p.on < 1000 && C.floors[p.on].k == 'j')) p.sq = 0;
+    else if ((p.sq -= dt) <= 0) {
+      const big = p.big || p.held;
+      p.sq = 0;
+      p.vy = P.BNC[big ? 1 : 0] * st.jm;
+      p.gr = false;
+      p.on = -1;
+      p.ht = 0;
+      p.spr = true;
+      st.ev.push(['bounce', big ? 1 : 0]);
+    }
+  }
+  // HERO-HOP-PLAY: every hop starts small; holding it on the way up (p.ht) makes it higher and longer
   if (p.buf > 0 && ready) {
     if (p.gr || p.coy > 0) {
-      p.vy = P.JUMP * st.jm;
+      p.vy = P.J0 * st.jm;
       p.gr = false;
       p.on = -1;
       p.coy = 0;
       p.buf = 0;
+      p.ht = p.held ? P.HOLD : 0;
       p.spr = false;
       st.ev.push(['jump']);
-    } else if (press && st.dj && p.jl > 0) {
-      p.vy = P.JUMP2 * st.jm;
+    } else if (press && st.dj && p.jl > 0 && !(p.vy < 0 && hopOverJ(st))) { // (just over a bouncy cloud the press waits for it)
+      p.vy = P.J2 * st.jm;
       p.jl--;
       p.buf = 0;
+      p.ht = P.HOLD;
       p.spr = false;
       st.ev.push(['jump2']);
     }
   }
   p.buf = Math.max(0, p.buf - dt);
   p.coy = Math.max(0, p.coy - dt);
-  // gravity, floating (hold), updrafts
+  // gravity (lighter while a hop is held on the way up), updrafts
   if (!p.gr && !(p.dsh > 0)) {
-    p.vy -= P.G * st.gm * dt;
-    if (p.held && p.vy < P.FLOAT) p.vy = P.FLOAT;
+    const hold = p.held && p.ht > 0 && p.vy > 0;
+    if (hold) p.ht -= dt;
+    else p.ht = 0;
+    p.vy -= P.G * st.gm * (hold ? P.GH : 1) * dt;
     for (const z of C.lifts) if (hopIn(z, p.x) && p.y > z.y0 && p.y < z.y1) p.vy = Math.min(7, p.vy + P.LIFT * dt);
     p.vy = Math.max(P.FALL, p.vy);
   }
@@ -460,7 +567,7 @@ function hopStep(st, inp = {}) {
   for (let i = Math.max(0, Math.floor(p.x) - 1); i <= Math.min(C.col.length - 1, Math.floor(p.x) + 1); i++) {
     for (const j of C.col[i]) {
       const f = C.floors[j];
-      if (f.k != 's' && f.k != 'q') solidHit(f.x0, f.x1, f.y - f.dep, f.y);
+      if (f.k != 's' && f.k != 'q' && f.k != 'k') solidHit(f.x0, f.x1, f.y - f.dep, f.y);
     }
   }
   C.gates.forEach((g, i) => {
@@ -478,7 +585,7 @@ function hopStep(st, inp = {}) {
   const oy = p.y;
   if (!p.gr) p.y += p.vy * dt;
   if (!p.gr && p.vy <= 0) {
-    const l = p.x - P.PW / 2 + .06, r = p.x + P.PW / 2 - .06;
+    const l = p.x - P.PW / 2 + .06 - st.lw, r = p.x + P.PW / 2 - .06 + st.lw; // (help: the feet reach a little past an edge)
     let best = -1, by = -1e9;
     for (let i = Math.max(0, Math.floor(p.x) - 1); i <= Math.min(C.col.length - 1, Math.floor(p.x) + 1); i++) {
       for (const j of C.col[i]) {
@@ -521,9 +628,16 @@ function hopStep(st, inp = {}) {
     if (j < 0) {
       p.gr = false;
       p.on = -1;
-      p.coy = P.COY;
+      p.coy = P.COY + st.cy;
       p.vy = Math.min(p.vy, 0);
     } else p.on = j;
+  }
+  // HERO-HOP-PLAY: landing or walking on a bouncy cloud starts its squash (a press just before counts)
+  if (p.gr && p.on >= 0 && p.on < 1000 && C.floors[p.on].k == 'j' && !(p.sq > 0)) {
+    p.sq = P.SQ;
+    p.big = p.buf > 0 ? 1 : 0;
+    p.buf = 0;
+    st.ev.push(['squash']);
   }
   // a crumbling cloud starts to shake when the pet stands on it; a fallen one comes back after a while
   for (const j in st.crum) if (st.t - st.crum[j] >= HOP_CR.BACK) delete st.crum[j];
@@ -549,12 +663,12 @@ function hopStep(st, inp = {}) {
   else {
     for (const f of hopNear(C, p.x).pf) {
       const fy = hopPuffY(f, st.t), dx = Math.max(Math.abs(p.x - f.x) - P.PW / 2, 0), dy = Math.max(fy - (p.y + P.PH), p.y - fy, 0);
-      if (dx * dx + dy * dy < .55 * .55) {
-        p.vx = -6 * (p.vx >= 0 ? 1 : -1);
-        p.vy = 7;
+      if (dx * dx + dy * dy < .45 * .45) { // (HERO-HOP-PLAY: a little smaller, for the new hop)
+        p.vx = -6 * (p.vx >= 0 ? 1 : -1); // (HERO-HOP-PLAY: a low bounce, back far enough for a run-up to hop over it)
+        p.vy = 4;
         p.gr = false;
         p.on = -1;
-        p.kb = .35;
+        p.kb = .5;
         p.hit = .6;
         st.bumps++;
         st.ev.push(['puff']);
@@ -594,6 +708,10 @@ function hopStep(st, inp = {}) {
   if (st.cp < C.cps.length - 1 && p.x >= C.cps[st.cp + 1].x - .2 && p.gr) {
     st.cp++;
     st.ev.push(['cp', st.cp]);
+    if (st.bal != null && st.bal < st.bal0) { // HERO-HOP-PLAY: a little flag gives back one balloon
+      st.bal++;
+      st.ev.push(['balup', st.bal]);
+    }
   }
   if (C.goal && p.x >= C.goal.x && p.gr) {
     st.done = true;
@@ -604,6 +722,16 @@ function hopStep(st, inp = {}) {
   if (p.y < P.KILL) {
     st.falls++;
     st.cpF[st.cp]++;
+    // HERO-HOP-PLAY: a course run pays a balloon for the way back; with none left the run ends
+    if (st.bal != null) {
+      if (st.bal <= 0) {
+        st.fail = 'fall';
+        st.ev.push(['fall'], ['fail', 'fall']);
+        return;
+      }
+      st.bal--;
+      st.ev.push(['bal', st.bal]);
+    }
     st.wait = 'fall';
     st.wt = .7;
     st.ev.push(['fall']);
@@ -628,7 +756,7 @@ const HOP_BOSS_PACE = .96, HOP_BOSS_EASE = .1, HOP_BOSS_MAX = 8, HOP_BOSS_PAY = 
 const hopBossCourse = w => HOP_COURSES[w * 6 + 5];
 const hopBossOpen = (w, r = hopPeek()) => w < HOP_BOSS.length && hopNum(hopObj(r.best)[hopBossCourse(w).id], 0, 36e5) > 0;
 const hopBossRec = (w, r = hopPeek()) => hopObj(hopObj(r.bs)[String(w)]);
-const hopBossT = (w, n) => (hopGold(hopBossCourse(w)) - 3) * (HOP_BOSS_PACE + HOP_BOSS_EASE * Math.min(HOP_BOSS_MAX, Math.max(0, n | 0)));
+const hopBossT = (w, n) => (hopGold(hopBossCourse(w), 0) - 3) * (HOP_BOSS_PACE + HOP_BOSS_EASE * Math.min(HOP_BOSS_MAX, Math.max(0, n | 0)));
 // where the bird is at time t: from the start to the flag in T seconds (after the 0.8 s start). Review fix (v186): once the races
 // not won reach HOP_BOSS_MAX the bird may not pass the child: it stays HOP_BOSS_GAP tiles behind the furthest the pet has got
 // (st.boss.px, which a fall never takes back), so it flies on at its pace until it catches up, then keeps just behind
@@ -700,8 +828,10 @@ function hopHelp(st, yes) {
   st.ev.push(['lift']);
 }
 // medals: 3 gold, 2 silver, 1 bronze (any finish); targets per course
-const hopGold = c => c.gold || 90;
-const hopMedal = (c, sec) => (sec <= hopGold(c) ? 3 : sec <= Math.ceil(hopGold(c) * 1.3) ? 2 : 1);
+// HERO-HOP-PLAY: the gold time follows the course's length for the grade's variant (hopGoldOf, 67d-hop-play.js)
+const hopGV = () => (typeof hopGvOf == 'function' ? hopGvOf() : 0);
+const hopGold = (c, gv = hopGV()) => (typeof hopGoldOf == 'function' ? hopGoldOf(c, gv) : c.gold || 90);
+const hopMedal = (c, sec, gv) => (sec <= hopGold(c, gv) ? 3 : sec <= Math.ceil(hopGold(c, gv) * 1.3) ? 2 : 1);
 
 /* ---- the ghost: the pet's place every 0.2 s of the best run, two letters a sample (G-04b2) ----
    A sample is the move since the last one: across in 1/16 tile (-31..32), up in 1/8 tile; a bigger jump (a fall back to a flag,
@@ -1070,6 +1200,7 @@ function hopS() {
   r.stars = keep(hopObj(r.stars), 0, 7);
   r.medal = keep(hopObj(r.medal), 0, 3);
   if (r.mode !== 'one' && r.mode !== 'free') r.mode = (S.grade == null ? 0 : +S.grade) <= 2 ? 'one' : 'free';
+  if (typeof hopS2 == 'function') hopS2(r); // HERO-HOP-PLAY: stars by skill, bests per length (before the trail's check)
   const tr = HOP_TRAILS.find(t => t[0] === r.trail);
   if (!tr || hopStarsAll(r) < tr[2]) r.trail = 'none';
   if (!HOP_BY[r.cur] || !hopOpen(HOP_BY[r.cur], r)) r.cur = (HOP_COURSES.find(c => hopOpen(c, r) && !r.best[c.id]) || HOP_COURSES[0]).id;
@@ -1078,7 +1209,7 @@ function hopS() {
   // G-04b2: ghosts of the best runs (only for finished courses), costumes, stars spent and earned, today's twist
   const gh = hopObj(r.ghost);
   r.ghost = {};
-  for (const id in gh) if (r.best[id] && HOP_BY[id] && hopGhostIn(gh[id])) r.ghost[id] = gh[id];
+  for (const id in gh) { const i0 = id.split('~')[0]; if (r.best[i0] && HOP_BY[i0] && hopGhostIn(gh[id])) r.ghost[id] = gh[id]; } // (HERO-HOP-PLAY: one a length)
   const own = hopObj(r.own);
   if (own['fai' + 'ry']) { own.bfly = 1; if (r.wear === 'fai' + 'ry') r.wear = 'bfly'; } // the wings' old id (saves before v167)
   r.own = {};
@@ -1115,7 +1246,11 @@ function hopBuy(r, id) {
 }
 const hopPeek = () => (S.hop && typeof S.hop == 'object' && !Array.isArray(S.hop) ? S.hop : {});
 const hopBits = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1);
-const hopStarsAll = (r = hopPeek()) => HOP_COURSES.reduce((a, c) => a + hopBits(hopNum(hopObj(r.stars)[c.id], 0, 7)), 0);
+// HERO-HOP-PLAY: a course's stars are won by skill (r.sk); os keeps what an older save had (hopS2), so no total ever drops
+const hopSkN = (r, c) => hopBits(hopNum(hopObj(r.rv === 2 ? r.sk : r.stars)[c.id], 0, 7));
+const hopStarsAll = (r = hopPeek()) => Math.min(HOP_COURSES.length * 3, HOP_COURSES.reduce((a, c) => a + hopSkN(r, c), 0) + (r.rv === 2 ? hopNum(r.os, 0, 144) : 0));
+// a course's best time on a length variant
+const hopBv = (r, c, gv = hopGV()) => hopNum(hopObj(r.bv)[gv ? c.id + '~' + gv : c.id], 0, 36e5) || (r.rv === 2 ? 0 : hopNum(hopObj(r.best)[c.id], 0, 36e5));
 const hopDone = (r = hopPeek()) => HOP_COURSES.filter(c => hopNum(hopObj(r.best)[c.id], 0, 36e5) > 0).length;
 // a course opens when the one before it is finished
 const hopOpen = (c, r = hopPeek()) => !c.i || hopNum(hopObj(r.best)[HOP_COURSES[c.i - 1].id], 0, 36e5) > 0;
@@ -1130,15 +1265,15 @@ function hopGoal(r) {
     if (HOP_WORLDS[after.w].s2 && !HOP_WORLDS[nx.w].s2) return `Finish ${nx.name} to start Season 2!`;
     return after.w != nx.w ? `Finish ${nx.name} to open ${HOP_WORLDS[after.w].name}.` : `Finish ${nx.name} to open ${after.name}.`;
   }
-  const st = HOP_COURSES.find(c => hopBits(r.stars[c.id] || 0) < 3);
-  if (st) return `Find the ${3 - hopBits(r.stars[st.id] || 0) == 1 ? 'last star' : 'missing stars'} on ${st.name}.`;
+  const st = HOP_COURSES.find(c => hopSkN(r, c) < 3);
+  if (st) return `Find the ${3 - hopSkN(r, st) == 1 ? 'last star' : 'missing stars'} on ${st.name}.`;
   const md = HOP_COURSES.find(c => (r.medal[c.id] || 0) < 3);
   const w = HOP_WEAR.find(x => !r.own[x[0]]), cash = hopWallet(r);
   if (w && cash >= w[2]) return `You have ${cash} stars: get the ${w[1]} for your pet!`;
   if (md) return `Win gold on ${md.name}: be quicker than ${hopGold(md)} s.`;
   if (w) return `Save ${w[2] - cash} more stars for the ${w[1]}. Play today's twist for bonus stars!`;
   const c = HOP_COURSES[r.runs % HOP_COURSES.length];
-  return `Race your ghost on ${c.name}: your best is ${hopTime(r.best[c.id])}.`;
+  return `Race your ghost on ${c.name}: your best is ${hopTime(hopBv(r, c) || r.best[c.id])}.`;
 }
 
 /* ---- the renderer: sprites, colours and the canvas ----
@@ -1258,6 +1393,12 @@ function hopSize(R) {
     ['door0', 40, 140, HOP_DECO.door(0), 1], ['door1', 40, 140, HOP_DECO.door(1), 1], ['key', 40, 40, HOP_DECO.key(), 1], ['glint', 40, 40, HOP_DECO.glint(), 1],
     ['shadow', 80, 24, HOP_DECO.shadow(), 2], ['drift', 120, 60, HOP_DECO.drift(), 3], ['fore', 120, 60, hopTint(HOP_DECO.drift(), { w: pal[0], w2: pal[1] }), 3], ['bird0', 36, 18, HOP_DECO.bird0(), .7], ['bird1', 36, 18, HOP_DECO.bird1(), .7]]) {
     V[n] = hopSprite('h-' + n, vw, vh, art, wt * sp, null, HOP_TOUCH[n] ? HOP_INK.thing(wt * sp) : null);
+  }
+  // HERO-HOP-PLAY: the gems (the course's three hidden things) and the sleepy fog's face and Z (67d-hop-play.js; none without it)
+  if (typeof HOP_PIC != 'undefined') {
+    V.gem = hopSprite('h-gem', 40, 40, HOP_PIC.gem(), sp, null, HOP_INK.thing(sp));
+    V.fogF = hopSprite('h-fogf', 40, 32, HOP_PIC.fog(), 1.8 * sp);
+    V.fogZ = hopSprite('h-fogz', 20, 20, HOP_PIC.fogZ(), .5 * sp);
   }
   V.dot = {};
   for (const c of HOP_DOTS) V.dot[c] = hopSprite('dot-' + c, 24, 24, ghC(12, 12, 12, c, .22) + ghC(12, 12, 8.5, c, .5) + ghC(12, 12, 5.5, c), .5 * sp);
@@ -1478,17 +1619,29 @@ function hopDraw(R, dt) {
   if (!V.A) hopTile(c, V.farB, R.cx * T * .12, V.H * .86 + dv, V.W);
   if (!V.A && V.nearB) hopTile(c, V.nearB, R.cx * T * .3, V.H + dv * 1.5 + V.nearB.full * .08, V.W);
   const x0 = R.cx - 2, x1 = R.cx + V.W / T + 2, vis = (a, b) => b > x0 && a < x1;
+  // HERO-HOP-PLAY: only the 8-tile chunks on the screen are looked at (C.vis), so a longer course costs nothing more a frame; vl(k)
+  // lists the things of a kind in them once each (R.vm: the frame each was last listed in)
+  const vf = (R.vf = (R.vf || 0) + 1), v0 = Math.max(0, Math.floor(x0 / 8)), v1 = Math.min(C.vis.length - 1, Math.floor(x1 / 8));
+  const VM = R.vm || (R.vm = {}), VL = R.vl || (R.vl = {});
+  const vl = (k, n) => {
+    const out = VL[k] || (VL[k] = []), m = VM[k] && VM[k].length >= n ? VM[k] : (VM[k] = new Int32Array(n));
+    out.length = 0;
+    for (let i = v0; i <= v1; i++) for (const j of C.vis[i][k]) if (m[j] !== vf) { m[j] = vf; out.push(j); }
+    return out;
+  };
   // wind (moving lines) and updrafts (rising dots)
   c.globalAlpha = .5;
   c.fillStyle = V.col.w;
-  for (const z of C.winds) {
+  for (const wi of vl('wd', C.winds.length)) {
+    const z = C.winds[wi];
     if (!vis(z.x0, z.x1)) continue;
     for (let i = 0; i < (z.x1 - z.x0) * 1.5; i++) {
       const L = z.x1 - z.x0, u = ((i * .37 + st.t * z.s * .35) % 1 + 1) % 1, wx = z.x0 + u * L, wy = 2 + ((i * 1.7) % 5) + (C.floors[0].y - 2);
       c.fillRect(X(wx), Y(wy + Math.sin(i) * .4), T * .9, Math.max(1, T * .06));
     }
   }
-  for (const z of C.lifts) {
+  for (const li of vl('lf', C.lifts.length)) {
+    const z = C.lifts[li];
     if (!vis(z.x0, z.x1)) continue;
     for (let i = 0; i < (z.x1 - z.x0) * 2; i++) {
       const u = ((i * .29 + st.t * .5) % 1), wx = z.x0 + ((i * .61) % 1) * (z.x1 - z.x0), wy = z.y0 + 4 + u * (z.y1 - z.y0 - 4);
@@ -1506,44 +1659,56 @@ function hopDraw(R, dt) {
     const ww = s.wt * T, hh = ww * s.h / s.w, q = d ? Math.max(-.5, Math.min(1, d / (T * .22))) : 0;
     c.drawImage(s.c, Math.round(X(x - s.ox) + dx - ww * q * .012), Math.round(Y(y) - s.oy * T + dy + hh * q * .05), Math.round(ww * (1 + q * .024)), Math.round(hh * (1 - q * .05)));
   };
-  C.floors.forEach((f, i) => {
-    if (!vis(f.x0, f.x1)) return;
+  for (const i of vl('fl', C.floors.length)) {
+    const f = C.floors[i];
+    if (!vis(f.x0, f.x1)) continue;
     let dx = 0, dy = i === dipJ ? dipY : 0, a = 1;
     const t0 = st.crum[i];
     if (t0 != null) {
       const u = st.t - t0, F = HOP_CR.FALL;
       if (u < F) dx = calm ? 0 : Math.sin(u * 55) * T * .05 * (u / F);
       else if (u < F + .45) { dy = (u - F) * (u - F) * 30 * T; a = 1 - (u - F) / .45; }
-      else if (u < HOP_CR.BACK - .45) return;
+      else if (u < HOP_CR.BACK - .45) continue;
       else a = 1 - (HOP_CR.BACK - u) / .45;
     }
+    // HERO-HOP-PLAY: a blinking cloud flickers (calm: fades) in the last part of its time and is a faint ghost while it is gone,
+    // coming back in; a bouncy cloud squashes under the pet
+    if (f.k == 'k') {
+      const u = hopBlinkU(f, st.t), on = HOP_BLINK;
+      if (u < on) { if (u > on - .22) a = calm ? 1 - (u - on + .22) * 2.5 : (Math.floor(st.t * 12) % 2 ? .35 : 1); }
+      else a = u > .9 ? .15 + (u - .9) * 8.5 : .15;
+    } else if (f.k == 'j' && p.sq > 0 && p.on === i) dy += (1 - p.sq / HOP_P.SQ) * T * .18;
     c.globalAlpha = Math.max(0, Math.min(1, a));
     plat(V.fl[i], f.x0, f.y, f.x1 - f.x0, dx, dy, i === dipJ ? dipY : 0);
-  });
+  }
   c.globalAlpha = 1;
-  for (const s of C.springs) if (vis(s.x - 1, s.x + 1)) {
+  for (const si of vl('sp', C.springs.length)) {
+    const s = C.springs[si];
+    if (!vis(s.x - 1, s.x + 1)) continue;
     const sq = R.boing && R.boing.x == s.x ? 1 - Math.max(0, R.boing.t) * 1.5 : 1;
     const h = 1.2 * T * Math.max(.55, sq);
     hopImg(c, V.spring, X(s.x - .6), Y(s.y) - h + T * .05, 1.2 * T, h);
   }
-  C.pads.forEach(d => { if (vis(d.x0, d.x1)) hopImg(c, V[(st.gates >> d.g) & 1 ? 'pad1' : 'pad0'], X(d.x0 - .1), Y(d.y) - .55 * T, 1.4 * T); });
-  C.gates.forEach((g, i) => {
+  for (const di of vl('pd', C.pads.length)) { const d = C.pads[di]; if (vis(d.x0, d.x1)) hopImg(c, V[(st.gates >> d.g) & 1 ? 'pad1' : 'pad0'], X(d.x0 - .1), Y(d.y) - .55 * T, 1.4 * T); }
+  for (const i of vl('gt', C.gates.length)) {
+    const g = C.gates[i];
     if (vis(g.x0 - 1, g.x1 + 1)) hopImg(c, V[(g.door ? 'door' : 'gate') + ((st.gates >> i) & 1)], X(g.x0 - .2), Y(g.y1) - T * .2, T, 3.5 * T);
-  });
+  }
   const bob = Math.sin(st.t * 3) * .12;
-  C.keys.forEach(q => {
-    if ((st.gates >> q.g) & 1 || !vis(q.x - 1, q.x + 1)) return;
+  for (const ki of vl('ky', C.keys.length)) {
+    const q = C.keys[ki];
+    if ((st.gates >> q.g) & 1 || !vis(q.x - 1, q.x + 1)) continue;
     hopShade(c, V, st, q.x, q.y, X, Y, T, .9);
     hopImg(c, V.key, X(q.x - .5), Y(q.y + .5 + bob), T);
     const g = (st.t * .7 + q.x * .13) % 1;
     if (g < .3) { c.globalAlpha = Math.sin(g / .3 * Math.PI); hopImg(c, V.glint, X(q.x - .1), Y(q.y + .6 + bob), T * .5); c.globalAlpha = 1; }
-  });
-  C.cps.forEach((q, i) => { if (i && vis(q.x - 1, q.x + 1)) hopImg(c, V[i <= st.cp ? 'flag1' : 'flag0'], X(q.x - .3), Y(q.y) - 2 * T, T, 2 * T); });
+  }
+  for (const i of vl('cp', C.cps.length)) { const q = C.cps[i]; if (i && vis(q.x - 1, q.x + 1)) hopImg(c, V[i <= st.cp ? 'flag1' : 'flag0'], X(q.x - .3), Y(q.y) - 2 * T, T, 2 * T); }
   if (C.goal && vis(C.goal.x - 2, C.goal.x + 3)) hopImg(c, V.goal, X(C.goal.x - .45), Y(C.goal.y) - 3.5 * T, 2 * T, 3.5 * T);
   // kite clouds with their kites; a cloud that goes round shows its path as faint dots
-  C.movers.forEach((m, i) => {
-    const q = hopMover(m, st.t);
-    if (!vis(m.x - 1, m.x + m.w + m.ax + 2 * (m.r || 0) + 2)) return;
+  for (const i of vl('mv', C.movers.length)) {
+    const m = C.movers[i], q = hopMover(m, st.t);
+    if (!vis(m.x - 1, m.x + m.w + m.ax + 2 * (m.r || 0) + 2)) continue;
     if (m.r) {
       c.globalAlpha = .35;
       for (let k = 0; k < 12; k++) {
@@ -1553,7 +1718,7 @@ function hopDraw(R, dt) {
       c.globalAlpha = 1;
     } else hopImg(c, V.kite, X(q.x + m.w - .4), Y(q.y + 2.6), T, 2 * T);
     plat(V.mv[i], q.x, q.y, m.w, 0, 1000 + i === dipJ ? dipY : 0, 1000 + i === dipJ ? dipY : 0);
-  });
+  }
   // HERO-HOP: the little birds on the floors: they sit and bob, and fly up and away as the pet comes near (none in calm mode)
   if (V.A && !calm) {
     const pb = R.pb || (R.pb = hopPerch(C)), bs = V.A.bird[0].width * V.sc;
@@ -1575,26 +1740,30 @@ function hopDraw(R, dt) {
   }
   // sparkles, stars (with a glint now and then), puffs
   // (GFX-JUICE: sparkles twinkle, stars rock a little and cast a soft shadow on the cloud under them)
-  C.spk.forEach((s, i) => {
-    if (st.got[i] || !vis(s.x - 1, s.x + 1)) return;
+  for (const i of vl('sk', C.spk.length)) {
+    const s = C.spk[i];
+    if (st.got[i] || !vis(s.x - 1, s.x + 1)) continue;
     const z = calm ? .55 : .55 * (1 + .12 * Math.sin(tt * 5 + i * 1.3));
     hopImg(c, V.spark, X(s.x) - z * T / 2, Y(s.y + bob) - z * T / 2, z * T);
-  });
-  C.stars.forEach((s, i) => {
-    if ((st.stars >> i & 1) || !vis(s.x - 1, s.x + 1)) return;
+  }
+  // (HERO-HOP-PLAY: the hidden things are gems now, with the gem picture of 67d-hop-play.js)
+  const gem = V.gem && V.gem.c ? V.gem : V.star;
+  for (const i of vl('st', C.stars.length)) {
+    const s = C.stars[i];
+    if ((st.stars >> i & 1) || !vis(s.x - 1, s.x + 1)) continue;
     hopShade(c, V, st, s.x, s.y, X, Y, T, .9);
-    if (calm || !V.star.c) hopImg(c, V.star, X(s.x - .5), Y(s.y + .5 - bob), T);
+    if (calm || !gem.c) hopImg(c, gem, X(s.x - .5), Y(s.y + .5 - bob), T);
     else {
       c.save();
       c.translate(X(s.x), Y(s.y - bob));
       c.rotate(Math.sin(tt * 2.2 + i) * .14);
-      c.drawImage(V.star.c, -T / 2, -T / 2, T, T);
+      c.drawImage(gem.c, -T / 2, -T / 2, T, T);
       c.restore();
     }
     const g = (st.t * .5 + i * .31) % 1;
     if (g < .25 && !calm) { c.globalAlpha = Math.sin(g / .25 * Math.PI); hopImg(c, V.glint, X(s.x + .05), Y(s.y + .65 - bob), T * .55); c.globalAlpha = 1; }
-  });
-  for (const f of C.puffs) if (vis(f.x - 1, f.x + 1)) hopImg(c, V.puff, X(f.x - .65), Y(hopPuffY(f, st.t) + .65), 1.3 * T);
+  }
+  for (const fi of vl('pf', C.puffs.length)) { const f = C.puffs[fi]; if (vis(f.x - 1, f.x + 1)) hopImg(c, V.puff, X(f.x - .65), Y(hopPuffY(f, st.t) + .65), 1.3 * T); }
   // the pet's soft shadow on the cloud under it: smaller and lighter the higher it is
   const hidden = st.wait == 'fall';
   if (!hidden) {
@@ -1686,10 +1855,22 @@ function hopDraw(R, dt) {
     }
     c.restore();
   }
-  // the helper balloon: offered next to the pet, or carrying it
+  // the helper balloon: offered next to the pet, or carrying it; HERO-HOP-PLAY: a course run's balloon that brought the pet back
+  // floats up from it and away (R.balT, set by the event)
   if (st.wait == 'lift' || st.wait == 'offer') {
     const lift = st.wait == 'lift', bx = lift ? p.x - .1 : p.x + 1.4, by = (lift ? p.y + 1.2 : p.y + 1.6) + Math.sin(st.t * 2) * .15;
     hopImg(c, V.balloon, X(bx - 1), Y(by + 3), 2 * T, 3 * T);
+  } else if (R.balT > 0) {
+    R.balT -= dt;
+    const u = 1 - R.balT / 1.4;
+    c.globalAlpha = Math.max(0, Math.min(1, R.balT * 2));
+    hopImg(c, V.balloon, X(p.x - .9 + (calm ? 0 : u * .6)), Y(p.y + 4.2 + u * (calm ? 1 : 3)), 1.8 * T, 2.7 * T);
+    c.globalAlpha = 1;
+  }
+  // HERO-HOP-PLAY: the sleepy fog rolling in from behind (67d-hop-play.js), and the run bar's places
+  if (st.fog && typeof hopFogDraw == 'function') {
+    hopFogDraw(R, c, V, X, Y, T, calm, tt);
+    hopHudSet(R);
   }
   // foreground clouds that pass in front, low on the screen (faster than the course: they are nearer)
   if (V.A) { // HERO-HOP: the world's own near clouds; they also drift a little by themselves
@@ -1753,9 +1934,9 @@ function hopMenu(world) {
      button; every world a little scene of its own. The pictures are HOPART's, painted once the screen is up (hopMenuPaint). The
      words are the ones the menu had; a course's time line and a locked world's line are still read out (visually hidden). */
   const art = typeof HOPART != 'undefined', pet = `<span class="hp-pet" aria-hidden="true">${hopCosPic(r.wear)}${hopPetPic()}</span>`;
-  const cline = c => (hopOpen(c, r) ? (r.best[c.id] ? 'Best ' + hopTime(r.best[c.id]) : 'Gold in ' + hopGold(c) + ' s') : 'Finish the course before');
+  const cline = c => (hopOpen(c, r) ? (hopBv(r, c) ? 'Best ' + hopTime(hopBv(r, c)) : 'Gold in ' + hopGold(c) + ' s') : 'Finish the course before');
   const wcard = (w, i) => {
-    const open = hopOpen(HOP_COURSES[i * 6], r), got = HOP_COURSES.filter(c => c.w == i).reduce((a, c) => a + hopBits(r.stars[c.id] || 0), 0);
+    const open = hopOpen(HOP_COURSES[i * 6], r), got = HOP_COURSES.filter(c => c.w == i).reduce((a, c) => a + hopSkN(r, c), 0);
     return `<button class="hp-world${i == r.world ? ' on' : ''}${open ? '' : ' lock'}" data-w="${i}" aria-pressed="${i == r.world}">` +
       `<span class="hp-wpic" style="--gh-a:var(--sc-${w.sky[0]});--gh-b:var(--sc-${w.sky[1]})">${art ? `<canvas class="hp-wcv" data-wi="${i}" aria-hidden="true"></canvas>` : hopWorldPic(w)}` +
       `${open ? '' : `<span class="hp-wlock">${ico('lock', 22)}</span>`}</span><span class="hp-wname">${esc(w.name)}</span>` +
@@ -1767,7 +1948,7 @@ function hopMenu(world) {
       `<span class="hp-npic"><canvas class="hp-ncv" aria-hidden="true"></canvas>${on ? pet : ''}<span class="hp-cn">${open ? c.i % 6 + 1 : ico('lock', 22)}</span>` +
       `${md ? `<span class="hp-md m${md}">${ico('medal', 24)}</span>` : ''}</span>` +
       `<span class="hp-ci"><b>${esc(c.name)}</b><span class="hp-sr">${cline(c)}</span></span>` +
-      `<span class="hp-cr">${open ? UI.stars(hopBits(r.stars[c.id] || 0), 3, 20) : ''}</span></button>`;
+      `<span class="hp-cr">${open ? UI.stars(hopSkN(r, c), 3, 20) : ''}</span></button>`;
   };
   const trail = t => {
     const ok = all >= t[2];
@@ -1787,7 +1968,7 @@ function hopMenu(world) {
   <section class="hp-hero hp-stage${HOP_DARK[W.id] ? ' dark' : ''}" style="--gh-a:var(--sc-${W.sky[0]});--gh-b:var(--sc-${W.sky[1]})"><canvas class="hp-scn" id="hpscn" aria-hidden="true"></canvas>
    <div class="hp-shead"><h2 class="hp-h">${esc(W.name)}: ${esc(W.adds.toLowerCase())}</h2><p class="hp-hl">${ico('star', 22)}<b>${all}</b> of ${HOP_COURSES.length * 3} stars found</p><p class="hp-hl">${ico('trophy', 22)}<b>${done}</b> of ${HOP_COURSES.length} courses</p></div>
    <div class="hp-crss">${HOP_COURSES.filter(c => c.w == r.world).map(ccard).join('')}</div>
-   <div class="hp-playrow">${cur.w == r.world ? '' : pet}${UI.btn('Play ' + cur.name, { kind: 'primary', size: 'lg', icon: 'play', id: 'hopgo', wide: true })}<span class="hp-best">${ico(r.best[cur.id] ? 'timer' : 'medal', 24)}<b>${cline(cur)}</b></span></div></section>
+   <div class="hp-playrow">${cur.w == r.world ? '' : pet}${UI.btn('Play ' + cur.name, { kind: 'primary', size: 'lg', icon: 'play', id: 'hopgo', wide: true })}<span class="hp-best">${ico(hopBv(r, cur) ? 'timer' : 'medal', 24)}<b>${cline(cur)}</b></span></div></section>
   ${seasons}
   <p class="hp-goal" id="hpgoal"><span class="hp-hi">${ico('target', 22)}</span><span><b>Next goal:</b> ${esc(hopGoal(r))}</span></p>
   <section class="hp-day" aria-label="Today's twist"><div class="hp-dtx"><h2 class="hp-h">Today's twist: ${esc(tw[1])}</h2>
@@ -1796,7 +1977,7 @@ function hopMenu(world) {
    ${UI.btn('Play the twist', { kind: day.done ? 'soft' : 'primary', size: 'lg', icon: 'play', id: 'hptw' })}</section>
   <section class="hp-opts"><h2 class="hp-h">How do you hop?</h2>
    <div class="hp-mode">${UI.seg([['one', 'One-touch'], ['free', 'Free move']], r.mode, { id: 'hpmode', label: 'How to hop' })}
-   <p>${one ? 'One-touch: your pet runs by itself. Tap anywhere to hop. Hold to float down slowly.' :
+   <p>${one ? (typeof HOP_W2 != 'undefined' ? (HOP_W2 ? HOP_W2T.one : 'One-touch: your pet runs by itself. Tap anywhere to hop.') : 'One-touch: your pet runs by itself. Tap anywhere to hop. Hold to float down slowly.') :
     'Free move: the arrows walk left and right. Jump hops; hold it longer to hop higher. Go back for a star you missed!'}</p></div></section>
   ${hopBossCard(r.world, r)}
   <h2 class="hp-h">Costumes for your pet</h2><p class="hp-cash" id="hpcash">${ico('star', 26)}<span><b>${cash}</b> stars to spend. Stars come from the stars you find, gold medals and today's twist.</span></p>
@@ -1925,21 +2106,24 @@ function hopPlay(id, tw, race) {
     r.world = c.w;
   }
   save();
+  // HERO-HOP-PLAY: the run's rules first (the help level and the grade's length; the run bar needs them)
+  const st = hopNew(id, { mode, tw: twist && twist[0], dash, boss: boss ? { w: c.w, n: hopNum(hopBossRec(c.w, r).n, 0, 999) } : null,
+    as: typeof hopAsLevel == 'function' ? hopAsLevel(r) : 3, gv: hopGV() }), vk = st.gv ? id + '~' + st.gv : id;
   const btn = (bid, icon, aria, txt) => `<button class="hp-btn" id="${bid}" data-k="${bid.slice(2)}" aria-label="${aria}">${ico(icon, 44)}` +
     `${txt ? `<span>${txt}</span>` : ''}</button>`;
   view(`${GH.top('hop', { play: true, hud: true, sub: boss ? `Race ${HOP_BOSS[c.w][0]}: ${c.name}` : twist ? twist[1] + ': ' + c.name : c.name, chips: hopStarChip(0) + UI.chip('timer', '0:00', { id: 'hpclk', aria: 'Course time' }) })}
-  <div class="hpg hp-${mode} hp-w-${W.id}" id="hp"><canvas id="hpcv"></canvas><div class="hp-msg" id="hpmsg" aria-live="polite"></div>
+  <div class="hpg hp-${mode} hp-w-${W.id}" id="hp"><canvas id="hpcv"></canvas><div class="hp-msg" id="hpmsg" aria-live="polite"></div>${typeof hopHud == 'function' ? hopHud(st) : ''}
   <div class="hp-ctl">${mode == 'free' ? btn('hpl', 'arrow-left', 'Walk left') + btn('hpr', 'arrow-right', 'Walk right') : ''}${btn('hpj', 'arrow-up', 'Hop', mode == 'free' ? 'Jump' : 'Hop')}${dash ? btn('hpd', 'arrow-right', 'Dash', 'Dash') : ''}</div>
   <div class="hp-offer" id="hpoffer" hidden><div class="hp-ocard" role="dialog" aria-label="The helper balloon">
    <svg class="art hp-obal" viewBox="0 0 80 120" aria-hidden="true" focusable="false">${HOP_ART.balloon()}</svg>
    <p>Need a lift? The balloon can carry you to the next flag.</p>
    <div class="hp-oacts">${UI.btn('Yes, please', { kind: 'primary', size: 'lg', icon: 'balloon', id: 'hpyes' })}${UI.btn('No, thanks', { size: 'lg', icon: 'replay', id: 'hpno' })}</div></div></div></div>`);
-  const st = hopNew(id, { mode, tw: twist && twist[0], dash, boss: boss ? { w: c.w, n: hopNum(hopBossRec(c.w, r).n, 0, 999) } : null }), cv = $('#hpcv');
+  const cv = $('#hpcv');
   cv.setAttribute('role', 'img'); // G-MOVES: the course canvas has a name (P6-01, like Hill Climb's)
   cv.setAttribute('aria-label', 'The clouds and your pet');
   HP = { st, c, r, cv, ctx: cv.getContext('2d', { alpha: false }), ptr: {}, key: {}, pend: false, acc: 0, last: 0, raf: 0, paused: false,
     ft: [], fi: [], q: 1, fc: 0, qAt: 0, fx: hopPool(), shake: 0, sec: -1, said: {},
-    rec: hopRecNew(), gh: twist || boss ? null : hopGhostIn(r.ghost[id]), ghMs: r.best[id] || 0, dpend: false,
+    rec: hopRecNew(), gh: twist || boss ? null : hopGhostIn(r.ghost[vk]), ghMs: hopBv(r, c, st.gv), dpend: false,
     // GFX-JUICE: the pet's squash spring, and the cloud that dips under a landing
     sqs: typeof JFX != 'undefined' ? JFX.spring(300, 13) : null, dip: typeof JFX != 'undefined' ? { j: -1, s: JFX.spring(170, 9) } : null };
   hopRec(HP.rec, st);
@@ -2004,6 +2188,7 @@ function hopPlay(id, tw, race) {
       'Hop onto a kite cloud for a ride!', 'Step on the red switch to open the gate!', 'Clouds with cracks crumble: keep hopping!',
       'Ride a cloud that goes round and round!', 'Grab the key to open the door!', 'All the tricks together. You can do it!'][c.w] : HP.gh ? 'Race your ghost!' : '';
     hopMsg(first || !tip ? (mode == 'one' ? 'Tap to hop!' : 'Arrows to walk, Jump to hop!') : tip, 2400);
+    if (st.fog && !r.best[id] && typeof hopTipShow == 'function') hopTipShow(); // HERO-HOP-PLAY: tap for a small hop, hold for a big one
     if (S.voice) say(first ? 'Tap to hop! Find the three stars and reach the flag!' : twist ? twist[2] : tip || c.name);
   }, 250);
   const loop = ts => {
@@ -2015,14 +2200,14 @@ function hopPlay(id, tw, race) {
       if (HP.fi.length > 240) HP.fi.shift();
     }
     HP.last = ts;
-    const run = HP.ready && !document.hidden && !HP.paused && !GH.held && !st.done && st.wait != 'offer';
+    const run = HP.ready && !document.hidden && !HP.paused && !GH.held && !st.done && !st.fail && st.wait != 'offer';
     hopMusic(HP, run);
     // GFX-JUICE: a hit-pause (a star, the flag) holds the world for a few frames; the bits and the pet hold too
     const hold = typeof JFX != 'undefined' && JFX.held();
     if (run && !hold) {
       HP.acc += dt * HOP_DEV.fast;
       let n = 0;
-      while (HP.acc >= HOP_DT && n < 8 * HOP_DEV.fast && !st.done && st.wait != 'offer') {
+      while (HP.acc >= HOP_DT && n < 8 * HOP_DEV.fast && !st.done && !st.fail && st.wait != 'offer') {
         const on = HP.on || new Set();
         HP.lv = st.p.vy; // GFX-JUICE: the speed just before a landing (how hard the pet squashes and the cloud dips)
         hopStep(st, { jump: HP.pend || on.has('j'), dir: (on.has('r') ? 1 : 0) - (on.has('l') ? 1 : 0), dash: HP.dpend });
@@ -2106,7 +2291,8 @@ function hopEvents() {
       hopBuzz(15);
       hopFly('#hpst');
       const n = hopBits(st.stars);
-      hopMsg(n == 3 ? 'All three stars!' : `A star! ${n} of 3`, 1400, 'big');
+      // HERO-HOP-PLAY: the hidden things are gems: a gem pops up (its words wait for the owner)
+      if (typeof hopPop == 'function') hopPop('gem', n == 3 ? HOP_W2T.gems : HOP_W2T.gem); else hopMsg(n == 3 ? 'All three stars!' : `A star! ${n} of 3`, 1400, 'big');
       UI.setChip($('#hpst'), n + '/3');
     } else if (k == 'puff') {
       SFX.giggle();
@@ -2156,6 +2342,7 @@ function hopEvents() {
       hopTone(440 * hopVary(), .14, 0, 'triangle', .07, 1200);
       if (!hopCalm()) hopFx(p.x - .4, p.y + .5, 5, 'w', 2, .12, true, 'puff');
     } else if (k == 'rival') hopMsg(`${HOP_BOSS[st.boss.w][0]} is at the flag! Keep going!`, 2200);
+    else if (typeof hopEv2 == 'function') hopEv2(k, a, st); // HERO-HOP-PLAY: balloons, the fog, a failed run, bouncy clouds
   }
   st.ev.length = 0;
   if (p.gr) HP.lastOn = p.on;
@@ -2201,7 +2388,7 @@ function hopAnswer(yes) {
 function hopKeepStars() {
   if (!HP) return;
   const r = hopS();
-  if (HP.st.stars) r.stars[HP.c.id] = (r.stars[HP.c.id] || 0) | HP.st.stars;
+  if (HP.st.stars && HP.st.bal == null) r.stars[HP.c.id] = (r.stars[HP.c.id] || 0) | HP.st.stars; // (HERO-HOP-PLAY: a course run's gems count at the flag)
 }
 function hopQuit() {
   if (HP && HP.st.boss && !HP.st.boss.done) hopBossDone(HP.st, HP.st.done && !HP.st.boss.lost); // G-MOVES: a race left counts once
@@ -2221,12 +2408,19 @@ function hopTimeUp() {
 // the flag: the time and the medal, the stars, what opened; the shared end card
 // what a finished course changes in the save: the best time (lowest) and its ghost, the stars found (added), the medal (highest), the
 // next course; today's twist instead keeps its stars and gives its bonus once a day (its time is not a course record)
+// HERO-HOP-PLAY (owner decision 2026-12-01): the best time and the ghost are kept per length variant (r.bv, r.ghost[id~gv]); r.best
+// keeps the quickest of any (a finished course opens the next); the stars by skill are added to r.sk (1 the flag, 2 the three gems
+// found over the runs that reached the flag, 4 the target time) and kept for good
 function hopRecord(r, c, st, rec) {
-  const before = hopStarsAll(r), cash0 = hopWallet(r), had = r.best[c.id], ms = Math.max(1, Math.round(st.t * 1000)), md = hopMedal(c, st.t);
-  const tw = st.tw, next = HOP_COURSES[c.i + 1], opening = !tw && !!next && !hopOpen(next, r), isRec = !tw && (!had || ms < had);
-  if (isRec) r.best[c.id] = ms;
-  if (!tw && rec && rec.s.length >= 8 && (isRec || !r.ghost[c.id]) && hopGhostIn(rec.s)) r.ghost[c.id] = rec.s;
+  const gv = st.gv | 0, vk = gv ? c.id + '~' + gv : c.id, before = hopStarsAll(r), cash0 = hopWallet(r), ms = Math.max(1, Math.round(st.t * 1000)), md = hopMedal(c, st.t, gv);
+  r.bv = hopObj(r.bv);
+  const had = hopBv(r, c, gv), tw = st.tw, next = HOP_COURSES[c.i + 1], opening = !tw && !!next && !hopOpen(next, r), isRec = !tw && (!had || ms < had);
+  if (isRec) r.bv[vk] = ms;
+  if (!tw && !(r.best[c.id] < ms)) r.best[c.id] = ms;
+  if (!tw && rec && rec.s.length >= 8 && (isRec || !r.ghost[vk]) && hopGhostIn(rec.s)) r.ghost[vk] = rec.s;
   r.stars[c.id] = (r.stars[c.id] || 0) | st.stars;
+  const bits = tw ? 0 : 1 | (r.stars[c.id] == 7 ? 2 : 0) | (typeof hopTarget == 'function' && st.t <= hopTarget(c.id, gv) ? 4 : 0);
+  if (!tw) { r.sk = hopObj(r.sk); r.sk[c.id] = (r.sk[c.id] | 0) | bits; if (st.fog) hopAsNote(r, st, true); }
   if (!tw) r.medal[c.id] = Math.max(r.medal[c.id] || 0, md);
   r.runs++;
   if (!tw && next) r.cur = next.id;
@@ -2241,11 +2435,11 @@ function hopRecord(r, c, st, rec) {
   }
   const trails = HOP_TRAILS.filter(t => t[2] && before < t[2] && hopStarsAll(r) >= t[2]);
   const wear = HOP_WEAR.find(w => !r.own[w[0]] && cash0 < w[2] && hopWallet(r) >= w[2]);
-  return { ms, md, had, rec: isRec, next, opening, trails, gotNow: hopBits(st.stars), gotAll: hopBits(r.stars[c.id]), bonus, wear, tw };
+  return { ms, md, had, rec: isRec, next, opening, trails, gotNow: tw ? hopBits(st.stars) : hopBits(bits), gotAll: hopBits(r.stars[c.id]), bonus, wear, tw, bits };
 }
 function hopFinish() {
   const st = HP.st, c = HP.c, r = hopS(), id = c.id, gh = HP.gh;
-  const { ms, md, had, rec, next, opening, trails, gotNow, gotAll, bonus, wear, tw } = hopRecord(r, c, st, HP.rec);
+  const { ms, md, had, rec, next, opening, trails, gotNow, gotAll, bonus, wear, tw, bits } = hopRecord(r, c, st, HP.rec);
   save();
   hopStop();
   const lines = [], MED = ['', 'Bronze', 'Silver', 'Gold'], twist = HOP_TWB[tw];
@@ -2254,7 +2448,7 @@ function hopFinish() {
     lines.push(['star', bonus ? `Today's twist done: 2 bonus stars to spend!` : r.day.done && r.day.c == id && r.day.tw == tw ? 'You did today\'s twist already. A new one comes tomorrow!' :
       need ? `Catch ${need} sparkles for the bonus: you caught ${st.spk}. Try again!` : 'Well done!']);
   } else {
-    lines.push(['medal', `${MED[md]} medal! Gold: ${hopGold(c)} s.` + (had && !rec ? ` Your best: ${hopTime(had)}.` : '')]);
+    lines.push(['medal', `${MED[md]} medal! Gold: ${hopGold(c, st.gv)} s.` + (had && !rec ? ` Your best: ${hopTime(had)}.` : '')]);
     if (gh) {
       const gms = (gh.x.length - 1) * 200, d = Math.abs(ms - gms) / 1000;
       lines.push(['replay', ms < gms ? `You beat your ghost by ${d.toFixed(1)} s!` : `Your ghost was ${d.toFixed(1)} s quicker. Race it again!`]);
@@ -2268,6 +2462,7 @@ function hopFinish() {
   if (st.helped) lines.push(['balloon', 'The helper balloon gave you a lift. Try it on your own next time!']);
   const time = ptLeft() > 0, nx = !twist && next;
   const o = GH.end('hop', { win: true, title: 'You reached the flag!', stars: gotNow, tag: rec && had ? 'New best time!' : '',
+    extra: !twist && typeof hopStarRow == 'function' ? hopStarRow(st, c, st.gv, bits) : '',
     stats: [[hopTime(ms), 'time', 'timer'], [String(st.spk), 'sparkles', 'sparkle'], twist ? [String(hopWallet(r)), 'stars to spend', 'star'] : [MED[md], 'medal', 'medal']], lines,
     // NAV-01: Play again, Next (the next course), Home; with no game time left, Next goes to Learn
     btns: time ? NAV.end3({ again: 'hpagain', next: nx ? 'hpnext' : '', home: 'hpmenu' }) : NAV.end3({ next: 'hplearn', home: 'hpmenu' }) });

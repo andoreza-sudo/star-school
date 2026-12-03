@@ -621,6 +621,14 @@ const SCREENS = {
   'game-hop-boss': { run: ev(() => { gtime(); const best = {}; for (const c of HOP_COURSES.slice(0, 6)) best[c.id] = 60000; S.hop = { mode: 'one', best, runs: 6 }; hopBossMenu(0); }), main: '#gbgo' },
   'game-hop-race': { run: async p => { await p.evaluate(() => { gtime(); const best = {}; for (const c of HOP_COURSES.slice(0, 6)) best[c.id] = 60000; S.hop = { mode: 'one', best, runs: 6 };
     hopPlay(HOP_COURSES[5].id, null, true); }); await p.waitForTimeout(2500); }, main: '.hp-btn', sheet: pauseSheet },
+  // HERO-HOP-PLAY: the menu (stars by skill), a course with the run bar (balloons, the fog), a run that failed (the why in pictures),
+  // the flag with the three stars' row
+  'game-hop-menu': { run: ev(() => { gtime(); S.hop = { mode: 'one', best: { m1: 50000 }, stars: { m1: 7 }, runs: 2 }; hopMenu(0); }) },
+  'game-hop-course': { run: async p => { await p.evaluate(() => { gtime(); S.hop = { mode: 'one', runs: 1 }; hopPlay('m2'); }); await p.waitForTimeout(2500); }, main: '.hp-btn', sheet: pauseSheet },
+  'game-hop-fail': { run: async p => { await p.evaluate(() => { gtime(); S.hop = { mode: 'one', runs: 1 }; hopPlay('m2'); }); await p.waitForTimeout(1500);
+    await p.evaluate(() => hopFailNow('fog')); await p.waitForTimeout(2500); } },
+  'game-hop-end': { run: async p => { await p.evaluate(() => { gtime(); S.hop = { mode: 'one', runs: 1 }; hopPlay('m1'); }); await p.waitForTimeout(1500);
+    await p.evaluate(() => { const st = HP.st; st.stars = 7; st.t = 30; st.done = true; hopFinish(); }); await p.waitForTimeout(1500); } },
   'blocks-boss': { run: ev(() => { gtime(); for (let i = 0; i < 6; i++) bbBP()[BBP[i].id] = 2; bbBossMenu(0); }), main: '#gbgo' },
   'blocks-mirror': { run: ev(() => { gtime(); for (let i = 0; i < 6; i++) bbBP()[BBP[i].id] = 2; blockBuilder('boss0'); }), main: '.bb-pal button', sheet: pauseSheet },
   'game-timeup': {
