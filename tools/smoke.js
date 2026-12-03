@@ -9633,7 +9633,7 @@ async function main() {
           const sp = await pg.evaluate(() => {
             for (const f of BB.faces.slice().reverse()) if (f.f == 'top' && !f.deco && !BB.get(f.i, f.j, f.k + 1) && f.k < 10) {
               const p = BB.proj(f.i + .5, f.j + .5, f.k + 1);
-              if (p[0] > BB.W * .3 && p[0] < BB.W * .7 && p[1] > BB.H * .35 && p[1] < BB.H * .8) { const r = $('#bbc').getBoundingClientRect(); return { i: f.i, j: f.j, k: f.k, p: [r.left + p[0] / BB.dpr, r.top + p[1] / BB.dpr] }; }
+              if (p[0] > BB.W * .3 && p[0] < BB.W * .7 && p[1] > BB.H * .35 && p[1] < BB.H * .8) { const r = $('#bbc').getBoundingClientRect(), x = r.left + p[0] / BB.dpr, y = r.top + p[1] / BB.dpr; /* a finger must reach the canvas there: the day's big-project label (bbPjCur, by date) can sit over the bottom of the build area at 380x780 */ if ([0, -40].every(o => [[0, 0], [-10, -10], [10, -10], [-10, 10], [10, 10]].every(([u, w]) => document.elementFromPoint(Math.round(x) + u, Math.round(y) + o + w) == $('#bbc')))) return { i: f.i, j: f.j, k: f.k, p: [x, y] }; }
             }
             return null;
           });
@@ -9900,13 +9900,13 @@ async function main() {
           await pg.waitForTimeout(300);
           // CHK-FAST: the spot is a top face near the middle of the screen; how the flick above ends (a quarter turn more or less) decides
           // the view, and from some quarters at 380x780 no top face is there: the bot then looks from the next quarter (Right), as a child would
-          let sp2 = await pg.evaluate(new Function(toCss + 'for (let j = 0; j < BD; j++) for (let i = 0; i < BW; i++) { const k = BB.topZ(i, j) - 1, v = BB.get(i, j, k); if (k < 0 || !v || BLOCKS[v].deco || BLOCKS[v].see) continue; const p = BB.proj(i + .5, j + .5, k + 1), h = BB.hit(p[0], p[1]); if (h && h.i == i && h.j == j && h.f == "top" && p[0] > BB.W * .15 && p[0] < BB.W * .85 && p[1] > BB.H * .3 && p[1] < BB.H * .85) return [r.left + p[0] / d, r.top + p[1] / d]; } return null;'));
+          let sp2 = await pg.evaluate(new Function(toCss + 'for (let j = 0; j < BD; j++) for (let i = 0; i < BW; i++) { const k = BB.topZ(i, j) - 1, v = BB.get(i, j, k); if (k < 0 || !v || BLOCKS[v].deco || BLOCKS[v].see) continue; const p = BB.proj(i + .5, j + .5, k + 1), h = BB.hit(p[0], p[1]); if (h && h.i == i && h.j == j && h.f == "top" && p[0] > BB.W * .15 && p[0] < BB.W * .85 && p[1] > BB.H * .3 && p[1] < BB.H * .85) { const x = r.left + p[0] / d, y = r.top + p[1] / d; if ([0, -30].every(o => [[0, 0], [-10, -10], [10, -10], [-10, 10], [10, 10]].every(([u, w]) => document.elementFromPoint(Math.round(x) + u, Math.round(y) + o + w) == $("#bbc")))) return [x, y]; } } return null;'));
           for (let t = 0; t < 3 && !sp2; t++) {
             const q0 = await pg.evaluate(() => Math.round(BB.ang / (Math.PI / 2)));
             await tapSel('#bbrr');
             await pg.waitForFunction(q => Math.abs(BB.ang - (q + 1) * Math.PI / 2) < 1e-9, q0, { timeout: 5000 }).catch(() => {});
             await pg.waitForTimeout(300);
-            sp2 = await pg.evaluate(new Function(toCss + 'for (let j = 0; j < BD; j++) for (let i = 0; i < BW; i++) { const k = BB.topZ(i, j) - 1, v = BB.get(i, j, k); if (k < 0 || !v || BLOCKS[v].deco || BLOCKS[v].see) continue; const p = BB.proj(i + .5, j + .5, k + 1), h = BB.hit(p[0], p[1]); if (h && h.i == i && h.j == j && h.f == "top" && p[0] > BB.W * .15 && p[0] < BB.W * .85 && p[1] > BB.H * .3 && p[1] < BB.H * .85) return [r.left + p[0] / d, r.top + p[1] / d]; } return null;'));
+            sp2 = await pg.evaluate(new Function(toCss + 'for (let j = 0; j < BD; j++) for (let i = 0; i < BW; i++) { const k = BB.topZ(i, j) - 1, v = BB.get(i, j, k); if (k < 0 || !v || BLOCKS[v].deco || BLOCKS[v].see) continue; const p = BB.proj(i + .5, j + .5, k + 1), h = BB.hit(p[0], p[1]); if (h && h.i == i && h.j == j && h.f == "top" && p[0] > BB.W * .15 && p[0] < BB.W * .85 && p[1] > BB.H * .3 && p[1] < BB.H * .85) { const x = r.left + p[0] / d, y = r.top + p[1] / d; if ([0, -30].every(o => [[0, 0], [-10, -10], [10, -10], [-10, 10], [10, 10]].every(([u, w]) => document.elementFromPoint(Math.round(x) + u, Math.round(y) + o + w) == $("#bbc")))) return [x, y]; } } return null;'));
           }
           if (sp2) {
             const m0 = await count();
@@ -10054,7 +10054,7 @@ async function main() {
             const r = $('#bbc').getBoundingClientRect(), d = BB.dpr;
             for (const [u, v] of [[.5, .5], [.3, .3], [.7, .7], [.3, .7], [.7, .3], [.2, .5], [.8, .5], [.5, .2], [.5, .8]]) {
               const p = BB.proj(i + u, j + v, 1), h = BB.hit(p[0], p[1]);
-              if (h && h.i == i && h.j == j && h.k == 0 && h.f == 'top') return { xy: [r.left + p[0] / d, r.top + p[1] / d], ok: true };
+              if (h && h.i == i && h.j == j && h.k == 0 && h.f == 'top' && [[0, 0], [-10, -10], [10, -10], [-10, 10], [10, 10]].every(([u, w]) => document.elementFromPoint(Math.round(r.left + p[0] / d) + u, Math.round(r.top + p[1] / d) + w) == $('#bbc'))) return { xy: [r.left + p[0] / d, r.top + p[1] / d], ok: true }; // and a fingertip reaches the canvas there (not the day's big-project label: a touch has a radius and the browser moves it onto a button that close)
             }
             const p = BB.proj(i + .5, j + .5, 1);
             return { xy: [r.left + p[0] / d, r.top + p[1] / d], ok: false };
@@ -10076,6 +10076,11 @@ async function main() {
           while (left.length) {
             let k = 0, s = null;
             for (; k < left.length; k++) { s = await seaAt(left[k]); if (s.ok) break; }
+            if (k == left.length) { // the day's big-project label can cover them at 380x780: move the view onto them, as a child would, and look again
+              await pg.evaluate(c => { BB.F[0] = c.reduce((t, q) => t + q[0], 0) / c.length + .5; BB.F[1] = c.reduce((t, q) => t + q[1], 0) / c.length + .5; BB.dirty = 1; }, left);
+              await pg.waitForTimeout(500);
+              for (k = 0; k < left.length; k++) { s = await seaAt(left[k]); if (s.ok) break; }
+            }
             if (k == left.length) { bad.push(at + 'no touch picks the sea tops at ' + left.join(' ')); break; }
             await tap(s.xy); await pg.waitForTimeout(250);
             left.splice(k, 1);
