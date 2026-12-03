@@ -26,6 +26,15 @@
    three times (2.4 s: the ramp and the air after it; nothing loops forever, DS 8.1); calm mode and reduced motion keep the ring and stop the beat (20-base.css) */
 .pedal.gas.ease{opacity:.95;box-shadow:inset 0 0 0 3px var(--surface),0 0 0 6px var(--ill-yellow),0 0 0 9px var(--ill-brown-3),0 4px 0 var(--shadow-ink);animation:hcease .4s var(--ease) 6 alternate}
 @keyframes hcease{to{transform:scale(1.1)}}
+/* HERO-HILL-PLAY: under the fuel gauge, the stage's hidden stars (grey until found) and the clock against the target time (red once
+   it is past); in the air in the first world the pedal that brings the car level wears a white ring (no beat: it comes and goes) */
+.hc-goal3{flex:none;display:flex;align-items:center;gap:var(--s-2)}
+.hc-st3,.hc-tm{display:flex;align-items:center;gap:2px;padding:var(--s-1) var(--s-2);border-radius:var(--r-pill);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}
+.hc-st3 .ic{width:28px;height:28px;color:var(--line);transition:transform var(--t-fast) var(--ease)}.hc-st3 .ic.on{color:var(--ill-yellow-2);transform:scale(1.15)}
+.hc-tm .ic{color:var(--ink-2)}.hc-tm b{min-width:2ch;text-align:right;font-size:var(--fs-3);font-variant-numeric:tabular-nums}.hc-tm i{font-style:normal;font-size:var(--fs-2);color:var(--ink-2);white-space:nowrap}
+.hc-tm.late b{color:var(--danger)}
+.pedal.tip{opacity:1;box-shadow:inset 0 0 0 3px var(--surface),0 0 0 6px var(--surface),0 0 0 9px var(--ill-blue-2),0 4px 0 var(--shadow-ink)}
+@media (max-width:640px){.hc-g3 .hc-hud2{flex-wrap:wrap;row-gap:var(--s-1)}.hc-g3 .hc-goal3{flex-basis:100%}.hc-g3 .hcmsg{top:164px}}
 .hcmsg{position:absolute;left:50%;top:118px;transform:translateX(-50%);z-index:3;background:var(--surface);color:var(--ink);border-radius:var(--r-card);padding:var(--s-2) var(--s-4);
   font-size:var(--fs-4);font-weight:700;text-align:center;width:max-content;max-width:min(92vw,560px);opacity:0;transition:opacity var(--t) linear;pointer-events:none;box-shadow:0 4px 0 var(--ledge-soft)}
 .hcmsg.on{opacity:1}

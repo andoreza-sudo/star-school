@@ -877,7 +877,7 @@ async function main() {
       // MERGE-185: the hints part (with PERS-01's picker <style>) loads on its own when a round starts, so like its <script> tag its <style> is left out of these lists
       const lz = await d.page.evaluate(() => ({ css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join(), // SPLIT-WHY: discwhy (the Discover why lines) is the Discover map's, left out like gate and sprint
         ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
-      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hopart,css-snackart' /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(x => String(!/^teach/.test(x))).join() // TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
+      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart' /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(x => String(!/^teach/.test(x))).join() // TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
         || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
       if (opened.length === 3 && room === 3) step('A11b: puzzle types ' + g.bt + ' registered from ' + btF + ', its <style> in, opened from the hub: '
         + opened.join(', ') + '; Game Room from ' + gamesF + ' opened');
@@ -9633,7 +9633,7 @@ async function main() {
           const sp = await pg.evaluate(() => {
             for (const f of BB.faces.slice().reverse()) if (f.f == 'top' && !f.deco && !BB.get(f.i, f.j, f.k + 1) && f.k < 10) {
               const p = BB.proj(f.i + .5, f.j + .5, f.k + 1);
-              if (p[0] > BB.W * .3 && p[0] < BB.W * .7 && p[1] > BB.H * .35 && p[1] < BB.H * .8) { const r = $('#bbc').getBoundingClientRect(); return { i: f.i, j: f.j, k: f.k, p: [r.left + p[0] / BB.dpr, r.top + p[1] / BB.dpr] }; }
+              if (p[0] > BB.W * .3 && p[0] < BB.W * .7 && p[1] > BB.H * .35 && p[1] < BB.H * .8) { const r = $('#bbc').getBoundingClientRect(), x = r.left + p[0] / BB.dpr, y = r.top + p[1] / BB.dpr; /* a finger must reach the canvas there: the day's big-project label (bbPjCur, by date) can sit over the bottom of the build area at 380x780 */ if ([0, -40].every(o => [[0, 0], [-10, -10], [10, -10], [-10, 10], [10, 10]].every(([u, w]) => document.elementFromPoint(Math.round(x) + u, Math.round(y) + o + w) == $('#bbc')))) return { i: f.i, j: f.j, k: f.k, p: [x, y] }; }
             }
             return null;
           });
@@ -9900,13 +9900,13 @@ async function main() {
           await pg.waitForTimeout(300);
           // CHK-FAST: the spot is a top face near the middle of the screen; how the flick above ends (a quarter turn more or less) decides
           // the view, and from some quarters at 380x780 no top face is there: the bot then looks from the next quarter (Right), as a child would
-          let sp2 = await pg.evaluate(new Function(toCss + 'for (let j = 0; j < BD; j++) for (let i = 0; i < BW; i++) { const k = BB.topZ(i, j) - 1, v = BB.get(i, j, k); if (k < 0 || !v || BLOCKS[v].deco || BLOCKS[v].see) continue; const p = BB.proj(i + .5, j + .5, k + 1), h = BB.hit(p[0], p[1]); if (h && h.i == i && h.j == j && h.f == "top" && p[0] > BB.W * .15 && p[0] < BB.W * .85 && p[1] > BB.H * .3 && p[1] < BB.H * .85) return [r.left + p[0] / d, r.top + p[1] / d]; } return null;'));
+          let sp2 = await pg.evaluate(new Function(toCss + 'for (let j = 0; j < BD; j++) for (let i = 0; i < BW; i++) { const k = BB.topZ(i, j) - 1, v = BB.get(i, j, k); if (k < 0 || !v || BLOCKS[v].deco || BLOCKS[v].see) continue; const p = BB.proj(i + .5, j + .5, k + 1), h = BB.hit(p[0], p[1]); if (h && h.i == i && h.j == j && h.f == "top" && p[0] > BB.W * .15 && p[0] < BB.W * .85 && p[1] > BB.H * .3 && p[1] < BB.H * .85) { const x = r.left + p[0] / d, y = r.top + p[1] / d; if ([0, -30].every(o => [[0, 0], [-10, -10], [10, -10], [-10, 10], [10, 10]].every(([u, w]) => document.elementFromPoint(Math.round(x) + u, Math.round(y) + o + w) == $("#bbc")))) return [x, y]; } } return null;'));
           for (let t = 0; t < 3 && !sp2; t++) {
             const q0 = await pg.evaluate(() => Math.round(BB.ang / (Math.PI / 2)));
             await tapSel('#bbrr');
             await pg.waitForFunction(q => Math.abs(BB.ang - (q + 1) * Math.PI / 2) < 1e-9, q0, { timeout: 5000 }).catch(() => {});
             await pg.waitForTimeout(300);
-            sp2 = await pg.evaluate(new Function(toCss + 'for (let j = 0; j < BD; j++) for (let i = 0; i < BW; i++) { const k = BB.topZ(i, j) - 1, v = BB.get(i, j, k); if (k < 0 || !v || BLOCKS[v].deco || BLOCKS[v].see) continue; const p = BB.proj(i + .5, j + .5, k + 1), h = BB.hit(p[0], p[1]); if (h && h.i == i && h.j == j && h.f == "top" && p[0] > BB.W * .15 && p[0] < BB.W * .85 && p[1] > BB.H * .3 && p[1] < BB.H * .85) return [r.left + p[0] / d, r.top + p[1] / d]; } return null;'));
+            sp2 = await pg.evaluate(new Function(toCss + 'for (let j = 0; j < BD; j++) for (let i = 0; i < BW; i++) { const k = BB.topZ(i, j) - 1, v = BB.get(i, j, k); if (k < 0 || !v || BLOCKS[v].deco || BLOCKS[v].see) continue; const p = BB.proj(i + .5, j + .5, k + 1), h = BB.hit(p[0], p[1]); if (h && h.i == i && h.j == j && h.f == "top" && p[0] > BB.W * .15 && p[0] < BB.W * .85 && p[1] > BB.H * .3 && p[1] < BB.H * .85) { const x = r.left + p[0] / d, y = r.top + p[1] / d; if ([0, -30].every(o => [[0, 0], [-10, -10], [10, -10], [-10, 10], [10, 10]].every(([u, w]) => document.elementFromPoint(Math.round(x) + u, Math.round(y) + o + w) == $("#bbc")))) return [x, y]; } } return null;'));
           }
           if (sp2) {
             const m0 = await count();
@@ -10054,7 +10054,7 @@ async function main() {
             const r = $('#bbc').getBoundingClientRect(), d = BB.dpr;
             for (const [u, v] of [[.5, .5], [.3, .3], [.7, .7], [.3, .7], [.7, .3], [.2, .5], [.8, .5], [.5, .2], [.5, .8]]) {
               const p = BB.proj(i + u, j + v, 1), h = BB.hit(p[0], p[1]);
-              if (h && h.i == i && h.j == j && h.k == 0 && h.f == 'top') return { xy: [r.left + p[0] / d, r.top + p[1] / d], ok: true };
+              if (h && h.i == i && h.j == j && h.k == 0 && h.f == 'top' && [[0, 0], [-10, -10], [10, -10], [-10, 10], [10, 10]].every(([u, w]) => document.elementFromPoint(Math.round(r.left + p[0] / d) + u, Math.round(r.top + p[1] / d) + w) == $('#bbc'))) return { xy: [r.left + p[0] / d, r.top + p[1] / d], ok: true }; // and a fingertip reaches the canvas there (not the day's big-project label: a touch has a radius and the browser moves it onto a button that close)
             }
             const p = BB.proj(i + .5, j + .5, 1);
             return { xy: [r.left + p[0] / d, r.top + p[1] / d], ok: false };
@@ -10076,6 +10076,11 @@ async function main() {
           while (left.length) {
             let k = 0, s = null;
             for (; k < left.length; k++) { s = await seaAt(left[k]); if (s.ok) break; }
+            if (k == left.length) { // the day's big-project label can cover them at 380x780: move the view onto them, as a child would, and look again
+              await pg.evaluate(c => { BB.F[0] = c.reduce((t, q) => t + q[0], 0) / c.length + .5; BB.F[1] = c.reduce((t, q) => t + q[1], 0) / c.length + .5; BB.dirty = 1; }, left);
+              await pg.waitForTimeout(500);
+              for (k = 0; k < left.length; k++) { s = await seaAt(left[k]); if (s.ok) break; }
+            }
             if (k == left.length) { bad.push(at + 'no touch picks the sea tops at ' + left.join(' ')); break; }
             await tap(s.xy); await pg.waitForTimeout(250);
             left.splice(k, 1);
@@ -11229,7 +11234,7 @@ async function main() {
         if (!wait || wait.line !== 'Getting the games ready...' || !wait.back || wait.hub) bad.push('no "Getting the games ready..." screen first: ' + JSON.stringify(wait));
         // P6-03: the Game Room loads only the games parts, not bt
         if (s3.parts !== 'false,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false' || // HERO-ART, HERO-HOP, HERO-SNACK: artart, hopart and snackart are the Game Room's (GAME_PARTS); GFX-PET: petrig is the Game Room's (GAME_PARTS); SPLIT-WHY: discwhy is the Discover map's, not the Game Room's; RELA-SIZE: sprint is not the Game Room's; RC-1: gate is not the Game Room's; TEACH-6M: teach6 is the math map's, not the Game Room's; // TEACH-2b: teach and teach12 are the math map's (TEACH-3: and teach35; TEACH-4: teachrd, the reading map's; TEACH-5S: teaches, the Spanish and Discover maps')
-            s3.css !== 'main,css-gen2,css-games,css-rally,css-games2,css-games3,css-hopart,css-snackart' /* HERO-HOP: hopart's style tag */ || s3.cards < 5 || !/snack/.test(s3.games)) bad.push('Game Room offline: ' + JSON.stringify(s3));
+            s3.css !== 'main,css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart' /* HERO-HOP: hopart's style tag; HERO-HILL-GAUGES (owner decision 2026-12-02): hillart's */ || s3.cards < 5 || !/snack/.test(s3.games)) bad.push('Game Room offline: ' + JSON.stringify(s3));
         // 4. a game from games2 starts: Snack Stand's card, then its Open button, then the day is on screen with the shared Pause
         await p2.click('#gsnack');
         await p2.click('#snopen', { timeout: 8000 });

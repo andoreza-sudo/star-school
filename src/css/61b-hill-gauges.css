@@ -1,0 +1,34 @@
+/* HERO-HILL-GAUGES (owner decision 2026-12-02: "2 gauges one for gas and one for health"): the truck gauge beside the fuel gauge
+   (the same pill: the truck's picture and 5 segments that go green, yellow, red and pulse when low, like the fuel's), its flash and
+   shake when a knock lands, the picture of the knock's cause over the truck (with its words only behind HC_W2), and the fail
+   cards' empty gauge. In the hillart part (tools/build.py), loaded with the Game Room. Calm mode and reduced motion: 20-base.css
+   ends every animation at once; the pop-up then just shows and goes (a timer, 62d-hill-play.js) */
+.hc-hp{display:flex;align-items:center;gap:var(--s-1);flex:none;padding:var(--s-1) var(--s-2) var(--s-1) var(--s-1);border-radius:var(--r-pill);
+  background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}
+.hc-hpi{display:block;width:36px;height:36px;flex:none}
+.hc-segs{display:flex;gap:3px}
+.hc-segs i{display:block;width:14px;height:20px;border-radius:6px;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
+.hc-segs b{display:block;height:100%;transform-origin:left;background:var(--ill-green);transition:transform var(--t) ease-out}
+.hc-hp.mid .hc-segs b{background:var(--ill-yellow)}
+.hc-hp.low .hc-segs b{background:var(--ill-red)}.hc-hp.low{animation:hc-low 1s infinite}
+.hc-hp.hit{animation:hc-hit .6s ease-out}.hc-hp.hit .hc-segs i{box-shadow:inset 0 0 0 2px var(--ill-red)}
+@keyframes hc-hit{0%,100%{transform:none}12%{transform:translateX(-6px) scale(1.12)}28%{transform:translateX(6px) scale(1.08)}44%{transform:translateX(-4px)}62%{transform:translateX(3px)}}
+/* narrow screens: the fuel and the distance on the first row as before; the truck gauge starts the second, before the hidden stars
+   and the clock */
+@media (max-width:640px){.hc-g3 .hc-fuel{flex:0 1 40%}.hc-g3 .hc-prog{flex:1 1 55%;max-width:none}.hc-g3 .hc-hp{order:3}.hc-g3 .hc-goal3{order:4;flex-basis:auto}}
+@media (max-width:480px){.hc-hp{padding:var(--s-1)}.hc-hpi{width:30px;height:30px}.hc-segs{gap:2px}.hc-segs i{width:11px}}
+/* the cause of a knock, over the truck (its place set when the knock lands) */
+.hc-ouch{position:absolute;z-index:3;left:38%;top:48%;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);pointer-events:none;
+  opacity:0;transform:translate(-50%,-100%)}
+.hc-ouch.on{opacity:1;animation:hc-ouch 1.2s ease-out}
+.hc-oui{display:block;width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 3px var(--ill-ink),0 5px 0 3px var(--ledge-soft)}
+.hc-ouch b{background:var(--surface);color:var(--ink);padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);font-size:var(--fs-3);font-weight:700;
+  max-width:60vw;text-align:center;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}
+@keyframes hc-ouch{0%{opacity:0;transform:translate(-50%,calc(-100% + 30px)) scale(.4)}14%{opacity:1;transform:translate(-50%,-100%) scale(1.15)}
+  28%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,calc(-100% - 26px))}}
+@media (max-width:480px){.hc-oui{width:60px;height:60px}.hc-ouch b{font-size:var(--fs-2)}}
+/* the fail cards: the gauge that ran out, empty */
+.hc-why{display:flex;align-items:center;justify-content:center;gap:var(--s-2);margin:0 auto var(--s-3)}
+.hc-whyi{display:block;width:60px;height:60px}
+.hc-why .hc-segs{gap:4px}.hc-why .hc-segs i{width:22px;height:28px;box-shadow:inset 0 0 0 2px var(--ill-red)}
+.hc-why .ic{color:var(--ill-red-2)}.hc-why .hc-gauge{flex:none;width:150px;height:26px;box-shadow:inset 0 0 0 2px var(--ill-red)}

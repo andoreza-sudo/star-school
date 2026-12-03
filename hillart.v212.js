@@ -1,5 +1,6 @@
-/* Whistlestop hillart v207. BUILT by tools/build.py from 62c-hill-art.js: never edit by hand.
-   index.html v207 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v207.js. */
+/* Whistlestop hillart v212. BUILT by tools/build.py from 61b-hill-gauges.css, 62c-hill-art.js, 62d-hill-play.js, 62e-hill-long.js: never edit by hand.
+   index.html v212 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v212.js. */
+(function(){var s=document.createElement('style');s.id='css-hillart';s.textContent="/* HERO-HILL-GAUGES (owner decision 2026-12-02: \"2 gauges one for gas and one for health\"): the truck gauge beside the fuel gauge\n   (the same pill: the truck's picture and 5 segments that go green, yellow, red and pulse when low, like the fuel's), its flash and\n   shake when a knock lands, the picture of the knock's cause over the truck (with its words only behind HC_W2), and the fail\n   cards' empty gauge. In the hillart part (tools/build.py), loaded with the Game Room. Calm mode and reduced motion: 20-base.css\n   ends every animation at once; the pop-up then just shows and goes (a timer, 62d-hill-play.js) */\n.hc-hp{display:flex;align-items:center;gap:var(--s-1);flex:none;padding:var(--s-1) var(--s-2) var(--s-1) var(--s-1);border-radius:var(--r-pill);\n  background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}\n.hc-hpi{display:block;width:36px;height:36px;flex:none}\n.hc-segs{display:flex;gap:3px}\n.hc-segs i{display:block;width:14px;height:20px;border-radius:6px;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}\n.hc-segs b{display:block;height:100%;transform-origin:left;background:var(--ill-green);transition:transform var(--t) ease-out}\n.hc-hp.mid .hc-segs b{background:var(--ill-yellow)}\n.hc-hp.low .hc-segs b{background:var(--ill-red)}.hc-hp.low{animation:hc-low 1s infinite}\n.hc-hp.hit{animation:hc-hit .6s ease-out}.hc-hp.hit .hc-segs i{box-shadow:inset 0 0 0 2px var(--ill-red)}\n@keyframes hc-hit{0%,100%{transform:none}12%{transform:translateX(-6px) scale(1.12)}28%{transform:translateX(6px) scale(1.08)}44%{transform:translateX(-4px)}62%{transform:translateX(3px)}}\n/* narrow screens: the fuel and the distance on the first row as before; the truck gauge starts the second, before the hidden stars\n   and the clock */\n@media (max-width:640px){.hc-g3 .hc-fuel{flex:0 1 40%}.hc-g3 .hc-prog{flex:1 1 55%;max-width:none}.hc-g3 .hc-hp{order:3}.hc-g3 .hc-goal3{order:4;flex-basis:auto}}\n@media (max-width:480px){.hc-hp{padding:var(--s-1)}.hc-hpi{width:30px;height:30px}.hc-segs{gap:2px}.hc-segs i{width:11px}}\n/* the cause of a knock, over the truck (its place set when the knock lands) */\n.hc-ouch{position:absolute;z-index:3;left:38%;top:48%;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);pointer-events:none;\n  opacity:0;transform:translate(-50%,-100%)}\n.hc-ouch.on{opacity:1;animation:hc-ouch 1.2s ease-out}\n.hc-oui{display:block;width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 3px var(--ill-ink),0 5px 0 3px var(--ledge-soft)}\n.hc-ouch b{background:var(--surface);color:var(--ink);padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);font-size:var(--fs-3);font-weight:700;\n  max-width:60vw;text-align:center;box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--ledge-soft)}\n@keyframes hc-ouch{0%{opacity:0;transform:translate(-50%,calc(-100% + 30px)) scale(.4)}14%{opacity:1;transform:translate(-50%,-100%) scale(1.15)}\n  28%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,calc(-100% - 26px))}}\n@media (max-width:480px){.hc-oui{width:60px;height:60px}.hc-ouch b{font-size:var(--fs-2)}}\n/* the fail cards: the gauge that ran out, empty */\n.hc-why{display:flex;align-items:center;justify-content:center;gap:var(--s-2);margin:0 auto var(--s-3)}\n.hc-whyi{display:block;width:60px;height:60px}\n.hc-why .hc-segs{gap:4px}.hc-why .hc-segs i{width:22px;height:28px;box-shadow:inset 0 0 0 2px var(--ill-red)}\n.hc-why .ic{color:var(--ill-red-2)}.hc-why .hc-gauge{flex:none;width:150px;height:26px;box-shadow:inset 0 0 0 2px var(--ill-red)}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- HART: the art of 4x4 Hill Climb (HERO-HILL) ----------
    Its own Game Room part (hillart.<VER>.js, tools/build.py PARTS; GAME_PARTS loads it with the games). Only pictures: the drive
    (62-hill.js), its WebGL look (62b-hill-gl.js), the menu and the garage ask HART for canvases and stamp them. Everything is drawn
@@ -607,6 +608,14 @@ const HART = (() => {
       x.fillStyle = css('g3'); ell(x, px, cy + 1.5 * s, 21 * s, 21 * s); x.fillStyle = css('g'); ell(x, px, cy, 19 * s, 19 * s);
       x.strokeStyle = css('w'); x.lineWidth = 5.4 * s; x.lineCap = 'round'; x.beginPath(); x.moveTo(px - 5 * s, cy - 9 * s); x.lineTo(px + 5 * s, cy); x.lineTo(px - 5 * s, cy + 9 * s); x.stroke();
       x.strokeStyle = css('r'); x.lineWidth = 6.5 * s; x.beginPath(); x.arc(px, cy, 27 * s, 0, 7); x.stroke(); x.beginPath(); x.moveTo(px - 19 * s, cy + 19 * s); x.lineTo(px + 19 * s, cy - 19 * s); x.stroke(); },
+    // HERO-HILL-PLAY: the "full speed" sign before a jump (110 x 150 units): a green disc on its post; in it the round gas pedal
+    // with its arrow, and a hidden star flying up over it. A picture, no words
+    gosign(x, w, h, s) { const px = w / 2, cy = h - 98 * s; x.fillStyle = css('k', .2); ell(x, px + 3 * s, h - 2 * s, 14 * s, 3 * s); x.fillStyle = css('n3'); rrect(x, px - 5 * s, h - 70 * s, 10 * s, 70 * s, 2 * s); x.fillStyle = css('n1'); x.fillRect(px + s, h - 68 * s, 2.4 * s, 66 * s);
+      x.fillStyle = css('k'); ell(x, px, cy, 47 * s, 47 * s); x.fillStyle = css('w'); ell(x, px, cy, 44 * s, 44 * s); x.fillStyle = css('g2'); ell(x, px, cy, 39 * s, 39 * s);
+      x.fillStyle = css('g3'); ell(x, px - 6 * s, cy + 11.5 * s, 21 * s, 21 * s); x.fillStyle = css('g'); ell(x, px - 6 * s, cy + 10 * s, 19 * s, 19 * s);
+      x.strokeStyle = css('w'); x.lineWidth = 5.4 * s; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(px - 11 * s, cy + 1 * s); x.lineTo(px - 1 * s, cy + 10 * s); x.lineTo(px - 11 * s, cy + 19 * s); x.stroke();
+      x.strokeStyle = css('w', .85); x.lineWidth = 3.4 * s; x.beginPath(); x.moveTo(px + 2 * s, cy - 8 * s); x.quadraticCurveTo(px + 10 * s, cy - 20 * s, px + 20 * s, cy - 22 * s); x.stroke();
+      x.fillStyle = css('y'); x.strokeStyle = css('y3'); x.lineWidth = 1.6 * s; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = (i % 2 ? 5.4 : 12) * s; x.lineTo(px + 22 * s + Math.cos(a) * q, cy - 22 * s + Math.sin(a) * q); } x.closePath(); x.fill(); x.stroke(); },
   };
   const spr = (R, kind, w, h, o) => { const k = 's' + kind + (o ? 1 : 0); if (R.spr[k]) return R.spr[k]; const c = can(w * R.sc, h * R.sc); SPR[kind](c.getContext('2d'), c.width, c.height, R.sc, o); return R.spr[k] = c; };
   // a flag on its pole at (px, py): the cloth waves (t: seconds; 0 keeps it still), a label above it
@@ -680,5 +689,302 @@ const HART = (() => {
   return { scene, back, strip, build, rescale, clouds, sun: sunSpr, fore, tex, chunk, props, prop, jeep, bit, bitAt, turn, spr, flag, dial, thumb, stage, shop, stand, starPath, mx, css, tri, lg, rg, ell, rrect, poly, RS };
 })();
 
+/* ---------- 4x4 Hill Climb, HERO-HILL-PLAY (owner decision 2026-12-01: "Where's the gameplay?"): the driver who reads the road and the ghost ----------
+   In the hillart part (tools/build.py), loaded with the Game Room beside 62-hill.js (games was over its 400 KB warning with these):
+   hcBot      one step's pedals of a driver who reads the road; the tests drive every stage with it, the demo ghost is its drive
+   hcGhost*   a stage's best drive kept as text (S.garage.gh), where it was at a time, the demo ghost, and its picture on the road
+   Everything here is called only while a stage is driven or banked (hcStart, hcBank, hcDraw), never when 62-hill.js loads. */
+/* ---- the rules (the numbers are in 62-hill.js: HC_TIP ... HC_GH_DT, and per help level in HC_AS) ----
+   Air control: in the air Gas tips the nose down and Brake tips it up (HC_TIP). A flat landing after real air (both wheels down
+   together, the car level with the ground: HC_FLAT) gives a short boost (HC_BOOST s); a landing more than HC_ROUGH rad off level
+   wobbles (speed lost, up to HC_WOB of it); far off it flips, as before.
+   Fuel: on a stage the tank holds HC_TANK s of gas (more with the tank upgrade), coasting burns none, cans refill it (a can may
+   hang in the air on a line that needs speed, or sit low past a jump). An empty tank ends the drive at every help level.
+   HERO-HILL-GAUGES: mistakes cost the truck, not fuel (the truck gauge, HC_HP below).
+   Driving help softens, it does not drive: it levels the car only when it is more than its band off level (so a flat landing is
+   always the child's own) and the pedals are let go, burns less fuel, and softens a rough landing.
+   Stars: 1 the stage's goal, 2 its three hidden stars (low past a jump: ease off; high over one: full speed; at the lookout: stop),
+   3 its target time. A ghost of the child's best drive on each stage (S.garage.gh) drives along. */
+/* ---- the save (garageS in 62-hill.js) ----
+   HERO-HILL-PLAY (owner decision 2026-12-01): the stars are won by skill now (1 the goal, 2 the three hidden stars, 3 the target
+   time), so the two mission stars of an older save start again at zero. Nothing that was open closes: a stage that had any star
+   keeps its first star, and the number of stars the save had is kept as a key (os) that opens what stars open (hcKey).
+   sv 2 marks a save with the new stars. bt {stageId: best seconds}, gh {stageId: the best drive's ghost, hcGhostPack} */
+// HERO-HILL-PLAY: a driver who reads the road, one step's pedals (H.gas, H.brake). It levels the car in the air for the ground it
+// will land on, eases off when the nose lifts, and coasts down steep slopes when the tank is low. mode 'stars': it also slows
+// before a low hidden star and stops at the lookout; mode 'race': it goes for the time. The tests drive every stage with it, and
+// the demo ghost of a stage not yet won is its 'stars' drive (hcGhostDemo).
+function hcBot(H,mode){const C=H.C,air=!H.w1.g&&!H.w2.g,cx=(H.w1.x+H.w2.x)/2,vx=(H.w1.x-H.w1.px)*120,av=hcAV(H)*120;
+  let cap=1e9;
+  if(mode!='race'){ // slow in good time: no faster than 0.8 of top speed from 45 m before (on the ground, no boost), then down to a crawl
+    const pit=C.pits.some(p=>p.x0>cx-20&&p.x0<cx+HC_BOT_PIT);C.stars.forEach((q,k)=>{const m=q.x-cx;if(!pit&&!H.took.has('s'+k)&&q.hm<1&&m>-50&&m<1200)cap=Math.min(cap,H.maxV*.8,Math.sqrt(16900+1300*Math.max(0,m-300)))});
+    if(!H.stopped)for(const z of C.looks){const m=(z.x0+z.x1)/2-cx;if(m>-40&&m<1200)cap=Math.min(cap,H.maxV*.8,m<400?Math.max(0,m*.7):Math.sqrt(78400+1300*(m-400)))}}
+  if(air){ // where it comes down: the flight ahead in steps of 0.05 s
+    const vy=((H.w1.y-H.w1.py)+(H.w2.y-H.w2.py))*60,g=HCW[H.wi].g*(H.ballT>0?.45:1)*(H.gm||1);let x=cx,y=(H.w1.y+H.w2.y)/2-H.R,t=0;
+    while(t<3&&y>hcHL(C,x)){t+=.05;x=cx+vx*t;y=(H.w1.y+H.w2.y)/2-H.R+vy*t-g*t*t/2}
+    const e=hcWrap(hcAng(H)-hcSlopeL(C,x,30))+av*.14,up=HC_TIP<0?e>.07:e<-.07,dn=HC_TIP<0?e<-.07:e>.07;H.gas=up&&H.fuel>0&&t>HC_BOT_LET;H.brake=dn}
+  else{const err=hcWrap(hcAng(H)-hcSlopeL(C,cx,20)),low=H.fuel<35&&hcSlope(C,cx+30)<-.22&&vx>H.maxV*.6,wh=H.w1.g&&!H.w2.g&&err>.45; // wh: a wheelie
+    H.gas=!wh&&vx<cap&&!low;H.brake=(wh&&err>.8)||(vx>cap+(cap<60?4:40)&&vx>0)}}
+/* ---- HERO-HILL-PLAY: the ghost, the child's best drive on a stage as a faint car to race. A drive is recorded every HC_GH_DT s
+   (H.rec: x, y, tilt of the car's middle) and kept as text, 5 characters a sample (x in steps of 3 px, y of 2 px, 64 tilts):
+   about 0.6 KB a stage. hcGhostAt gives the place at a time, null once the ghost is at the flag. A stage of the first world not
+   won yet shows a demo ghost instead: the stars drive of the driver who reads the road (hcBot), made when the stage starts. */
+const HC_GC='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_',HC_GD={};
+// HERO-HILL-LONG (owner decision 2026-12-02, longer roads): a road longer than 420 m keeps a sample every k*0.15 s (H.gdt) and its
+// places in steps of 3k px (k from the road's length, so 4095 steps reach past its flag); Green Meadow's base roads keep k=1 and their
+// saved ghosts read as before
+function hcGhostPack(rec,k=1){let s='';for(let i=0;i+2<rec.length;i+=3){const x=Math.max(0,Math.min(4095,Math.round(rec[i]/(3*k)))),y=Math.max(0,Math.min(4095,Math.round(rec[i+1]/2)+2048)),a=Math.max(0,Math.min(63,Math.round((hcWrap(rec[i+2])+Math.PI)/(2*Math.PI)*63)));
+  s+=HC_GC[x>>6]+HC_GC[x&63]+HC_GC[y>>6]+HC_GC[y&63]+HC_GC[a]}return s}
+function hcGhostAt(g,t,dt=HC_GH_DT){const n=g.length/5|0,f=t/dt,i=Math.floor(f),xu=3*Math.max(1,Math.round(dt/HC_GH_DT));if(!(i>=0)||i>=n-1)return null;
+  const at=k=>{const o=k*5,c=j=>HC_GC.indexOf(g[o+j]);return[(c(0)*64+c(1))*xu,(c(2)*64+c(3)-2048)*2,c(4)/63*2*Math.PI-Math.PI]},a=at(i),b=at(i+1),u=f-i;
+  return{x:a[0]+(b[0]-a[0])*u,y:a[1]+(b[1]-a[1])*u,a:a[2]+hcWrap(b[2]-a[2])*u}}
+function hcGhostDemo(wi,si,gv){const id=HC_ST[wi][si][0]+'~'+(gv|0);if(HC_GD[id])return HC_GD[id];const H=hcNew(wi,si,{rec:true,gv});let n=0;while(!H.over&&n++<24000){hcBot(H,'stars');hcStep(H,1/120)}return HC_GD[id]=hcGhostPack(H.rec,H.gdt/HC_GH_DT)}
+// HERO-HILL-PLAY: the ghost: the car's own picture, faint, where the best drive was at this time (a small star over the demo ghost)
+function hcGhostDraw(x,R,H,SX,SY,sc,left,right){const p=hcGhostAt(H.gho,H.t-(H.ghoDemo?H.t0:0),H.gdt);if(!p||p.x<left||p.x>right)return;
+  // the car drawn once, washed pale (the same in both looks), then copied at its place and tilt
+  const V=VEH[H.veh]||VEH.jeep,g=hcSpr(R,'ghost'+H.veh+H.paint,(V.L+130)*sc,190*sc,(y,w,h)=>{drawVehicle(y,H.veh,w/2,h/2,0,sc,H.paint,0,0,0,{});y.globalCompositeOperation='source-atop';y.fillStyle=hcA('w',.55);y.fillRect(0,0,w,h)});
+  const lift=H.R+6,bx=SX(p.x)-Math.sin(p.a)*lift*sc,by=SY(p.y)-Math.cos(p.a)*lift*sc;
+  x.save();x.globalAlpha=.5;x.translate(bx,by);x.rotate(-p.a);x.drawImage(g,-g.width/2,-g.height/2);x.restore();
+  if(H.ghoDemo){x.globalAlpha=.85;hcStarD(x,bx,by-78*sc,9*sc);x.globalAlpha=1}}
+/* ---- HERO-HILL-FAIL (owner decision 2026-12-02: "There needs to be a way to fail a level and skill to pass it") and
+   HERO-HILL-GAUGES (owner decision 2026-12-02, after v209: "needs to tell them why they are running out of gas ... it is more like
+   they are running out of health from bad jumps sometimes than gas ... explained better or 2 gauges one for gas and one for
+   health") ----
+   Two gauges on a stage drive (not a rival run, not a distance or daily drive: those keep their own fuel rules and have no truck
+   gauge), each with its own way to end the drive and its own card (hcFailCard):
+     fuel   only driving burns it (Gas on the ground, more in the air: HC_AS burn, airb); fuel cans fill it. Mistakes cost no fuel.
+            An empty tank ends the drive HC_DRY s after it runs dry (or at once when stuck, or at a crash): "Out of gas!"
+     truck  H.hp (100 like new, 5 segments of 20 on the HUD; unset until the first knock, hcHp): every mistake knocks some off
+            (HC_HP), at 0 the drive ends where the truck is: the broken-truck card. A knock is:
+       tow   a crash (a flip, a pit, a nose-first landing): back to the checkpoint, 40 (two segments)
+       save  a flip that driving help sets back on its wheels: 40 (the flip was the child's; help only spares the walk back)
+       spin  landing with the gas held down (the wheels spin): 50 after real air (HC_HP.air s or more), 20 after a little hop
+             (HC_HP.hop of it: rollers throw the car for a moment and nobody lets go for those); a crate falls off. A nose-first
+             landing on the gas costs a whole spin's share (50) too
+       bump  any other rough landing (more than HC_ROUGH off level): 10, and a crate falls off
+       nose  landing nose-first (more than HC_HP.nose rad nose down) is a crash
+     Help softens no knock and checkpoints repair nothing: either let the mash and random drivers through at Most help, and a
+     repair of 17 a checkpoint carried a held gas to the flag (tools/hill-bots.js --bots; docs/PROGRESS.md HERO-HILL-GAUGES).
+     Help softens the drive instead: the car levels itself, help sets a flip back on its wheels, less fuel burns.
+   The why, at the moment, mostly without words (hcOuch): the truck gauge loses its segments, flashes and shakes; the truck puffs
+   grey smoke, wobbles and clanks; a picture pops up over it for 1.2 s: the gas pedal crossed out (the road's "let go" sign) for a
+   landing on the gas, a bumpy landing, a crash. The words beside the pictures and on the cards wait for the owner (HC_W2, off).
+   Driving help levels the car in the air (gain A.lg, for the ground A.look s ahead), but only after the pedals are let go for
+   A.wait s (so holding the gas never lands well).
+   First Hills (m1) at Most help is the gentle first lesson (HC_TUT): landing on the gas, nose-first, roughly or set back on the
+   wheels by help costs nothing there, so a child who only holds the gas still reaches the flag; a crash still costs and a broken
+   truck or an empty tank still ends it. tools/hill-bots.js --bots checks the rules with drivers who hold the gas, mash it, press
+   at random, a young child (0.5 s late, some wrong presses) and an expert. */
+const hcRun=H=>!!(H.st&&!H.boss);
+// a rival run keeps the help it had before (HERO-HILL-PLAY's HC_AS: it levels a car with the gas held), so the rival can still be
+// beaten by a held gas with Most help by the third run and always at the cap (G-MOVES); it is a race, not a stage to pass
+const HC_AS_RIVAL=[{air:1,lift:1,lvl:0,free:0,band:0,wh:0,tc:0,soft:0,ball:0,save:0,burn:1,airb:2.5,rough:1},
+  {air:1,lift:1,lvl:0,free:.07,band:.3,wh:0,tc:0,soft:60,ball:0,save:1,burn:.9,airb:2.5,rough:1},
+  {air:.7,lift:.85,lvl:.02,free:.05,band:.3,wh:.01,tc:.5,soft:130,ball:1,save:1,burn:.75,airb:1.6,rough:.9},
+  {air:.35,lift:.6,lvl:.07,free:0,band:.3,wh:.02,tc:1,soft:200,ball:1,save:1,burn:.6,airb:1,rough:.8}];
+const hcAsOf=(boss,as)=>(boss?HC_AS_RIVAL:HC_AS)[as];
+const HC_HP={tow:40,save:40,spin:50,bump:10,nose:.9,air:.5,hop:.4},HC_DRY=2,HC_TUT=3;
+var HC_BOT_LET=.25,HC_BOT_PIT=400; // the expert lets go of the gas this many s before it lands (HERO-HILL-GAUGES: .15 -> .25, a landing on the gas costs the truck now)
+const hcTut=H=>H.wi==0&&H.si==0&&H.as>=HC_TUT;
+// landing on the gas: a rough landing (not in the first lesson). HERO-HILL-GAUGES: the pedal held counts, also with an empty tank
+const hcSpin=(H,gas)=>(gas||H.gas)&&hcRun(H)&&!hcTut(H);
+// the truck gauge: 100 like new (H.hp is set at the first knock)
+const hcHp=H=>H.hp==null?100:H.hp;
+// a mistake k ('tow', 'save', 'bump'; e: how far the nose was down, gas: the gas held); true when the landing is a crash (the
+// crash or help's save then calls again). A knock that breaks the truck stops it where it is (H.why 'broke', the crash's pause),
+// and hcDry ends the drive
+function hcHit(H,k,e,gas){if(!hcRun(H))return false;const t=hcTut(H);if(t&&k!='tow')return false;gas=gas||H.gas;
+  const cr=k=='bump';if(cr){if(e>HC_HP.nose){H.nnose=(H.nnose||0)+1;H.ouN=gas?2:1;return true}if(gas)k='spin'}
+  const sp=HC_HP.spin*(H.air<HC_HP.air?HC_HP.hop:1),d=k=="spin"?sp:Math.max(HC_HP[k],H.ouN==2?HC_HP.spin:0);
+  H.hp=Math.max(0,hcHp(H)-d);H['n'+k]=(H['n'+k]||0)+1;
+  if(H.ui)hcOuch(H,H.ouN==2?'spin':k);H.ouN=0;
+  if(H.hp<=0&&k!='tow'&&H.crashT<=0){H.crashT=1.2;H.why='broke';H.combo=0}
+  else if(cr&&H.crates)hcCrate(H); // a crate falls off (not when the knock broke the truck: the drive ends, no load-up restart)
+  return false}
+// after a crash (or the pause of a broken truck): a broken truck or an empty tank ends the drive instead of the restart
+function hcDry(H){if(!hcRun(H))return false;if(hcHp(H)<=0){H.over=true;H.result='broke';return true}if(H.fuel>0)return false;H.over=true;H.result='fuel';return true}
+// the tank empty for HC_DRY s in a row (called each step while it is empty)
+function hcDryT(H,dt){if(!hcRun(H))return false;const k=Math.round(H.t/dt);H.dryT=H.dryK==k-1?H.dryT+dt:dt;H.dryK=k;return H.dryT>HC_DRY}
+/* ---- HERO-HILL-GAUGES: the truck gauge, the why at the moment, the two fail cards, the words that wait for the owner ----
+   hcHpEl(H)   the truck gauge for the drive's second row (stage drives only): the child's own kind of vehicle as a small picture
+               (HC_TRK, the same truck as in the pop-ups) and 5 segments; the segments are set only when a knock lands (hcHpSet), never per frame
+   hcOuch(H,k) a knock on the screen: the gauge loses its segments, flashes and shakes; grey smoke from the truck, a wobble, a clank,
+               a short buzz; a picture of the cause pops up over the truck for HC_OUCH_MS (and its words with HC_W2)
+   hcFailCard  the card of a drive that ran out of gas or broke the truck (hcStageCard, 62-hill.js), with the empty gauge's picture
+   Why a truck and segments, not hearts: the bar belongs to the truck the child drives, so it reads as "how is my truck", not as
+   lives; a knock takes whole segments a child can count (a crash two, a landing on the gas two and a half, a bump half of one). */
+// HC_W2: the gauges' sentences, on (owner approval 2026-12-02: the owner approved all the Hill Climb words). The preview switch
+// (?hcwords=1 on a *.vercel.app address or this computer, hcW2Preview) is kept but harmless now: it can only turn them on.
+// The pop-up's words (spin, bump, tow) show the first HC_PW_N times each cause happens to a child (owner approval 2026-12-02: "the
+// pop-ups for the first couple of times through them, that way they know how they're breaking their truck"; S.garage.pw
+// {cause: times shown}, checked in garageS), then the picture alone
+var HC_W2=true;const HC_PW_N=3;
+const HC_W2T={spin:'Let go of the gas in the air!',bump:'Bumpy landing!',tow:'Crash!',
+  brokeT:'Your truck needs a fix!',broke:'Too many bumpy landings. Let go of the gas in the air and land on both wheels.',
+  fuel:'Grab the fuel cans on the way. The gas pedal uses fuel.',tip:'Two gauges: fuel to drive, and your truck. Bad landings hurt your truck.'};
+function hcW2Preview(loc,play){try{const h=String(loc.hostname||'').toLowerCase();
+  if(play||h=='app.whistlestoplearning.com'||!(/\.vercel\.app$/.test(h)||h=='localhost'||h=='127.0.0.1'))return false;
+  return /[?&]hcwords=1(&|$)/.test(String(loc.search||''))}catch(e){return false}}
+try{if(typeof location!='undefined'&&hcW2Preview(location,typeof PLAY!='undefined'&&PLAY.on))HC_W2=true}catch(e){}
+const HC_OUCH_MS=1200,HC_SEG=5;
+// the pictures (48 x 48, token colours, no words): the truck (also the gauge's), the gas pedal crossed out (the road's "let go"
+// sign), a bumpy landing (the truck tipped, one wheel hitting the ground, the jolt), a crash (the truck on its roof, a star)
+const hcV=t=>`var(--ill-${t})`;
+const HC_TRK=(c='red')=>`<rect x="6" y="20" width="31" height="11" rx="3" fill="${hcV(c+'-2')}"/><rect x="6" y="19" width="31" height="9" rx="3" fill="${hcV(c)}"/><path d="M24 19v-8h8.5l5.5 8v9H24z" fill="${hcV(c)}"/><path d="M26.5 13.5h5l3.6 5.5h-8.6z" fill="${hcV('aqua-1')}"/><rect x="38" y="22" width="4" height="5" rx="1.5" fill="${hcV('yellow')}"/>`+
+  [14,33].map(x=>`<circle cx="${x}" cy="32" r="6" fill="${hcV('ink')}"/><circle cx="${x}" cy="32" r="2.4" fill="${hcV('grey-1')}"/>`).join('');
+const HC_PICS2={
+  truck:()=>HC_TRK(),
+  spin:()=>`<circle cx="24" cy="24" r="21" fill="${hcV('white')}"/><circle cx="24" cy="25.5" r="12.5" fill="${hcV('green-3')}"/><circle cx="24" cy="24" r="12" fill="${hcV('green')}"/><path d="M20.5 17.5l7 6.5-7 6.5" fill="none" stroke="${hcV('white')}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="18" fill="none" stroke="${hcV('red')}" stroke-width="5"/><path d="M11.5 36.5l25-25" stroke="${hcV('red')}" stroke-width="5"/>`,
+  bump:()=>`<circle cx="24" cy="24" r="21" fill="${hcV('white')}"/><path d="M5 41h38" stroke="${hcV('brown-2')}" stroke-width="3" stroke-linecap="round"/><g transform="rotate(-16 24 30) translate(1 3)">${HC_TRK()}</g><path d="M6 33l-3-3M9 31l-1-5M14 31l2-5" stroke="${hcV('orange')}" stroke-width="2.6" stroke-linecap="round"/>`,
+  tow:()=>`<circle cx="24" cy="24" r="21" fill="${hcV('white')}"/><g transform="rotate(180 24 26) translate(0 -4)">${HC_TRK()}</g><path d="M37 6l2 5 5 .5-4 3 1.4 5-4.4-2.8-4.4 2.8 1.4-5-4-3 5-.5z" fill="${hcV('yellow')}" stroke="${hcV('yellow-3')}" stroke-width="1"/>`};
+HC_PICS2.save=HC_PICS2.tow;
+// the broken truck (the fail card): grey smoke rising from it
+HC_PICS2.broke=()=>HC_TRK()+`<circle cx="30" cy="9" r="5" fill="${hcV('grey-1')}"/><circle cx="35" cy="5" r="4" fill="${hcV('grey-2')}"/><circle cx="25" cy="5" r="3.4" fill="${hcV('grey-2')}"/>`;
+const hcSvg=(k,cls,z)=>`<svg class="${cls}"${z?` width="${z}" height="${z}"`:''} viewBox="0 0 48 48" aria-hidden="true" focusable="false">${HC_PICS2[k]()}</svg>`;
+// the gauge on the drive's second row (stage drives only); its segments start full
+function hcHpEl(H){if(!hcRun(H))return'';const V=typeof VEH!='undefined'&&VEH[H.veh];
+  return`<div class="hc-hp" id="hchp" role="img" aria-label="${esc(HC_W2?'Your truck':V?V.n:'Truck')}">${hcSvg('truck','hc-hpi')}<span class="hc-segs">${'<i><b></b></i>'.repeat(HC_SEG)}</span></div>`}
+// the segments for the truck's health (each 100 / HC_SEG; a part-worn one shows its part); hit: flash and shake
+const hcEl=id=>typeof document!='undefined'&&document.getElementById?document.getElementById(id):null;
+function hcHpSet(H,hit){const e=hcEl('hchp');if(!e)return;const v=hcHp(H),n=100/HC_SEG;
+  e.querySelectorAll('.hc-segs b').forEach((b,k)=>{const f=Math.max(0,Math.min(1,(v-k*n)/n));b.style.transform=`scaleX(${f.toFixed(2)})`});
+  e.classList.toggle('mid',v<=60&&v>30);e.classList.toggle('low',v<=30);
+  if(hit){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('hit'),700)}}
+// a knock on the screen (k: 'spin' landing on the gas, 'bump' a rough landing, 'tow' a crash, 'save' a flip help set right)
+function hcOuch(H,k){hcHpSet(H,true);const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2;
+  if(!H.calm){for(let i=0;i<7;i++)H.parts.push({x:cx-24+Math.random()*48,y:cy+24+Math.random()*16,vx:(Math.random()-.5)*90,vy:40+Math.random()*70,l:.9+Math.random()*.4,c:i%3?'e3':'e2',k:'puff',s:5+Math.random()*3,g:-.12,smoke:1});
+    H.wobT=Math.max(H.wobT||0,.5);H.shake=Math.max(H.shake||0,.22)}
+  hcClank(k);if(k=='spin'||k=='bump')hcBuzz(k=='bump'?12:22); // a crash buzzes in hcCrash
+  const hc=hcEl('hc'),cv=hcEl('hcv');if(!hc)return;
+  let o=document.getElementById('hcou');if(!o){o=document.createElement('div');o.id='hcou';o.className='hc-ouch';o.setAttribute('aria-hidden','true');hc.appendChild(o)}
+  // over the truck: its place from the last frame's camera (no layout read); the camera follows the truck, so it stays near it
+  let l=38,t=40;if(cv&&H.sk!=null&&cv.width){l=((cx-H.camX)*H.sk+H.sx0)/cv.width*100;t=(H.sy0-(cy+H.R+96-H.camY)*H.sk)/cv.height*100}
+  // (with words, nearer the middle: the words wrap within 60% of the screen, so they stay on it at 380 px)
+  const c=k=='save'?'tow':k,w=HC_W2&&hcPwSay(c)?HC_W2T[c]:'',m=w?31:12;
+  o.style.left=Math.max(m,Math.min(100-m,l)).toFixed(1)+'%';o.style.top=Math.max(30,Math.min(80,t)).toFixed(1)+'%';o.className='hc-ouch k-'+k;o.innerHTML=hcSvg(k,'hc-oui')+(w?`<b>${esc(w)}</b>`:'');
+  void o.offsetWidth;o.classList.add('on');clearTimeout(o._t);o._t=setTimeout(()=>o.classList.remove('on'),HC_OUCH_MS)}
+// the pop-up's words for cause c: true (and counted, saved with the drive) the first HC_PW_N times for this child
+function hcPwSay(c){const g=garageS(),p=g.pw&&typeof g.pw=='object'?g.pw:(g.pw={}),n=p[c]|0;if(n>=HC_PW_N)return false;p[c]=n+1;return true}
+// the clank of a knock (under the truck sounds switch, hs): a metal hit, lower and longer for a crash
+function hcClank(k){if(typeof hs!='function'||!hs())return;const big=k!='bump';
+  tone(big?520:760,.09,0,'square',.05,big?300:520);tone(big?1170:1530,.12,.015,'triangle',.045,big?900:1300);noise(.08,0,.05,1800,5000);
+  if(big)tone(95,.22,.02,'sawtooth',.06,55)}
+// the card of a stage drive that ended on an empty tank (why 'fuel') or a broken truck ('broke'): what is kept, how far, the why
+function hcFailCard(H,why,m,L){if(S.voice)say('So close! Try again!');const br=why=='broke';
+  const pic=`<div class="hc-why ${br?'brk':'dry'}" aria-hidden="true">${br?hcSvg('broke','hc-whyi')+'<span class="hc-segs">'+'<i></i>'.repeat(HC_SEG)+'</span>':ico('drop',36)+'<span class="hc-gauge"><i style="transform:scaleX(0)"></i></span>'}</div>`;
+  const tip=br?(HC_W2?['rotate',HC_W2T.broke]:['rotate','Land on both wheels.']):['drop',HC_W2?HC_W2T.fuel:'Fuel cans are further apart the farther you go. Ease off the gas in the air to save fuel.'];
+  return hcCard(H,{title:br?(HC_W2?HC_W2T.brokeT:'Oops! Try again!'):'Out of gas!',extra:pic+UI.meter(m/L,{lg:true,kind:'good',label:`${m} of ${L} m`}),
+    lines:[['nut',`Your ${H.bolts} bolts are saved.`],['go',`Only <b>${Math.max(0,L-m)} m</b> to the flag next time!`],tip],
+    btns:ptLeft()<=0?NAV.end3({next:'hcnext',home:'hchome'}):NAV.end3({again:'hcagain',home:'hchome'})})}
+// the menu's "How to drive" line about the two gauges (only with the owner's yes: HC_W2)
+const hcTipHp=()=>HC_W2?`<li>${hcSvg('truck','ic',24)}<span>${HC_W2T.tip}</span></li>`:'';
+/* ---------- 4x4 Hill Climb, HERO-HILL-LONG (owner decision 2026-12-02, after v210: "As the kids get older, as the game
+   progresses, the tracks need to get longer and maybe a little more difficult") ----------
+   In the hillart part (tools/build.py; games is at its 400 KB warning): the stages' added road. Each stage of HC_ST keeps its own
+   hand-shaped road (its name, goal, weather, three hidden stars and the lookout) as the start; hcLong adds sections of the same
+   pieces after it, before the flag, so that:
+   - the road grows world by world (HC_LG: Green Meadow as it was, about 300-400 m, up to about 1,100-1,200 m on the Moon; stage 5
+     of a world longer than stage 1) and the added sections get harder (hcLv: bigger jumps, wider gaps, steeper hills, bumpier
+     rollers, more rocks, set-pieces back to back, fuel cans further apart);
+   - older children get longer roads (hcGv, by S.grade: 3rd grade about a fifth more, 4th to 6th about a third more, Pre-K to 2nd
+     the base road), made from the same pieces after the base road's own added sections.
+   The road is a function of the stage and the length variant only (a seeded line, hcHash of the stage id and the variant), so the
+   ghosts, best times and target times of a variant stay valid: the bests and ghosts are kept per variant (hcBk in 62-hill.js:
+   'd1' the base road, 'd1~1' and 'd1~2' the longer ones) and each variant has its own target time (the stage's time mission
+   ['time', base, 3rd grade, 4th-6th], timed from the skilled driver's race drive, hcTg). Old saves keep their stars; their bests
+   and ghosts of the roads that grew (every world after Green Meadow) go once (garageS, rv 1), Green Meadow's base roads are as they were.
+   A delivery stage's added road is gentler (no jumps, gaps or steep climbs, low rollers: crates fall off on rough landings).
+   Checkpoints: before every fuel can and between sections (about every 40-90 m). A restart at a checkpoint finds the fuel cans
+   after it again (hcRespawn), so a restart never strands a truck with an empty tank. The truck gauge: a checkpoint on the added road
+   HC_LONG_FIX m (by world) or more past the last repair mends the truck (hcCpFix, the gauge fills, a picture of the mended truck),
+   so a long road's knocks count stretch by stretch: a knock late on a long road costs no more than one on a short road, but the
+   later worlds' stretches are longer. Fuel cans stay the only fuel. Told with bots in docs/PROGRESS.md HERO-HILL-LONG and
+   node tools/hill-bots.js --bots --gv 0,1,2. */
+const HC_LONG_FIX=[150,150,170,200,240,300]; // by world: the Moon's truck must last longer between repairs
+// the length variant of the child's grade: 0 Pre-K to 2nd grade (the base road), 1 3rd grade, 2 4th to 6th
+const hcGv=()=>{const g=typeof S!='undefined'&&S&&S.grade!=null?+S.grade:0;return g>=4?2:g==3?1:0};
+const HC_GVK=[1,1.2,1.35];
+// a road's length in metres from its pieces (as hcCourse lays them: 10 px a sample, 20 px a metre)
+const hcPLen=p=>hcParse(p).reduce((a,[k,x=0])=>a+(/[fudhvwbo]/.test(k)?Math.max(1,Math.round(x*2))*10:k=='k'?(Math.round((x*2.4+2)*2)+3)*10:k=='p'?(23+Math.max(2,Math.round(x*2)))*10:k=='r'?x*90:0),0)/HC_PX;
+// the base road's length (m) for a stage: Green Meadow keeps its own; later worlds grow by HC_LG a world and a little a stage
+const HC_LG=[330,150,22];
+const hcGoalLen=(wi,si,base)=>wi?Math.max(base,HC_LG[0]+HC_LG[1]*wi+HC_LG[2]*si):base;
+// how hard the added sections are (0 .. 1): by world, a little by stage, a little more on the longer variants
+const HC_LV=[0,.2,.35,.7,.45,1];
+const hcLv=(wi,si,gv)=>Math.min(1,HC_LV[wi]+si*.03+gv*.04);
+const HC_LCPM=80,HC_LCC={},HC_LCARGO=.55; // a delivery's added road is gentler (its crates fall off on rough landings)
+// the added road (a piece string, '' for none). st: the stage, wi: its world, gv: the length variant
+function hcLong(st,wi,gv){gv=gv|0;if(!st||!/^[a-z]\d$/.test(st[0])||st[0][0]=='h')return'';const key=st[0]+'~'+gv;if(HC_LCC[key]!=null)return HC_LCC[key];
+  const si=Math.max(0,HC_ST[wi].indexOf(st)),base=hcPLen(st[5]),goal=hcGoalLen(wi,si,base),W=HCW[wi];
+  const out=[];
+  // the sections of each variant: the base road's own (variant 0), then the variants' further sections, each with its own seed
+  // (the longer variants count their sections' real length, hcPLen, so 3rd grade's road is about 1.2 and 4th-6th's about 1.35 the base)
+  let L0=base;for(let v=0;v<=gv;v++){const from=v==0?base:base+hcPLen(out.join(' '));if(v==1)L0=from;const to=v==0?goal:L0*HC_GVK[v],need=to-from;if(need<20)continue;
+    {const cg=st[2][0]=='cargo';out.push(hcSecs(st[0]+'/'+v,W,hcLv(wi,si,v)*(cg?HC_LCARGO*(W.g<400?.5:1):1),need,cg,v>0))}}
+  return HC_LCC[key]=out.filter(Boolean).join(' ')}
+// sections for about `need` metres at level lv, from the seed text sd: a checkpoint (and a can when due) before each section
+function hcSecs(sd,W,lv,need,cg,ex){if(ex)need-=12; // ex: count real lengths (the last flat stretch included)
+  const r=rng(hcHash(sd)%2147483646+1),R=(a,b)=>a+r()*(b-a),I=(a,b)=>Math.round(R(a,b)),F=v=>(+v.toFixed(1));
+  const p=[],fuelGap=(95+lv*70)*(cg?.75:1);let d=0,lastF=0,lastC=0,lastK='';
+  const water=W.pit=='water',soft=!!W.soft,moon=W.g<400,hs=moon?(cg?.45:.7):1; // hs: on the Moon a crest throws the car far, so its hills are lower
+  // the sections: [kind, needs level, maker -> [pieces, metres]]
+  const S=[
+    ['hill',0,()=>{const L=I(34,54),H=F(hs*L*(cg?R(.05,.085):R(.07,.1+.15*lv)));return[`$5 h${L},${H}`,L]}],
+    ['roll',0,()=>{const N=I(3,4+Math.round(lv*2)),L=I(34+N*4,48+N*6),H=F(hs*Math.min(L/N*.27,L/N*(cg?R(.03,.055):R(.05,.08+.13*lv))));return[`$6 w${L},${H},${N}`,L]}],
+    ['kick',0,()=>{const k=F(R(2.6,3+1.8*lv));return[`f6 k${k} $4 f${I(14,20)}`,6+k*2.4+4+17]}],
+    ['gap',.15,()=>{const g=I(4,4+3.5*lv);return[`f8 p${g} $4 f${I(12,18)}`,8+g+12+15]}],
+    ['rock',0,()=>{const n=I(2,3+2*lv);return[`$4 r${n} f${I(8,12)}`,n*4.5+10]}],
+    ['soft',0,()=>{const L=I(20,34);return[(soft?`m${L} `:W.id=='snow'?`i${L} `:'')+`$4 h${L},${F(hs*L*(cg?R(.05,.08):R(.06,.1+.1*lv)))}`,L]}],
+    ['climb',.3,()=>{const L=I(26,36),H=F(hs*L*R(.18,.22+.2*lv));return[`$5 u${L},${H} f${I(6,10)} d${L},${H}`,L*2+8]}],
+    ['dip',0,()=>{const L=I(30,44);return[`$5 v${L},${F(hs*L*(cg?R(.05,.08):R(.06,.1+.12*lv)))}`,L]}],
+    ['water',0,()=>{const L=I(14,24);return water?[r()<.5?`$4 b${L}`:`$4 o${L}`,L]:[`$4 f${L}`,L]}],
+    // set-pieces back to back (later worlds): rollers into a jump, a jump into a gap, rocks on a climb
+    ['rjump',.45,()=>{const N=3,L=I(36,44),k=F(R(2.8,3.2+1.2*lv));return[`$6 w${L},${F(L/N*R(.06,.12))},${N} f4 k${k} f${I(16,22)}`,L+4+k*2.4+4+19]}],
+    ['kgap',.55,()=>{const k=F(R(2.6,3.2)),g=I(4,5+2*lv);return[`f8 k${k} f${I(8,12)} p${g} $4 f${I(12,16)}`,8+k*2.4+4+10+g+12+14]}],
+    ['rclimb',.6,()=>{const L=I(28,36),H=F(hs*L*R(.15,.2+.12*lv));return[`$4 u${L},${H} r${I(2,3)} f6 d${L},${H}`,L*2+20]}]];
+  const pool=S.filter(s=>lv>=s[1]&&!(moon&&/water|kgap/.test(s[0]))&&!(cg&&/kick|gap|rjump|kgap|climb/.test(s[0]))),pickS=()=>{let s;for(let k=0;k<6;k++){s=pool[Math.floor(r()*pool.length)];if(s[0]!=lastK)break}lastK=s[0];return s};
+  // a checkpoint and a full can open the added road
+  p.push('f8 c F f6');d=14;
+  while(d<need-10){let s=pickS(),[pc,m]=s[2]();
+    // a longer variant ends close to its length: a section that would run well past it gives way to a shorter one, or to flat road
+    if(ex){for(let k=0;k<6&&d+hcPLen(pc)>need+12;k++)[pc]=pickS()[2]();if(d+hcPLen(pc)>need+12){p.push('f'+Math.max(4,Math.round(need-d)));break}}
+    p.push(pc);d+=ex?hcPLen(pc):m;
+    if(d<need-30){const f=I(6,10);p.push('f'+f);d+=f;
+      // a checkpoint before each can (a restart there finds the can again, hcRespawn), and between them now and then
+      // and never more than HC_LCPM m without one (a flip goes back a short way); the draws as before, so the road is the same
+      const fu=d-lastF>=fuelGap,rc=fu||r()<.6;if(rc||d-lastC>=HC_LCPM){p.push('c');lastC=d}if(fu){p.push('F');lastF=d}}}
+  if(d-lastF>fuelGap*.45)p.push('c F'); // a last can when the flag is still far from the one before: a drive never runs dry in sight of the flag
+  p.push('f10');
+  return p.join(' ')}
+// at a checkpoint (hcStep): on the added road, the truck is mended when the last repair (or the start) is HC_LONG_FIX m or more
+// behind, so a long road's knocks count stretch by stretch. A mend shows: the gauge fills again, a spanner over the truck, a chime
+function hcCpFix(H){if(!hcRun(H)||H.hp==null)return;const C=H.C,lx=C.lx!=null?C.lx:(C.lx=hcPLen(H.st[5])*HC_PX);
+  if(H.cp<lx||H.cp-(H.fixX||0)<HC_LONG_FIX[H.wi]*HC_PX)return;H.fixX=H.cp;if(H.hp>=100)return;H.hp=100;H.fixes=(H.fixes||0)+1;
+  if(H.ui){hcHpSet(H,false);if(typeof HSND!='undefined')HSND.fuel();hcFixPop()}}
+// the mend, as a picture over the road (no words): the truck with a green plus, the same pop-up as a knock's (hcOuch)
+HC_PICS2.fix=()=>`<circle cx="24" cy="24" r="21" fill="${hcV('white')}"/><g transform="translate(-2 4)">${HC_TRK()}</g><circle cx="36" cy="12" r="9" fill="${hcV('green')}"/><path d="M36 7v10M31 12h10" stroke="${hcV('white')}" stroke-width="3.4" stroke-linecap="round"/>`;
+function hcFixPop(){const hc=hcEl('hc');if(!hc)return;let o=document.getElementById('hcou');if(!o){o=document.createElement('div');o.id='hcou';o.setAttribute('aria-hidden','true');hc.appendChild(o)}
+  o.style.left='50%';o.style.top='42%';o.className='hc-ouch k-fix';o.innerHTML=hcSvg('fix','hc-oui');void o.offsetWidth;o.classList.add('on');clearTimeout(o._t);o._t=setTimeout(()=>o.classList.remove('on'),HC_OUCH_MS)}
+/* ---- moved here from 62-hill.js by HERO-HILL-LONG (games is at its 400 KB warning; called only when a drive starts, hcNew) ---- */
+// the distance drive: 4 km of seeded pieces per world, harder as it goes, fuel cans further apart, a checkpoint every 100 m
+// seed: 0 the old fixed road, else the day's road (hcSeed); tw: today's twist (jumps: more ramps and gaps, bolts: twice the bolts,
+// fuel: cans closer together); the same seed and twist always build the same road
+function hcEndless(wi,seed=0,tw=''){const key='E'+wi+(seed||tw?'/'+seed+'/'+tw:'');if(HC_CC[key])return HC_CC[key];const W=HCW[wi],r=rng(seed?seed:4242+wi*977),p=['f16 $5'];let d=16,nf=110,nc=100;
+  const R=(a,b)=>a+r()*(b-a),jumps=tw=='jumps',fuel=tw=='fuel',nb=tw=='bolts'?2:1;
+  while(d<4000){const lv=Math.min(1,d/2500);let t=r(),s,L;
+    if(jumps&&t>=.68&&r()<.5)t=.52+r()*.16;
+    if(d>=nc){p.push('c');nc+=100}
+    if(d>=nf){p.push('F');nf+=fuel?60+d*.03:120+d*.07}
+    if(t<.28){L=Math.round(R(30,60));s=`h${L},${R(2,3.5+lv*3).toFixed(1)}`}
+    else if(t<.42){L=Math.round(R(40,70));s=`w${L},${R(1,1.6+lv).toFixed(1)},${Math.round(R(2,4))}`}
+    else if(t<.52){L=Math.round(R(26,40));s=`${r()<.5?'u':'d'}${L},${R(2,3+lv*3).toFixed(1)}`}
+    else if(t<.6){s=`k${R(2.5,3+lv).toFixed(1)}`;L=12}
+    else if(t<.68&&d>150){s=`p${Math.round(R(4,5+lv*2))}`;L=16}
+    else if(t<.74){s=`r${Math.round(R(2,4))}`;L=24}
+    else if(t<.84&&W.soft){L=Math.round(R(16,30));s=`m${L} f${L}`}
+    else if(t<.9&&W.pit=='water'){L=Math.round(R(14,24));s=r()<.5?`b${L}`:`o${L}`}
+    else{L=Math.round(R(8,18));s='f'+L}
+    p.push(s,'$'+Math.round(R(3,6))*nb,'f'+Math.round(R(6,12)));d+=L+9}
+  const C=hcCourse(null,wi,p.join(' '),key);C.endless=1;return C}
 
-var HILLART_VER='v207'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var HILLART_VER='v212'; // last line: the whole file ran (checked by dataReady() before the app starts)
