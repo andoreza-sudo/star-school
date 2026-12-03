@@ -762,7 +762,7 @@ function garage(){const gs=garageS(),ng=hcNextGoal(),day=hcDay(),DW=HCW[day.wi];
    <li>${ico('chevron-right',24)}<span>Hold <b>Gas</b> (right side) to go. Hold <b>Brake</b> (left side) to slow down and back up.</span></li>
    <li>${ico('rotate',24)}<span>${HC_NEW_WORDS?'In the air, Gas tips you forward and Brake tips you back. Land flat on both wheels for a boost.':'Land on both wheels.'}</span></li>
    ${hcHopOpen()?`<li>${ico('arrow-up',24)}<span>Tap <b>Hop</b> to jump over bumps and logs.</span></li>`:''}
-   ${HC_NEW_WORDS?`<li>${ico('pin',24)}<span>A flip starts again at the last checkpoint. An empty tank or a broken truck ends the drive. Nothing is lost.</span></li>`:''}
+   ${HC_NEW_WORDS?`<li>${ico('pin',24)}<span>A flip starts again at the last checkpoint, or your helper sets you back up. An empty tank or a broken truck ends the drive. Nothing is lost.</span></li>`:''}
    ${hcTipHp()}<li>${ico('nut',24)}<span>Bolts buy vehicles and upgrades in the garage. Stars open new stages and worlds.</span></li></ul></div>`);
   GH.wire({back:gameRoom});hcPics();
   $$('[data-vc]').forEach(hcVehPic);
