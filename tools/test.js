@@ -19948,7 +19948,9 @@ run('sky hop G-04b',()=>{
           const n=hopClone(s);
           n.h=(s.h||'')+OPT[mode].indexOf(inp); // the presses so far (the ghost check replays them)
           for(let k=0;k<4&&!n.done;k++){hopStep(n,inp);if(n.wait=='offer')hopHelp(n,true)}
-          n.sc=(n.anim?n.anim.x1:n.p.x)-n.falls*200-n.bumps*6+(n.done?1e6-n.t*100:0);
+          // owner decision 2026-12-01 (Sky Hop gameplay): a hold is a big hop and a tap a small one, so the search also values height
+          // (a step up needs a big hop: with ground only it never kept the branch that holds); the same as tools/hop-bots.js
+          n.sc=(n.anim?n.anim.x1:n.p.x)+(n.anim?0:n.p.y*.3)-n.falls*200-n.bumps*6+(n.done?1e6-n.t*100:0);
           const k=keyOf(n),o=next.get(k);
           if(!o||o.sc<n.sc)next.set(k,n);
         }
@@ -19972,7 +19974,7 @@ run('sky hop G-04b',()=>{
             for(let q=0;q<4;q++)hopStep(n,inp);
             if(n.stars>>k&1)return true;
             if(n.falls||n.wait=='back')continue;
-            n.sc=-Math.hypot(star.x-n.p.x,star.y-n.p.y-.6)+(n.p.gr?.3:0);
+            n.sc=-Math.hypot(star.x-n.p.x,star.y-n.p.y-.6)+(n.p.gr?.3:0)+n.p.y*.3; // (owner decision 2026-12-01 (Sky Hop gameplay): height too, a step up needs a held hop)
             const kk=keyOf(n),o=next.get(kk);
             if(!o||o.sc<n.sc)next.set(kk,n);
           }
@@ -19988,7 +19990,8 @@ run('sky hop G-04b',()=>{
       if(!a)bad(c.id+': the one-touch bot did not reach the flag');
       else{
         if(a.falls)bad(c.id+': the one-touch bot fell '+a.falls+' times');
-        if(a.t>c.gold)bad(c.id+': one-touch took '+a.t.toFixed(1)+' s, over the gold target '+c.gold);
+        // owner decision 2026-12-01 (Sky Hop gameplay): the courses are longer, the gold time follows their length (hopGold)
+        if(a.t>hopGold(c,0))bad(c.id+': one-touch took '+a.t.toFixed(1)+' s, over the gold target '+hopGold(c,0));
         if(a.t<38||a.t>90)bad(c.id+': one-touch course time '+a.t.toFixed(1)+' s (40-90)');
         times.one.push(a.t);
       }
@@ -20068,19 +20071,22 @@ run('sky hop G-04b',()=>{
       delete S.hop;
       const r=hopS(),c=HOP_BY.m1;
       if(hopOpen(HOP_BY.m2,r))bad('course 2 open before course 1 is finished');
-      const a=hopRecord(r,c,{t:c.gold-1,stars:5});
-      if(a.md!==3||!a.rec||!a.opening||a.next!==HOP_BY.m2||r.best.m1!==(c.gold-1)*1000||r.stars.m1!==5||r.medal.m1!==3||r.runs!==1||r.cur!=='m2'||a.trails.length)bad('first finish: '+JSON.stringify([a.md,a.rec,a.opening,r]));
-      const b2=hopRecord(r,c,{t:c.gold*1.2,stars:2});
-      if(b2.md!==2||b2.rec||!b2.trails.length||b2.trails[0][0]!=='sun'||r.best.m1!==(c.gold-1)*1000||r.stars.m1!==7||r.medal.m1!==3||r.runs!==2||b2.opening)bad('a slower run must keep the best time and medal, and add the stars: '+JSON.stringify(r));
-      if(hopMedal(c,c.gold*2)!==1||hopMedal(c,c.gold)!==3||hopMedal(c,Math.ceil(c.gold*1.3))!==2)bad('medal thresholds');
+      // owner decision 2026-12-01 (Sky Hop gameplay): the gold time follows the course's length (hopGold) and the stars are won by skill
+      // (r.sk: the flag, the three gems, the target time hopTarget); the first finish beats the target, the second finds the last gems
+      const G=hopGold(c,0),TG=hopTarget(c.id,0);
+      const a=hopRecord(r,c,{t:TG-1,stars:5});
+      if(a.md!==3||!a.rec||!a.opening||a.next!==HOP_BY.m2||r.best.m1!==(TG-1)*1000||r.stars.m1!==5||r.sk.m1!==5||r.medal.m1!==3||r.runs!==1||r.cur!=='m2'||a.trails.length)bad('first finish: '+JSON.stringify([a.md,a.rec,a.opening,r]));
+      const b2=hopRecord(r,c,{t:G*1.2,stars:2});
+      if(b2.md!==2||b2.rec||!b2.trails.length||b2.trails[0][0]!=='sun'||r.best.m1!==(TG-1)*1000||r.stars.m1!==7||r.sk.m1!==7||r.medal.m1!==3||r.runs!==2||b2.opening)bad('a slower run must keep the best time and medal, and add the stars: '+JSON.stringify(r));
+      if(hopMedal(c,G*2)!==1||hopMedal(c,G)!==3||hopMedal(c,Math.ceil(G*1.3))!==2)bad('medal thresholds');
       if(!hopOpen(HOP_BY.m2,r)||hopOpen(HOP_BY.m3,r))bad('a course opens when the one before it is finished');
       r.trail='pink';
       save();
       loadSave(store['starschool-v2']);migrate();
       const r2=hopS();
-      if(r2.best.m1!==(c.gold-1)*1000||r2.stars.m1!==7||r2.medal.m1!==3||r2.runs!==2||r2.cur!=='m2')bad('not saved: '+JSON.stringify(r2));
+      if(r2.best.m1!==(TG-1)*1000||r2.stars.m1!==7||r2.medal.m1!==3||r2.runs!==2||r2.cur!=='m2')bad('not saved: '+JSON.stringify(r2));
       if(r2.trail!=='none')bad('a trail needs its stars ('+hopStarsAll(r2)+' stars, pink needs 9)');
-      r2.stars={m1:7,m2:7,m3:7};r2.trail='pink';
+      r2.stars={m1:7,m2:7,m3:7};r2.sk={m1:7,m2:7,m3:7};r2.trail='pink'; // (owner decision 2026-12-01 (Sky Hop gameplay): a course's stars are won by skill, r.sk)
       if(hopS().trail!=='pink')bad('a trail with enough stars stays on');
       const hub=shot(()=>GH.hub());
       if(!/<b>9<\/b> of 144 stars/.test(hub)||!/<b>1<\/b> of 48/.test(hub))bad('the hub card should show the stars found and the courses');
@@ -20120,7 +20126,7 @@ run('sky hop G-04b',()=>{
       if(hopGoal(r)!=='Finish Golden Hour to open Crumbly Clouds.')bad('next goal in season 2: '+hopGoal(r));
       for(const c of HOP_COURSES.slice(24))if(c.i>24&&hopOpen(c,r))bad(c.id+' open too early');
       for(const c of HOP_COURSES.slice(24))r.best[c.id]=40000;
-      for(const c of HOP_COURSES)r.stars[c.id]=7;
+      for(const c of HOP_COURSES){r.stars[c.id]=7;r.sk[c.id]=7} // (owner decision 2026-12-01 (Sky Hop gameplay): stars by skill, r.sk)
       if(!/^Win gold on |You have \d+ stars: get the /.test(hopGoal(r)))bad('next goal when every course is done: '+hopGoal(r));
       for(const c of HOP_COURSES)r.medal[c.id]=3;
       r.own={};for(const w of HOP_WEAR)r.own[w[0]]=1;
@@ -20162,7 +20168,7 @@ run('sky hop G-04b',()=>{
     {
       if(HOP_WEAR.length<8||new Set(HOP_WEAR.map(w=>w[0])).size!==HOP_WEAR.length||HOP_WEAR.some((w,i)=>i&&w[2]<=HOP_WEAR[i-1][2])||HOP_WEAR.some(w=>!HOP_COSTUME[w[0]]||!w[1]))bad('costumes: a fixed list, prices going up, each drawn');
       S.hop={};const r=hopS();
-      r.stars={m1:7,m2:3};r.medal={m1:3,m2:2};r.bonus=2;
+      r.stars={m1:7,m2:3};r.sk={m1:7,m2:3};r.medal={m1:3,m2:2};r.bonus=2; // (owner decision 2026-12-01 (Sky Hop gameplay): the stars are r.sk's)
       if(hopWallet(r)!==8)bad('stars to spend: 5 found + 1 gold + 2 bonus = 8, got '+hopWallet(r));
       if(hopBuy(r,'cape')!==true||r.spent!==8||!r.own.cape||r.wear!=='cape'||hopWallet(r)!==0)bad('buying the Hero Cape for 8 '+JSON.stringify(r));
       if(hopBuy(r,'leaf')||hopBuy(r,'cape')||hopBuy(r,'zz')||r.spent!==8)bad('no buying without enough stars, twice, or what is not on the list');
@@ -20171,7 +20177,7 @@ run('sky hop G-04b',()=>{
       for(let i=0;i<3000;i++){
         x=(x*1103515245+12345)>>>0;
         const w=HOP_WEAR[(x>>>8)%HOP_WEAR.length],op=(x>>>4)%4;
-        if(op==0)r.bonus+=(x>>>12)%5;else if(op==1)hopBuy(r,w[0]);else if(op==2&&r.own[w[0]])r.wear=w[0];else{const id='p'+(1+(x>>>16)%6);r.stars[id]=(r.stars[id]||0)|(x>>>20)%8}
+        if(op==0)r.bonus+=(x>>>12)%5;else if(op==1)hopBuy(r,w[0]);else if(op==2&&r.own[w[0]])r.wear=w[0];else{const id='p'+(1+(x>>>16)%6);r.sk[id]=(r.sk[id]||0)|(x>>>20)%8}
         if(hopWallet(r)<0||hopStarsAll(r)+hopGolds(r)+r.bonus-r.spent<0)bad('stars to spend went below 0');
       }
       if(Object.keys(r.own).length<3)bad('the shop steps bought too little to mean anything');
@@ -21296,11 +21302,76 @@ run('Sky Hop art HERO-HOP',()=>{
   if(!/mt = calm \? 0 : tt/.test(hop)||!/const tw = calm \? \.4 :/.test(hop))p.push('67-game-skyhop.js: sails, clouds and twinkles should stand still in calm mode');
   // the menu: a level path of pictures, one big Play button, the words it had (a course's time line is still read out)
   if(!/class="hp-hero hp-stage/.test(hop)||!/<canvas class="hp-ncv" aria-hidden="true">/.test(hop)||!/function hopMenuPaint\(r\)/.test(hop)||!/HOPART\.trail\(/.test(hop)||!/UI\.btn\('Play ' \+ cur\.name, \{ kind: 'primary', size: 'lg', icon: 'play', id: 'hopgo', wide: true \}\)/.test(hop))p.push('67-game-skyhop.js: the menu should be a level path of pictures with one big Play button');
-  if(!/'Best ' \+ hopTime\(r\.best\[c\.id\]\) : 'Gold in ' \+ hopGold\(c\) \+ ' s'\) : 'Finish the course before'/.test(hop)||!/<span class="hp-sr">\$\{cline\(c\)\}<\/span>/.test(hop)||!/'Finish the world before'/.test(hop))p.push('67-game-skyhop.js: the menu keeps its words (the time line is read out)');
+  // owner decision 2026-12-01 (Sky Hop gameplay): the best time is the grade's length variant's (hopBv); the words are the same
+  if(!/'Best ' \+ hopTime\(hopBv\(r, c\)\) : 'Gold in ' \+ hopGold\(c\) \+ ' s'\) : 'Finish the course before'/.test(hop)||!/<span class="hp-sr">\$\{cline\(c\)\}<\/span>/.test(hop)||!/'Finish the world before'/.test(hop))p.push('67-game-skyhop.js: the menu keeps its words (the time line is read out)');
   if(!/\.hp-stage\{/.test(css)||!/\.hp-sr\{position:absolute;width:1px;height:1px/.test(css)||!/\.hp-playrow \.btn\{[^}]*min-height:72px/.test(css))p.push('49b-hop-art.css: the stage, the read-out-only text and the big Play button');
   if(/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b/.test(css.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('49b-hop-art.css: tokens only (no raw colours or times)');
   if(o.n!==48)p.push('no new courses: 48 wanted, '+o.n+' found');
   return{problems:[...new Set(p)].slice(0,40),note:'hopart '+size+' bytes'};
+});
+
+// ---- HERO-HOP-PLAY (owner decision 2026-12-01 (Sky Hop gameplay): "All you do is hop with the egg... Where's the gameplay? Why do I want
+// to come back and play this again?"): src/js/67d-hop-play.js in the hopart part. Hold to hop higher, timing platforms, gems, a gentle fog
+// that ends the run, balloons, stars by skill kept for good, longer courses by world and grade, help that never lets tapping pass.
+// The full bot tables are tools/hop-bots.js (too slow for the suite); this check plays a few courses with the same rules.
+run('Sky Hop gameplay HERO-HOP-PLAY',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/67d-hop-play.js'),hop=rd('js/67-game-skyhop.js'),css=rd('css/49b-hop-art.css');
+  if(partOf('67d-hop-play.js')!=='hopart')p.push('67d-hop-play.js should be in the lazy part hopart (games2 is near its 400 KB warning)');
+  if(/\p{Extended_Pictographic}/u.test(d)||/magic|spell|evolution/i.test(d))p.push('67d-hop-play.js: emoji or a banned word');
+  if(/#[0-9a-fA-F]{3,8}\b/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('67d-hop-play.js: a raw colour (use roles)');
+  // every use of the new words behind HOP_W2 (hopPop shows its words only with HOP_W2)
+  // owner decision 2026-12-03 (Sky Hop gameplay): the owner approved all 13 words, so HOP_W2 is on (it was off until then)
+  if(!/^var HOP_W2 = true; \/\/ owner approved 2026-12-03/m.test(d))p.push('HOP_W2 should be on: the owner approved the words 2026-12-03');
+  for(const [f,s] of [['67-game-skyhop.js',hop],['67d-hop-play.js',d]])for(const l of s.split('\n'))if(/HOP_W2T\.\w/.test(l)&&!/HOP_W2 \?|if \(HOP_W2\)|hopPop\(/.test(l))p.push(f+': new words not behind HOP_W2: '+l.trim().slice(0,90));
+  // the per-frame fog: one rectangle and cached pictures only
+  const fd=(d.split('function hopFogDraw(')[1]||'').split('\n}\n')[0],fr=fd.split('const G = V.fog')[1]||'';
+  if(!fr||/\.arc\(|\.stroke\(|\.fill\(\)|fillText|createElement|shadowBlur|filter/.test(fr))p.push('hopFogDraw: a frame should only fill one rectangle and stamp cached pictures');
+  if(/\b\d+ms\b|\b\d*\.?\d+s\b/.test(css.replace(/\/\*[\s\S]*?\*\//g,'').split('HERO-HOP-PLAY')[1]||''))p.push('49b-hop-art.css: tokens only');
+  if(!/html\.calm [^{]*\.hp-tip\{animation:none\}|html\.calm[^{]*\.hp-tfi[^{]*\{animation:none\}/.test(css))p.push('49b-hop-art.css: the fog marker and the tip stand still in calm mode');
+  const T=function(){
+    const bad=[],note=[],rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+    const play=(id,as,gv,bot)=>{const st=hopNew(id,{mode:'one',as,gv});while(!st.done&&!st.fail&&st.t<300){hopStep(st,bot(st));st.ev.length=0}return st};
+    const spam=seed=>{const r=rng(seed);let t=0,on=0;return()=>{if(on>0){on--;return{jump:true}}t-=HOP_DT;if(t<=0){t=.1+r()*.15;on=1+Math.floor(r()*3)}return{jump:false}}};
+    // the preview switch: only on this computer or a vercel.app preview, never in the Play app or on the app's own address
+    const L=(h,q)=>({hostname:h,search:q});
+    if(!hopW2Preview(L('localhost','?hopwords=1'))||!hopW2Preview(L('x-y.vercel.app','?a=1&hopwords=1')))bad.push('?hopwords=1 should preview the words on localhost and *.vercel.app');
+    if(hopW2Preview(L('app.whistlestoplearning.com','?hopwords=1'))||hopW2Preview(L('localhost','?hopwords=1'),true)||hopW2Preview(L('example.com','?hopwords=1'))||hopW2Preview(L('localhost','')))bad.push('?hopwords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
+    // longer by world, longer for older grades (about +20% and +35%), the same course every time
+    const len=(c,gv)=>{const C=hopBuild(c.id,gv);return C.goal.x-C.cps[0].x};
+    const wl=HOP_WORLDS.map((w,i)=>HOP_COURSES.filter(c=>c.w==i).reduce((a,c)=>a+len(c,0),0)/6);
+    for(let i=1;i<wl.length;i++)if(!(wl[i]>wl[i-1]))bad.push('world '+i+' courses should be longer than world '+(i-1)+"'s ("+wl.map(Math.round).join()+')');
+    for(const c of HOP_COURSES){
+      if(hopPlanOf(c,1)!==hopPlanOf(c,1))bad.push(c.id+': its plan should be the same every time');
+      const k1=len(c,1)/len(c,0),k2=len(c,2)/len(c,0);
+      if(k1<1.12||k1>1.28||k2<1.26||k2>1.44)bad.push(c.id+': the 3rd grade and 4th-6th courses should be about 1.2 and 1.35 times as long ('+k1.toFixed(2)+', '+k2.toFixed(2)+')');
+      const tg=HOP_TG[c.id];if(!tg||tg.length!=3||!(tg[0]<tg[1]&&tg[1]<tg[2]))bad.push(c.id+': a target time for each length');
+    }
+    note.push('mean course length by world '+wl.map(Math.round).join('/')+' tiles');
+    // tapping all the time and holding the screen down fail past the first course, even with the most help
+    let sp=0,ho=0,n=0;
+    for(const id of ['m2','m5','p3','n2','r4','q3','t5','a2','c6']){n++;for(const k of [1,2])sp+=+(play(id,3,0,spam(k*31+n)).done&&1);ho+=+(play(id,3,0,()=>({jump:true})).done&&1)}
+    if(sp>2)bad.push('tapping all the time passed '+sp+' of '+2*n+' runs with the most help');
+    if(ho)bad.push('holding the screen down passed '+ho+' of '+n+' courses');
+    // a fall costs a balloon; with none left it ends the run; the fog catches a pet that stands still; twists keep the old rules
+    const st=hopNew('m1',{mode:'one',as:0});
+    // owner decision 2026-12-03 (Sky Hop gameplay): difficulty smoothed world by world, so a world can add balloons (HOP_WD)
+    if(st.bal!==HOP_AS[0].bal+HOP_WD[0].b||!st.fog)bad.push('a course run should have balloons and the fog');
+    const tw=hopNew('m1',{mode:'one',as:0,tw:Object.keys(HOP_TWB)[0]});if(tw.fog||tw.bal!=null)bad.push("today's twist keeps its own rules (no fog, no balloons)");
+    const s2=hopNew('m1',{mode:'one',as:3});s2.wait=null;s2.fog.x=s2.p.x-.2;s2.t=5;hopStep(s2,{jump:false});
+    if(s2.fail!=='fog')bad.push('the fog should end the run when it reaches the pet');
+    // a run's stars: 1 the flag, 2 the three gems, 4 the target time
+    if(hopRate({done:true,fail:'',stars:7,t:1},'m1',0)!==7||hopRate({done:true,fail:'',stars:3,t:999},'m1',0)!==1||hopRate({done:false,stars:7,t:1},'m1',0))bad.push('hopRate: 1 the flag, 2 all three gems, 4 the target time');
+    // old saves: finished courses stay finished and open, stars never drop
+    const old={runs:9,best:{m1:40000,m2:50000},stars:{m1:7,m2:3,m3:1},medal:{m1:3}},before=hopStarsAll(old);
+    S.hop=JSON.parse(JSON.stringify(old));const r=hopS();
+    if(!r.best.m1||!r.best.m2||!hopOpen(HOP_BY.m3,r))bad.push('an old save keeps its finished courses open');
+    if(r.sk.m1!==7||r.sk.m2!==1||hopStarsAll(r)<before)bad.push('an old save keeps its stars ('+before+' -> '+hopStarsAll(r)+', sk '+JSON.stringify(r.sk)+')');
+    const again=JSON.stringify(hopS());if(JSON.stringify(hopS())!==again)bad.push('hopS should be stable once converted');
+    return{bad,note};
+  };
+  const o=(()=>eval(js+';('+T.toString()+')()'))();
+  p.push(...o.bad);
+  return{problems:[...new Set(p)].slice(0,40),note:o.note.join('; ')};
 });
 
 // HERO-BB: Block Builder's living world (src/js/61b-bb-hero.js, games3 part) without a screen: the sea, the shore and the far rocks

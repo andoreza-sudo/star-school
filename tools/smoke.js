@@ -12679,11 +12679,14 @@ async function main() {
                     if (badS(s)) return false;
                     if (s.done) return true;
                     if (!s.p.gr) air = true;
-                    else if (air && i > hold) { for (let k = 0; k < 24; k++) { hopStep(s, {}); if (badS(s)) return false; } return true; }
+                    // owner decision 2026-12-01 (Sky Hop gameplay): a tap is a small hop now, so a hop counts only when it gets somewhere
+                    // (a tap at a step lands back where it was; the driver then holds)
+                    else if (air && i > hold) { for (let k = 0; k < 24; k++) { hopStep(s, {}); if (badS(s)) return false; } return s.p.x > st.p.x + .5; }
                   }
                   return true;
                 };
                 if (run(0, 48)) return 'no';
+                if (st.p.gr && Math.abs(st.p.vx) < .3 && run(36, 150)) return 'hold'; // (standing at a step: a big hop)
                 if (run(3, 150)) return 'tap';
                 if (run(36, 150)) return 'hold';
                 return 'no';
