@@ -1103,7 +1103,9 @@ function hopArt(R, V, A, W0, H0, sp) {
   V.A = { B, bg: B.at.bg, L: B.at.L, spin: B.spin.map(s => Object.assign({ w: (s.k == 3 ? .5 : s.k == 4 ? 2.4 : .8) * (s.l % 2 ? 1 : -1) }, s)), sc: A.sailCols(),
     cl: [A.cloud(W.id, 2.4 * sp, 0), A.cloud(W.id, 3.4 * sp, 1), A.cloud(W.id, 5.8 * sp, 2)], bird: [0, 1, 2].map(f => A.bird(W.id, f, .66 * sp)), tw: A.twinkle(1.1 * sp),
     stars: !!HOP_DARK[W.id] || W.id == 'castle' };
-  V.fl = C.floors.map(f => A.plat(W.id, f.x1 - f.x0, f.k == 'b' ? 1 : Math.round((f.dep || 1.2) * 4) / 4, f.k == 'b' || f.k == 'q' || f.k == 's' ? f.k : '', sp));
+  // (HERO-HOP-PLAY: bouncy 'j' and blinking 'k' clouds are the world's platform with their own top, hopPlatX in 67d-hop-play.js)
+  V.fl = C.floors.map(f => ((f.k == 'j' || f.k == 'k') && typeof hopPlatX == 'function' ? hopPlatX(A, W.id, f.x1 - f.x0, Math.round((f.dep || 1.2) * 4) / 4, f.k, sp) :
+    A.plat(W.id, f.x1 - f.x0, f.k == 'b' ? 1 : Math.round((f.dep || 1.2) * 4) / 4, f.k == 'b' || f.k == 'q' || f.k == 's' ? f.k : '', sp)));
   V.mv = C.movers.map(m => A.plat(W.id, m.w, .85, 'm', sp));
 }
 // HERO-HOP: little birds sit on some of the wider floors and fly off as the pet comes near (fixed places: nothing is left to chance)
