@@ -21404,6 +21404,8 @@ run('Block Builder gameplay HERO-BB-PLAY',()=>{
       if(!a.ok||a.n>K.par||K.par>K.budget)bad.push(tag+': the cheapest build should work and earn the few-blocks star');
       if(!g.ok||!g.gem||g.n>K.budget)bad.push(tag+': the gem build should work, take the gem and fit the budget');
       if(z.ok)bad.push(tag+': the bare ground should fail');
+      // difficulty follow-up: the plain build (the one a child thinks of first) works and always fits the budget
+      const pl=bbcCheck(bbcApply(L.w.slice(),bbcPlain(L)),L);if(!pl.ok||pl.n>K.budget||K.plain!==pl.n)bad.push(tag+': the plain build should work and fit the budget');
       if(z.fail&&!BBC_PIC[z.fail.why])bad.push(tag+': a fail needs its picture ('+(z.fail&&z.fail.why)+')');
       if(as==0)mean[Math.floor(BBC_IDS.indexOf(id)/6)][gv]+=K.lean.n/6;
       if(as==3&&gv==0)for(let s=1;s<=4;s++){const r=rnd(s*97+sn),w=L.w.slice(),[x0,y0,x1,y1]=L.zone;

@@ -3984,8 +3984,9 @@ const BBA = (() => {
      every gap.
    The test (bbcCheck) is pure, fair and predictable (a search over the columns); the solver (bbcSolve: Dijkstra over the
    columns' heights for the walks, a minimum cut for the pens) proves every challenge can be done and sets the limits.
-   - A block budget (the chip: blocks left): the cheapest working build plus a little room (BBC_AS by help level), and never less
-     than the cheapest build that also takes the gem. Out of blocks, Break takes one back. Undo, Redo and Break never cost.
+   - A block budget (the chip: blocks left): never less than the plain build (bbcPlain: the build a child thinks of first) plus
+     the help's room, the cheapest working build plus room, or the cheapest build that also takes the gem (BBC_AS by help level).
+     Out of blocks, Break takes one back. Undo, Redo and Break never cost.
    - Stars (kept for good, bits in S.bb.cx): 1 it works, 2 the gem (a gem floats off the cheapest way, or a flower patch lies
      outside the smallest pen), 4 few blocks (at most the cheapest build plus BBC_AS p). The fewest blocks of each challenge and
      length are kept (S.bb.cb), and shown on the card.
@@ -3993,7 +3994,8 @@ const BBA = (() => {
      scene, and a picture card shows the cause (a gap, a step too tall, a sheep out, a wall too low). Nothing is lost: the child
      fixes the build and taps Go! again.
    - Harder through the list (4 groups of 6, the journey's grounds: wider gaps, taller stars, more gaps in the rocks, tighter
-     room) and by grade (gv: 3rd grade and 4th to 6th get wider gaps, taller stars, wider gaps in the pens). Help (Auto, from
+     room) and by grade (gv: 3rd grade and 4th to 6th get wider gaps, taller stars, wider gaps in the pens; Pre-K to 2nd get the
+     last two groups a step smaller: ez in bbcGen). Help (Auto, from
      the grade as Hill Climb's and Sky Hop's: Most help Pre-K to 2nd, Little help 3rd, none from 4th; S.bb.casu steps it up
      after three failed tests in a row on a challenge, down after a pass on the first test) gives more room in the budget, a
      wider few-blocks star, and after failed tests a see-through block of a working build (at most BBC_AS hint of them).
@@ -4063,12 +4065,13 @@ const BBC_KIND = { cross: ['Bridge', 'arrow-right'], climb: ['Star Stairs', 'arr
 const bbcG = id => Math.floor(BBC_IDS.indexOf(id) / BBC_PER);
 const bbcName = id => BBC_KIND[BBC_SPEC[id][0]][0];
 /* ---- help levels (0 No help ... 3 Most help): b room in the budget over the cheapest build, g over the cheapest with the gem,
-   p the few-blocks star over the cheapest, hint see-through blocks of a working build after failed tests (from the hn-th) ---- */
+   pl + pf (a share) over the plain build (bbcPlain: the build a child thinks of first, so it always fits), p the few-blocks star
+   over the cheapest, hint see-through blocks of a working build after failed tests (from the hn-th) ---- */
 const BBC_AS = [
-  { b: 1, g: 0, p: 0, hint: 0, hn: 9 },
-  { b: 2, g: 1, p: 1, hint: 1, hn: 3 },
-  { b: 4, g: 2, p: 2, hint: 2, hn: 2 },
-  { b: 6, g: 3, p: 3, hint: 3, hn: 1 },
+  { b: 1, g: 0, p: 0, hint: 0, hn: 9, pl: 0, pf: 0 },
+  { b: 2, g: 1, p: 1, hint: 1, hn: 2, pl: 1, pf: 0 },
+  { b: 4, g: 2, p: 2, hint: 2, hn: 1, pl: 2, pf: .05 },
+  { b: 6, g: 3, p: 3, hint: 3, hn: 1, pl: 3, pf: .1 },
 ];
 const bbcAsBase = () => { const g = S.grade == null ? 0 : +S.grade; return g <= 2 ? 3 : g == 3 ? 1 : 0; };
 const bbcGv = () => { const g = S.grade == null ? 0 : +S.grade; return g <= 2 ? 0 : g == 3 ? 1 : 2; };
@@ -4081,11 +4084,12 @@ const bbcCol = (x, y) => y * BW + x;
 function bbcGen(id, gv) {
   const [k, P] = BBC_SPEC[id], g = bbcG(id), w = new Uint8Array(BW * BD * BH), soft = new Set(), res = new Set(), top = BBC_TOP[g];
   gv = Math.max(0, Math.min(2, gv | 0));
+  const ez = gv ? 0 : [0, 0, k == 'cross' ? 0 : 1, k == 'climb' ? 0 : 1][g]; // the youngest (Pre-K to 2nd) get the later groups a step smaller: a gap one shorter, a star one lower, each gap in the rocks one narrower
   const L = { id, k, g, gv, w, soft, res, who: [], goal: null, gem: null, zone: null, blk: BBC_BLK[k][g], fl: null, sheep: null };
   const stack = (x, y, h, t = top) => { for (let z = 0; z < BH; z++) w[bbI(x, y, z)] = z < h ? (z == h - 1 ? t : 3) : 0; };
   const keep = (x, y, z) => res.add(bbI(x, y, z));
   if (k == 'cross') {
-    const W = P.W + gv, up = gv >= 2 ? 1 : 0, hl = P.hl + up, hr = P.hr + up, D = 3, x0 = Math.floor((BW - 6 - W) / 2), y0 = Math.floor((BD - D) / 2), yc = y0 + 1;
+    const W = P.W + gv - ez, up = gv >= 2 ? 1 : 0, hl = P.hl + up, hr = P.hr + up, D = 3, x0 = Math.floor((BW - 6 - W) / 2), y0 = Math.floor((BD - D) / 2), yc = y0 + 1;
     const fl = g == 3 ? 33 : 10, sc = i => Math.round(i * (W - 1) / Math.max(1, P.W - 1));
     for (let x = 0; x < BW; x++) for (let y = 0; y < BD; y++) { w[bbI(x, y, 0)] = fl; soft.add(bbI(x, y, 0)); }
     for (let x = 0; x < 3; x++) for (let y = y0; y < y0 + D; y++) {
@@ -4106,7 +4110,7 @@ function bbcGen(id, gv) {
     for (const [x, y, a, b, h] of P.hl || []) for (let i = x; i < x + a; i++) for (let j = y; j < y + b; j++) stack(i, j, h, h > 3 ? 3 : top);
     L.who.push([P.r[0], P.r[1], 1, 'rabbit']);
     keep(P.r[0], P.r[1], 1);
-    L.goal = [P.s[0], P.s[1], P.H + Math.min(1, gv)]; // (taller still would only be more tapping)
+    L.goal = [P.s[0], P.s[1], P.H + Math.min(1, gv) - ez]; // (taller still would only be more tapping)
     keep(...L.goal);
     L.gem = P.gem.slice();
     keep(...L.gem);
@@ -4123,7 +4127,7 @@ function bbcGen(id, gv) {
     for (let y = y0; y < y1; y++) ring.push([1, y - y0, x1, y]);
     for (let x = x1; x > x0; x--) ring.push([2, x1 - x, x, y1]);
     for (let y = y1; y > y0; y--) ring.push([3, y1 - y, x0, y]);
-    const gaps = (P.gp || []).map(([s, o, n], q) => [s, o, n + (q < 2 ? gv : 0)]);
+    const gaps = (P.gp || []).map(([s, o, n], q) => [s, o, Math.max(1, n + (q < 2 ? gv : 0) - ez)]);
     for (const [s, o, x, y] of ring) if (!gaps.some(([gs, go, gn]) => gs == s && o >= go && o < go + gn)) rock(x, y);
     for (const [x, y, a, b] of P.rk || []) for (let i = x; i < x + a; i++) for (let j = y; j < y + b; j++) rock(i, j);
     if (P.pd) for (let i = P.pd[0]; i < P.pd[0] + P.pd[2]; i++) for (let j = P.pd[1]; j < P.pd[1] + P.pd[3]; j++) { w[bbI(i, j, 0)] = 10; soft.add(bbI(i, j, 0)); }
@@ -4189,16 +4193,19 @@ function bbcCheck(w, L) {
       const P = bbcPathTo(R, Z, out);
       paths.push(P);
       if (fail) continue;
-      // where it got through: a step onto a column the child built (a wall too low), else the narrowest place on its way
-      let at = null, why = 'out', best = -1;
+      // where it got through: a step onto a column the child built (a wall too low), else the open gap in the rocks' ring it
+      // walked through, else the narrowest place on its way
+      let at = null, why = 'out', best = -1, gap = null;
+      const [r0, s0, r1, s1] = BBC_SPEC[L.id][1].rg;
       for (let i = 1; i < P.length - 1; i++) {
         const [a, b] = P[i];
         if (Z[C(a, b)] > 1 && w[bbI(a, b, Z[C(a, b)] - 1)] != L.w[bbI(a, b, Z[C(a, b)] - 1)]) { at = P[i]; why = 'low'; break; }
+        if (!gap && (a == r0 || a == r1 || b == s0 || b == s1) && a >= r0 && a <= r1 && b >= s0 && b <= s1) gap = P[i];
         let k = 0;
         for (const [dx, dy] of BBC_D4) { const u = a + dx, v = b + dy; if (u < 0 || v < 0 || u >= BW || v >= BD || Z[C(u, v)] < 0 || Math.abs(Z[C(u, v)] - P[i][2]) > 1) k++; }
         if (k > best) { best = k; at = P[i]; }
       }
-      fail = { at: at || P[P.length - 1], why };
+      fail = { at: (why == 'out' && gap) || at || P[P.length - 1], why };
     }
     const ok = !fail;
     return { ok, gem: ok && gem, n, paths, fail };
@@ -4348,8 +4355,34 @@ const BBC_CACHE = {};
 function bbcLevel(id, gv = bbcGv(), as = bbcAs()) {
   const key = id + '~' + gv + '~' + as;
   if (BBC_CACHE[key]) return BBC_CACHE[key];
-  const L = bbcGen(id, gv), A = BBC_AS[as], lean = bbcSolve(L, false), gem = bbcSolve(L, true) || lean;
-  return (BBC_CACHE[key] = { id, gv, as, L, lean, gem, par: lean.n + A.p, budget: Math.max(lean.n + A.b, gem.n + A.g) });
+  const L = bbcGen(id, gv), A = BBC_AS[as], lean = bbcSolve(L, false), gem = bbcSolve(L, true) || lean, plain = bbcPlain(L).length;
+  return (BBC_CACHE[key] = { id, gv, as, L, lean, gem, plain, par: lean.n + A.p, budget: Math.max(lean.n + A.b, gem.n + A.g, plain + A.pl + Math.round(plain * A.pf)) });
+}
+/* the plain build: what a child thinks of first, with no trick (a flat bridge at the near cliff's height along the middle, a step a
+   column where it must; stairs straight from the rabbit to the star; every gap in the rocks closed two high). It works; it is
+   longer than the cheapest. The budget always has room for it (BBC_AS pl): the challenge is to make it work, the few-blocks star
+   is the trick. Cells [x, y, z, block] */
+function bbcPlain(L) {
+  const o = [], T = (x, y) => { let z = BH - 1; while (z >= 0 && !bbSolid(L.w[bbI(x, y, z)])) z--; return z + 1; };
+  const up = (x, y, h) => { for (let z = T(x, y); z < h; z++) o.push([x, y, z, L.blk]); };
+  if (L.k == 'cross') {
+    const [sx, sy, hl] = L.who[0], [gx, , hr] = L.goal;
+    for (let x = sx + 3, i = 0, W = gx - sx - 5; x < gx - 2; x++, i++) up(x, sy, Math.max(hr - (W - i), Math.min(hr + (W - i), hl)));
+  } else if (L.k == 'climb') {
+    // (a hill on the way is stood on, and the stairs go on down from its top)
+    const [rx, ry] = L.who[0], [sx, sy, H] = L.goal;
+    let x = sx, y = sy, h = H;
+    while (h > 1 && !(x == rx && y == ry)) {
+      h = Math.max(h, T(x, y));
+      up(x, y, h);
+      if (Math.abs(rx - x) >= Math.abs(ry - y)) x += Math.sign(rx - x); else y += Math.sign(ry - y);
+      h--;
+    }
+  } else {
+    const Z = bbcStands(L.w, L), [x0, y0, x1, y1] = BBC_SPEC[L.id][1].rg;
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if ((x == x0 || x == x1 || y == y0 || y == y1) && Z[bbcCol(x, y)] == 1) up(x, y, 3);
+  }
+  return o;
 }
 const bbcApply = (w, cells) => { for (const [x, y, z, v] of cells) w[bbI(x, y, z)] = v; return w; };
 

@@ -20,7 +20,7 @@ const files = ['60-blocks.js', '61d-bb-play.js'].map(f => path.join(__dirname, '
 const src = files.map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const S = { grade: 1, bb: {} }, GH = { reg() {}, bossRec: b => (b && typeof b == 'object' ? b : {}) };
 const rng0 = function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; };
-const NAMES = ['BBC_IDS', 'BBC_SPEC', 'BBC_AS', 'bbcGen', 'bbcCheck', 'bbcSolve', 'bbcLevel', 'bbcRate', 'bbcBitsN', 'bbcUsed', 'bbcFree', 'bbcStands', 'bbcG', 'BBP', 'bbGoal', 'bbMake', 'bbFlat', 'BW', 'BD', 'BH', 'bbI', 'bbSolid'];
+const NAMES = ['BBC_IDS', 'BBC_SPEC', 'BBC_AS', 'bbcGen', 'bbcCheck', 'bbcSolve', 'bbcLevel', 'bbcPlain', 'bbcRate', 'bbcBitsN', 'bbcUsed', 'bbcFree', 'bbcStands', 'bbcG', 'BBP', 'bbGoal', 'bbMake', 'bbFlat', 'BW', 'BD', 'BH', 'bbI', 'bbSolid'];
 const A = new Function('S', 'GH', 'today', 'window', 'rng', src + ';return{' + NAMES.map(n => `${n}:typeof ${n}=='undefined'?null:${n}`).join(',') + '}')(S, GH, () => '2026-12-03', {}, rng0);
 const AFTER = !!A.BBC_IDS;
 const { BW, BD, BH, bbI, bbSolid } = A;
@@ -78,7 +78,14 @@ const bots = {
       // it builds on the column that pulses; a step too tall: on the column the animal stopped on
       let ok = false;
       if (t.fail.why == 'high' && L.k != 'climb') { const p = t.paths[0], e = p[p.length - 1]; ok = P.build(e[0], e[1]); }
-      else if (t.fail.why == 'high') { const p = t.paths[0], e = p[p.length - 1]; ok = P.build(x, y) || P.build(e[0], e[1]); }
+      // (stairs: the picture shows a step too tall, so it puts a step on the column the rabbit stopped on; on the pulsing column,
+      // the tall one, a block would only make it taller. Fixed in the difficulty follow-up: before, it tried that column first)
+      // a step that leaves the one before it too tall gets a step under it too (back along the way it walked)
+      else if (t.fail.why == 'high') {
+        const p = t.paths[0], e = p[p.length - 1];
+        ok = (e[0] != t.fail.at[0] || e[1] != t.fail.at[1]) && P.build(e[0], e[1]) || P.build(x, y);
+        for (let i = p.length - 2; ok && i >= 0 && P.left() > 0; i--) { const [a, b] = p[i], [c, d] = p[i + 1]; if (P.top(c, d) - P.top(a, b) > 1) { if (!P.build(a, b)) break; } else break; }
+      }
       else ok = P.build(x, y);
       if (!ok) { const near = cols.filter(([a, b]) => Math.abs(a - x) + Math.abs(b - y) == 1); for (const [a, b] of near) if (P.build(a, b)) { ok = true; break; } }
       t = P.test();
