@@ -1610,6 +1610,7 @@ function bbMini(cv, cells, o = {}) {
   const x = cv.getContext('2d');
   x.clearRect(0, 0, W, H);
   E.render({ x, pet: o.pet });
+  if (o.after) o.after(E, x); // HERO-BB-PLAY: the challenge cards mark the star and the gem
 }
 
 /* ---- the play screen ---- */
@@ -1617,10 +1618,12 @@ function bbMini(cv, cells, o = {}) {
 function blockBuilder(ci) {
   bbStop(); // sample fix: the play screen it replaces (the 3D look switch opens it again) gives its WebGL context back first
   const boss = typeof ci == 'string' && /^boss\d$/.test(ci) ? +ci[4] : null; // G-MOVES: Bea's mirror build of a chapter
-  const bs = bbS(), bp = ci == null ? null : ci == 'day' ? bbDaily(today()) : boss != null ? bbBossBP(boss) : BBP[ci], world = bp ? null : bs.worlds[bs.cur];
+  // HERO-BB-PLAY: 'c:<id>' a challenge (61d-bb-play.js): a build that has to work, tested with Go!
+  const CK = typeof ci == 'string' && ci.slice(0, 2) == 'c:' && typeof bbcLevel == 'function' ? bbcLevel(ci.slice(2)) : null;
+  const bs = bbS(), bp = ci == null || CK ? null : ci == 'day' ? bbDaily(today()) : boss != null ? bbBossBP(boss) : BBP[ci], world = bp || CK ? null : bs.worlds[bs.cur];
   const mode = bp ? bbMode(bp) : null, goalMap = bp ? bbGoal(bp) : null;
-  const chap = bp ? bbChapOf(bp) : null;
-  const E = BB = bbMake(bp ? bbStart(bp) : bbDecode(world.d), goalMap, mode);
+  const chap = bp ? bbChapOf(bp) : CK ? BB_CHS[CK.L.g] : null;
+  const E = BB = bbMake(bp ? bbStart(bp) : CK ? CK.L.w.slice() : bbDecode(world.d), goalMap, mode);
   E.ch = bp ? ci : null;
   E.bp = bp;
   E.world = world;
@@ -1629,7 +1632,7 @@ function blockBuilder(ci) {
   // the sky: the chapter's, or the world's kind's (G-01b)
   const wt = world ? bbWType(world) : null;
   E.sky = chap ? chap.sky : (BB_CHS.find(c => c.world == wt) || BB_CHS[0]).sky;
-  const need = bp ? [...new Set(E.goal.values())] : null;
+  const need = bp ? [...new Set(E.goal.values())] : CK ? [CK.L.blk] : null;
   if (need) E.sel = need[0];
   const lockLeft = b => (b.need && S.stars < b.need ? b.need - S.stars : 0);
   const blockBtn = i => {
@@ -1644,7 +1647,7 @@ function blockBuilder(ci) {
   const stamps = BBSTAMPS.map((t, i) => { const ok = bbStampOk(t); return `<button class="bb-k bb-sk${ok ? '' : ' lock'}" data-stamp="${i}" aria-pressed="${i == 0}" aria-label="${esc(t.n + (ok ? '' : ': open ' + BB_CHS[t.ch].n + ' to unlock'))}">` +
     `<canvas width="128" height="128" data-sc="${i}" aria-hidden="true"></canvas>` + (ok ? `<span class="bb-kn">${esc(t.n)}</span>` : `<span class="bb-kn bb-kl">${ico('lock', 16)}${esc(BB_CHS[t.ch].n.split(' ').pop())}</span>`) + '</button>'; }).join('');
   // G-01b: the task of a build, in the scene: what to do, and for a picture or a fix the picture of the finished build (tap: bigger)
-  const task = bp ? `<div class="bb-task" id="bbtask">${mode == 'pic' || mode == 'fix' ? `<button class="bb-tpic" id="bbtpic" aria-label="The picture of the build. Tap to make it bigger" aria-pressed="false"><canvas width="240" height="180" id="bbtpc" aria-hidden="true"></canvas></button>` : ''}` +
+  const task = CK ? bbcTaskHtml(CK) : bp ? `<div class="bb-task" id="bbtask">${mode == 'pic' || mode == 'fix' ? `<button class="bb-tpic" id="bbtpic" aria-label="The picture of the build. Tap to make it bigger" aria-pressed="false"><canvas width="240" height="180" id="bbtpc" aria-hidden="true"></canvas></button>` : ''}` +
     `<p class="bb-tt"><span class="bb-tm">${ico(BB_MODES[mode][1], 22)}${esc(BB_MODES[mode][0])}</span><span id="bbtaskt">${esc(bbTask(bp))}</span></p></div>` : '';
   const seg = `<div class="bb-seg" role="group" aria-label="Tool">${bbTB('bbm-build', 'build', 'Build', { v: 'build', on: true })}` +
     `${bbTB('bbm-break', 'break', 'Break', { v: 'break', on: false })}${bbTB('bbm-stamp', 'stamp', 'Stamp', { v: 'stamp', on: false })}` +
@@ -1654,17 +1657,19 @@ function blockBuilder(ci) {
   // corner), so the bar keeps a few big buttons: the tool switch, then Undo, Redo, Boom and More
   const cam = bbTB('bbrl', 'rotate', 'Left', { aria: 'Turn left', cls: 'bb-flip', fab: 1 }) + bbTB('bbrr', 'rotate', 'Right', { aria: 'Turn right', fab: 1 }) +
     bbTB('bbzi', 'closer', 'Closer', { aria: 'Zoom in', fab: 1 }) + bbTB('bbzo', 'farther', 'Farther', { aria: 'Zoom out', fab: 1 });
-  const bar = bp ? `<div class="bb-row">${hist}</div>`
+  const bar = CK ? `<div class="bb-row"><div class="bb-seg" role="group" aria-label="Tool">${bbTB('bbm-build', 'build', 'Build', { v: 'build', on: true })}` +
+      `${bbTB('bbm-break', 'break', 'Break', { v: 'break', on: false })}</div>${hist}</div>` : bp ? `<div class="bb-row">${hist}</div>`
     : `<div class="bb-row">${seg}</div><div class="bb-row">${hist}${bbTB('bbboom', 'boom', 'Boom', { v: 'boom', on: false, aria: 'Boom: light a TNT block' })}` +
       `${bbTB('bbmore', 'more', 'More', { aria: 'More tools' })}</div>`;
-  const chips = bp ? `<span class="stat gh-st bb-prog" aria-label="Blocks built">${ico('blocks', 28)}<b id="bbprog"></b></span>`
+  const chips = CK ? `<span class="stat gh-st bb-prog bb-cleft" id="bbcl" aria-label="${CK.budget} blocks">${ico('blocks', 28)}<b id="bbcln">${CK.budget}</b></span>`
+    : bp ? `<span class="stat gh-st bb-prog" aria-label="Blocks built">${ico('blocks', 28)}<b id="bbprog"></b></span>`
     : `<span class="stat gh-st bb-prog" aria-label="Goals done">${ico('target', 28)}<b id="bbgoal"></b></span>`;
   // HERO-BB: where WebGL is drawn by the CPU the sky stands still (moving clouds cost that path a tenth of its frames)
   const skyStill = bbS().gl !== 0 && !BB_NOGL && typeof bbGlSoft == 'function' && bbGlSoft();
-  view(`${GH.top('blocks', { play: true, sub: bp ? bp.n : world.name, chips })}
-   <div class="bb-wrap${bp ? ' bb-isbp' : ''}"><div class="bb-cv" id="bbcv">${BBH.sky(E)}<canvas id="bbgl" aria-hidden="true" hidden></canvas><canvas id="bbc" role="img" aria-label="Your build"></canvas><div class="bb-msg" id="bbmsg" aria-live="polite"></div><div class="bb-tip" id="bbtip"></div>${task}${bp ? '' : '<button class="bb-pj" id="bbpj" hidden></button>'}<div class="bb-cam">${cam}</div></div>
+  view(`${GH.top('blocks', { play: true, sub: bp ? bp.n : CK ? bbcName(CK.id) : world.name, chips })}
+   <div class="bb-wrap${bp || CK ? ' bb-isbp' : ''}${CK ? ' bb-isch' : ''}"><div class="bb-cv" id="bbcv">${BBH.sky(E)}<canvas id="bbgl" aria-hidden="true" hidden></canvas><canvas id="bbc" role="img" aria-label="Your build"></canvas><div class="bb-msg" id="bbmsg" aria-live="polite"></div><div class="bb-tip" id="bbtip"></div>${task}${bp || CK ? '' : '<button class="bb-pj" id="bbpj" hidden></button>'}<div class="bb-cam">${cam}</div>${CK ? bbcGoHtml() : ''}</div>
     <div class="bb-side"><div class="bb-bar">${bar}</div>
-     <div class="bb-pal" id="bbpal"><div class="bb-ps">${pal}</div></div>${bp ? '' : `<div class="bb-pal" id="bbst" hidden><div class="bb-ps"><div class="bb-grp"><span class="bb-gh">Stamps</span><div class="bb-gb">${stamps}</div></div></div></div>`}</div></div>`);
+     <div class="bb-pal" id="bbpal"><div class="bb-ps">${pal}</div></div>${bp || CK ? '' : `<div class="bb-pal" id="bbst" hidden><div class="bb-ps"><div class="bb-grp"><span class="bb-gh">Stamps</span><div class="bb-gb">${stamps}</div></div></div></div>`}</div></div>`);
   const cv = $('#bbc'), x = cv.getContext('2d'), wrap = $('#bbcv'), glcv = $('#bbgl');
   const bg = bbCanvas(1), bgx = bg.getContext('2d');
   let dpr = Math.min(2, devicePixelRatio || 1);
@@ -1682,8 +1687,12 @@ function blockBuilder(ci) {
   E.look = G3 ? '3d' : '2d';
   // HERO-BB: what stands round the world (the shore, the sea, far rocks), and the child's pet living in it
   const wkind = world ? wt : chap ? chap.world : 'island';
-  if (G3) { try { const ar = BBH.around(E.w, bp ? (chap && chap.g == 'sky' ? 'sky' : chap && chap.g == 'snow' ? 'snow' : 'flat') : wkind); G3.setExtra(ar.m, ar.sea); } catch (e) { try { logErr('Block Builder: ' + e.message); } catch (er) {} } }
-  const PAL = E.pal = BBH.pal(E, { goal: E.goal, gl: !!G3 });
+  if (G3) { try { const ar = BBH.around(E.w, bp || CK ? (chap && chap.g == 'sky' ? 'sky' : chap && chap.g == 'snow' ? 'snow' : 'flat') : wkind); G3.setExtra(ar.m, ar.sea); } catch (e) { try { logErr('Block Builder: ' + e.message); } catch (er) {} } }
+  const PAL = E.pal = CK ? null : BBH.pal(E, { goal: E.goal, gl: !!G3 }); // (a challenge's own animals are the ones tested)
+  // HERO-BB-PLAY: a challenge's rules on this screen (61d-bb-play.js): the budget, the marked spots, Go!, the why, the help
+  const CHP = CK ? E.chp = bbcPlay(E, CK, { x: () => x, outline: (...a) => outline(...a), say: (...a) => say1(...a), hint: sel => { const q = $(sel); if (q) { q.classList.remove('hint'); void q.offsetWidth; q.classList.add('hint'); setTimeout(() => q.classList.remove('hint'), 2400); } },
+    burst: (c, k) => { const p = E.proj(c[0] + .5, c[1] + .5, c[2] + .5), A = E.a(); SFX.chime(); for (let n = 0; n < 14; n++) FX.parts.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * A * .5, vy: -A * (.15 + Math.random() * .3), l: .8 + Math.random() * .5, c: bbCol(n % 2 ? 'aqua' : k == 'gem' ? 'white' : 'yellow'), s: A * (.1 + Math.random() * .12) }); },
+    win: r => { HFX.hearts && E.animals.forEach(an => an.sx && HFX.hearts(an.sx, an.sy - E.a() * .4)); setTimeout(() => { if (BB === E && $('#bbc') === cv) bbcWin(CK, r); }, bbCalm() ? 300 : 900); } }) : null;
   // the sky behind the scene (BBH.sky: drawn and moved by the browser), day or night
   function sky3() { BBH.skySet(wrap, FX.nk); }
   sky3();
@@ -1899,6 +1908,7 @@ function blockBuilder(ci) {
   }
   function after() {
     if (bp) bbProg(); else bbSaveSoon();
+    if (CHP) CHP.changed();
     for (const [id, ok] of [['#bbundo', E.undo.length], ['#bbredo', E.redo.length]]) { const b = $(id); if (b) b.setAttribute('aria-disabled', ok ? 'false' : 'true'); }
     E.dirty = 1;
   }
@@ -1923,6 +1933,7 @@ function blockBuilder(ci) {
   }
   // what a tap (or a lifted aim) did: sound, effects, messages
   function result(r) {
+    if (CHP && CHP.result(r)) return; // HERO-BB-PLAY: a refused spot, no blocks left
     if (r.kind == 'place') {
       const top = Math.max(...r.cells.map(n => cellXYZ(n)[2]));
       // HERO-BB: the block drops in and lands with a squash, dust and chips; a soft knock and a note that climbs block by block;
@@ -2020,6 +2031,7 @@ function blockBuilder(ci) {
         an.x = an.fx + (an.tx - an.fx) * k; an.y = an.fy + (an.ty - an.fy) * k; an.z = an.fz + (an.tz - an.fz) * k; // the hop's height: bbHopShape
         an.gz = Math.max(an.fz, an.tz);
       } else {
+        if (an.scr) { an.gz = an.z; continue; } // HERO-BB-PLAY: a challenge's animal moves only in the test (bbcPlay: P.step)
         const cz = E.topZ(Math.round(an.x), Math.round(an.y));
         if (cz > 0 && cz != an.z) an.z = cz;
         an.gz = an.z;
@@ -2034,6 +2046,7 @@ function blockBuilder(ci) {
         }
       }
     }
+    if (CHP) CHP.step(dt, now);
     for (const p of FX.parts) { p.l -= dt; if (p.vx !== undefined) { p.x += p.vx * dt * 20; p.y += p.vy * dt * 20; if (!p.smoke && !p.dust) p.vy += E.a() * dt * 1.6; if (p.vr) p.rot += p.vr * dt; } }
     FX.parts = FX.parts.filter(p => p.l > 0);
     FX.flash = FX.flash.filter(f => now - f.t < 900);
@@ -2058,7 +2071,7 @@ function blockBuilder(ci) {
       E.F[0] -= sh[0]; E.F[1] -= sh[1];
       if (!ok) { bbLost(); return; }
       bbAdapt(now);
-      const busy3 = FX.parts.length || FX.fuses.length || FX.flash.length || FX.pulse || G1.aim || G1.hold;
+      const busy3 = FX.parts.length || FX.fuses.length || FX.flash.length || FX.pulse || G1.aim || G1.hold || CHP;
       const gl = bp && E.ghosts() && E.layer() != null, key = gl ? [E.ang, E.tilt, E.zoom, E.F.join(), cv.width, cv.height, E.prog()].join() : '';
       if (!busy3 && !FX.dirty && key === FX.key) return;
       FX.key = key;
@@ -2068,7 +2081,7 @@ function blockBuilder(ci) {
       if (!busy3) { FX.dirty = 0; return; }
       FX.dirty = 1;
     } else {
-      const busy = FX.parts.length || FX.fuses.length || E.animals.length || FX.shake > 0 || FX.flash.length || FX.pulse || G1.aim || G1.hold || (PAL && PAL.ok);
+      const busy = FX.parts.length || FX.fuses.length || E.animals.length || FX.shake > 0 || FX.flash.length || FX.pulse || G1.aim || G1.hold || (PAL && PAL.ok) || CHP;
       if (!busy) { if (FX.dirty) { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(bg, 0, 0); FX.dirty = 0; } return; }
       FX.dirty = 1;
       let sh = 0;
@@ -2122,6 +2135,7 @@ function blockBuilder(ci) {
       }
       if (PAL) PAL.draw2(x);
     }
+    if (CHP) CHP.draw(now); // HERO-BB-PLAY: the star, the gem, the column at fault, the help's see-through blocks
     for (const p of FX.parts) {
       x.globalAlpha = Math.min(1, p.l * 1.5);
       if (HFX.draw(x, p)) continue;
@@ -2252,6 +2266,7 @@ function blockBuilder(ci) {
     G1.aim = false; G1.prev = null; G1.fp = null;
     if (!commit || !prev || !prev.length) { FX.dirty = 1; return; }
     if (bp) { const [i, j, k] = prev[0], p = E.proj(i + .5, j + .5, k + .5); result(E.bpTap(...hitPoint(i, j, k, p))); return; }
+    if (CHP) { const no = T == 'break' ? (E.get(...prev[0]) && E.get(...prev[0]) == CK.L.w[bbI(...prev[0])] ? { kind: 'cno', at: prev[0].slice(0, 3) } : CHP.can([])) : CHP.can(prev); if (no) { result(no); return; } }
     if (T == 'break') { const [i, j, k] = prev[0], v = E.get(i, j, k); if (v) { E.push(); E.w[bbI(i, j, k)] = 0; result({ kind: 'break', at: [i, j, k], v }); } return; }
     if (T == 'boom') { const [i, j, k] = prev[0]; result(E.get(i, j, k) == BB_TNT ? { kind: 'light', at: [i, j, k] } : { kind: 'notnt' }); return; }
     if (T == 'clear') { askClear(prev); return; }
@@ -2483,7 +2498,7 @@ function blockBuilder(ci) {
   }
   E.galSave = galSave;
 
-  GH.wire({quit: () => { bbSave(); if (E.bp && E.bp.boss != null && !E.won) bbBossTry(E.bp.boss, E.done() && E.miss <= bbBossMiss(E.bp.tries)); gtStop(); bbMenu(); }}); // G-MOVES: a try not won
+  GH.wire({quit: () => { if (CHP) CHP.quit(); bbSave(); if (E.bp && E.bp.boss != null && !E.won) bbBossTry(E.bp.boss, E.done() && E.miss <= bbBossMiss(E.bp.tries)); gtStop(); bbMenu(); }}); // G-MOVES: a try not won
   bbSaveHook();
   // the palette pictures, the stamp pictures
   for (const c of $$('[data-bc]')) bbIcon(c.getContext('2d'), +c.dataset.bc, c.width);
@@ -2505,19 +2520,20 @@ function blockBuilder(ci) {
   }
   scene(false);
   E.dirty = 0;
-  if (bp) bbProg(); else goalChip();
+  if (bp) bbProg(); else if (!CK) goalChip();
   after();
   edges();
   requestAnimationFrame(frame);
-  if (!bp) { spawn(); spawn(); }
+  if (!bp && !CK) { spawn(); spawn(); }
+  if (CHP) $('#bbcgo').onclick = () => CHP.go();
   if (!window._bbrs) {
     window._bbrs = 1;
     let rs;
     addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if ($('#bbc') && BB && BB.resize) BB.resize(); }, 120); });
   }
   gtStart('#gtm', () => { bbSave(); timeUpOverlay(); });
-  if (!bp && !bbS().seen) { bbS().seen = 1; save(); setTimeout(() => tip(TIPS.build), 500); }
-  if (S.voice) setTimeout(() => say(bp ? `${bp.n}! ${bbTask(bp)}` : G3 ? 'Tap to build! Drag to turn around.' : 'Tap to build! Drag to look around.'), 300);
+  if (!bp && !CK && !bbS().seen) { bbS().seen = 1; save(); setTimeout(() => tip(TIPS.build), 500); }
+  if (S.voice) setTimeout(() => say(CK ? (BB_W2 ? bbcName(CK.id) + '! ' + BB_W2T[CK.L.k] : bbcName(CK.id) + '!') : bp ? `${bp.n}! ${bbTask(bp)}` : G3 ? 'Tap to build! Drag to turn around.' : 'Tap to build! Drag to look around.'), 300);
 }
 const BB_HOLD = 300, BB_SLOP = 10; // ms a finger rests before aiming starts; CSS px a finger moves before it drags the view
 /* G-BB2 (R-03 B1): the world is saved once the frame that shows the tap is painted, not before it (a save writes the whole S);
@@ -2785,6 +2801,7 @@ function bbMenu() {
    <div class="bb-hside"><p class="bb-goal" id="bbnext"><span class="bb-gi">${ico('target', 24)}</span><span><b>Next goal:</b> ${esc(bbNextGoal())}</span></p>
    <div class="bb-wl" role="group" aria-label="My worlds">${bs.worlds.map(wCard).join('')}
    ${bs.worlds.length < BB_WMAX ? `<div class="bb-wrow"><button class="bb-w bb-new" id="bbnew"><span class="bb-wpic bb-plus">${ico('plus', 40)}</span><span class="bb-wi"><b>New world</b><span>${BBWT.filter(t => t[3] == null || bbChOpen(t[3])).length} kinds to choose from</span></span></button></div>` : ''}</div></div></div>
+   ${typeof bbcMenuHtml == 'function' ? bbcMenuHtml() : ''}
    <section class="bb-sec"><h2>${ico('map', 28)}<span>Blueprints</span><span class="bb-sc" aria-label="${tro} trophies, ${stars} of ${BBP.length * 3} stars">${ico('trophy', 20, 'ic-star')}${tro}<span class="bb-sep"></span>${ico('star', 20, 'ic-star')}${stars}/${BBP.length * 3}</span></h2>
     ${BB_CHS.map(chap).join('')}</section>
    <section class="bb-sec"><h2>${ico('calendar', 28)}<span>Build of the day</span></h2>
@@ -2867,6 +2884,7 @@ function bbMenu() {
   };
   // the pictures: each blueprint as it will look, today's build, each world as it is now, the gallery (one a frame, so the menu opens at once)
   const jobs = [];
+  if (typeof bbcMenuWire == 'function') bbcMenuWire(jobs); // HERO-BB-PLAY: the challenges' cards first (they are first on the menu)
   for (const c of $$('[data-bpc]')) jobs.push(() => bbMini(c, BBP[+c.dataset.bpc].c().map(([a, b, z, v]) => [a + 2, b + 2, z, v])));
   jobs.push(() => bbMini($('#bbdc'), day.c().map(([a, b, z, v]) => [a + 2, b + 2, z, v])));
   const hero = img => { const c = $('#bbhc'); if (c) bbMini(c, bbCells(bbDecode(cw.d)), { pet: img }); };

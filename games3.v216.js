@@ -1,6 +1,6 @@
-/* Whistlestop games3 v214. BUILT by tools/build.py from 60-game-blocks.css, 60-blocks.js, 61-bb-gl.js, 61b-bb-hero.js, 61c-bb-animals.js: never edit by hand.
-   index.html v214 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v214.js. */
-(function(){var s=document.createElement('style');s.id='css-games3';s.textContent="/* Block Builder (G-01; src/js/60-blocks.js). Goes into games3.<VER>.js with the game (G-BB2). Tokens only.\n   Play screen: the scene, then the tool bar and the palette under it (portrait) or beside it (landscape).\n   HERO-BB: every button 64 px and up, the picture first; the camera's buttons are round ones on the scene; the sky (a gradient, a\n   soft sun, drifting clouds, the night) is markup behind the canvases, moved by the browser (transform and opacity only). */\n.bb-wrap{flex:1;display:flex;flex-direction:column;min-height:0;gap:var(--s-2);padding:0 var(--s-2) var(--s-2)}\n.bb-cv{flex:1;position:relative;min-height:160px;border-radius:var(--r-card);overflow:hidden;background:var(--sc-sky);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-cv canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}\n/* G-BB2: the 3D scene under the 2D canvas (which takes the touches and draws outlines and effects over it) */\n.bb-cv #bbgl{position:absolute;inset:0;pointer-events:none}\n.bb-cv #bbgl[hidden]{display:none}\n.bb-cv [id=\"bbc\"]{position:relative}\n.bb-side{flex:none;display:flex;flex-direction:column;gap:var(--s-2);min-height:0;min-width:0}\n.bb-bar{display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-row{display:flex;gap:var(--s-1);align-items:stretch}\n.bb-tb{flex:1 1 0;min-width:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;\n  padding:4px 2px;border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.1;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-tb span{white-space:nowrap}\n.bb-tb .ic{width:32px;height:32px;flex:none}\n.bb-tb:active{transform:translateY(2px)}\n.bb-tb[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-tb[aria-disabled=\"true\"]{color:var(--ink-3)}\n.bb-flip .ic{transform:scaleX(-1)}\n#bbboom[aria-pressed=\"true\"]{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 3px var(--try),0 3px 0 var(--try-ink)}\n.bb-seg{flex:1 1 0;display:flex;gap:2px;padding:3px;border-radius:var(--r-btn);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-seg .bb-tb{min-height:64px;background:transparent;box-shadow:none}\n.bb-seg .bb-tb[aria-pressed=\"true\"]{background:var(--surface);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 2px 0 var(--brand-shade)}\n/* the palette: groups with a heading, scrolls; soft fades show there is more on a side */\n.bb-pal{position:relative;flex:none;min-height:0;min-width:0}\n.bb-pal[hidden]{display:none}\n.bb-ps{display:flex;gap:var(--s-3);overflow-x:auto;overflow-y:hidden;padding:6px var(--s-1) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}\n.bb-ps::-webkit-scrollbar{display:none}\n.bb-grp{flex:none;display:flex;flex-direction:column;gap:2px}\n.bb-gh{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);padding-left:4px;white-space:nowrap}\n.bb-gb{display:flex;gap:var(--s-1)}\n.bb-k{flex:none;position:relative;width:84px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:4px 2px 6px;\n  border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-size:var(--fs-2);font-weight:700;line-height:1.05;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-k canvas{width:60px;height:60px;flex:none}\n.bb-kn{display:flex;align-items:center;justify-content:center;gap:2px;text-align:center;min-height:26px}\n.bb-kl{color:var(--ink-2)}\n.bb-kl .ic{width:16px;height:16px;flex:none}\n.bb-k[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade);transform:translateY(-2px)}\n.bb-k.lock canvas{opacity:.35}\n.bb-k.hint{box-shadow:inset 0 0 0 4px var(--try),0 3px 0 var(--try-ink);animation:bb-hint .6s var(--ease) 3}\n@keyframes bb-hint{50%{transform:translateY(-6px) scale(1.06)}}\n.bb-pal::before,.bb-pal::after{content:\"\";position:absolute;z-index:1;pointer-events:none;opacity:0;transition:opacity var(--t)}\n.bb-pal::before{left:0;top:0;bottom:0;width:28px;background:linear-gradient(90deg,var(--paper),transparent)}\n.bb-pal::after{right:0;top:0;bottom:0;width:28px;background:linear-gradient(270deg,var(--paper),transparent)}\n.bb-pal.vert::before{right:0;bottom:auto;width:auto;height:28px;background:linear-gradient(180deg,var(--paper),transparent)}\n.bb-pal.vert::after{left:0;top:auto;width:auto;height:28px;background:linear-gradient(0deg,var(--paper),transparent)}\n.bb-pal.can-a::before,.bb-pal.can-b::after{opacity:1}\n/* messages inside the scene, under the top bar (never over Pause or the progress chip) */\n.bb-msg{position:absolute;left:50%;top:var(--s-2);z-index:2;display:flex;align-items:center;gap:var(--s-2);max-width:calc(100% - 16px);\n  padding:6px 14px 6px 6px;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--line);\n  font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.25;pointer-events:none;opacity:0;transform:translate(-50%,-8px);\n  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-msg.on{opacity:1;transform:translate(-50%,0)}\n.bb-mi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--surface)}\n.bb-msg.try{color:var(--try-ink)}.bb-msg.try .bb-mi{background:var(--try);color:var(--try-ink)}\n.bb-msg.good{color:var(--good-ink)}.bb-msg.good .bb-mi{background:var(--good)}\n.bb-tip{position:absolute;left:50%;bottom:var(--s-2);z-index:2;max-width:calc(100% - 16px);padding:6px 14px;border-radius:var(--r-pill);\n  background:var(--ink);color:var(--surface);font-size:var(--fs-2);line-height:1.3;text-align:center;pointer-events:none;opacity:0;\n  transform:translate(-50%,8px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-tip.on{opacity:.92;transform:translate(-50%,0)}\n.gh-top .bb-prog b{white-space:nowrap}\n/* landscape (tablets, phones on their side): the tools and the palette in a column beside the scene */\n@media (min-aspect-ratio:5/4) and (min-width:640px){\n  .bb-wrap{flex-direction:row}\n  .bb-side{width:322px}\n  .bb-pal{flex:1}\n  .bb-ps{flex-direction:column;height:100%;overflow-x:hidden;overflow-y:auto;padding:2px 2px 6px}\n  .bb-gb{display:grid;grid-template-columns:repeat(3,1fr)}\n  .bb-k{width:auto}\n}\n/* sheets: Clear area, More, delete a world, pick a world */\n.bb-sheet h2{margin:var(--s-2) 0;font-size:var(--fs-5)}\n.bb-sheet h3{margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-4)}\n.bb-sheet p{margin:0 0 var(--s-3);color:var(--ink-2)}\n.bb-sheet .acts{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-4)}\n.bb-mts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-bottom:var(--s-3)}\n.bb-mt{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:var(--r-btn);\n  background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}\n.bb-mt[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-goals li{display:flex;align-items:center;gap:var(--s-2);min-height:40px;font-size:var(--fs-2);color:var(--ink-2);text-align:left}\n.bb-goals li .ic{flex:none;color:var(--ink-3)}\n.bb-goals li.on{color:var(--good-ink)}.bb-goals li.on .ic{color:var(--good)}\n/* the menu */\n.bb-menu{padding-top:var(--s-1)}\n.bb-sec{margin:0 0 var(--s-5)}\n.bb-sec h2{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 var(--s-1);font-size:var(--fs-5)}\n.bb-sec h2 .ic{flex:none;color:var(--es)}\n.bb-sc{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-3);color:var(--ink-2)}\n.bb-lead{margin:0 0 var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpg{display:flex;gap:var(--s-2);overflow-x:auto;margin:0 -14px;padding:6px 14px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}\n.bb-bpg .bb-bp{flex:none;width:118px}\n.bb-bp{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:148px;padding:var(--s-2) var(--s-1);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer;text-align:center}\n.bb-bp.done{background:var(--es-tint)}\n.bb-bp.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-bpic{position:relative;display:grid;place-items:center;width:100%;height:66px}\n.bb-bp.lock canvas{opacity:.35}\n.bb-lk{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}\n.bb-bpic canvas{width:88px;height:66px}\n.bb-bpn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2}\n.bb-bps{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpl{font-size:var(--fs-2);line-height:1.2}\n.bb-wl{display:flex;flex-direction:column;gap:var(--s-2)}\n.bb-wrow{display:flex;gap:var(--s-2);align-items:center}\n.bb-w{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-3);min-height:88px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);\n  color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;text-align:left;cursor:pointer}\n.bb-wpic{flex:none;display:grid;place-items:center;width:110px;height:75px;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-wpic canvas{width:110px;height:75px}\n.bb-plus{color:var(--es)}\n.bb-wi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-wi b{font-family:var(--font-display);font-size:var(--fs-4);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.bb-wg{display:inline-flex;align-items:center;gap:4px}\n.bb-go{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--es);color:var(--surface)}\n.bb-how ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}\n.bb-how li{display:flex;align-items:center;gap:var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-how li .ic{flex:none;color:var(--es)}\n@media (min-width:860px){.bb-how ul{grid-template-columns:1fr 1fr}}\n\n/* P6-01: the palette scrolls and clips, so a block's focus ring sits inside its button */\n.bb-k:focus-visible{outline-offset:-4px}\n\n/* G-01b: the task of a build in the scene (bottom left): its kind, what to do, and for a picture or a fix the picture (tap: bigger) */\n.bb-task{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;align-items:flex-end;gap:var(--s-2);max-width:calc(100% - 16px);pointer-events:none}\n.bb-tt{margin:0;display:flex;flex-direction:column;gap:2px;max-width:260px;padding:6px 12px 8px;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:var(--shadow),inset 0 0 0 2px var(--line);font-size:var(--fs-2);line-height:1.25}\n.bb-tm{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700;color:var(--es-shade)}\n.bb-tm .ic{flex:none;color:var(--es)}\n.bb-tpic{pointer-events:auto;flex:none;display:grid;place-items:center;width:96px;height:76px;padding:2px;border:0;border-radius:var(--r-card);\n  background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 3px var(--es);cursor:pointer;transform-origin:0 100%;transition:transform var(--t) var(--ease)}\n.bb-tpic canvas{width:100%;height:100%}\n.bb-tpic[aria-pressed=\"true\"]{transform:scale(1.9)}\n@media (max-width:420px){.bb-tt{max-width:200px}}\n/* the menu: the next goal line, chapters, the day's build, the gallery */\n.bb-goal{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0 var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font-size:var(--fs-3);line-height:1.3;box-shadow:inset 0 0 0 2px var(--es-tint),0 4px 0 var(--ledge-soft)}\n.bb-gi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--es-tint);color:var(--es-shade)}\n.bb-sep{display:inline-block;width:var(--s-2)}\n.bb-chap{margin:0 0 var(--s-3);padding:var(--s-2) 0 0;border-radius:var(--r-card)}\n.bb-chh{display:flex;align-items:center;gap:var(--s-2);margin:0 0 2px;padding:var(--s-1) var(--s-2);border-radius:var(--r-btn);background:var(--sc-green);color:var(--ink);font-size:var(--fs-3)}\n.s-beach .bb-chh{background:var(--sc-sand)}.s-snow .bb-chh{background:var(--sc-sea)}.s-sky .bb-chh{background:var(--sc-peach)}\n.bb-chap.lock .bb-chh{background:var(--surface-2)}\n.bb-chi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--es-shade)}\n.bb-cht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}\n.bb-cht b{font-family:var(--font-display);font-size:var(--fs-4)}\n.bb-cht span{font-size:var(--fs-2);font-weight:400;color:var(--ink-2)}\n.bb-chn{flex:none;display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-size:var(--fs-3)}\n.bb-bm{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-2);color:var(--es-shade);font-weight:700}\n.bb-bm .ic{flex:none}\n.bb-bp.lock .bb-bm{color:var(--ink-3)}\n.bb-bpg .bb-bp{min-height:170px}\n.bb-w.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-w.lock canvas{opacity:.35}\n.bb-wpic{position:relative}\n.bb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--s-2)}\n.bb-gc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:120px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer}\n.bb-gpic{display:grid;place-items:center;width:100%;aspect-ratio:22/15;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gpic canvas{width:100%;height:100%}\n.bb-gcn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2;text-align:center}\n.bb-gbig canvas{display:block;width:100%;max-width:600px;aspect-ratio:3/2;margin:0 auto;border-radius:var(--r-card);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gn{font-family:var(--font-body);font-size:var(--fs-2);font-weight:400;color:var(--ink-2);margin-left:var(--s-2)}\n.bb-alldone{display:flex;align-items:center;gap:var(--s-2);color:var(--good-ink)}\n.bb-sheet .btn.wide{margin-top:var(--s-2)}\n/* the end card: the child's build (or the trophy) as its picture */\n.gh-epic>.bb-epic{display:block;width:100%;height:100%;object-fit:contain}\n.gh-epic>.bb-etro{display:block;height:100%;margin:0 auto}\n/* G-BB3: a goal in More reads itself aloud; the big projects with a dot a step; the project in the scene (bottom left, a tap reads it) */\n.bb-gl{flex:1;display:flex;align-items:center;gap:var(--s-2);min-height:48px;padding:4px var(--s-2);border:0;border-radius:var(--r-btn);background:var(--surface-2);\n  color:var(--ink-2);font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-gl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}\n.bb-gl .ic{flex:none;color:var(--ink-3)}\n.bb-gl.on{color:var(--good-ink)}.bb-gl.on .ic{color:var(--good)}\n.bb-pjr b{font-family:var(--font-display);color:var(--ink)}\n.bb-pjd{display:flex;gap:4px}\n.bb-pjd i{width:12px;height:12px;border-radius:50%;background:var(--line)}\n.bb-pjd i.on{background:var(--good)}\n.bb-pjd i.now{background:var(--surface);box-shadow:inset 0 0 0 3px var(--es)}\n.bb-pj{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:48px;max-width:min(300px,calc(100% - 16px));\n  padding:6px 12px 8px;border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--es-tint);\n  font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-pj[hidden]{display:none}\n.bb-pjh{display:flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700}\n.bb-pjh .ic{flex:none;color:var(--es)}\n.bb-pjn{margin-left:4px;color:var(--es-shade)}\n.bb-pjt{color:var(--ink-2)}\n@media (max-width:420px){.bb-pj{max-width:210px}.bb-pjh b{font-size:var(--fs-2)}}\n/* G-MOVES (v188): Bea's mirror build card under each chapter; her face on the end card */\n.bb-boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;min-height:72px;margin-top:var(--s-1);\n  padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;\n  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.bb-boss:active{transform:translateY(3px)}\n.bb-boss.lock{opacity:.75}\n.bb-bface{display:block;width:60px;height:60px}\n.bb-bt{display:flex;flex-direction:column;min-width:0}\n.bb-bt small{font-size:var(--fs-2);font-weight:700;color:var(--ink-2)}\n.bb-epic2{display:grid;place-items:center;width:100%;height:100%}\n.bb-epic2 .gh-face{height:90%;width:auto}\n\n/* HERO-BB: the sky behind the scene. Day: the chapter's two scene tokens with a deeper tone at the top, a soft sun with a slow\n   glow, five clouds. Night: a layer that fades in (stars and a moon). Nothing here moves by itself (no keyframes: DS 8.1): the\n   game's frame loop drifts the clouds and breathes the glow and the stars (BBH.skyTick, transform and opacity only), and leaves\n   them where they are in calm mode and with reduced motion. */\n.bb-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}\n.bb-sky i,.bb-sky b{position:absolute;display:block}\n.bb-sk1{inset:0 0 30% 0;background:linear-gradient(var(--ill-blue-1),transparent);opacity:.85}\n.bb-s-lilac .bb-sk1{background:linear-gradient(var(--ill-purple-1),transparent);opacity:.6}\n.bb-s-peach .bb-sk1{background:linear-gradient(var(--ill-pink),transparent);opacity:.55}\n.bb-sun{right:5%;top:3%;width:min(30%,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--ill-cream-1) 0 14%,var(--ill-yellow-1) 22%,transparent 66%)}\n.bb-sun b{inset:-40%;border-radius:50%;background:radial-gradient(circle,var(--ill-yellow-1),transparent 60%);opacity:.45}\n.bb-ng{inset:0;opacity:0;background:linear-gradient(var(--sc-night),var(--ill-purple-3) 60%,var(--sc-night-1))}\n.bb-st{inset:0;opacity:.85;background-image:radial-gradient(circle,var(--ill-white) 0 1.2px,transparent 1.9px),radial-gradient(circle,var(--ill-yellow-1) 0 1px,transparent 1.7px);\n  background-size:97px 83px,61px 71px;background-position:13px 9px,40px 31px}\n.bb-st2{background-size:131px 113px,89px 97px;background-position:70px 50px,20px 60px}\n.bb-moon{right:10%;top:7%;width:min(13%,80px);aspect-ratio:1;border-radius:50%;box-shadow:inset -12px 7px 0 0 var(--ill-yellow-1)}\n.bb-dk{inset:30% 0 0 0;opacity:0;background:linear-gradient(transparent,var(--ill-orange-1))}\n.bb-cl{left:-30%;top:7%;width:26%;aspect-ratio:3/1;opacity:.95;transform:translateX(330%)}\n.bb-cl b{inset:40% 0 0 0;border-radius:999px;background:linear-gradient(var(--ill-white),var(--sc-sky-1))}\n.bb-cl::before,.bb-cl::after{content:\"\";position:absolute;border-radius:50%;background:var(--ill-white)}\n.bb-cl::before{left:13%;top:16%;width:36%;height:78%}\n.bb-cl::after{left:40%;top:0;width:42%;height:100%}\n.bb-c2{top:24%;width:17%;opacity:.8;transform:translateX(160%)}\n.bb-c3{top:3%;width:20%;opacity:.85;transform:translateX(120%)}\n.bb-c4{top:38%;width:14%;opacity:.7;transform:translateX(560%)}\n.bb-c5{top:15%;width:22%;opacity:.9;transform:translateX(420%)}\n.bb-night .bb-cl{opacity:.22}\n/* HERO-BB: the camera's round buttons on the scene: turn at the left and the right edge, zoom in the bottom right corner */\n.bb-cam{position:absolute;inset:0;z-index:2;pointer-events:none}\n.bb-tb.bb-fab{position:absolute;pointer-events:auto;flex:none;width:64px;height:64px;min-width:64px;min-height:64px;padding:0;border-radius:50%;opacity:.95;\n  box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line)}\n.bb-fab .ic{width:30px;height:30px}\n[id=\"bbrl\"]{left:8px;top:50%;margin-top:-32px}\n[id=\"bbrr\"]{right:8px;top:50%;margin-top:-32px}\n[id=\"bbzi\"]{right:8px;bottom:80px}\n[id=\"bbzo\"]{right:8px;bottom:8px}\n.bb-isbp [id=\"bbzi\"]{top:8px;bottom:auto}\n.bb-isbp [id=\"bbzo\"]{top:80px;bottom:auto}\n/* a build's task card sits along the bottom, so its zoom buttons are in the top corner and its messages keep clear of them */\n.bb-isbp .bb-msg{left:8px;max-width:calc(100% - 96px);transform:translateY(-8px)}\n.bb-isbp .bb-msg.on{transform:none}\n\n/* HERO2: the menu, picture first (like Hill Climb's): the child's world as a big scene under its sky, one large Play button on\n   it; the next goal and the worlds as picture tiles beside it (wide screens) or under it (phones). */\n.bb-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2);margin:0 0 var(--s-2)}\n.bb-hpic{position:relative;height:150px;border-radius:var(--r-hero);overflow:hidden;background:var(--sc-sky);box-shadow:0 4px 0 var(--ledge-soft)}\n.bb-hpic .bb-cl{transform:none}\n.bb-hpic .bb-c1{left:4%;top:10%}.bb-hpic .bb-c2{left:30%;top:4%}.bb-hpic .bb-c3{left:62%;top:30%}.bb-hpic .bb-c4{left:-6%;top:46%}.bb-hpic .bb-c5{left:82%;top:44%}\n.bb-hsea{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(var(--ill-blue-1),var(--ill-blue));box-shadow:inset 0 3px 0 var(--sc-sea-1)}\n.bb-hpic canvas{position:absolute;left:0;top:0;width:56%;height:100%;object-fit:contain}\n.bb-hpic::after{content:\"\";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--line);pointer-events:none}\n.bb-hero .bb-hpic .btn.lg{position:absolute;right:var(--s-3);top:50%;transform:translateY(-50%);flex-direction:column;gap:2px;width:calc(46% - 20px);min-width:0;min-height:96px;max-height:calc(100% - 20px);\n  padding:var(--s-2);font-size:var(--fs-4);line-height:1.1;text-align:center}\n.bb-hero .bb-hpic .btn.lg .ic{width:44px;height:44px}\n.bb-hero .bb-hpic .btn.lg:active{transform:translateY(calc(-50% + 3px))}\n.bb-hero .bb-hpic .btn.lg span{max-width:100%;overflow-wrap:break-word}\n.bb-hside{display:flex;flex-direction:column-reverse;gap:var(--s-2);min-width:0}\n.bb-hside .bb-goal{margin:0;padding:var(--s-1) var(--s-3);font-size:var(--fs-2);line-height:1.25}\n.bb-hero .bb-wl{flex-direction:row;gap:var(--s-2);overflow-x:auto;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}\n.bb-hero .bb-wrow{position:relative;flex:none}\n.bb-hero .bb-w{flex-direction:column;align-items:stretch;gap:0;width:140px;min-height:0;padding:5px 5px 3px;text-align:center}\n.bb-hero .bb-w.cur{box-shadow:0 4px 0 var(--es-shade),inset 0 0 0 3px var(--es)}\n.bb-hero .bb-wpic,.bb-hero .bb-wpic canvas{width:130px;height:58px}\n.bb-hero .bb-wi{align-items:center;gap:0;line-height:1.2}\n.bb-hero .bb-wi b{max-width:100%;font-size:var(--fs-2)}\n.bb-hero .bb-wg{white-space:nowrap;line-height:1.15}\n.bb-hero .bb-w:focus-visible{outline-offset:-4px}\n.bb-hero .bb-wg .ic{width:14px;height:14px}\n.bb-hero .bb-new .bb-wi span{display:none}\n.bb-hero .bb-del{position:absolute;right:-6px;top:-8px;background:none;box-shadow:none}\n.bb-hero .btn.bb-del .ic{box-sizing:border-box;width:38px;height:38px;padding:8px;border-radius:50%;background:var(--surface);box-shadow:0 2px 0 var(--line),inset 0 0 0 2px var(--line)}\n.bb-hero+.bb-sec h2{margin-top:0}\n@media (min-width:700px){\n  .bb-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}\n  .bb-hpic{height:auto;min-height:176px}\n  .bb-hero .bb-hpic .btn.lg{font-size:var(--fs-5);min-height:128px}\n  .bb-hside{flex-direction:column;justify-content:space-between}\n  .bb-hero .bb-wl{margin:0;padding:2px 2px 6px}\n}\n/* HERO2: on a phone the camera's four buttons stood down the scene's right edge. There they are one row along its bottom: turn\n   in the two corners, zoom between them; the cards that sat in that corner (a build's task, a world's project, the tip) sit above */\n@media (max-width:520px){\n  [id=\"bbrl\"],[id=\"bbrr\"],[id=\"bbzi\"],[id=\"bbzo\"],.bb-isbp [id=\"bbzi\"],.bb-isbp [id=\"bbzo\"]{top:auto;bottom:8px;margin-top:0}\n  [id=\"bbzo\"],.bb-isbp [id=\"bbzo\"]{left:calc(50% - 68px);right:auto}\n  [id=\"bbzi\"],.bb-isbp [id=\"bbzi\"]{left:calc(50% + 4px);right:auto}\n  .bb-task,.bb-pj,.bb-tip{bottom:80px}\n  .bb-isbp .bb-msg{max-width:calc(100% - 16px)}\n}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+/* Whistlestop games3 v216. BUILT by tools/build.py from 60-game-blocks.css, 60-blocks.js, 61-bb-gl.js, 61b-bb-hero.js, 61c-bb-animals.js, 61d-bb-play.js: never edit by hand.
+   index.html v216 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v216.js. */
+(function(){var s=document.createElement('style');s.id='css-games3';s.textContent="/* Block Builder (G-01; src/js/60-blocks.js). Goes into games3.<VER>.js with the game (G-BB2). Tokens only.\n   Play screen: the scene, then the tool bar and the palette under it (portrait) or beside it (landscape).\n   HERO-BB: every button 64 px and up, the picture first; the camera's buttons are round ones on the scene; the sky (a gradient, a\n   soft sun, drifting clouds, the night) is markup behind the canvases, moved by the browser (transform and opacity only). */\n.bb-wrap{flex:1;display:flex;flex-direction:column;min-height:0;gap:var(--s-2);padding:0 var(--s-2) var(--s-2)}\n.bb-cv{flex:1;position:relative;min-height:160px;border-radius:var(--r-card);overflow:hidden;background:var(--sc-sky);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-cv canvas{display:block;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}\n/* G-BB2: the 3D scene under the 2D canvas (which takes the touches and draws outlines and effects over it) */\n.bb-cv #bbgl{position:absolute;inset:0;pointer-events:none}\n.bb-cv #bbgl[hidden]{display:none}\n.bb-cv [id=\"bbc\"]{position:relative}\n.bb-side{flex:none;display:flex;flex-direction:column;gap:var(--s-2);min-height:0;min-width:0}\n.bb-bar{display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-row{display:flex;gap:var(--s-1);align-items:stretch}\n.bb-tb{flex:1 1 0;min-width:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;\n  padding:4px 2px;border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.1;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-tb span{white-space:nowrap}\n.bb-tb .ic{width:32px;height:32px;flex:none}\n.bb-tb:active{transform:translateY(2px)}\n.bb-tb[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-tb[aria-disabled=\"true\"]{color:var(--ink-3)}\n.bb-flip .ic{transform:scaleX(-1)}\n#bbboom[aria-pressed=\"true\"]{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 3px var(--try),0 3px 0 var(--try-ink)}\n.bb-seg{flex:1 1 0;display:flex;gap:2px;padding:3px;border-radius:var(--r-btn);background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-seg .bb-tb{min-height:64px;background:transparent;box-shadow:none}\n.bb-seg .bb-tb[aria-pressed=\"true\"]{background:var(--surface);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 2px 0 var(--brand-shade)}\n/* the palette: groups with a heading, scrolls; soft fades show there is more on a side */\n.bb-pal{position:relative;flex:none;min-height:0;min-width:0}\n.bb-pal[hidden]{display:none}\n.bb-ps{display:flex;gap:var(--s-3);overflow-x:auto;overflow-y:hidden;padding:6px var(--s-1) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}\n.bb-ps::-webkit-scrollbar{display:none}\n.bb-grp{flex:none;display:flex;flex-direction:column;gap:2px}\n.bb-gh{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;color:var(--ink-2);padding-left:4px;white-space:nowrap}\n.bb-gb{display:flex;gap:var(--s-1)}\n.bb-k{flex:none;position:relative;width:84px;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:4px 2px 6px;\n  border:0;border-radius:var(--r-btn);background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);\n  font:inherit;font-size:var(--fs-2);font-weight:700;line-height:1.05;cursor:pointer;transition:transform var(--t-fast) var(--ease)}\n.bb-k canvas{width:60px;height:60px;flex:none}\n.bb-kn{display:flex;align-items:center;justify-content:center;gap:2px;text-align:center;min-height:26px}\n.bb-kl{color:var(--ink-2)}\n.bb-kl .ic{width:16px;height:16px;flex:none}\n.bb-k[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade);transform:translateY(-2px)}\n.bb-k.lock canvas{opacity:.35}\n.bb-k.hint{box-shadow:inset 0 0 0 4px var(--try),0 3px 0 var(--try-ink);animation:bb-hint .6s var(--ease) 3}\n@keyframes bb-hint{50%{transform:translateY(-6px) scale(1.06)}}\n.bb-pal::before,.bb-pal::after{content:\"\";position:absolute;z-index:1;pointer-events:none;opacity:0;transition:opacity var(--t)}\n.bb-pal::before{left:0;top:0;bottom:0;width:28px;background:linear-gradient(90deg,var(--paper),transparent)}\n.bb-pal::after{right:0;top:0;bottom:0;width:28px;background:linear-gradient(270deg,var(--paper),transparent)}\n.bb-pal.vert::before{right:0;bottom:auto;width:auto;height:28px;background:linear-gradient(180deg,var(--paper),transparent)}\n.bb-pal.vert::after{left:0;top:auto;width:auto;height:28px;background:linear-gradient(0deg,var(--paper),transparent)}\n.bb-pal.can-a::before,.bb-pal.can-b::after{opacity:1}\n/* messages inside the scene, under the top bar (never over Pause or the progress chip) */\n.bb-msg{position:absolute;left:50%;top:var(--s-2);z-index:2;display:flex;align-items:center;gap:var(--s-2);max-width:calc(100% - 16px);\n  padding:6px 14px 6px 6px;border-radius:var(--r-pill);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--line);\n  font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.25;pointer-events:none;opacity:0;transform:translate(-50%,-8px);\n  transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-msg.on{opacity:1;transform:translate(-50%,0)}\n.bb-mi{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--brand);color:var(--surface)}\n.bb-msg.try{color:var(--try-ink)}.bb-msg.try .bb-mi{background:var(--try);color:var(--try-ink)}\n.bb-msg.good{color:var(--good-ink)}.bb-msg.good .bb-mi{background:var(--good)}\n.bb-tip{position:absolute;left:50%;bottom:var(--s-2);z-index:2;max-width:calc(100% - 16px);padding:6px 14px;border-radius:var(--r-pill);\n  background:var(--ink);color:var(--surface);font-size:var(--fs-2);line-height:1.3;text-align:center;pointer-events:none;opacity:0;\n  transform:translate(-50%,8px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}\n.bb-tip.on{opacity:.92;transform:translate(-50%,0)}\n.gh-top .bb-prog b{white-space:nowrap}\n/* landscape (tablets, phones on their side): the tools and the palette in a column beside the scene */\n@media (min-aspect-ratio:5/4) and (min-width:640px){\n  .bb-wrap{flex-direction:row}\n  .bb-side{width:322px}\n  .bb-pal{flex:1}\n  .bb-ps{flex-direction:column;height:100%;overflow-x:hidden;overflow-y:auto;padding:2px 2px 6px}\n  .bb-gb{display:grid;grid-template-columns:repeat(3,1fr)}\n  .bb-k{width:auto}\n}\n/* sheets: Clear area, More, delete a world, pick a world */\n.bb-sheet h2{margin:var(--s-2) 0;font-size:var(--fs-5)}\n.bb-sheet h3{margin:var(--s-4) 0 var(--s-2);font-size:var(--fs-4)}\n.bb-sheet p{margin:0 0 var(--s-3);color:var(--ink-2)}\n.bb-sheet .acts{display:flex;flex-direction:column;gap:var(--s-2);margin-top:var(--s-4)}\n.bb-mts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-2);margin-bottom:var(--s-3)}\n.bb-mt{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:var(--r-btn);\n  background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}\n.bb-mt[aria-pressed=\"true\"]{background:var(--brand-tint);color:var(--brand-shade);box-shadow:inset 0 0 0 3px var(--brand),0 3px 0 var(--brand-shade)}\n.bb-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s-1)}\n.bb-goals li{display:flex;align-items:center;gap:var(--s-2);min-height:40px;font-size:var(--fs-2);color:var(--ink-2);text-align:left}\n.bb-goals li .ic{flex:none;color:var(--ink-3)}\n.bb-goals li.on{color:var(--good-ink)}.bb-goals li.on .ic{color:var(--good)}\n/* the menu */\n.bb-menu{padding-top:var(--s-1)}\n.bb-sec{margin:0 0 var(--s-5)}\n.bb-sec h2{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 var(--s-1);font-size:var(--fs-5)}\n.bb-sec h2 .ic{flex:none;color:var(--es)}\n.bb-sc{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-3);color:var(--ink-2)}\n.bb-lead{margin:0 0 var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpg{display:flex;gap:var(--s-2);overflow-x:auto;margin:0 -14px;padding:6px 14px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}\n.bb-bpg .bb-bp{flex:none;width:118px}\n.bb-bp{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:148px;padding:var(--s-2) var(--s-1);border:0;border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer;text-align:center}\n.bb-bp.done{background:var(--es-tint)}\n.bb-bp.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-bpic{position:relative;display:grid;place-items:center;width:100%;height:66px}\n.bb-bp.lock canvas{opacity:.35}\n.bb-lk{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}\n.bb-bpic canvas{width:88px;height:66px}\n.bb-bpn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2}\n.bb-bps{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-bpl{font-size:var(--fs-2);line-height:1.2}\n.bb-wl{display:flex;flex-direction:column;gap:var(--s-2)}\n.bb-wrow{display:flex;gap:var(--s-2);align-items:center}\n.bb-w{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-3);min-height:88px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);\n  color:var(--ink);box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;text-align:left;cursor:pointer}\n.bb-wpic{flex:none;display:grid;place-items:center;width:110px;height:75px;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-wpic canvas{width:110px;height:75px}\n.bb-plus{color:var(--es)}\n.bb-wi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-2);color:var(--ink-2)}\n.bb-wi b{font-family:var(--font-display);font-size:var(--fs-4);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.bb-wg{display:inline-flex;align-items:center;gap:4px}\n.bb-go{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--es);color:var(--surface)}\n.bb-how ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s-2)}\n.bb-how li{display:flex;align-items:center;gap:var(--s-3);font-size:var(--fs-2);color:var(--ink-2)}\n.bb-how li .ic{flex:none;color:var(--es)}\n@media (min-width:860px){.bb-how ul{grid-template-columns:1fr 1fr}}\n\n/* P6-01: the palette scrolls and clips, so a block's focus ring sits inside its button */\n.bb-k:focus-visible{outline-offset:-4px}\n\n/* G-01b: the task of a build in the scene (bottom left): its kind, what to do, and for a picture or a fix the picture (tap: bigger) */\n.bb-task{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;align-items:flex-end;gap:var(--s-2);max-width:calc(100% - 16px);pointer-events:none}\n.bb-tt{margin:0;display:flex;flex-direction:column;gap:2px;max-width:260px;padding:6px 12px 8px;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:var(--shadow),inset 0 0 0 2px var(--line);font-size:var(--fs-2);line-height:1.25}\n.bb-tm{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700;color:var(--es-shade)}\n.bb-tm .ic{flex:none;color:var(--es)}\n.bb-tpic{pointer-events:auto;flex:none;display:grid;place-items:center;width:96px;height:76px;padding:2px;border:0;border-radius:var(--r-card);\n  background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 3px var(--es);cursor:pointer;transform-origin:0 100%;transition:transform var(--t) var(--ease)}\n.bb-tpic canvas{width:100%;height:100%}\n.bb-tpic[aria-pressed=\"true\"]{transform:scale(1.9)}\n@media (max-width:420px){.bb-tt{max-width:200px}}\n/* the menu: the next goal line, chapters, the day's build, the gallery */\n.bb-goal{display:flex;align-items:center;gap:var(--s-3);margin:var(--s-2) 0 var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-card);\n  background:var(--surface);color:var(--ink);font-size:var(--fs-3);line-height:1.3;box-shadow:inset 0 0 0 2px var(--es-tint),0 4px 0 var(--ledge-soft)}\n.bb-gi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--es-tint);color:var(--es-shade)}\n.bb-sep{display:inline-block;width:var(--s-2)}\n.bb-chap{margin:0 0 var(--s-3);padding:var(--s-2) 0 0;border-radius:var(--r-card)}\n.bb-chh{display:flex;align-items:center;gap:var(--s-2);margin:0 0 2px;padding:var(--s-1) var(--s-2);border-radius:var(--r-btn);background:var(--sc-green);color:var(--ink);font-size:var(--fs-3)}\n.s-beach .bb-chh{background:var(--sc-sand)}.s-snow .bb-chh{background:var(--sc-sea)}.s-sky .bb-chh{background:var(--sc-peach)}\n.bb-chap.lock .bb-chh{background:var(--surface-2)}\n.bb-chi{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--es-shade)}\n.bb-cht{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}\n.bb-cht b{font-family:var(--font-display);font-size:var(--fs-4)}\n.bb-cht span{font-size:var(--fs-2);font-weight:400;color:var(--ink-2)}\n.bb-chn{flex:none;display:inline-flex;align-items:center;gap:4px;font-family:var(--font-display);font-size:var(--fs-3)}\n.bb-bm{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-2);color:var(--es-shade);font-weight:700}\n.bb-bm .ic{flex:none}\n.bb-bp.lock .bb-bm{color:var(--ink-3)}\n.bb-bpg .bb-bp{min-height:170px}\n.bb-w.lock{background:var(--surface-2);color:var(--ink-3)}\n.bb-w.lock canvas{opacity:.35}\n.bb-wpic{position:relative}\n.bb-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--s-2)}\n.bb-gc{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:120px;padding:var(--s-2);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);\n  box-shadow:0 4px 0 var(--line),inset 0 0 0 2px var(--line);font:inherit;cursor:pointer}\n.bb-gpic{display:grid;place-items:center;width:100%;aspect-ratio:22/15;border-radius:var(--r-btn);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gpic canvas{width:100%;height:100%}\n.bb-gcn{font-family:var(--font-display);font-size:var(--fs-2);font-weight:700;line-height:1.2;text-align:center}\n.bb-gbig canvas{display:block;width:100%;max-width:600px;aspect-ratio:3/2;margin:0 auto;border-radius:var(--r-card);background:linear-gradient(var(--sc-sky-1),var(--sc-sky))}\n.bb-gn{font-family:var(--font-body);font-size:var(--fs-2);font-weight:400;color:var(--ink-2);margin-left:var(--s-2)}\n.bb-alldone{display:flex;align-items:center;gap:var(--s-2);color:var(--good-ink)}\n.bb-sheet .btn.wide{margin-top:var(--s-2)}\n/* the end card: the child's build (or the trophy) as its picture */\n.gh-epic>.bb-epic{display:block;width:100%;height:100%;object-fit:contain}\n.gh-epic>.bb-etro{display:block;height:100%;margin:0 auto}\n/* G-BB3: a goal in More reads itself aloud; the big projects with a dot a step; the project in the scene (bottom left, a tap reads it) */\n.bb-gl{flex:1;display:flex;align-items:center;gap:var(--s-2);min-height:48px;padding:4px var(--s-2);border:0;border-radius:var(--r-btn);background:var(--surface-2);\n  color:var(--ink-2);font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-gl>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}\n.bb-gl .ic{flex:none;color:var(--ink-3)}\n.bb-gl.on{color:var(--good-ink)}.bb-gl.on .ic{color:var(--good)}\n.bb-pjr b{font-family:var(--font-display);color:var(--ink)}\n.bb-pjd{display:flex;gap:4px}\n.bb-pjd i{width:12px;height:12px;border-radius:50%;background:var(--line)}\n.bb-pjd i.on{background:var(--good)}\n.bb-pjd i.now{background:var(--surface);box-shadow:inset 0 0 0 3px var(--es)}\n.bb-pj{position:absolute;left:var(--s-2);bottom:var(--s-2);z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:48px;max-width:min(300px,calc(100% - 16px));\n  padding:6px 12px 8px;border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 2px var(--es-tint);\n  font:inherit;font-size:var(--fs-2);line-height:1.25;text-align:left;cursor:pointer}\n.bb-pj[hidden]{display:none}\n.bb-pjh{display:flex;align-items:center;gap:4px;font-family:var(--font-display);font-weight:700}\n.bb-pjh .ic{flex:none;color:var(--es)}\n.bb-pjn{margin-left:4px;color:var(--es-shade)}\n.bb-pjt{color:var(--ink-2)}\n@media (max-width:420px){.bb-pj{max-width:210px}.bb-pjh b{font-size:var(--fs-2)}}\n/* G-MOVES (v188): Bea's mirror build card under each chapter; her face on the end card */\n.bb-boss{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--s-3);width:100%;min-height:72px;margin-top:var(--s-1);\n  padding:var(--s-2) var(--s-3);border:0;border-radius:var(--r-card);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;\n  box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--ledge-soft);transition:transform var(--t-fast) var(--ease)}\n.bb-boss:active{transform:translateY(3px)}\n.bb-boss.lock{opacity:.75}\n.bb-bface{display:block;width:60px;height:60px}\n.bb-bt{display:flex;flex-direction:column;min-width:0}\n.bb-bt small{font-size:var(--fs-2);font-weight:700;color:var(--ink-2)}\n.bb-epic2{display:grid;place-items:center;width:100%;height:100%}\n.bb-epic2 .gh-face{height:90%;width:auto}\n\n/* HERO-BB-PLAY: a challenge (61d-bb-play.js). The task card bottom left with the two skill stars to aim for (the gem, the block\n   count); the big Go! button bottom right; the why of a failed test as a picture card at the top; the blocks-left chip turns\n   red when it is empty and wobbles (the shared .sad) when a tap finds none. The challenge menu's cards carry the same two marks, lit when won. */\n.bb-cst{display:flex;gap:6px;margin-top:2px}\n.bb-cst i,.bb-cxg,.bb-csr span{position:relative;display:inline-flex;align-items:center;gap:2px;font-style:normal;opacity:.45}\n.bb-cst i.on,.bb-cxg.on,.bb-csr span.on{opacity:1}\n.bb-csti{width:28px;height:28px}\n.bb-cst b,.bb-csr b{font-family:var(--font-display);font-size:var(--fs-2);color:var(--ink)}\n.bb-cxi{width:18px;height:18px}\n.bb-cxg{opacity:.4}\n.bb-cv .btn.bb-cgo{position:absolute;right:var(--s-2);bottom:var(--s-2);z-index:3;display:inline-flex;align-items:center;justify-content:center;gap:6px;\n  min-width:132px;min-height:72px;padding:0 var(--s-4);border:0;border-radius:var(--r-btn);font-family:var(--font-display);font-size:var(--fs-4);font-weight:700}\n.bb-cv .bb-cgo .ic{width:30px;height:30px}\n.bb-cgo[aria-disabled=\"true\"]{opacity:.6}\n.bb-why{position:absolute;left:50%;top:var(--s-2);z-index:3;display:flex;align-items:center;gap:var(--s-2);max-width:calc(100% - 176px);padding:6px 12px;\n  border-radius:var(--r-card);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 3px var(--danger);transform:translateX(-50%);\n  font-size:var(--fs-2);line-height:1.25;pointer-events:none}\n.bb-why[hidden]{display:none}\n.bb-whyi{flex:none;width:140px;height:105px}\n.bb-cleft.none{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 3px var(--danger)}\n.bb-csr{display:flex;justify-content:center;gap:var(--s-3);margin:var(--s-1) 0}\n.bb-csr span{width:48px;height:48px;justify-content:center;border-radius:50%;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}\n.bb-csr span.on{background:var(--good-tint);box-shadow:inset 0 0 0 3px var(--good)}\n.bb-csr .ic{color:var(--good-ink)}\n.bb-csri{width:32px;height:32px}\n.bb-csr b{position:absolute;right:-6px;bottom:-6px;min-width:22px;padding:0 4px;border-radius:var(--r-pill);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line);text-align:center}\n.bb-isch .bb-msg{top:auto;bottom:96px}\n.bb-isch .bb-task{max-width:calc(100% - 156px)}\n/* HERO-BB: the sky behind the scene. Day: the chapter's two scene tokens with a deeper tone at the top, a soft sun with a slow\n   glow, five clouds. Night: a layer that fades in (stars and a moon). Nothing here moves by itself (no keyframes: DS 8.1): the\n   game's frame loop drifts the clouds and breathes the glow and the stars (BBH.skyTick, transform and opacity only), and leaves\n   them where they are in calm mode and with reduced motion. */\n.bb-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}\n.bb-sky i,.bb-sky b{position:absolute;display:block}\n.bb-sk1{inset:0 0 30% 0;background:linear-gradient(var(--ill-blue-1),transparent);opacity:.85}\n.bb-s-lilac .bb-sk1{background:linear-gradient(var(--ill-purple-1),transparent);opacity:.6}\n.bb-s-peach .bb-sk1{background:linear-gradient(var(--ill-pink),transparent);opacity:.55}\n.bb-sun{right:5%;top:3%;width:min(30%,200px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,var(--ill-cream-1) 0 14%,var(--ill-yellow-1) 22%,transparent 66%)}\n.bb-sun b{inset:-40%;border-radius:50%;background:radial-gradient(circle,var(--ill-yellow-1),transparent 60%);opacity:.45}\n.bb-ng{inset:0;opacity:0;background:linear-gradient(var(--sc-night),var(--ill-purple-3) 60%,var(--sc-night-1))}\n.bb-st{inset:0;opacity:.85;background-image:radial-gradient(circle,var(--ill-white) 0 1.2px,transparent 1.9px),radial-gradient(circle,var(--ill-yellow-1) 0 1px,transparent 1.7px);\n  background-size:97px 83px,61px 71px;background-position:13px 9px,40px 31px}\n.bb-st2{background-size:131px 113px,89px 97px;background-position:70px 50px,20px 60px}\n.bb-moon{right:10%;top:7%;width:min(13%,80px);aspect-ratio:1;border-radius:50%;box-shadow:inset -12px 7px 0 0 var(--ill-yellow-1)}\n.bb-dk{inset:30% 0 0 0;opacity:0;background:linear-gradient(transparent,var(--ill-orange-1))}\n.bb-cl{left:-30%;top:7%;width:26%;aspect-ratio:3/1;opacity:.95;transform:translateX(330%)}\n.bb-cl b{inset:40% 0 0 0;border-radius:999px;background:linear-gradient(var(--ill-white),var(--sc-sky-1))}\n.bb-cl::before,.bb-cl::after{content:\"\";position:absolute;border-radius:50%;background:var(--ill-white)}\n.bb-cl::before{left:13%;top:16%;width:36%;height:78%}\n.bb-cl::after{left:40%;top:0;width:42%;height:100%}\n.bb-c2{top:24%;width:17%;opacity:.8;transform:translateX(160%)}\n.bb-c3{top:3%;width:20%;opacity:.85;transform:translateX(120%)}\n.bb-c4{top:38%;width:14%;opacity:.7;transform:translateX(560%)}\n.bb-c5{top:15%;width:22%;opacity:.9;transform:translateX(420%)}\n.bb-night .bb-cl{opacity:.22}\n/* HERO-BB: the camera's round buttons on the scene: turn at the left and the right edge, zoom in the bottom right corner */\n.bb-cam{position:absolute;inset:0;z-index:2;pointer-events:none}\n.bb-tb.bb-fab{position:absolute;pointer-events:auto;flex:none;width:64px;height:64px;min-width:64px;min-height:64px;padding:0;border-radius:50%;opacity:.95;\n  box-shadow:0 3px 0 var(--line),inset 0 0 0 2px var(--line)}\n.bb-fab .ic{width:30px;height:30px}\n[id=\"bbrl\"]{left:8px;top:50%;margin-top:-32px}\n[id=\"bbrr\"]{right:8px;top:50%;margin-top:-32px}\n[id=\"bbzi\"]{right:8px;bottom:80px}\n[id=\"bbzo\"]{right:8px;bottom:8px}\n.bb-isbp [id=\"bbzi\"]{top:8px;bottom:auto}\n.bb-isbp [id=\"bbzo\"]{top:80px;bottom:auto}\n/* a build's task card sits along the bottom, so its zoom buttons are in the top corner and its messages keep clear of them */\n.bb-isbp .bb-msg{left:8px;max-width:calc(100% - 96px);transform:translateY(-8px)}\n.bb-isbp .bb-msg.on{transform:none}\n\n/* HERO2: the menu, picture first (like Hill Climb's): the child's world as a big scene under its sky, one large Play button on\n   it; the next goal and the worlds as picture tiles beside it (wide screens) or under it (phones). */\n.bb-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s-2);margin:0 0 var(--s-2)}\n.bb-hpic{position:relative;height:150px;border-radius:var(--r-hero);overflow:hidden;background:var(--sc-sky);box-shadow:0 4px 0 var(--ledge-soft)}\n.bb-hpic .bb-cl{transform:none}\n.bb-hpic .bb-c1{left:4%;top:10%}.bb-hpic .bb-c2{left:30%;top:4%}.bb-hpic .bb-c3{left:62%;top:30%}.bb-hpic .bb-c4{left:-6%;top:46%}.bb-hpic .bb-c5{left:82%;top:44%}\n.bb-hsea{position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(var(--ill-blue-1),var(--ill-blue));box-shadow:inset 0 3px 0 var(--sc-sea-1)}\n.bb-hpic canvas{position:absolute;left:0;top:0;width:56%;height:100%;object-fit:contain}\n.bb-hpic::after{content:\"\";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--line);pointer-events:none}\n.bb-hero .bb-hpic .btn.lg{position:absolute;right:var(--s-3);top:50%;transform:translateY(-50%);flex-direction:column;gap:2px;width:calc(46% - 20px);min-width:0;min-height:96px;max-height:calc(100% - 20px);\n  padding:var(--s-2);font-size:var(--fs-4);line-height:1.1;text-align:center}\n.bb-hero .bb-hpic .btn.lg .ic{width:44px;height:44px}\n.bb-hero .bb-hpic .btn.lg:active{transform:translateY(calc(-50% + 3px))}\n.bb-hero .bb-hpic .btn.lg span{max-width:100%;overflow-wrap:break-word}\n.bb-hside{display:flex;flex-direction:column-reverse;gap:var(--s-2);min-width:0}\n.bb-hside .bb-goal{margin:0;padding:var(--s-1) var(--s-3);font-size:var(--fs-2);line-height:1.25}\n.bb-hero .bb-wl{flex-direction:row;gap:var(--s-2);overflow-x:auto;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}\n.bb-hero .bb-wrow{position:relative;flex:none}\n.bb-hero .bb-w{flex-direction:column;align-items:stretch;gap:0;width:140px;min-height:0;padding:5px 5px 3px;text-align:center}\n.bb-hero .bb-w.cur{box-shadow:0 4px 0 var(--es-shade),inset 0 0 0 3px var(--es)}\n.bb-hero .bb-wpic,.bb-hero .bb-wpic canvas{width:130px;height:58px}\n.bb-hero .bb-wi{align-items:center;gap:0;line-height:1.2}\n.bb-hero .bb-wi b{max-width:100%;font-size:var(--fs-2)}\n.bb-hero .bb-wg{white-space:nowrap;line-height:1.15}\n.bb-hero .bb-w:focus-visible{outline-offset:-4px}\n.bb-hero .bb-wg .ic{width:14px;height:14px}\n.bb-hero .bb-new .bb-wi span{display:none}\n.bb-hero .bb-del{position:absolute;right:-6px;top:-8px;background:none;box-shadow:none}\n.bb-hero .btn.bb-del .ic{box-sizing:border-box;width:38px;height:38px;padding:8px;border-radius:50%;background:var(--surface);box-shadow:0 2px 0 var(--line),inset 0 0 0 2px var(--line)}\n.bb-hero+.bb-sec h2{margin-top:0}\n@media (min-width:700px){\n  .bb-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}\n  .bb-hpic{height:auto;min-height:176px}\n  .bb-hero .bb-hpic .btn.lg{font-size:var(--fs-5);min-height:128px}\n  .bb-hside{flex-direction:column;justify-content:space-between}\n  .bb-hero .bb-wl{margin:0;padding:2px 2px 6px}\n}\n/* HERO2: on a phone the camera's four buttons stood down the scene's right edge. There they are one row along its bottom: turn\n   in the two corners, zoom between them; the cards that sat in that corner (a build's task, a world's project, the tip) sit above */\n@media (max-width:520px){\n  [id=\"bbrl\"],[id=\"bbrr\"],[id=\"bbzi\"],[id=\"bbzo\"],.bb-isbp [id=\"bbzi\"],.bb-isbp [id=\"bbzo\"]{top:auto;bottom:8px;margin-top:0}\n  [id=\"bbzo\"],.bb-isbp [id=\"bbzo\"]{left:calc(50% - 68px);right:auto}\n  [id=\"bbzi\"],.bb-isbp [id=\"bbzi\"]{left:calc(50% + 4px);right:auto}\n  .bb-task,.bb-pj,.bb-tip{bottom:80px}\n  .bb-isbp .bb-msg{max-width:calc(100% - 16px)}\n  /* HERO-BB-PLAY: a challenge's Go! sits above the camera row, beside the task card */\n  .bb-isch .btn.bb-cgo{bottom:80px;min-width:112px;min-height:64px}\n  .bb-isch .bb-msg{bottom:160px}\n  .bb-whyi{width:104px;height:78px}\n}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- Block Builder (isometric) ----------
    G-01 (R-02 section 3): rebuilt so a 5-year-old can build by touch and a 10-year-old has depth. The world data, the saved
    worlds and the blocks' ids are unchanged; the play screen, the camera, the tools, the blueprints, the menu and the look are new.
@@ -1613,6 +1613,7 @@ function bbMini(cv, cells, o = {}) {
   const x = cv.getContext('2d');
   x.clearRect(0, 0, W, H);
   E.render({ x, pet: o.pet });
+  if (o.after) o.after(E, x); // HERO-BB-PLAY: the challenge cards mark the star and the gem
 }
 
 /* ---- the play screen ---- */
@@ -1620,10 +1621,12 @@ function bbMini(cv, cells, o = {}) {
 function blockBuilder(ci) {
   bbStop(); // sample fix: the play screen it replaces (the 3D look switch opens it again) gives its WebGL context back first
   const boss = typeof ci == 'string' && /^boss\d$/.test(ci) ? +ci[4] : null; // G-MOVES: Bea's mirror build of a chapter
-  const bs = bbS(), bp = ci == null ? null : ci == 'day' ? bbDaily(today()) : boss != null ? bbBossBP(boss) : BBP[ci], world = bp ? null : bs.worlds[bs.cur];
+  // HERO-BB-PLAY: 'c:<id>' a challenge (61d-bb-play.js): a build that has to work, tested with Go!
+  const CK = typeof ci == 'string' && ci.slice(0, 2) == 'c:' && typeof bbcLevel == 'function' ? bbcLevel(ci.slice(2)) : null;
+  const bs = bbS(), bp = ci == null || CK ? null : ci == 'day' ? bbDaily(today()) : boss != null ? bbBossBP(boss) : BBP[ci], world = bp || CK ? null : bs.worlds[bs.cur];
   const mode = bp ? bbMode(bp) : null, goalMap = bp ? bbGoal(bp) : null;
-  const chap = bp ? bbChapOf(bp) : null;
-  const E = BB = bbMake(bp ? bbStart(bp) : bbDecode(world.d), goalMap, mode);
+  const chap = bp ? bbChapOf(bp) : CK ? BB_CHS[CK.L.g] : null;
+  const E = BB = bbMake(bp ? bbStart(bp) : CK ? CK.L.w.slice() : bbDecode(world.d), goalMap, mode);
   E.ch = bp ? ci : null;
   E.bp = bp;
   E.world = world;
@@ -1632,7 +1635,7 @@ function blockBuilder(ci) {
   // the sky: the chapter's, or the world's kind's (G-01b)
   const wt = world ? bbWType(world) : null;
   E.sky = chap ? chap.sky : (BB_CHS.find(c => c.world == wt) || BB_CHS[0]).sky;
-  const need = bp ? [...new Set(E.goal.values())] : null;
+  const need = bp ? [...new Set(E.goal.values())] : CK ? [CK.L.blk] : null;
   if (need) E.sel = need[0];
   const lockLeft = b => (b.need && S.stars < b.need ? b.need - S.stars : 0);
   const blockBtn = i => {
@@ -1647,7 +1650,7 @@ function blockBuilder(ci) {
   const stamps = BBSTAMPS.map((t, i) => { const ok = bbStampOk(t); return `<button class="bb-k bb-sk${ok ? '' : ' lock'}" data-stamp="${i}" aria-pressed="${i == 0}" aria-label="${esc(t.n + (ok ? '' : ': open ' + BB_CHS[t.ch].n + ' to unlock'))}">` +
     `<canvas width="128" height="128" data-sc="${i}" aria-hidden="true"></canvas>` + (ok ? `<span class="bb-kn">${esc(t.n)}</span>` : `<span class="bb-kn bb-kl">${ico('lock', 16)}${esc(BB_CHS[t.ch].n.split(' ').pop())}</span>`) + '</button>'; }).join('');
   // G-01b: the task of a build, in the scene: what to do, and for a picture or a fix the picture of the finished build (tap: bigger)
-  const task = bp ? `<div class="bb-task" id="bbtask">${mode == 'pic' || mode == 'fix' ? `<button class="bb-tpic" id="bbtpic" aria-label="The picture of the build. Tap to make it bigger" aria-pressed="false"><canvas width="240" height="180" id="bbtpc" aria-hidden="true"></canvas></button>` : ''}` +
+  const task = CK ? bbcTaskHtml(CK) : bp ? `<div class="bb-task" id="bbtask">${mode == 'pic' || mode == 'fix' ? `<button class="bb-tpic" id="bbtpic" aria-label="The picture of the build. Tap to make it bigger" aria-pressed="false"><canvas width="240" height="180" id="bbtpc" aria-hidden="true"></canvas></button>` : ''}` +
     `<p class="bb-tt"><span class="bb-tm">${ico(BB_MODES[mode][1], 22)}${esc(BB_MODES[mode][0])}</span><span id="bbtaskt">${esc(bbTask(bp))}</span></p></div>` : '';
   const seg = `<div class="bb-seg" role="group" aria-label="Tool">${bbTB('bbm-build', 'build', 'Build', { v: 'build', on: true })}` +
     `${bbTB('bbm-break', 'break', 'Break', { v: 'break', on: false })}${bbTB('bbm-stamp', 'stamp', 'Stamp', { v: 'stamp', on: false })}` +
@@ -1657,17 +1660,19 @@ function blockBuilder(ci) {
   // corner), so the bar keeps a few big buttons: the tool switch, then Undo, Redo, Boom and More
   const cam = bbTB('bbrl', 'rotate', 'Left', { aria: 'Turn left', cls: 'bb-flip', fab: 1 }) + bbTB('bbrr', 'rotate', 'Right', { aria: 'Turn right', fab: 1 }) +
     bbTB('bbzi', 'closer', 'Closer', { aria: 'Zoom in', fab: 1 }) + bbTB('bbzo', 'farther', 'Farther', { aria: 'Zoom out', fab: 1 });
-  const bar = bp ? `<div class="bb-row">${hist}</div>`
+  const bar = CK ? `<div class="bb-row"><div class="bb-seg" role="group" aria-label="Tool">${bbTB('bbm-build', 'build', 'Build', { v: 'build', on: true })}` +
+      `${bbTB('bbm-break', 'break', 'Break', { v: 'break', on: false })}</div>${hist}</div>` : bp ? `<div class="bb-row">${hist}</div>`
     : `<div class="bb-row">${seg}</div><div class="bb-row">${hist}${bbTB('bbboom', 'boom', 'Boom', { v: 'boom', on: false, aria: 'Boom: light a TNT block' })}` +
       `${bbTB('bbmore', 'more', 'More', { aria: 'More tools' })}</div>`;
-  const chips = bp ? `<span class="stat gh-st bb-prog" aria-label="Blocks built">${ico('blocks', 28)}<b id="bbprog"></b></span>`
+  const chips = CK ? `<span class="stat gh-st bb-prog bb-cleft" id="bbcl" aria-label="${CK.budget} blocks">${ico('blocks', 28)}<b id="bbcln">${CK.budget}</b></span>`
+    : bp ? `<span class="stat gh-st bb-prog" aria-label="Blocks built">${ico('blocks', 28)}<b id="bbprog"></b></span>`
     : `<span class="stat gh-st bb-prog" aria-label="Goals done">${ico('target', 28)}<b id="bbgoal"></b></span>`;
   // HERO-BB: where WebGL is drawn by the CPU the sky stands still (moving clouds cost that path a tenth of its frames)
   const skyStill = bbS().gl !== 0 && !BB_NOGL && typeof bbGlSoft == 'function' && bbGlSoft();
-  view(`${GH.top('blocks', { play: true, sub: bp ? bp.n : world.name, chips })}
-   <div class="bb-wrap${bp ? ' bb-isbp' : ''}"><div class="bb-cv" id="bbcv">${BBH.sky(E)}<canvas id="bbgl" aria-hidden="true" hidden></canvas><canvas id="bbc" role="img" aria-label="Your build"></canvas><div class="bb-msg" id="bbmsg" aria-live="polite"></div><div class="bb-tip" id="bbtip"></div>${task}${bp ? '' : '<button class="bb-pj" id="bbpj" hidden></button>'}<div class="bb-cam">${cam}</div></div>
+  view(`${GH.top('blocks', { play: true, sub: bp ? bp.n : CK ? bbcName(CK.id) : world.name, chips })}
+   <div class="bb-wrap${bp || CK ? ' bb-isbp' : ''}${CK ? ' bb-isch' : ''}"><div class="bb-cv" id="bbcv">${BBH.sky(E)}<canvas id="bbgl" aria-hidden="true" hidden></canvas><canvas id="bbc" role="img" aria-label="Your build"></canvas><div class="bb-msg" id="bbmsg" aria-live="polite"></div><div class="bb-tip" id="bbtip"></div>${task}${bp || CK ? '' : '<button class="bb-pj" id="bbpj" hidden></button>'}<div class="bb-cam">${cam}</div>${CK ? bbcGoHtml() : ''}</div>
     <div class="bb-side"><div class="bb-bar">${bar}</div>
-     <div class="bb-pal" id="bbpal"><div class="bb-ps">${pal}</div></div>${bp ? '' : `<div class="bb-pal" id="bbst" hidden><div class="bb-ps"><div class="bb-grp"><span class="bb-gh">Stamps</span><div class="bb-gb">${stamps}</div></div></div></div>`}</div></div>`);
+     <div class="bb-pal" id="bbpal"><div class="bb-ps">${pal}</div></div>${bp || CK ? '' : `<div class="bb-pal" id="bbst" hidden><div class="bb-ps"><div class="bb-grp"><span class="bb-gh">Stamps</span><div class="bb-gb">${stamps}</div></div></div></div>`}</div></div>`);
   const cv = $('#bbc'), x = cv.getContext('2d'), wrap = $('#bbcv'), glcv = $('#bbgl');
   const bg = bbCanvas(1), bgx = bg.getContext('2d');
   let dpr = Math.min(2, devicePixelRatio || 1);
@@ -1685,8 +1690,12 @@ function blockBuilder(ci) {
   E.look = G3 ? '3d' : '2d';
   // HERO-BB: what stands round the world (the shore, the sea, far rocks), and the child's pet living in it
   const wkind = world ? wt : chap ? chap.world : 'island';
-  if (G3) { try { const ar = BBH.around(E.w, bp ? (chap && chap.g == 'sky' ? 'sky' : chap && chap.g == 'snow' ? 'snow' : 'flat') : wkind); G3.setExtra(ar.m, ar.sea); } catch (e) { try { logErr('Block Builder: ' + e.message); } catch (er) {} } }
-  const PAL = E.pal = BBH.pal(E, { goal: E.goal, gl: !!G3 });
+  if (G3) { try { const ar = BBH.around(E.w, bp || CK ? (chap && chap.g == 'sky' ? 'sky' : chap && chap.g == 'snow' ? 'snow' : 'flat') : wkind); G3.setExtra(ar.m, ar.sea); } catch (e) { try { logErr('Block Builder: ' + e.message); } catch (er) {} } }
+  const PAL = E.pal = CK ? null : BBH.pal(E, { goal: E.goal, gl: !!G3 }); // (a challenge's own animals are the ones tested)
+  // HERO-BB-PLAY: a challenge's rules on this screen (61d-bb-play.js): the budget, the marked spots, Go!, the why, the help
+  const CHP = CK ? E.chp = bbcPlay(E, CK, { x: () => x, outline: (...a) => outline(...a), say: (...a) => say1(...a), hint: sel => { const q = $(sel); if (q) { q.classList.remove('hint'); void q.offsetWidth; q.classList.add('hint'); setTimeout(() => q.classList.remove('hint'), 2400); } },
+    burst: (c, k) => { const p = E.proj(c[0] + .5, c[1] + .5, c[2] + .5), A = E.a(); SFX.chime(); for (let n = 0; n < 14; n++) FX.parts.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * A * .5, vy: -A * (.15 + Math.random() * .3), l: .8 + Math.random() * .5, c: bbCol(n % 2 ? 'aqua' : k == 'gem' ? 'white' : 'yellow'), s: A * (.1 + Math.random() * .12) }); },
+    win: r => { HFX.hearts && E.animals.forEach(an => an.sx && HFX.hearts(an.sx, an.sy - E.a() * .4)); setTimeout(() => { if (BB === E && $('#bbc') === cv) bbcWin(CK, r); }, bbCalm() ? 300 : 900); } }) : null;
   // the sky behind the scene (BBH.sky: drawn and moved by the browser), day or night
   function sky3() { BBH.skySet(wrap, FX.nk); }
   sky3();
@@ -1902,6 +1911,7 @@ function blockBuilder(ci) {
   }
   function after() {
     if (bp) bbProg(); else bbSaveSoon();
+    if (CHP) CHP.changed();
     for (const [id, ok] of [['#bbundo', E.undo.length], ['#bbredo', E.redo.length]]) { const b = $(id); if (b) b.setAttribute('aria-disabled', ok ? 'false' : 'true'); }
     E.dirty = 1;
   }
@@ -1926,6 +1936,7 @@ function blockBuilder(ci) {
   }
   // what a tap (or a lifted aim) did: sound, effects, messages
   function result(r) {
+    if (CHP && CHP.result(r)) return; // HERO-BB-PLAY: a refused spot, no blocks left
     if (r.kind == 'place') {
       const top = Math.max(...r.cells.map(n => cellXYZ(n)[2]));
       // HERO-BB: the block drops in and lands with a squash, dust and chips; a soft knock and a note that climbs block by block;
@@ -2023,6 +2034,7 @@ function blockBuilder(ci) {
         an.x = an.fx + (an.tx - an.fx) * k; an.y = an.fy + (an.ty - an.fy) * k; an.z = an.fz + (an.tz - an.fz) * k; // the hop's height: bbHopShape
         an.gz = Math.max(an.fz, an.tz);
       } else {
+        if (an.scr) { an.gz = an.z; continue; } // HERO-BB-PLAY: a challenge's animal moves only in the test (bbcPlay: P.step)
         const cz = E.topZ(Math.round(an.x), Math.round(an.y));
         if (cz > 0 && cz != an.z) an.z = cz;
         an.gz = an.z;
@@ -2037,6 +2049,7 @@ function blockBuilder(ci) {
         }
       }
     }
+    if (CHP) CHP.step(dt, now);
     for (const p of FX.parts) { p.l -= dt; if (p.vx !== undefined) { p.x += p.vx * dt * 20; p.y += p.vy * dt * 20; if (!p.smoke && !p.dust) p.vy += E.a() * dt * 1.6; if (p.vr) p.rot += p.vr * dt; } }
     FX.parts = FX.parts.filter(p => p.l > 0);
     FX.flash = FX.flash.filter(f => now - f.t < 900);
@@ -2061,7 +2074,7 @@ function blockBuilder(ci) {
       E.F[0] -= sh[0]; E.F[1] -= sh[1];
       if (!ok) { bbLost(); return; }
       bbAdapt(now);
-      const busy3 = FX.parts.length || FX.fuses.length || FX.flash.length || FX.pulse || G1.aim || G1.hold;
+      const busy3 = FX.parts.length || FX.fuses.length || FX.flash.length || FX.pulse || G1.aim || G1.hold || CHP;
       const gl = bp && E.ghosts() && E.layer() != null, key = gl ? [E.ang, E.tilt, E.zoom, E.F.join(), cv.width, cv.height, E.prog()].join() : '';
       if (!busy3 && !FX.dirty && key === FX.key) return;
       FX.key = key;
@@ -2071,7 +2084,7 @@ function blockBuilder(ci) {
       if (!busy3) { FX.dirty = 0; return; }
       FX.dirty = 1;
     } else {
-      const busy = FX.parts.length || FX.fuses.length || E.animals.length || FX.shake > 0 || FX.flash.length || FX.pulse || G1.aim || G1.hold || (PAL && PAL.ok);
+      const busy = FX.parts.length || FX.fuses.length || E.animals.length || FX.shake > 0 || FX.flash.length || FX.pulse || G1.aim || G1.hold || (PAL && PAL.ok) || CHP;
       if (!busy) { if (FX.dirty) { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(bg, 0, 0); FX.dirty = 0; } return; }
       FX.dirty = 1;
       let sh = 0;
@@ -2125,6 +2138,7 @@ function blockBuilder(ci) {
       }
       if (PAL) PAL.draw2(x);
     }
+    if (CHP) CHP.draw(now); // HERO-BB-PLAY: the star, the gem, the column at fault, the help's see-through blocks
     for (const p of FX.parts) {
       x.globalAlpha = Math.min(1, p.l * 1.5);
       if (HFX.draw(x, p)) continue;
@@ -2255,6 +2269,7 @@ function blockBuilder(ci) {
     G1.aim = false; G1.prev = null; G1.fp = null;
     if (!commit || !prev || !prev.length) { FX.dirty = 1; return; }
     if (bp) { const [i, j, k] = prev[0], p = E.proj(i + .5, j + .5, k + .5); result(E.bpTap(...hitPoint(i, j, k, p))); return; }
+    if (CHP) { const no = T == 'break' ? (E.get(...prev[0]) && E.get(...prev[0]) == CK.L.w[bbI(...prev[0])] ? { kind: 'cno', at: prev[0].slice(0, 3) } : CHP.can([])) : CHP.can(prev); if (no) { result(no); return; } }
     if (T == 'break') { const [i, j, k] = prev[0], v = E.get(i, j, k); if (v) { E.push(); E.w[bbI(i, j, k)] = 0; result({ kind: 'break', at: [i, j, k], v }); } return; }
     if (T == 'boom') { const [i, j, k] = prev[0]; result(E.get(i, j, k) == BB_TNT ? { kind: 'light', at: [i, j, k] } : { kind: 'notnt' }); return; }
     if (T == 'clear') { askClear(prev); return; }
@@ -2486,7 +2501,7 @@ function blockBuilder(ci) {
   }
   E.galSave = galSave;
 
-  GH.wire({quit: () => { bbSave(); if (E.bp && E.bp.boss != null && !E.won) bbBossTry(E.bp.boss, E.done() && E.miss <= bbBossMiss(E.bp.tries)); gtStop(); bbMenu(); }}); // G-MOVES: a try not won
+  GH.wire({quit: () => { if (CHP) CHP.quit(); bbSave(); if (E.bp && E.bp.boss != null && !E.won) bbBossTry(E.bp.boss, E.done() && E.miss <= bbBossMiss(E.bp.tries)); gtStop(); bbMenu(); }}); // G-MOVES: a try not won
   bbSaveHook();
   // the palette pictures, the stamp pictures
   for (const c of $$('[data-bc]')) bbIcon(c.getContext('2d'), +c.dataset.bc, c.width);
@@ -2508,19 +2523,20 @@ function blockBuilder(ci) {
   }
   scene(false);
   E.dirty = 0;
-  if (bp) bbProg(); else goalChip();
+  if (bp) bbProg(); else if (!CK) goalChip();
   after();
   edges();
   requestAnimationFrame(frame);
-  if (!bp) { spawn(); spawn(); }
+  if (!bp && !CK) { spawn(); spawn(); }
+  if (CHP) $('#bbcgo').onclick = () => CHP.go();
   if (!window._bbrs) {
     window._bbrs = 1;
     let rs;
     addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if ($('#bbc') && BB && BB.resize) BB.resize(); }, 120); });
   }
   gtStart('#gtm', () => { bbSave(); timeUpOverlay(); });
-  if (!bp && !bbS().seen) { bbS().seen = 1; save(); setTimeout(() => tip(TIPS.build), 500); }
-  if (S.voice) setTimeout(() => say(bp ? `${bp.n}! ${bbTask(bp)}` : G3 ? 'Tap to build! Drag to turn around.' : 'Tap to build! Drag to look around.'), 300);
+  if (!bp && !CK && !bbS().seen) { bbS().seen = 1; save(); setTimeout(() => tip(TIPS.build), 500); }
+  if (S.voice) setTimeout(() => say(CK ? (BB_W2 ? bbcName(CK.id) + '! ' + BB_W2T[CK.L.k] : bbcName(CK.id) + '!') : bp ? `${bp.n}! ${bbTask(bp)}` : G3 ? 'Tap to build! Drag to turn around.' : 'Tap to build! Drag to look around.'), 300);
 }
 const BB_HOLD = 300, BB_SLOP = 10; // ms a finger rests before aiming starts; CSS px a finger moves before it drags the view
 /* G-BB2 (R-03 B1): the world is saved once the frame that shows the tap is painted, not before it (a save writes the whole S);
@@ -2788,6 +2804,7 @@ function bbMenu() {
    <div class="bb-hside"><p class="bb-goal" id="bbnext"><span class="bb-gi">${ico('target', 24)}</span><span><b>Next goal:</b> ${esc(bbNextGoal())}</span></p>
    <div class="bb-wl" role="group" aria-label="My worlds">${bs.worlds.map(wCard).join('')}
    ${bs.worlds.length < BB_WMAX ? `<div class="bb-wrow"><button class="bb-w bb-new" id="bbnew"><span class="bb-wpic bb-plus">${ico('plus', 40)}</span><span class="bb-wi"><b>New world</b><span>${BBWT.filter(t => t[3] == null || bbChOpen(t[3])).length} kinds to choose from</span></span></button></div>` : ''}</div></div></div>
+   ${typeof bbcMenuHtml == 'function' ? bbcMenuHtml() : ''}
    <section class="bb-sec"><h2>${ico('map', 28)}<span>Blueprints</span><span class="bb-sc" aria-label="${tro} trophies, ${stars} of ${BBP.length * 3} stars">${ico('trophy', 20, 'ic-star')}${tro}<span class="bb-sep"></span>${ico('star', 20, 'ic-star')}${stars}/${BBP.length * 3}</span></h2>
     ${BB_CHS.map(chap).join('')}</section>
    <section class="bb-sec"><h2>${ico('calendar', 28)}<span>Build of the day</span></h2>
@@ -2870,6 +2887,7 @@ function bbMenu() {
   };
   // the pictures: each blueprint as it will look, today's build, each world as it is now, the gallery (one a frame, so the menu opens at once)
   const jobs = [];
+  if (typeof bbcMenuWire == 'function') bbcMenuWire(jobs); // HERO-BB-PLAY: the challenges' cards first (they are first on the menu)
   for (const c of $$('[data-bpc]')) jobs.push(() => bbMini(c, BBP[+c.dataset.bpc].c().map(([a, b, z, v]) => [a + 2, b + 2, z, v])));
   jobs.push(() => bbMini($('#bbdc'), day.c().map(([a, b, z, v]) => [a + 2, b + 2, z, v])));
   const hero = img => { const c = $('#bbhc'); if (c) bbMini(c, bbCells(bbDecode(cw.d)), { pet: img }); };
@@ -3951,5 +3969,771 @@ const BBA = (() => {
   }
   return { mesh, pal, draw2, pic, model, pose, head, TPL, M };
 })();
+/* ---------- Block Builder, HERO-BB-PLAY (owner decision 2026-12-03, Block Builder gameplay: "all I got to do is hold down the gas…
+   hop… copy in blocks. Where's the gameplay? Why do I want to come back and play this again?") ----------
+   Challenges: a build that has to WORK, played out in a short "Go!" moment, with a way to fail, the why in pictures, stars by skill.
+   In the games3 part with the rest of Block Builder (tools/build.py PARTS); 60-blocks.js calls these from its menu and play screen.
+   Three kinds, one rule for every animal: it steps onto the next column when that column is at most ONE block higher or lower
+   than where it stands (water and the sea of clouds can not be stood on; nothing can be built into a marked spot):
+   - cross ("Bridge"): two cliffs with water between. The animals walk from their cliff to the flag on the other one. A bridge
+     that dips down one block at a time needs fewer blocks than a flat one; stepping stones help.
+   - climb ("Star Stairs"): a star floats high over the meadow; the rabbit must stand where the star is. Stairs built against the
+     hills that are there need fewer blocks than stairs from the ground.
+   - pen ("Farm"): sheep in a rocky field; the test lets them wander, and a sheep that reaches the edge of the field got out. A wall
+     must be two blocks high (one block high, they hop over it). A smaller pen inside the rocks needs fewer blocks than closing
+     every gap.
+   The test (bbcCheck) is pure, fair and predictable (a search over the columns); the solver (bbcSolve: Dijkstra over the
+   columns' heights for the walks, a minimum cut for the pens) proves every challenge can be done and sets the limits.
+   - A block budget (the chip: blocks left): never less than the plain build (bbcPlain: the build a child thinks of first) plus
+     the help's room, the cheapest working build plus room, or the cheapest build that also takes the gem (BBC_AS by help level).
+     Out of blocks, Break takes one back. Undo, Redo and Break never cost.
+   - Stars (kept for good, bits in S.bb.cx): 1 it works, 2 the gem (a gem floats off the cheapest way, or a flower patch lies
+     outside the smallest pen), 4 few blocks (at most the cheapest build plus BBC_AS p). The fewest blocks of each challenge and
+     length are kept (S.bb.cb), and shown on the card.
+   - The why, in pictures: the animals walk the way the test found and stop where it ends; the column at fault pulses in the
+     scene, and a picture card shows the cause (a gap, a step too tall, a sheep out, a wall too low). Nothing is lost: the child
+     fixes the build and taps Go! again.
+   - Harder through the list (4 groups of 6, the journey's grounds: wider gaps, taller stars, more gaps in the rocks, tighter
+     room) and by grade (gv: 3rd grade and 4th to 6th get wider gaps, taller stars, wider gaps in the pens; Pre-K to 2nd get the
+     last two groups a step smaller: ez in bbcGen). Help (Auto, from
+     the grade as Hill Climb's and Sky Hop's: Most help Pre-K to 2nd, Little help 3rd, none from 4th; S.bb.casu steps it up
+     after three failed tests in a row on a challenge, down after a pass on the first test) gives more room in the budget, a
+     wider few-blocks star, and after failed tests a see-through block of a working build (at most BBC_AS hint of them).
+   tools/bb-bots.js plays them all with bots (random, fill-it-up, ghost copier, a young child, the solver). */
 
-var GAMES3_VER='v214'; // last line: the whole file ran (checked by dataReady() before the app starts)
+/* ---- words: the new sentences wait for the owner (BB_W2 off: only existing words show; pictures carry the why) ----
+   Preview: ?bbwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play app
+   or on app.whistlestoplearning.com (bbW2Preview, as hopW2Preview in 67d-hop-play.js). */
+var BB_W2 = true; // owner approved 2026-12-04 (all 12 Block Builder sentences)
+const BB_W2T = {
+  cross: 'Build a bridge so the animals can cross.',
+  climb: 'Build stairs so the rabbit can reach the star.',
+  pen: 'Build a pen so the sheep can not get out.',
+  rule: 'Animals can step up or down one block.',
+  gap: 'They can not get across here.',
+  high: 'Too high! They step up only one block.',
+  out: 'A sheep got out here.',
+  low: 'Too low! A wall needs two blocks.',
+  none: 'No blocks left! Break one to take it back.',
+  gem: 'Get the gem for a star.',
+  lean: 'Use this many blocks or fewer for a star.',
+  best: 'Fewest blocks yet!',
+};
+function bbW2Preview(loc, play) {
+  try {
+    const h = String(loc.hostname || '').toLowerCase();
+    if (play || h == 'app.whistlestoplearning.com' || !(/\.vercel\.app$/.test(h) || h == 'localhost' || h == '127.0.0.1')) return false;
+    return /[?&]bbwords=1(&|$)/.test(String(loc.search || ''));
+  } catch (e) { return false; }
+}
+try { if (typeof location != 'undefined' && bbW2Preview(location, typeof PLAY != 'undefined' && PLAY.on)) BB_W2 = true; } catch (e) {}
+
+/* ---- the challenges: 4 groups (the journey's chapters' grounds) of 6, in this order: cross, climb, pen, cross, climb, pen ----
+   cross {W gap, hl / hr the cliffs' standing heights, st stepping stones [gap column, lane, height], gem [gap column, lane, height]}
+   climb {H the star's height, s star [x, y], r rabbit [x, y], hl hills [x, y, w, d, height], gem [x, y, height]}
+   pen {sh sheep [[x, y]], rg the rocks' ring [x0, y0, x1, y1], gp its gaps [side 0 top 1 right 2 bottom 3 left, from, length],
+        rk more rocks [x, y, w, d], pd a pond [x, y, w, d], fl the flower patch [x, y]}
+   Heights are where an animal stands (the ground is 1). */
+const BBC_SPEC = {
+  m1: ['cross', { W: 2, hl: 2, hr: 2, gem: [1, 1, 3] }],
+  m2: ['climb', { H: 3, s: [9, 7], r: [6, 8], gem: [8, 10, 2] }],
+  m3: ['pen', { sh: [[7, 7]], rg: [5, 5, 10, 10], gp: [[1, 2, 1]], fl: [12, 8], rk: [[12, 6, 2, 1], [13, 7, 1, 3], [12, 10, 2, 1]] }],
+  m4: ['cross', { W: 3, hl: 3, hr: 3, gem: [1, 0, 3] }],
+  m5: ['climb', { H: 4, s: [9, 6], r: [5, 9], hl: [[10, 7, 2, 2, 2]], gem: [11, 9, 3] }],
+  m6: ['pen', { sh: [[6, 6], [7, 7]], rg: [4, 4, 10, 10], gp: [[0, 2, 1], [1, 3, 2]], fl: [9, 9], rk: [[8, 5, 1, 3]] }],
+  b1: ['cross', { W: 4, hl: 3, hr: 4, st: [[1, 0, 2]], gem: [2, -1, 4] }],
+  b2: ['climb', { H: 5, s: [10, 7], r: [4, 8], hl: [[11, 8, 2, 2, 3], [6, 5, 2, 2, 2]], gem: [6, 10, 3] }],
+  b3: ['pen', { sh: [[6, 6], [6, 8]], rg: [4, 4, 11, 11], gp: [[0, 2, 2], [1, 2, 2], [2, 4, 2]], rk: [[8, 5, 1, 3], [5, 8, 3, 1]], fl: [10, 10] }],
+  b4: ['cross', { W: 5, hl: 4, hr: 4, st: [[2, 1, 3]], gem: [2, 0, 4] }],
+  b5: ['climb', { H: 6, s: [10, 6], r: [3, 10], hl: [[11, 7, 2, 2, 4], [7, 9, 2, 2, 2]], gem: [4, 6, 3] }],
+  b6: ['pen', { sh: [[6, 6], [7, 8]], rg: [3, 3, 12, 12], gp: [[0, 3, 3], [1, 2, 2], [2, 5, 3], [3, 6, 2]], rk: [[9, 4, 1, 4], [4, 9, 4, 1]], fl: [11, 11] }],
+  s1: ['cross', { W: 5, hl: 4, hr: 3, st: [[1, 1, 3], [3, -1, 2]], gem: [4, 0, 4] }],
+  s2: ['climb', { H: 7, s: [11, 6], r: [3, 10], hl: [[12, 7, 2, 3, 4], [8, 9, 2, 2, 3], [5, 5, 2, 2, 2]], gem: [5, 10, 4] }],
+  s3: ['pen', { sh: [[5, 6], [6, 9], [8, 6]], rg: [3, 3, 12, 12], gp: [[0, 2, 3], [1, 3, 3], [2, 3, 3], [3, 5, 2]], rk: [[10, 4, 1, 3], [4, 10, 3, 1], [10, 9, 2, 1]], pd: [9, 10, 2, 2], fl: [11, 4] }],
+  s4: ['cross', { W: 6, hl: 5, hr: 5, st: [[2, 1, 3], [4, -1, 4]], gem: [3, 0, 5] }],
+  s5: ['climb', { H: 8, s: [11, 5], r: [3, 11], hl: [[12, 6, 2, 2, 5], [9, 8, 2, 2, 3], [5, 8, 2, 2, 2], [13, 9, 2, 2, 3]], gem: [4, 4, 4] }],
+  s6: ['pen', { sh: [[5, 5], [7, 7], [5, 9]], rg: [2, 2, 13, 13], gp: [[0, 3, 4], [1, 2, 3], [2, 4, 4], [3, 4, 3]], rk: [[9, 3, 1, 5], [3, 11, 5, 1], [10, 9, 3, 1]], pd: [10, 5, 2, 2], fl: [12, 12] }],
+  k1: ['cross', { W: 6, hl: 5, hr: 4, st: [[1, 0, 4], [4, 1, 2]], gem: [3, -1, 5] }],
+  k2: ['climb', { H: 8, s: [12, 5], r: [3, 11], hl: [[12, 7, 2, 2, 4], [9, 9, 2, 2, 3], [6, 6, 2, 2, 3], [13, 10, 1, 2, 2]], gem: [7, 11, 4] }],
+  k3: ['pen', { sh: [[5, 5], [8, 6], [6, 9]], rg: [2, 2, 13, 13], gp: [[0, 2, 4], [1, 3, 4], [2, 2, 4], [3, 3, 4]], rk: [[10, 3, 1, 6], [3, 10, 6, 1], [11, 10, 2, 1]], pd: [9, 11, 2, 2], fl: [12, 3] }],
+  k4: ['cross', { W: 7, hl: 6, hr: 5, st: [[2, 0, 4], [5, -1, 3]], gem: [3, 1, 6] }],
+  k5: ['climb', { H: 9, s: [12, 4], r: [2, 11], hl: [[12, 6, 2, 2, 5], [9, 8, 2, 2, 4], [6, 10, 2, 2, 3], [9, 4, 2, 1, 2], [4, 6, 2, 2, 2]], gem: [5, 4, 5] }],
+  k6: ['pen', { sh: [[5, 5], [8, 8], [5, 10], [9, 5]], rg: [2, 2, 13, 13], gp: [[0, 2, 5], [1, 2, 5], [2, 3, 5], [3, 2, 5]], rk: [[11, 3, 1, 6], [3, 11, 7, 1], [7, 3, 1, 3]], pd: [10, 10, 2, 2], fl: [12, 12] }],
+};
+const BBC_IDS = Object.keys(BBC_SPEC), BBC_PER = 6, BBC_NG = 4;
+const BBC_KIND = { cross: ['Bridge', 'arrow-right'], climb: ['Star Stairs', 'arrow-up'], pen: ['Farm', 'paw'] }; // names already used in the app
+const bbcG = id => Math.floor(BBC_IDS.indexOf(id) / BBC_PER);
+const bbcName = id => BBC_KIND[BBC_SPEC[id][0]][0];
+/* ---- help levels (0 No help ... 3 Most help): b room in the budget over the cheapest build, g over the cheapest with the gem,
+   pl + pf (a share) over the plain build (bbcPlain: the build a child thinks of first, so it always fits), p the few-blocks star
+   over the cheapest, hint see-through blocks of a working build after failed tests (from the hn-th) ---- */
+const BBC_AS = [
+  { b: 1, g: 0, p: 0, hint: 0, hn: 9, pl: 0, pf: 0 },
+  { b: 2, g: 1, p: 1, hint: 1, hn: 2, pl: 1, pf: 0 },
+  { b: 4, g: 2, p: 2, hint: 2, hn: 1, pl: 2, pf: .05 },
+  { b: 6, g: 3, p: 3, hint: 3, hn: 1, pl: 3, pf: .1 },
+];
+const bbcAsBase = () => { const g = S.grade == null ? 0 : +S.grade; return g <= 2 ? 3 : g == 3 ? 1 : 0; };
+const bbcGv = () => { const g = S.grade == null ? 0 : +S.grade; return g <= 2 ? 0 : g == 3 ? 1 : 2; };
+const bbcAs = () => Math.max(0, Math.min(3, bbcAsBase() + (bbcS().casu | 0)));
+
+/* ---- making a challenge's ground (deterministic: the same every time for a challenge and length) ---- */
+const BBC_TOP = [1, 9, 11, 1], BBC_BLK = { cross: [4, 28, 30, 33], climb: [8, 27, 31, 34], pen: [4, 8, 30, 33] };
+const BBC_WHO = { cross: ['pig', 'sheep', 'hen'], climb: ['rabbit'], pen: ['sheep', 'sheep', 'sheep', 'sheep'] };
+const bbcCol = (x, y) => y * BW + x;
+function bbcGen(id, gv) {
+  const [k, P] = BBC_SPEC[id], g = bbcG(id), w = new Uint8Array(BW * BD * BH), soft = new Set(), res = new Set(), top = BBC_TOP[g];
+  gv = Math.max(0, Math.min(2, gv | 0));
+  const ez = gv ? 0 : [0, 0, k == 'cross' ? 0 : 1, k == 'climb' ? 0 : 1][g]; // the youngest (Pre-K to 2nd) get the later groups a step smaller: a gap one shorter, a star one lower, each gap in the rocks one narrower
+  const L = { id, k, g, gv, w, soft, res, who: [], goal: null, gem: null, zone: null, blk: BBC_BLK[k][g], fl: null, sheep: null };
+  const stack = (x, y, h, t = top) => { for (let z = 0; z < BH; z++) w[bbI(x, y, z)] = z < h ? (z == h - 1 ? t : 3) : 0; };
+  const keep = (x, y, z) => res.add(bbI(x, y, z));
+  if (k == 'cross') {
+    const W = P.W + gv - ez, up = gv >= 2 ? 1 : 0, hl = P.hl + up, hr = P.hr + up, D = 3, x0 = Math.floor((BW - 6 - W) / 2), y0 = Math.floor((BD - D) / 2), yc = y0 + 1;
+    const fl = g == 3 ? 33 : 10, sc = i => Math.round(i * (W - 1) / Math.max(1, P.W - 1));
+    for (let x = 0; x < BW; x++) for (let y = 0; y < BD; y++) { w[bbI(x, y, 0)] = fl; soft.add(bbI(x, y, 0)); }
+    for (let x = 0; x < 3; x++) for (let y = y0; y < y0 + D; y++) {
+      stack(x0 + x, y, hl); stack(x0 + 3 + W + x, y, hr);
+      for (let z = 0; z < hl; z++) soft.delete(bbI(x0 + x, y, z));
+      for (let z = 0; z < hr; z++) soft.delete(bbI(x0 + 3 + W + x, y, z));
+    }
+    for (const [i, dy, h] of P.st || []) { const x = x0 + 3 + sc(i), y = yc + dy; stack(x, y, h, 3); for (let z = 0; z < h; z++) soft.delete(bbI(x, y, z)); }
+    const n = g ? 3 : 2;
+    for (let q = 0; q < n; q++) { const y = [yc, y0, y0 + 2][q]; L.who.push([x0, y, hl, BBC_WHO.cross[q]]); keep(x0, y, hl); }
+    L.goal = [x0 + 5 + W, yc, hr];
+    w[bbI(x0 + 5 + W, yc, hr)] = 36; // the flag, a little picture on the far cliff
+    keep(...L.goal);
+    L.gem = [x0 + 3 + sc(P.gem[0]), yc + P.gem[1], P.gem[2] + up];
+    L.zone = [x0, y0 - 1, x0 + 5 + W, y0 + D];
+  } else if (k == 'climb') {
+    for (let x = 0; x < BW; x++) for (let y = 0; y < BD; y++) stack(x, y, 1);
+    for (const [x, y, a, b, h] of P.hl || []) for (let i = x; i < x + a; i++) for (let j = y; j < y + b; j++) stack(i, j, h, h > 3 ? 3 : top);
+    L.who.push([P.r[0], P.r[1], 1, 'rabbit']);
+    keep(P.r[0], P.r[1], 1);
+    L.goal = [P.s[0], P.s[1], P.H + Math.min(1, gv) - ez]; // (taller still would only be more tapping)
+    keep(...L.goal);
+    L.gem = P.gem.slice();
+    keep(...L.gem);
+    let b = [P.r[0], P.r[1], P.s[0], P.s[1]];
+    const add = (x, y) => { b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; };
+    add(P.gem[0], P.gem[1]);
+    for (const [x, y, a, c] of P.hl || []) { add(x, y); add(x + a - 1, y + c - 1); }
+    L.zone = [Math.max(0, b[0] - 1), Math.max(0, b[1] - 1), Math.min(BW - 1, b[2] + 1), Math.min(BD - 1, b[3] + 1)];
+  } else {
+    for (let x = 0; x < BW; x++) for (let y = 0; y < BD; y++) stack(x, y, 1);
+    const rock = (x, y) => { if (x >= 0 && y >= 0 && x < BW && y < BD) stack(x, y, 3, 3); };
+    const [x0, y0, x1, y1] = P.rg, ring = [];
+    for (let x = x0; x < x1; x++) ring.push([0, x - x0, x, y0]);
+    for (let y = y0; y < y1; y++) ring.push([1, y - y0, x1, y]);
+    for (let x = x1; x > x0; x--) ring.push([2, x1 - x, x, y1]);
+    for (let y = y1; y > y0; y--) ring.push([3, y1 - y, x0, y]);
+    const gaps = (P.gp || []).map(([s, o, n], q) => [s, o, Math.max(1, n + (q < 2 ? gv : 0) - ez)]);
+    for (const [s, o, x, y] of ring) if (!gaps.some(([gs, go, gn]) => gs == s && o >= go && o < go + gn)) rock(x, y);
+    for (const [x, y, a, b] of P.rk || []) for (let i = x; i < x + a; i++) for (let j = y; j < y + b; j++) rock(i, j);
+    if (P.pd) for (let i = P.pd[0]; i < P.pd[0] + P.pd[2]; i++) for (let j = P.pd[1]; j < P.pd[1] + P.pd[3]; j++) { w[bbI(i, j, 0)] = 10; soft.add(bbI(i, j, 0)); }
+    L.sheep = P.sh.map(([x, y], q) => [x, y, 1, BBC_WHO.pen[q]]);
+    L.who = L.sheep;
+    for (const [x, y] of P.sh) { stack(x, y, 1); keep(x, y, 1); }
+    L.fl = [P.fl[0], P.fl[1], 1];
+    stack(P.fl[0], P.fl[1], 1);
+    w[bbI(P.fl[0], P.fl[1], 1)] = 17;
+    keep(...L.fl);
+    L.gem = L.fl;
+    L.zone = [1, 1, BW - 2, BD - 2];
+  }
+  return L;
+}
+// can a block go in this cell of the challenge (inside its area, not a marked spot, empty)?
+const bbcInZone = (L, x, y) => x >= L.zone[0] && x <= L.zone[2] && y >= L.zone[1] && y <= L.zone[3];
+const bbcFree = (L, w, x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < BW && y < BD && z < BH && bbcInZone(L, x, y) && !L.res.has(bbI(x, y, z)) && !bbSolid(w[bbI(x, y, z)]);
+
+/* ---- the rule: where an animal stands on each column (-1: it can not), and the test ---- */
+function bbcStands(w, L) {
+  const Z = new Int8Array(BW * BD);
+  for (let y = 0; y < BD; y++) for (let x = 0; x < BW; x++) {
+    let z = BH - 1;
+    while (z >= 0 && !bbSolid(w[bbI(x, y, z)])) z--;
+    Z[bbcCol(x, y)] = z < 0 || z >= BH - 1 || L.soft.has(bbI(x, y, z)) ? -1 : z + 1;
+  }
+  return Z;
+}
+const BBC_D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+// every column the walk can reach from column c0 (one block up or down a step): {d: distance, p: the column before}
+function bbcWalk(Z, c0) {
+  const d = new Int16Array(BW * BD).fill(-1), p = new Int16Array(BW * BD).fill(-1), q = [c0];
+  d[c0] = 0;
+  for (let h = 0; h < q.length; h++) {
+    const c = q[h], x = c % BW, y = (c - x) / BW;
+    for (const [dx, dy] of BBC_D4) {
+      const a = x + dx, b = y + dy;
+      if (a < 0 || b < 0 || a >= BW || b >= BD) continue;
+      const n = bbcCol(a, b);
+      if (d[n] >= 0 || Z[n] < 0 || Math.abs(Z[n] - Z[c]) > 1) continue;
+      d[n] = d[c] + 1; p[n] = c; q.push(n);
+    }
+  }
+  return { d, p };
+}
+const bbcPathTo = (R, Z, c) => { const o = []; for (let n = c; n >= 0; n = R.p[n]) o.unshift([n % BW, Math.floor(n / BW), Z[n]]); return o; };
+const bbcUsed = (w, L) => { let n = 0; for (let i = 0; i < w.length; i++) if (w[i] && w[i] != L.w[i]) n++; return n; };
+/* the test of a build: {ok, gem, n blocks used, paths [[x, y, z] ...] one a walker (the way it goes), fail {at: [x, y, z], why}}
+   why: 'gap' (nothing to step on, or too far down), 'high' (more than one block up), 'out' (a sheep reached the field's edge),
+   'low' (a sheep got over a wall the child built only one block high) */
+function bbcCheck(w, L) {
+  const Z = bbcStands(w, L), n = bbcUsed(w, L), C = (x, y) => bbcCol(x, y);
+  if (L.k == 'pen') {
+    const fc = C(L.fl[0], L.fl[1]), paths = [];
+    let fail = null, gem = false;
+    for (const [x, y] of L.sheep) {
+      const R = bbcWalk(Z, C(x, y));
+      if (R.d[fc] >= 0) gem = true;
+      let out = -1;
+      for (let c = 0; c < BW * BD; c++) { const a = c % BW, b = (c - a) / BW; if (R.d[c] >= 0 && (a == 0 || b == 0 || a == BW - 1 || b == BD - 1) && (out < 0 || R.d[c] < R.d[out])) out = c; }
+      if (out < 0) { paths.push(null); continue; }
+      const P = bbcPathTo(R, Z, out);
+      paths.push(P);
+      if (fail) continue;
+      // where it got through: a step onto a column the child built (a wall too low), else the open gap in the rocks' ring it
+      // walked through, else the narrowest place on its way
+      let at = null, why = 'out', best = -1, gap = null;
+      const [r0, s0, r1, s1] = BBC_SPEC[L.id][1].rg;
+      for (let i = 1; i < P.length - 1; i++) {
+        const [a, b] = P[i];
+        if (Z[C(a, b)] > 1 && w[bbI(a, b, Z[C(a, b)] - 1)] != L.w[bbI(a, b, Z[C(a, b)] - 1)]) { at = P[i]; why = 'low'; break; }
+        if (!gap && (a == r0 || a == r1 || b == s0 || b == s1) && a >= r0 && a <= r1 && b >= s0 && b <= s1) gap = P[i];
+        let k = 0;
+        for (const [dx, dy] of BBC_D4) { const u = a + dx, v = b + dy; if (u < 0 || v < 0 || u >= BW || v >= BD || Z[C(u, v)] < 0 || Math.abs(Z[C(u, v)] - P[i][2]) > 1) k++; }
+        if (k > best) { best = k; at = P[i]; }
+      }
+      fail = { at: (why == 'out' && gap) || at || P[P.length - 1], why };
+    }
+    const ok = !fail;
+    return { ok, gem: ok && gem, n, paths, fail };
+  }
+  const [sx, sy] = L.who[0], s0 = C(sx, sy), [gx, gy, gz] = L.goal, gc = C(gx, gy), R = bbcWalk(Z, s0), [mx, my, mz] = L.gem, mc = C(mx, my);
+  const ok = R.d[gc] >= 0 && Z[gc] == gz, gem = ok && R.d[mc] >= 0 && Z[mc] == mz;
+  let path, fail = null;
+  if (ok) {
+    if (gem) { const R2 = bbcWalk(Z, mc); path = bbcPathTo(R, Z, mc).concat(bbcPathTo(R2, Z, gc).slice(1)); } else path = bbcPathTo(R, Z, gc);
+  } else {
+    // the furthest it got: the reached column nearest the goal; the fault: its neighbour toward the goal
+    let near = s0, nd = 1e9;
+    for (let c = 0; c < BW * BD; c++) {
+      if (R.d[c] < 0) continue;
+      const a = c % BW, b = (c - a) / BW, d = Math.abs(a - gx) + Math.abs(b - gy) + Math.abs(Z[c] - gz) * .01 + R.d[c] * .001;
+      if (d < nd) { nd = d; near = c; }
+    }
+    path = bbcPathTo(R, Z, near);
+    const a = near % BW, b = (near - a) / BW;
+    if (near == gc) fail = { at: [gx, gy, gz], why: 'high' }; // under the star, not as high as it
+    else {
+      let nb = null, bd = 1e9;
+      for (const [dx, dy] of BBC_D4) { const u = a + dx, v = b + dy, d = Math.abs(u - gx) + Math.abs(v - gy) + (dx ? 0 : .1); if (u >= 0 && v >= 0 && u < BW && v < BD && d < bd) { bd = d; nb = [u, v]; } }
+      const zn = Z[C(nb[0], nb[1])], zh = Z[near];
+      fail = zn > zh + 1 ? { at: [nb[0], nb[1], zh + 1], why: 'high' } : { at: [nb[0], nb[1], Math.max(1, zn < 0 ? zh - 1 : zn)], why: 'gap' };
+    }
+  }
+  return { ok, gem, n, paths: L.who.map((q, i) => (i ? [[q[0], q[1], q[2]]].concat(path) : path)), fail };
+}
+// the stars of a test (bits: 1 it works, 2 the gem, 4 few blocks)
+const bbcRate = (r, par) => (r.ok ? 1 | (r.gem ? 2 : 0) | (r.n <= par ? 4 : 0) : 0);
+const bbcBitsN = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
+
+/* ---- the solver: the cheapest working build (gem: the cheapest that also takes the gem); null when there is none ----
+   Walks: Dijkstra over (column, standing height[, gem taken]); entering a column at a height costs the blocks to raise it there.
+   Pens: a minimum cut between the sheep (and the flowers) and the field's edge; a cut column gets a wall two blocks high. */
+function bbcSolve(L, gem) {
+  const plan = cells => { const o = cells.map(q => q.slice(0, 3).concat([L.blk])); return { cells: o, n: o.length }; };
+  if (L.k == 'pen') return bbcCut(L, gem, plan);
+  // the walk: the cheapest way in one search (the gem as a second layer of states); when that way crosses itself at two heights,
+  // the way to the gem first and then from the gem with those blocks built; the cheaper of those that pass the test
+  const ok = cells => { const w = bbcApply(L.w.slice(), cells.map(q => q.slice(0, 3).concat([L.blk]))), r = bbcCheck(w, L); return r.ok && (!gem || r.gem); };
+  const tries = [], [sx, sy, sz] = L.who[0], [gx, gy, gz] = L.goal, [mx, my, mz] = L.gem;
+  const one = bbcRoute(L, L.w, [bbcCol(sx, sy), sz], [bbcCol(gx, gy), gz], gem ? [bbcCol(mx, my), mz] : null);
+  if (one) tries.push(one);
+  if (gem) {
+    const a = bbcRoute(L, L.w, [bbcCol(sx, sy), sz], [bbcCol(mx, my), mz], null);
+    if (a) { const b = bbcRoute(L, bbcApply(L.w.slice(), a.map(q => q.concat([L.blk]))), [bbcCol(mx, my), mz], [bbcCol(gx, gy), gz], null); if (b) tries.push(a.concat(b)); }
+  }
+  const good = tries.filter(ok).sort((p, q) => p.length - q.length)[0];
+  return good ? plan(good) : null;
+}
+// the cheapest walk whose columns each keep one height: when the cheapest way uses a column at two heights (stairs that wind round
+// a column twice), each of those heights is tried as the column's only one (a few levels deep), and the cheapest of those is kept
+function bbcRoute(L, w, from, to, via, fix = new Map(), deep = 5) {
+  const r = bbcWay(L, w, from, to, via, fix);
+  if (!r || !r.clash) return r && r.cells;
+  if (!deep) return null;
+  let best = null;
+  for (const z of r.clash[1]) { const f = new Map(fix); f.set(r.clash[0], z); const q = bbcRoute(L, w, from, to, via, f, deep - 1); if (q && (!best || q.length < best.length)) best = q; }
+  return best;
+}
+// the cells to build for the cheapest walk from [column, height] to [column, height] on world w (through via first, when given;
+// fix: columns that may only be stood on at one height); clash: a column the way uses at two heights, and those heights
+function bbcWay(L, w, from, to, via, fix) {
+  const Z = bbcStands(w, L), T = new Int8Array(BW * BD);
+  for (let c = 0; c < BW * BD; c++) { const x = c % BW, y = (c - x) / BW; let z = BH - 1; while (z >= 0 && !bbSolid(w[bbI(x, y, z)])) z--; T[c] = z + 1; }
+  const cost = (c, z) => { // blocks to make column c stand at height z (Infinity: it can not)
+    if (fix.has(c) && fix.get(c) != z) return Infinity;
+    if (z <= T[c]) return z == Z[c] ? 0 : Infinity;
+    if (z >= BH - 1) return Infinity;
+    const x = c % BW, y = (c - x) / BW;
+    for (let k = T[c]; k < z; k++) if (!bbcFree(L, w, x, y, k)) return Infinity;
+    return z - T[c];
+  };
+  const S = (c, z, g) => (c * BH + z) * 2 + g, n = BW * BD * BH * 2, dist = new Float64Array(n).fill(Infinity), prev = new Int32Array(n).fill(-1);
+  const s0 = S(from[0], from[1], via ? 0 : 1), heap = [[0, s0]];
+  dist[s0] = 0;
+  const push = (d, s) => { heap.push([d, s]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < heap.length && heap[a][0] < heap[m][0]) m = a; if (b < heap.length && heap[b][0] < heap[m][0]) m = b; if (m == i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return t; };
+  let end = -1;
+  while (heap.length) {
+    const [d, s] = pop();
+    if (d > dist[s]) continue;
+    const g = s & 1, z = (s >> 1) % BH, c = ((s >> 1) - z) / BH;
+    if (c == to[0] && z == to[1] && g) { end = s; break; }
+    const x = c % BW, y = (c - x) / BW;
+    for (const [dx, dy] of BBC_D4) {
+      const a = x + dx, b = y + dy;
+      if (a < 0 || b < 0 || a >= BW || b >= BD) continue;
+      const nc = bbcCol(a, b);
+      for (let nz = z - 1; nz <= z + 1; nz++) {
+        const k = cost(nc, nz);
+        if (k == Infinity) continue;
+        const ng = g || (via && nc == via[0] && nz == via[1]) ? 1 : 0, t = S(nc, nz, ng), nd = d + k + .001; // (+.001: the shorter of two as cheap)
+        if (nd < dist[t]) { dist[t] = nd; prev[t] = s; push(nd, t); }
+      }
+    }
+  }
+  if (end < 0) return null;
+  const hs = new Map(), order = [];
+  for (let s = end; s >= 0; s = prev[s]) { const z = (s >> 1) % BH, c = ((s >> 1) - z) / BH; if (!hs.has(c)) { order.unshift(c); hs.set(c, new Set()); } hs.get(c).add(z); }
+  const cells = [];
+  let clash = null;
+  for (const c of order) {
+    const zs = [...hs.get(c)], hi = Math.max(...zs), x = c % BW, y = (c - x) / BW;
+    if (zs.length > 1 && !clash) clash = [c, zs];
+    for (let k = T[c]; k < hi; k++) cells.push([x, y, k]);
+  }
+  return { cells, clash };
+}
+// the pen: a minimum cut between the sheep (and the flowers) and the field's edge; each cut column gets a wall two blocks high
+function bbcCut(L, gem, plan) {
+  const w = L.w, Z = bbcStands(w, L), N = BW * BD, S0 = 2 * N, T0 = 2 * N + 1, INF = 1e6, head = new Int32Array(2 * N + 2).fill(-1), to = [], cap = [], nx = [];
+  const wall = c => { const x = c % BW, y = (c - x) / BW; return bbcFree(L, w, x, y, Z[c]) && bbcFree(L, w, x, y, Z[c] + 1) ? 2 : INF; };
+  const edge = (a, b, c) => { to.push(b); cap.push(c); nx.push(head[a]); head[a] = to.length - 1; to.push(a); cap.push(0); nx.push(head[b]); head[b] = to.length - 1; };
+  for (let c = 0; c < N; c++) {
+    if (Z[c] < 0) continue;
+    const x = c % BW, y = (c - x) / BW;
+    edge(2 * c, 2 * c + 1, wall(c));
+    for (const [dx, dy] of BBC_D4) { const a = x + dx, b = y + dy; if (a >= 0 && b >= 0 && a < BW && b < BD && Z[bbcCol(a, b)] >= 0 && Math.abs(Z[bbcCol(a, b)] - Z[c]) <= 1) edge(2 * c + 1, 2 * bbcCol(a, b), INF); }
+    if (x == 0 || y == 0 || x == BW - 1 || y == BD - 1) edge(2 * c + 1, T0, INF);
+  }
+  // inside: the sheep (with the gem, the flowers and a way from the sheep to them, so they are in the same pen); never a wall
+  const inside = L.sheep.map(([x, y]) => bbcCol(x, y));
+  if (gem) { const R = bbcWalk(Z, inside[0]), f = bbcCol(L.fl[0], L.fl[1]); if (R.d[f] < 0) return null; for (let c = f; c >= 0; c = R.p[c]) inside.push(c); }
+  for (const c of inside) { edge(S0, 2 * c, INF); edge(S0, 2 * c + 1, INF); }
+  let flow = 0;
+  for (;;) {
+    const pe = new Int32Array(2 * N + 2).fill(-1), q = [S0], seen = new Uint8Array(2 * N + 2);
+    seen[S0] = 1;
+    for (let h = 0; h < q.length && !seen[T0]; h++) for (let e = head[q[h]]; e >= 0; e = nx[e]) if (cap[e] > 0 && !seen[to[e]]) { seen[to[e]] = 1; pe[to[e]] = e; q.push(to[e]); }
+    if (!seen[T0]) {
+      const cells = [];
+      for (let c = 0; c < N; c++) if (seen[2 * c] && !seen[2 * c + 1]) { const x = c % BW, y = (c - x) / BW; cells.push([x, y, Z[c]], [x, y, Z[c] + 1]); }
+      return plan(cells);
+    }
+    let f = INF;
+    for (let v = T0; v != S0; v = to[pe[v] ^ 1]) f = Math.min(f, cap[pe[v]]);
+    for (let v = T0; v != S0; v = to[pe[v] ^ 1]) { cap[pe[v]] -= f; cap[pe[v] ^ 1] += f; }
+    flow += f;
+    if (flow >= INF) return null;
+  }
+}
+// a challenge for a length and help level: the ground, the cheapest builds, the budget and the few-blocks star (made once)
+const BBC_CACHE = {};
+function bbcLevel(id, gv = bbcGv(), as = bbcAs()) {
+  const key = id + '~' + gv + '~' + as;
+  if (BBC_CACHE[key]) return BBC_CACHE[key];
+  const L = bbcGen(id, gv), A = BBC_AS[as], lean = bbcSolve(L, false), gem = bbcSolve(L, true) || lean, plain = bbcPlain(L).length;
+  return (BBC_CACHE[key] = { id, gv, as, L, lean, gem, plain, par: lean.n + A.p, budget: Math.max(lean.n + A.b, gem.n + A.g, plain + A.pl + Math.round(plain * A.pf)) });
+}
+/* the plain build: what a child thinks of first, with no trick (a flat bridge at the near cliff's height along the middle, a step a
+   column where it must; stairs straight from the rabbit to the star; every gap in the rocks closed two high). It works; it is
+   longer than the cheapest. The budget always has room for it (BBC_AS pl): the challenge is to make it work, the few-blocks star
+   is the trick. Cells [x, y, z, block] */
+function bbcPlain(L) {
+  const o = [], T = (x, y) => { let z = BH - 1; while (z >= 0 && !bbSolid(L.w[bbI(x, y, z)])) z--; return z + 1; };
+  const up = (x, y, h) => { for (let z = T(x, y); z < h; z++) o.push([x, y, z, L.blk]); };
+  if (L.k == 'cross') {
+    const [sx, sy, hl] = L.who[0], [gx, , hr] = L.goal;
+    for (let x = sx + 3, i = 0, W = gx - sx - 5; x < gx - 2; x++, i++) up(x, sy, Math.max(hr - (W - i), Math.min(hr + (W - i), hl)));
+  } else if (L.k == 'climb') {
+    // (a hill on the way is stood on, and the stairs go on down from its top)
+    const [rx, ry] = L.who[0], [sx, sy, H] = L.goal;
+    let x = sx, y = sy, h = H;
+    while (h > 1 && !(x == rx && y == ry)) {
+      h = Math.max(h, T(x, y));
+      up(x, y, h);
+      if (Math.abs(rx - x) >= Math.abs(ry - y)) x += Math.sign(rx - x); else y += Math.sign(ry - y);
+      h--;
+    }
+  } else {
+    const Z = bbcStands(L.w, L), [x0, y0, x1, y1] = BBC_SPEC[L.id][1].rg;
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if ((x == x0 || x == x1 || y == y0 || y == y1) && Z[bbcCol(x, y)] == 1) up(x, y, 3);
+  }
+  return o;
+}
+const bbcApply = (w, cells) => { for (const [x, y, z, v] of cells) w[bbI(x, y, z)] = v; return w; };
+
+/* ---- the save (all new and optional; an older save has none of them): S.bb.cx {id: star bits}, cb {id[~gv]: fewest blocks},
+   casu (Auto's step up, 0-3), casf {c, n} failed tests in a row on a challenge ---- */
+function bbcS() {
+  const b = bbS(), ok = id => Object.prototype.hasOwnProperty.call(BBC_SPEC, id), num = (v, a, z) => (Number.isFinite(+v) ? Math.max(a, Math.min(z, Math.floor(+v))) : 0);
+  const ob = o => (o && typeof o == 'object' && !Array.isArray(o) ? o : {});
+  if (b.cx != null) { const o = ob(b.cx); b.cx = {}; for (const k in o) if (ok(k) && num(o[k], 0, 7)) b.cx[k] = num(o[k], 0, 7); if (!Object.keys(b.cx).length) delete b.cx; }
+  if (b.cb != null) { const o = ob(b.cb); b.cb = {}; for (const k in o) { const [id, g] = k.split('~'); if (ok(id) && (g == null || g == '1' || g == '2') && num(o[k], 1, 999)) b.cb[k] = num(o[k], 1, 999); } if (!Object.keys(b.cb).length) delete b.cb; }
+  if (b.casu != null) { const u = num(b.casu, 0, 3); if (u) b.casu = u; else delete b.casu; }
+  if (b.casf != null) { const f = ob(b.casf); if (ok(f.c) && num(f.n, 1, 99)) b.casf = { c: f.c, n: num(f.n, 1, 99) }; else delete b.casf; }
+  return b;
+}
+const bbcBits = id => { const b = bbS().cx; return b && b[id] > 0 ? b[id] & 7 : 0; };
+const bbcStars = id => bbcBitsN(bbcBits(id));
+const bbcBest = (id, gv = bbcGv()) => { const b = bbS().cb; return (b && b[gv ? id + '~' + gv : id]) || 0; };
+const bbcDone = g => BBC_IDS.slice(g * BBC_PER, g * BBC_PER + BBC_PER).filter(id => bbcBits(id)).length;
+const bbcGOpen = g => g <= 0 || bbcDone(g - 1) >= BB_OPEN_AT || bbcDone(g) > 0;
+// a challenge is open when its group is open and it is the group's first, or one before it (or itself, or a later one) is done
+function bbcOpen(id) {
+  const i = BBC_IDS.indexOf(id), g = Math.floor(i / BBC_PER), f = g * BBC_PER;
+  if (i < 0 || !bbcGOpen(g)) return false;
+  if (i <= f) return true;
+  for (let j = i - 1; j < f + BBC_PER; j++) if (bbcBits(BBC_IDS[j])) return true;
+  return false;
+}
+// Auto after a test: three failed tests in a row on a challenge step the help up (from the next visit); a pass on the first test steps it down
+function bbcAsNote(id, ok, first) {
+  const b = bbcS();
+  let u = b.casu | 0;
+  if (!ok) {
+    const n = b.casf && b.casf.c == id ? b.casf.n + 1 : 1;
+    if (n >= 3) { u++; delete b.casf; } else b.casf = { c: id, n };
+  } else { delete b.casf; if (first) u--; }
+  u = Math.max(0, Math.min(3, u));
+  if (u) b.casu = u; else delete b.casu;
+}
+
+/* ---- pictures (SVG in the --a-* roles; no words) ---- */
+const BBC_PIC = {
+  // a gem (40 x 40)
+  gem: () => ghShad(20, 37, 10, 2) + ghP('M8 15L14 6H26L32 15L20 34Z', 'c2') + ghP('M9 15L14.5 7H25.5L31 15L20 32Z', 'c') + ghP('M9 15H31L20 32Z', 'c2', .5) +
+    ghP('M14.5 7L17 15H23L25.5 7Z', 'c1') + ghE(15, 10, 2.6, 1.3, 'w', .8, -30),
+  // the star the rabbit climbs to (40 x 40)
+  star: () => ghP('M20 3L25 14L37 15L28 23L31 35L20 29L9 35L12 23L3 15L15 14Z', 'y2') + ghP('M20 6L24.2 15.4L34 16.4L26.6 23L29 32.6L20 27.6L11 32.6L13.4 23L6 16.4L15.8 15.4Z', 'y') + ghE(16, 14, 3, 1.6, 'w', .7, -30),
+  // a block (the budget, the few-blocks star; 40 x 40)
+  blk: () => ghP('M20 5L35 13L20 21L5 13Z', 'n1') + ghP('M5 13L20 21V36L5 28Z', 'n2') + ghP('M35 13L20 21V36L35 28Z', 'n3') + ghL('M20 5L35 13L20 21L5 13ZM20 21V36', 'k2', 1, .35),
+  // the fail cards (120 x 90): two cliffs and a gap, the animal at the edge
+  gap: () => ghR(0, 50, 44, 40, 4, 'g2') + ghR(0, 46, 44, 8, 3, 'g') + ghR(80, 50, 40, 40, 4, 'g2') + ghR(80, 46, 40, 8, 3, 'g') + ghR(44, 80, 36, 10, 0, 'b1', .8) +
+    ghL('M48 74Q54 70 60 74T72 74', 'b', 2.4, .8) + ghC(34, 34, 10, 'p2') + ghC(33, 33, 9, 'p') + ghC(36, 31, 1.6, 'k') + ghL('M62 30V58M55 51L62 58L69 51', 'r', 4) +
+    ghL('M50 20L74 44M74 20L50 44', 'r', 5, .9),
+  // a step too tall: the animal, a tall wall, an arrow up crossed out
+  high: () => ghR(0, 70, 120, 20, 3, 'g2') + ghR(0, 66, 120, 8, 3, 'g') + ghR(60, 20, 30, 50, 3, 'n2') + ghR(60, 20, 30, 7, 3, 'n1') + ghL('M60 45H90', 'n3', 1.4) +
+    ghC(32, 54, 10, 'p2') + ghC(31, 53, 9, 'p') + ghC(35, 51, 1.6, 'k') + ghL('M44 40V12M37 19L44 12L51 19', 'y2', 4) + ghL('M34 14L54 34M54 14L34 34', 'r', 5, .9),
+  // a sheep out through a gap in the rocks
+  out: () => ghR(0, 70, 120, 20, 3, 'g2') + ghR(8, 44, 26, 28, 5, 'e2') + ghR(76, 44, 36, 28, 5, 'e2') + ghR(8, 44, 26, 7, 4, 'e1') + ghR(76, 44, 36, 7, 4, 'e1') +
+    ghL('M28 76H88M80 69L88 76L80 83', 'r', 4) + ghC(56, 58, 11, 'w2') + ghC(55, 57, 10, 'w') + ghC(63, 55, 5, 'e2') + ghC(64, 54, 1.4, 'k'),
+  // a wall one block high: the sheep hops over it
+  low: () => ghR(0, 70, 120, 20, 3, 'g2') + ghR(48, 56, 24, 16, 3, 'n2') + ghR(48, 56, 24, 5, 3, 'n1') + ghL('M24 66Q60 0 96 66', 'r', 3, .9) + ghL('M90 56L96 66L86 64', 'r', 3, .9) +
+    ghC(60, 28, 11, 'w2') + ghC(59, 27, 10, 'w') + ghC(67, 25, 5, 'e2') + ghC(68, 24, 1.4, 'k'),
+};
+const bbcPic = (k, cls, vb) => `<svg class="art ${cls}" viewBox="${vb}" aria-hidden="true" focusable="false">${BBC_PIC[k]()}</svg>`;
+const BBC_WHYVB = '0 0 120 90';
+
+/* ---- the play screen's cards: the task (its kind, the two skill stars to aim for: the gem and the block count), Go! and the why ---- */
+function bbcTaskHtml(K) {
+  const k = K.L.k, Kd = BBC_KIND[k], b = bbcBits(K.id), on = m => (b & m ? ' on' : '');
+  return `<div class="bb-task bb-ctask" id="bbtask"><p class="bb-tt"><span class="bb-tm">${ico(Kd[1], 22)}${esc(Kd[0])}</span>` +
+    (BB_W2 ? `<span>${esc(BB_W2T[k])} ${esc(BB_W2T.rule)}</span>` : '') +
+    `<span class="bb-cst" aria-hidden="true"><i class="bb-cs2${on(2)}">${bbcPic('gem', 'bb-csti', '0 0 40 40')}</i>` +
+    `<i class="bb-cs3${on(4)}">${bbcPic('blk', 'bb-csti', '0 0 40 40')}<b>${K.par}</b></i></span></p></div>`;
+}
+const bbcGoHtml = () => `<button class="btn primary bb-cgo" id="bbcgo" aria-disabled="false">${ico('play', 30)}<span>Go!</span></button><div class="bb-why" id="bbwhy" hidden></div>`;
+
+/* ---- the menu's section: the four groups of challenges as picture cards (60-blocks.js bbMenu puts it under the hero) ---- */
+function bbcMenuHtml() {
+  bbcS();
+  const all = BBC_IDS.reduce((a, id) => a + bbcStars(id), 0);
+  const card = (id, i) => {
+    const ok = bbcOpen(id), sv = bbcStars(id), b = bbcBits(id), K = BBC_KIND[BBC_SPEC[id][0]], best = bbcBest(id);
+    return `<button class="bb-bp bb-cx${ok ? '' : ' lock'}${sv ? ' done' : ''}" data-cx="${id}" aria-label="${esc((i % BBC_PER + 1) + '. ' + K[0] + (ok ? ', ' + sv + ' of 3 stars' : ', locked'))}">` +
+      `<span class="bb-bpic"><canvas width="200" height="150" data-cxc="${id}" aria-hidden="true"></canvas>${ok ? '' : `<span class="bb-lk">${ico('lock', 26)}</span>`}</span>` +
+      `<span class="bb-bpn">${i % BBC_PER + 1}. ${esc(K[0])}</span><span class="bb-bm" aria-hidden="true">${ico(K[1], 18)}` +
+      `<i class="bb-cxg${b & 2 ? ' on' : ''}">${bbcPic('gem', 'bb-cxi', '0 0 40 40')}</i><i class="bb-cxg${b & 4 ? ' on' : ''}">${bbcPic('blk', 'bb-cxi', '0 0 40 40')}</i></span>` +
+      (ok ? `<span class="bb-bps">${UI.stars(sv, 3, 20)}${best ? `<span>${best} blocks</span>` : ''}</span>` : '') + '</button>';
+  };
+  const grp = (c, g) => {
+    const open = bbcGOpen(g), n = bbcDone(g), ids = BBC_IDS.slice(g * BBC_PER, g * BBC_PER + BBC_PER);
+    return `<div class="bb-chap bb-cchap s-${c.id}${open ? '' : ' lock'}" data-cxg="${g}"><h3 class="bb-chh"><span class="bb-chi">${ico(open ? c.ico : 'lock', 24)}</span>` +
+      `<span class="bb-cht"><b>${esc(c.n)}</b></span><span class="bb-chn">${n}/${BBC_PER}</span></h3>` +
+      `<div class="bb-bpg">${ids.map((id, j) => card(id, g * BBC_PER + j)).join('')}</div></div>`;
+  };
+  return `<section class="bb-sec bb-csec"><h2>${ico('target', 28)}<span>Challenge</span><span class="bb-sc" aria-label="${all} of ${BBC_IDS.length * 3} stars">${ico('star', 20, 'ic-star')}${all}/${BBC_IDS.length * 3}</span></h2>` +
+    BB_CHS.slice(0, BBC_NG).map(grp).join('') + '</section>';
+}
+// the cards' taps and pictures (jobs: the menu draws one picture a frame)
+function bbcMenuWire(jobs) {
+  for (const b of $$('[data-cx]')) b.onclick = () => {
+    const id = b.dataset.cx;
+    if (!bbcOpen(id)) { SFX.wrong(); anim(b, 'sad'); return; }
+    if (ptLeft() <= 0) { SFX.wrong(); fbSay(ptWhyNot(), 'warn long', 3000); return; }
+    SFX.whoosh();
+    blockBuilder('c:' + id);
+  };
+  for (const c of $$('[data-cxc]')) jobs.push(() => bbcMini(c, c.dataset.cxc));
+  for (let g = 0; g < BBC_NG; g++) { // each group's row starts at its next challenge
+    const nx = BBC_IDS.find((id, i) => Math.floor(i / BBC_PER) == g && bbcOpen(id) && !bbcBits(id)), card = nx && nx != BBC_IDS[g * BBC_PER] && $(`[data-cx="${nx}"]`);
+    if (card && card.parentNode) card.parentNode.scrollLeft = Math.max(0, card.offsetLeft - card.parentNode.offsetLeft - 24);
+  }
+}
+// a challenge's picture: its ground, the animals' spot, the goal and the gem marked
+function bbcMini(cv, id) {
+  const L = bbcGen(id, bbcGv()), cells = [], [x0, y0, x1, y1] = L.zone;
+  for (let n = 0; n < L.w.length; n++) { const v = L.w[n], x = n % BW, y = Math.floor(n / BW) % BD; if (v && x >= x0 - 1 && x <= x1 + 1 && y >= y0 - 1 && y <= y1 + 1) cells.push([x, y, Math.floor(n / (BW * BD)), v]); }
+  bbMini(cv, cells, { after: (E, x) => { for (const [k, q] of [[L.k == 'climb' ? 'star' : '', L.goal], ['gem', L.k == 'pen' ? null : L.gem]]) if (k && q) bbcStamp(x, k, E.proj(q[0] + .5, q[1] + .5, q[2] + .5), E.a() * 1.1); } });
+}
+
+/* ---- the canvas pictures of the scene (made once per kind and size, then stamped) ---- */
+const BBC_SPR = {};
+function bbcSprite(k, px) {
+  const key = k + px;
+  if (BBC_SPR[key]) return BBC_SPR[key];
+  const c = bbCanvas(px), x = c.getContext('2d'), s = px / 40;
+  x.scale(s, s);
+  const P = (d, t, a = 1) => { x.globalAlpha = a; x.fillStyle = bbCol(t); x.fill(new Path2D(d)); };
+  if (k == 'star') {
+    P('M20 2L25.4 13.6L38 15L28.6 23.6L31.4 36L20 29.6L8.6 36L11.4 23.6L2 15L14.6 13.6Z', 'orange');
+    P('M20 5.4L24.4 15L34.6 16.2L27 23.2L29.2 33.2L20 28L10.8 33.2L13 23.2L5.4 16.2L15.6 15Z', 'yellow');
+    P('M12 15.6L15.6 15L20 5.4L18.4 15.8Z', 'white', .55);
+  } else {
+    P('M7 15L13.6 5H26.4L33 15L20 35Z', 'blue-2');
+    P('M8.6 15L14.4 6.6H25.6L31.4 15L20 32.6Z', 'aqua');
+    P('M8.6 15H31.4L20 32.6Z', 'blue-1', .7);
+    P('M14.4 6.6L17 15H23L25.6 6.6Z', 'white', .55);
+  }
+  x.globalAlpha = 1;
+  return (BBC_SPR[key] = c);
+}
+const bbcStamp = (x, k, p, sz) => { x.drawImage(bbcSprite(k, Math.max(32, Math.min(160, Math.round(sz / 16) * 16))), p[0] - sz / 2, p[1] - sz / 2, sz, sz); };
+
+/* ---- the play screen's part (blockBuilder in 60-blocks.js makes it with the scene's own helpers) ----
+   K: {L, lean, gem, par, budget}; api: {x (the overlay canvas), outline(i, j, k, fill, stroke, solid, lw), say(t, kind, ms), hint(sel), after(), dpr()} */
+function bbcPlay(E, K, api) {
+  const L = K.L, A = BBC_AS[K.as], id = L.id, P = { fails: 0, tests: 0, hints: 0, test: null, fail: null, no: null, got: 0, won: 0 };
+  E.chal = K;
+  E.side = false;
+  E.tool = 'build';
+  E.sel = L.blk;
+  // the view opens on the challenge's area, close enough to tap
+  E.home = () => {
+    const [x0, y0, x1, y1] = L.zone, wx = x1 - x0 + 1, wy = y1 - y0 + 1, hz = Math.max(L.goal ? L.goal[2] : 3, L.gem ? L.gem[2] : 3) + 1;
+    const fit = Math.min(.9 * E.W / (wx + wy), .78 * E.H / ((wx + wy) / 2 + hz));
+    E.F = [(x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2, hz / 2];
+    E.zoom = Math.max(24 * E.dpr, Math.min(fit, 46 * E.dpr)) / E.a0;
+    E.clamp();
+  };
+  // the walkers: small models that stand still until Go!
+  const put = () => { E.animals = L.who.map(([x, y, z, k], i) => ({ k, x, y, z, fx: x, fy: y, fz: z, tx: x, ty: y, tz: z, hop: 1, t: 1, dir: 1, ph: i * 1.7, scr: 1 })); };
+  put();
+  const left = () => K.budget - bbcUsed(E.w, L);
+  P.left = left;
+  // can these cells be built (inside the area, not on a marked spot, and blocks left)?
+  P.can = cells => {
+    if (P.test) return { kind: 'none' };
+    const bad = cells.find(([a, b, z]) => !bbcFree(L, E.w, a, b, z));
+    if (bad) return { kind: 'cno', at: bad.slice(0, 3) };
+    if (cells.length > left()) return { kind: 'cnone' };
+    return null;
+  };
+  const tap0 = E.tap;
+  P.tap = (px, py) => {
+    if (P.test) return { kind: 'none' };
+    if (E.tool == 'break') { // only the child's own blocks can be taken back
+      const h = E.hit(px, py, q => !q.ghost);
+      if (!h) return { kind: 'none' };
+      const n = bbI(h.i, h.j, h.k);
+      if (!E.w[n] || E.w[n] == L.w[n]) return { kind: 'cno', at: [h.i, h.j, h.k], lock: 1 };
+      return tap0(px, py);
+    }
+    const t = E.target(px, py);
+    if (!t || t.high) return tap0(px, py);
+    const no = P.can([[t.i, t.j, t.k]]);
+    return no || tap0(px, py);
+  };
+  E.tap = P.tap;
+  // the chip: blocks left (red when there are none)
+  P.chip = () => {
+    const n = left(), c = $('#bbcl'), b = $('#bbcln');
+    if (b) b.textContent = String(n);
+    if (c) { c.setAttribute('aria-label', n + ' blocks'); c.classList.toggle('none', n <= 0); }
+    const g = $('#bbcgo');
+    if (g) g.setAttribute('aria-disabled', P.test ? 'true' : 'false');
+  };
+  P.changed = () => { P.fail = null; const y = $('#bbwhy'); if (y) y.hidden = true; P.chip(); };
+  // a refused tap: the spot pulses red; out of blocks the chip shakes and Break shines
+  P.result = r => {
+    if (r.kind == 'cno') { SFX.wrong(); P.no = { at: r.at, t: performance.now() }; return true; }
+    if (r.kind == 'cnone') {
+      SFX.wrong();
+      const c = $('#bbcl');
+      anim(c, 'sad');
+      api.hint('#bbm-break');
+      if (BB_W2) api.say(BB_W2T.none, 'try', 2400);
+      return true;
+    }
+    return false;
+  };
+  /* Go!: the test, played out. The walkers follow the way the test found (one behind the other), the gem sparkles when taken;
+     then a pass ends the challenge, a fail shows where and why and the walkers go back */
+  P.go = () => {
+    if (P.test || P.won) return;
+    const r = bbcCheck(E.w, L), now = performance.now(), calm = bbCalm();
+    P.tests++;
+    P.fail = null;
+    const y = $('#bbwhy');
+    if (y) y.hidden = true;
+    const q = r.paths.map((p, i) => { const s = p ? p.slice(1) : wander(i); return { p: s, all: [L.who[i].slice(0, 3)].concat(s), d: L.k == 'cross' ? i * .75 : 0 }; });
+    P.test = { r, t0: now, q, back: 0 };
+    SFX.whoosh();
+    if (calm) for (const [i, an] of E.animals.entries()) { const p = q[i].p; if (p.length) { const e = p[p.length - 1]; Object.assign(an, { x: e[0], y: e[1], z: e[2], fx: e[0], fy: e[1], fz: e[2], tx: e[0], ty: e[1], tz: e[2], hop: 1 }); q[i].p = []; } }
+    P.chip();
+  };
+  // a sheep that stays in walks a few steps about the pen (cosmetic: the way back and forth to a column next to it)
+  const wander = i => {
+    if (L.k != 'pen') return [];
+    const Z = bbcStands(E.w, L), [x, y] = L.who[i], o = [];
+    let c = [x, y];
+    for (let s = 0; s < 4; s++) {
+      const nb = BBC_D4.map(([dx, dy]) => [c[0] + dx, c[1] + dy]).filter(([a, b]) => a > 0 && b > 0 && a < BW - 1 && b < BD - 1 && Z[bbcCol(a, b)] == 1);
+      if (!nb.length) break;
+      c = nb[(i * 3 + s * 7) % nb.length];
+      o.push([c[0], c[1], 1]);
+    }
+    return o;
+  };
+  // one frame of the test: each walker takes its next step when it has landed
+  P.step = (dt, now) => {
+    const T = P.test;
+    if (!T) return;
+    const t = (now - T.t0) / 1000;
+    let busy = false;
+    E.animals.forEach((an, i) => {
+      const q = T.q[i];
+      if (!q) return;
+      if (an.hop < 1) { busy = true; return; }
+      if (!q.p.length || t < q.d) { if (q.p.length) busy = true; return; }
+      const [x, y, z] = q.p.shift(), p0 = E.proj(an.x + .5, an.y + .5, an.z), p1 = E.proj(x + .5, y + .5, z);
+      Object.assign(an, { fx: an.x, fy: an.y, fz: an.z, tx: x, ty: y, tz: z, hop: 0, dir: Math.abs(p1[0] - p0[0]) > 1 ? Math.sign(p1[0] - p0[0]) : an.dir });
+      if (!T.back && L.gem && L.k != 'pen' && x == L.gem[0] && y == L.gem[1] && z == L.gem[2] && !P.got) { P.got = 1; api.burst(L.gem, 'gem'); }
+      busy = true;
+    });
+    if (busy) return;
+    if (T.back) { P.test = null; P.got = 0; P.chip(); return; }
+    if (T.done) return;
+    T.done = 1;
+    if (T.r.ok) { P.won = 1; api.win(T.r); return; }
+    // the fail: where and why, in the scene and on the card; the walkers then go back to where they started
+    P.fails++;
+    bbcAsNote(id, false, false);
+    save();
+    P.fail = { at: T.r.fail.at, why: T.r.fail.why, t: now };
+    [7, 4, 0].forEach((d, k) => tone(NOTE(72 + d), .16, k * .12, 'triangle', .05));
+    const y = $('#bbwhy');
+    if (y) {
+      y.innerHTML = bbcPic(P.fail.why, 'bb-whyi', BBC_WHYVB) + (BB_W2 ? `<b>${esc(BB_W2T[P.fail.why])}</b>` : '');
+      y.className = 'bb-why k-' + P.fail.why;
+      y.hidden = false;
+    }
+    if (A.hint && P.fails >= A.hn && P.hints < A.hint) P.hints++;
+    setTimeout(() => {
+      if (BB !== E || P.test !== T) return;
+      T.back = 1;
+      E.animals.forEach((an, i) => {
+        const home = L.who[i], q = T.q[i];
+        if (bbCalm() || !q) { Object.assign(an, { x: home[0], y: home[1], z: home[2], fx: home[0], fy: home[1], fz: home[2], tx: home[0], ty: home[1], tz: home[2], hop: 1 }); if (q) q.p = []; }
+        else { q.p = q.all.slice(0, -1).reverse(); q.d = 0; }
+      });
+      T.t0 = performance.now();
+    }, bbCalm() ? 0 : 1500);
+  };
+  // the see-through blocks of help: the first blocks of the cheapest build that are not built yet
+  const hints = () => {
+    if (!P.hints) return [];
+    return K.lean.cells.slice(0, P.hints).filter(c => !bbSolid(E.get(c[0], c[1], c[2]))); // (the same few: help never shows the whole build)
+  };
+  // the overlay: the star and the gem, the column at fault, a refused spot, the help's see-through blocks
+  P.draw = now => {
+    const x = api.x(), a = E.a(), calm = bbCalm(), bob = calm ? 0 : Math.sin(now / 420) * .08;
+    for (const [k, q] of [['star', L.k == 'climb' ? L.goal : null], ['gem', L.k == 'pen' ? null : L.gem]]) {
+      if (!q || (k == 'gem' && P.got) || (k == 'star' && P.won)) continue;
+      bbcStamp(x, k, E.proj(q[0] + .5, q[1] + .5, q[2] + .45 + bob), a * (k == 'star' ? 1.15 : .9));
+    }
+    if (L.k == 'pen' && P.test && P.test.r.gem && !P.test.back) { const q = L.fl; bbcStamp(x, 'gem', E.proj(q[0] + .5, q[1] + .5, q[2] + 1.2 + bob), a * .7); }
+    for (const c of hints()) {
+      api.outline(c[0], c[1], c[2], bbA('white', .32), null, true);
+      x.setLineDash([a * .18, a * .1]);
+      api.outline(c[0], c[1], c[2], null, bbCol('white'), false, Math.max(1.5, a * .05));
+      x.setLineDash([]);
+    }
+    if (P.fail) {
+      const u = calm ? 1 : .55 + .45 * Math.sin((now - P.fail.t) / 160), [i, j, k] = P.fail.at;
+      x.globalAlpha = .4 + .4 * u;
+      api.outline(i, j, k, bbA('red', .35), bbCol('red'), false, Math.max(3, a * .1));
+      x.globalAlpha = 1;
+    }
+    if (P.no && now - P.no.t < 700) {
+      const [i, j, k] = P.no.at;
+      x.globalAlpha = 1 - (now - P.no.t) / 700;
+      api.outline(i, j, k, bbA('red', .25), bbCol('red'), false, Math.max(2, a * .07));
+      x.globalAlpha = 1;
+    }
+  };
+  P.quit = () => { if (!P.won && P.tests) save(); };
+  return P;
+}
+
+/* ---- a passed challenge: stars by skill kept for good, the fewest blocks kept, coins for new stars, what opened ---- */
+function bbcWin(K, r) {
+  const L = K.L, id = L.id, b = bbcS(), bits = bbcRate(r, K.par), old = bbcBits(id), before = [0, 1, 2, 3].map(bbcGOpen), first = (BB && BB.chp && BB.chp.tests) == 1;
+  const nb = old | bits, cx = b.cx = b.cx || {}, cb = b.cb = b.cb || {}, bk = L.gv ? id + '~' + L.gv : id, best0 = cb[bk] || 0;
+  cx[id] = nb;
+  if (!best0 || r.n < best0) cb[bk] = r.n;
+  bbcAsNote(id, true, first);
+  const coins = Math.max(0, bbcBitsN(nb) - bbcBitsN(old)) * 3 + 1;
+  S.coins += coins;
+  save();
+  SFX.fanfare();
+  if (S.voice) say(bbcBitsN(bits) == 3 ? 'Perfect build! Three stars!' : 'You built it!');
+  const lines = [];
+  BB_CHS.slice(0, BBC_NG).forEach((c, g) => { if (!before[g] && bbcGOpen(g)) lines.push(['map', `${esc(c.n)} is open!`]); });
+  const i = BBC_IDS.indexOf(id), nx = BBC_IDS.find((q, j) => j > i && bbcOpen(q) && !bbcBits(q));
+  if (nx && !lines.length) lines.push(['go', `Next: ${esc(bbcName(nx))}`]);
+  if (BB_W2 && best0 && r.n < best0) lines.unshift(['trophy', esc(BB_W2T.best)]);
+  let pic = '';
+  try {
+    const c = bbCanvas(360, 240), [x0, y0, x1, y1] = L.zone, cells = [];
+    for (let n = 0; n < BB.w.length; n++) { const v = BB.w[n], x = n % BW, y = Math.floor(n / BW) % BD; if (v && x >= x0 && x <= x1 && y >= y0 && y <= y1) cells.push([x, y, Math.floor(n / (BW * BD)), v]); }
+    bbMini(c, cells);
+    pic = `<img class="bb-epic" src="${c.toDataURL()}" alt="${esc(bbcName(id))}">`;
+  } catch (e) { pic = ''; }
+  const on = k => (bits & k ? ' on' : ''), row = `<div class="bb-csr" aria-hidden="true"><span class="bb-csr1${on(1)}">${ico('check', 26)}</span>` +
+    `<span class="bb-csr2${on(2)}">${bbcPic('gem', 'bb-csri', '0 0 40 40')}</span><span class="bb-csr3${on(4)}">${bbcPic('blk', 'bb-csri', '0 0 40 40')}<b>${K.par}</b></span></div>`;
+  const o = GH.end('blocks', { win: true, title: 'Nice building!', stars: bbcBitsN(bits), pic: pic || undefined, extra: row,
+    stats: [[String(r.n), 'blocks', 'blocks'], ['+' + coins, 'coins', 'coin']], lines,
+    btns: NAV.end3({ again: 'bbre', next: nx ? 'bbnx' : '', home: 'bbls' }) });
+  const go = f => { o.remove(); f(); };
+  if (o.querySelector('#bbnx')) o.querySelector('#bbnx').onclick = () => go(() => blockBuilder('c:' + nx));
+  o.querySelector('#bbre').onclick = () => go(() => blockBuilder('c:' + id));
+  o.querySelector('#bbls').onclick = () => go(() => { gtStop(); home(); });
+  return o;
+}
+
+var GAMES3_VER='v216'; // last line: the whole file ran (checked by dataReady() before the app starts)

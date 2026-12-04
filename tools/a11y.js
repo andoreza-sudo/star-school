@@ -592,6 +592,13 @@ const SCREENS = {
   },
   // G-01b: a picture build (the task card with its picture button) and the menu with a gallery picture and every chapter open
   'blocks-pic': { run: ev(() => { gtime(); for (let i = 0; i < 16; i++) bbBP()[BBP[i].id] = 2; blockBuilder(16); }), main: '.bb-pal button', sheet: pauseSheet },
+  // HERO-BB-PLAY: a challenge (the task card with its two skill marks, the blocks-left chip, Go!), a failed test (the why card),
+  // a passed one (the end card with the three skill marks) and the menu with some challenges won
+  'blocks-chal': { run: ev(() => { gtime(); blockBuilder('c:m2'); }), main: '#bbcgo', sheet: pauseSheet },
+  'blocks-chal-fail': { run: async p => { await p.evaluate(() => { gtime(); blockBuilder('c:m2'); }); await p.waitForTimeout(400); await p.evaluate(() => BB.chp.go()); await p.waitForTimeout(6000); }, main: '#bbcgo' },
+  'blocks-chal-end': { run: async p => { await p.evaluate(() => { gtime(); blockBuilder('c:m1'); }); await p.waitForTimeout(400);
+    await p.evaluate(() => { for (const [x, y, z, v] of BB.chal.gem.cells) BB.w[bbI(x, y, z)] = v; BB.chp.changed(); BB.chp.go(); }); await p.waitForTimeout(9000); } },
+  'blocks-chal-menu': { run: ev(() => { gtime(); const b = bbS(); b.cx = { m1: 7, m2: 3, m3: 1, m4: 5, m5: 7, b1: 1 }; b.cb = { m1: 3, m2: 6 }; bbMenu(); setTimeout(() => document.querySelector('.bb-csec').scrollIntoView(), 50); }) },
   'blocks-journey': { run: ev(() => { gtime(); for (let i = 0; i < 20; i++) bbBP()[BBP[i].id] = 3; const g = bbGal(); if (!g.length) g.push({ n: 'My Island', d: bbPack(bbGen('island', 7)), t: today() }); bbMenu(); }) },
   'rally-menu': { run: ev(() => { rlSave(); rlMenu(); }) },
   'rally-garage': { run: ev(() => { rlSave(); rlGarage({ k: 'paint', id: 'b' }); }) },

@@ -202,6 +202,34 @@
 .bb-epic2{display:grid;place-items:center;width:100%;height:100%}
 .bb-epic2 .gh-face{height:90%;width:auto}
 
+/* HERO-BB-PLAY: a challenge (61d-bb-play.js). The task card bottom left with the two skill stars to aim for (the gem, the block
+   count); the big Go! button bottom right; the why of a failed test as a picture card at the top; the blocks-left chip turns
+   red when it is empty and wobbles (the shared .sad) when a tap finds none. The challenge menu's cards carry the same two marks, lit when won. */
+.bb-cst{display:flex;gap:6px;margin-top:2px}
+.bb-cst i,.bb-cxg,.bb-csr span{position:relative;display:inline-flex;align-items:center;gap:2px;font-style:normal;opacity:.45}
+.bb-cst i.on,.bb-cxg.on,.bb-csr span.on{opacity:1}
+.bb-csti{width:28px;height:28px}
+.bb-cst b,.bb-csr b{font-family:var(--font-display);font-size:var(--fs-2);color:var(--ink)}
+.bb-cxi{width:18px;height:18px}
+.bb-cxg{opacity:.4}
+.bb-cv .btn.bb-cgo{position:absolute;right:var(--s-2);bottom:var(--s-2);z-index:3;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-width:132px;min-height:72px;padding:0 var(--s-4);border:0;border-radius:var(--r-btn);font-family:var(--font-display);font-size:var(--fs-4);font-weight:700}
+.bb-cv .bb-cgo .ic{width:30px;height:30px}
+.bb-cgo[aria-disabled="true"]{opacity:.6}
+.bb-why{position:absolute;left:50%;top:var(--s-2);z-index:3;display:flex;align-items:center;gap:var(--s-2);max-width:calc(100% - 176px);padding:6px 12px;
+  border-radius:var(--r-card);background:var(--surface);color:var(--ink);box-shadow:var(--shadow),inset 0 0 0 3px var(--danger);transform:translateX(-50%);
+  font-size:var(--fs-2);line-height:1.25;pointer-events:none}
+.bb-why[hidden]{display:none}
+.bb-whyi{flex:none;width:140px;height:105px}
+.bb-cleft.none{background:var(--try-tint);color:var(--try-ink);box-shadow:inset 0 0 0 3px var(--danger)}
+.bb-csr{display:flex;justify-content:center;gap:var(--s-3);margin:var(--s-1) 0}
+.bb-csr span{width:48px;height:48px;justify-content:center;border-radius:50%;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}
+.bb-csr span.on{background:var(--good-tint);box-shadow:inset 0 0 0 3px var(--good)}
+.bb-csr .ic{color:var(--good-ink)}
+.bb-csri{width:32px;height:32px}
+.bb-csr b{position:absolute;right:-6px;bottom:-6px;min-width:22px;padding:0 4px;border-radius:var(--r-pill);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line);text-align:center}
+.bb-isch .bb-msg{top:auto;bottom:96px}
+.bb-isch .bb-task{max-width:calc(100% - 156px)}
 /* HERO-BB: the sky behind the scene. Day: the chapter's two scene tokens with a deeper tone at the top, a soft sun with a slow
    glow, five clouds. Night: a layer that fades in (stars and a moon). Nothing here moves by itself (no keyframes: DS 8.1): the
    game's frame loop drifts the clouds and breathes the glow and the stars (BBH.skyTick, transform and opacity only), and leaves
@@ -289,4 +317,8 @@
   [id="bbzi"],.bb-isbp [id="bbzi"]{left:calc(50% + 4px);right:auto}
   .bb-task,.bb-pj,.bb-tip{bottom:80px}
   .bb-isbp .bb-msg{max-width:calc(100% - 16px)}
+  /* HERO-BB-PLAY: a challenge's Go! sits above the camera row, beside the task card */
+  .bb-isch .btn.bb-cgo{bottom:80px;min-width:112px;min-height:64px}
+  .bb-isch .bb-msg{bottom:160px}
+  .bb-whyi{width:104px;height:78px}
 }
