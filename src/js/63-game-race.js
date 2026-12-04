@@ -339,6 +339,7 @@ function rlS() {
   // G-MOVES fields (absent in older saves): mv (1 once the Drift card was seen), bs (champion races: {cupId: {n, w}})
   if (r.mv !== 1) delete r.mv;
   r.bs = GH.bossRec(r.bs, k => RL_CUPS.some((c, i) => i < RL_CHAMP.length && c.id === k));
+  if (typeof rlPlayS == 'function') rlPlayS(r); // HERO-RALLY-PLAY fields (absent in older saves): sk, asu, asf
   return r;
 }
 // the hub and the tests read without creating S.rally
@@ -1229,6 +1230,7 @@ function rlNew(tid, o = {}) {
     st.gh = rlGhostIn(o.ghost);
   }
   if (st.quiz) st.q = rlGateQ(st);
+  if (o.as != null && typeof rlPlayNew == 'function') rlPlayNew(st, o); // HERO-RALLY-PLAY: a help level given: the rules of 63d-rally-play.js
   return st;
 }
 const rlLap = (st, d) => Math.max(1, Math.floor((d - RL_START * RL_SEG) / st.T.L) + 1);
@@ -1273,7 +1275,7 @@ function rlCrash(st, car, why, sev = 0) {
   }
   const bonk = why == 'bonk';
   let dur = easy ? (bonk ? .5 : .75) : (bonk ? .65 : .95 + .6 * Math.min(1, sev));
-  if (me) dur *= (1 - .15 * st.up.bumper) * (easy ? 1 + RL_EASY_LOOSE.spin * (1 - st.help) : 1); // G-FEEL1: longer in later cups
+  if (me) dur *= (1 - .15 * st.up.bumper) * (st.np ? st.np.A.spin : easy ? 1 + RL_EASY_LOOSE.spin * (1 - st.help) : 1); // G-FEEL1: longer in later cups (HERO-RALLY-PLAY: by help level)
   car.spin = car.spinD = dur;
   car.v *= easy ? .6 : bonk ? .55 : .42;
   car.hits = (car.hits || 0) + 1;
@@ -1304,7 +1306,7 @@ function rlWall(st, car, side, at, vin) {
 }
 // did a car at x hit a cone, a rolling thing or an animal while moving from d0 to d1? (the Easy hit box is a little smaller)
 function rlHits(st, car, d0, d1) {
-  const T = st.T, L = T.L, me = car === st.P, k = st.mode == 'easy' ? (me ? 1 - .22 * st.help : .78) : 1; // G-FEEL1: the player's smaller box grows back in later cups
+  const T = st.T, L = T.L, me = car === st.P, k = st.np ? (me ? st.np.A.box : .9) : st.mode == 'easy' ? (me ? 1 - .22 * st.help : .78) : 1; // G-FEEL1: the player's smaller box grows back in later cups (HERO-RALLY-PLAY: by help level)
   const s0 = Math.floor(d0 / RL_SEG), s1 = Math.floor(d1 / RL_SEG);
   for (let s = s0; s <= s1; s++) {
     const seg = rlMod(s, T.n), oa = T.obAt[seg], ma = T.mvAt[seg];
@@ -1347,7 +1349,7 @@ function rlLook(st, c) {
     if (T.sfAt[seg]) for (const [x0, x1, k] of T.sfAt[seg]) if (x1 - x0 < 1.2) xs.push([(x0 + x1) / 2, 's' + seg + k]);
     for (const [x, key] of xs) {
       if (Math.abs(x - c.tx) > .34) continue;
-      if (c.miss[key] == null) c.miss[key] = st.rnd() < (st.mode == 'easy' ? RL_EASY_LOOSE.miss + (CU.miss - RL_EASY_LOOSE.miss) * st.help : CU.miss);
+      if (c.miss[key] == null) c.miss[key] = st.rnd() < (st.np ? RL_RMISS : st.mode == 'easy' ? RL_EASY_LOOSE.miss + (CU.miss - RL_EASY_LOOSE.miss) * st.help : CU.miss);
       if (c.miss[key]) continue;
       const w = Math.max(.6, T.rw[seg]), alt = [-.5, 0, .5].map(v => v * w).filter(v => Math.abs(v - x) > .38);
       if (alt.length) c.tx = alt.reduce((b, v) => (Math.abs(v - c.x) < Math.abs(b - c.x) ? v : b));
@@ -1356,6 +1358,7 @@ function rlLook(st, c) {
   }
 }
 function rlStep(st, inp = {}) {
+  if (st.np) return rlStep2(st, inp); // HERO-RALLY-PLAY (63d-rally-play.js)
   const dt = RL_DT, P = st.P, T = st.T, L = T.L, easy = st.mode == 'easy', U = st.up, n = T.n;
   if (st.done) return;
   if (st.cd > 0) {
@@ -1911,8 +1914,9 @@ function rlFx(R) {
   F.t = now;
   dt = dt > 0 ? Math.min(.1, dt) : 0;
   if (R.paused || (typeof GH != 'undefined' && GH.held)) {
-    // the race waits: the kart at rest, the view as it is without a zoom
-    F.sy = F.vy = F.ro = F.vr = F.zb = F.bump = 0;
+    // the race waits: the kart at rest, the view as it is without a zoom (HERO-RALLY-PLAY, GL-02: and no wind streaks, which were left
+    // where the last frame had them, over the car)
+    F.sy = F.vy = F.ro = F.vr = F.zb = F.bump = F.wind = 0;
     F.zf = 1; F.shx = F.shy = 0;
     return F;
   }
@@ -3122,7 +3126,8 @@ function rlRace(tid, o = {}) {
   const quiz = rlGatesOn() && !trial; // G-FEEL2: on by default from 1st grade; the child's own due number facts first
   const st = rlNew(tid, { mode, quiz, facts: quiz ? rlGateFacts() : [], grade: S.grade, seed, up: r.upg, trial, ghost: trial ? r.ghost[tid] : null,
     tier: cup ? cup.tier : null, wx: cup ? cup.races[r.cup.i][1] : twist ? twist.wx : ch != null ? RL_CUPS[ch].races[2][1] : rlNum(r.races, 0, 1e7) ? null : rlPl(t.place).wx[0],
-    champ: ch != null ? { i: ch, n: rlNum(rlChampRec(ch, r).n, 0, 999) } : null, drift });
+    champ: ch != null ? { i: ch, n: rlNum(rlChampRec(ch, r).n, 0, 999) } : null, drift,
+    ...(typeof rlPlayNew == 'function' ? { as: rlAsLevel(r), gv: rlGv() } : {}) }); // HERO-RALLY-PLAY: the help level and the grade's road
   const wxn = st.W.name, sub = (cup ? `${cup.name} ${r.cup.i + 1}/3: ` : trial ? 'Time trial: ' : twist ? "Today's twist: " :
     ch != null ? `Champion race with ${RL_RIVALS.find(v => v.id === RL_CHAMP[ch][0]).name}: ` : '') + t.name + (wxn ? ', ' + wxn : '');
   view(`${GH.top('rally', { play: true, hud: true, sub, chips: (trial ? `<span class="stat rl-pos" id="rlpos" aria-label="Lap time">${ico('timer', 32)}<b>0:00.0</b></span>` :
@@ -3261,6 +3266,7 @@ function rlEvents() {
   }
   for (const [k, a, b] of st.ev) {
     rlPetEv(RL, k); // HERO-RALLY: the pet at the wheel shows it too
+    if (st.np) rlPlayEv(RL, k, a); // HERO-RALLY-PLAY: a mistake's picture, the Drift button's charge
     if (k == 'go') {
       rlMsg('Go!', 900, 'big');
       RL_STING.go();
@@ -3322,6 +3328,7 @@ function rlEvents() {
     }
   }
   st.ev.length = 0;
+  if (st.np) rlPlayHud(RL);
   const set = (id, v) => {
     if (RL.chips[id] === v) return;
     RL.chips[id] = v;
@@ -3387,10 +3394,22 @@ function rlFinish() {
     stats = [[b ? rlTime(b.ms) : '-', 'best lap', 'timer'], [rlTime(ms), 'time', 'replay'], ['+' + pay, 'sparkles', 'sparkle']];
     lines.push(['car', rec ? 'Your ghost will race you next time: that is this lap.' : `Your ghost's lap is ${rlTime(old)}. Try again to beat it!`]);
   } else {
-    n = rlStarsFor(P.place);
+    // HERO-RALLY-PLAY: stars by skill (the podium, a clean race, the clock; kept for good as bits) and Auto's help; races record
+    // their laps too (the best lap and its ghost); the old rules (no st.np): a star for finishing, one for the podium, one for a win
+    const bits = st.np ? rlRate(st) : 0;
+    n = st.np ? rlBits(bits) : rlStarsFor(P.place);
     rec = !had || ms < had;
     if (rec) r.best[tid] = ms;
-    r.stars[tid] = Math.max(r.stars[tid] || 0, n);
+    if (st.np) {
+      r.sk = rlObj(r.sk);
+      r.sk[tid] = rlNum(r.sk[tid], 0, 7) | bits;
+      r.stars[tid] = Math.max(r.stars[tid] || 0, rlBits(r.sk[tid]));
+      rlAsNote(r, st);
+      const b = st.rec && st.rec.best;
+      if (b && (!r.lap[tid] || b.ms < r.lap[tid])) { r.lap[tid] = b.ms; r.ghost[tid] = { ms: b.ms, g: b.g }; }
+      extra = rlPlayCard(st);
+      if (P.place > 3 && RALLY_W2) lines.push(['trophy', rlW('pod')]);
+    } else r.stars[tid] = Math.max(r.stars[tid] || 0, n);
     pay = rlPay(P.spk, P.place);
     title = P.place == 1 ? 'You won!' : P.place <= 3 ? rlOrd(P.place) + ' place!' : 'You finished the race!';
     tag = rec && had ? 'New best time!' : '';
@@ -3400,7 +3419,7 @@ function rlFinish() {
   let final = false, rank = 0;
   if (cup && r.cup && r.cup.id === cup.id) {
     rlCupAdd(r.cup.pts, order);
-    extra = `<p class="rl-sth">${esc(cup.name)} after race ${r.cup.i + 1} of 3</p>` + rlStandHTML(r.cup.pts, order, r.paint);
+    extra += `<p class="rl-sth">${esc(cup.name)} after race ${r.cup.i + 1} of 3</p>` + rlStandHTML(r.cup.pts, order, r.paint);
     r.cup.i++;
     if (r.cup.i >= 3) {
       final = true;
@@ -3431,7 +3450,8 @@ function rlFinish() {
   for (const b of RL_BODIES) if (rlBodyOpen(b[0], r) && !bodies.includes(b[0])) lines.push(['car', `New car in the garage: ${esc(b[1])}!`]);
   if (rlT2Open(r) && !t2) lines.push(['palette', 'Garage level 2 is open: body kits, wheels, horns and trails!']);
   if (!trial && P.hits) lines.push(['replay', `${P.hits} ${P.hits == 1 ? 'spin' : 'spins'} this race. ${P.hits > 2 ? 'Steer round the cones, rails and animals to go faster!' : ''}`]);
-  if (!trial && P.place > 3 && !cup) lines.push(['hint', st.mode == 'pro' ? 'Tip: drift through the bends, then let go to zoom.' : 'Tip: drive over the orange pads and grab the stars to zoom past.']);
+  if (!trial && P.place > 3 && !cup && !st.np) // HERO-RALLY-PLAY: the new card shows where the time went instead
+    lines.push(['hint', st.mode == 'pro' ? 'Tip: drift through the bends, then let go to zoom.' : 'Tip: drive over the orange pads and grab the stars to zoom past.']);
   const time = ptLeft() > 0, nextC = cup && !final;
   const next = RL_ALL[RL_ALL.indexOf(tid) + 1], nextOk = !cup && !trial && !twist && next && rlTrackOpen(next, r) && !r.stars[next];
   const o = GH.end('rally', { win, title, stars: n, tag, pic: pic || undefined, stats, lines, extra,
