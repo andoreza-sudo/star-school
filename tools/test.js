@@ -21385,8 +21385,8 @@ run('Block Builder gameplay HERO-BB-PLAY',()=>{
   if(/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('61d-bb-play.js: a raw colour (use roles and bbCol tokens)');
   const cs=css.replace(/\/\*[\s\S]*?\*\//g,'').split('.bb-cst{')[1]||'';
   if(!cs||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b/.test(cs))p.push('60-game-blocks.css: the challenge rules should use tokens only');
-  // the new words wait for the owner: off, and every use of them behind BB_W2
-  if(!/^var BB_W2 = false;$/m.test(d))p.push('BB_W2 should be off until the owner approves the words');
+  // owner decision 2026-12-04 (Block Builder words approved): BB_W2 is on; every use of the new words stays behind BB_W2
+  if(!/^var BB_W2 = true;/m.test(d))p.push('BB_W2 should be on (owner approved the words 2026-12-04)');
   for(const [f,s] of [['60-blocks.js',bb],['61d-bb-play.js',d]])for(const l of s.split('\n'))if(/BB_W2T\.\w|BB_W2T\[/.test(l)&&!/BB_W2 \?|if \(BB_W2\)|BB_W2 &&/.test(l))p.push(f+': new words not behind BB_W2: '+l.trim().slice(0,90));
   // the play screen keeps every other build as it was: a challenge only through 'c:<id>'
   if(!/const CHP = CK \? E\.chp = bbcPlay\(E, CK,/.test(bb)||!/if \(CHP && CHP\.result\(r\)\) return;/.test(bb)||!/bbcMenuHtml\(\)/.test(bb))p.push('60-blocks.js: the challenge hooks (bbcPlay, result, the menu section)');

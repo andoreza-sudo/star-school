@@ -33,7 +33,7 @@
 /* ---- words: the new sentences wait for the owner (BB_W2 off: only existing words show; pictures carry the why) ----
    Preview: ?bbwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play app
    or on app.whistlestoplearning.com (bbW2Preview, as hopW2Preview in 67d-hop-play.js). */
-var BB_W2 = false;
+var BB_W2 = true; // owner approved 2026-12-04 (all 12 Block Builder sentences)
 const BB_W2T = {
   cross: 'Build a bridge so the animals can cross.',
   climb: 'Build stairs so the rabbit can reach the star.',
