@@ -3411,7 +3411,7 @@ function rlFinish() {
       if (P.place > 3 && RALLY_W2) lines.push(['trophy', rlW('pod')]);
     } else r.stars[tid] = Math.max(r.stars[tid] || 0, n);
     pay = rlPay(P.spk, P.place);
-    title = P.place == 1 ? 'You won!' : P.place <= 3 ? rlOrd(P.place) + ' place!' : 'You finished the race!';
+    title = P.place == 1 ? 'You won!' : P.place <= 3 ? rlOrd(P.place) + ' place!' : st.np && RALLY_W2 ? rlW('failTitle') : 'You finished the race!';
     tag = rec && had ? 'New best time!' : '';
     stats = [[rlOrd(P.place), 'place', 'trophy'], [rlTime(ms), rec ? (had ? 'new best' : 'your time') : 'best ' + rlTime(r.best[tid]), 'timer'], ['+' + pay, 'sparkles', 'sparkle']];
     pic = rlPic(RL_ART.podium(order.slice(0, 3), r.paint, r), 'gh-art');
@@ -3460,7 +3460,7 @@ function rlFinish() {
       : NAV.end3({ next: 'rllearn', home: 'rlmenu' }) });
   try { rlEndPet(o, r); } catch (e) {} // HERO-RALLY: the pet cheers in the kart on the podium
   if (S.voice) say(final && rank <= 3 ? `${RL_TROPHY[rank]} trophy! Well done, ${S.name}!` : trial ? (rec ? 'New best lap!' : 'Good driving!') :
-    P.place == 1 ? `You won! Well done, ${S.name}!` : P.place <= 3 ? `${rlOrd(P.place)} place! Great racing!` : 'You finished the race! Well done!');
+    P.place == 1 ? `You won! Well done, ${S.name}!` : P.place <= 3 ? `${rlOrd(P.place)} place! Great racing!` : st.np && RALLY_W2 ? rlW('failTitle') : 'You finished the race! Well done!');
   const go = f => { o.remove(); f(); };
   const ci = cup ? RL_CUPS.indexOf(cup) : -1;
   if (o.querySelector('#rlnextc')) o.querySelector('#rlnextc').onclick = () => go(() => (ptLeft() > 0 ? rlCupGo(ci) : rlMenu()));

@@ -21451,7 +21451,7 @@ run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
   for(const [f,s] of [['63-game-race.js',rl],['63d-rally-play.js',d]])for(const l of s.split('\n'))if(/RALLY_W2T\.\w|RALLY_W2T\[/.test(l)&&!/RALLY_W2 \?/.test(l))p.push(f+': new words not behind RALLY_W2: '+l.trim().slice(0,90));
   // the race screen's hooks: a help level and the grade's road for every race; the old rules for a race without one (the older checks)
   for(const [re,what] of [[/if \(st\.np\) return rlStep2\(st, inp\);/,'rlStep hands a race by the new rules to rlStep2'],[/if \(o\.as != null && typeof rlPlayNew == 'function'\) rlPlayNew\(st, o\);/,'rlNew calls rlPlayNew for a help level'],
-    [/as: rlAsLevel\(r\), gv: rlGv\(\)/,'rlRace gives the help level and the grade'],[/rlPlayS\(r\)/,'rlS checks sk, asu and asf'],[/extra = rlPlayCard\(st\);/,'rlFinish shows the stars and the why'],[/if \(st\.np\) rlPlayEv\(RL, k, a\);/,'rlEvents shows a mistake and the Drift charge']])
+    [/as: rlAsLevel\(r\), gv: rlGv\(\)/,'rlRace gives the help level and the grade'],[/: st\.np && RALLY_W2 \? rlW\('failTitle'\) : 'You finished the race!'/,'a failed race keeps its old title while RALLY_W2 is off (failTitle with it on)'],[/rlPlayS\(r\)/,'rlS checks sk, asu and asf'],[/extra = rlPlayCard\(st\);/,'rlFinish shows the stars and the why'],[/if \(st\.np\) rlPlayEv\(RL, k, a\);/,'rlEvents shows a mistake and the Drift charge']])
     if(!re.test(rl))p.push('63-game-race.js: '+what);
   // the bots of tools/rally-bots.js (the same source files): no input, random arrows and a young child, Pre-K to 2nd with the most help
   const RB=require('./rally-bots.js'),A=RB.A,note=[];
@@ -21463,6 +21463,10 @@ run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
     if(g[0]>1)p.push('holding Go / no steering passed '+g[0]+' of '+g[1]+' later races with the most help');
     if(r[0]>1)p.push('random steering passed '+r[0]+' of '+r[1]+' later races with the most help');
     if(g2[0])p.push('holding Go passed '+g2[0]+' of '+g2[1]+' later races in Pro (3rd grade, Little help)');
+    // the gentle tracks (RL_MCAP): holding Go in Pro never reaches the podium there, even with the most help, at any grade
+    const g3=rate(['city-1','snow-2','woods-2'],'gas',3,1,[1,2]),g4=rate(['city-1','snow-2','woods-2'],'gas',3,2,[1,2]);
+    if(g3[0]||g4[0])p.push('holding Go passed '+(g3[0]+g4[0])+' Pro races on the gentle tracks with the most help (3rd, 4th-6th)');
+    if(Object.values(A.RL_MCAP||{}).some(g=>g.length!==3||g.some(r=>r.length!==4||r.some((v,i)=>!(v>=A.RL_MFLOOR)||(i&&v>r[i-1])))))p.push('RL_MCAP: [grade][help] caps, never under the floor, never more with more help');
     const k0=rate(['meadow-0','beach-0','meadow-1'],'kid',3,0,[1,2,3,4]),k9=rate(['woods-0m','woods-1m','woods-2m'],'kid',3,0,[1,2,3,4]),k9o=rate(['woods-0m','woods-1m','woods-2m'],'kid',0,2,[1,2,3,4]);
     if(k0[0]<k0[1]*.75)p.push('a young child (bot) with the most help should pass the first cup: '+k0[0]+'/'+k0[1]);
     if(!(k9[0]<k0[0]))p.push('the last cup should be harder than the first for a young child: '+k0[0]+'/'+k0[1]+' then '+k9[0]+'/'+k9[1]);
@@ -21481,14 +21485,18 @@ run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
     // the tables: a target time for every track, mode and grade; a margin for every track in the cup list
     for(const t of RL_ALL){const v=RL_TG[t];if(!v||v.length!==6||!v.every(x=>x>30&&x<120))bad.push(t+': RL_TG needs six target times')}
     if(RL_MG.length!==RL_CUPORD.length||RL_CUPORD.length!==RL_ALL.length)bad.push('RL_MG: a margin for each track in the cup list');
-    // older grades and less help: rivals closer to the skilled time (in Pro never closer than RL_MFLOOR: a skilled driver can still
-    // make the podium), a narrower road
-    let strict=0;
+    // older grades and less help: in Pro the rivals never closer than RL_MFLOOR over the skilled time (a skilled driver can still make
+    // the podium); per grade and help level a share per cup (RL_GVC, set with the kid bot so no cup is easier than the one before:
+    // tools/rally-bots.js --calibgv, measured there with 100 races a track), none for the youngest at Most help; a narrower road
     if(!(RL_MFLOOR>0))bad.push('RL_MFLOOR: the rivals need a floor over the skilled time');
-    for(const t of RL_ALL){const m=[rlMargin(t,3,0),rlMargin(t,1,1),rlMargin(t,0,2)];strict+=m[0]>m[2];
-      if(!(m[0]>=m[1]&&m[1]>=m[2]&&m[2]>=RL_MFLOOR))bad.push(t+': rivals should be faster for older grades and with less help, never below the floor '+m);
+    if(RL_GVC.length!==3||RL_GVC.some(g=>g.length!==4||g.some(a=>a.length!==10||a.some(x=>!(Math.abs(x)<.3)))))bad.push('RL_GVC: 3 grades x 4 help levels x 10 cups, each under 0.3');
+    if(RL_GVC[0][3].some(x=>x!==0))bad.push('RL_GVC: the youngest at Most help follows RL_MG alone');
+    for(const t of RL_ALL){for(const gv of [0,1,2])for(const as of [0,1,2,3])if(!(rlMargin(t,as,gv)>=RL_MFLOOR))bad.push(t+': Pro rivals below the floor at grade '+gv+', help '+as);
       if(!(rlTrackGv(t,2).rw[5]<rlTrackGv(t,0).rw[5]))bad.push(t+': the road should be narrower for 4th-6th grade')}
-    if(strict<RL_ALL.length-6)bad.push('rivals faster for 4th-6th grade than for the youngest on only '+strict+' tracks');
+    // 3rd and 4th-6th: no row of three cones with one in the middle of the road and the others on both sides (no clean line there)
+    for(const t of RL_ALL)for(const gv of [1,2]){const T=rlTrackGv(t,gv),cs=T.ob.filter(o=>o.k=='cone').sort((a,b)=>a.s-b.s);
+      for(let a=0;a+2<cs.length;a++)if(cs[a+1].s-cs[a].s==7&&cs[a+2].s-cs[a+1].s==7&&cs.slice(a,a+3).some(o=>o.x==0))bad.push(t+': a cone row with no clean line at grade '+gv);
+      if(rlTrack(t).ob.some((o,i)=>o.x!==T.ob[i].x)&&!rlTrack(t).ob.some(o=>o.x==0))bad.push(t+': cones moved where they did not need to')}
     // the old rules for a race without a help level; the new ones with one
     const o=rlNew('meadow-1',{mode:'easy',seed:3}),nw=rlNew('meadow-1',{mode:'easy',seed:3,as:3,gv:0});
     if(o.np||!nw.np||nw.np.as!==3||!nw.rec)bad.push('rlNew: the old rules without as, the new ones (and a ghost for the race) with it');

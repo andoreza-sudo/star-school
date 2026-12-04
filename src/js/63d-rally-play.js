@@ -1,46 +1,22 @@
-/* ---------- Star Rally, HERO-RALLY-PLAY (owner decision 2026-12-04, Star Rally gameplay: "all I got to do is hold down the gas…
-   hop… copy in blocks. Where's the gameplay? Why do I want to come back and play this again?") ----------
-   In the rally part with the rest of Star Rally (tools/build.py PARTS). rlNew (63-game-race.js) calls rlPlayNew when it is given a
-   help level (o.as): the race screen always gives one, so every race a child drives plays by these rules; without one (the older
-   checks of the engine) a race plays by the old rules. rlStep hands such a race to rlStep2 below.
-   The rules (one thing to learn at a time; the pictures carry the why):
-   - The bends push the kart out (Easy too, not only Pro): steering into a bend holds it on the road; a child who does not steer
-     slides wide onto the grass (RL_GRASS: slow) or into the rails (a bump, and scraping along a rail is as slow as the grass). Too
-     fast for a tight bend in Pro and even full steering does not hold it: let go of Go before the bend. In Easy the kart eases into
-     a tight bend by itself, so full steering always holds it, except on a zoom (a pad or a star just before a tight bend is a risk).
-   - The racing line: through a bend the inside of the road is shorter than the outside (rlLineF), so a kart that hugs the inside
-     gains on one that runs wide. The rivals drive it too.
-   - Drift is a skill with a risk (rlDriftStep): held in a bend it slides the kart round with more turn, and the longer it is held
-     the bigger the zoom when it is let go (three steps: the Drift button fills, sparks change colour). But a drifting kart grips
-     less (it slides out unless the child steers into the bend), a drift still held when the bend ends spins the kart, a drift off
-     the road or into a rail breaks with no zoom, and a drift onto a puddle or ice spins.
-   - Rivals drive believably (rlRivalStep): they slow for the bends they see coming and speed up on the straights, take the inside
-     line, now and then run wide or miss a hazard and spin; they do not wait for a child who is behind (no catch-up from the front),
-     only hurry a little when they are far behind, and never move across in front of a faster kart close behind (a fair bump). Their pace is set from the skilled driver's time on the track (RL_TG, made by
-     tools/rally-bots.js --targets) and the track's place in the cup list (RL_MG): later tracks have faster rivals, but never
-     faster in Pro than the skilled time plus RL_MFLOOR, so driving well can always reach the podium.
-   - A race is passed on the podium (1st to 3rd). Finishing 4th to 6th is a fail: the card shows where the time was lost, in
-     pictures, on the track's own road map (off the road, a bump, a spin, a drift that went wrong, wide in the bends), and how far
-     ahead the podium was.
-   - Stars by skill (S.rally.sk, kept for good; bits): 1 the podium, 2 a clean race (at most RL_AS clean bumps: walls, spins, trips off
-     the road, drifts gone wrong), 4 the target time (RL_TG plus RL_TGM). S.rally.stars keeps the best count of either rules, so old
-     saves never lose a star (car shapes open with stars).
-   - Harder through the cup list (tighter bends come with the later tracks; RL_MG: faster rivals) and for older children (gv: 3rd
-     grade and 4th to 6th get a narrower road, bends that push harder, rivals closer to the skilled time; RL_GV).
-   - Help (Auto from the grade as Hill Climb's, Sky Hop's and Block Builder's: Most help Pre-K to 2nd, Little help 3rd, none from
-     4th; S.rally.asu steps it up after two failed races on a track in a row, down after a three-star race): a steering helper that
-     adds to a child's steering back from the edge (it never steers for a child who does not), softer bends, a smaller hit box,
-     shorter spins, a drift that forgives longer, rivals a little slower. It never makes holding Go or random steering pass
-     (tools/rally-bots.js).
-   - Bests and a ghost per track: the best race time (S.rally.best) and the best lap of any race or time trial (S.rally.lap and its
-     ghost, S.rally.ghost) as before; races record their laps too now. */
+/* ---------- Star Rally, HERO-RALLY-PLAY (owner decision 2026-12-04, Star Rally gameplay; the full design: docs/PROGRESS.md) ----------
+   In the rally part (tools/build.py PARTS). rlNew (63-game-race.js) calls rlPlayNew when given a help level (o.as): the race screen
+   always gives one; without one (older engine checks) a race keeps the old rules. rlStep hands such a race to rlStep2.
+   - Bends push the kart out (Easy too): steer into them, or slide onto the grass (RL_GRASS) or into the rails. The inside of a bend
+     is shorter (rlLineF). Drift (rlDriftStep) charges in three steps for a zoom, but spins if held past the bend.
+   - Rivals (rlRivalStep) slow for bends, take the inside line, sometimes run wide or spin, no catch-up from the front, never cut in
+     front of a faster kart. Pace: the skilled time (RL_TG) and the track's place in the cups (RL_MG, RL_GVC), in Pro never faster
+     than the skilled time plus RL_MFLOOR.
+   - 4th to 6th place fails; the card shows where the time went on the track's map. Stars (S.rally.sk bits): 1 podium, 2 clean
+     (RL_AS bumps), 4 target time (RL_TG plus RL_TGM); S.rally.stars keeps the best of either rules.
+   - Older grades: a narrower road, harder bends, closer rivals (RL_GV). Help levels (RL_AS) default from the grade and step with
+     S.rally.asu; holding Go or random steering never passes (tools/rally-bots.js). */
 
 /* ---- words: the new sentences wait for the owner (RALLY_W2 off: only existing words show; the pictures carry the why) ----
    Preview: ?rallywords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play app
    or on app.whistlestoplearning.com (rlW2Preview, as bbW2Preview in 61d-bb-play.js). */
 var RALLY_W2 = false;
 const RALLY_W2T = {
-  pod: 'Finish in the top 3 to pass a race.',
+  pod: 'Finish in the top 3 to pass a race.', failTitle: 'Not on the podium this time',
   off: 'Off the road', wall: 'Bumps', spin: 'Spins', drift: 'Drifts gone wrong', line: 'Wide in the bends',
   whyOff: 'Steer into the bends to stay on the road.',
   whyWall: 'Keep away from the rails.',
@@ -74,6 +50,13 @@ const RL_AS = [
 ];
 // by grade (gv: 0 Pre-K to 2nd, 1 3rd, 2 4th to 6th): the road's width, the bends' push, rivals closer to the skilled time
 const RL_GV = [{ rw: 1, push: 1, m: 0 }, { rw: .93, push: 1.07, m: -.012 }, { rw: .87, push: 1.14, m: -.024 }];
+/* RL_GVC[gv][as]: a share added to each cup's margins so the kid bot's pass rate never rises from one cup to the next at any grade
+   and help level (tools/rally-bots.js --calibgv, then fixed with 200 races a track; the youngest at Most help: zeros). */
+const RL_GVC = [
+  [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+  [[0, .042, .065, .089, .108, -.023, .056, -.145, -.145, 0], [0, .075, .061, .193, .07, -.042, .043, -.145, -.014, 0], [0, .103, .052, .089, .028, -.084, .01, -.089, -.014, 0], [-.009, .103, .019, .155, .018, -.09, .037, -.028, -.028, .023]],
+  [[0, .07, .108, .164, .169, .028, .075, -.145, -.145, 0], [0, .047, .08, .127, .099, .015, .066, -.145, .019, 0], [0, .038, .061, .103, .038, -.033, .024, -.145, .014, 0], [-.005, .052, .056, .188, .019, -.033, .024, -.019, .001, .033]]
+];
 const RL_PK = { easy: .42, pro: .38 }; // the bends' push by driving mode (the old rules: Easy .105, Pro .35)
 const RL_GRASS = .32; // the speed on the grass (share; the old rules Easy .6, Pro .52): leaving the road costs a lot
 const RL_TURN = 2; // the steering (old rules 1.7): with full steering a kart at its own speed holds the tightest bend (Pro: Go let go)
@@ -84,7 +67,15 @@ const RL_EASE = .045; // Easy drives by itself and eases into a bend: its speed 
 const rlSelfV = (easy, c) => (easy ? RL_CRUISE : RL_COAST) / (1 + RL_EASE * Math.max(0, Math.abs(c) - 1));
 const RL_RC = .028; // rivals slow for a bend: their speed over 1 + RL_RC x its curve
 const RL_SPREAD = [-.04, -.018, 0, .02, .045];
-const RL_RMISS = .12; // the chance a rival does not steer round a hazard ahead (it spins) // the five rivals' finish times around the podium's (the third is the podium)
+const RL_RMISS = .12; // the chance a rival does not steer round a hazard ahead (it spins)
+// Pro, [gv][as]: on these gentle tracks holding Go loses only 8-20% on the skilled time, so the rivals are never slower than the
+// gas bot's best of four races less 5% (never more with more help). Gas then misses the podium.
+const RL_MCAP = {
+  'city-1': [[.13, .12, .11, .1], [.57, .14, .12, .11], [.56, .23, .16, .03]],
+  'snow-2': [[.31, .22, .11, .11], [.13, .13, .12, .06], [.31, .23, .17, .15]],
+  'woods-2': [[.32, .29, .26, .15], [.31, .17, .12, .04], [.12, .12, .12, .06]],
+  'woods-1m': [[.44, .4, .4, .12], [.26, .26, .05, .05], [.25, .16, .16, .16]]
+};
 const RL_MFLOOR = .03; // Pro: the rivals are never faster than 3% over the skilled time, so a skilled driver can reach the podium
 // (Easy drives at its own steady speed, so there the young child's bot sets the margins alone)
 const RL_TGM = [.06, 1]; // the target time: the skilled time plus 6% and a second
@@ -100,25 +91,26 @@ const RL_CUPORD = RL_CUPS.flatMap(c => c.races.map(q => q[0]));
 const RL_MG = [.186, .127, .15, .15, .099, .133, .057, .018, .158, .123, .095, .168, .1, .107, .018, .156, .009, .102, .027, .102, .088, .049, -.045, .115, .048, .043, .186, .097, .003, -.031];
 /* RL_TG: the skilled driver's race time per track, driving mode and grade: {id: [easy gv0, gv1, gv2, pro gv0, gv1, gv2]} in seconds.
    Easy gv0 (what RL_MG is set against): tools/rally-bots.js --targets of the first rules (the slower of two races, the better of No
-   help and Most help). The others: the larger of that (an older grade's capped at 2% over the youngest's) and --targets at the grade's
-   own help level (the median of three races; at most 6% more), so the skilled driver can make the podium on a grade's narrower road.
+   help and Most help). Pro gv0: the larger of that and --targets at Most help (at most 6% more). 3rd and 4th-6th grade (gv1, gv2):
+   --targets --seeds 5 at the grade's own help level on its own road (the 4th best of five races), so the rivals follow what a skilled
+   driver can do on a grade's narrower road with its cones.
    A track not in the table: its length at the mode's speed. */
 const RL_TG = {
-  'meadow-0': [52.3, 55.4, 54.9, 46.4, 46.4, 47.3], 'beach-0': [64.3, 68.1, 68.2, 55.4, 55.4, 58.9],
-  'meadow-1': [60.9, 65.5, 65.5, 52, 54.8, 54.9], 'beach-1': [61.4, 65.2, 66.4, 53.1, 53.1, 52.7],
-  'snow-0': [57.3, 60.7, 59.4, 49.6, 49.8, 49.8], 'meadow-2': [62.1, 63, 65.6, 52.9, 53.4, 56.3],
-  'snow-1': [64.6, 66.4, 69.6, 54.9, 55.2, 55.1], 'city-0': [65.1, 67, 68, 52.8, 56, 56],
-  'beach-2': [66.3, 70.2, 71.7, 57, 58, 58.9], 'city-1': [59.6, 62.5, 64.4, 50.7, 50.7, 51.7],
-  'snow-2': [66.1, 66.8, 67.6, 63.1, 65.4, 61.3], 'city-2': [71.5, 77.3, 77.3, 59.7, 60.9, 60.6],
-  'woods-0': [58.6, 63.4, 63.4, 48.5, 51.4, 49.8], 'woods-1': [58.2, 57.9, 62.8, 48.1, 48.4, 48.8],
-  'woods-2': [61.2, 64.4, 62.9, 48.4, 51.1, 51.2], 'meadow-0m': [51.2, 55, 55.3, 46.3, 46.5, 48.8],
-  'beach-0m': [69.9, 71.3, 70.6, 59.7, 60.2, 56.1], 'meadow-1m': [61, 62.6, 65.9, 51.9, 55.2, 53],
-  'beach-1m': [66.6, 68.4, 66.4, 53.1, 53.6, 53.1], 'snow-0m': [56.4, 61, 59.6, 49.3, 49.3, 50.3],
-  'meadow-2m': [63.8, 66.9, 69, 54.7, 51.6, 55.4], 'snow-1m': [64.1, 66.4, 65.7, 54, 55.7, 55.1],
-  'city-0m': [68.1, 68.8, 68.6, 56.8, 61.4, 61.4], 'beach-2m': [65.9, 70.6, 71.2, 56.9, 57.5, 58.1],
-  'city-1m': [60.5, 64.6, 64.5, 50.4, 50.5, 51.1], 'snow-2m': [68.1, 69.5, 69.6, 60.7, 61.9, 61.9],
-  'city-2m': [69.6, 73.4, 74, 64.6, 64.9, 66.2], 'woods-0m': [58.2, 60.8, 60.3, 48, 48.1, 48.5],
-  'woods-1m': [61.9, 64.1, 63.7, 48.3, 49, 51.2], 'woods-2m': [62.6, 62.9, 63.7, 47.7, 51.4, 50.7]
+  'meadow-0': [52.3, 55.5, 59.9, 46.4, 46.3, 47.8], 'beach-0': [64.3, 64.3, 73.1, 55.4, 55.3, 56.8],
+  'meadow-1': [60.9, 68.1, 67.6, 52, 52, 51.9], 'beach-1': [61.4, 65.3, 68.2, 53.1, 53.1, 52.7],
+  'snow-0': [57.3, 60.2, 63.4, 49.6, 49.6, 49.9], 'meadow-2': [62.1, 64, 65.1, 52.9, 51, 54.7],
+  'snow-1': [64.6, 69.7, 70.8, 54.9, 55.7, 54], 'city-0': [65.1, 66.1, 67.8, 52.8, 60.6, 65.1],
+  'beach-2': [66.3, 70.5, 73.8, 57, 58, 58.5], 'city-1': [59.6, 62.5, 64.3, 50.7, 50.7, 55.2],
+  'snow-2': [66.1, 65.8, 65.9, 63.1, 67, 61], 'city-2': [71.5, 79.4, 79.7, 59.7, 60.9, 62.5],
+  'woods-0': [58.6, 64.1, 63.3, 48.5, 48.3, 47.9], 'woods-1': [58.2, 62.6, 61.3, 48.1, 48.5, 50.2],
+  'woods-2': [61.2, 63.1, 62.1, 48.4, 55.8, 56.5], 'meadow-0m': [51.2, 57.1, 55, 46.3, 46.5, 46.7],
+  'beach-0m': [69.9, 65.1, 69.6, 59.7, 56.8, 55.9], 'meadow-1m': [61, 64.2, 65.5, 51.9, 55.3, 53.2],
+  'beach-1m': [66.6, 67.6, 70.3, 53.1, 53.2, 53.6], 'snow-0m': [56.4, 61.7, 63.2, 49.3, 49.5, 49.3],
+  'meadow-2m': [63.8, 66.3, 67.4, 54.7, 51.4, 52.9], 'snow-1m': [64.1, 64.5, 66.3, 54, 55, 54.5],
+  'city-0m': [68.1, 67.8, 67.3, 56.8, 59.8, 62.7], 'beach-2m': [65.9, 74, 76.9, 56.9, 57.6, 58.2],
+  'city-1m': [60.5, 63.9, 64.8, 50.4, 50.4, 50.7], 'snow-2m': [68.1, 65, 71.6, 60.7, 68.2, 63],
+  'city-2m': [69.6, 72.7, 73.7, 64.6, 66.9, 67.1], 'woods-0m': [58.2, 63.2, 63.6, 48, 48.1, 48.6],
+  'woods-1m': [61.9, 64.8, 66.2, 48.3, 53.4, 52.9], 'woods-2m': [62.6, 63.8, 63.8, 47.7, 50.8, 50.8]
 };
 const RL_TGI = { easy: 0, pro: 3 };
 function rlTref(tid, mode, gv) {
@@ -130,7 +122,8 @@ function rlTref(tid, mode, gv) {
 const rlTarget = (tid, mode, gv) => Math.round((rlTref(tid, mode, gv) * (1 + RL_TGM[0]) + RL_TGM[1]) * 10) / 10;
 const rlMargin = (tid, as, gv, mode = 'pro') => {
   const i = RL_CUPORD.indexOf(tid), m = RL_MG ? RL_MG[i < 0 ? 0 : i] : .12 - .003 * Math.max(0, i);
-  return Math.max(mode == 'pro' ? RL_MFLOOR : -1, m + RL_AS[as].m + RL_GV[gv].m);
+  const c = i >= 0 ? RL_GVC[gv][as][Math.floor(i / 3)] : 0, t = m + RL_AS[as].m + RL_GV[gv].m + c;
+  return mode == 'pro' ? Math.max(RL_MFLOOR, Math.min(RL_MCAP[tid] ? RL_MCAP[tid][gv][as] : 1, t)) : t;
 };
 // the track as a race of a grade drives it: the road narrower for older children (the drawing reads st.T too)
 const RL_BUILT2 = {};
@@ -138,7 +131,20 @@ function rlTrackGv(tid, gv) {
   const T = rlTrack(tid), k = RL_GV[gv].rw;
   if (k == 1) return T;
   const key = tid + '~' + gv;
-  return RL_BUILT2[key] || (RL_BUILT2[key] = Object.assign({}, T, { rw: T.rw.map(w => w * k), gv }));
+  return RL_BUILT2[key] || (RL_BUILT2[key] = Object.assign({}, T, { rw: T.rw.map(w => w * k), ob: rlConesGv(T), gv }));
+}
+// older grades' narrower roads: in a row of three cones 7 segments apart (no room to weave at speed) the middle-of-the-road cone
+// moves to its neighbour's side, leaving a clean line. Same indexes (obAt is shared); the youngest's track is not changed
+function rlConesGv(T) {
+  const ob = T.ob.map(o => Object.assign({}, o)), cs = ob.map((o, i) => i).filter(i => ob[i].k == 'cone').sort((i, j) => ob[i].s - ob[j].s);
+  for (let a = 0; a + 2 < cs.length; a++) {
+    const r3 = [cs[a], cs[a + 1], cs[a + 2]].map(i => ob[i]);
+    if (r3[1].s - r3[0].s != 7 || r3[2].s - r3[1].s != 7) continue;
+    const z = r3.findIndex(o => o.x == 0);
+    if (z >= 0) r3[z].x = r3[z ? z - 1 : 1].x;
+    a += 2;
+  }
+  return ob;
 }
 // the push of a bend for a race (per unit of curve and speed squared), with the grippy tyres
 const rlPushK = st => (st.np ? RL_PK[st.mode] * st.np.A.push * RL_GV[st.np.gv].push : .35 * (st.mode == 'easy' ? .3 : 1)) * (1 - .08 * st.up.grip);

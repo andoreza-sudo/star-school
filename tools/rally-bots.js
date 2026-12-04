@@ -1,5 +1,5 @@
 // HERO-RALLY-PLAY: Star Rally's bots, outside the test suite (like tools/hill-bots.js, hop-bots.js, bb-bots.js). Run:
-//   node tools/rally-bots.js [--as 0,1,2,3] [--gv 0,1,2] [--seeds 6] [--bots gas,rand,nodrift,kid,skill] [--cups 0,1,..] [--tracks] [trackId ...]
+//   node tools/rally-bots.js [--as 0,1,2,3] [--gv 0,1,2] [--seeds 6] [--seed0 0] [--bots gas,rand,nodrift,kid,skill] [--cups 0,1,..] [--tracks] [trackId ...]
 // Races every cup race (the 30 tracks in cup order) with the simulation of src/js/63-game-race.js (and the rules of
 // src/js/63d-rally-play.js when it is there: fixed 1/60 s step, deterministic per seed) and prints, per help level and grade, what
 // each bot passes. A race is passed when the bot finishes on the podium (1st to 3rd; before HERO-RALLY-PLAY nothing else can fail).
@@ -18,14 +18,15 @@
 //   skill    the skilled driver: the racing line (the inside of a bend), round every hazard, over the pads and stars, Go off before a
 //            bend too tight for its speed, Drift through the bends with a release before the bend ends
 // --tracks prints a row per track; --targets prints RL_TG (63d-rally-play.js): per track, mode and grade, the skilled bot's time
-// (the median of three seeds at the grade's own help level); --calib [--seeds 40] prints RL_MG: per track in cup order, the rivals' margin (by bisection, 8 steps)
-// that lets the kid bot at Most help (Pre-K to 2nd) pass about p of its races, p falling from 95% (first track) to 55% (last)
+// (the 70th percentile of its seeds, 3 by default, at the grade's own help level); --calib [--seeds 40] prints RL_MG: per track in cup order, the rivals' margin (by bisection, 8 steps)
+// that lets the kid bot at Most help (Pre-K to 2nd) pass about p of its races, p falling from 95% (first track) to 55% (last);
+// --calibgv [--gv 1,2] [--as 0,1,2,3] prints RL_GVC: per grade, help level and cup, the share added to the margins
 const fs = require('fs'), path = require('path');
 const files = ['63-game-race.js', '63d-rally-play.js'].map(f => path.join(__dirname, '..', 'src', 'js', f)).filter(f => fs.existsSync(f));
 const src = files.map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const S = { grade: 1, rally: {} }, GH = { reg() {}, bossRec: b => (b && typeof b == 'object' ? b : {}) };
 const NAMES = ['rlNew', 'rlStep', 'rlTrack', 'rlMod', 'rlMvX', 'rlRng', 'RL_CUPS', 'RL_TRK', 'RL_ALL', 'RL_SEG', 'RL_VMAX', 'RL_DT', 'RL_CRUISE',
-  'RL_AS', 'RL_TURN', 'RL_MG', 'RL_CUPORD', 'rlTref', 'rlMargin', 'rlPushK', 'rlRate', 'rlGv', 'RL_TG', 'rlPlayOn', 'rlLossOf'];
+  'RL_AS', 'RL_TURN', 'RL_MG', 'RL_GVC', 'RL_MCAP', 'RL_MFLOOR', 'RL_CUPORD', 'rlTref', 'rlMargin', 'rlPushK', 'rlRate', 'rlGv', 'RL_TG', 'rlPlayOn', 'rlLossOf'];
 const A = new Function('S', 'GH', 'today', 'window', 'location', src + ';return{' + NAMES.map(n => `${n}:typeof ${n}=='undefined'?null:${n}`).join(',') + '}')(S, GH, () => '2026-12-04', {}, { hostname: '', search: '' });
 const AFTER = !!A.RL_AS;
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -225,7 +226,7 @@ const pass = st => !!st.done && !st.fail && st.P.place <= 3;
 module.exports = { A, bots, race, pass, RACES, newRace, AFTER, lastDbg: () => LASTM && [LASTM.dbg, LASTM.cost] };
 if (require.main === module) {
   const arg = process.argv.slice(2), opt = k => { const i = arg.indexOf('--' + k); return i >= 0 ? arg[i + 1] : null; };
-  const levels = AFTER ? (opt('as') || '0,1,2,3').split(',').map(Number) : [null], gvs = (opt('gv') || '0,1,2').split(',').map(Number), NS = +(opt('seeds') || 6);
+  const levels = AFTER ? (opt('as') || '0,1,2,3').split(',').map(Number) : [null], gvs = (opt('gv') || '0,1,2').split(',').map(Number), NS = +(opt('seeds') || 6), S0 = +(opt('seed0') || 0);
   const kinds = (opt('bots') || 'gas,rand,nodrift,kid,skill').split(','), cups = opt('cups') ? opt('cups').split(',').map(Number) : null;
   const only = arg.filter((a, k) => !a.startsWith('--') && !arg[k - 1].startsWith('--')), rows = arg.includes('--tracks');
   const list = RACES.filter(([t, , ci]) => (!only.length || only.includes(t)) && (!cups || cups.includes(ci)));
@@ -236,10 +237,43 @@ if (require.main === module) {
     for (const [tid] of list) {
       out[tid] = [];
       for (const mode of ['easy', 'pro']) for (const gv of [0, 1, 2]) {
-        const ts = [1, 2, 3].map(s => { const st = race(tid, [3, 1, 0][gv], gv, 'skill', s, { mode }); return st.done ? st.P.time : 999; }).sort((a, b) => a - b);
-        out[tid].push(Math.round(ts[1] * 10) / 10);
+        const ts = [...Array(+(opt('seeds') || 3)).keys()].map(s => { const st = race(tid, [3, 1, 0][gv], gv, 'skill', s + 1, { mode }); return st.done ? st.P.time : 999; }).sort((a, b) => a - b);
+        out[tid].push(Math.round(ts[Math.floor(ts.length * .7)] * 10) / 10); // a little slower than the median: the 4th of 5
       }
       process.stderr.write(tid + ' ' + out[tid].join(',') + '\n');
+    }
+    console.log(JSON.stringify(out));
+    process.exit(0);
+  }
+  if (arg.includes('--calibgv')) {
+    // RL_GVC (63d-rally-play.js): per grade, help level and cup, a share added to the cup's margins: a bisection per cup on seeds
+    // 2001 on (the tables use seeds 1 on) so the kid bot passes p of the cup's races. Most help (as 3) of 3rd and 4th-6th: p falls
+    // from 93% (3rd) or 88% (4th-6th) on the first cup by 48 or 50 points to the last. Other levels: the first and last cups keep
+    // no share and p falls in a straight line between their rates. A cup that cannot get that hard (its rivals at RL_MFLOOR, the
+    // most they may be) sets the floor of p for the cups before it, so no cup is easier than the one before
+    const N = +(opt('seeds') || 24), out = {};
+    const cupRate = (gv, as, ci) => { let k = 0; const tr = RACES.filter(r => r[2] == ci).map(r => r[0]); for (const t of tr) for (let s = 1; s <= N; s++) k += pass(race(t, as, gv, 'kid', 2000 + s)); return k / (N * tr.length); };
+    for (const gv of gvs) for (const as of levels) {
+      if (gv == 0 && as == 3) continue;
+      const C = A.RL_GVC[gv][as];
+      const rmin = [];
+      for (let ci = 0; ci < 10; ci++) { const c0 = C[ci]; C[ci] = -.3; rmin[ci] = cupRate(gv, as, ci); C[ci] = c0; }
+      let p0, p9, cups = [...Array(10).keys()];
+      if (as == 3) { p0 = gv == 1 ? .93 : .88; p9 = p0 - (gv == 1 ? .48 : .5); }
+      else { p0 = cupRate(gv, as, 0); p9 = Math.min(p0, cupRate(gv, as, 9)); cups = cups.slice(1, 9); }
+      for (const ci of cups) {
+        const p = Math.max(p0 - (p0 - p9) * ci / 9, Math.max(...rmin.slice(ci + 1)) + .03);
+        let lo = -.15, hi = .15, rate = 0;
+        for (let it = 0; it < 6; it++) {
+          const mid = (lo + hi) / 2;
+          C[ci] = mid;
+          rate = cupRate(gv, as, ci);
+          if (rate < p) lo = mid; else hi = mid;
+        }
+        C[ci] = Math.round(hi * 1000) / 1000;
+        process.stderr.write(`gv${gv} as${as} cup ${ci} p${p.toFixed(2)} (hardest ${rmin[ci].toFixed(2)}) shift ${C[ci].toFixed(3)} rate ${rate.toFixed(2)}\n`);
+      }
+      out[gv + ',' + as] = C.slice();
     }
     console.log(JSON.stringify(out));
     process.exit(0);
@@ -275,7 +309,7 @@ if (require.main === module) {
       const cells = [];
       for (const k of kinds) {
         let p = 0, w = 0, lost = 0;
-        for (let s = 1; s <= NS; s++) {
+        for (let s = S0 + 1; s <= S0 + NS; s++) {
           const st = race(tid, as, gv, k, s);
           p += pass(st); w += st.done && st.P.place == 1;
           if (k == 'skill' && A.rlRate && pass(st)) lost += A.rlRate(st) == 7 ? 1 : 0;
