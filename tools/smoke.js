@@ -8128,9 +8128,13 @@ async function main() {
             for (const o of await pg.evaluate(look)) bad.push(at + 'end card ' + k + ': ' + o);
           }
           const sv = await pg.evaluate(() => ({ cups: JSON.stringify(S.rally.cups), cup: S.rally.cup || null, open: rlCupOpen(1), used: pt().used,
-            stars: ['meadow-0', 'beach-0', 'meadow-1'].map(t => S.rally.stars[t] || 0) }));
+            stars: ['meadow-0', 'beach-0', 'meadow-1'].map(t => S.rally.stars[t] || 0), sk: ['meadow-0', 'beach-0', 'meadow-1'].map(t => (S.rally.sk || {})[t] || 0) }));
           const won = /trophy/.test(titles[2]);
-          if (!/"sprout":\{"best":[1-4],"runs":1\}/.test(sv.cups) || sv.cup || sv.open !== won || sv.stars.some(s => !s) || !(sv.used > used0))
+          // owner decision 2026-12-04: Star Rally gameplay. Stars now come for a podium place, a clean race and the target time
+          // (HERO-RALLY-PLAY), and these races are driven with no input after the first, so a race may earn none: each track's saved
+          // stars must be 0 to 3 and at least the count of its saved star kinds (S.rally.sk), where before every track had to have one
+          const bits = b => (b & 1) + (b >> 1 & 1) + (b >> 2 & 1);
+          if (!/"sprout":\{"best":[1-4],"runs":1\}/.test(sv.cups) || sv.cup || sv.open !== won || sv.stars.some((s, i) => !(s >= 0 && s <= 3) || s < bits(sv.sk[i])) || !(sv.used > used0))
             bad.push(at + 'cup saved ' + JSON.stringify(sv) + ' after ' + titles.join(' / '));
           notes.push(w + 'x' + h + ' Sprout Cup: ' + titles.join(' / '));
           await touch('#rlmenu'); // NAV-01: the end card's Home; then the Star Rally menu again
@@ -12403,7 +12407,8 @@ async function main() {
 
     // G-MV-RALLY (G-MOVES, src/js/63-game-race.js) at 380x780 and 1024x600, real touch, Easy, three races raced and the Sprout Cup raced
     // to the end: the Drift card shows once; the Sprout Cup champion card -> Fern's screen -> Race Fern! -> one champion beside the car,
-    // the Drift button (48 px) held through the race (12x faster, a test hook) slides round the bends and zooms -> the end card (first:
+    // the Drift button (48 px) held by touch, then pressed in each long bend and let go before its end (the Drift key, 4x faster, a test
+    // hook; owner decision 2026-12-04: Star Rally gameplay) slides round the bends and zooms -> the end card (first:
     // "You beat Fern!" and a crown; else "Fern won this time", one more race not won), the record and sparkles saved. At 1024x600 the
     // frame time of a champion race at 6x CPU throttle (median at most 34 ms). Screenshots: tools/out/games5/rally-*.
     if (seg('G-MV-RALLY')) {
@@ -12454,11 +12459,28 @@ async function main() {
           await K.down(db.x, db.y);
           await pg.waitForTimeout(200);
           if (!await pg.evaluate(() => RL.on && RL.on.has('dr') && $('#rldr').classList.contains('on'))) bad.push(at + 'the Drift touch is not held');
-          await pg.evaluate(() => { RL_DEV.fast = 12; });
-          await pg.waitForSelector('.gh-end #rlmenu', { timeout: 60000 });
+          await K.up();
+          // owner decision 2026-12-04: Star Rally gameplay. A drift held past its bend now spins and never zooms (HERO-RALLY-PLAY), so
+          // after the real touch above the race is driven by the Drift key ('d', the keyboard path of the same button): pressed in a
+          // bend of curve 2 or more that goes on for 24 segments or more, let go 6 segments before the bend ends (4x faster, a test hook)
+          await pg.evaluate(() => {
+            const st = RL.st, T = st.T, key = on => dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { key: 'd' }));
+            let on = false;
+            const tick = () => {
+              if (!RL || RL.st !== st || st.done) { if (on) key(false); return; }
+              const s0 = rlMod(Math.floor(st.P.d / RL_SEG), T.n), c0 = T.cv[s0];
+              let n = 0;
+              while (n < 40 && Math.abs(T.cv[rlMod(s0 + n, T.n)]) >= 1 && Math.sign(T.cv[rlMod(s0 + n, T.n)]) == Math.sign(c0)) n++;
+              const want = on ? n > 6 : Math.abs(c0) >= 2 && n >= 24;
+              if (want != on) key(on = want);
+              requestAnimationFrame(tick);
+            };
+            tick();
+            RL_DEV.fast = 4;
+          });
+          await pg.waitForSelector('.gh-end #rlmenu', { timeout: 90000 });
           await pg.evaluate(() => { RL_DEV.fast = 1; });
           stage = 'end card';
-          await K.up();
           await pg.waitForTimeout(500);
           const e = await pg.evaluate(() => ({ t: document.querySelector('.gh-end h1').textContent, txt: document.querySelector('.gh-end').textContent, rec: S.rally.bs.sprout, spk: S.rally.spk, races: S.rally.races }));
           const won = /You beat Fern!/.test(e.t);
@@ -12488,7 +12510,7 @@ async function main() {
       }
       if (bad.length) fail('G-MV-RALLY Star Rally move and boss:\n  ' + [...new Set(bad)].slice(0, 30).join('\n  '));
       else step('G-MV-RALLY: Star Rally by real touch at 380x780 and 1024x600: the Drift card once, five champion cards (one open), Fern\'s screen, the ' +
-        'champion race one to one with Drift held through the bends, the end card and the record saved; 48 px, no sideways scroll; ' + notes.join('; ') +
+        'champion race one to one with Drift pressed through the bends, the end card and the record saved; 48 px, no sideways scroll; ' + notes.join('; ') +
         '; shots ' + shots.length + ' in tools/out/games5');
     }
 

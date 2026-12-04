@@ -21460,6 +21460,108 @@ run('Block Builder gameplay HERO-BB-PLAY',()=>{
   return{problems:[...new Set(p)].slice(0,40),note:o.note.join('; ')};
 });
 
+// ---- HERO-RALLY-PLAY (owner decision 2026-12-04: Star Rally gameplay: "all I got to do is hold down the gas... hop... copy in blocks.
+// Where's the gameplay? Why do I want to come back and play this again?"): src/js/63d-rally-play.js in the rally part. Bends that push
+// the kart out (steer into them; a racing line), a drift with a risk, rivals that drive believably and are beaten only by driving well,
+// a race passed on the podium with the why of a fail in pictures, stars by skill kept for good, harder through the cup list and by grade,
+// help that never lets holding Go or random steering pass. The full bot tables: tools/rally-bots.js (too slow for the suite); this check
+// races a few tracks with the same bots.
+run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/63d-rally-play.js'),rl=rd('js/63-game-race.js'),css=rd('css/49-game-race.css');
+  if(partOf('63d-rally-play.js')!=='rally')p.push('63d-rally-play.js should be in the lazy part rally with the rest of Star Rally');
+  if(/\p{Extended_Pictographic}/u.test(d)||/magic|spell|evolution/i.test(d))p.push('63d-rally-play.js: emoji or a banned word');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('63d-rally-play.js: a raw colour (use roles)');
+  const cs=css.replace(/\/\*[\s\S]*?\*\//g,'').split('#rldr[data-lv="0"]')[1]||'';
+  if(!cs||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b|gradient|blur/.test(cs))p.push('49-game-race.css: the HERO-RALLY-PLAY rules should use tokens only, no gradients or blur');
+  // the new words wait for the owner: RALLY_W2 off; every use behind it (rlW gives '' while it is off)
+  if(!/^var RALLY_W2 = false;/m.test(d))p.push('RALLY_W2 should be off until the owner approves the words');
+  for(const [f,s] of [['63-game-race.js',rl],['63d-rally-play.js',d]])for(const l of s.split('\n'))if(/RALLY_W2T\.\w|RALLY_W2T\[/.test(l)&&!/RALLY_W2 \?/.test(l))p.push(f+': new words not behind RALLY_W2: '+l.trim().slice(0,90));
+  // the race screen's hooks: a help level and the grade's road for every race; the old rules for a race without one (the older checks)
+  for(const [re,what] of [[/if \(st\.np\) return rlStep2\(st, inp\);/,'rlStep hands a race by the new rules to rlStep2'],[/if \(o\.as != null && typeof rlPlayNew == 'function'\) rlPlayNew\(st, o\);/,'rlNew calls rlPlayNew for a help level'],
+    [/as: rlAsLevel\(r\), gv: rlGv\(\)/,'rlRace gives the help level and the grade'],[/: st\.np && RALLY_W2 \? rlW\('failTitle'\) : 'You finished the race!'/,'a failed race keeps its old title while RALLY_W2 is off (failTitle with it on)'],[/rlPlayS\(r\)/,'rlS checks sk, asu and asf'],[/extra = rlPlayCard\(st\);/,'rlFinish shows the stars and the why'],[/if \(st\.np\) rlPlayEv\(RL, k, a\);/,'rlEvents shows a mistake and the Drift charge']])
+    if(!re.test(rl))p.push('63-game-race.js: '+what);
+  // the bots of tools/rally-bots.js (the same source files): no input, random arrows and a young child, Pre-K to 2nd with the most help
+  const RB=require('./rally-bots.js'),A=RB.A,note=[];
+  if(!RB.AFTER)p.push('tools/rally-bots.js should load 63d-rally-play.js');
+  else{
+    const rate=(tids,kind,as,gv,seeds)=>{let k=0,n=0;for(const t of tids)for(const s of seeds){k+=+RB.pass(RB.race(t,as,gv,kind,s));n++}return[k,n]};
+    const later=['meadow-2','city-0','snow-2','woods-1','beach-1m','city-0m','snow-2m','woods-2m'];
+    const g=rate(later,'gas',3,0,[1,2]),r=rate(later,'rand',3,0,[1,2]),g2=rate(later.slice(0,4),'gas',1,1,[1]);
+    if(g[0]>1)p.push('holding Go / no steering passed '+g[0]+' of '+g[1]+' later races with the most help');
+    if(r[0]>1)p.push('random steering passed '+r[0]+' of '+r[1]+' later races with the most help');
+    if(g2[0])p.push('holding Go passed '+g2[0]+' of '+g2[1]+' later races in Pro (3rd grade, Little help)');
+    // the gentle tracks (RL_MCAP): holding Go in Pro never reaches the podium there, even with the most help, at any grade
+    const g3=rate(['city-1','snow-2','woods-2'],'gas',3,1,[1,2]),g4=rate(['city-1','snow-2','woods-2'],'gas',3,2,[1,2]);
+    if(g3[0]||g4[0])p.push('holding Go passed '+(g3[0]+g4[0])+' Pro races on the gentle tracks with the most help (3rd, 4th-6th)');
+    if(Object.values(A.RL_MCAP||{}).some(g=>g.length!==3||g.some(r=>r.length!==4||r.some((v,i)=>!(v>=A.RL_MFLOOR)||(i&&v>r[i-1])))))p.push('RL_MCAP: [grade][help] caps, never under the floor, never more with more help');
+    const k0=rate(['meadow-0','beach-0','meadow-1'],'kid',3,0,[1,2,3,4]),k9=rate(['woods-0m','woods-1m','woods-2m'],'kid',3,0,[1,2,3,4]),k9o=rate(['woods-0m','woods-1m','woods-2m'],'kid',0,2,[1,2,3,4]);
+    if(k0[0]<k0[1]*.75)p.push('a young child (bot) with the most help should pass the first cup: '+k0[0]+'/'+k0[1]);
+    if(!(k9[0]<k0[0]))p.push('the last cup should be harder than the first for a young child: '+k0[0]+'/'+k0[1]+' then '+k9[0]+'/'+k9[1]);
+    if(!(k9o[0]<k9[0]))p.push('older grades (no help, 4th-6th) should find the last cup harder: '+k9o[0]+'/'+k9o[1]);
+    note.push('no input '+g.join('/')+', random '+r.join('/')+', Pro Go held '+g2.join('/')+'; young child first cup '+k0.join('/')+', last cup '+k9.join('/')+' (4th-6th, no help '+k9o.join('/')+')');
+    // a champion who has won RL_CHAMP_MAX times holds back: a child who steers still wins
+    const st=RB.newRace('meadow-2',3,0,5,{champ:{i:0,n:99}}),bot=RB.bots.kid(9);let n=0;while(!st.done&&n<12000){A.rlStep(st,bot(st));st.ev.length=0;n++}
+    if(!st.np||st.P.place!==1)p.push('a champion race at the cap should still be won by a child who steers (place '+st.P.place+')');
+  }
+  const T=function(){
+    const bad=[];
+    const L0=(h,q)=>({hostname:h,search:q});
+    if(!rlW2Preview(L0('localhost','?rallywords=1'))||!rlW2Preview(L0('127.0.0.1','?rallywords=1'))||!rlW2Preview(L0('x-y.vercel.app','?a=1&rallywords=1')))bad.push('?rallywords=1 should preview the words on localhost and *.vercel.app');
+    if(rlW2Preview(L0('app.whistlestoplearning.com','?rallywords=1'))||rlW2Preview(L0('localhost','?rallywords=1'),true)||rlW2Preview(L0('example.com','?rallywords=1'))||rlW2Preview(L0('localhost','')))bad.push('?rallywords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
+    if(rlW('gap')!=='')bad.push('rlW should give no words while RALLY_W2 is off');
+    // the tables: a target time for every track, mode and grade; a margin for every track in the cup list
+    for(const t of RL_ALL){const v=RL_TG[t];if(!v||v.length!==6||!v.every(x=>x>30&&x<120))bad.push(t+': RL_TG needs six target times')}
+    if(RL_MG.length!==RL_CUPORD.length||RL_CUPORD.length!==RL_ALL.length)bad.push('RL_MG: a margin for each track in the cup list');
+    // older grades and less help: in Pro the rivals never closer than RL_MFLOOR over the skilled time (a skilled driver can still make
+    // the podium); per grade and help level a share per cup (RL_GVC, set with the kid bot so no cup is easier than the one before:
+    // tools/rally-bots.js --calibgv, measured there with 100 races a track), none for the youngest at Most help; a narrower road
+    if(!(RL_MFLOOR>0))bad.push('RL_MFLOOR: the rivals need a floor over the skilled time');
+    if(RL_GVC.length!==3||RL_GVC.some(g=>g.length!==4||g.some(a=>a.length!==10||a.some(x=>!(Math.abs(x)<.3)))))bad.push('RL_GVC: 3 grades x 4 help levels x 10 cups, each under 0.3');
+    if(RL_GVC[0][3].some(x=>x!==0))bad.push('RL_GVC: the youngest at Most help follows RL_MG alone');
+    for(const t of RL_ALL){for(const gv of [0,1,2])for(const as of [0,1,2,3])if(!(rlMargin(t,as,gv)>=RL_MFLOOR))bad.push(t+': Pro rivals below the floor at grade '+gv+', help '+as);
+      if(!(rlTrackGv(t,2).rw[5]<rlTrackGv(t,0).rw[5]))bad.push(t+': the road should be narrower for 4th-6th grade')}
+    // 3rd and 4th-6th: no row of three cones with one in the middle of the road and the others on both sides (no clean line there)
+    for(const t of RL_ALL)for(const gv of [1,2]){const T=rlTrackGv(t,gv),cs=T.ob.filter(o=>o.k=='cone').sort((a,b)=>a.s-b.s);
+      for(let a=0;a+2<cs.length;a++)if(cs[a+1].s-cs[a].s==7&&cs[a+2].s-cs[a+1].s==7&&cs.slice(a,a+3).some(o=>o.x==0))bad.push(t+': a cone row with no clean line at grade '+gv);
+      if(rlTrack(t).ob.some((o,i)=>o.x!==T.ob[i].x)&&!rlTrack(t).ob.some(o=>o.x==0))bad.push(t+': cones moved where they did not need to')}
+    // the old rules for a race without a help level; the new ones with one
+    const o=rlNew('meadow-1',{mode:'easy',seed:3}),nw=rlNew('meadow-1',{mode:'easy',seed:3,as:3,gv:0});
+    if(o.np||!nw.np||nw.np.as!==3||!nw.rec)bad.push('rlNew: the old rules without as, the new ones (and a ghost for the race) with it');
+    // a drift still held after its bend spins the kart (a drift is a risk, not a free boost)
+    const st=rlNew('meadow-1',{mode:'pro',seed:2,as:0,gv:1,drift:true}),T=st.T;
+    // a bend of 3 or more with nothing on the road in its first 40 segments (no cone, rolling thing, animal or puddle to spin on first)
+    const clear=k=>{for(let j=k;j<k+40;j++){const q=rlMod(j,T.n);if(T.obAt[q]||T.mvAt[q]||T.sfAt[q])return false}return true};
+    let b=0;while(b<T.n&&!(Math.abs(T.cv[b])>=3&&clear(b)))b++;
+    let e=b;while(e<T.n&&T.cv[e]!==0)e++;
+    const at=k=>(k<RL_START?k+T.n:k)*RL_SEG; // the distance at track segment k
+    st.cd=0;st.P.d=at(b);st.P.v=RL_VMAX*.9;st.P.x=0;for(const c of st.cars)c.d=st.P.d+RL_SEG*300;
+    const ev=[],inp={steer:Math.sign(T.cv[b]),go:true,drift:true};
+    for(let i=0;i<30;i++){rlStep(st,inp);ev.push(...st.ev);st.ev.length=0}
+    const started=ev.some(q=>q[0]=='drift');
+    st.P.d=at(e+2);st.P.x=0;
+    for(let i=0;i<90;i++){rlStep(st,{steer:0,go:true,drift:true});ev.push(...st.ev);st.ev.length=0}
+    if(!started||!ev.some(q=>q[0]=='dmiss'&&q[1]=='long')||!st.np.mk.some(m=>m[1]=='drift'))bad.push('a drift held past its bend should go wrong (a spin, marked for the card): '+JSON.stringify(ev.map(q=>q[0])));
+    // stars: 1 the podium, 2 a clean race, 4 the target time; nothing for 4th to 6th
+    const f=(place,bumps,time)=>rlRate({np:{bumps,A:RL_AS[0],tg:60},done:true,trial:false,P:{place,time}});
+    if(f(2,0,59)!==7||f(1,2,59)!==5||f(3,0,61)!==3||f(4,0,50)!==0)bad.push('rlRate: 1 the podium, 2 clean, 4 the clock; nothing off the podium');
+    // Auto: two failed races in a row on a track step the help up; a three-star race steps it down; never below the grade's own
+    S.grade=1;const r={},fl={tid:'meadow-0',P:{place:5}},win={tid:'meadow-0',np:{bumps:0,A:RL_AS[3],tg:99},done:true,P:{place:1,time:50}};
+    rlAsNote(r,fl);if(r.asu)bad.push('one failed race should not step the help up yet');
+    rlAsNote(r,fl);if(r.asu!==1)bad.push('two failed races in a row should step the help up');
+    rlAsNote(r,win);if(r.asu)bad.push('a three-star race should step the help back down');
+    rlAsNote(r,win);if(r.asu)bad.push('the help never goes below the grade\'s own level');
+    if(rlAsBase()!==3)bad.push('Most help for Pre-K to 2nd');S.grade=3;if(rlAsBase()!==1||rlGv()!==1)bad.push('Little help and the 3rd-grade road for 3rd');S.grade=5;if(rlAsBase()!==0||rlGv()!==2)bad.push('No help and the 4th-6th road from 4th');
+    // old saves: stars, bests, cups and ghosts kept; the new fields checked (bad ones dropped)
+    const old={spk:50,races:9,best:{'meadow-0':60000},stars:{'meadow-0':3,'beach-0':1},cups:{sprout:{best:1,runs:2}},sk:{zz:3,'meadow-0':9,'beach-0':'x'},asu:7,asf:{c:'nope',n:1}};
+    S.rally=JSON.parse(JSON.stringify(old));const before=rlStarsAll(S.rally),s2=rlS();
+    if(rlStarsAll(s2)!==before||s2.best['meadow-0']!==60000||!s2.cups.sprout||JSON.stringify(s2.sk)!=='{"meadow-0":7}'||s2.asu!==3||s2.asf)bad.push('rlS: an old save keeps its stars and bests; bad new fields dropped ('+JSON.stringify([s2.sk,s2.asu,s2.asf])+')');
+    S.rally={};const s3=rlS();if(s3.sk&&Object.keys(s3.sk).length||s3.asu||s3.asf)bad.push('a new save should have no new fields yet');
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:[...new Set(p)].slice(0,40),note:note.join('; ')};
+});
+
 // HERO-BB: Block Builder's living world (src/js/61b-bb-hero.js, games3 part) without a screen: the sea, the shore and the far rocks
 // round the world (a sea of clouds for sky worlds), water at the world's edge with no side, the light of day and night, dust only
 // when motion is on, the landing sound's note climbing block by block, the picture-first tool bar, and the part

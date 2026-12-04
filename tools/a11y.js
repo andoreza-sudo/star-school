@@ -621,6 +621,13 @@ const SCREENS = {
   'rally-garage2': { run: ev(() => { rlSave(); S.rally.spk = 900; S.rally.cups = { msprout: { best: 2, runs: 1 } }; S.rally.trails = { star: 1 }; S.rally.trail = 'star';
     rlGarage({ k: 'kit', id: 'fins' }); }) },
   'rally-race': { run: async p => { await p.evaluate(() => rlSave()); await p.evaluate(() => rlRace('meadow-0')); await p.waitForTimeout(4500); }, main: '.rl-btn', sheet: pauseSheet },
+  // HERO-RALLY-PLAY: a race finished off the podium (the road map with the mistakes, what each cost, how far ahead the podium was) and
+  // one won (the three stars' reasons: the podium, a clean race, the clock)
+  'rally-fail': { run: async p => { await p.evaluate(() => { rlSave(); rlRace('meadow-0'); }); await p.waitForTimeout(4500);
+    await p.evaluate(() => { const st = RL.st; st.np.mk.push([120, 'off'], [300, 'spin'], [520, 'wall']); Object.assign(st.np.loss, { off: 2.3, spin: 1.4, wall: .6 }); st.np.bumps = 3;
+      for (const c of st.cars) { c.d = st.fin + 50; c.fin = st.rt - 1; } st.P.d = st.fin - 20; }); await p.waitForTimeout(3500); } },
+  'rally-end': { run: async p => { await p.evaluate(() => { rlSave(); rlRace('meadow-0'); }); await p.waitForTimeout(4500);
+    await p.evaluate(() => { const st = RL.st; for (const c of st.cars) c.d = 0; st.P.d = st.fin - 20; }); await p.waitForTimeout(3500); } },
   'snack-menu': { run: ev(() => { snSave(); snMenu(); }) },
   'snack-day': { run: async p => { await p.evaluate(() => snSave()); await p.evaluate(() => snDay()); await p.waitForTimeout(2500); }, main: '.sn-fb, .sn-serve, .sn-undo', sheet: pauseSheet },
   'snack-shop': { run: ev(() => { snSave(); snShop('lettuce'); }) },

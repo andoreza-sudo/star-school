@@ -196,3 +196,27 @@
 .rl-champ.won .rl-chi{background:var(--star);color:var(--ink);box-shadow:0 2px 0 var(--star-shade)}
 .rl-champ.lock .rl-chi{background:var(--surface);color:var(--ink-3);box-shadow:inset 0 0 0 2px var(--line)}
 .rl-epic .gh-face{height:90%;width:auto}
+/* HERO-RALLY-PLAY: the Drift button's charge (three steps, the sparks' colours) and a drift gone wrong (a red ring, no motion); a mistake's picture in the
+   race; the end card's star reasons and, after a miss, the road map with the mistakes and what each cost */
+#rldr[data-lv="0"]::before{box-shadow:inset 0 0 0 5px var(--ill-white),0 4px 0 var(--play-deep)}
+#rldr[data-lv="1"]::before{box-shadow:inset 0 0 0 6px var(--ill-yellow-1),0 4px 0 var(--play-deep)}
+#rldr[data-lv="2"]::before{box-shadow:inset 0 0 0 7px var(--ill-orange-1),0 4px 0 var(--play-deep)}
+#rldr[data-lv="3"]::before{box-shadow:inset 0 0 0 8px var(--ill-purple-1),0 4px 0 var(--play-deep)}
+#rldr.miss::before{box-shadow:inset 0 0 0 6px var(--ill-red-1),0 4px 0 var(--play-deep)}
+.rl-pop{position:absolute;left:50%;top:44%;width:72px;height:72px;margin:-36px 0 0 -36px;padding:8px;border-radius:50%;background:var(--surface);
+  box-shadow:0 4px 0 var(--ledge-soft);opacity:0;transform:scale(.6);transition:opacity var(--t-fast) var(--ease),transform var(--t-fast) var(--ease);pointer-events:none}
+.rl-pop.on{opacity:1;transform:none}.rl-pop svg{display:block;width:100%;height:100%}
+.rl-play{margin:var(--s-2) 0 0}
+.rl-sbs{display:flex;justify-content:center;gap:var(--s-2);margin:0;padding:0;list-style:none}
+.rl-sb{display:flex;align-items:center;gap:4px;min-height:44px;padding:2px var(--s-3);border-radius:var(--r-pill);background:var(--surface-2);color:var(--ink-3)}
+.rl-sb .ic{width:28px;height:28px}.rl-sb b{font-size:var(--fs-2);color:var(--ink-2)}.rl-sb span{font-size:var(--fs-1);color:var(--ink-2)}
+.rl-sb.on{background:var(--star-tint);color:var(--ink-2);box-shadow:inset 0 0 0 2px var(--star)}.rl-sb.on b{color:var(--ink)}
+.rl-why{display:flex;align-items:center;justify-content:center;gap:var(--s-3);margin-top:var(--s-2)}
+.rl-wmap{flex:0 1 180px;min-width:120px;border-radius:var(--r-chip);overflow:hidden;box-shadow:inset 0 0 0 2px var(--line)}
+.rl-wmap svg{display:block;width:100%;height:auto}
+.rl-wl{display:grid;gap:var(--s-1);margin:0;padding:0;list-style:none;text-align:left}
+.rl-wl li{display:flex;align-items:center;gap:var(--s-1)}.rl-wl svg{width:36px;height:36px;flex:none}
+.rl-wl b{font-size:var(--fs-2);color:var(--ink);white-space:nowrap}.rl-wl span{font-size:var(--fs-1);color:var(--ink-2)}
+.rl-gap{display:flex;align-items:center;justify-content:center;gap:var(--s-1);margin:var(--s-2) 0 0;color:var(--ink-2)}
+.rl-gap .ic{width:28px;height:28px;color:var(--star-shade)}.rl-gap b{font-size:var(--fs-2);color:var(--ink)}.rl-gap span{font-size:var(--fs-1)}
+@media (max-width:420px){.rl-why{gap:var(--s-2)}.rl-wmap{flex-basis:140px;min-width:110px}}
