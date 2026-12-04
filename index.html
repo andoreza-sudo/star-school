@@ -3592,15 +3592,9 @@ const PLAY = {
   kidLocked(id) { return PLAY.locked() && id !== PRF.ids[0]; },
 };
 PLAY.detect();
-/* ---------- LEARN-FIX-1 (learning review, phase 1): the new and changed words a child sees or hears (index.html) ----------
-   The owner approved every sentence here 2026-12-04 (LEARN-W1-ON): LEARN_W1 is on. With it off the app would show and say exactly the
-   words it had before (the fixes that change no wording are live without it). Every use is written `LEARN_W1 ? LW1.x : <the old words>`,
-   `if (LEARN_W1)` or `LEARN_W1 && ...` (tools/test.js LEARN-W1). The new lines said aloud are recorded (tools/en-audio.js: the effort
-   praise in six voices, the proof prompt, the empty ten frame hint and the story bookmark line in the teacher voice); the others that
-   are said hold a word or a number of the question, so the tablet's voice says them (12-speech.js).
-   Preview: ?learnwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play
-   app or on app.whistlestoplearning.com (learnW1Preview). This file loads before every generator and data file, so a data file may
-   read LEARN_W1 when it loads. */
+/* ---------- LEARN-FIX-1: the new and changed words a child sees or hears (index.html). Owner approved 2026-12-04 (LEARN-W1-ON).
+   Every use: `LEARN_W1 ? LW1.x : <old words>`, `if (LEARN_W1)` or `LEARN_W1 && ...` (tools/test.js LEARN-W1). Preview ?learnwords=1:
+   localhost, 127.0.0.1, *.vercel.app only (learnW1Preview). Loads before every generator and data file. */
 var LEARN_W1 = true; // owner approved 2026-12-04 (all learning review phase 1 words)
 const LW1 = {
   // praise for effort and strategy (40-view.js PET_YAY, 50-round.js)
@@ -3618,7 +3612,6 @@ const LW1 = {
   // hints
   ooo: 'Read the words in order. Use parentheses only when adding or subtracting must happen first. Test each choice against the words.',
   fixMul: 'Check each part. Work out each line again and compare.',
-  // LEARN-W1-ON: "1 ten" / "1 hundred" for 7 × 10 and 7 × 100 (WORDS-MATH: no "1 tens")
   mbig: (a, t, tens) => `${a} × ${t} ${tens ? 'ten' : 'hundred'}${t == 1 ? '' : 's'} is ${a * t} ${tens ? 'tens' : 'hundreds'}. ${a * t} ${tens ? 'tens' : 'hundreds'} is ${a * t * (tens ? 10 : 100)}.`,
   cmp: 'The open side faces the bigger number. Read > as "is greater than" and < as "is less than".',
   cmpCol: c => `Look at the ${c} first. The open side faces the bigger number.`,
@@ -3640,7 +3633,6 @@ const LW1 = {
   // not sound alike (d-vocab.js level 6): [word, sentence], [sentence, answer, its homophone, two more wrong choices]
   spell5: ['hour', 'We waited one hour for the bus.'],
   voc6: [['A brown ___ hopped across the field.', 'hare', 'hair', 'here,hire'], ['She brushed her long ___ before bed.', 'hair', 'hare', 'hear,hire']],
-  // a daily mission about effort, in turn with "Get a perfect round" (55-missions.js)
 };
 // "regroup" from 3rd grade, "trade" below (the child's grade)
 const lwRg = () => typeof gradeOf == 'function' && gradeOf() >= 3;
@@ -3698,9 +3690,7 @@ function compFresh(ps, cands) {
   return f.length ? f : cands;
 }
 function compSaw(p) { const d = compDay(); if (BANKLIVE && d != null && p && p.id) compSeen()[p.id] = d; }
-/* "Tap the sentence that proves it." (only with LEARN_W1: its prompt is new). One question of the passage whose answer one sentence gives
-   (ev has one index; detail, sequence, vocabulary, inference) is shown with its answer; the passage's sentences are the choices, in
-   order, and the evidence sentence is the answer. No passage panel (the sentences are the choices). */
+/* the proof question (LEARN_W1): a question whose answer one sentence gives (ev); the passage's sentences are the choices */
 function compProof(p, s) {
   if (!LEARN_W1 || !p || !Array.isArray(p.sents)) return null;
   const js = p.qs.map((it, j) => j).filter(j => { const it = p.qs[j]; return Array.isArray(it.ev) && it.ev.length == 1 && ['detail', 'sequence', 'vocab', 'infer'].includes(it.t); });
@@ -3941,6 +3931,15 @@ function say(t,btn,lang,q,slow){const es=lang=='es',fs=es?esFiles(t):null;
   if(fs){if(!q)hush();const it={a:fs,i:0,t:String(t),btn,slow};if(q&&speakBusy())ESA.q.push(it);else esaPlay(it);return} // ES-AUDIO
   if(es&&esVoice()=='no'){esNote();if(btn)btn.classList.remove('talking');return}if(!canSpeak()){if(btn)noVoice(btn);return}
   if(!q)hush();if(q&&(ESA.cur||ESA.q.length))ESA.q.push({s:[t,btn,es,slow]});else ttsSay(t,btn,es,slow)}
+// LETTER-SOUNDS (approved 2026-12-04; EN_LETTER, tools/letter-audio.js): letterSound(L,btn,q) plays the letter's clip (q: queued); the tablet's
+// voice says its words where recordings are off or fail; the words are never shown. lsndBtn(L): its "Hear it"; a tap on button[data-lsnd] plays it
+const lsndOk=L=>typeof EN_LETTER!='undefined'&&/^[A-Z]$/.test(L)&&!!EN_LETTER.f[L];
+function letterSound(L,btn,q){L=String(L||'').trim().toUpperCase();if(!lsndOk(L))return false;const M=EN_LETTER,f=M.f[L],t=M.t[L];
+  if(ENA.off||!esaOk()||cheerMode()=='tts'||ESA.bad[f]){say(t,btn,null,q);return true}
+  if(!q&&cheerBusy()){q=1;ESA.q=[]}if(!q)hush();
+  const it={a:[[f,0]],i:0,t,ts:[t],btn,tch:1,m:M};if(q&&speakBusy())ESA.q.push(it);else esaPlay(it);return true}
+const lsndBtn=(L,o={})=>{L=String(L||'').toUpperCase();return lsndOk(L)?UI.btn('Hear it',{size:o.size||'sm',icon:'speak',cls:'lsnd'+(o.cls?' '+o.cls:''),attrs:`data-lsnd="${L}"`}):''};
+if(typeof document!='undefined'&&document.addEventListener)document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button[data-lsnd]');if(b&&!b.disabled)letterSound(b.dataset.lsnd,b)});
 // the tablet's voice. ESA.tts counts our utterances still to end (a queued recording starts when it is 0); a slow poll stands in
 // for an end event that some engines never fire
 // RENAME-2: an online voice (pickVoice found none on the tablet) never hears a child's name: noNames says "friend" (the screen keeps it)
@@ -6987,7 +6986,10 @@ const SK={
 const skArea=(sk,lv)=>{const s=SK[sk];return s?(s.lvArea&&s.lvArea[lv])||s.area:undefined};
 /* ---------- hints ---------- */
 function rod(n,c,cls='',x=0){if(n<=0)return'';let s='';for(let i=0;i<n;i++)s+=`<i class="${i>=n-x?'x':''}"></i>`;return`<span class="rod ${cls}" style="--c:${c||PAL[(n-1)%10]}">${s}</span>`}
-function hintHTML(q){const h=q.hint;if(!h)return'';
+// LETTER-SOUNDS: hintLsnd(q), the answer of a one-letter Letter Sounds question, whose hint gets its letter sound's Hear it (12-speech.js)
+const hintLsnd=q=>q&&q.sk=='sound'&&q.kind=='choice'&&/^[a-z]$/.test(String(q.ans))?String(q.ans):'';
+function hintHTML(q){const h=hintHTML0(q),L=hintLsnd(q);return L&&typeof lsndBtn=='function'?h+lsndBtn(L):h}
+function hintHTML0(q){const h=q.hint;if(!h)return'';
   if(h.k=='text'){if(h.w)setTimeout(()=>say(h.w),150);return esc(h.s)} // R-01d: h.w (Pre-K and K bank items) is read aloud
   if(h.k=='steps')return hintSteps(q); // P2-08
   if(h.k=='say'){setTimeout(()=>say(h.w,null,h.lang,0,h.slow),150);return esc(h.s)} // h.slow (R-01s): replay slower
@@ -10016,7 +10018,9 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
   K.reveal(q);if(one&&q.hint){$('#hint').innerHTML=hintHTML(q);fit();hintIn()} // TEACH-1: the answer with its picture
   if(!G.retry){G.done++;p.t++;if(!G.boss&&!G.chk)G.missed.push(q);q.back=G.done+BACK;G.res[G.done-1]='try';hardStart(G)} // MIX-8 (c) back after BACK more, (d)
   qProg();
-  fb("Here's the answer",'info');petSay("We'll get it next time!");say(q.after||K.spoken(q),null,q.afterLang);save();setTimeout(next,2600+(q.aw|0))}
+  fb("Here's the answer",'info');petSay("We'll get it next time!");say(q.after||K.spoken(q),null,q.afterLang);
+  const lsL=S.voice&&typeof hintLsnd=='function'?hintLsnd(q):''; // LETTER-SOUNDS: Letter Sounds: then the answer's letter sound (its Hear it button is in the hint)
+  const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();setTimeout(next,2600+(q.aw|0)+lsW)}
 
 function bossHit(){const b=$('#bossE'),f=$('#hpf'),h=$('#hpn');if(f)f.style.transform=`scaleX(${G.hp/7})`;if(h){h.innerHTML=GFX.hearts(G.hp);h.setAttribute('aria-label',G.hp+' hearts')}
   if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'zap')}SFX.hit()}

@@ -27913,6 +27913,69 @@ run('recorded Discover lines REC-WHY: every why line and DISC-46 question record
 });
 
 
+// ---- LETTER-SOUNDS (owner approved 2026-12-04): 26 letter-sound clips, "The letter B says buh." in the teacher voice (tools/letter-audio.js
+// copies them byte for byte into audio/letters/, named by their bytes; src/data/d-letter-audio.js is EN_LETTER). letterSound(L) plays one:
+// the hint of First, Middle and Last Sounds (a "Hear it" button, and after a revealed answer), and the Name it step of ABC Beach's
+// Big and Little Letters and Letter Meadow's sound lessons. The spelled-out sounds ("buh") are never on screen.
+run('letter sounds LETTER-SOUNDS: 26 approved clips, the manifest, precached not at start, played, never spelled on screen',()=>{
+  const p=[],LA=require('./letter-audio.js'),E=require('./es-audio.js'),vm=require('vm'),rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),dir=path.join(ROOT,LA.DIR);
+  const ctx=E.loadApp(),R=t=>vm.runInContext(t,ctx),M=R('typeof EN_LETTER=="undefined"?null:EN_LETTER'),files=fs.existsSync(dir)?fs.readdirSync(dir).sort():[];
+  if(!M)return{problems:['no EN_LETTER: run node tools/letter-audio.js <dir of A.ogg ... Z.ogg>']};
+  // 1. 26 files, one per letter, each named by its bytes, mono Ogg Opus; the manifest names exactly them, with the approved words
+  if(files.length!==26)p.push(files.length+' files in '+LA.DIR+' (want 26)');
+  if(M.dir!==LA.DIR||M.ext!==LA.EXT||M.voice!=='luna')p.push('EN_LETTER: dir '+M.dir+', ext '+M.ext+', voice '+M.voice);
+  if(JSON.stringify(Object.keys(M.f))!==JSON.stringify(LA.LETTERS))p.push('EN_LETTER.f letters: '+Object.keys(M.f).join(''));
+  if(JSON.stringify(M.t)!==JSON.stringify(LA.TEXT))p.push('EN_LETTER.t is not the approved words (tools/letter-audio.js TEXT)');
+  if(M.t.B!=='The letter B says buh.'||M.t.X!=='The letter X says the sound at the end of fox and six.'||M.t.O!=='The letter O says o, like in octopus.')p.push('the approved words changed: '+M.t.B+' / '+M.t.X+' / '+M.t.O);
+  let total=0;const used=new Set();
+  for(const L of LA.LETTERS){const f=M.f[L]+M.ext;if(!files.includes(f)){p.push(LA.DIR+f+' is missing');continue}used.add(f);
+    const b=fs.readFileSync(path.join(dir,f));total+=b.length;if(LA.fileOf(L,b)!==M.f[L])p.push(f+' is not named by its bytes');
+    const h=b.indexOf('OpusHead');if(b.slice(0,4).toString()!=='OggS'||h<0||h>80||b[h+9]!==1)p.push(f+' is not mono Ogg Opus');
+    if(b.length<600||b.length>AUDIO_FILE_FAIL)p.push(f+' is '+b.length+' bytes')}
+  for(const f of files)if(!used.has(f))p.push(LA.DIR+f+' is not in the manifest');
+  const sum=d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).reduce((s,f)=>s+fs.statSync(path.join(ROOT,d,f)).size,0):0,all=['es','en','teach','story','disc','letters'].reduce((s,d)=>s+sum('audio/'+d),0);
+  if(all>AUDIO_FAIL)p.push('the recordings are '+all+' bytes, over the '+AUDIO_FAIL+' limit');
+  // 2. precached by sw.js (AF, with a Range request answered from the cache), and nothing at start: the manifest (names only) is in the data
+  //    file, no start-up file names a clip, the clips are fetched only when one plays
+  const sw=rd('sw.js'),af=((sw.match(/const AF=\[([^\]]*)\]/)||[])[1]||'').split(',').filter(Boolean).map(s=>s.replace(/'/g,'')).filter(u=>u.startsWith('./'+LA.DIR));
+  if(JSON.stringify(af)!==JSON.stringify(files.map(f=>'./'+LA.DIR+f)))p.push('sw.js AF does not list exactly the 26 letter sounds ('+af.length+')');
+  if(!/\\\/audio\\\/letters\\\//.test(sw))p.push('sw.js: a Range request for a letter sound is not answered from the cache');
+  if(!rd(DATA_FILE).includes('const EN_LETTER=')||rd('index.html').includes('const EN_LETTER='))p.push('EN_LETTER must be in '+DATA_FILE+' only');
+  for(const f of ['index.html',...START_FILES])if(Object.values(M.f).some(x=>rd(f).includes(x+'.ogg')))p.push(f+' names a letter-sound file (loaded at start?)');
+  if(fs.statSync(path.join(SRC,'data','d-letter-audio.js')).size>3000)p.push('src/data/d-letter-audio.js is over 3000 bytes (it loads at start)');
+  // 3. never on screen: the words are read only by letterSound (12-speech.js); the screens that play a clip (Letter Sounds questions and
+  //    their hints, the Name it steps) show no spelled-out sound, and carry the replay button "Hear it" for the right letter
+  const srcJs=fs.readdirSync(path.join(SRC,'js')).map(f=>[f,fs.readFileSync(path.join(SRC,'js',f),'utf8')]);
+  for(const [f,t] of srcJs)if(/EN_LETTER\.t\b/.test(t)||/M\.t\[/.test(t)&&f!=='12-speech.js')p.push(f+' reads the letter sounds\' words');
+  if(!/const M=EN_LETTER,f=M\.f\[L\],t=M\.t\[L\]/.test(srcJs.find(x=>x[0]==='12-speech.js')[1]))p.push('letterSound no longer reads the words for the tablet\'s voice only');
+  const spelled=new RegExp('(^|[^\\p{L}])('+LA.SPELLED.join('|')+')(?![\\p{L}])','iu'),shown=h=>String(h).replace(/<[^>]*>/g,' ').replace(/aria-label="[^"]*"/g,'');
+  let nQ=0,nC=0;
+  for(const lv of [1,2,3])for(let sd=1;sd<=40;sd++){const q=R(`(()=>{const q=genQ('sound',${lv},${sd});return{kind:q.kind,html:q.html,ans:q.ans,ch:(q.choices||q.items||[]).map(c=>c.l).join(' '),hint:hintHTML(q),s:q.hint&&q.hint.s,L:hintLsnd(q)}})()`);nQ++;
+    const txt=shown(q.html)+' '+q.ch+' '+shown(q.hint)+' '+(q.s||'');if(spelled.test(txt))p.push('sound '+lv+' seed '+sd+': a spelled-out sound on screen: '+txt.match(spelled)[2]);
+    if(q.kind!=='choice'){if(q.L||/data-lsnd/.test(q.hint))p.push('sound '+lv+' seed '+sd+': a '+q.kind+' with a letter sound');continue} // the picture sorts: two letters, no one answer
+    nC++;if(q.L!==q.ans||!q.hint.includes(`data-lsnd="${q.ans.toUpperCase()}"`)||!/<span>Hear it<\/span>/.test(q.hint))p.push('sound '+lv+' seed '+sd+': the hint has no Hear it for '+q.ans);}
+  if(nC<30)p.push('only '+nC+' one-letter Letter Sounds questions in '+nQ);
+  if(R("hintLsnd(genQ('sound',4,3))")!=='')p.push('Letter Teams (two letters) has a letter sound');
+  for(const [id,c] of [['abc1',{letter:'m',a:'moon',b:'map'}],['abc2',{letter:'b',a:'bus',b:'bed'}],['sound1',{letter:'s',a:'sun',b:'sock'}],['sound3',{letter:'u',a:'bus',b:'cup'}],['sound2',{letter:'x',a:'fox',b:'box'}]]){
+    const n=R(`LESSONS[${JSON.stringify(id)}].name(${JSON.stringify(c)})`);if(!n||n.snd!==c.letter||!n.html.includes(`data-lsnd="${c.letter.toUpperCase()}"`))p.push(id+': Name it has no letter sound for '+c.letter);
+    else if(spelled.test(shown(n.html)))p.push(id+': a spelled-out sound on screen')}
+  // 4. letterSound in a stand-in browser: plays its file; the tablet's voice says the approved words with recordings off, for "Tablet
+  //    voice", or when the file fails; queued (q) behind what is being said; a tap on a button[data-lsnd] plays it
+  const log=[];class FakeAudio{constructor(){this.dataset={}}canPlayType(t){return/opus/.test(t)?'probably':''}play(){log.push('play '+this.src);return Promise.resolve()}pause(){}}
+  const taps=[];const env={Audio:FakeAudio,window:{speechSynthesis:1},SpeechSynthesisUtterance:function(t){this.text=t},speechSynthesis:{getVoices:()=>[{lang:'en-US'}],speak:u=>{log.push('speak '+u.text)},cancel(){},speaking:false,pending:false},
+    document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener(k,f){if(k==='click')taps.push(f)}}};
+  try{const s=E.loadApp(null,env),S2=t=>vm.runInContext(t,s),pl='play '+M.dir+M.f.B+M.ext;S2("S.voice=true;CLIPS=[];ENA.t=0");
+    log.length=0;S2("letterSound('b')");if(log.join('|')!==pl)p.push('letterSound(b): '+log.join(' | '));
+    S2('hush()');log.length=0;S2("letterSound('ch')");if(log.length)p.push('letterSound of two letters: '+log.join(' | '));
+    S2('ENA.off=true;hush()');log.length=0;S2("letterSound('B')");if(log.join()!=='speak '+M.t.B)p.push('ENA.off: '+log.join(' | '));S2('ENA.off=false');
+    S2("S.cheerV='tts';hush()");log.length=0;S2("letterSound('B')");if(log.join()!=='speak '+M.t.B)p.push('Tablet voice: '+log.join(' | '));S2("S.cheerV='mix'");
+    S2('hush()');log.length=0;S2("letterSound('B')");S2('ESA.au').onerror();if(log.pop()!=='speak '+M.t.B)p.push('a failed file did not fall back to the voice');S2('delete ESA.bad['+JSON.stringify(M.f.B)+']');
+    S2('hush()');log.length=0;S2("say('A line nobody recorded.');letterSound('B',null,1)");if(log.join('|')!=='speak A line nobody recorded.'||S2('ESA.q.length')!==1)p.push('queued: '+log.join(' | '));
+    S2('hush()');log.length=0;const b={disabled:false,dataset:{lsnd:'Z'},classList:{add(){},remove(){}}};if(!taps.length)p.push('no tap handler for button[data-lsnd]');else{for(const f of taps)f({target:{closest:x=>x==='button[data-lsnd]'?b:null}});if(log.join('|')!=='play '+M.dir+M.f.Z+M.ext)p.push('a tap on Hear it: '+log.join(' | '))}
+  }catch(e){p.push('letterSound could not be run: '+String(e.stack||e).split('\n').slice(0,6).join(' | '))}
+  return{problems:p,note:'26 clips, '+total+' bytes; '+nQ+' Letter Sounds questions ('+nC+' with one letter) and 5 Name it steps checked; all audio '+all+' bytes (budget '+AUDIO_FAIL+', '+(AUDIO_FAIL-all)+' left)'};
+});
+
 // ---- OWNER-1127: the owner's decisions of 2026-11-27 on the free sample (docs/drafts/OWNER-DECISIONS-2026-11-27.md; SAMPLE-REHEARSAL.md
 // questions 2 to 5 and wording 1 to 4; SPACED9.md's report line), through the real code in a Node vm with a stand-in page:
 // B2 no second PIN for Unlock or restore within 2 minutes of opening Grown-ups by the PIN (NAV.pinT, in memory, never saved); after

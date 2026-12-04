@@ -6679,6 +6679,36 @@ var KIDSAFE = {
   sl: [4, 5, 6],
   c: '11kmio7d8gw 11qp68gzzfa 12rgrfs9kpt 12rv9lu843s 13a7ljqe3o2 13ny3zpg2w7 1470nk5ngx3 15kwo9xclzg 15s7yys7m6w 17m9jsm8ubm 187lj16sh7c 18l9l2kq7py 194xjpvhmd0 197fsgnzrcu 19ewgev9s2t 1bvyo8oc83y 1ctr3mdb073 1dm4uwtifh1 1du7r8yvt2a 1dy7vh448wa 1ewze7q3l86 1g5k3joib25 1gzs4j7sqjx 1hbp1lhfmq7 1hebgci48en 1hjqyyg9to2 1ivhj9rcmas 1kbuektt4ra 1lat6o1mdas 1ma0tx314h9 1n0jzsn55uq 1ngwvgeiay5 1o0sgu25nvh 1ort7vn3xqt 1ou3su4fvf9 1p4bnutks3d 1pshx928a6d 1rnfexpaou2 1roqr2vp8is 1ryd9yord2k 1s6fzyrkahe 1setgzrlheo 1snhh2z2d98 1t674okw47d 1uvm3w3p5go 1uxyvfjbqqq 1x6xvkcl5q3 1yvz0eiii3p 20ams9of6b3 20jt37n7lfr 20uy53idtjs 212z10vv81l 21lx2lnmsgi 2236gfv7htz 22g1dt6929t 23svvyabaub 23uki0p2d27 242ao01amzg 24srgi59seb 25p2b4rrast 25yenng04uj 26fmn0fdxc7 26oqxep3ie0 26qvouhanc9 2am9fjfw0c5 2bepi7thtfu 2brignffbyh 2cefqb5an6y 2cobdpf9388 2dbce9i3x5l 2dilc1ydpbw 2dkgzpq7ee9 2dww5zp351c 2e43l277s11 2edjwfrqz5i 2eqi62cr3ht 2owlsucp5p 3w31ipioat 6e431mcova 6usklab6yl 779iuugyqg 8bikngbws1 8kff20bi6n 8ua0vni0lj 91be3k1a80 9vnaidxpr0 b742ogfnm8 d6w9sywb5i dhaj2di9f4 e1hsht7cx1 fmehxju47w gvt7d0r09x hdl9dz2sxf hp879rz3ig j23q890949 jy79idp34x ldugwfzvf1 mc13be9fu3 mfsh4sr0lg nkoqfkcehe nv4z0xf22t q3c3h2xehm qsekii4s3f rhyme8jqnz rzdma6hbi3 s1i8f4nbc9 sx9fop32ab t0uucscw3d t7ge0o8v4 t7q5vxa8yz tpt9olukl1 ugyqf8yqd3 vdcnfylgmm yrifr3jom9',
 };
+/* LETTER-SOUNDS: the owner-approved letter sounds (2026-12-04), audio/letters/; t: the words (never shown). BUILT by tools/letter-audio.js: never edit by hand */
+const EN_LETTER={dir:"audio/letters/",ext:".ogg",voice:"luna",f:{
+A:"a-b4fd51d523",B:"b-7e86e4ef31",C:"c-1fb7d45ce8",D:"d-ca97606893",E:"e-86a0dc2309",F:"f-14b9e2d53d",G:"g-fe7ee77206",H:"h-14f041ad4c",I:"i-4e2696b6ac",J:"j-69ef835f4b",K:"k-10fd385a8c",L:"l-d635eaac62",M:"m-ba33854981",N:"n-8026804691",O:"o-3ade41326a",P:"p-e5a283e424",Q:"q-ea8a6c270a",R:"r-014511516e",S:"s-a45bdd3825",T:"t-ba7d788f19",U:"u-1b09196497",V:"v-4545fa2112",W:"w-54f3d3e7b6",X:"x-474edfd03d",Y:"y-79f2c9a112",Z:"z-26c9ef8b0c"},
+t:{
+A:"The letter A says aaa.",
+B:"The letter B says buh.",
+C:"The letter C says kuh.",
+D:"The letter D says duh.",
+E:"The letter E says eh.",
+F:"The letter F says ffff, like in fish, fan and fox.",
+G:"The letter G says guh.",
+H:"The letter H says hhh.",
+I:"The letter I says ih.",
+J:"The letter J says juh.",
+K:"The letter K says kuh.",
+L:"The letter L says lll, like in leg.",
+M:"The letter M says mmm.",
+N:"The letter N says nnn.",
+O:"The letter O says o, like in octopus.",
+P:"The letter P says puh.",
+Q:"The letter Q says kwuh.",
+R:"The letter R says rrr.",
+S:"The letter S says sss.",
+T:"The letter T says tuh.",
+U:"The letter U says uh.",
+V:"The letter V says vuh.",
+W:"The letter W says wuh.",
+X:"The letter X says the sound at the end of fox and six.",
+Y:"The letter Y says yuh.",
+Z:"The letter Z says zzz."}};
 /* P6-05: the licence text shown in Grown-ups > About Whistlestop. Same words as LICENSES/OFL-Andika.txt from its "SIL OPEN FONT LICENSE" line on
    (tools/test.js "release 1.0 P6-05" checks they match). */
 const OFL_TEXT = "SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded,\nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.";

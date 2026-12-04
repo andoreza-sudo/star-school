@@ -1,6 +1,9 @@
 /* ---------- hints ---------- */
 function rod(n,c,cls='',x=0){if(n<=0)return'';let s='';for(let i=0;i<n;i++)s+=`<i class="${i>=n-x?'x':''}"></i>`;return`<span class="rod ${cls}" style="--c:${c||PAL[(n-1)%10]}">${s}</span>`}
-function hintHTML(q){const h=q.hint;if(!h)return'';
+// LETTER-SOUNDS: hintLsnd(q), the answer of a one-letter Letter Sounds question, whose hint gets its letter sound's Hear it (12-speech.js)
+const hintLsnd=q=>q&&q.sk=='sound'&&q.kind=='choice'&&/^[a-z]$/.test(String(q.ans))?String(q.ans):'';
+function hintHTML(q){const h=hintHTML0(q),L=hintLsnd(q);return L&&typeof lsndBtn=='function'?h+lsndBtn(L):h}
+function hintHTML0(q){const h=q.hint;if(!h)return'';
   if(h.k=='text'){if(h.w)setTimeout(()=>say(h.w),150);return esc(h.s)} // R-01d: h.w (Pre-K and K bank items) is read aloud
   if(h.k=='steps')return hintSteps(q); // P2-08
   if(h.k=='say'){setTimeout(()=>say(h.w,null,h.lang,0,h.slow),150);return esc(h.s)} // h.slow (R-01s): replay slower

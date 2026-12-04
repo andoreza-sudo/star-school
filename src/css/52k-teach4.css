@@ -34,3 +34,5 @@
 .ls4-claps{font-size:var(--fs-6);display:flex;align-items:center;justify-content:center;gap:var(--s-2)}
 .ls4-claps .ic{width:.8em;height:.8em}
 @media (max-width:420px){.ls4-big{font-size:var(--fs-6)}.ls4-word{font-size:var(--fs-6)}.ls4-sent{font-size:var(--fs-4)}}
+/* LETTER-SOUNDS: the letter's Hear it button under the big letter of a Name it step */
+.ls4-lsnd{display:flex;margin:var(--s-2) auto 0}

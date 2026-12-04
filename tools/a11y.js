@@ -246,6 +246,9 @@ const SCREENS = {
   // KINDS2-D: find the mistake (kind tap: the steps of a worked example), fresh and after a wrong step; why (the sentence above the hint
   // after the misconception value of a real sub 4 question)
   'fix-question': { run: k2Start('big', 3, 'tap'), act: answerAct },
+  // LETTER-SOUNDS: First Sounds (Kindergarten) after a miss: the hint carries "Hear it", the answer's letter sound
+  'sound-miss': { run: async p => { await k2Start('sound', 1, 'choice')(p); await p.evaluate(() => { window.say = window.__a11y.say; const e = [...document.querySelectorAll('.inp .ch')].find(x => G.q.choices[x.dataset.i].v !== String(G.q.ans)); e.click(); }); await p.waitForTimeout(1400);
+    if (!(await p.$('#hint button[data-lsnd]'))) throw new Error('sound-miss: no Hear it in the hint'); } },
   'fix-miss': { run: async p => { await k2Start('sub', 4, 'tap')(p); await p.evaluate(() => { const e = [...document.querySelectorAll('#prompt [data-v]')].find(x => x.dataset.v !== String(G.q.ans)); e.click(); }); await p.waitForTimeout(1400); } },
   'why-miss': { run: async p => {
     await p.evaluate(() => { let q = null; for (let s = 1; s < 400 && !q; s++) { const t = genQ('sub', 4, s); if (t.kind == 'num' && t.why) q = t; } G = newG({ sk: 'sub', mix: true, n: 2, pool: [q, genQ('sub', 4, 7)] }); next(); });
@@ -462,6 +465,8 @@ const SCREENS = {
   // picture choice (Which Has More)
   'teach4-sort': { run: async p => teach4Beat(p, 'sound1', 'exp', 0) },
   'teach4-name': { run: async p => teach4Beat(p, 'sound1', 'name', 0) },
+  // LETTER-SOUNDS: ABC Beach's Name it (Pre-K; after its Explore, whose letter it names): the big letter, its letter sound's Hear it, the two pictures
+  'teach4-abc-name': { run: async p => { await teach4Beat(p, 'abc1', 'exp', 0); await p.evaluate(() => { const st = LS.st; Object.assign(st.ctx, st.exp.react(lsRight(st.exp.q)).ctx); LS.beat(st, LSB.indexOf('name')); LS.show(); }); await p.waitForTimeout(1500); if (!(await p.$('#prompt button[data-lsnd]'))) throw new Error('teach4-abc-name: no Hear it under the letter'); } },
   'teach4-build': { run: async p => teach4Beat(p, 'build1', 'tog', 0) },
   'teach4-pet': { run: async p => teach4Beat(p, 'build1', 'chk', 0) },
   'teach4-fix': { run: async p => teach4Beat(p, 'build1', 'chk', 1) },

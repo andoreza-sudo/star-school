@@ -195,7 +195,7 @@ function lsEnable(id, W) {
       if (t.length) { e.q.say = t.pop(); e.lines = t; }
       return e;
     },
-    name: (c, r) => { const n = D.name(c, r); return {html: n.html, lines: [].concat(B.name || []).map(x => lsFill(x, n.sl)).filter(Boolean)}; }};
+    name: (c, r) => { const n = D.name(c, r); return {html: n.html, lines: [].concat(B.name || []).map(x => lsFill(x, n.sl)).filter(Boolean), snd: n.snd}; }}; // LETTER-SOUNDS: n.snd
   LESSONS[id] = L;
   if (!LS_IDS.includes(id)) LS_IDS.push(id);
   return L;
