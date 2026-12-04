@@ -1,11 +1,13 @@
 /* ---------- LEARN-FIX-1 (learning review, phase 1): the new and changed words a child sees or hears (index.html) ----------
-   Every sentence here waits for the owner: with LEARN_W1 off the app shows and says exactly the words it had before (the fixes that
-   change no wording are live without it). Every use is written `LEARN_W1 ? LW1.x : <the old words>`, `if (LEARN_W1)` or
-   `LEARN_W1 && ...` (tools/test.js LEARN-W1). New lines have no recording yet: say() uses the tablet's voice for them (12-speech.js).
+   The owner approved every sentence here 2026-12-04 (LEARN-W1-ON): LEARN_W1 is on. With it off the app would show and say exactly the
+   words it had before (the fixes that change no wording are live without it). Every use is written `LEARN_W1 ? LW1.x : <the old words>`,
+   `if (LEARN_W1)` or `LEARN_W1 && ...` (tools/test.js LEARN-W1). The new lines said aloud are recorded (tools/en-audio.js: the effort
+   praise in six voices, the proof prompt, the empty ten frame hint and the story bookmark line in the teacher voice); the others that
+   are said hold a word or a number of the question, so the tablet's voice says them (12-speech.js).
    Preview: ?learnwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play
    app or on app.whistlestoplearning.com (learnW1Preview). This file loads before every generator and data file, so a data file may
    read LEARN_W1 when it loads. */
-var LEARN_W1 = false;
+var LEARN_W1 = true; // owner approved 2026-12-04 (all learning review phase 1 words)
 const LW1 = {
   // praise for effort and strategy (40-view.js PET_YAY, 50-round.js)
   smart: 'You worked that out!', star: 'You kept going and it paid off!',
@@ -22,7 +24,8 @@ const LW1 = {
   // hints
   ooo: 'Read the words in order. Use parentheses only when adding or subtracting must happen first. Test each choice against the words.',
   fixMul: 'Check each part. Work out each line again and compare.',
-  mbig: (a, t, tens) => `${a} × ${t} ${tens ? 'tens' : 'hundreds'} is ${a * t} ${tens ? 'tens' : 'hundreds'}. ${a * t} ${tens ? 'tens' : 'hundreds'} is ${a * t * (tens ? 10 : 100)}.`,
+  // LEARN-W1-ON: "1 ten" / "1 hundred" for 7 × 10 and 7 × 100 (WORDS-MATH: no "1 tens")
+  mbig: (a, t, tens) => `${a} × ${t} ${tens ? 'ten' : 'hundred'}${t == 1 ? '' : 's'} is ${a * t} ${tens ? 'tens' : 'hundreds'}. ${a * t} ${tens ? 'tens' : 'hundreds'} is ${a * t * (tens ? 10 : 100)}.`,
   cmp: 'The open side faces the bigger number. Read > as "is greater than" and < as "is less than".',
   cmpCol: c => `Look at the ${c} first. The open side faces the bigger number.`,
   paren: 'Work inside the parentheses first. Then times and divide, from left to right. Then plus and minus.',

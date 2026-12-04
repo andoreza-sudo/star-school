@@ -596,7 +596,7 @@ lsDraft('coins5', lsChangeStop('coins5', 'Making Change'));
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1510 lines. */
+   one speaker. Keys are esKey(text). 1514 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -974,6 +974,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Help the park ranger plan for a hot sunny day.":"e55960c611ba",
 "Here are a square, a rectangle and a rhombus.":"edca84b2d97a",
 "Here are some blocks.":"b395287393ba",
+"Here is a bookmark for your shelf.":"e410de0284d9",
 "Here is a letter.":"a8a2d5b99b1b",
 "Here is a picture of the blocks.":"8e67bf4daee4",
 "Here is a picture to help.":"8aa6dfcb99b5",
@@ -1137,6 +1138,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Look at the bars.":"bc00731c29cc",
 "Look at the blocks.":"b86012d8d0bf",
 "Look at the frame.":"210c34c4d3be",
+"Look at the frame. Are there any counters?":"07424ebfddad",
 "Look at the hundreds first to see which is bigger.":"1e106736c034",
 "Look at the letter in the middle.":"4e9d783bbcfe",
 "Look at the letter.":"933a81cd865a",
@@ -1625,6 +1627,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Tap the plate with the most.":"52ea083e68b0",
 "Tap the rectangle.":"441416056c96",
 "Tap the right picture for each letter!":"64b4f8b92381",
+"Tap the sentence that proves it.":"cb4c92aade73",
 "Tap the square.":"eaf343ffacc1",
 "Tap the treasure chest!":"765d2147b441",
 "Tap the triangle.":"15c04b7dab8a",
@@ -2098,6 +2101,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "You learned it!":"3ceb38958101",
 "You might know this already.":"638904d69d28",
 "You pay a dollar.":"b3f941b61716",
+"You read the whole story!":"a6fdf689c899",
 "You shaded the same amount.":"d009a00693c8",
 "You sorted them well.":"3d349a848a94",
 "You still know this one.":"cb84639e60a1",

@@ -2758,7 +2758,8 @@ async function main() {
             words: d ? d.querySelectorAll('.bctx-p .w').length : 0, ch: [...document.querySelectorAll('.ch')].length,
             min: Math.min(...[...document.querySelectorAll('.ch')].map(e => Math.min(e.offsetWidth, e.offsetHeight))) };
         });
-        if (lay.sk !== sk || lay.lv !== lv || lay.n !== 10 || lay.pool !== 10 || lay.w > 380 || !lay.say || !lay.panel || !lay.open || lay.words < 40 || lay.ch !== 4 || lay.min < 48)
+        // owner decision 2026-12-04 (learning words approved): 2 passages x 5 questions and one proof question each (LEARN_W1): 12
+        if (lay.sk !== sk || lay.lv !== lv || lay.n !== 12 || lay.pool !== 12 || lay.w > 380 || !lay.say || !lay.panel || !lay.open || lay.words < 40 || lay.ch !== 4 || lay.min < 48)
           fail('P2-25 ' + id + ' round: ' + JSON.stringify(lay));
         // the panel hides and shows, and the hint quotes the story
         await pg.click('.bctx-h');
@@ -2767,13 +2768,13 @@ async function main() {
         await pg.click('#hb');
         const hint = await pg.evaluate(() => document.querySelector('#hint').textContent);
         if (!hid || !hint.trim()) fail('P2-25 ' + id + ': panel hide or hint failed: ' + hid + ' ' + hint);
-        await playRound(pg, 'P2-25 ' + id, 10);
+        await playRound(pg, 'P2-25 ' + id, 12); // owner decision 2026-12-04 (learning words approved): with the 2 proof questions
         const st = await pg.evaluate(id => S.maps.read[id] || 0, id);
         if (st < 1) fail('P2-25 ' + id + ' did not save stars');
       }
       const after25 = await pg.evaluate(() => JSON.stringify({ a: S.maps.read.sight5, b: S.maps.read.build6, c: S.maps.read.comp1, d: S.maps.read.comp2 }));
       if (before25 !== after25) fail('P2-25: old stops changed their stars: ' + before25 + ' -> ' + after25);
-      else step('P2-25: Read a Story and Learn About It played with real taps (2 stories x 5 questions each, panel and hint work), stars saved, old stops untouched');
+      else step('P2-25: Read a Story and Learn About It played with real taps (2 stories x 5 questions and a proof question each, panel and hint work), stars saved, old stops untouched');
       await vwait(pg, 500);
       network.push(...cp25.network);
       for (const e of cp25.errors) fail(e);

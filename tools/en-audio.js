@@ -51,6 +51,8 @@ const GROUPS = [
   ['', 'puzzle badges (first sentence)', ['New badge!', 'New badges!'], 1],
   ['', 'puzzles, band A', ['Yes! That is its shadow.', 'Yes! The same shape, turned.', 'The picture matches!', 'You found every word!', 'You filled the whole shape!', 'You did it! Every row, column and box has every animal.'], 1],
   ['', 'trace', ['Keep going!'], 1],
+  // LEARN-W1-ON (owner decision 2026-12-04, learning words approved): a right answer after a miss says an effort line (50-round.js; LW1 in 03b-learnw.js)
+  ['cheer', 'right answer after a retry (50-round.js: LW1.tricky, LW1.fixed)', R => R('[LW1.tricky, LW1.fixed]'), 1],
   ['', 'Say it! feedback', ['I didn’t hear anything. Tap the microphone and try again!', 'Did you say it? Tap the thumbs up, or try again!', 'Did it sound the same? Tap “I said it!” or “Try again”.'], 1],
 ];
 const enKey = E.esKey; // NFC, trimmed, spaces collapsed: the same key as say() uses
@@ -125,6 +127,11 @@ const NR_GEN = ['How many cars?', 'How many ducks?', 'How many balloons?', 'How 
   'Which box has more cars?', 'Which basket has more balls?', 'Tap the square.', 'Tap the rectangle.', 'Tap the circle.', 'Tap the triangle.'];
 const NR_NEW = ['Tap the glowing stop to play!', 'Tap a puzzle to play!'];
 const NR_FROM = 'REC-12 non-reader lines';
+/* LEARN-W1-ON (owner decision 2026-12-04, learning words approved): the new LEARN-FIX-1 sentences that are said aloud and hold no word or number
+   of the question, in the teacher voice: the proof question's prompt (37-comp.js, the end of q.say), the empty ten frame hint (read aloud to
+   Pre-K, PK.hint) and the story bookmark line (52x-story7.js st7Fin, after the end line with the title: one file per sentence). Not here: the
+   phonics prompts (the word is in the sentence), the proof hint, the end card line and the × / ÷ lines (shown, never said). */
+TEACH_GROUPS.push(['the learning review phase 1 lines said aloud (LW1, 03b-learnw.js)', R => R('[LW1.proof, LW1.tenf0, ...enSplit(LW1.story)]'), 1]);
 TEACH_GROUPS.push([NR_FROM + ' (AUDIO12.md Tier 1, in src/js)', NR_LIT.filter(t => !NO_REC.has(t)), 1], [NR_FROM + ' (AUDIO12.md Tier 1, generated)', NR_GEN, 0],
   [NR_FROM + ' (AUDIO12.md new wording)', NR_NEW, 1]);
 /* REC-ALL (owner decision 2026-11-24: "the tablet's voice is awful so any recordings you can do the better"; the owner picked "All lesson

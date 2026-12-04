@@ -459,11 +459,11 @@ never in a check-in, and not when Grown-ups has lessons off.
 
 ### Letter Sounds (sound)
 
-- **first** (level 1): "fish. What sound does fish start with?" Answer given: h
+- **first** (level 1): "fish. Which letter does fish start with?" Answer given: h
   Hint: "Listen to the very first sound again. Say it slowly." (reviewed)
 - **mid** (level 3): "box. Which vowel is in the middle of box?" Answer given: a
   Hint: "Say it slowly. Listen to the middle sound." (reviewed)
-- **last** (level 2): "leg. What sound does leg end with?" Answer given: l
+- **last** (level 2): "leg. Which letter does leg end with?" Answer given: l
   Hint: "Say it slowly. Listen to the very end." (reviewed)
 - **shch** (level 4): "cheese. Which letters start cheese?" Answer given: sh
   Hint: "Listen closely: is it sh, or ch?" (reviewed)
@@ -560,8 +560,8 @@ never in a check-in, and not when Grown-ups has lessons off.
 
 ### Vocabulary (vocab)
 
-- **homo** (level 6): "We walked on the sand in our blank feet." Answer given: bear
-  Hint: "Bear sounds right, but it means something else. Look again." (reviewed)
+- **homo** (level 6): "The stars shine in the dark blank." Answer given: knight
+  Hint: "Knight sounds right, but it means something else. Look again." (reviewed)
 
 ### Grammar (gram)
 

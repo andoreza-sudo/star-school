@@ -1962,8 +1962,10 @@ run('spelling P2-19: word data, 3000 questions per level, visible clue, hints, m
     for(let lv=1;lv<=7;lv++)if(JSON.stringify(genQ('spell',lv,77))!==JSON.stringify(genQ('spell',lv,77)))bad('level '+lv+' is not reproducible');
     // homophone pairs sit at level 5 with different sentences
     const l5=Object.fromEntries(spellList(5));
-    for(const [a,b] of [['their','there'],['hear','here'],['to','too'],['see','sea'],['by','buy'],['week','weak'],['tail','tale'],['new','knew'],['wood','would']])
+    for(const [a,b] of [['their','there'],['hear','here'],['to','too'],['see','sea'],['by','buy'],['week','weak'],['tail','tale'],['new','knew']])
       if(!l5[a]||!l5[b]||l5[a]===l5[b])bad('homophone pair '+a+'/'+b+' missing or same sentence');
+    // owner decision 2026-12-04 (learning words approved): level 5 has "hour" in place of "would" (a level 4 word too); wood stays
+    if(!l5.wood||l5.would||l5.hour!==LW1.spell5[1])bad('level 5: wood and hour wanted, would only at level 4');
     // map: spell 1 to 7 each once on the reading path, in the worlds CURRICULUM section 2.2 names
     const rd=NODES.read.filter(n=>n.sk=='spell').map(n=>n.lv+'@'+n.wid).join(' ');
     if(rd!=='1@r_candy 2@r_reef 3@r_space 4@r_summit 5@r_library 6@r_island 7@r_legend')bad('spell stops: '+rd);
@@ -4986,7 +4988,8 @@ run('comprehension P2-25: passages validate, 2nd grade reading level, every answ
       if(q.ctx)b('comp level '+lv+' now has a passage panel');
     }
     if(SK.comp.round(1)!==null||SK.comp.round(2)!==null)b('comp levels 1 and 2 must use the ordinary round');
-    if(SK.comp.round(3).length!==10||SK.info.round(1).length!==10)b('comp 3 and info 1 rounds must have 10 questions');
+    // owner decision 2026-12-04 (learning words approved): and one proof question per passage (LEARN_W1), checked by LEARN-W1
+    {const np=r=>r.filter(q=>!/bproof/.test(q.cls||'')).length;if(np(SK.comp.round(3))!==10||np(SK.info.round(1))!==10)b('comp 3 and info 1 rounds must have 10 questions')}
     if(SK.comp.max<3||SK.info.max<1||SK.comp.area!=='read'||SK.info.area!=='read')b('skills comp/info: '+SK.comp.max+' '+SK.info.max);
     // 4. 3,000 questions per level: panel, one right answer, hint, say, label, renders, rebuilds
     const N=3000,labels=new Map(),texts=new Set();
@@ -5027,7 +5030,7 @@ run('comprehension P2-25: passages validate, 2nd grade reading level, every answ
     bankRound();
     const seen=new Set();
     for(let r=0;r<3;r++){
-      const rd=compRound('comp',3);
+      const rd=compRound('comp',3).filter(q=>!/bproof/.test(q.cls||'')); // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
       if(rd.length!==10)b('round has '+rd.length+' questions, expected 10');
       const titles=[...new Set(rd.map(q=>q.ctx.title))];
       if(titles.length!==2)b('round has '+titles.length+' passages');
@@ -5837,7 +5840,7 @@ run('passages grade 4 P2-27',()=>{
     for(const [sk,lv] of [['comp',5],['info',3]]){
       const seen=new Set();
       for(let r=0;r<3;r++){
-        const rd=compRound(sk,lv);
+        const rd=compRound(sk,lv).filter(q=>!/bproof/.test(q.cls||'')); // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
         if(rd.length!==10)b(sk+' round has '+rd.length+' questions, expected 10');
         const titles=[...new Set(rd.map(q=>q.ctx.title))];
         if(titles.length!==2)b(sk+' round has '+titles.length+' passages');
@@ -5992,7 +5995,7 @@ run('passages grade 6 P2-29: 10 passages validate, comp 7 and info 5 (3,000 ques
     for(const [sk,lv] of [['comp',7],['info',5]]){
       const seen=new Set();
       for(let r=0;r<3;r++){
-        const rd=compRound(sk,lv);
+        const rd=compRound(sk,lv).filter(q=>!/bproof/.test(q.cls||'')); // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
         if(rd.length!==10)b(sk+' round has '+rd.length+' questions');
         if(new Set(rd.map(q=>q.ctx.title)).size!==2)b(sk+' round needs 2 passages');
         rd.forEach(q=>seen.add(q.ctx.title));
@@ -6375,7 +6378,8 @@ run('passages grade 3 P2-26: 10 passages, 3rd grade level, every answer supporte
     if(PASS.comp.filter(x=>x.lv==4).length!==5||PASS.info.filter(x=>x.lv==2).length!==5)b('PASS levels: comp 4 and info 2 need 5 passages each');
     if(PASS.comp.filter(x=>x.lv==3).length!==5||PASS.info.filter(x=>x.lv==1).length!==5)b('grade 2 passages moved');
     if(SK.comp.max<4||SK.info.max<2)b('skills comp/info max: '+SK.comp.max+' '+SK.info.max);
-    if(SK.comp.round(4).length!==10||SK.info.round(2).length!==10)b('comp 4 and info 2 rounds must have 10 questions');
+    // owner decision 2026-12-04 (learning words approved): and one proof question per passage (LEARN_W1), checked by LEARN-W1
+    {const np=r=>r.filter(q=>!/bproof/.test(q.cls||'')).length;if(np(SK.comp.round(4))!==10||np(SK.info.round(2))!==10)b('comp 4 and info 2 rounds must have 10 questions')}
     // 2. 3,000 questions per level: panel, one right answer, kind validator, hint, label, say
     const strip=q=>{const c={...q};delete c.sk;delete c.lv;delete c.seed;return JSON.stringify(c)};
     const N=3000,labels=new Map(),texts=new Set();
@@ -6417,7 +6421,8 @@ run('passages grade 3 P2-26: 10 passages, 3rd grade level, every answer supporte
     for(const [sk,lv,n] of [['comp',4,5],['info',2,5]]){
       const seen=new Set();
       for(let r=0;r<3;r++){
-        const rd=compRound(sk,lv),titles=[...new Set(rd.map(q=>q.ctx.title))];
+        // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
+        const rd=compRound(sk,lv).filter(q=>!/bproof/.test(q.cls||'')),titles=[...new Set(rd.map(q=>q.ctx.title))];
         if(rd.length!==10||titles.length!==2)b(sk+lv+' round: '+rd.length+' questions, '+titles.length+' passages');
         titles.forEach(t=>seen.add(t));
         if(!rd.every(q=>q.sk==sk&&q.lv==lv&&q.seed===rd[0].seed))b(sk+lv+' round: questions not stamped');
@@ -6565,7 +6570,7 @@ run('passages grade 5 P2-28',()=>{
     // 5. a round of grade 5: two passages, five questions each
     bankRound();
     for(const [sk,lv] of [['comp',6],['info',4]]){
-      const rd=compRound(sk,lv);
+      const rd=compRound(sk,lv).filter(q=>!/bproof/.test(q.cls||'')); // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
       if(rd.length!==10)b(sk+' round has '+rd.length+' questions');
       if(new Set(rd.map(q=>q.ctx.title)).size!==2)b(sk+' round needs 2 passages');
       if(!rd.every(q=>q.sk==sk&&q.lv==lv))b(sk+' round: questions not stamped');
@@ -17271,8 +17276,9 @@ run('math words WORDS-MATH',()=>{
      eq(genQ('mfact',1,12).ansSay,'1 row of 6','mfact 1 seed 12');eq(genQ('dec',1,24).ansSay,'1 tenth','dec 1 seed 24');
      eq(genQ('int',2,13).hint.s,'−1 is 1 step from 0. Its opposite is 1 step from 0 on the other side.','int 2 seed 13');
      eq(Object.values(genQ('pv',1,46).why)[0],'10 is 1 ten. The 4 goes in the ones place.','pv 1 seed 46');
-     eq(Object.values(k2WhyAdd({label:'190 + 15 = ?'})||{})[0],'9 tens + 1 ten is 10 tens. Write the 0 and carry 1 hundred.','W22');
-     eq(Object.values(k2WhyAdd({label:'180 + 75 = ?'})||{})[0],'8 + 7 tens is 15 tens. Write the 5 and carry 1 hundred.','W22: no 1, as before')}
+     // owner decision 2026-12-04 (learning words approved): "trade" for "carry" (up to 2nd grade: the tests' child is in K)
+     eq(Object.values(k2WhyAdd({label:'190 + 15 = ?'})||{})[0],'9 tens + 1 ten is 10 tens. Write the 0. Trade 10 tens for 1 hundred.','W22');
+     eq(Object.values(k2WhyAdd({label:'180 + 75 = ?'})||{})[0],'8 + 7 tens is 15 tens. Write the 5. Trade 10 tens for 1 hundred.','W22: no 1, as before')}
     // W23, W24: lesson questions, their lines, the pet's answer; the filler's rule
     eq(lsFill('Put in {n} counters with me.',{n:1}),'Put in 1 counter with me.','lsFill');eq(lsFill('Put in {n} counters with me.',{n:2}),'Put in 2 counters with me.','lsFill 2');
     eq(lsFill('The path needs {n} rocks. Put them in the frame.',{n:1}),'The path needs 1 rock. Put them in the frame.','lsFill rocks');
@@ -17508,10 +17514,12 @@ run('reading review fixes R-01r',()=>{
     // owner decision 2026-12-04: learning review phase 1 (LEARN-FIX-1) set three again: sound2 (no c offered beside s or x: only the choices
     // differ, was b69941486ec1), gram5 ("cannot", was 98e3569be110), vocab9 (the CSV's definitions of thermometer, microphone and astronaut,
     // and the thermometer distractors, was b56f0001a6cb). With the old filter and text they give the old hashes again.
-    const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:11dff5103203 comp1:1fb0940c60e3 '+
+    // owner decision 2026-12-04 (learning words approved): sound2 (was 11dff5103203: "Which letter does it end with?") and spell5 (was e6a4a11ef010:
+    // "hour" in place of "would") re-pinned; with LEARN_W1 off they give the old hashes again (diffed: only those words changed)
+    const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:3e657252ee5a comp1:1fb0940c60e3 '+
       'comp2:acfa177fed10 comp3:1152d58029da comp4:bfd8a77b0656 comp5:3c064be2d179 comp7:9ead20baae65 info1:c3c35d9c1753 info3:25ad998d9e5b '+
       'info4:8edd1307198b sight2:5833688bee63 sight3:03216fa7fca5 sight5:7b324e4e7522 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:06a31dd5bb11 '+
-      'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:e6a4a11ef010 gram1:51ea83d72579 gram3:2ee838affdca gram5:527ce4c221df '+
+      'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:dcdbdde3da9c gram1:51ea83d72579 gram3:2ee838affdca gram5:527ce4c221df '+
       'gram6:ef46db97c3e0 gram7:4d0a9714bf4a vocab1:d3e03636c01b vocab2:305b1d815e94 vocab3:0ab31b6d0199 vocab4:971ab777e762 vocab7:7a8f9ffae5f2 '+
       'vocab8:99776c775830 vocab9:5b066dfff98f vocab10:f71b4034d6f0').split(' ').map(x=>x.split(':'));
     const artKeep=Object.assign({},ART);for(const k in ART)delete ART[k];
@@ -21898,8 +21906,10 @@ const K2_LINE={cnt1:.4,cnt4:.4,round1:.5,round2:.5,round3:.5,round4:.5,frac3:.5,
 // af8199029acb), frac3 (M2 "The line goes from 0 to 2. Each whole is cut into 2 equal jumps.", was dcc09984f3fc) and coins5 (M6 "How much
 // change do you get back?" in dollars, was 83eb32d73172). Checked: with the bea0dcd text of the reworded files and every other change of
 // RELC-WORDS kept, KINDS2-B and KINDS2-C give the old hashes again.
+// owner decision 2026-12-04 (learning words approved): tenf1 re-pinned (was a5b30b2f84ca): the empty ten frame's hint is LW1.tenf0; with
+// LEARN_W1 off it gives a5b30b2f84ca again (diffed: only hint.w and the hint's text changed, on the 16 seeds with 0 counters)
 const K2_OFF0={cnt1:'f08a5be4a531',cnt4:'4f68bb54f1ad',round1:'765adf356ccb',round2:'f7aff9bb37e3',round3:'b05dfd2c8661',round4:'2a7fdbfbde37',
-  frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'c003dd306e0c',int2:'9a9929656881',tenf1:'a5b30b2f84ca',
+  frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'c003dd306e0c',int2:'9a9929656881',tenf1:'62ca621c8981',
   tenf2:'09150b8c2953',tenf3:'0e2009bdefeb',pk_count3:'adc8acdfb356',add4:'9103432c0f67',pv1:'fd3c65b75233',pv2:'e6baef1a2e76',big1:'464826d510ee',
   coins1:'386991574633',coins2:'f439e04cd3e9',coins3:'92270200e77f',coins5:'454e0312d331',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
   time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'5b4f6969ed25',mult1:'e148ee775a9b',mult2:'2b17fd246572',
@@ -22023,10 +22033,14 @@ run('KINDS2-C make: samples, same() tables, the six models, kind mix of the swit
 // and the why stops not in K2_OFF0 or the kinds2-seeds fixture), from the generators of commit cac486f (v170, before batch D).
 const K2_FIXD={big3:.2,big4:.2,big5:.2,big6:.2,sub4:.2,sub5:.2,sub6:.2,sub7:.2,sub8:.1,mbig2:.2,mbig3:.2,mbig4:.2,mbig5:.2,dbig1:.2,dbig2:.2,
   dbig3:.2,dec3:.2,dec4:.2,fop1:.2,fop3:.2,ooo1:.2,alg1:.2,alg2:.2,alg3:.2};
-const K2_OFF_D={big3:'decb627d2e51',big4:'dbf6bb48f066',big5:'752f27cab24d',big6:'3f329ad2111f',sub4:'87d6fc297420',sub5:'bcc307bb56b5',
-  sub6:'75d9c8acc2f0',sub7:'3ed8cb858090',sub8:'cc81bee475ae',mbig2:'ffe9818ccc01',mbig3:'ef6c4a91812f',mbig4:'34f31f6d7d31',mbig5:'eba20cbe3d65',
-  dbig1:'461a3960184c',dbig2:'a68933808fbd',dbig3:'5ba20233e7a6',dec3:'37312d1ea683',dec4:'b3db2346047d',fop1:'e97e0ae92a60',fop3:'605a9fe1b8e7',
-  ooo1:'07bd22d61a8a',alg1:'57608e756aef',alg2:'a93fce988824',alg3:'fabe2af83806',miss1:'29d6c89e718e',miss2:'728e96437f83',frac6:'ba17f505b115'};
+// owner decision 2026-12-04 (learning words approved): big3, big5, big6, sub4, sub6, sub7, sub8, dec3 and ooo1 re-pinned (were decb627d2e51,
+// 752f27cab24d, 3f329ad2111f, 87d6fc297420, 75d9c8acc2f0, 3ed8cb858090, cc81bee475ae, 37312d1ea683, 07bd22d61a8a): "trade" for carry, borrow
+// and regroup (the tests' child is in K) and the new order of operations hint (LWX, 03b-learnw.js). With LEARN_W1 off each gives its old hash
+// again (diffed: only the hint's words, hint.s and the step lines and captions, changed)
+const K2_OFF_D={big3:'d12e11debb8b',big4:'dbf6bb48f066',big5:'17f94cf2c28f',big6:'5ce8440e74e5',sub4:'4cad53a22210',sub5:'bcc307bb56b5',
+  sub6:'08416e78b52f',sub7:'250e2e3cde95',sub8:'065bc5a8dbe3',mbig2:'ffe9818ccc01',mbig3:'ef6c4a91812f',mbig4:'34f31f6d7d31',mbig5:'eba20cbe3d65',
+  dbig1:'461a3960184c',dbig2:'a68933808fbd',dbig3:'5ba20233e7a6',dec3:'eb018f5486f3',dec4:'b3db2346047d',fop1:'e97e0ae92a60',fop3:'605a9fe1b8e7',
+  ooo1:'843a7fd04a39',alg1:'57608e756aef',alg2:'a93fce988824',alg3:'fabe2af83806',miss1:'29d6c89e718e',miss2:'728e96437f83',frac6:'ba17f505b115'};
 // the stops with why sentences (spec 5, the first ten) and the share of their questions that carry one, at least
 const K2_WHY={sub4:.5,sub6:.5,big3:.5,big5:.5,miss1:.5,miss2:.5,tenf2:.3,pv1:.3,pv2:.3,frac4:.15,frac6:.3,fop1:.15,fop3:.3,dec2:.03,
   round1:.9,round2:.9,round3:.9,round4:.9,ooo1:.02,es_art1:.25,es_art2:.25};
@@ -22071,8 +22085,8 @@ run('KINDS2-D find the mistake and why: samples, worked examples, kind mix, K2.o
     // the first ten by hand: the misconception value gets its sentence; another wrong value gets none
     const T=(q,f,v,re)=>{const x=k2WhySet(Object.assign({hint:{k:'text',s:'x'}},q),f(q)||{});const g=k2WhyOf(x,v);if(!g||!re.test(g.s))bad('why '+q.label+' '+v+': '+(g&&g.s))};
     T({kind:'num',label:'52 − 38 = ?',ans:'14',html:SLOT},k2WhySub,'26',/^Looks like 8 − 2\\. .*trade a ten first\\.$/);
-    T({kind:'num',label:'38 + 47 = ?',ans:'85',html:SLOT},k2WhyAdd,'75',/^8 \\+ 7 is 15\\. Write the 5 and carry the 1 ten\\.$/);
-    T({kind:'num',label:'38 + 47 = ?',ans:'85',html:SLOT},k2WhyAdd,'715',/carry the 1 ten/);
+    T({kind:'num',label:'38 + 47 = ?',ans:'85',html:SLOT},k2WhyAdd,'75',/^8 \\+ 7 is 15\\. Write the 5\\. Trade 10 ones for 1 ten\\.$/); // owner decision 2026-12-04 (learning words approved): trade, not carry
+    T({kind:'num',label:'38 + 47 = ?',ans:'85',html:SLOT},k2WhyAdd,'715',/Trade 10 ones for 1 ten/); // owner decision 2026-12-04 (learning words approved)
     T({kind:'num',label:'4 + ? = 12',ans:'8',html:SLOT},k2WhyMiss,'16',/^12 is the total\\. How many more from 4 up to 12\\?$/);
     T({kind:'choice',label:'value of 7 in 736',ans:'700',choices:['7','70','700'].map(v=>({v,l:v}))},k2WhyPv,'7',/^That 7 sits in the hundreds place, so it is worth 700\\.$/);
     T({kind:'choice',label:'frac cmp 1/8 ? 1/4',ans:'<',choices:['<','=','>'].map(v=>({v,l:v}))},k2WhyFrac,'>',/^More parts means smaller parts\\. Eighths are smaller than fourths\\.$/);
@@ -26162,10 +26176,11 @@ run('practice audit fixes: Fact Race clock, mix-in hints, end-card line, learn-f
      __fresh(2);S.unlockAll=true;{const n=NODES.math[WR.math[6][1]];G=newG({path:'math',node:WR.math[6][1],sk:'boss',boss:{e:'',name:n.boss[1]},hp:7,pool:worldPool('math',n.wi,10)});next();__play(()=>false);o.push(__end())}
      __fresh(2);S.rev=[1,2].map(s=>({sk:'add',lv:1,seed:s,label:revLabel(genQ('add',1,s).label),box:0,due:0,n:1}));startReview();const n=G.n;__play(all);o.push(n+'|'+__end());
      return JSON.stringify(o)})()`));
-   const want=['6 out of 6: You are a superstar!','8 out of 8: You are a superstar!','10 out of 10: You are a superstar!','7 out of 10: Fantastic work!','5 out of 10: Good job! Keep practicing!',
+   // owner decision 2026-12-04 (learning words approved): the top line is LW1.star, "You kept going and it paid off!" (was "You are a superstar!")
+   const want=['6 out of 6: You kept going and it paid off!','8 out of 8: You kept going and it paid off!','10 out of 10: You kept going and it paid off!','7 out of 10: Fantastic work!','5 out of 10: Good job! Keep practicing!',
      // MIX-8 (BEST-APP roadmap 8, approved): card 6 misses its first 6, a hard start (4 misses in the first 4 leave 1 star out of reach),
      // so the round ends at 6 questions, all missed; the line is the same approved one (it was "4 out of 10", the 4 right after question 6)
-     '0 out of 6: Nice try! Practice makes you stronger!','7 out of 7: You are a superstar!','0 out of 10: Nice try! Practice makes you stronger!','2|2 out of 2: You are a superstar!'];
+     '0 out of 6: Nice try! Practice makes you stronger!','7 out of 7: You kept going and it paid off!','0 out of 10: Nice try! Practice makes you stronger!','2|2 out of 2: You kept going and it paid off!'];
    want.forEach((w,i)=>{if(rows[i]!==w)p.push('end card '+(i+1)+': "'+rows[i]+'", want "'+w+'"')})}
   // 4. learn first: the time on a question that ends revealed counts (the question is not counted); every answer wrong logged 0 s
   {const r=JSON.parse(R(`(()=>{__fresh(2);S.unlockAll=true;ptCfg().need=2;const i=NODES.math.findIndex(n=>n.sk=='big'&&n.lv==3);start('math',i);const g=G;let n=0;
@@ -26994,7 +27009,8 @@ run('OLDER-14: grades 4 to 6 score card and personal best, no chest, payouts as 
     const a=play(gr,0,[2,5],3,11),b=play(gr,0,[2,5],3,11,true);
     if(!a.chest||a.views[0]!=='chest'||a.card||a.np||/o14|New best|Your best/.test(a.html)||!/rw-chest-o/.test(a.html))p.push('gate off, grade '+gr+': not the chest flow '+JSON.stringify({chest:a.chest,v:a.views[0],card:a.card,np:a.np}));
     if(JSON.parse(a.pay).pb!==undefined)p.push('gate off, grade '+gr+': a personal best was saved');
-    const t=play(gr,0,[],3,11);if(t.line!=='You are a superstar!')p.push('gate off, grade '+gr+': 10 of 10 says "'+t.line+'"');
+    // owner decision 2026-12-04 (learning words approved): the approved line is LW1.star now (was "You are a superstar!")
+    const t=play(gr,0,[],3,11);if(t.line!=='You kept going and it paid off!')p.push('gate off, grade '+gr+': 10 of 10 says "'+t.line+'"');
     const nf=x=>{const o=JSON.parse(x);delete o.petOff;return JSON.stringify(o)};
     if(JSON.stringify(Object.assign({},a,{pay:''}))!==JSON.stringify(Object.assign({},b,{pay:''}))||nf(a.pay)!==nf(b.pay))p.push('gate off, grade '+gr+': S.petOff changed the round end: '+Object.keys(a).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).map(k=>k=='pay'?(A=>{const B=JSON.parse(b.pay);return 'pay '+Object.keys(Object.assign({},A,B)).filter(x=>JSON.stringify(A[x])!==JSON.stringify(B[x])).join(' ')})(JSON.parse(a.pay)):k).join(', '));
     R(`OLDER_ON=0;__fresh(${gr});`);const h0=R('hmHero()+hmActs()+JSON.stringify(NAV.tabs().map(t=>t[0]))');R('S.petOff=true');const h1=R('hmHero()+hmActs()+JSON.stringify(NAV.tabs().map(t=>t[0]))');
@@ -28056,13 +28072,14 @@ run('young children RELA-YOUNG: the Spanish path per grade, saves, K math shares
   return{problems:r.p,note:'Pre-K Spanish stops '+r.note.prek+'; zero facts '+['add4','add1','sub1','miss1'].map(k=>k+' '+r.note[k]).join(', ')+'; '+r.note.g1+' g1 rows'};
 });
 // ---- LEARN-FIX-1 (learning review, phase 1, 2026-12-04): the corrections and quick wins. Every new or changed sentence a child sees or
-// hears waits behind LEARN_W1 (src/js/03b-learnw.js, off; preview ?learnwords=1 on localhost, 127.0.0.1, *.vercel.app only), modelled on
+// hears waits behind LEARN_W1 (src/js/03b-learnw.js, on since the owner decision 2026-12-04 (learning words approved); preview ?learnwords=1 on localhost, 127.0.0.1, *.vercel.app only), modelled on
 // the HOP_W2 and BB_W2 checks; the fixes that change no wording are live (generator ranges, distractor filters, passage rotation, even/odd
 // moved to 2nd grade with its saves kept, game time for stories and Say it!, interleaving, 104 px Pre-K choices).
 run('learning review phase 1 LEARN-W1',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/03b-learnw.js');
   if(partOf('03b-learnw.js'))p.push('03b-learnw.js should be in index.html (every generator and data file reads LEARN_W1)');
-  if(!/^var LEARN_W1 = false;/m.test(d))p.push('LEARN_W1 should be off: the owner has not approved the new words');
+  // owner decision 2026-12-04 (learning words approved): LEARN_W1 is on; every use of the new words stays behind LEARN_W1
+  if(!/^var LEARN_W1 = true; \/\/ owner approved 2026-12-04/m.test(d))p.push('LEARN_W1 should be on: the owner approved the words 2026-12-04');
   const lw=d.slice(d.indexOf('const LW1 = {'),d.indexOf('\n};',d.indexOf('const LW1 = {'))); // the new words (LWX keeps the old ones, the alligator too)
   if(/\p{Extended_Pictographic}/u.test(lw)||/magic|spell(?!5)|evolution/i.test(lw.replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm,'')))p.push('03b-learnw.js: emoji or a banned word');
   // every use of the new words behind LEARN_W1
@@ -28072,10 +28089,10 @@ run('learning review phase 1 LEARN-W1',()=>{
     const bad=[],note=[],L=(h,q)=>({hostname:h,search:q});
     if(!learnW1Preview(L('localhost','?learnwords=1'))||!learnW1Preview(L('127.0.0.1','?learnwords=1'))||!learnW1Preview(L('x-y.vercel.app','?a=1&learnwords=1')))bad.push('?learnwords=1 should preview the words on localhost and *.vercel.app');
     if(learnW1Preview(L('app.whistlestoplearning.com','?learnwords=1'))||learnW1Preview(L('localhost','?learnwords=1'),true)||learnW1Preview(L('example.com','?learnwords=1'))||learnW1Preview(L('localhost','')))bad.push('?learnwords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
-    if(LEARN_W1)bad.push('LEARN_W1 is on in the tests');
-    // with the flag off the old words: PET_YAY, the round's top line, phonics, a hint
-    if(!PET_YAY.includes('So smart!')||PET_YAY.includes(LW1.smart))bad.push('PET_YAY changed with LEARN_W1 off');
-    for(let s=1;s<=60;s++){const q=genQ('sound',1,s);if(/^starts: /.test(q.label)&&!/What sound does it START with\?/.test(q.html))bad.push('sound 1: the old prompt should stay with LEARN_W1 off')}
+    // owner decision 2026-12-04 (learning words approved): the flag is on, so the new words: PET_YAY, phonics
+    if(!LEARN_W1)bad.push('LEARN_W1 is off in the tests');
+    if(PET_YAY.includes('So smart!')||!PET_YAY.includes(LW1.smart))bad.push('PET_YAY should say the new words with LEARN_W1 on');
+    for(let s=1;s<=60;s++){const q=genQ('sound',1,s);if(/^starts: /.test(q.label)&&!q.html.includes(LW1.start))bad.push('sound 1: the new prompt should show with LEARN_W1 on')}
     // grade 3 story problems: products within the grade (within 100, or one digit times a multiple of 10)
     let n6=0;for(let s=1;s<=4000;s++){const q=genQ('story',6,s),l=q.label;let m;
       if((m=/^story6 \((\d+) − (\d+)\) × (\d+)$/.exec(l))){n6++;const r=+m[1]-+m[2],k=+m[3];if(!(r>=2&&(r<=10||r%10==0&&r<=90)&&k>=2&&k<=9))bad.push('story 6 seed '+s+': '+l)}
@@ -28091,7 +28108,7 @@ run('learning review phase 1 LEARN-W1',()=>{
     // the rates of a runner: 1 to 3 laps a minute
     for(let s=1;s<=3000;s++){const q=genQ('ratio',2,s),m=/^ratio2 rate (\d+) (\d+) laps$/.exec(q.label);if(m&&!(+m[1]/+m[2]<=3&&+m[2]>=4&&+m[2]<=12))bad.push('ratio 2 seed '+s+': '+q.label)}
     // passage rotation: a passage read in the last 7 days waits while another of the level has not been read (S.pseen, by id)
-    S.pseen={};const ids=r=>[...new Set(r.map(q=>q.ctx&&q.ctx.title))];
+    S.pseen={};const ids=r=>[...new Set(r.filter(q=>q.ctx).map(q=>q.ctx.title))]; // owner decision 2026-12-04 (learning words approved): the proof questions (no passage panel) left out
     const age=n=>{for(const k in S.pseen)S.pseen[k]-=n}; // as if n days went by
     for(const [sk,lv] of [['comp',3],['info',1],['comp',5]]){
       S.pseen={};bankReset();bankRound();const all=PASS[sk].filter(x=>x.lv==lv).map(x=>x.title),r1=ids(compRound(sk,lv));
@@ -28105,11 +28122,12 @@ run('learning review phase 1 LEARN-W1',()=>{
     bankReset();S.pseen={};
     // no rotation outside live play: the same seed gives the same round (review, tests)
     // the proof question: only with LEARN_W1; with it, one per passage, its answer an evidence sentence
-    if(compRound('comp',3).some(q=>/bproof/.test(q.cls||'')))bad.push('a proof question with LEARN_W1 off');
-    LEARN_W1=true;try{const r=compRound('comp',4),pq=r.filter(q=>/bproof/.test(q.cls||''));
+    // owner decision 2026-12-04 (learning words approved): with the flag off (as before the approval) no proof question
+    LEARN_W1=false;try{if(compRound('comp',3).some(q=>/bproof/.test(q.cls||'')))bad.push('a proof question with LEARN_W1 off')}finally{LEARN_W1=true}
+    {const r=compRound('comp',4),pq=r.filter(q=>/bproof/.test(q.cls||''));
       if(pq.length!==COMPN)bad.push('LEARN_W1: one proof question per passage wanted, '+pq.length+' found');
       for(const q of pq){if(!q.choices.some(c=>c.v===q.ans)||q.choices.length<4||!q.html.includes(LW1.proof))bad.push('proof question: '+q.label)}
-}finally{LEARN_W1=false}
+}
     // even/odd: in a 2nd grade world now, the same id; old saves keep their stars and nothing that was open closes
     const eo=NODES.math.find(n=>nid(n)=='eo1'),w=eo&&PATHS.math.worlds[eo.wi];
     if(!w||w.g!==2)bad.push('eo1 should be in a 2nd grade world, is in '+(w&&w.id));
