@@ -249,7 +249,9 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
   K.reveal(q);if(one&&q.hint){$('#hint').innerHTML=hintHTML(q);fit();hintIn()} // TEACH-1: the answer with its picture
   if(!G.retry){G.done++;p.t++;if(!G.boss&&!G.chk)G.missed.push(q);q.back=G.done+BACK;G.res[G.done-1]='try';hardStart(G)} // MIX-8 (c) back after BACK more, (d)
   qProg();
-  fb("Here's the answer",'info');petSay("We'll get it next time!");say(q.after||K.spoken(q),null,q.afterLang);save();setTimeout(next,2600+(q.aw|0))}
+  fb("Here's the answer",'info');petSay("We'll get it next time!");say(q.after||K.spoken(q),null,q.afterLang);
+  const lsL=S.voice&&typeof hintLsnd=='function'?hintLsnd(q):''; // LETTER-SOUNDS: Letter Sounds: then the answer's letter sound (its Hear it button is in the hint)
+  const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();setTimeout(next,2600+(q.aw|0)+lsW)}
 
 function bossHit(){const b=$('#bossE'),f=$('#hpf'),h=$('#hpn');if(f)f.style.transform=`scaleX(${G.hp/7})`;if(h){h.innerHTML=GFX.hearts(G.hp);h.setAttribute('aria-label',G.hp+' hearts')}
   if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'zap')}SFX.hit()}

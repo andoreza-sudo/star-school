@@ -63,11 +63,14 @@ function ls4Sound(id, t, key, pool, o) {
     nudge: 'Tap a picture to hear it. Then tap its letter.',
     react: () => ({ctx: {letter: P.a, a: P.wa[0], b: P.wa[1]}, lines: [`${P.wa[0]} and ${P.wa[1]} ${word.replace('has', 'have').replace('starts', 'start').replace('ends', 'end')} ${P.a}.`]})};
   };
-  D.name = c => ({html: ls4Big(c.letter) + `<div class="ls4-row">${ls4Pic(c.a, 'ls4-m')}${ls4Pic(c.b, 'ls4-m')}</div>`, sl: c});
+  D.name = c => ({html: ls4Big(c.letter) + ls4Lsnd(c.letter) + `<div class="ls4-row">${ls4Pic(c.a, 'ls4-m')}${ls4Pic(c.b, 'ls4-m')}</div>`, sl: c, snd: c.letter}); // LETTER-SOUNDS
   D.fix = (q, pv, r) => q; // the same box and tiles (the pet's letter is one of them)
   D.warm = r => ls4WarmLetter(D)(r);
   return D;
 }
+// LETTER-SOUNDS: the Name it step of a letter (ABC Beach's Big and Little Letters, Letter Meadow's First, Middle and Last Sounds) plays the
+// letter's approved sound after the pet's lines (LS.next in 52-lesson.js, n.snd) and shows its replay button, "Hear it", under the letter
+const ls4Lsnd = c => typeof lsndBtn == 'function' ? lsndBtn(c, {size: 'lg', cls: 'ls4-lsnd'}) : '';
 // the warm-up of the sound lessons: hear a letter, tap it (three letters)
 const ls4WarmLetter = D => r => { const c = ls4Pick(r, [...'smatpnbdfg']), ot = ls4Shuf(r, [...'smatpnbdfgcrhl'].filter(x => x !== c)).slice(0, 2);
   return ls4Q(D, 0, {kind: 'choice', cls: 'syms', ans: c, choices: ls4TxtCh(ls4Shuf(r, [c].concat(ot))), sl: {letter: c}, html: `<div class="pkq">${pkEar()}</div>`,
@@ -330,7 +333,7 @@ function ls4Abc(id, t, up, o) {
       html: lsAsk(`${cs(a)} or ${cs(b)}?`), label: `${id} sort ${a}/${b}`}), names: ls4Names(items), nudge: 'Tap a picture to hear it. Then tap its letter.',
     react: () => ({ctx: {letter: a, a: wa[0], b: wa[1]}, lines: [`${wa[0]} and ${wa[1]} start with ${a}.`]})};
   };
-  D.name = c => ({html: ls4Big(cs(c.letter)) + `<div class="ls4-row">${ls4Pic(c.a, 'ls4-m')}${ls4Pic(c.b, 'ls4-m')}</div>`, sl: c});
+  D.name = c => ({html: ls4Big(cs(c.letter)) + ls4Lsnd(c.letter) + `<div class="ls4-row">${ls4Pic(c.a, 'ls4-m')}${ls4Pic(c.b, 'ls4-m')}</div>`, sl: c, snd: c.letter}); // LETTER-SOUNDS
   D.fix = (q, pv, r) => q;
   D.warm = r => ls4WarmLetter(D)(r);
   return D;

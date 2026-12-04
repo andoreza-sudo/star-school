@@ -360,7 +360,7 @@ function storyManifest(ST, lines, words, how) {
 }
 const readStoryManifest = () => { try { return Function(fs.readFileSync(STORY_MANIFEST, 'utf8') + ';return {A:ST7A,S:ST7S}')(); } catch (e) { return null; } };
 const audioFail = () => +(fs.readFileSync(path.join(__dirname, 'test.js'), 'utf8').match(/AUDIO_FAIL=(\d+)/) || [])[1];
-const audioTotal = () => ['es', 'en', 'teach', 'story', 'disc'].reduce((s, d) => { const p = path.join(ROOT, 'audio', d); return s + (fs.existsSync(p) ? fs.readdirSync(p).reduce((a, f) => a + fs.statSync(path.join(p, f)).size, 0) : 0); }, 0);
+const audioTotal = () => ['es', 'en', 'teach', 'story', 'disc', 'letters'].reduce((s, d) => { const p = path.join(ROOT, 'audio', d); return s + (fs.existsSync(p) ? fs.readdirSync(p).reduce((a, f) => a + fs.statSync(path.join(p, f)).size, 0) : 0); }, 0);
 async function storyMain(dry, wantWords) {
   const { stories, lines, words } = collectStory(), dir = path.join(ROOT, STORY_DIR), old = readStoryManifest();
   wantWords = wantWords || !!(old && Object.keys(old.S.w).length);

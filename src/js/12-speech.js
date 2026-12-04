@@ -124,6 +124,15 @@ function say(t,btn,lang,q,slow){const es=lang=='es',fs=es?esFiles(t):null;
   if(fs){if(!q)hush();const it={a:fs,i:0,t:String(t),btn,slow};if(q&&speakBusy())ESA.q.push(it);else esaPlay(it);return} // ES-AUDIO
   if(es&&esVoice()=='no'){esNote();if(btn)btn.classList.remove('talking');return}if(!canSpeak()){if(btn)noVoice(btn);return}
   if(!q)hush();if(q&&(ESA.cur||ESA.q.length))ESA.q.push({s:[t,btn,es,slow]});else ttsSay(t,btn,es,slow)}
+// LETTER-SOUNDS (approved 2026-12-04; EN_LETTER, tools/letter-audio.js): letterSound(L,btn,q) plays the letter's clip (q: queued); the tablet's
+// voice says its words where recordings are off or fail; the words are never shown. lsndBtn(L): its "Hear it"; a tap on button[data-lsnd] plays it
+const lsndOk=L=>typeof EN_LETTER!='undefined'&&/^[A-Z]$/.test(L)&&!!EN_LETTER.f[L];
+function letterSound(L,btn,q){L=String(L||'').trim().toUpperCase();if(!lsndOk(L))return false;const M=EN_LETTER,f=M.f[L],t=M.t[L];
+  if(ENA.off||!esaOk()||cheerMode()=='tts'||ESA.bad[f]){say(t,btn,null,q);return true}
+  if(!q&&cheerBusy()){q=1;ESA.q=[]}if(!q)hush();
+  const it={a:[[f,0]],i:0,t,ts:[t],btn,tch:1,m:M};if(q&&speakBusy())ESA.q.push(it);else esaPlay(it);return true}
+const lsndBtn=(L,o={})=>{L=String(L||'').toUpperCase();return lsndOk(L)?UI.btn('Hear it',{size:o.size||'sm',icon:'speak',cls:'lsnd'+(o.cls?' '+o.cls:''),attrs:`data-lsnd="${L}"`}):''};
+if(typeof document!='undefined'&&document.addEventListener)document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button[data-lsnd]');if(b&&!b.disabled)letterSound(b.dataset.lsnd,b)});
 // the tablet's voice. ESA.tts counts our utterances still to end (a queued recording starts when it is 0); a slow poll stands in
 // for an end event that some engines never fire
 // RENAME-2: an online voice (pickVoice found none on the tablet) never hears a child's name: noNames says "friend" (the screen keeps it)
