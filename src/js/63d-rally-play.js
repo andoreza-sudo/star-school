@@ -16,7 +16,7 @@
    or on app.whistlestoplearning.com (rlW2Preview, as bbW2Preview in 61d-bb-play.js). */
 var RALLY_W2 = false;
 const RALLY_W2T = {
-  pod: 'Finish in the top 3 to pass a race.', failTitle: 'Not on the podium this time',
+  failTitle: 'Not on the podium this time',
   off: 'Off the road', wall: 'Bumps', spin: 'Spins', drift: 'Drifts gone wrong', line: 'Wide in the bends',
   whyOff: 'Steer into the bends to stay on the road.',
   whyWall: 'Keep away from the rails.',

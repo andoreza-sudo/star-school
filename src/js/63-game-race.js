@@ -948,8 +948,8 @@ const RL_ART = {
       rlNest(206 - bw / 2, 96 - bw * pb.vb[1] / pb.vb[0], bw, bw * pb.vb[1] / pb.vb[0], pb.vb[0], pb.vb[1], pb.art()) +
       rlNest(150, 54, 22, 22, 40, 40, P.sparkle.art()) + ghShad(120, 99, 60, 2, .1);
   },
-  // the podium: the first three, each a face on a step (who: the ids in order, 'you' for the player)
-  podium(who, h, r = {}) {
+  // the podium: the first three, each a face on a step (who: the ids in order, 'you' for the player); calm: no confetti (a failed race)
+  podium(who, h, r = {}, calm = false) {
     const step = (x, y, w, c) => ghR(x + 2, y + 2, w, 100 - y, 4, c + '2') + ghR(x, y, w, 100 - y, 4, c) + ghR(x + 3, y + 3, w * .5, 3, 1.5, c + '1', .8);
     let s = ghShad(120, 99, 96, 3, .12) + step(84, 50, 72, 'y') + step(14, 64, 68, 'e') + step(158, 72, 68, 'o');
     s += `<path ${ghF('y2')} d="${rwStarD(120.8, 66.6, 9, 4)}"/><path ${ghF('y')} d="${rwStarD(120, 66, 8, 3.6)}"/>`;
@@ -958,7 +958,7 @@ const RL_ART = {
       const [x, y] = at[i], k = i ? 1 : 1.15;
       s += w == 'you' ? `<g class="rl-pody" data-b="${x - 26 * k} ${y - 22 * k} ${52 * k}">` + rlNest(x - 26 * k, y - 22 * k, 52 * k, 36.4 * k, 120, 84, rlCarArt(r.body || 'kart', h, r.stk || '', 'you', false, rlMyKx(r))) + '</g>' : rlFace(w, x, y, k, h);
     });
-    for (const [x, y, c, a] of [[30, 14, 'r', 20], [70, 8, 'b', -30], [168, 12, 'g', 40], [212, 22, 'p', -15], [100, 6, 'y', 10], [146, 20, 'v', -40]]) {
+    if (!calm) for (const [x, y, c, a] of [[30, 14, 'r', 20], [70, 8, 'b', -30], [168, 12, 'g', 40], [212, 22, 'p', -15], [100, 6, 'y', 10], [146, 20, 'v', -40]]) {
       s += ghR(x, y, 7, 3.4, 1, c, null) .replace('/>', ` transform="rotate(${a} ${x} ${y})"/>`);
     }
     return s;
@@ -3408,13 +3408,12 @@ function rlFinish() {
       const b = st.rec && st.rec.best;
       if (b && (!r.lap[tid] || b.ms < r.lap[tid])) { r.lap[tid] = b.ms; r.ghost[tid] = { ms: b.ms, g: b.g }; }
       extra = rlPlayCard(st);
-      if (P.place > 3 && RALLY_W2) lines.push(['trophy', rlW('pod')]);
     } else r.stars[tid] = Math.max(r.stars[tid] || 0, n);
     pay = rlPay(P.spk, P.place);
     title = P.place == 1 ? 'You won!' : P.place <= 3 ? rlOrd(P.place) + ' place!' : st.np && RALLY_W2 ? rlW('failTitle') : 'You finished the race!';
     tag = rec && had ? 'New best time!' : '';
     stats = [[rlOrd(P.place), 'place', 'trophy'], [rlTime(ms), rec ? (had ? 'new best' : 'your time') : 'best ' + rlTime(r.best[tid]), 'timer'], ['+' + pay, 'sparkles', 'sparkle']];
-    pic = rlPic(RL_ART.podium(order.slice(0, 3), r.paint, r), 'gh-art');
+    pic = rlPic(RL_ART.podium(order.slice(0, 3), r.paint, r, !!st.np && P.place > 3), 'gh-art'); // HERO-RALLY-PLAY: a failed race, no confetti
   }
   let final = false, rank = 0;
   if (cup && r.cup && r.cup.id === cup.id) {
@@ -3449,7 +3448,8 @@ function rlFinish() {
   RL_CUPS.forEach((c, i) => { if (rlCupOpen(i, r) && !openCups[i]) lines.push(['sparkle', `New cup open: ${esc(c.name)}! Its tracks are open too.`]); });
   for (const b of RL_BODIES) if (rlBodyOpen(b[0], r) && !bodies.includes(b[0])) lines.push(['car', `New car in the garage: ${esc(b[1])}!`]);
   if (rlT2Open(r) && !t2) lines.push(['palette', 'Garage level 2 is open: body kits, wheels, horns and trails!']);
-  if (!trial && P.hits) lines.push(['replay', `${P.hits} ${P.hits == 1 ? 'spin' : 'spins'} this race. ${P.hits > 2 ? 'Steer round the cones, rails and animals to go faster!' : ''}`]);
+  // HERO-RALLY-PLAY: not when the loss list already shows spins, or on a failed race (its map and list say where the time went)
+  if (!trial && P.hits && !(st.np && (P.place > 3 || extra.includes('rl-w-spin')))) lines.push(['replay', `${P.hits} ${P.hits == 1 ? 'spin' : 'spins'} this race. ${P.hits > 2 ? 'Steer round the cones, rails and animals to go faster!' : ''}`]);
   if (!trial && P.place > 3 && !cup && !st.np) // HERO-RALLY-PLAY: the new card shows where the time went instead
     lines.push(['hint', st.mode == 'pro' ? 'Tip: drift through the bends, then let go to zoom.' : 'Tip: drive over the orange pads and grab the stars to zoom past.']);
   const time = ptLeft() > 0, nextC = cup && !final;
