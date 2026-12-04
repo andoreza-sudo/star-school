@@ -883,7 +883,7 @@ function vlDec3() {
   return vlMaxOf(q);
 }
 
-// dec 4: decimal x whole, then decimal x decimal (tenths x tenths, tenths x hundredths)
+// dec 4: decimal x whole, then decimal x decimal (tenths x tenths only, LEARN-FIX-1)
 function vlDec4() {
   let a, b;
   if (coin()) { // decimal x whole
@@ -892,7 +892,7 @@ function vlDec4() {
     if (coin()) [a, b] = [b, a];
   } else { // decimal x decimal
     a = vlRand(1, 2, 99);
-    b = coin() ? vlRand(1, 2, 9) : vlRand(2, 2, 99);
+    coin(); b = vlRand(1, 2, 9);
     if (ST.parse(a).f.length < ST.parse(b).f.length) [a, b] = [b, a];
   }
   const pa = ST.parse(a), pb = ST.parse(b), ans = vlDec(ST.scaled(pa, pa.f.length) * ST.scaled(pb, pb.f.length), pa.f.length + pb.f.length);
@@ -1012,7 +1012,7 @@ function vlOooWrite() {
     if (wrong.length < 3 || new Set([good, ...wrong]).size < 4) continue;
     return {kind: 'choice', cls: 'wide', html: `<div class="sub">Which expression matches?</div><div class="sub" style="font-weight:700;color:var(--ink,inherit)">${sent}</div>`,
       say: `${sent} Which expression matches?`, ans: good, choices: shuffle([good, ...wrong.slice(0, 3)]).map(s => ({v: s, l: s})), label: `write: ${sent}`.slice(0, 59),
-      hint: vlHintT('Say the steps in order. Whatever happens first goes in parentheses. Multiplying and dividing happen before adding and subtracting, unless parentheses say otherwise. Test each choice against the words.')};
+      hint: vlHintT(LWX.ooo())};
   }
 }
 // value of a small expression made of numbers, + − × ÷ and parentheses, by order of operations (no eval)
@@ -1605,7 +1605,7 @@ const skyItems = [['apple', 'apples'], ['pencil', 'pencils'], ['ball', 'balls'],
 const skyRates = [
   {a: 'miles', b: 'hours', one: 'hour', w: (t, n) => `A car goes ${t} miles in ${n} hours.`, lo: 20, hi: 80},
   {a: 'pages', b: 'minutes', one: 'minute', w: (t, n) => `Mia reads ${t} pages in ${n} minutes.`, lo: 2, hi: 9},
-  {a: 'laps', b: 'minutes', one: 'minute', w: (t, n) => `A runner does ${t} laps in ${n} minutes.`, lo: 2, hi: 9},
+  {a: 'laps', b: 'minutes', one: 'minute', w: (t, n) => `A runner does ${t} laps in ${n} minutes.`, lo: 1, hi: 3, n: [4, 12]},
   {a: 'words', b: 'minutes', one: 'minute', w: (t, n) => `Leo types ${t} words in ${n} minutes.`, lo: 20, hi: 60}];
 function skyRatio2() {
   const r = rnd();
@@ -1619,7 +1619,7 @@ function skyRatio2() {
       label: `ratio2 unit ${n} ${tot}`};
   }
   if (r < .6) { // a rate: per hour, per minute
-    const c = pick(skyRates), n = R(2, 8), u = R(c.lo, c.hi), tot = u * n;
+    const c = pick(skyRates), n = R(...c.n || [2, 8]), u = R(c.lo, c.hi), tot = u * n;
     return {kind: 'num', max: 3,
       html: `<div class="sub">${c.w(tot, n)}</div><div class="sub">How many ${c.a} in 1 ${c.one}?</div><div class="eq">${SLOT} ${c.a} per ${c.one}</div>`,
       say: `${c.w(tot, n)} How many ${c.a} in 1 ${c.one}?`, ans: String(u),

@@ -184,7 +184,9 @@ function spkGU(kind){SPK.state='gu';SPK.note=1;if(kind=='denied')SPK.deny=1;else
   $('#spkgo').onclick=()=>spkEnd(false);
   spkTip(SPK.pk?'Ask a grown-up to help with the microphone. Let’s go on!':'The microphone is not working here. Let’s go on!',true);
   spkT(()=>spkEnd(false),15000)}
+// LEARN-FIX-1: "I said it!" pays SPK_PAY seconds of game time, for the first SPK_PAYN a day (no new words)
+const SPK_PAY=15,SPK_PAYN=6;
 // leave the step: "I said it!" counts one Spanish thing said today (the mission); a skip counts nothing and is never a miss
 function spkEnd(said){const cb=SPK.done;spkLeave();
-  if(said){const d=day();d.spk=Math.min(99,(d.spk|0)+1);save();SFX.chime();fb(d.spk==SPK.GOAL?'¡Muy bien! 2 Spanish words said today!':'¡Muy bien!')}
+  if(said){const d=day();d.spk=Math.min(99,(d.spk|0)+1);if(d.spk<=SPK_PAYN)ptEarn(SPK_PAY);save();SFX.chime();fb(d.spk==SPK.GOAL?'¡Muy bien! 2 Spanish words said today!':'¡Muy bien!')}
   SPK.done=null;if(cb)cb()}

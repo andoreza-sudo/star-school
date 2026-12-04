@@ -94,7 +94,8 @@ const st7Nr = (t, sel) => { if (t && nrOn()) setTimeout(() => { if (nrOn() && (!
 
 ST7.shelf = function (stop) {
   st7Halt();
-  const card = st => `<button class="btn st7-card" data-st="${esc(st.id)}"><span class="st7-cp" aria-hidden="true">${st7Pic(st, 64)}</span><span>${esc(st.t)}</span></button>`;
+  const bm = S.st7bm && typeof S.st7bm == 'object' ? S.st7bm : {}; // LEARN-FIX-1: a bookmark on a story read to the end
+  const card = st => `<button class="btn st7-card${bm[st.id] ? ' st7-bm' : ''}" data-st="${esc(st.id)}"><span class="st7-cp" aria-hidden="true">${st7Pic(st, 64)}</span><span>${esc(st.t)}</span></button>`;
   const secs = ST7.stages.map(sg => {
     const ok = st7Ok(sg.stop), list = ST7.list.filter(s => s.st == sg.id), nm = st7Name(sg.stop);
     return `<section class="st7-sg${ok ? '' : ' lock'}" data-stop="${esc(sg.stop)}"><h2 class="st7-sh">${ico(ok ? 'skill-story' : 'lock', 28)}<span>${esc(nm)}</span></h2>`
@@ -276,13 +277,14 @@ function st7Quiz(k) {
   st7Say(q.say);
 }
 function st7Fin() {
-  const st = ST7R.st, sg = ST7.stages.find(x => x.id == st.st), line = st7F(ST7W.end, {title: st.t});
+  const st = ST7R.st, sg = ST7.stages.find(x => x.id == st.st), line = st7F(ST7W.end, {title: st.t}), pay = storyPay(st.id); // LEARN-FIX-1: game time and a sticker (58-playtime.js)
   view(`<div class="top tbar s-read">${UI.ibtn('back', 'Back', {size: 'sm', id: 'back'})}<div class="ttl">${ico('skill-story', 30)}<span>${esc(ST7W.shelf)}</span></div></div>`
     + `<div class="scroll st7-end" id="st7e"><div class="st7-pic" aria-hidden="true">${st7Pic(st, '100%')}</div><p class="st7-big">${esc(line)}</p>`
+    + (pay ? `<div class="st7-pay">${RW.sticker(pay.s, pay.isNew)}${LEARN_W1 ? `<p class="st7-payt">${esc(LW1.story)}</p>` : ''}</div>` : '')
     + `<div class="st7-act">${UI.btn(ST7W.again, {size: 'lg', icon: 'replay', id: 'st7again'})}${UI.btn(ST7W.more, {kind: 'primary', size: 'lg', icon: 'skill-story', id: 'st7more'})}</div></div>`);
   $('#back').onclick = () => { SFX.click(); ST7.shelf(sg && sg.stop); };
   $('#st7again').onclick = () => { SFX.whoosh(); ST7.open(st.id); };
   $('#st7more').onclick = () => { SFX.whoosh(); ST7.shelf(sg && sg.stop); };
   SFX.star();
-  say(line);
+  say(pay && LEARN_W1 ? line + ' ' + LW1.story : line);
 }

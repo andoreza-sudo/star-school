@@ -56,3 +56,5 @@
   color:var(--brand);border-radius:var(--r-pill)}
 /* debug flag (smoke test, "all text hidden"): html.notext */
 html.notext .pktxt{display:none}
+/* LEARN-FIX-1: a Pre-K child's letter and numeral choices are 104 px tall (49-kinds.js adds .pk104 for grade Pre-K) */
+.choices.pk104 .ch{min-height:var(--tap-pk-sym)}

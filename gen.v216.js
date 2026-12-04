@@ -932,7 +932,7 @@ function genSub(lv){let a,b;
   else if(lv==3){const a1=R(1,9),b1=R(0,a1),a2=R(2,9),b2=R(1,a2-1);a=a2*10+a1;b=b2*10+b1;
     return mathQ(a,'-',b,a-b,'c',true,{hint:{k:'text',s:`Ones first: ${a1} − ${b1}. Then tens: ${a2} − ${b2}.`}})}
   else{const a1=R(0,8),b1=R(a1+1,9),a2=R(3,9),b2=R(1,a2-2);a=a2*10+a1;b=b2*10+b1;
-    return mathQ(a,'-',b,a-b,'c',true,{hint:{k:'text',s:`${a1} − ${b1}? Too small! Borrow a ten: ${a1+10} − ${b1} = ${a1+10-b1}. Now the tens: ${a2-1} − ${b2}.`}})}
+    return mathQ(a,'-',b,a-b,'c',true,{hint:{k:'text',s:`${LWX.sub1(a1,b1)} ${a1+10} − ${b1} = ${a1+10-b1}. Now the tens: ${a2-1} − ${b2}.`}})}
   return mathQ(a,'-',b,a-b,'c',coin(),lv==2?{hint:factHint(a,'-',b,a-b,'c')}:{})}
 
 /* ---------- R-01m: fact strategy hints (add 2 "+9 & Doubles", add 3 "All the Facts", miss 2, sub 2) ----------
@@ -982,7 +982,7 @@ function genBig(lv){let a,b,s;
     const u=m==10?'ten':'hundred';s=`Think: ${qN(x,u)} + ${qN(y,u)}.`}
   else if(lv==2){const a1=R(0,8),b1=R(0,9-a1),a2=R(1,8),b2=R(1,9-a2);a=a2*10+a1;b=b2*10+b1;s=`Ones first: ${a1} + ${b1}. Then tens: ${a2} + ${b2}.`}
   else if(lv==4){const x=[R(1,8),R(0,9),R(0,9)],y=[R(1,9-x[0]),R(0,9-x[1]),R(0,9-x[2])];a=x[0]*100+x[1]*10+x[2];b=y[0]*100+y[1]*10+y[2];s='Add each column: ones, then tens, then hundreds.'}
-  else{const a1=R(2,9),b1=R(10-a1,9),a2=R(1,7),b2=R(1,8-a2);a=a2*10+a1;b=b2*10+b1;s=`Ones first: ${a1} + ${b1} = ${a1+b1}. Write ${(a1+b1)%10}, carry the 1 to the tens!`}
+  else{const a1=R(2,9),b1=R(10-a1,9),a2=R(1,7),b2=R(1,8-a2);a=a2*10+a1;b=b2*10+b1;s=`Ones first: ${a1} + ${b1} = ${a1+b1}. ${LWX.add1((a1+b1)%10)}`}
   return mathQ(a,'+',b,a+b,'c',true,{hint:{k:'text',s}})}
 // RELA-YOUNG: K sees pairs of dots (the hint's picture)
 const eoPairs=n=>{let s='<div class="pkq"><div class="pairs">';for(let i=0;i<n;i+=2)s+='<span><b></b>'+(i+1<n?'<b></b>':'')+'</span>';return s+'</div></div>'};
@@ -1554,7 +1554,7 @@ function genSgSort() {
 // tenf: ten frames (VIZ.tenFrame)
 function genTenf(lv) {
   if (lv == 1) {
-    const n = R(0, 10), w = n == 0 ? 'Zero. The frame is empty.' : n > 5 ? 'Five on top. Then count on.' : 'Count the counters, one by one.';
+    const n = R(0, 10), w = n == 0 ? LWX.tenf0() : n > 5 ? 'Five on top. Then count on.' : 'Count the counters, one by one.';
     return pkQ({
       kind: 'num', ans: String(n), html: `<div class="pkq">${VIZ.tenFrame(n)}</div>${pkTxt('How many counters?')}${sgEq(SLOT)}`,
       say: 'How many counters?', hint: PK.hint(`<div class="pkhint">${VIZ.tenFrame(n, 10, { b: Math.max(0, n - 5) })}${pkTxt(w)}</div>`, w), label: `frame ${n}`,
@@ -2133,7 +2133,7 @@ function genCmp(lv){let a,b;
   if(rnd()<.15)b=a;const ans=a>b?'>':a<b?'<':'=',w={'>':'greater than','<':'less than','=':'equal to'};
   return{kind:'choice',cls:'syms',html:`<div class="eq">${a} ${SLOT} ${b}</div><div class="sub">Bigger, smaller, or the same?</div>`,
     say:`Is ${a} greater than, less than, or equal to ${b}?`,ans,after:`${a} is ${w[ans]} ${b}`,choices:['<','=','>'].map(x=>({l:x,v:x})),
-    hint:{k:'text',s:lv==1?'The hungry alligator mouth opens toward the BIGGER number! 🐊':`Look at the ${lv==2?'tens':'hundreds'} first. The alligator eats the bigger number! 🐊`},label:`${a} ? ${b}`}}
+    hint:{k:'text',s:LWX.cmp(lv)},label:`${a} ? ${b}`}}
 const tstr=(h,m)=>`${h}:${String(m).padStart(2,'0')}`;
 function genTime(lv){const h=R(1,12),m=lv==1?0:lv==2?pick([0,30]):pick([0,15,30,45]),ans=tstr(h,m),c=new Set([ans]);
   const hh=x=>((x+11)%12)+1;
@@ -2419,7 +2419,7 @@ function genDfact(lv) {
 
 function genMbig(lv) {
   const a = R(2, 9), t = R(1, 9), tens = coin(), b = t * (tens ? 10 : 100);
-  const hint = {k: 'text', s: `Do ${a} × ${t} first. Then add ${tens ? 'one zero' : 'two zeros'} on the end.`};
+  const hint = {k: 'text', s: LWX.mbig(a, t, tens)};
   if (coin()) return facQ(a, '×', b, a * b, 'c', true, hint);
   const q = facQ(b, '×', a, a * b, 'c', coin(), hint); // big number first: 40 × 6
   return q;
@@ -2696,8 +2696,8 @@ function ffSub6() {
     let t = a2;
     first = '';
     borrows = 0;
-    if (a1 < b1) {first = `${a1} is too small for ${b1}. Borrow a ten: ${a1 + 10} − ${b1} = ${a1 + 10 - b1}.`; t--; borrows++}
-    if (t < b2) {if (!first) first = `${qN(t, 'ten')} is too small for ${qN(b2, 'ten')}. Borrow a hundred: ${t + 10} − ${b2} = ${t + 10 - b2} tens.`; borrows++}
+    if (a1 < b1) {first = `${a1} is too small for ${b1}. ${LWX.ten()} ${a1 + 10} − ${b1} = ${a1 + 10 - b1}.`; t--; borrows++}
+    if (t < b2) {if (!first) first = `${qN(t, 'ten')} is too small for ${qN(b2, 'ten')}. ${LWX.hun()} ${t + 10} − ${b2} = ${t + 10 - b2} tens.`; borrows++}
     if (borrows >= 1 && borrows <= 2) break;
   }
   return mathQ(a, '-', b, a - b, 'c', true, {hint: {k: 'text', s: `${first} Then do the other columns, one at a time.`}});
@@ -2715,7 +2715,7 @@ function ffSub7() {
     const Y = R(1, 8);
     a = X * 100 + Y;
     do b = R(100, a - 1); while (b % 10 <= Y);
-    s = `${qN(Y, 'one')} is too small, and the tens place is 0. Borrow from the hundreds: ${qN(X - 1, 'hundred')} and 10 tens. Then borrow a ten: 9 tens and ${Y + 10} ones.`;
+    s = `${qN(Y, 'one')} is too small, and the tens place is 0. ${LWX.zero(qN(X - 1, 'hundred'), Y + 10)}`;
   } else {
     a = 1000;
     do b = R(101, 999); while (b % 10 == 0);
@@ -2993,7 +2993,8 @@ function ffStory6() {
     t = `${who} packs ${d * q} ${th}, ${d} in each bag. Then ${who} gives away ${qN(g, 'bag')}. How many bags are left?`;
     ans = q - g; s = `Step 1: ${d * q} ÷ ${d}. Step 2: take away ${g}.`; label = `story6 ${d * q} ÷ ${d} − ${g}`;
   } else { // take away, then multiply
-    const n = R(12, 60), k = R(2, n - 6), m = R(2, 9);
+    // LEARN-FIX-1: within 100, or one digit times a multiple of 10 (3rd grade): n - k is 2 to 10, or 20 to 90 in tens
+    const r = coin() ? R(2, 10) : 10 * R(2, 9), k = R(2, Math.min(40, 99 - r)), n = r + k, m = R(2, 9);
     t = `${who} has ${n} ${th}, but ${k} are too small to sell. ${who} sells the rest for ${m} cents each. How many cents does ${who} get?`;
     ans = (n - k) * m; s = `Step 1: ${n} − ${k}. Step 2: multiply by ${m}.`; label = `story6 (${n} − ${k}) × ${m}`;
   }
@@ -3763,9 +3764,11 @@ function spkGU(kind){SPK.state='gu';SPK.note=1;if(kind=='denied')SPK.deny=1;else
   $('#spkgo').onclick=()=>spkEnd(false);
   spkTip(SPK.pk?'Ask a grown-up to help with the microphone. Let’s go on!':'The microphone is not working here. Let’s go on!',true);
   spkT(()=>spkEnd(false),15000)}
+// LEARN-FIX-1: "I said it!" pays SPK_PAY seconds of game time, for the first SPK_PAYN a day (no new words)
+const SPK_PAY=15,SPK_PAYN=6;
 // leave the step: "I said it!" counts one Spanish thing said today (the mission); a skip counts nothing and is never a miss
 function spkEnd(said){const cb=SPK.done;spkLeave();
-  if(said){const d=day();d.spk=Math.min(99,(d.spk|0)+1);save();SFX.chime();fb(d.spk==SPK.GOAL?'¡Muy bien! 2 Spanish words said today!':'¡Muy bien!')}
+  if(said){const d=day();d.spk=Math.min(99,(d.spk|0)+1);if(d.spk<=SPK_PAYN)ptEarn(SPK_PAY);save();SFX.chime();fb(d.spk==SPK.GOAL?'¡Muy bien! 2 Spanish words said today!':'¡Muy bien!')}
   SPK.done=null;if(cb)cb()}
 /* ---------- Fact Race (called Speed Race until G-02, which added the racing game Star Rally; ids and S.race unchanged) ---------- */
 let RC=null;

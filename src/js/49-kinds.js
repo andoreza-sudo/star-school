@@ -145,7 +145,7 @@ const KIND={
   },
 
   choice:{
-    render:q=>`<div class="choices ${q.cls||''}">`
+    render:q=>`<div class="choices ${q.cls||''}${/\bsyms\b/.test(q.cls||'')&&typeof gradeOf=='function'&&gradeOf()<0?' pk104':''}">` // LEARN-FIX-1: Pre-K letters and numerals at 104 px
       +q.choices.map((c,i)=>`<button class="choice ch" data-i="${i}">${c.h?c.l:esc(c.l)}</button>`).join('')+'</div>',
     bind(q,st,submit){
       $$('.ch').forEach(b=>b.onclick=()=>submit(q.choices[b.dataset.i].v,b));

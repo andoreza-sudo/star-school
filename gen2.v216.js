@@ -886,7 +886,7 @@ function vlDec3() {
   return vlMaxOf(q);
 }
 
-// dec 4: decimal x whole, then decimal x decimal (tenths x tenths, tenths x hundredths)
+// dec 4: decimal x whole, then decimal x decimal (tenths x tenths only, LEARN-FIX-1)
 function vlDec4() {
   let a, b;
   if (coin()) { // decimal x whole
@@ -895,7 +895,7 @@ function vlDec4() {
     if (coin()) [a, b] = [b, a];
   } else { // decimal x decimal
     a = vlRand(1, 2, 99);
-    b = coin() ? vlRand(1, 2, 9) : vlRand(2, 2, 99);
+    coin(); b = vlRand(1, 2, 9);
     if (ST.parse(a).f.length < ST.parse(b).f.length) [a, b] = [b, a];
   }
   const pa = ST.parse(a), pb = ST.parse(b), ans = vlDec(ST.scaled(pa, pa.f.length) * ST.scaled(pb, pb.f.length), pa.f.length + pb.f.length);
@@ -1015,7 +1015,7 @@ function vlOooWrite() {
     if (wrong.length < 3 || new Set([good, ...wrong]).size < 4) continue;
     return {kind: 'choice', cls: 'wide', html: `<div class="sub">Which expression matches?</div><div class="sub" style="font-weight:700;color:var(--ink,inherit)">${sent}</div>`,
       say: `${sent} Which expression matches?`, ans: good, choices: shuffle([good, ...wrong.slice(0, 3)]).map(s => ({v: s, l: s})), label: `write: ${sent}`.slice(0, 59),
-      hint: vlHintT('Say the steps in order. Whatever happens first goes in parentheses. Multiplying and dividing happen before adding and subtracting, unless parentheses say otherwise. Test each choice against the words.')};
+      hint: vlHintT(LWX.ooo())};
   }
 }
 // value of a small expression made of numbers, + − × ÷ and parentheses, by order of operations (no eval)
@@ -1608,7 +1608,7 @@ const skyItems = [['apple', 'apples'], ['pencil', 'pencils'], ['ball', 'balls'],
 const skyRates = [
   {a: 'miles', b: 'hours', one: 'hour', w: (t, n) => `A car goes ${t} miles in ${n} hours.`, lo: 20, hi: 80},
   {a: 'pages', b: 'minutes', one: 'minute', w: (t, n) => `Mia reads ${t} pages in ${n} minutes.`, lo: 2, hi: 9},
-  {a: 'laps', b: 'minutes', one: 'minute', w: (t, n) => `A runner does ${t} laps in ${n} minutes.`, lo: 2, hi: 9},
+  {a: 'laps', b: 'minutes', one: 'minute', w: (t, n) => `A runner does ${t} laps in ${n} minutes.`, lo: 1, hi: 3, n: [4, 12]},
   {a: 'words', b: 'minutes', one: 'minute', w: (t, n) => `Leo types ${t} words in ${n} minutes.`, lo: 20, hi: 60}];
 function skyRatio2() {
   const r = rnd();
@@ -1622,7 +1622,7 @@ function skyRatio2() {
       label: `ratio2 unit ${n} ${tot}`};
   }
   if (r < .6) { // a rate: per hour, per minute
-    const c = pick(skyRates), n = R(2, 8), u = R(c.lo, c.hi), tot = u * n;
+    const c = pick(skyRates), n = R(...c.n || [2, 8]), u = R(c.lo, c.hi), tot = u * n;
     return {kind: 'num', max: 3,
       html: `<div class="sub">${c.w(tot, n)}</div><div class="sub">How many ${c.a} in 1 ${c.one}?</div><div class="eq">${SLOT} ${c.a} per ${c.one}</div>`,
       say: `${c.w(tot, n)} How many ${c.a} in 1 ${c.one}?`, ans: String(u),
@@ -2406,9 +2406,9 @@ function galStory9() {
 function genSound(lv){const [w,e]=pick(lv==1?CVC.concat(BLEND.filter(x=>!/^(sh|ch|th|wh)/.test(x[0]))):CVC),ch=lv==1?w[0]:w[w.length-1];
   // R-01r: c and k are never offered together (both are right for /k/), and the picture goes through picFor (drawings)
   // AUDIT-READ: x says /ks/, so the last sound of fox, box and six is also s (and k is its other half): never offered beside x
-  const opts=shuffle([ch,...shuffle([...'bcdfghjklmnprstvw'].filter(x=>x!=ch&&!(ch=='c'&&x=='k')&&!(ch=='k'&&x=='c')&&!(ch=='x'&&(x=='s'||x=='k')))).slice(0,2)]);
-  return{kind:'choice',cls:'syms',html:`<div class="emo">${picFor(w,e)}</div><div class="sub">${lv==1?'What sound does it START with?':'What sound does it END with?'}</div>`,
-    say:`${w}. What sound does ${w} ${lv==1?'start':'end'} with?`,auto:true,ans:ch,after:w,choices:opts.map(x=>({l:x,v:x})),
+  const opts=shuffle([ch,...shuffle([...'bcdfghjklmnprstvw'].filter(x=>x!=ch&&!(ch=='c'&&x=='k')&&!(ch=='k'&&x=='c')&&!(ch=='x'&&(x=='s'||x=='k'))&&lwSnd(x,ch,w))).slice(0,2)]);
+  return{kind:'choice',cls:'syms',html:`<div class="emo">${picFor(w,e)}</div><div class="sub">${LWX.snd(lv)}</div>`,
+    say:LWX.sndSay(lv,w),auto:true,ans:ch,after:w,choices:opts.map(x=>({l:x,v:x})),
     hint:{k:'say',w:`${w}... ${w}`,s:lv==1?'Say it slowly. Listen to the very first sound.':'Say it slowly. Listen to the very last sound.'},label:`${lv==1?'starts':'ends'}: ${w}`}}
 // R-01r: every picture names one thing a child would say: no mug drawn as a coffee cup, no king drawn as a crown, no rat that looks
 // like the mouse, no ten drawn as a keycap. The families with those words became duck / truck and nose / rose (all drawn).
@@ -2843,13 +2843,14 @@ function compRound(sk,lv){
   if(!cands.length)throw new Error('passages '+sk+' has none at level '+lv);
   const out=[];
   for(let k=0;k<COMPN&&cands.length;k++){
-    const bp=bankChoose('P:'+sk,cands,bankSub(s0,k));
+    const bp=bankChoose('P:'+sk,compFresh(ps,cands),bankSub(s0,k));compSaw(ps[bp]); // LEARN-FIX-1: rotation (03b-learnw.js)
     cands=cands.filter(i=>i!=bp);
     ps[bp].qs.forEach((_,qi)=>{
       const q=genPassage(sk,lv,{bp,qi,s:s0});
       q.sk=sk;q.lv=lv;q.seed=s0;
       out.push(q);
     });
+    const pq=compProof(ps[bp],bankSub(s0,77+k));if(pq){pq.sk=sk;pq.lv=lv;pq.seed=s0;out.push(pq)}
   }
   return out;
 }
@@ -3114,7 +3115,7 @@ function stepsAdd(...xs) {
     } else {
       res.c[e] = {t: col.s % 10, k: 'nw'};
       if (terms.length < 2) text = `Write the ${terms[0]}.`;
-      else if (col.s >= 10) text = `${terms.join(' + ')} = ${col.s}. Write ${col.s % 10}, carry ${Math.floor(col.s / 10)}.`;
+      else if (col.s >= 10) text = `${terms.join(' + ')} = ${col.s}. ${LWX.col(col.s, ST.NAME[e], ST.ONE[e + 1], ST.NAME[e + 1])}`;
       else text = `${terms.join(' + ')} = ${col.s}. Write ${col.s}.`;
     }
     rows.push(res);
@@ -3168,10 +3169,10 @@ function stepsSub(a, b) {
       }
       // the caption stays short (the marks show the rest); the spoken text tells the whole move
       const nines = zeros > 1 ? 'the zeros become 9s' : 'the zero becomes 9';
-      const text = zeros ? `${from} is less than ${bv}. Regroup from the ${ST.NAME[j]}. Now ${cur[e]} ${ST.NAME[e]}.`
-        : `${from} is less than ${bv}. Regroup 1 ${ST.ONE[j]}. Now ${cur[e]} ${ST.NAME[e]}.`;
-      const said = zeros ? `${head} ${from} is less than ${bv}, so we regroup from the ${ST.NAME[j]}. ${jFrom} becomes ${cur[j]}, ${nines},`
-        + ` and ${from} becomes ${cur[e]}.` : `${head} ${from} is less than ${bv}, so we regroup 1 ${ST.ONE[j]}. ${jFrom} becomes ${cur[j]},`
+      const text = zeros ? `${from} is less than ${bv}. ${LWX.rgFrom(ST.NAME[j])} Now ${cur[e]} ${ST.NAME[e]}.`
+        : `${from} is less than ${bv}. ${LWX.rg1(ST.ONE[j], ST.NAME[e])} Now ${cur[e]} ${ST.NAME[e]}.`;
+      const said = zeros ? `${head} ${from} is less than ${bv}, ${LWX.rgSaidFrom(ST.NAME[j])} ${jFrom} becomes ${cur[j]}, ${nines},`
+        + ` and ${from} becomes ${cur[e]}.` : `${head} ${from} is less than ${bv}, ${LWX.rgSaid(ST.ONE[j], ST.NAME[e])} ${jFrom} becomes ${cur[j]},`
         + ` and ${from} becomes ${cur[e]}.`;
       steps.push(ST.step(draw(e), head, text, {op: 'rg', x: [from, bv], r: cur[e], e, j, from, to: cur[e], jFrom, jTo: cur[j], b: bv}, said));
     }
@@ -5087,7 +5088,7 @@ function k2FixMbig(q0) {
   rows.forEach((r, j) => muts.push([j, 'zero'], [j, 'zero'], [j, 'up'], [j, 'down']));
   muts.push([rows.length, 'up'], [rows.length, 'down']);
   return k2FixQ(q0, {prob: `${a} × ${b}`, lab: `${a}x${b}`, build, muts,
-    hint: 'Check each part. A tens part ends in 0: 2 × 60 is 2 × 6 tens, which is 12 tens, or 120.'});
+    hint: LWX.fixMul()});
 }
 // dbig 1-3: long division, one step a digit (36 ÷ 7 = 5 R1), then the answer
 function k2FixDiv(q0) {
@@ -5256,7 +5257,7 @@ function k2FixOoo(q0) {
   const muts = [];
   for (let j = 0; j < nOps; j++) muts.push([j, 'order'], [j, 'order'], [j, 'up'], [j, 'down']);
   return k2FixQ(q0, {prob: m[1], lab: m[1].replace(/ /g, ''), build, muts,
-    hint: 'Work inside the brackets first. Then times and divide, from left to right. Then plus and minus.'});
+    hint: LWX.paren()});
 }
 // alg 1-3: undo each operation on both sides (the inverse operation), work it out; a wrong step can do the same operation again
 const K2UNDO = {'+': ['−', 'Take away {k} from both sides'], '−': ['+', 'Add {k} to both sides'], '×': ['÷', 'Divide both sides by {k}'], '÷': ['×', 'Multiply both sides by {k}']};
@@ -5430,8 +5431,8 @@ function k2WhyAdd(q) {
     if (!first && s >= 10) first = [n - 1 - j, +a[j], +b[j], s];
   }
   if (!first || first[0] > 2) return null;
-  const [p, x, y, s] = first, t = p ? `${x == 1 || y == 1 ? `${qN(x, K2P1[p])} + ${qN(y, K2P1[p])}` : `${x} + ${y} ${K2P1[p]}s`} is ${s} ${K2P1[p]}s. Write the ${s % 10} and carry 1 ${K2P1[p + 1]}.`
-    : `${x} + ${y} is ${s}. Write the ${s % 10} and carry the 1 ten.`;
+  const [p, x, y, s] = first, t = p ? `${x == 1 || y == 1 ? `${qN(x, K2P1[p])} + ${qN(y, K2P1[p])}` : `${x} + ${y} ${K2P1[p]}s`} is ${s} ${K2P1[p]}s. ${LWX.why(s % 10, K2P1[p], K2P1[p + 1])}`
+    : `${x} + ${y} is ${s}. ${LWX.why(s % 10)}`;
   return {[String(+nc)]: t, [String(+both)]: t};
 }
 // miss 1-2, tenf 2: the two numbers shown added (4 + ? = 12 gives 16)

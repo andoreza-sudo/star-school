@@ -54,7 +54,7 @@
 --r-chip:10px;--r-btn:16px;--r-card:22px;--r-hero:28px;--r-pill:999px;
 --ledge:0 4px 0;--ledge-press:0 1px 0;
 --shadow:0 6px 16px rgba(31,36,64,.08);
---tap:48px;--tap-primary:56px;--tap-pk:64px;
+--tap:48px;--tap-primary:56px;--tap-pk:64px;--tap-pk-sym:104px;
 /* motion */
 --t-fast:90ms;--t:180ms;--t-slow:320ms;--t-xl:600ms;
 --t-shake:240ms;--t-cele:1200ms;--t-loop:2400ms; /* P4-17: a wrong-answer shake, a celebration (confetti), one idle loop */

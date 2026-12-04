@@ -150,7 +150,7 @@ GR(5,'agreement','Look at the subject: is it one thing or more than one? Then sa
  ['Frogs ___ in the pond.','swim','swims','swimming'],['My mom ___ dinner each night.','cooks','cook','cooking'],
  ['The boys ___ to school.','walk','walks','walking'],['A cow ___ grass.','eats','eat','eating']]),
 GR(5,'contractions','An apostrophe shows where letters were left out. Say the two words, then squeeze them together.','choice',[
- ['Which is the short way to write "do not"?',"don't",'dont',"do'nt"],['Which is the short way to write "can not"?',"can't",'cant',"ca'nt"],
+ ['Which is the short way to write "do not"?',"don't",'dont',"do'nt"],['Which is the short way to write "cannot"?',"can't",'cant',"ca'nt"],
  ['Which is the short way to write "it is"?',"it's",'its',"it'is"],['Which is the short way to write "we are"?',"we're",'were',"we'er"],
  ['Which is the short way to write "I am"?',"I'm",'Im',"I'am"],['Which is the short way to write "is not"?',"isn't",'isnt',"is'nt"],
  ['Which is the short way to write "they are"?',"they're",'their',"they'er"],['Which is the short way to write "she is"?',"she's",'shes',"sh'es"],
@@ -270,12 +270,12 @@ GR(8,'interjections','An interjection shows a sudden feeling such as surprise or
  ['Tap the interjection.','Hooray, we won!','Hooray'],['Tap the interjection.','Yikes, a snake!','Yikes'],
  ['Tap the interjection.','Oops, I spilled.','Oops']]),
 GR(8,'wordtypes','Ask what job the word does: telling how, showing where, joining ideas, or showing a sudden feeling.','wide',[
- ['What kind of word is "gently"?','adverb','adjective','preposition'],['What kind of word is "under"?','preposition','adverb','conjunction'],
+ ['What kind of word is "gently"?','adverb','adjective','preposition'],['What kind of word is "under"?','preposition','verb','conjunction'],
  ['What kind of word is "beside"?','preposition','interjection','noun'],['What kind of word is "because"?','conjunction','preposition','adverb'],
  ['What kind of word is "but"?','conjunction','interjection','adverb'],['What kind of word is "wow"?','interjection','conjunction','adjective'],
  ['What kind of word is "ouch"?','interjection','noun','adverb'],['What kind of word is "carefully"?','adverb','adjective','verb'],
  ['What kind of word is "across"?','preposition','conjunction','verb'],['What kind of word is "or"?','conjunction','preposition','interjection'],
- ['What kind of word is "between"?','preposition','adverb','noun']]),
+ ['What kind of word is "between"?','preposition','verb','noun']]),
 GR(8,'perfect','A helper word plus a special form of the verb tells about something finished earlier. Check the clue: already, twice, since, before.','choice',[
  ['Mia ___ her lunch already.','has eaten','has ate','have eaten'],['We ___ our homework twice.','have done','have did','has done'],
  ['The bird ___ away before we came.','had flown','had flew','has flown'],['I ___ this movie two times.','have seen','have saw','has seen'],
@@ -332,7 +332,7 @@ GR(9,'who or whom','One word does the action and one receives it. Replace the bl
  ['___ is calling you?','Who','Whom','Whose'],['With ___ did you go?','whom','who','whose'],
  ['___ wants some pizza?','Who','Whom','Whose'],['For ___ is this gift?','whom','who','whose']]),
 GR(9,'clear pronouns','A pronoun must point to one clear noun. If it could mean two people, or nothing at all, say the name again.','wide',[
- ['Which is clear?','Tim said to Ben, \'I was late.\'','Tim told Ben he was late.','He told Ben he was late.'],
+ ['Which is clear?','Tim said to Ben, "I was late."','Tim told Ben he was late.','He told Ben he was late.'],
  ['Which is clear?','Mia told Ann that Ann won.','Mia told Ann she won.','She told Ann she won.'],
  ['Which is clear?','Pam hugged Kay, and Kay smiled.','Pam hugged Kay, and she smiled.','She hugged Kay, and she smiled.'],
  ['Which is clear?','Ben called Sam, and Ben was late.','Ben called Sam, and he was late.','He called Sam, and he was late.'],
@@ -399,5 +399,5 @@ GR(7,'commas','A comma goes after yes or oh no, after a name you are talking to,
 [['I packed socks shirts and shoes.',['socks','shirts']],['We saw cows pigs and goats.',['cows','pigs']],
   ['Bring a pencil a ruler and glue.',['pencil','ruler']]].map(([sent,a])=>({lv:7,topic:'commas',sent,a,
   q:'Tap every word that needs a comma after it.',say:'Tap every word that needs a comma after it. '+sent,
-  hint:'In a list of three or more things, put a comma after each one except the last.'}))
+  hint:LEARN_W1?LW1.comma:'In a list of three or more things, put a comma after each one except the last.'})) // LEARN-FIX-1: say that this app uses the comma before "and"
 ).map(it=>it.form=='tap'||it.sent?Object.assign(it,{form:'mark'}):it));

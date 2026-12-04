@@ -6410,7 +6410,7 @@ GR(5,'agreement','Look at the subject: is it one thing or more than one? Then sa
  ['Frogs ___ in the pond.','swim','swims','swimming'],['My mom ___ dinner each night.','cooks','cook','cooking'],
  ['The boys ___ to school.','walk','walks','walking'],['A cow ___ grass.','eats','eat','eating']]),
 GR(5,'contractions','An apostrophe shows where letters were left out. Say the two words, then squeeze them together.','choice',[
- ['Which is the short way to write "do not"?',"don't",'dont',"do'nt"],['Which is the short way to write "can not"?',"can't",'cant',"ca'nt"],
+ ['Which is the short way to write "do not"?',"don't",'dont',"do'nt"],['Which is the short way to write "cannot"?',"can't",'cant',"ca'nt"],
  ['Which is the short way to write "it is"?',"it's",'its',"it'is"],['Which is the short way to write "we are"?',"we're",'were',"we'er"],
  ['Which is the short way to write "I am"?',"I'm",'Im',"I'am"],['Which is the short way to write "is not"?',"isn't",'isnt',"is'nt"],
  ['Which is the short way to write "they are"?',"they're",'their',"they'er"],['Which is the short way to write "she is"?',"she's",'shes',"sh'es"],
@@ -6530,12 +6530,12 @@ GR(8,'interjections','An interjection shows a sudden feeling such as surprise or
  ['Tap the interjection.','Hooray, we won!','Hooray'],['Tap the interjection.','Yikes, a snake!','Yikes'],
  ['Tap the interjection.','Oops, I spilled.','Oops']]),
 GR(8,'wordtypes','Ask what job the word does: telling how, showing where, joining ideas, or showing a sudden feeling.','wide',[
- ['What kind of word is "gently"?','adverb','adjective','preposition'],['What kind of word is "under"?','preposition','adverb','conjunction'],
+ ['What kind of word is "gently"?','adverb','adjective','preposition'],['What kind of word is "under"?','preposition','verb','conjunction'],
  ['What kind of word is "beside"?','preposition','interjection','noun'],['What kind of word is "because"?','conjunction','preposition','adverb'],
  ['What kind of word is "but"?','conjunction','interjection','adverb'],['What kind of word is "wow"?','interjection','conjunction','adjective'],
  ['What kind of word is "ouch"?','interjection','noun','adverb'],['What kind of word is "carefully"?','adverb','adjective','verb'],
  ['What kind of word is "across"?','preposition','conjunction','verb'],['What kind of word is "or"?','conjunction','preposition','interjection'],
- ['What kind of word is "between"?','preposition','adverb','noun']]),
+ ['What kind of word is "between"?','preposition','verb','noun']]),
 GR(8,'perfect','A helper word plus a special form of the verb tells about something finished earlier. Check the clue: already, twice, since, before.','choice',[
  ['Mia ___ her lunch already.','has eaten','has ate','have eaten'],['We ___ our homework twice.','have done','have did','has done'],
  ['The bird ___ away before we came.','had flown','had flew','has flown'],['I ___ this movie two times.','have seen','have saw','has seen'],
@@ -6592,7 +6592,7 @@ GR(9,'who or whom','One word does the action and one receives it. Replace the bl
  ['___ is calling you?','Who','Whom','Whose'],['With ___ did you go?','whom','who','whose'],
  ['___ wants some pizza?','Who','Whom','Whose'],['For ___ is this gift?','whom','who','whose']]),
 GR(9,'clear pronouns','A pronoun must point to one clear noun. If it could mean two people, or nothing at all, say the name again.','wide',[
- ['Which is clear?','Tim said to Ben, \'I was late.\'','Tim told Ben he was late.','He told Ben he was late.'],
+ ['Which is clear?','Tim said to Ben, "I was late."','Tim told Ben he was late.','He told Ben he was late.'],
  ['Which is clear?','Mia told Ann that Ann won.','Mia told Ann she won.','She told Ann she won.'],
  ['Which is clear?','Pam hugged Kay, and Kay smiled.','Pam hugged Kay, and she smiled.','She hugged Kay, and she smiled.'],
  ['Which is clear?','Ben called Sam, and Ben was late.','Ben called Sam, and he was late.','He called Sam, and he was late.'],
@@ -6659,7 +6659,7 @@ GR(7,'commas','A comma goes after yes or oh no, after a name you are talking to,
 [['I packed socks shirts and shoes.',['socks','shirts']],['We saw cows pigs and goats.',['cows','pigs']],
   ['Bring a pencil a ruler and glue.',['pencil','ruler']]].map(([sent,a])=>({lv:7,topic:'commas',sent,a,
   q:'Tap every word that needs a comma after it.',say:'Tap every word that needs a comma after it. '+sent,
-  hint:'In a list of three or more things, put a comma after each one except the last.'}))
+  hint:LEARN_W1?LW1.comma:'In a list of three or more things, put a comma after each one except the last.'})) // LEARN-FIX-1: say that this app uses the comma before "and"
 ).map(it=>it.form=='tap'||it.sent?Object.assign(it,{form:'mark'}):it));
 /* ---------- kid-safe text: the blocklist (R-01r) ---------- */
 /* Read by ksBad() in src/js/20-words.js, at run time only. Every entry is the ksHash (cyrb53, base 36) of one lower-case word, so the
@@ -7296,7 +7296,7 @@ guarantee|The shop will guarantee the repair.
 reference|Use a dictionary for reference.
 relevant|Keep your answer relevant to the question.
 responsible|I am responsible for feeding the dog.
-sandwich|She packed a ham sandwich.
+sandwich|She packed a cheese sandwich.
 secretary|The secretary answered the phone.
 silhouette|We saw a silhouette against the wall.
 suppose|I suppose you are right.
@@ -7315,7 +7315,8 @@ yacht|The yacht sailed past the island.`
 const SPELL_CACHE={};
 // [[word, sentence], ...] of a level, parsed once
 function spellList(lv){
-  if(!SPELL_CACHE[lv])SPELL_CACHE[lv]=String(SPELL_WORDS[lv]||'').split('\n').map(l=>l.split('|'));
+  if(!SPELL_CACHE[lv])SPELL_CACHE[lv]=String(SPELL_WORDS[lv]||'').split('\n').map(l=>l.split('|'))
+    .map(w=>LEARN_W1&&lv==5&&w[0]=='would'?LW1.spell5.slice():w); // LEARN-FIX-1: "would" is a level 4 word too; level 5 gets another homophone
   return SPELL_CACHE[lv];
 }
 // A picture for words the reading lists already have an emoji for; picFor swaps in the drawing when one exists
@@ -7336,7 +7337,7 @@ function genSpell(lv){
 }
 /* ---------- fix2 v194: the recorded teacher lines said outside a lesson (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach-start) ----------
    The lines of src/data/d-teach-audio.js (EN_TEACH, in the teach12 part) that the code or data outside the lessons says word for word
-   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 145 lines. */
+   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 147 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "Add every side.":"e85aa34f679a",
@@ -7406,6 +7407,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Listen to the middle sound.":"88effcc1375f",
 "Listen to the very first sound.":"6be7000d4d7f",
 "Look again.":"9393e169225e",
+"Look at the frame.":"210c34c4d3be",
 "Look at the pattern.":"d6dfc6b25a32",
 "Look at the picture.":"0544fce4fbbd",
 "Look!":"33c159295cf1",
@@ -7480,6 +7482,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Which shadow matches the shape?":"b940875cd7ec",
 "Which word is this?":"c904ba5834c5",
 "You earned game time!":"71561c2eceac",
+"You fixed it!":"40de3ffed792",
 "You're my best friend!":"6c9336952b8c",
 "Your turn!":"3b0fd4519e3f",
 "Yum yum!":"e5199266125f"}};
@@ -8431,10 +8434,10 @@ dent|tooth|dentist, dental`;
 const VOC_L9W = `biology|the study of living things|the study of the earth,the study of the stars,the study of water
 geography|the study of the earth and its places|the study of living things,the study of heat,the study of sounds
 autograph|a person's own signature|a call from far away,a picture made with light,a book about life
-telephone|a device that carries sound from far away|a tool that measures heat,a tool for seeing tiny things,a way to write fast
+telephone|a device that carries sound from far away|a tool that measures how hot or cold something is,a tool for seeing tiny things,a way to write fast
 telescope|a tool for seeing things far away|a tool for seeing tiny things,a tool for measuring heat,a tool for writing
 microscope|a tool for seeing very small things|a tool for seeing far away,a tool for measuring heat,a tool for writing
-thermometer|a tool that measures heat|a tool that sees far away,a tool that measures sound,a tool that measures water
+thermometer|a tool that measures how hot or cold something is|a tool that sees far away,a tool that measures sound,a tool that measures water
 photograph|a picture made with light|a drawing of the earth,a story about a life,a call from far away
 aquarium|a tank of water for fish|a cage for birds,a house for plants,a room for heat
 aquatic|living or happening in water|living on land,living in the air,living underground
@@ -8452,7 +8455,7 @@ manuscript|a book or paper written by hand|a tool for seeing far,a picture made 
 dictate|to say words out loud for someone to write|to build with words,to look at closely,to carry out
 predict|to say what will happen before it does|to build ahead,to break in front,to carry before
 chronological|in the order that things happened in time|in size order,in alphabet order,in color order
-microphone|a tool that makes small sounds louder|a tool that makes far things near,a tool that measures heat,a tool that writes
+microphone|a tool that picks up sound|a tool that makes far things near,a tool that measures how hot or cold something is,a tool that writes
 automatic|working by itself|working far away,working with heat,working in water
 biography|the written story of a person's life|a picture of the earth,a tool for tiny things,a map of the sky
 geology|the study of the earth's rocks and soil|the study of living things,the study of heat,the study of the stars
@@ -8463,7 +8466,7 @@ audience|a group of people who gather to hear something|a group of people who bu
 transmit|to send across a distance|to break across,to see across,to write across
 thermal|having to do with heat|having to do with light,having to do with sound,having to do with water
 eject|to throw out|to carry out,to break out,to look out
-astronaut|a traveler among the stars|a collector of rocks,a measurer of heat,a writer of books
+astronaut|a person who travels in space|a collector of rocks,a measurer of heat,a writer of books
 pedestrian|a person who travels on foot|a person who travels by train,a person who travels by boat,a person who flies a plane
 dentist|a doctor who cares for teeth|a doctor who cares for feet,a doctor who cares for eyes,a doctor who cares for ears`;
 
@@ -8567,6 +8570,9 @@ function vocBuildB() {
 }
 
 BANK.vocab = vocBuild().concat(vocBuildB());
+// LEARN-FIX-1: wish / which do not sound alike, so they leave the homophones (marked off: each item keeps its place, so a saved review
+// item, q.bk.bi, still finds its own item)
+BANK.vocab.forEach(it => { if (it.lv == 6 && /^(wish|which)$/i.test(it.a)) it.off = 1; });
 
 // ---- KINDS2 (docs/KINDS2-SPEC.md 3): mark and sort items, appended at the END so saved review items (q.bk.bi) keep their item ----
 // level 7: tap the clue word (an "X, or Y," clue gives the meaning); level 8: literal or figurative (sort 40%, 49b-kinds2.js BANKMIX)
@@ -8587,6 +8593,9 @@ BANK.vocab.push(
     .map(bins => ({lv: 8, topic: 'figurative language', form: 'sort', q: 'Sort them: literal or figurative?', bins,
       hint: 'Literal words mean just what they say. Figurative language compares, stretches the truth, or gives things human actions.'}))
 );
+// LEARN-FIX-1: two true homophones in place of wish / which (level 6), appended at the END so saved review items keep their item. They
+// wait for the owner: off unless LEARN_W1 (bankRebuild still finds them for a review item saved while they were on)
+BANK.vocab.push(...LW1.voc6.map(([q, a, h, d]) => ({lv: 6, topic: 'homophones', q, a, d: [h, ...d.split(',')], hint: VOC_HINT_B[6], off: LEARN_W1 ? 0 : 1})));
 /* Wearable drawings (P4-07; DESIGN_SYSTEM.md 6.4). Code and rules: src/js/17-wear.js (helpers wVol, wBall, wLn, wHi, wStar ...; rwStarD / rwSpark from 18-reward-art.js).
    WEAR[id] = markup on the 64 grid, keyed by the item id the save stores (the emoji in 42-paths.js SHOP and BPRIZE).
    Hats: bottom centre (32, 60) sits on the head. Toys: the hand holds (32, 32). WEAR_EMB[id] = a prize emblem on the 64 grid,

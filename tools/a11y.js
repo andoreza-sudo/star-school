@@ -335,6 +335,12 @@ const SCREENS = {
   'story-read': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('cvc-1'); st7Play(); }); await p.waitForTimeout(1500); } },
   'story-you': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('team2-2'); st7You(); st7Tap(3); }); await p.waitForTimeout(600); } },
   'story-quiz': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('cvc-1'); st7Quiz(0); }); await p.waitForTimeout(600); } },
+  // LEARN-FIX-1 (LEARN_W1 as if approved): the proof question (every sentence a choice), the symbol line under 3 × 5, a Pre-K numeral
+  // choice at 104 px, and the story end with its sticker and bookmark line
+  'proof-question': qScreen(() => { LEARN_W1 = true; S.grade = 3; const q = compRound('comp', 4).find(x => /bproof/.test(x.cls || '')); G = newG({ sk: 'comp', lv: 4, mix: true, n: 1, pool: [q] }); next(); }),
+  'sym-question': qScreen(() => { LEARN_W1 = true; S.grade = 3; S.symN = {}; let q; for (let s = 1; s < 200 && !q; s++) { const t = genQ('mfact', 2, s); if (t.kind == 'num' && /×/.test(t.html)) q = t; } G = newG({ sk: 'mfact', lv: 2, mix: true, n: 1, pool: [q] }); next(); }),
+  'pk-numerals': qScreen(() => { S.grade = -1; let q; for (let s = 1; s < 200 && !q; s++) { const t = genQ('pk_num', 1, s); if (t.kind == 'choice' && /\bsyms\b/.test(t.cls || '')) q = t; } G = newG({ sk: 'pk_num', lv: 1, mix: true, n: 1, pool: [q] }); next(); }),
+  'story-pay': { run: async p => { await storyReady(p); await p.evaluate(() => { LEARN_W1 = true; S.day = {}; ST7.open('cvc-1'); st7Fin(); }); await p.waitForTimeout(600); } },
   'story-end': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('rvowel-1'); st7Fin(); }); await p.waitForTimeout(600); } },
   // OLDER-14: the older look as if the owner had approved it (OLDER_ON = 1), a 5th grader: the score card with no chest (a 10 of 10 over an
   // earlier best: New best!), Home with Show my pet off, and the switch in Grown-ups

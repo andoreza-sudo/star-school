@@ -824,7 +824,7 @@ function hmHint(q, v) {
   if (q && q.lsx) return ''; // audit v195: a lesson mix-in (lsMix) has another question's label
   if (typeof HINTW == 'undefined' || !q || typeof G == 'undefined' || !G || (typeof TEACH != 'undefined' && TEACH.off) || twoWay(q)) return '';
   if (G.why && G.why.q === q || typeof mastTag == 'function' && mastTag(q) == 'ch') return '';
-  const m = hmMatch(q, v), t = m && HINTW[m.c];
+  const m = hmMatch(q, v), t = m && (LEARN_W1 && m.c == 'col' && lwRg() ? LW1.colHint : HINTW[m.c]); // LEARN-FIX-1: "regroup" from 3rd grade (the reviewed line says "a trade")
   if (!t) return '';
   // a word the child built or typed is said back only when it is kid-safe (20-words.js); otherwise the generic hint alone
   if (m.s.o != null && typeof ksBad == 'function' && ksBad(m.s.o, true)) return '';

@@ -1,6 +1,6 @@
 /* ---------- fix2 v194: the recorded teacher lines said outside a lesson (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach-start) ----------
    The lines of src/data/d-teach-audio.js (EN_TEACH, in the teach12 part) that the code or data outside the lessons says word for word
-   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 145 lines. */
+   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 147 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "Add every side.":"e85aa34f679a",
@@ -70,6 +70,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Listen to the middle sound.":"88effcc1375f",
 "Listen to the very first sound.":"6be7000d4d7f",
 "Look again.":"9393e169225e",
+"Look at the frame.":"210c34c4d3be",
 "Look at the pattern.":"d6dfc6b25a32",
 "Look at the picture.":"0544fce4fbbd",
 "Look!":"33c159295cf1",
@@ -144,6 +145,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Which shadow matches the shape?":"b940875cd7ec",
 "Which word is this?":"c904ba5834c5",
 "You earned game time!":"71561c2eceac",
+"You fixed it!":"40de3ffed792",
 "You're my best friend!":"6c9336952b8c",
 "Your turn!":"3b0fd4519e3f",
 "Yum yum!":"e5199266125f"}};

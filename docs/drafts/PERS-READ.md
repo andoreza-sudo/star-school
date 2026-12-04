@@ -55,7 +55,7 @@ Bigger story problems, grades 2 and 3 (the usual sentences, with these things):
 - level 4: Mia has 37 toy pigs. Ava has 18 more than Mia. How many toy pigs do they have together? (answer 92)
 - level 5: There are 40 toy horses in 10 equal rows. How many toy horses are in each row? (answer 4)
 - level 5: Mia puts 63 toy pigs into bags, 9 in each bag. How many bags is that? (answer 7)
-- level 6: Ava has 59 toy horses, but 16 are too small to sell. Ava sells the rest for 6 cents each. How many cents does Ava get? (answer 258)
+- level 6: Ava has 65 toy horses, but 25 are too small to sell. Ava sells the rest for 7 cents each. How many cents does Ava get? (answer 280)
 - level 6: Mia has 31 toy pigs. Ava gives Mia 32 more. Then Mia shares them equally among 9 friends. How many toy pigs does each friend get? (answer 7)
 ```
 
@@ -97,7 +97,7 @@ Bigger story problems, grades 2 and 3 (the usual sentences, with these things):
 - level 4: Mia has 37 bread rolls. Ava has 18 more than Mia. How many bread rolls do they have together? (answer 92)
 - level 5: There are 40 cookies in 10 equal rows. How many cookies are in each row? (answer 4)
 - level 5: Mia puts 63 bread rolls into bags, 9 in each bag. How many bags is that? (answer 7)
-- level 6: Ava has 59 cookies, but 16 are too small to sell. Ava sells the rest for 6 cents each. How many cents does Ava get? (answer 258)
+- level 6: Ava has 65 cookies, but 25 are too small to sell. Ava sells the rest for 7 cents each. How many cents does Ava get? (answer 280)
 - level 6: Mia has 31 bread rolls. Ava gives Mia 32 more. Then Mia shares them equally among 9 friends. How many bread rolls does each friend get? (answer 7)
 ```
 
@@ -137,7 +137,7 @@ Bigger story problems, grades 2 and 3 (the usual sentences, with these things):
 - level 4: Mia has 37 dinosaur eggs. Ava has 18 more than Mia. How many dinosaur eggs do they have together? (answer 92)
 - level 5: There are 40 toy dinosaurs in 10 equal rows. How many toy dinosaurs are in each row? (answer 4)
 - level 5: Mia puts 63 dinosaur eggs into bags, 9 in each bag. How many bags is that? (answer 7)
-- level 6: Ava has 59 toy dinosaurs, but 16 are too small to sell. Ava sells the rest for 6 cents each. How many cents does Ava get? (answer 258)
+- level 6: Ava has 65 toy dinosaurs, but 25 are too small to sell. Ava sells the rest for 7 cents each. How many cents does Ava get? (answer 280)
 - level 6: Mia has 31 dinosaur eggs. Ava gives Mia 32 more. Then Mia shares them equally among 9 friends. How many dinosaur eggs does each friend get? (answer 7)
 ```
 
@@ -179,7 +179,7 @@ Bigger story problems, grades 2 and 3 (the usual sentences, with these things):
 - level 4: Mia has 37 toy guitars. Ava has 18 more than Mia. How many toy guitars do they have together? (answer 92)
 - level 5: There are 40 toy drums in 10 equal rows. How many toy drums are in each row? (answer 4)
 - level 5: Mia puts 63 toy guitars into bags, 9 in each bag. How many bags is that? (answer 7)
-- level 6: Ava has 59 toy drums, but 16 are too small to sell. Ava sells the rest for 6 cents each. How many cents does Ava get? (answer 258)
+- level 6: Ava has 65 toy drums, but 25 are too small to sell. Ava sells the rest for 7 cents each. How many cents does Ava get? (answer 280)
 - level 6: Mia has 31 toy guitars. Ava gives Mia 32 more. Then Mia shares them equally among 9 friends. How many toy guitars does each friend get? (answer 7)
 ```
 
@@ -221,7 +221,7 @@ Bigger story problems, grades 2 and 3 (the usual sentences, with these things):
 - level 4: Mia has 37 toy fish. Ava has 18 more than Mia. How many toy fish do they have together? (answer 92)
 - level 5: There are 40 seashells in 10 equal rows. How many seashells are in each row? (answer 4)
 - level 5: Mia puts 63 toy fish into bags, 9 in each bag. How many bags is that? (answer 7)
-- level 6: Ava has 59 seashells, but 16 are too small to sell. Ava sells the rest for 6 cents each. How many cents does Ava get? (answer 258)
+- level 6: Ava has 65 seashells, but 25 are too small to sell. Ava sells the rest for 7 cents each. How many cents does Ava get? (answer 280)
 - level 6: Mia has 31 toy fish. Ava gives Mia 32 more. Then Mia shares them equally among 9 friends. How many toy fish does each friend get? (answer 7)
 ```
 
@@ -263,7 +263,7 @@ Bigger story problems, grades 2 and 3 (the usual sentences, with these things):
 - level 4: Mia has 37 moon stickers. Ava has 18 more than Mia. How many moon stickers do they have together? (answer 92)
 - level 5: There are 40 toy rockets in 10 equal rows. How many toy rockets are in each row? (answer 4)
 - level 5: Mia puts 63 moon stickers into bags, 9 in each bag. How many bags is that? (answer 7)
-- level 6: Ava has 59 toy rockets, but 16 are too small to sell. Ava sells the rest for 6 cents each. How many cents does Ava get? (answer 258)
+- level 6: Ava has 65 toy rockets, but 25 are too small to sell. Ava sells the rest for 7 cents each. How many cents does Ava get? (answer 280)
 - level 6: Mia has 31 moon stickers. Ava gives Mia 32 more. Then Mia shares them equally among 9 friends. How many moon stickers does each friend get? (answer 7)
 ```
 
@@ -305,7 +305,7 @@ Bigger story problems, grades 2 and 3 (the usual sentences, with these things):
 - level 4: Mia has 37 tennis balls. Ava has 18 more than Mia. How many tennis balls do they have together? (answer 92)
 - level 5: There are 40 soccer balls in 10 equal rows. How many soccer balls are in each row? (answer 4)
 - level 5: Mia puts 63 tennis balls into bags, 9 in each bag. How many bags is that? (answer 7)
-- level 6: Ava has 59 soccer balls, but 16 are too small to sell. Ava sells the rest for 6 cents each. How many cents does Ava get? (answer 258)
+- level 6: Ava has 65 soccer balls, but 25 are too small to sell. Ava sells the rest for 7 cents each. How many cents does Ava get? (answer 280)
 - level 6: Mia has 31 tennis balls. Ava gives Mia 32 more. Then Mia shares them equally among 9 friends. How many tennis balls does each friend get? (answer 7)
 ```
 
@@ -347,7 +347,7 @@ Bigger story problems, grades 2 and 3 (the usual sentences, with these things):
 - level 4: Mia has 37 toy buses. Ava has 18 more than Mia. How many toy buses do they have together? (answer 92)
 - level 5: There are 40 toy cars in 10 equal rows. How many toy cars are in each row? (answer 4)
 - level 5: Mia puts 63 toy buses into bags, 9 in each bag. How many bags is that? (answer 7)
-- level 6: Ava has 59 toy cars, but 16 are too small to sell. Ava sells the rest for 6 cents each. How many cents does Ava get? (answer 258)
+- level 6: Ava has 65 toy cars, but 25 are too small to sell. Ava sells the rest for 7 cents each. How many cents does Ava get? (answer 280)
 - level 6: Mia has 31 toy buses. Ava gives Mia 32 more. Then Mia shares them equally among 9 friends. How many toy buses does each friend get? (answer 7)
 ```
 

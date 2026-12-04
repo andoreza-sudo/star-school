@@ -61,7 +61,7 @@ function genDfact(lv) {
 
 function genMbig(lv) {
   const a = R(2, 9), t = R(1, 9), tens = coin(), b = t * (tens ? 10 : 100);
-  const hint = {k: 'text', s: `Do ${a} × ${t} first. Then add ${tens ? 'one zero' : 'two zeros'} on the end.`};
+  const hint = {k: 'text', s: LWX.mbig(a, t, tens)};
   if (coin()) return facQ(a, '×', b, a * b, 'c', true, hint);
   const q = facQ(b, '×', a, a * b, 'c', coin(), hint); // big number first: 40 × 6
   return q;
@@ -338,8 +338,8 @@ function ffSub6() {
     let t = a2;
     first = '';
     borrows = 0;
-    if (a1 < b1) {first = `${a1} is too small for ${b1}. Borrow a ten: ${a1 + 10} − ${b1} = ${a1 + 10 - b1}.`; t--; borrows++}
-    if (t < b2) {if (!first) first = `${qN(t, 'ten')} is too small for ${qN(b2, 'ten')}. Borrow a hundred: ${t + 10} − ${b2} = ${t + 10 - b2} tens.`; borrows++}
+    if (a1 < b1) {first = `${a1} is too small for ${b1}. ${LWX.ten()} ${a1 + 10} − ${b1} = ${a1 + 10 - b1}.`; t--; borrows++}
+    if (t < b2) {if (!first) first = `${qN(t, 'ten')} is too small for ${qN(b2, 'ten')}. ${LWX.hun()} ${t + 10} − ${b2} = ${t + 10 - b2} tens.`; borrows++}
     if (borrows >= 1 && borrows <= 2) break;
   }
   return mathQ(a, '-', b, a - b, 'c', true, {hint: {k: 'text', s: `${first} Then do the other columns, one at a time.`}});
@@ -357,7 +357,7 @@ function ffSub7() {
     const Y = R(1, 8);
     a = X * 100 + Y;
     do b = R(100, a - 1); while (b % 10 <= Y);
-    s = `${qN(Y, 'one')} is too small, and the tens place is 0. Borrow from the hundreds: ${qN(X - 1, 'hundred')} and 10 tens. Then borrow a ten: 9 tens and ${Y + 10} ones.`;
+    s = `${qN(Y, 'one')} is too small, and the tens place is 0. ${LWX.zero(qN(X - 1, 'hundred'), Y + 10)}`;
   } else {
     a = 1000;
     do b = R(101, 999); while (b % 10 == 0);
@@ -635,7 +635,8 @@ function ffStory6() {
     t = `${who} packs ${d * q} ${th}, ${d} in each bag. Then ${who} gives away ${qN(g, 'bag')}. How many bags are left?`;
     ans = q - g; s = `Step 1: ${d * q} ÷ ${d}. Step 2: take away ${g}.`; label = `story6 ${d * q} ÷ ${d} − ${g}`;
   } else { // take away, then multiply
-    const n = R(12, 60), k = R(2, n - 6), m = R(2, 9);
+    // LEARN-FIX-1: within 100, or one digit times a multiple of 10 (3rd grade): n - k is 2 to 10, or 20 to 90 in tens
+    const r = coin() ? R(2, 10) : 10 * R(2, 9), k = R(2, Math.min(40, 99 - r)), n = r + k, m = R(2, 9);
     t = `${who} has ${n} ${th}, but ${k} are too small to sell. ${who} sells the rest for ${m} cents each. How many cents does ${who} get?`;
     ans = (n - k) * m; s = `Step 1: ${n} − ${k}. Step 2: multiply by ${m}.`; label = `story6 (${n} − ${k}) × ${m}`;
   }

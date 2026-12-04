@@ -93,14 +93,19 @@ function hardStart(g){
   if(!g||MIX8.off||g.n0||!g.path||!(g.node>=0)||g.pool||g.boss||g.test||g.mix||g.chk||g.n<SHORT.MIN||g.done*2>g.n)return false;
   if(g.score-(g.helped||0)/2+(g.forgive||0)+(g.n-g.done)>=starNeed(g.n,.7))return false;
   g.n0=g.n;g.n=Math.max(g.done+1,Math.ceil(g.n*SHORT.F-1e-9));return true}
+const ilvOn=g=>gradeOf()>=2&&!g.nos&&!!g.path&&g.node>=0&&!g.pool&&!g.boss&&!g.test&&!g.mix&&!g.chk&&g.n>=8; // LEARN-FIX-1: a normal stop round
 function makeQ1(){if(G.pool)return G.pool.shift();
   // audit v195: the review slot comes before adaptation (challenge and support rounds took the slots after question 5); the mode is
   // still decided first, so the slot's question shows as the mode says. Nothing due: the round is unchanged.
   if(mastOn(G)&&G.done>=MAST.AT&&G.mode===undefined)G.mode=mastMode(G.fr||[],gradeOf());
-  if(!G.nos){const rq=revSlot();if(rq)return rq} // P5-02: a due review item at questions 2, 4, 6, 8 (59-review.js)
-  {const aq=mastQ();if(aq)return aq} // P1-08: challenge / support / easier question (51-mastery.js)
-  if(!G.nos&&G.path&&(G.done==3||G.done==7)){const N=NODES[G.path],old=N.filter((n,i)=>i<G.node&&n.sk!='boss'&&passed(G.path,i)&&!(n.sk==G.sk&&n.lv==G.lv));
-    if(old.length){const n=pick(old),q=genQ(n.sk,n.lv);q.review=1;return q}}
+  if(!G.nos){const rq=revSlot();if(rq){if(REV.SLOTS_PATH.includes(G.done))G.ilv=(G.ilv|0)+1;return rq}} // P5-02: a due review item at questions 2, 4, 6, 8 (59-review.js)
+  // LEARN-FIX-1 (interleaving): from 2nd grade, every normal stop round asks two questions of older stops the child has passed, one in each
+  // half: at question 4 and 8 as before, or, when a challenge or support question took that slot, at the next question
+  const il=ilvOn(G)&&(G.done>=3&&(G.ilv|0)<1||G.done>=7&&(G.ilv|0)<2);
+  if(!il){const aq=mastQ();if(aq)return aq} // P1-08: challenge / support / easier question (51-mastery.js)
+  if(!G.nos&&G.path&&(il||G.done==3||G.done==7)){const N=NODES[G.path],old=N.filter((n,i)=>i<G.node&&n.sk!='boss'&&passed(G.path,i)&&!(n.sk==G.sk&&n.lv==G.lv));
+    if(old.length){const n=pick(old),q=genQ(n.sk,n.lv);q.review=1;G.ilv=(G.ilv|0)+1;return q}}
+  if(il){const aq=mastQ();if(aq)return aq}
   const q=pickQ(G.sk,G.lv,!G.chk&&!G.test&&!G.boss); // KINDS2: a new label, and never a third question of one kind in a row (49b-kinds2.js); mix: Practice only
   G.last=q.label;return q}
 function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01: Go Home? is open: go on when Keep playing closes it
@@ -158,7 +163,7 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   const help=pkb?UI.ibtn('hint','Help',{size:'lg',id:'hb',cls:'pkhb'}):UI.btn('Help',{size:'sm',icon:'hint',id:'hb'});
   view(`<div class="top tbar round qtop s-${ar}">${NAV.house('quit')}${track}
    ${UI.chip('flame',G.streak,{id:'stk',off:G.streak<2,aria:'In a row'})}${UI.chip('star',G.score,{id:'starc',aria:'Stars'})}</div>
-  <div class="play qs s-${ar}${gr<3?' qy':''}"><div class="qarea">${q.review?UI.tag('Remember this one?','rtag','replay'):''}${q.ctx?bankCtx(q.ctx):''}<div class="prompt" id="prompt">${q.html}</div>
+  <div class="play qs s-${ar}${gr<3?' qy':''}"><div class="qarea">${q.review?UI.tag('Remember this one?','rtag','replay'):''}${q.ctx?bankCtx(q.ctx):''}<div class="prompt" id="prompt">${q.html}${symCap(q)}</div>
   <div class="tools">${spk}${help}</div><div class="qhint"><div id="hint" class="hint"></div><span class="hb" aria-hidden="true">${ico('hint')}</span></div></div>
   <div class="inp">${input}</div></div>`);
   UI.hear(); // P6-01: named speaker buttons in the prompt
@@ -177,7 +182,21 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   mastShow(q); // P1-08: Challenge tag, hint before the first try, answer clock
   if(G.chk&&typeof CHK!='undefined')CHK.show(q); // CHECK-IN: no Help button (51b-checkin.js)
   fit();if(document.fonts)document.fonts.ready.then(fit);
-  if(q.auto==='must'||q.pk||(q.auto&&S.voice)||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>say(q.say,null,q.lang=='es'?'es':null),400)}
+  if(q.auto==='must'||q.pk||(q.auto&&S.voice)||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>say(q.say,null,q.lang=='es'?'es':null),400)
+  else autoRead(q)}
+/* LEARN-FIX-1: in grades 1 to 3, a prompt not read out at the start is read once when the child has not answered after AUTOREAD ms
+   (no tap yet, the same question still on screen, nothing else being said). Only with "Read questions out loud" on (S.voice), as the
+   prompts read at the start; the words are the prompt's own (q.say). */
+const AUTOREAD=6000;
+function autoRead(q){const g=gradeOf();if(!(g>=1&&g<=3)||!S.voice||!q.say||!G)return;const gg=G;
+  setTimeout(()=>{if(G!==gg||G.q!==q||G.dead||G.lock||G.tries||NAV.held||!$('#prompt'))return;try{if(speakBusy())return}catch(e){}
+    say(q.say,null,q.lang=='es'?'es':null)},AUTOREAD)}
+/* LEARN-FIX-1: the × and ÷ symbols in words, the first LW1N times each is seen in grades 2 and 3 (S.symN {x, d}; only with LEARN_W1) */
+const LW1N=20;
+function symCap(q){if(!LEARN_W1)return'';const g=gradeOf();if(!(g>=2&&g<=3)||!q||G.boss)return'';
+  const t=String(q.html||'').replace(/<[^>]*>/g,' '),m=/(\d+)\s*([×÷])\s*(\d+)/.exec(t);if(!m)return'';
+  const k=m[2]=='×'?'x':'d',o=S.symN&&typeof S.symN=='object'?S.symN:(S.symN={});if((o[k]|0)>=LW1N)return'';o[k]=(o[k]|0)+1;
+  return`<div class="sub lw-sym">${esc(k=='x'?LEARN_W1&&LW1.mul(m[1],m[3]):LEARN_W1&&LW1.div(m[1],m[3]))}</div>`}
 // MIX-8: a question coming back (G.retry) is not booked as a miss again: its first wrong try was
 function addMiss(q){if(q.lsx||!MIX8.off&&G&&G.retry&&G.q===q)return;const p=P(q.sk),m=p.miss[q.label]||{tot:0};m.tot=(m.tot||0)+1;m.q={label:q.label};delete m.n;p.miss[q.label]=m; // P5-02: a tally only
   const ks=Object.keys(p.miss);if(ks.length>40){ks.sort((a,b)=>p.miss[a].tot-p.miss[b].tot);delete p.miss[ks[0]]}
@@ -212,7 +231,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
     else if([3,5,8,10].includes(G.streak)){setTimeout(SFX.streak,350);fb(`${G.streak} in a row!`,'streak');petSay("You're on fire!");
       if(!q.after&&!playClip('cheer')&&S.voice){const w=pick(['Amazing','Wow','Incredible','Super']);say(enCheerOn()?`${G.streak} in a row! ${w}!`:`${G.streak} in a row! ${w}, ${S.name}!`)}wait+=300} // EN-PRAISE: recorded, without the name
     else if(G.boss){fb(pick(['Zap!','Pow!','Bam!','Zing!']),'zap');petSay(pick(['Ouch!','Hey!','Oof!','No fair!']))}
-    else{const pr=pick(CHEERS);fb(pr);petSay(pick(PET_YAY));const cs=q.after&&hasClips('cheer')?false:cheerSay('cheer',pr,.3);if(cs=='clip')wait+=400;else if(cs&&q.after)wait+=700} // EN-PRAISE: said in a recorded voice (q.after waits for it)
+    else{const pr=LEARN_W1&&!first?pick([LW1.tricky,LW1.fixed]):pick(CHEERS);fb(pr);petSay(pick(PET_YAY));const cs=q.after&&hasClips('cheer')?false:cheerSay('cheer',pr,.3);if(cs=='clip')wait+=400;else if(cs&&q.after)wait+=700} // EN-PRAISE: said in a recorded voice (q.after waits for it); LEARN-FIX-1: right after a miss, praise for sticking with it
     if(q.after)say(q.after,null,q.afterLang);save();setTimeout(next,wait+(q.aw|0));return} // WHY-LAB: q.aw
   G.tries++;if(!G.retry||MIX8.off)G.streak=0;qStreak(); // MIX-8: a retry never touches the in-row count
   SFX.wrong();petAn('sad');if(G.boss){anim($('#bossE'),'jump');setTimeout(SFX.giggle,250)}const pr=$('#prompt');pr.classList.remove('shake');void pr.offsetWidth;pr.classList.add('shake');
@@ -288,7 +307,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     const low=!g.mix&&!g.test&&stars==0;
     // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took
     const shown=g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
-    const line=sh(9)?(card?OLDW.top:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
+    const line=sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
     // a low score is met kindly, with the next step right under the score (it was the last message line before)
     const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=9); // R-01b: say why when the hints are what kept it from passing

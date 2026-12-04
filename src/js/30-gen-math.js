@@ -17,7 +17,7 @@ function genSub(lv){let a,b;
   else if(lv==3){const a1=R(1,9),b1=R(0,a1),a2=R(2,9),b2=R(1,a2-1);a=a2*10+a1;b=b2*10+b1;
     return mathQ(a,'-',b,a-b,'c',true,{hint:{k:'text',s:`Ones first: ${a1} − ${b1}. Then tens: ${a2} − ${b2}.`}})}
   else{const a1=R(0,8),b1=R(a1+1,9),a2=R(3,9),b2=R(1,a2-2);a=a2*10+a1;b=b2*10+b1;
-    return mathQ(a,'-',b,a-b,'c',true,{hint:{k:'text',s:`${a1} − ${b1}? Too small! Borrow a ten: ${a1+10} − ${b1} = ${a1+10-b1}. Now the tens: ${a2-1} − ${b2}.`}})}
+    return mathQ(a,'-',b,a-b,'c',true,{hint:{k:'text',s:`${LWX.sub1(a1,b1)} ${a1+10} − ${b1} = ${a1+10-b1}. Now the tens: ${a2-1} − ${b2}.`}})}
   return mathQ(a,'-',b,a-b,'c',coin(),lv==2?{hint:factHint(a,'-',b,a-b,'c')}:{})}
 
 /* ---------- R-01m: fact strategy hints (add 2 "+9 & Doubles", add 3 "All the Facts", miss 2, sub 2) ----------
@@ -67,7 +67,7 @@ function genBig(lv){let a,b,s;
     const u=m==10?'ten':'hundred';s=`Think: ${qN(x,u)} + ${qN(y,u)}.`}
   else if(lv==2){const a1=R(0,8),b1=R(0,9-a1),a2=R(1,8),b2=R(1,9-a2);a=a2*10+a1;b=b2*10+b1;s=`Ones first: ${a1} + ${b1}. Then tens: ${a2} + ${b2}.`}
   else if(lv==4){const x=[R(1,8),R(0,9),R(0,9)],y=[R(1,9-x[0]),R(0,9-x[1]),R(0,9-x[2])];a=x[0]*100+x[1]*10+x[2];b=y[0]*100+y[1]*10+y[2];s='Add each column: ones, then tens, then hundreds.'}
-  else{const a1=R(2,9),b1=R(10-a1,9),a2=R(1,7),b2=R(1,8-a2);a=a2*10+a1;b=b2*10+b1;s=`Ones first: ${a1} + ${b1} = ${a1+b1}. Write ${(a1+b1)%10}, carry the 1 to the tens!`}
+  else{const a1=R(2,9),b1=R(10-a1,9),a2=R(1,7),b2=R(1,8-a2);a=a2*10+a1;b=b2*10+b1;s=`Ones first: ${a1} + ${b1} = ${a1+b1}. ${LWX.add1((a1+b1)%10)}`}
   return mathQ(a,'+',b,a+b,'c',true,{hint:{k:'text',s}})}
 // RELA-YOUNG: K sees pairs of dots (the hint's picture)
 const eoPairs=n=>{let s='<div class="pkq"><div class="pairs">';for(let i=0;i<n;i+=2)s+='<span><b></b>'+(i+1<n?'<b></b>':'')+'</span>';return s+'</div></div>'};

@@ -605,10 +605,10 @@ dent|tooth|dentist, dental`;
 const VOC_L9W = `biology|the study of living things|the study of the earth,the study of the stars,the study of water
 geography|the study of the earth and its places|the study of living things,the study of heat,the study of sounds
 autograph|a person's own signature|a call from far away,a picture made with light,a book about life
-telephone|a device that carries sound from far away|a tool that measures heat,a tool for seeing tiny things,a way to write fast
+telephone|a device that carries sound from far away|a tool that measures how hot or cold something is,a tool for seeing tiny things,a way to write fast
 telescope|a tool for seeing things far away|a tool for seeing tiny things,a tool for measuring heat,a tool for writing
 microscope|a tool for seeing very small things|a tool for seeing far away,a tool for measuring heat,a tool for writing
-thermometer|a tool that measures heat|a tool that sees far away,a tool that measures sound,a tool that measures water
+thermometer|a tool that measures how hot or cold something is|a tool that sees far away,a tool that measures sound,a tool that measures water
 photograph|a picture made with light|a drawing of the earth,a story about a life,a call from far away
 aquarium|a tank of water for fish|a cage for birds,a house for plants,a room for heat
 aquatic|living or happening in water|living on land,living in the air,living underground
@@ -626,7 +626,7 @@ manuscript|a book or paper written by hand|a tool for seeing far,a picture made 
 dictate|to say words out loud for someone to write|to build with words,to look at closely,to carry out
 predict|to say what will happen before it does|to build ahead,to break in front,to carry before
 chronological|in the order that things happened in time|in size order,in alphabet order,in color order
-microphone|a tool that makes small sounds louder|a tool that makes far things near,a tool that measures heat,a tool that writes
+microphone|a tool that picks up sound|a tool that makes far things near,a tool that measures how hot or cold something is,a tool that writes
 automatic|working by itself|working far away,working with heat,working in water
 biography|the written story of a person's life|a picture of the earth,a tool for tiny things,a map of the sky
 geology|the study of the earth's rocks and soil|the study of living things,the study of heat,the study of the stars
@@ -637,7 +637,7 @@ audience|a group of people who gather to hear something|a group of people who bu
 transmit|to send across a distance|to break across,to see across,to write across
 thermal|having to do with heat|having to do with light,having to do with sound,having to do with water
 eject|to throw out|to carry out,to break out,to look out
-astronaut|a traveler among the stars|a collector of rocks,a measurer of heat,a writer of books
+astronaut|a person who travels in space|a collector of rocks,a measurer of heat,a writer of books
 pedestrian|a person who travels on foot|a person who travels by train,a person who travels by boat,a person who flies a plane
 dentist|a doctor who cares for teeth|a doctor who cares for feet,a doctor who cares for eyes,a doctor who cares for ears`;
 
@@ -741,6 +741,9 @@ function vocBuildB() {
 }
 
 BANK.vocab = vocBuild().concat(vocBuildB());
+// LEARN-FIX-1: wish / which do not sound alike, so they leave the homophones (marked off: each item keeps its place, so a saved review
+// item, q.bk.bi, still finds its own item)
+BANK.vocab.forEach(it => { if (it.lv == 6 && /^(wish|which)$/i.test(it.a)) it.off = 1; });
 
 // ---- KINDS2 (docs/KINDS2-SPEC.md 3): mark and sort items, appended at the END so saved review items (q.bk.bi) keep their item ----
 // level 7: tap the clue word (an "X, or Y," clue gives the meaning); level 8: literal or figurative (sort 40%, 49b-kinds2.js BANKMIX)
@@ -761,3 +764,6 @@ BANK.vocab.push(
     .map(bins => ({lv: 8, topic: 'figurative language', form: 'sort', q: 'Sort them: literal or figurative?', bins,
       hint: 'Literal words mean just what they say. Figurative language compares, stretches the truth, or gives things human actions.'}))
 );
+// LEARN-FIX-1: two true homophones in place of wish / which (level 6), appended at the END so saved review items keep their item. They
+// wait for the owner: off unless LEARN_W1 (bankRebuild still finds them for a review item saved while they were on)
+BANK.vocab.push(...LW1.voc6.map(([q, a, h, d]) => ({lv: 6, topic: 'homophones', q, a, d: [h, ...d.split(',')], hint: VOC_HINT_B[6], off: LEARN_W1 ? 0 : 1})));

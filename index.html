@@ -67,7 +67,7 @@
 --r-chip:10px;--r-btn:16px;--r-card:22px;--r-hero:28px;--r-pill:999px;
 --ledge:0 4px 0;--ledge-press:0 1px 0;
 --shadow:0 6px 16px rgba(31,36,64,.08);
---tap:48px;--tap-primary:56px;--tap-pk:64px;
+--tap:48px;--tap-primary:56px;--tap-pk:64px;--tap-pk-sym:104px;
 /* motion */
 --t-fast:90ms;--t:180ms;--t-slow:320ms;--t-xl:600ms;
 --t-shake:240ms;--t-cele:1200ms;--t-loop:2400ms; /* P4-17: a wrong-answer shake, a celebration (confetti), one idle loop */
@@ -716,6 +716,8 @@ table{width:100%;border-collapse:collapse;font-size:var(--fs-2)}td,th{padding:6p
   color:var(--brand);border-radius:var(--r-pill)}
 /* debug flag (smoke test, "all text hidden"): html.notext */
 html.notext .pktxt{display:none}
+/* LEARN-FIX-1: a Pre-K child's letter and numeral choices are 104 px tall (49-kinds.js adds .pk104 for grade Pre-K) */
+.choices.pk104 .ch{min-height:var(--tap-pk-sym)}
 /* Kindergarten math, world Shape Garden (P2-02): ten frames of objects, shapes, scenes for position and measuring.
    Builds on 31-pk.css (same audio-first presentation). Tokens only; sizes follow the prompt's font size (em). */
 /* objects in ten frames (rows of 5): the first frame is the full ten */
@@ -1118,6 +1120,11 @@ html.notext .pktxt{display:none}
 @media (orientation:portrait) and (max-height:900px){
   .qs.s-disc .choices.wide .choice.ch{font-size:clamp(18px,2.9vh,24px);padding:6px var(--s-6);min-height:var(--tap);line-height:1.2}
 }
+/* LEARN-FIX-1: "Tap the sentence that proves it" (LEARN_W1): every sentence of the passage is a choice, so they are compact and scroll inside
+   their own box; the question line keeps its place */
+.choices.wide.bproof{gap:var(--s-2);max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain;padding:8px;margin:-8px auto}
+.choices.wide.bproof .choice.ch{font-size:clamp(18px,2.8vh,22px);padding:6px var(--s-3);min-height:var(--tap);line-height:1.2}
+@media (orientation:portrait){.choices.wide.bproof{max-height:52vh}}
 /* Placement quiz "Find my level" (P1-07): home card, Grown-ups row. Tokens only. The quiz itself: 45-placement.css (part sprint). */
 .pl-card{background:var(--brand-tint);border-radius:var(--r-card);padding:var(--s-3) var(--s-4);margin:var(--s-4) 0 0;color:var(--ink)}
 .pl-ct{display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-3);line-height:var(--lh-3);color:var(--ink)}
@@ -3585,6 +3592,121 @@ const PLAY = {
   kidLocked(id) { return PLAY.locked() && id !== PRF.ids[0]; },
 };
 PLAY.detect();
+/* ---------- LEARN-FIX-1 (learning review, phase 1): the new and changed words a child sees or hears (index.html) ----------
+   Every sentence here waits for the owner: with LEARN_W1 off the app shows and says exactly the words it had before (the fixes that
+   change no wording are live without it). Every use is written `LEARN_W1 ? LW1.x : <the old words>`, `if (LEARN_W1)` or
+   `LEARN_W1 && ...` (tools/test.js LEARN-W1). New lines have no recording yet: say() uses the tablet's voice for them (12-speech.js).
+   Preview: ?learnwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play
+   app or on app.whistlestoplearning.com (learnW1Preview). This file loads before every generator and data file, so a data file may
+   read LEARN_W1 when it loads. */
+var LEARN_W1 = false;
+const LW1 = {
+  // praise for effort and strategy (40-view.js PET_YAY, 50-round.js)
+  smart: 'You worked that out!', star: 'You kept going and it paid off!',
+  tricky: 'That one was tricky, and you stuck with it.', fixed: 'You fixed it! Mistakes help us learn.',
+  // a story read to the end (52x-story7.js)
+  story: 'You read the whole story! Here is a bookmark for your shelf.',
+  // the × and ÷ symbols, the first 20 times in grades 2 and 3 (50-round.js)
+  mul: (a, b) => `${a} × ${b} means ${a} groups of ${b}`, div: (a, b) => `${a} ÷ ${b} means ${a} shared into ${b} equal groups`,
+  // the proof question on a passage (37-comp.js)
+  proof: 'Tap the sentence that proves it.', proofHint: 'Find the part of the story that tells you.',
+  // phonics: the answer is a letter (36-gen-phonics.js)
+  start: 'Which letter does it start with?', end: 'Which letter does it end with?',
+  startSay: w => `${w}. Which letter does ${w} start with?`, endSay: w => `${w}. Which letter does ${w} end with?`,
+  // hints
+  ooo: 'Read the words in order. Use parentheses only when adding or subtracting must happen first. Test each choice against the words.',
+  fixMul: 'Check each part. Work out each line again and compare.',
+  mbig: (a, t, tens) => `${a} × ${t} ${tens ? 'tens' : 'hundreds'} is ${a * t} ${tens ? 'tens' : 'hundreds'}. ${a * t} ${tens ? 'tens' : 'hundreds'} is ${a * t * (tens ? 10 : 100)}.`,
+  cmp: 'The open side faces the bigger number. Read > as "is greater than" and < as "is less than".',
+  cmpCol: c => `Look at the ${c} first. The open side faces the bigger number.`,
+  paren: 'Work inside the parentheses first. Then times and divide, from left to right. Then plus and minus.',
+  tenf0: 'Look at the frame. Are there any counters?',
+  comma: 'In a list of three or more things, put a comma after each one except the last. This app puts a comma before "and" too.',
+  // one word for regrouping per grade band: "trade" up to 2nd grade, "regroup" from 3rd (lwRg())
+  sub1: (rg, a1, b1) => `${a1} − ${b1}? Too small! ${rg ? 'Regroup 1 ten as 10 ones' : 'Trade 1 ten for 10 ones'}:`,
+  ten: rg => rg ? 'Regroup 1 ten as 10 ones:' : 'Trade 1 ten for 10 ones:',
+  hun: rg => rg ? 'Regroup 1 hundred as 10 tens:' : 'Trade 1 hundred for 10 tens:',
+  add1: (rg, d) => `Write ${d}. ${rg ? 'Regroup 10 ones as 1 ten!' : 'Trade 10 ones for 1 ten!'}`,
+  zero: (rg, X, Y) => `${rg ? 'Regroup' : 'Trade'} from the hundreds: ${X} and 10 tens. Then ${rg ? 'regroup' : 'trade'} a ten: 9 tens and ${Y} ones.`,
+  col: (rg, d, c, from, to) => `Write ${d}. ${rg ? `Regroup ${c * 10} ${from} as ${c} ${to}.` : `Trade ${c * 10} ${from} for ${c} ${to}.`}`,
+  rg1: (one, name) => `Trade 1 ${one} for 10 ${name}.`, rgFrom: name => `Trade from the ${name}.`,
+  rgSaid: (one, name) => `so we trade 1 ${one} for 10 ${name}.`, rgSaidFrom: name => `so we trade from the ${name}.`,
+  why: (rg, d, one, next) => `Write the ${d}. ${rg ? `Regroup 10 ${one}s as 1 ${next}.` : `Trade 10 ${one}s for 1 ${next}.`}`,
+  colHint: 'In the {place}, {x} take away {y} needs regrouping first.',
+  // a new homophone in place of a spelling word that two levels had (d-spell.js level 5), and two in place of wish / which, which do
+  // not sound alike (d-vocab.js level 6): [word, sentence], [sentence, answer, its homophone, two more wrong choices]
+  spell5: ['hour', 'We waited one hour for the bus.'],
+  voc6: [['A brown ___ hopped across the field.', 'hare', 'hair', 'here,hire'], ['She brushed her long ___ before bed.', 'hair', 'hare', 'hear,hire']],
+  // a daily mission about effort, in turn with "Get a perfect round" (55-missions.js)
+};
+// "regroup" from 3rd grade, "trade" below (the child's grade)
+const lwRg = () => typeof gradeOf == 'function' && gradeOf() >= 3;
+function learnW1Preview(loc, play) {
+  try {
+    const h = String(loc.hostname || '').toLowerCase();
+    if (play || h == 'app.whistlestoplearning.com' || !(/\.vercel\.app$/.test(h) || h == 'localhost' || h == '127.0.0.1')) return false;
+    return /[?&]learnwords=1(&|$)/.test(String(loc.search || ''));
+  } catch (e) { return false; }
+}
+try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on)) LEARN_W1 = true; } catch (e) {}
+
+/* LWX: the words the generators show where LEARN_W1 changes them, the new words with the flag on, the old ones (as they were) with it off.
+   The generators (parts gen and gen2, near their 400 KB warning) call these, so the words of both live here, in index.html. */
+const LWX = {
+  sub1: (a1, b1) => LEARN_W1 ? LW1.sub1(lwRg(), a1, b1) : `${a1} − ${b1}? Too small! Borrow a ten:`,
+  add1: d => LEARN_W1 ? LW1.add1(lwRg(), d) : `Write ${d}, carry the 1 to the tens!`,
+  ten: () => LEARN_W1 ? LW1.ten(lwRg()) : 'Borrow a ten:',
+  hun: () => LEARN_W1 ? LW1.hun(lwRg()) : 'Borrow a hundred:',
+  zero: (X, Y) => LEARN_W1 ? LW1.zero(lwRg(), X, Y) : `Borrow from the hundreds: ${X} and 10 tens. Then borrow a ten: 9 tens and ${Y} ones.`,
+  col: (s, from, one, name) => { const c = Math.floor(s / 10); return LEARN_W1 ? LW1.col(lwRg(), s % 10, c, from, c == 1 ? one : name) : `Write ${s % 10}, carry ${c}.`; },
+  // subtraction steps say "regroup" already: "trade" with the flag on, to 2nd grade
+  rg1: (one, name) => LEARN_W1 && !lwRg() ? LW1.rg1(one, name) : `Regroup 1 ${one}.`,
+  rgFrom: name => LEARN_W1 && !lwRg() ? LW1.rgFrom(name) : `Regroup from the ${name}.`,
+  rgSaid: (one, name) => LEARN_W1 && !lwRg() ? LW1.rgSaid(one, name) : `so we regroup 1 ${one}.`,
+  rgSaidFrom: name => LEARN_W1 && !lwRg() ? LW1.rgSaidFrom(name) : `so we regroup from the ${name}.`,
+  why: (d, one, next) => LEARN_W1 ? LW1.why(lwRg(), d, one || 'one', next || 'ten') : one ? `Write the ${d} and carry 1 ${next}.` : `Write the ${d} and carry the 1 ten.`,
+  mbig: (a, t, tens) => LEARN_W1 ? LW1.mbig(a, t, tens) : `Do ${a} × ${t} first. Then add ${tens ? 'one zero' : 'two zeros'} on the end.`,
+  cmp: lv => LEARN_W1 ? (lv == 1 ? LW1.cmp : LW1.cmpCol(lv == 2 ? 'tens' : 'hundreds')) : lv == 1 ? 'The hungry alligator mouth opens toward the BIGGER number! 🐊' : `Look at the ${lv == 2 ? 'tens' : 'hundreds'} first. The alligator eats the bigger number! 🐊`,
+  tenf0: () => LEARN_W1 ? LW1.tenf0 : 'Zero. The frame is empty.',
+  ooo: () => LEARN_W1 ? LW1.ooo : 'Say the steps in order. Whatever happens first goes in parentheses. Multiplying and dividing happen before adding and subtracting, unless parentheses say otherwise. Test each choice against the words.',
+  fixMul: () => LEARN_W1 ? LW1.fixMul : 'Check each part. A tens part ends in 0: 2 × 60 is 2 × 6 tens, which is 12 tens, or 120.',
+  paren: () => LEARN_W1 ? LW1.paren : 'Work inside the brackets first. Then times and divide, from left to right. Then plus and minus.',
+  snd: lv => LEARN_W1 ? (lv == 1 ? LW1.start : LW1.end) : lv == 1 ? 'What sound does it START with?' : 'What sound does it END with?',
+  sndSay: (lv, w) => LEARN_W1 ? (lv == 1 ? LW1.startSay(w) : LW1.endSay(w)) : `${w}. What sound does ${w} ${lv == 1 ? 'start' : 'end'} with?`,
+};
+// LEARN-FIX-1 (live, no words): First / Last Sounds never offer j for a dr- or tr- word (drum can sound like "jrum" to a child who listens
+// well), nor c beside s or x (c can say /s/). x: a wrong letter, ch: the answer, w: the word (36-gen-phonics.js)
+const lwSnd = (x, ch, w) => !(x == 'j' && /^(dr|tr)/.test(w)) && !(x == 'c' && (ch == 's' || ch == 'x'));
+
+/* LEARN-FIX-1 (live): passage rotation for compRound (37-comp.js). S.pseen = {passage id: the day (mastDay) it was last shown in a round};
+   in live play a passage shown in the last COMPGAP days waits while another passage of the level has not been shown in that time (then
+   the least recently shown, as before). Keyed by the authored ids (g2f01), never positions; one entry per passage (60 at most). */
+const COMPGAP = 7;
+function compSeen() {
+  if (typeof S == 'undefined' || !S) return {};
+  let o = S.pseen; if (!o || typeof o != 'object' || Array.isArray(o)) o = S.pseen = {};
+  for (const k in o) if (!/^g\d[fn]\d\d$/.test(k) || !Number.isFinite(o[k])) delete o[k];
+  return o;
+}
+function compDay() { try { return typeof mastDay == 'function' ? mastDay() : null; } catch (e) { return null; } }
+function compFresh(ps, cands) {
+  const d = compDay(); if (!BANKLIVE || d == null) return cands;
+  const seen = compSeen(), f = cands.filter(i => !(d - seen[ps[i].id] < COMPGAP && d >= seen[ps[i].id]));
+  return f.length ? f : cands;
+}
+function compSaw(p) { const d = compDay(); if (BANKLIVE && d != null && p && p.id) compSeen()[p.id] = d; }
+/* "Tap the sentence that proves it." (only with LEARN_W1: its prompt is new). One question of the passage whose answer one sentence gives
+   (ev has one index; detail, sequence, vocabulary, inference) is shown with its answer; the passage's sentences are the choices, in
+   order, and the evidence sentence is the answer. No passage panel (the sentences are the choices). */
+function compProof(p, s) {
+  if (!LEARN_W1 || !p || !Array.isArray(p.sents)) return null;
+  const js = p.qs.map((it, j) => j).filter(j => { const it = p.qs[j]; return Array.isArray(it.ev) && it.ev.length == 1 && ['detail', 'sequence', 'vocab', 'infer'].includes(it.t); });
+  if (!js.length) return null;
+  const j = js[Math.floor(mulberry32(s)() * js.length)], it = p.qs[j];
+  return {kind: 'choice', cls: 'wide bproof', ans: String(it.ev[0]), choices: p.sents.map((t, i) => ({v: String(i), l: t})), topic: 'evidence',
+    html: `<div class="bq">${esc(it.q)} <b>${esc(it.a)}</b></div><div class="sub">${esc(LEARN_W1 && LW1.proof)}</div>`,
+    say: `${bankSay(it.q)} ${it.a}. ${LEARN_W1 && LW1.proof}`, hint: {k: 'text', s: LEARN_W1 && LW1.proofHint}, label: p.title.slice(0, 40) + ' #' + (j + 1) + ' proof'};
+}
 /* ---------- pets ---------- */
 const PETS={dragon:{n:'Dragon',s:['🥚','🐍','🐲','🐉'],def:'Sparky'},dino:{n:'Dino',s:['🥚','🦎','🦕','🦖'],def:'Rex'},
   bird:{n:'Bird',s:['🥚','🐣','🐥','🦅'],def:'Tweety'},ocean:{n:'Sea pal',s:['🥚','🐟','🐬','🐳'],def:'Bubbles'}};
@@ -6937,7 +7059,7 @@ function calmApply(sync){try{const c=document.documentElement.classList;if(S.cal
 const view=h=>{music(false);calmApply();if(typeof NAV!='undefined'){if(NAV.gwK)NAV.gwK=0;else NAV.gwT=0} // RC-2: a child screen ends the grown-up session
   if(typeof NAV!='undefined'&&NAV.held){NAV.held=false;if(typeof GH!='undefined')GH.held=false} // NAV-01: a Go Home? sheet the new screen removed
   stopBalloons();if(typeof stopRace=='function')stopRace();if(typeof stopFlu=='function')stopFlu();if(typeof stopHC=='function')stopHC();if(typeof rlStop=='function')rlStop();if(typeof snStop=='function')snStop();if(typeof hopStop=='function')hopStop();if(typeof bbStop=='function')bbStop();if(typeof gtStop=='function')gtStop();if(typeof BT!='undefined')BT.stop();if(typeof TR!='undefined')TR.stop();if(typeof JFX!='undefined')JFX.stop();const a=$('#app');a.style.animation='none';void getComputedStyle(a).animationName;a.style.animation='';if(a.removeAttribute)a.removeAttribute('aria-hidden');a.innerHTML=h;UI.modal.init();UI.heading(a);if(typeof SWU!='undefined'&&SWU.due===1)setTimeout(SWU.try,0);if(typeof NAV!='undefined'&&a.querySelector&&a.querySelector('.gh-top:not(.gh-play)'))NAV.bar('games')}; // NAV-01: a game's menus (its top bar without .gh-play) get the picture bar with Games lit; P6-02: a style read restarts the screen-in (offsetWidth laid out the old screen first); P6-01: dialogs, keyboard, the screen's h1 (14-ui.js)
-const PET_YAY=['Yay!','Woo-hoo!','You did it!','So smart!','High five!','Awesome!','Super!'];
+const PET_YAY=['Yay!','Woo-hoo!','You did it!',LEARN_W1 ? LW1.smart : 'So smart!','High five!','Awesome!','Super!']; // LEARN-FIX-1: effort, not "smart" (03b-learnw.js)
 const PET_OOPS=['Oops! Try again!','You can do it!','Almost!','Hmm, look again!'];
 
 /* ---------- NAV-01: one way Home (CSS src/css/11-nav.css) ----------
@@ -7171,11 +7293,11 @@ const PATHS={
  math:{n:'Math Adventure',e:'🔢',c:'linear-gradient(135deg,#dbeafe,#bfdbfe)',worlds:[
   {id:'m_tiny',g:-1,n:'Tiny Town',e:'🏠',c:'#fef9c3',nodes:[['pk_count',1,'Count to 5'],['shape',1,'Find the Shape'],['pk_num',1,'Hear a Number'],['sort',1,'Which One Is Different'],['pk_more',1,'Which Has More'],['pk_count',2,'Count to 10'],['pat',1,'What Comes Next'],['pk_num',2,'Numbers to 10'],['sort',2,'Big and Small'],['trace',1,'Trace Numbers']]},
   {id:'m_shape',g:0,n:'Shape Garden',e:'🌷',c:'#dcfce7',nodes:[['pk_count',3,'Count to 20'],['pk_num',3,'Hear 11 to 20'],['tenf',1,'Ten Frames'],['pk_more',2,'More, Fewer, Same'],['shape',2,'More Shapes'],['add',4,'Add to 5'],['pat',2,'Harder Patterns'],['tenf',2,'Make Ten'],['cnt',4,'Count On & Back'],['shape',3,'Solid Shapes'],['sort',3,'Sort by Kind'],['pos',1,'Where Is It'],['meas',1,'Measure'],['tenf',3,'Ten and More']]},
-  {id:'m_meadow',g:0,n:'Number Meadow',e:'🌻',c:'#dcfce7',nodes:[['add',1,'Adding to 10'],['cnt',1,'Count by 1s & 10s'],['eo',1,'Even or Odd'],['miss',1,'Missing Number'],['sub',1,'Take Away'],['story',1,'Story Problems']]},
+  {id:'m_meadow',g:0,n:'Number Meadow',e:'🌻',c:'#dcfce7',nodes:[['add',1,'Adding to 10'],['cnt',1,'Count by 1s & 10s'],['miss',1,'Missing Number'],['sub',1,'Take Away'],['story',1,'Story Problems']]},
   {id:'m_candy',g:1,n:'Candy Canyon',e:'🍭',c:'#fce7f3',nodes:[['add',2,'+9 & Doubles'],['big',1,'Tens & Hundreds'],['cnt',2,'Count by 2s & 5s'],['cmp',1,'Bigger or Smaller'],['miss',2,'Missing to 18'],['sub',2,'Take Away to 18'],['story',2,'Story Problems 2']]},
   {id:'m_clock',g:1,n:'Clock Tower',e:'🗼',c:'#fef3c7',nodes:[['pv',1,'Tens & Ones'],['add',5,'Add Three'],['meas',2,'Measure with Cubes'],['add',6,'Mental Math'],['data',1,'Picture Graphs'],['shape',4,'Sides & Corners'],['frac',1,'Equal Parts']]},
-  {id:'m_reef',g:1,n:'Ocean Reef',e:'🐠',c:'#e0f2fe',nodes:[['add',3,'All the Facts'],['time',1,"O'Clock"],['big',2,'2-Digit Adding'],['coins',1,'Pennies & Nickels'],['eo',2,'Even/Odd to 99'],['cmp',2,'Compare to 100'],['time',2,'Half Past'],['sub',3,'2-Digit Take Away'],['story',3,'Story Problems 3']]},
-  {id:'m_space',g:2,n:'Space Station',e:'🚀',c:'#ede9fe',nodes:[['big',3,'Carry the 1'],['mult',1,'Equal Groups'],['coins',2,'Dimes Too'],['cnt',3,'Skip Count Big'],['sub',4,'Borrowing'],['time',3,'Quarter Hours'],['big',4,'3-Digit Adding'],['mult',2,'Groups to 5×5'],['cmp',3,'Compare to 999'],['coins',3,'Quarters']]},
+  {id:'m_reef',g:1,n:'Ocean Reef',e:'🐠',c:'#e0f2fe',nodes:[['add',3,'All the Facts'],['time',1,"O'Clock"],['big',2,'2-Digit Adding'],['coins',1,'Pennies & Nickels'],['cmp',2,'Compare to 100'],['time',2,'Half Past'],['sub',3,'2-Digit Take Away'],['story',3,'Story Problems 3']]},
+  {id:'m_space',g:2,n:'Space Station',e:'🚀',c:'#ede9fe',nodes:[['big',3,'Carry the 1'],['mult',1,'Equal Groups'],['coins',2,'Dimes Too'],['cnt',3,'Skip Count Big'],['eo',1,'Even or Odd'],['eo',2,'Even/Odd to 99'],['sub',4,'Borrowing'],['time',3,'Quarter Hours'],['big',4,'3-Digit Adding'],['mult',2,'Groups to 5×5'],['cmp',3,'Compare to 999'],['coins',3,'Quarters']]},
   {id:'m_bay',g:2,n:'Treasure Bay',e:'🗺️',c:'#ccfbf1',nodes:[['pv',2,'Place Value to 999'],['big',5,'Add 3-Digit Numbers'],['pv',3,'Expanded Form'],['sub',5,'Take Away 3-Digit'],['time',4,'Clocks to 5 Minutes'],['coins',4,'Dollars & Coins'],['meas',3,'Rulers'],['data',2,'Bar Graphs'],['arr',1,'Rows & Columns'],['cnt',5,'Skip Counting More'],['coins',5,'Making Change'],['story',4,'Two-Step Stories'],['pat',3,'Growing Patterns']]},
   {id:'m_mult',g:3,n:'Multiply Mountain',e:'🏔️',c:'#ffedd5',nodes:[['arr',2,'Arrays'],['mfact',1,'Easy Times Facts'],['mfact',2,'Times 3 & 4'],['dfact',1,'Easy Dividing'],['mfact',3,'Times 6 to 9'],['dfact',2,'Divide by 3 & 4'],['mfact',4,'All Times Facts'],['dfact',3,'Divide by 6 to 9'],['dfact',4,'All Dividing'],['mbig',1,'Times Tens & Hundreds'],['story',5,'Story Problems 5']]},
   {id:'m_frac',g:3,n:'Fraction Forest',e:'🌳',c:'#dcfce7',nodes:[['frac',2,'Name the Fraction'],['round',1,'Round to 10'],['frac',3,'Fractions on a Line'],['sub',6,'3-Digit Take Away'],['geo',1,'Perimeter'],['frac',4,'Compare Fractions'],['round',2,'Round to 100'],['time',5,'Time to the Minute'],['geo',2,'Area'],['frac',5,'Equal Fractions'],['sub',7,'Take Away Across Zeros'],['data',3,'Scaled Graphs'],['shape',5,'Shape Families'],['time',6,'How Much Time Passed'],['meas',4,'Rulers & Scales'],['story',6,'Story Problems 6']]},
@@ -9148,7 +9270,7 @@ const KIND={
   },
 
   choice:{
-    render:q=>`<div class="choices ${q.cls||''}">`
+    render:q=>`<div class="choices ${q.cls||''}${/\bsyms\b/.test(q.cls||'')&&typeof gradeOf=='function'&&gradeOf()<0?' pk104':''}">` // LEARN-FIX-1: Pre-K letters and numerals at 104 px
       +q.choices.map((c,i)=>`<button class="choice ch" data-i="${i}">${c.h?c.l:esc(c.l)}</button>`).join('')+'</div>',
     bind(q,st,submit){
       $$('.ch').forEach(b=>b.onclick=()=>submit(q.choices[b.dataset.i].v,b));
@@ -9726,14 +9848,19 @@ function hardStart(g){
   if(!g||MIX8.off||g.n0||!g.path||!(g.node>=0)||g.pool||g.boss||g.test||g.mix||g.chk||g.n<SHORT.MIN||g.done*2>g.n)return false;
   if(g.score-(g.helped||0)/2+(g.forgive||0)+(g.n-g.done)>=starNeed(g.n,.7))return false;
   g.n0=g.n;g.n=Math.max(g.done+1,Math.ceil(g.n*SHORT.F-1e-9));return true}
+const ilvOn=g=>gradeOf()>=2&&!g.nos&&!!g.path&&g.node>=0&&!g.pool&&!g.boss&&!g.test&&!g.mix&&!g.chk&&g.n>=8; // LEARN-FIX-1: a normal stop round
 function makeQ1(){if(G.pool)return G.pool.shift();
   // audit v195: the review slot comes before adaptation (challenge and support rounds took the slots after question 5); the mode is
   // still decided first, so the slot's question shows as the mode says. Nothing due: the round is unchanged.
   if(mastOn(G)&&G.done>=MAST.AT&&G.mode===undefined)G.mode=mastMode(G.fr||[],gradeOf());
-  if(!G.nos){const rq=revSlot();if(rq)return rq} // P5-02: a due review item at questions 2, 4, 6, 8 (59-review.js)
-  {const aq=mastQ();if(aq)return aq} // P1-08: challenge / support / easier question (51-mastery.js)
-  if(!G.nos&&G.path&&(G.done==3||G.done==7)){const N=NODES[G.path],old=N.filter((n,i)=>i<G.node&&n.sk!='boss'&&passed(G.path,i)&&!(n.sk==G.sk&&n.lv==G.lv));
-    if(old.length){const n=pick(old),q=genQ(n.sk,n.lv);q.review=1;return q}}
+  if(!G.nos){const rq=revSlot();if(rq){if(REV.SLOTS_PATH.includes(G.done))G.ilv=(G.ilv|0)+1;return rq}} // P5-02: a due review item at questions 2, 4, 6, 8 (59-review.js)
+  // LEARN-FIX-1 (interleaving): from 2nd grade, every normal stop round asks two questions of older stops the child has passed, one in each
+  // half: at question 4 and 8 as before, or, when a challenge or support question took that slot, at the next question
+  const il=ilvOn(G)&&(G.done>=3&&(G.ilv|0)<1||G.done>=7&&(G.ilv|0)<2);
+  if(!il){const aq=mastQ();if(aq)return aq} // P1-08: challenge / support / easier question (51-mastery.js)
+  if(!G.nos&&G.path&&(il||G.done==3||G.done==7)){const N=NODES[G.path],old=N.filter((n,i)=>i<G.node&&n.sk!='boss'&&passed(G.path,i)&&!(n.sk==G.sk&&n.lv==G.lv));
+    if(old.length){const n=pick(old),q=genQ(n.sk,n.lv);q.review=1;G.ilv=(G.ilv|0)+1;return q}}
+  if(il){const aq=mastQ();if(aq)return aq}
   const q=pickQ(G.sk,G.lv,!G.chk&&!G.test&&!G.boss); // KINDS2: a new label, and never a third question of one kind in a row (49b-kinds2.js); mix: Practice only
   G.last=q.label;return q}
 function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01: Go Home? is open: go on when Keep playing closes it
@@ -9791,7 +9918,7 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   const help=pkb?UI.ibtn('hint','Help',{size:'lg',id:'hb',cls:'pkhb'}):UI.btn('Help',{size:'sm',icon:'hint',id:'hb'});
   view(`<div class="top tbar round qtop s-${ar}">${NAV.house('quit')}${track}
    ${UI.chip('flame',G.streak,{id:'stk',off:G.streak<2,aria:'In a row'})}${UI.chip('star',G.score,{id:'starc',aria:'Stars'})}</div>
-  <div class="play qs s-${ar}${gr<3?' qy':''}"><div class="qarea">${q.review?UI.tag('Remember this one?','rtag','replay'):''}${q.ctx?bankCtx(q.ctx):''}<div class="prompt" id="prompt">${q.html}</div>
+  <div class="play qs s-${ar}${gr<3?' qy':''}"><div class="qarea">${q.review?UI.tag('Remember this one?','rtag','replay'):''}${q.ctx?bankCtx(q.ctx):''}<div class="prompt" id="prompt">${q.html}${symCap(q)}</div>
   <div class="tools">${spk}${help}</div><div class="qhint"><div id="hint" class="hint"></div><span class="hb" aria-hidden="true">${ico('hint')}</span></div></div>
   <div class="inp">${input}</div></div>`);
   UI.hear(); // P6-01: named speaker buttons in the prompt
@@ -9810,7 +9937,21 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   mastShow(q); // P1-08: Challenge tag, hint before the first try, answer clock
   if(G.chk&&typeof CHK!='undefined')CHK.show(q); // CHECK-IN: no Help button (51b-checkin.js)
   fit();if(document.fonts)document.fonts.ready.then(fit);
-  if(q.auto==='must'||q.pk||(q.auto&&S.voice)||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>say(q.say,null,q.lang=='es'?'es':null),400)}
+  if(q.auto==='must'||q.pk||(q.auto&&S.voice)||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>say(q.say,null,q.lang=='es'?'es':null),400)
+  else autoRead(q)}
+/* LEARN-FIX-1: in grades 1 to 3, a prompt not read out at the start is read once when the child has not answered after AUTOREAD ms
+   (no tap yet, the same question still on screen, nothing else being said). Only with "Read questions out loud" on (S.voice), as the
+   prompts read at the start; the words are the prompt's own (q.say). */
+const AUTOREAD=6000;
+function autoRead(q){const g=gradeOf();if(!(g>=1&&g<=3)||!S.voice||!q.say||!G)return;const gg=G;
+  setTimeout(()=>{if(G!==gg||G.q!==q||G.dead||G.lock||G.tries||NAV.held||!$('#prompt'))return;try{if(speakBusy())return}catch(e){}
+    say(q.say,null,q.lang=='es'?'es':null)},AUTOREAD)}
+/* LEARN-FIX-1: the × and ÷ symbols in words, the first LW1N times each is seen in grades 2 and 3 (S.symN {x, d}; only with LEARN_W1) */
+const LW1N=20;
+function symCap(q){if(!LEARN_W1)return'';const g=gradeOf();if(!(g>=2&&g<=3)||!q||G.boss)return'';
+  const t=String(q.html||'').replace(/<[^>]*>/g,' '),m=/(\d+)\s*([×÷])\s*(\d+)/.exec(t);if(!m)return'';
+  const k=m[2]=='×'?'x':'d',o=S.symN&&typeof S.symN=='object'?S.symN:(S.symN={});if((o[k]|0)>=LW1N)return'';o[k]=(o[k]|0)+1;
+  return`<div class="sub lw-sym">${esc(k=='x'?LEARN_W1&&LW1.mul(m[1],m[3]):LEARN_W1&&LW1.div(m[1],m[3]))}</div>`}
 // MIX-8: a question coming back (G.retry) is not booked as a miss again: its first wrong try was
 function addMiss(q){if(q.lsx||!MIX8.off&&G&&G.retry&&G.q===q)return;const p=P(q.sk),m=p.miss[q.label]||{tot:0};m.tot=(m.tot||0)+1;m.q={label:q.label};delete m.n;p.miss[q.label]=m; // P5-02: a tally only
   const ks=Object.keys(p.miss);if(ks.length>40){ks.sort((a,b)=>p.miss[a].tot-p.miss[b].tot);delete p.miss[ks[0]]}
@@ -9845,7 +9986,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
     else if([3,5,8,10].includes(G.streak)){setTimeout(SFX.streak,350);fb(`${G.streak} in a row!`,'streak');petSay("You're on fire!");
       if(!q.after&&!playClip('cheer')&&S.voice){const w=pick(['Amazing','Wow','Incredible','Super']);say(enCheerOn()?`${G.streak} in a row! ${w}!`:`${G.streak} in a row! ${w}, ${S.name}!`)}wait+=300} // EN-PRAISE: recorded, without the name
     else if(G.boss){fb(pick(['Zap!','Pow!','Bam!','Zing!']),'zap');petSay(pick(['Ouch!','Hey!','Oof!','No fair!']))}
-    else{const pr=pick(CHEERS);fb(pr);petSay(pick(PET_YAY));const cs=q.after&&hasClips('cheer')?false:cheerSay('cheer',pr,.3);if(cs=='clip')wait+=400;else if(cs&&q.after)wait+=700} // EN-PRAISE: said in a recorded voice (q.after waits for it)
+    else{const pr=LEARN_W1&&!first?pick([LW1.tricky,LW1.fixed]):pick(CHEERS);fb(pr);petSay(pick(PET_YAY));const cs=q.after&&hasClips('cheer')?false:cheerSay('cheer',pr,.3);if(cs=='clip')wait+=400;else if(cs&&q.after)wait+=700} // EN-PRAISE: said in a recorded voice (q.after waits for it); LEARN-FIX-1: right after a miss, praise for sticking with it
     if(q.after)say(q.after,null,q.afterLang);save();setTimeout(next,wait+(q.aw|0));return} // WHY-LAB: q.aw
   G.tries++;if(!G.retry||MIX8.off)G.streak=0;qStreak(); // MIX-8: a retry never touches the in-row count
   SFX.wrong();petAn('sad');if(G.boss){anim($('#bossE'),'jump');setTimeout(SFX.giggle,250)}const pr=$('#prompt');pr.classList.remove('shake');void pr.offsetWidth;pr.classList.add('shake');
@@ -9921,7 +10062,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     const low=!g.mix&&!g.test&&stars==0;
     // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took
     const shown=g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
-    const line=sh(9)?(card?OLDW.top:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
+    const line=sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
     // a low score is met kindly, with the next step right under the score (it was the last message line before)
     const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=9); // R-01b: say why when the hints are what kept it from passing
@@ -10704,6 +10845,13 @@ function ptGate(){const c=ptCfg(),p=pt(),need=c.need*60,open=p.open===today();
   return{need,done:Math.min(done,need),more:Math.max(0,need-done),open,locked:done<need&&!open}}
 function ptLeft(){const p=pt(),c=ptCfg();if(c.pause||ptGate().locked)return 0;const cap=c.max?c.max*60-p.used:1e9;return Math.max(0,Math.min(p.bank,cap))}
 function ptEarn(sec){pt().bank+=sec;save()}
+/* LEARN-FIX-1: a story read to the end (the questions answered, 52x-story7.js) pays STORY_PAY seconds of game time and a sticker once
+   per story a day (S.day.st7: the ids paid today) and puts a bookmark on its shelf card (S.st7bm {id: 1}, kept). The stories themselves never
+   write the save; they call this. Returns the award ({s, isNew}) or null (already paid today). */
+const STORY_PAY=60;
+function storyPay(id){try{id=String(id);const d=day(),r=Array.isArray(d.st7)?d.st7:(d.st7=[]);
+  const bm=S.st7bm&&typeof S.st7bm=='object'&&!Array.isArray(S.st7bm)?S.st7bm:(S.st7bm={});bm[id]=1;
+  if(r.includes(id)){save();return null}r.push(id);ptEarn(STORY_PAY);const a=award();save();return a}catch(e){logErr('story reward: '+e.message);return null}}
 /* RC-1 (owner): a grown-up gives (+) or takes away (-) game time in Grown-ups. It goes straight into the bank, never below 0. It is not
    learning: the activity log keeps it apart (ACT.gift, the report card's "from a grown-up" line), so "learn first" does not count it;
    the daily max still caps how much is played. S.pt.gift holds what was given since Home last said so ("A grown-up gave you ...").
