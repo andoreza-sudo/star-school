@@ -65,6 +65,4 @@
 }
 /* LEARN-FIX-1: "Tap the sentence that proves it" (LEARN_W1): every sentence of the passage is a choice, so they are compact and scroll inside
    their own box; the question line keeps its place */
-.choices.wide.bproof{gap:var(--s-2);max-height:calc(100vh - 150px);overflow-y:auto;overscroll-behavior:contain;padding:8px;margin:-8px auto}
-.choices.wide.bproof .choice.ch{font-size:clamp(18px,2.8vh,22px);padding:6px var(--s-3);min-height:var(--tap);line-height:1.2}
-@media (orientation:portrait){.choices.wide.bproof{max-height:52vh}}
+.choices.wide.bproof .choice.ch{font-size:clamp(18px,2.8vh,22px)}

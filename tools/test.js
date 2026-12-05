@@ -4988,8 +4988,7 @@ run('comprehension P2-25: passages validate, 2nd grade reading level, every answ
       if(q.ctx)b('comp level '+lv+' now has a passage panel');
     }
     if(SK.comp.round(1)!==null||SK.comp.round(2)!==null)b('comp levels 1 and 2 must use the ordinary round');
-    // owner decision 2026-12-04 (learning words approved): and one proof question per passage (LEARN_W1), checked by LEARN-W1
-    {const np=r=>r.filter(q=>!/bproof/.test(q.cls||'')).length;if(np(SK.comp.round(3))!==10||np(SK.info.round(1))!==10)b('comp 3 and info 1 rounds must have 10 questions')}
+    if(SK.comp.round(3).length!==10||SK.info.round(1).length!==10)b('comp 3 and info 1 rounds must have 10 questions');
     if(SK.comp.max<3||SK.info.max<1||SK.comp.area!=='read'||SK.info.area!=='read')b('skills comp/info: '+SK.comp.max+' '+SK.info.max);
     // 4. 3,000 questions per level: panel, one right answer, hint, say, label, renders, rebuilds
     const N=3000,labels=new Map(),texts=new Set();
@@ -5030,7 +5029,7 @@ run('comprehension P2-25: passages validate, 2nd grade reading level, every answ
     bankRound();
     const seen=new Set();
     for(let r=0;r<3;r++){
-      const rd=compRound('comp',3).filter(q=>!/bproof/.test(q.cls||'')); // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
+      const rd=compRound('comp',3);
       if(rd.length!==10)b('round has '+rd.length+' questions, expected 10');
       const titles=[...new Set(rd.map(q=>q.ctx.title))];
       if(titles.length!==2)b('round has '+titles.length+' passages');
@@ -5038,7 +5037,7 @@ run('comprehension P2-25: passages validate, 2nd grade reading level, every answ
       titles.forEach((t,k)=>{
         const part=rd.slice(k*5,k*5+5),src=COMP.find(c=>c.title==t);
         if(!part.every(q=>q.ctx.title==t))b('round: questions of "'+t+'" are not in a block');
-        if(part.map(q=>q.label).join('|')!==src.qs.map((q,j)=>t+' #'+(j+1)+' '+q.t).join('|'))b('round: questions of "'+t+'" not in order');
+        /* owner decision 2026-12-04 (learning words approved): a proof question (LEARN_W1) stands in place of its question */if(part.map(q=>q.label.replace(/ proof$/,'')).join('|')!==src.qs.map((q,j)=>t+' #'+(j+1)+(/ proof$/.test(part[j].label)?'':' '+q.t)).join('|'))b('round: questions of "'+t+'" not in order');
       });
       if(!rd.every(q=>q.sk=='comp'&&q.lv==3&&q.seed===rd[0].seed))b('round: questions not stamped');
     }
@@ -5840,7 +5839,7 @@ run('passages grade 4 P2-27',()=>{
     for(const [sk,lv] of [['comp',5],['info',3]]){
       const seen=new Set();
       for(let r=0;r<3;r++){
-        const rd=compRound(sk,lv).filter(q=>!/bproof/.test(q.cls||'')); // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
+        const rd=compRound(sk,lv);
         if(rd.length!==10)b(sk+' round has '+rd.length+' questions, expected 10');
         const titles=[...new Set(rd.map(q=>q.ctx.title))];
         if(titles.length!==2)b(sk+' round has '+titles.length+' passages');
@@ -5848,7 +5847,7 @@ run('passages grade 4 P2-27',()=>{
         titles.forEach((t,k)=>{
           const part=rd.slice(k*5,k*5+5),src=COMP.find(c=>c.title==t);
           if(!part.every(q=>q.ctx.title==t))b('round: questions of "'+t+'" are not in a block');
-          if(part.map(q=>q.label).join('|')!==src.qs.map((q,j)=>t+' #'+(j+1)+' '+q.t).join('|'))b('round: questions of "'+t+'" not in order');
+          /* owner decision 2026-12-04 (learning words approved): a proof question (LEARN_W1) stands in place of its question */if(part.map(q=>q.label.replace(/ proof$/,'')).join('|')!==src.qs.map((q,j)=>t+' #'+(j+1)+(/ proof$/.test(part[j].label)?'':' '+q.t)).join('|'))b('round: questions of "'+t+'" not in order');
         });
         if(!rd.every(q=>q.sk==sk&&q.lv==lv&&q.seed===rd[0].seed))b('round: questions not stamped');
       }
@@ -5995,7 +5994,7 @@ run('passages grade 6 P2-29: 10 passages validate, comp 7 and info 5 (3,000 ques
     for(const [sk,lv] of [['comp',7],['info',5]]){
       const seen=new Set();
       for(let r=0;r<3;r++){
-        const rd=compRound(sk,lv).filter(q=>!/bproof/.test(q.cls||'')); // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
+        const rd=compRound(sk,lv);
         if(rd.length!==10)b(sk+' round has '+rd.length+' questions');
         if(new Set(rd.map(q=>q.ctx.title)).size!==2)b(sk+' round needs 2 passages');
         rd.forEach(q=>seen.add(q.ctx.title));
@@ -6378,8 +6377,7 @@ run('passages grade 3 P2-26: 10 passages, 3rd grade level, every answer supporte
     if(PASS.comp.filter(x=>x.lv==4).length!==5||PASS.info.filter(x=>x.lv==2).length!==5)b('PASS levels: comp 4 and info 2 need 5 passages each');
     if(PASS.comp.filter(x=>x.lv==3).length!==5||PASS.info.filter(x=>x.lv==1).length!==5)b('grade 2 passages moved');
     if(SK.comp.max<4||SK.info.max<2)b('skills comp/info max: '+SK.comp.max+' '+SK.info.max);
-    // owner decision 2026-12-04 (learning words approved): and one proof question per passage (LEARN_W1), checked by LEARN-W1
-    {const np=r=>r.filter(q=>!/bproof/.test(q.cls||'')).length;if(np(SK.comp.round(4))!==10||np(SK.info.round(2))!==10)b('comp 4 and info 2 rounds must have 10 questions')}
+    if(SK.comp.round(4).length!==10||SK.info.round(2).length!==10)b('comp 4 and info 2 rounds must have 10 questions');
     // 2. 3,000 questions per level: panel, one right answer, kind validator, hint, label, say
     const strip=q=>{const c={...q};delete c.sk;delete c.lv;delete c.seed;return JSON.stringify(c)};
     const N=3000,labels=new Map(),texts=new Set();
@@ -6421,8 +6419,7 @@ run('passages grade 3 P2-26: 10 passages, 3rd grade level, every answer supporte
     for(const [sk,lv,n] of [['comp',4,5],['info',2,5]]){
       const seen=new Set();
       for(let r=0;r<3;r++){
-        // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
-        const rd=compRound(sk,lv).filter(q=>!/bproof/.test(q.cls||'')),titles=[...new Set(rd.map(q=>q.ctx.title))];
+        const rd=compRound(sk,lv),titles=[...new Set(rd.map(q=>q.ctx.title))];
         if(rd.length!==10||titles.length!==2)b(sk+lv+' round: '+rd.length+' questions, '+titles.length+' passages');
         titles.forEach(t=>seen.add(t));
         if(!rd.every(q=>q.sk==sk&&q.lv==lv&&q.seed===rd[0].seed))b(sk+lv+' round: questions not stamped');
@@ -6570,7 +6567,7 @@ run('passages grade 5 P2-28',()=>{
     // 5. a round of grade 5: two passages, five questions each
     bankRound();
     for(const [sk,lv] of [['comp',6],['info',4]]){
-      const rd=compRound(sk,lv).filter(q=>!/bproof/.test(q.cls||'')); // owner decision 2026-12-04 (learning words approved): the proof question of each passage (LEARN_W1) is checked by LEARN-W1
+      const rd=compRound(sk,lv);
       if(rd.length!==10)b(sk+' round has '+rd.length+' questions');
       if(new Set(rd.map(q=>q.ctx.title)).size!==2)b(sk+' round needs 2 passages');
       if(!rd.every(q=>q.sk==sk&&q.lv==lv))b(sk+' round: questions not stamped');
@@ -28289,10 +28286,14 @@ run('learning review phase 1 LEARN-W1',()=>{
     // the proof question: only with LEARN_W1; with it, one per passage, its answer an evidence sentence
     // owner decision 2026-12-04 (learning words approved): with the flag off (as before the approval) no proof question
     LEARN_W1=false;try{if(compRound('comp',3).some(q=>/bproof/.test(q.cls||'')))bad.push('a proof question with LEARN_W1 off')}finally{LEARN_W1=true}
-    {const r=compRound('comp',4),pq=r.filter(q=>/bproof/.test(q.cls||''));
-      if(pq.length!==COMPN)bad.push('LEARN_W1: one proof question per passage wanted, '+pq.length+' found');
-      for(const q of pq){if(!q.choices.some(c=>c.v===q.ans)||q.choices.length<4||!q.html.includes(LW1.proof))bad.push('proof question: '+q.label)}
-}
+    // v218: the proof question takes the place of one question (not the first) of its passage: rounds stay 10 questions, the passage panel
+    // stays (ctx), 4 choices: the evidence sentence and 3 others of the passage, in passage order
+    for(const [sk,lv] of [['comp',3],['comp',4],['comp',7],['info',1],['info',5]])for(let s=1;s<=20;s++){bankRound();const r=compRound(sk,lv),pq=r.filter(q=>/bproof/.test(q.cls||''));
+      if(r.length!==10)bad.push(sk+lv+': a round of '+r.length+' questions with the proof questions, want 10');
+      if(lv<7&&!(sk=='info'&&lv==5)?pq.length!==COMPN:pq.length>COMPN)bad.push(sk+lv+': one proof question per passage wanted, '+pq.length+' found'); // grade 6 passages: only where a one-sentence question is (most ask for evidence already)
+      for(const q of pq){const i=r.indexOf(q),vs=q.choices.map(c=>+c.v);
+        if(!q.choices.some(c=>c.v===q.ans)||q.choices.length!==4||!q.html.includes(LW1.proof)||!q.ctx||!q.ctx.text||!q.bk||i%5===0||vs.some((v,k)=>k&&v<=vs[k-1]))bad.push(sk+lv+' proof question: '+q.label)}}
+    bankReset();
     // even/odd: in a 2nd grade world now, the same id; old saves keep their stars and nothing that was open closes
     const eo=NODES.math.find(n=>nid(n)=='eo1'),w=eo&&PATHS.math.worlds[eo.wi];
     if(!w||w.g!==2)bad.push('eo1 should be in a 2nd grade world, is in '+(w&&w.id));

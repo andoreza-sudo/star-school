@@ -96,13 +96,18 @@ function compFresh(ps, cands) {
   return f.length ? f : cands;
 }
 function compSaw(p) { const d = compDay(); if (BANKLIVE && d != null && p && p.id) compSeen()[p.id] = d; }
-/* the proof question (LEARN_W1): a question whose answer one sentence gives (ev); the passage's sentences are the choices */
+/* the proof question: in place of question j (not the first); choices: its ev sentence and 3 shorter ones */
 function compProof(p, s) {
   if (!LEARN_W1 || !p || !Array.isArray(p.sents)) return null;
-  const js = p.qs.map((it, j) => j).filter(j => { const it = p.qs[j]; return Array.isArray(it.ev) && it.ev.length == 1 && ['detail', 'sequence', 'vocab', 'infer'].includes(it.t); });
+  const js = p.qs.map((it, j) => j).filter(j => { const it = p.qs[j]; return j && Array.isArray(it.ev) && it.ev.length == 1 && ['detail', 'sequence', 'vocab', 'infer'].includes(it.t); });
   if (!js.length) return null;
-  const j = js[Math.floor(mulberry32(s)() * js.length)], it = p.qs[j];
-  return {kind: 'choice', cls: 'wide bproof', ans: String(it.ev[0]), choices: p.sents.map((t, i) => ({v: String(i), l: t})), topic: 'evidence',
-    html: `<div class="bq">${esc(it.q)} <b>${esc(it.a)}</b></div><div class="sub">${esc(LEARN_W1 && LW1.proof)}</div>`,
-    say: `${bankSay(it.q)} ${it.a}. ${LEARN_W1 && LW1.proof}`, hint: {k: 'text', s: LEARN_W1 && LW1.proofHint}, label: p.title.slice(0, 40) + ' #' + (j + 1) + ' proof'};
+  const r = mulberry32(s), j = js[Math.floor(r() * js.length)], it = p.qs[j], e = it.ev[0], a = String(it.a).toLowerCase();
+  let o = p.sents.map((t, i) => i).filter(i => i != e);
+  const f = o.filter(i => !p.sents[i].toLowerCase().includes(a)); if (f.length >= 3) o = f;
+  o = o.sort((x, y) => p.sents[x].length - p.sents[y].length).slice(0, Math.max(3, o.length >> 1));
+  const c = [e]; while (c.length < 4 && o.length) c.push(o.splice(Math.floor(r() * o.length), 1)[0]);
+  return {j, f: q => { delete q.why; delete q.after;
+    return Object.assign(q, {cls: 'wide bpass bproof', ans: String(e), choices: c.sort((x, y) => x - y).map(i => ({v: String(i), l: p.sents[i]})), topic: 'evidence',
+      html: `<div class="bq">${esc(it.q)} <b>${esc(it.a)}</b></div><div class="sub">${esc(LEARN_W1 && LW1.proof)}</div>`,
+      say: `${bankSay(it.q)} ${it.a}. ${LEARN_W1 && LW1.proof}`, hint: {k: 'text', s: LEARN_W1 && LW1.proofHint}, label: p.title.slice(0, 40) + ' #' + (j + 1) + ' proof'}); }};
 }

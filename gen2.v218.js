@@ -2845,12 +2845,13 @@ function compRound(sk,lv){
   for(let k=0;k<COMPN&&cands.length;k++){
     const bp=bankChoose('P:'+sk,compFresh(ps,cands),bankSub(s0,k));compSaw(ps[bp]); // LEARN-FIX-1: rotation (03b-learnw.js)
     cands=cands.filter(i=>i!=bp);
+    const pf=compProof(ps[bp],bankSub(s0,77+k));
     ps[bp].qs.forEach((_,qi)=>{
       const q=genPassage(sk,lv,{bp,qi,s:s0});
+      if(pf&&qi==pf.j)pf.f(q);
       q.sk=sk;q.lv=lv;q.seed=s0;
       out.push(q);
     });
-    const pq=compProof(ps[bp],bankSub(s0,77+k));if(pq){pq.sk=sk;pq.lv=lv;pq.seed=s0;out.push(pq)}
   }
   return out;
 }
