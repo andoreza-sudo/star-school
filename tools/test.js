@@ -21470,8 +21470,8 @@ run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
   if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('63d-rally-play.js: a raw colour (use roles)');
   const cs=css.replace(/\/\*[\s\S]*?\*\//g,'').split('#rldr[data-lv="0"]')[1]||'';
   if(!cs||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b|gradient|blur/.test(cs))p.push('49-game-race.css: the HERO-RALLY-PLAY rules should use tokens only, no gradients or blur');
-  // the new words wait for the owner: RALLY_W2 off; every use behind it (rlW gives '' while it is off)
-  if(!/^var RALLY_W2 = false;/m.test(d))p.push('RALLY_W2 should be off until the owner approves the words');
+  // owner decision 2026-12-05 (Star Rally words approved): RALLY_W2 is on; every use of the new words stays behind it (rlW)
+  if(!/^var RALLY_W2 = true;/m.test(d))p.push('RALLY_W2 should be on (owner approved the words 2026-12-05)');
   for(const [f,s] of [['63-game-race.js',rl],['63d-rally-play.js',d]])for(const l of s.split('\n'))if(/RALLY_W2T\.\w|RALLY_W2T\[/.test(l)&&!/RALLY_W2 \?/.test(l))p.push(f+': new words not behind RALLY_W2: '+l.trim().slice(0,90));
   // the race screen's hooks: a help level and the grade's road for every race; the old rules for a race without one (the older checks)
   for(const [re,what] of [[/if \(st\.np\) return rlStep2\(st, inp\);/,'rlStep hands a race by the new rules to rlStep2'],[/if \(o\.as != null && typeof rlPlayNew == 'function'\) rlPlayNew\(st, o\);/,'rlNew calls rlPlayNew for a help level'],
@@ -21505,7 +21505,9 @@ run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
     const L0=(h,q)=>({hostname:h,search:q});
     if(!rlW2Preview(L0('localhost','?rallywords=1'))||!rlW2Preview(L0('127.0.0.1','?rallywords=1'))||!rlW2Preview(L0('x-y.vercel.app','?a=1&rallywords=1')))bad.push('?rallywords=1 should preview the words on localhost and *.vercel.app');
     if(rlW2Preview(L0('app.whistlestoplearning.com','?rallywords=1'))||rlW2Preview(L0('localhost','?rallywords=1'),true)||rlW2Preview(L0('example.com','?rallywords=1'))||rlW2Preview(L0('localhost','')))bad.push('?rallywords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
-    if(rlW('gap')!=='')bad.push('rlW should give no words while RALLY_W2 is off');
+    // owner decision 2026-12-05 (Star Rally words approved): the words show with RALLY_W2 on, and none with it off
+    if(rlW('gap')!==RALLY_W2T.gap||rlW('failTitle')!=='Not on the podium this time')bad.push('rlW should give the words while RALLY_W2 is on');
+    {const w=RALLY_W2;RALLY_W2=false;try{if(rlW('gap')!=='')bad.push('rlW should give no words while RALLY_W2 is off')}finally{RALLY_W2=w}}
     // the tables: a target time for every track, mode and grade; a margin for every track in the cup list
     for(const t of RL_ALL){const v=RL_TG[t];if(!v||v.length!==6||!v.every(x=>x>30&&x<120))bad.push(t+': RL_TG needs six target times')}
     if(RL_MG.length!==RL_CUPORD.length||RL_CUPORD.length!==RL_ALL.length)bad.push('RL_MG: a margin for each track in the cup list');

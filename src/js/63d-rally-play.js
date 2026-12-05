@@ -14,7 +14,7 @@
 /* ---- words: the new sentences wait for the owner (RALLY_W2 off: only existing words show; the pictures carry the why) ----
    Preview: ?rallywords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play app
    or on app.whistlestoplearning.com (rlW2Preview, as bbW2Preview in 61d-bb-play.js). */
-var RALLY_W2 = false;
+var RALLY_W2 = true; // owner approved 2026-12-05 (all 15 Star Rally sentences)
 const RALLY_W2T = {
   failTitle: 'Not on the podium this time',
   off: 'Off the road', wall: 'Bumps', spin: 'Spins', drift: 'Drifts gone wrong', line: 'Wide in the bends',
