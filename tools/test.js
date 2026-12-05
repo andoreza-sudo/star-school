@@ -8048,7 +8048,8 @@ run('mazes P3-08',()=>{
 run('code split A11b (and data file split A11)',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   if(!BUILD_VER)return{problems:['no VER in tools/build.py']};
-  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout)
+  // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
+  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout)
   const FILES=[...PART_FILES,DATA_FILE];
   for(const f of ['index.html',...FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))p.push(f+' not built; run python3 tools/build.py first');
   if(p.length)return{problems:p};
@@ -8058,7 +8059,8 @@ run('code split A11b (and data file split A11)',()=>{
   const tags=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].map(m=>({attrs:m[1],src:(m[1].match(/src="([^"]*)"/)||[])[1],body:m[2]}));
   const srcs=tags.filter(t=>t.src!==undefined).map(t=>t.src),n=START_FILES.length+2;
   // P6-03: bt joined the LAZY parts (the puzzle code loads when a puzzle opens; "performance P6-03")
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings
+  // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings
   if(JSON.stringify(srcs)!==JSON.stringify(START_FILES))p.push('index.html loads '+JSON.stringify(srcs)+', expected exactly '+JSON.stringify(START_FILES));
   if(tags.length!==n||tags[0].src!==undefined||tags[n-1].src!==undefined||START_FILES.some((f,i)=>tags[i+1].src!==f))p.push('index.html scripts are not code, '+START_FILES.join(', ')+', boot');
   else if(!/dataReady\(\)/.test(tags[n-1].body)||!/home\(true\)/.test(tags[n-1].body))p.push('boot script does not check dataReady() before home(true)');
@@ -8236,7 +8238,7 @@ run('parts split A11c',()=>{
       for(const [k,sk,lv] of [['math','add',1],['math','mult',1],['math','frac',3],['read','abc',1],['read','sound',1],['es','es_color',1],['disc','sci_life',1]]){
         try{const q=genQ(sk,lv,7);qs[k+':'+sk]=!!(q&&q.html&&q.sk===sk)}catch(e){qs[k+':'+sk]=String(e)}}
       return{ready:dataReady(),files,qs}})()`,ctx);
-    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','data']; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints
+    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','data']; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints
     if(JSON.stringify(r.files.map(f=>f[0]))!==JSON.stringify(stems))p.push('appFiles() lists '+JSON.stringify(r.files.map(f=>f[0]))+', expected '+stems.join());
     if(!r.ready||r.files.some(f=>f[1]!==BUILD_VER))p.push('a part is not '+BUILD_VER+': '+JSON.stringify(r.files));
     for(const [k,v] of Object.entries(r.qs))if(v!==true)p.push('question '+k+' did not build from the loaded files: '+v);
@@ -8674,8 +8676,9 @@ run('performance P6-02',()=>{
   const html=rd('index.html'),sw=rd('sw.js'),files=Object.fromEntries([...START_FILES,...LAZY_FILES].map(f=>[f,rd(f)]));
   // 1. what loads at start: index.html names only the start-up files; the games parts are LAZY, in build.py and in 90-app.js alike
   // P6-03: so is bt (the puzzle code, BT.start loads it: the check "performance P6-03"); the Game Room asks only for GAME_PARTS
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY));
-  const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy']; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's
+  // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY));
+  const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh']; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's
   const GAME_FILES=LAZY_FILES.filter((f,i)=>!NOT_GAME.includes(LAZY[i])),parts_=on=>LAZY.map(x=>String(!NOT_GAME.includes(x)&&on)).join(); // parts_(true): the games in, bt, teach and teach12 (TEACH-1/2b, the math map's) and petage not
   const gp=(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8').match(/const GAME_PARTS = (\[[^\]]*\]);/)||[])[1];
   if(!gp||gp.replace(/'/g,'"').replace(/\s/g,'')!==JSON.stringify(LAZY.filter(x=>!NOT_GAME.includes(x))))p.push('GAME_PARTS in 90-app.js ('+gp+') is not LAZY without bt, teach, teach12, teach35, teachrd, teaches, teach6, petage and hints');
@@ -19329,7 +19332,8 @@ run('snack stand G-04a',()=>{
   notes.push(o.svg.length+' drawings, '+shapes+' shapes, tokens only');
   // 12. plumbing: the games2 part, stopped by view(), the test hook off, the game-time rules, the shared chrome
   if(partOf('65-game-snack.js')!=='games2'||partOf('49-game-snack.css')!=='games2')p.push('Snack Stand must ship in games2.'+BUILD_VER+'.js');
-  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout)
+  // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
+  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout)
   if(!/if\(typeof snStop=='function'\)snStop\(\)/.test(rd('js/40-view.js')))p.push('view() must stop the day (snStop)');
   if(o.dev!=='{"fast":1}')p.push('SN_DEV test hook must be off: '+o.dev);
   // AUDIO-12: the no-game-time toast is fbSay (fb, and said for non-readers); the "AUDIO-12" check forbids a bare fb(ptWhyNot())
@@ -27363,6 +27367,9 @@ run('DEEP-15: deeper Discover and Spanish, the gate, well-formed answerable item
     // 3000 seeded questions per new stop: no error, kinds mixed in by share, every item drawn, labels unique, reproducible; the right
     // answer the single longest choice in under 40% of the choice questions (R-01d's civics rule, for every new stop)
     r.long=[];
+    // owner decision 2026-12-05: Pre-K/K for non-readers: a K child's Discover asks choices only (bankYoung, 37-bank.js); these are
+    // Discovery Garden's stops (1st grade), so their full draw and kind mix are checked for a 1st grader
+    const gD=S.grade;S.grade=1;
     for(const id of NEW){
       const seen=new Set(),labels={},kinds={};let lg=0,ch=0;
       for(let s=1;s<=3000;s++){const q=genQ(id,1,s),w=id+' '+q.label+': ';seen.add(q.bk.bi);kinds[q.kind]=(kinds[q.kind]||0)+1;
@@ -27376,6 +27383,7 @@ run('DEEP-15: deeper Discover and Spanish, the gate, well-formed answerable item
       r.long.push(id+' '+(100*lg/ch).toFixed(0)+'%');
       if(JSON.stringify(genQ(id,1,77))!==JSON.stringify(genQ(id,1,77)))B(id+' is not reproducible');
     }
+    S.grade=gD;
     // live rounds of ten (least recently shown first, kinds by share): repeats per round, the new stops and Nature Trail with its top-up.
     // Nature Trail had 0.27 to 0.77 a round before (docs/drafts/DEEP15.md); a new stop must do better than the worst of them
     const reps=(id,lv)=>{let n=0;for(let k=0;k<60;k++){bankReset();bankRound();G={kh:[],last:null};const ls=new Set();for(let j=0;j<10;j++){const q=pickQ(id,lv,false);G.last=q.label;if(ls.has(q.label))n++;ls.add(q.label)}}bankReset();return n/60};
@@ -28225,8 +28233,10 @@ run('young children RELA-YOUNG: the Spanish path per grade, saves, K math shares
   let r;try{r=eval(js+`;(()=>{const p=[],bad=m=>{if(p.length<40&&!p.includes(m))p.push(m)},note={};
     deep15Apply();if(typeof esMoreApply=='function')esMoreApply();
     G={};const full=NODES.es.map(nid).join(' '),fit=g=>{S.grade=g;esRefit();return NODES.es.map(nid)};
-    const ids=fit(-1),want='es_greet1 es_color1 es_num1 es_animal1 es_greet2 es_color2 es_num2 es_animal2 boss_e_plaza es_food1 es_body1 es_family1 es_teen1 es_food2 es_body2 es_family2 es_teen2 boss_e_fiesta es_mix1 es_mix2 boss_e_repaso es_house1 es_clothes1 es_feel1 es_toy1 es_nature1';
-    if(ids.join(' ')!==want)bad('Pre-K Spanish path: '+ids.join(' '));note.prek=ids.filter(x=>!/^boss_/.test(x)).length;
+    // owner decision 2026-12-05: Pre-K/K for non-readers: Pre-K has no "Read" (level 2) stops (esCut, 42-paths.js); K keeps the cut below
+    const want='es_greet1 es_color1 es_num1 es_animal1 es_greet2 es_color2 es_num2 es_animal2 boss_e_plaza es_food1 es_body1 es_family1 es_teen1 es_food2 es_body2 es_family2 es_teen2 boss_e_fiesta es_mix1 es_mix2 boss_e_repaso es_house1 es_clothes1 es_feel1 es_toy1 es_nature1';
+    const ids=fit(-1),wantPK='es_greet1 es_color1 es_num1 es_animal1 boss_e_plaza es_food1 es_body1 es_family1 es_teen1 boss_e_fiesta es_mix1 boss_e_repaso es_house1 es_clothes1 es_feel1 es_toy1 es_nature1';
+    if(ids.join(' ')!==wantPK)bad('Pre-K Spanish path: '+ids.join(' '));note.prek=ids.filter(x=>!/^boss_/.test(x)).length;
     if(fit(0).join(' ')!==want)bad('K Spanish path is not the cut one');
     for(const g of [1,2,6,null])if(fit(g).join(' ')!==full)bad('grade '+g+': the whole Spanish path changed');
     S.grade=0;S.maps.es={es_days1:1};esRefit();if(NODES.es.map(nid).join(' ')!==full)bad('a star past the cut hides stops');
@@ -28385,6 +28395,93 @@ run('learning review phase 2 LEARN-W2',()=>{
   const o=(()=>eval(js+';const LW2CHECK='+require('./learnw2-check.js').check.toString()+';('+T.toString()+')()'))(); // the checker runs in the app's scope
   p.push(...o.bad);
   return{problems:[...new Set(p)].slice(0,60),note:(o.note||[]).join('; ')};
+});
+
+// ---- PREK-HOME (owner plan 2026-12-05, items 3, 7 and 8): Pre-K and K for children who cannot read yet. Kid buttons (a picture and their
+// name said when touched, UI.kid / UI.KID in 14-ui.js), the Pre-K Home and map of pictures and the K Home with fewer words (the lazy part
+// prekh, 46p-prekh.js), K Discover with choices only (bankYoung, 37-bank.js), Pre-K Spanish with no Read stops (esYoung, 42-paths.js),
+// Brain Teasers band A (picture puzzles first, rules pictured and said, mazes by tapping). New words wait behind PREKH_W1 (03c-prekhw.js).
+run('Pre-K and K home, map, Discover, Spanish, teasers PREK-HOME',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/03c-prekhw.js');
+  // 1. the flag: off until the owner approves; in index.html; every use of the new words (PKW) behind PREKH_W1
+  if(!/^var PREKH_W1 = false;/m.test(d))p.push('PREKH_W1 should be off (var PREKH_W1 = false; in 03c-prekhw.js) until the owner approves the words');
+  if(partOf('03c-prekhw.js'))p.push('03c-prekhw.js should be in index.html');
+  for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&n!=='03c-prekhw.js'))
+    for(const l of rd(dir+'/'+f).split('\n'))if(/\bPKW\b/.test(l)&&!/PREKH_W1/.test(l))p.push(f+': new words not behind PREKH_W1: '+l.trim().slice(0,90));
+  // 2. the Pre-K and K screens are a lazy part, never a start-up file; home() waits for it only below 1st grade
+  if(partOf('46p-prekh.js')!=='prekh'||partOf('46p-prekh.css')!=='prekh'||!LAZY.includes('prekh'))p.push('46p-prekh.js and .css should be the lazy part prekh');
+  if(!/if\(gradeOf\(\)<1&&!PKH_X\)\{if\(typeof PKH=='undefined'\)/.test(rd('js/46-home.js')))p.push('home() should load prekh only below 1st grade');
+  // 3. mazes: Pre-K and K tap, never drag (the drag starts only on the bear, and never for them)
+  const mz=rd('js/75-bt-maze.js');
+  if(!/kid: \(\) => gradeOf\(\) < 1,/.test(mz)||!/on: !MZ\.kid\(\) && nearHead\(e\)/.test(mz)||!/\(!d\.moved \|\| MZ\.kid\(\)\)/.test(mz))p.push('75-bt-maze.js: Pre-K and K mazes should be tap only (MZ.kid, no drag)');
+  const globalL=[];const D0=global.document;global.document=Object.assign({},D0,{addEventListener:(t,f)=>{if(t=='pointerdown'&&/kidOn/.test(String(f)))globalL.push(f)}});
+  let o;try{o=(()=>eval(js+`;(()=>{const bad=[],note=[],Lk=(h,q)=>({hostname:h,search:q});
+    // the preview ?prekhomewords=1: localhost, 127.0.0.1, *.vercel.app only, never in the Play app
+    if(!learnW1Preview(Lk('localhost','?prekhomewords=1'),false,'prekhomewords')||!learnW1Preview(Lk('127.0.0.1','?prekhomewords=1'),false,'prekhomewords')||!learnW1Preview(Lk('a.vercel.app','?prekhomewords=1'),false,'prekhomewords'))bad.push('?prekhomewords=1 should preview on localhost and *.vercel.app');
+    if(learnW1Preview(Lk('app.whistlestoplearning.com','?prekhomewords=1'),false,'prekhomewords')||learnW1Preview(Lk('localhost','?prekhomewords=1'),true,'prekhomewords')||learnW1Preview(Lk('example.com','?prekhomewords=1'),false,'prekhomewords'))bad.push('?prekhomewords=1 must not work in the Play app or elsewhere');
+    if(PREKH_W1)bad.push('PREKH_W1 is on in the tests');
+    const said=[],keepSay=say;say=(t,b,l)=>said.push(t+(l?'|'+l:''));
+    const D=global.document,app={style:{},innerHTML:'',classList:{add(){},remove(){},toggle(){},contains:()=>false},querySelector:()=>null,querySelectorAll:()=>[],insertAdjacentHTML(w,h){app.innerHTML+=h}};
+    const dummy={style:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},dataset:{},setAttribute(){},getAttribute(){return null},
+      querySelector(){return null},querySelectorAll(){return[]},getBoundingClientRect(){return{left:0,top:0,width:0,height:0}},appendChild(){},insertAdjacentHTML(){},addEventListener(){},scrollIntoView(){},isConnected:true};
+    global.document=Object.assign({},D,{querySelector:s=>s=='#app'?app:s=='.pkh'?null:dummy,querySelectorAll:()=>[],createElement:()=>Object.assign({},dummy),body:dummy,documentElement:dummy});
+    const kp=music;music=()=>{};
+    try{
+      // 4. the kid buttons: a touch says the name (data-kid, the .kn child, aria-label, the words), only for Pre-K and K with the voice on,
+      //    one name per 700 ms; UI.kid gives nothing from 1st grade (their screens stay as they were)
+      const ev=b=>({target:{closest:s=>s.split(',').some(x=>b.m(x.trim()))?b:null}});
+      const btn=(kid,o={})=>({dataset:Object.assign(kid?{kid}:{},o.ds||{}),disabled:false,textContent:o.t||'',getAttribute:a=>a=='aria-label'?o.aria||null:null,
+        querySelector:()=>o.kn?{textContent:o.kn}:null,m:x=>x=='[data-kid]'?!!kid:x==o.sel});
+      const tap=(b,dt)=>{UI.kidT-=dt==null?1000:dt;for(const f of globalL)f(ev(b))};
+      if(globalL.length!==1)bad.push('one pointerdown listener for the kid buttons, found '+globalL.length);
+      S.name='Ava';S.voice=true;
+      for(const g of [-1,0]){S.grade=g;said.length=0;tap(btn('Math'));tap(btn('',{sel:'.hm-path',kn:'Reading',t:'Reading 0/84 Start here!'}));tap(btn('',{sel:'.node',aria:'Count to 5'}));
+        tap(btn('¡Vamos!',{ds:{kidl:'es'}}));tap(btn('Games'),100);
+        if(said.join()!=='Math,Reading,Count to 5,¡Vamos!|es')bad.push('grade '+g+': kid buttons said '+JSON.stringify(said))}
+      S.grade=1;said.length=0;tap(btn('Math'));if(said.length||UI.kid('Math')!==''||UI.btn('Map',{kid:1})!==UI.btn('Map'))bad.push('1st grade: kid buttons should say and add nothing');
+      S.grade=-1;S.voice=false;said.length=0;tap(btn('Math'));if(said.length)bad.push('voice off: a kid button spoke');S.voice=true;
+      if(UI.btn('Map',{kid:1}).indexOf('data-kid="Map"')<0)bad.push('UI.btn(label, {kid: 1}) should add data-kid for Pre-K');
+      // 5. the Pre-K Home: pictures, no counts, tickets, missions or Test out; every button a picture and a spoken name
+      const ctl=h=>[...h.matchAll(/<button\\b[^>]*>[\\s\\S]*?<\\/button>/g)].map(m=>m[0]);
+      const kidSel=UI.KID.split(',').map(x=>x.trim());
+      const named=b=>/data-kid="[^"]+"|data-nav=/.test(b)||kidSel.some(s=>s[0]=='#'?b.includes('id="'+s.slice(1)+'"'):s[0]=='.'&&new RegExp('class="[^"]*\\\\b'+s.slice(1).replace(/ .*/,'')+'\\\\b').test(b));
+      S.grade=-1;S.stars=7;S.coins=12;S.pt={bank:300,used:0,gift:0};app.innerHTML='';home(true);const h=app.innerHTML;
+      if(!/class="scroll hm pkh"/.test(h))bad.push('Pre-K: home() did not draw the picture Home');
+      if(/\\d+\\s*\\/\\s*\\d+|\\d+ of \\d+|missions|Test out|hm-chips|hm-mis|ticket|hm-today|hm-pod/i.test(h.replace(/<svg[\\s\\S]*?<\\/svg>/g,'')))bad.push('Pre-K Home has counts, tickets, missions or Test out: '+h.replace(/<svg[\\s\\S]*?<\\/svg>/g,'').replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').slice(0,200));
+      const bs=ctl(h);if(bs.length<6)bad.push('Pre-K Home has only '+bs.length+' buttons');
+      for(const b of bs){if(!/<svg|pet-svg|petbig/.test(b))bad.push('Pre-K Home: a text-only control: '+b.replace(/<[^>]+>/g,' ').trim().slice(0,40));
+        if(!named(b))bad.push('Pre-K Home: a button with no spoken name: '+b.slice(0,80))}
+      for(const k of Object.keys(PATHS))if(!h.includes('data-p="'+k+'"'))bad.push('Pre-K Home: no picture for '+k);
+      // 6. the K Home: the usual Home, its counts hidden by 46p-prekh.css, its buttons named; 1st grade: no prekh class
+      S.grade=0;app.innerHTML='';home();if(!/hm-path/.test(app.innerHTML))bad.push('K: the usual Home should draw');
+      const css=${JSON.stringify(fs.readFileSync(path.join(SRC,'css','46p-prekh.css'),'utf8'))};
+      for(const c of ['.pkh-k .hm-pm','.pkh-k .hm-chips','.pkh-k .hm-grow','.pkh-k .hm-gsub'])if(!css.includes(c))bad.push('K Home: '+c+' is not hidden');
+      for(const s of ['.hm-path','.hm-mi','.node','.lsn','.tobtn','.nv-eb','#lslearn','#lsknow','#lsprac','#lsmap','#lsnb','.gh-card'])if(!kidSel.includes(s))bad.push('kid buttons: '+s+' does not say its name');
+      // 7. K Discover (and Pre-K): choices only, never a word tap, sort, match or order; pictures where the stop has them
+      for(const g of [0,-1]){S.grade=g;for(const sk of Object.keys(SK).filter(k=>SK[k].area=='disc')){let pic=0,n=0;
+        for(let s=1;s<=200;s++){const q=genQ(sk,1,s),it=q.bk&&BANK[q.bk.id][q.bk.bi];n++;
+          if(!it||!/^(choice|wide)$/.test(it.form||'choice'))bad.push('grade '+g+' '+sk+' seed '+s+': a '+(it&&it.form)+' item ('+q.label+')');
+          else if(it.cp)pic++}
+        if(g==0)note.push(sk+' '+Math.round(100*pic/n)+'% pictures')
+        if(BANK[sk].filter(x=>x.lv==1&&x.cp&&!x.g1).length>5&&pic<n)bad.push('grade '+g+' '+sk+': a word choice came up though the stop has pictures')}}
+      S.grade=1;let mk=0;for(let s=1;s<=400;s++){const q=genQ('sci_life',1,s);if(q.kind=='mark')mk++}if(!mk)bad.push('1st grade Discover should still ask word taps');
+      // 8. Pre-K Spanish: listen only (no Read stops, level 1 only), every card a picture, the choices pictures; K keeps its Read stops
+      S.grade=-1;buildNodes('es');const pk=NODES.es.filter(n=>n.sk!='boss');
+      if(!pk.length||pk.some(n=>n.lv>1||/Read/.test(n.t)))bad.push('Pre-K Spanish has Read stops: '+pk.filter(n=>n.lv>1).map(n=>n.t).join(', '));
+      for(const n of pk){const u=n.sk.slice(3);if(SPN[u])for(const it of SPN[u])if(!it[2])bad.push('Pre-K Spanish '+n.sk+': a card without a picture: '+it[0]);
+        for(let s=1;s<=30;s++){const q=genQ(n.sk,1,s);if(q.kind=='choice'&&!/\\bpics\\b/.test(q.cls||''))bad.push('Pre-K Spanish '+n.sk+' seed '+s+': word choices');}}
+      note.push('Pre-K Spanish '+pk.length+' stops');
+      S.grade=0;buildNodes('es');if(!NODES.es.some(n=>n.lv==2))bad.push('K Spanish should keep its Read stops');
+      S.grade=-1;buildNodes('es');
+      // 9. Brain Teasers band A: picture puzzles first, Sudoku last; the maze rule is not the drag rule; 1st grade as before
+      const A=BT.aSort(BT.offered()).map(t=>t.id);if(!A.length||A[0]=='sudoku'||A.indexOf('sudoku')!=A.length-1)bad.push('band A order: '+A);
+      const mzd=BT.get('maze');if(/Drag/.test(BT.rulesOf(mzd)))bad.push('Pre-K maze rule says drag');
+      if(MZ.kid()!==true)bad.push('MZ.kid() should be true for Pre-K');
+      S.grade=1;if(BT.rulesOf(mzd)!==mzd.rules||MZ.kid()||BT.aSort(BT.offered()).map(t=>t.id).join()!==BT.offered().map(t=>t.id).join())bad.push('1st grade teasers changed');
+    }finally{say=keepSay;music=kp;global.document=D;S.grade=0;buildNodes('es')}
+    return{bad,note}})()`))()}finally{global.document=D0}
+  p.push(...o.bad);
+  return{problems:[...new Set(p)].slice(0,40),note:o.note.join('; ')};
 });
 
 Promise.all(PENDING).then(()=>{
