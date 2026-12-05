@@ -28398,7 +28398,7 @@ run('learning review phase 2 LEARN-W2',()=>{
     for(const l of rd(dir+'/'+f).split('\n'))if(/\b(LW2[A-Z]*|lw2[A-Z][A-Za-z]*|lw2On)\b/.test(l)&&!/LEARN_W2/.test(l))p.push(f+': phase 2 used without LEARN_W2: '+l.trim().slice(0,90));
   // owner decision 2026-12-05 (round 2 words approved): start() builds the round at once (G is there when it returns, a cold start does
   // not wait); every round warms the part hints (newG: hintsWarm), and the last line of d-learnw2.js adds the content when it lands (lw2On)
-  if(!/function start\(p,i\)\{const n=NODES\[p\]\[i\];G=newG\(/.test(rd('js/50-round.js'))||!/const newG=o=>\(bankRound\(\),hintsWarm\(\),/.test(rd('js/50-round.js')))p.push('start() should build the round at once and warm the part hints');
+  /* merge 2026-12-05: from 1st grade the round is built at once; Pre-K and K wait for hints (PREK-LESSON) */if(!/function start\(p,i\)\{(if\(S\.grade<1&&typeof pkRQ>'g'\)return partThen\('hints',\(\)=>start\(p,i\)\);)?const n=NODES\[p\]\[i\];G=newG\(/.test(rd('js/50-round.js'))||!/const newG=o=>\(bankRound\(\),hintsWarm\(\),/.test(rd('js/50-round.js')))p.push('start() should build the round at once and warm the part hints');
   if(!/\nlw2On\(\);[^\n]*\n[^\n]*\n?$/.test(rd('data/d-learnw2.js')))p.push('d-learnw2.js should end by calling lw2On');
   if(!/\n  it\.w2&&it\.w2\(q\); \/\/ LEARN-2\n/.test(rd('js/37-bank.js')))p.push('bankBuild: the it.w2 hook');
   const T=function(){
@@ -28515,7 +28515,7 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
   for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&n!=='39x-prekw.js'))
     for(const l of rd(dir+'/'+f).split('\n'))if(/\bPKW\b/.test(l)&&!/PREK_W1/.test(l))p.push(f+': new words not behind PREK_W1: '+l.trim().slice(0,90));
   // 2. the hooks: a Pre-K or K round and lesson wait for the part; Pre-K has no start card
-  if(!/function start\(p,i\)\{if\(LEARN_W2&&!partReady\('hints'\)\)return partThen\('hints',\(\)=>start\(p,i\)\);if\(S\.grade<1&&typeof pkRQ>'g'\)return partThen\('hints',\(\)=>start\(p,i\)\);/.test(rd('js/50-round.js')))p.push('start() should wait for the part hints for a Pre-K or K child');
+  if(!/function start\(p,i\)\{if\(S\.grade<1&&typeof pkRQ>'g'\)return partThen\('hints',\(\)=>start\(p,i\)\);/.test(rd('js/50-round.js')))p.push('start() should wait for the part hints for a Pre-K or K child');
   const ls=rd('js/52-lesson.js');
   if(!/if \(lsPkG\(\) != null && typeof pkWire != 'function' && typeof partThen == 'function'\) return partThen\('hints'/.test(ls))p.push('LS.start should wait for the part hints for a Pre-K or K child');
   if(!/\|\| lsPkG\(\) < 0\) return LS\.start\(id, \{learn: 1\}\);/.test(ls))p.push('LS.open: Pre-K should start the lesson with no start card');
