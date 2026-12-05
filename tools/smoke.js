@@ -3269,7 +3269,7 @@ async function main() {
             if (l.w > 380 || !l.panel || !l.open || l.ch !== 4 || l.min < 48 || l.h < 8 || l.top < 0 || l.bottom > l.vh || l.last > l.vh || l.help > l.first + 4) fail('P2-26 ' + pid + ' q' + (qi + 1) + ': ' + JSON.stringify(l));
           }
         }
-        if (ids.length !== 5) fail('P2-26 ' + id + ': ' + ids.length + ' passages checked, expected 5');
+        if (ids.length !== 10) fail('P2-26 ' + id + ': ' + ids.length + ' passages checked, expected 10'); // owner decision 2026-12-05 (round 2 words approved): 5 more a level (LEARN_W2, appended)
         await goStop26(id);
         await pg.click('#hb');
         const hint = await pg.evaluate(() => document.querySelector('#hint').textContent);
@@ -3281,7 +3281,7 @@ async function main() {
       }
       const after26 = await pg.evaluate(() => JSON.stringify({ a: S.maps.read.spell4, b: S.maps.read.vocab5, c: S.maps.read.comp3, d: S.maps.read.info1 }));
       if (before26 !== after26) fail('P2-26: old stops changed their stars: ' + before26 + ' -> ' + after26);
-      else step('P2-26: Read a Story 3 and Learn About It 2 at 380x780: 10 passages x 5 questions checked with the panel open (question line and four choices on screen, targets 48 px, no sideways scroll), 10/10 rounds saved 3 stars, old stops untouched');
+      else step('P2-26: Read a Story 3 and Learn About It 2 at 380x780: 20 passages x 5 questions checked with the panel open (question line and four choices on screen, targets 48 px, no sideways scroll), 10/10 rounds saved 3 stars, old stops untouched');
       await vwait(pg, 500);
       network.push(...cp26.network);
       for (const e of cp26.errors) fail(e);
@@ -10569,6 +10569,16 @@ async function main() {
         renderQ();
         return G.q.label;
       }, [sk, lv, seed]);
+      // owner decision 2026-12-05 (round 2 words approved): the round 2 Discover items are appended to sci_life, so a seed draws from more
+      // items there; the sci_life items are picked by their words (the same items as before), the seed shuffles their choices
+      const showRe = (sk, lv, re, seed) => dp.evaluate(([sk, lv, re, seed]) => {
+        const bi = BANK[sk].findIndex(it => it.lv === lv && new RegExp(re).test(it.q));
+        G.q = genBank(sk, lv, { bi, s: seed });
+        G.q.sk = sk; G.q.lv = lv;
+        window.__said = [];
+        renderQ();
+        return G.q.label;
+      }, [sk, lv, re, seed]);
       const look = () => dp.evaluate(() => {
         const chs = [...document.querySelectorAll('.ch')], bq = document.querySelector('.bq'), g = document.querySelector('.bgrid svg');
         const r = g && g.getBoundingClientRect(), qa = document.querySelector('.qarea').getBoundingClientRect();
@@ -10586,7 +10596,7 @@ async function main() {
       await dp.click('.wchip[data-w="0"]');
       await dp.click(`.node[data-n="${await dp.evaluate(() => NODES.disc.findIndex(n => nid(n) === 'sci_life1'))}"]`);
       await dp.waitForSelector('#prompt');
-      await show('sci_life', 1, 4);
+      await showRe('sci_life', 1, '^Which animal has thick wool', 4);
       await dp.waitForTimeout(700);
       let s = await look();
       if (s.n !== 4 || s.pics !== 4 || s.caps.join() !== s.vs.join() || s.minH < 48 || s.wide) bad.push('Nature Trail pictures: ' + JSON.stringify(s));
@@ -10627,7 +10637,7 @@ async function main() {
       // question now waits for its why line, q.aw, so this waits for the next question instead of a fixed 800 ms)
       await dp.waitForFunction(() => G.q !== window.__gq && !G.lock, null, { timeout: 20000 });
       await dp.waitForTimeout(300);
-      await show('sci_life', 3, 201);
+      await showRe('sci_life', 3, '^Most of the frogs in a pond die', 201);
       await dp.waitForTimeout(300);
       await tapWrong();
       s = await look();
