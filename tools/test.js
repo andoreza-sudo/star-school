@@ -28500,6 +28500,8 @@ run('Pre-K and K home, map, Discover, Spanish, teasers PREK-HOME',()=>{
     return{bad,note}})()`))()}finally{global.document=D0}
   p.push(...o.bad);
   return{problems:[...new Set(p)].slice(0,40),note:o.note.join('; ')};
+});
+
 // ---- PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): Pre-K and K lessons and practice a child who cannot read can do alone.
 // Pre-K lesson: Watch, Together x2, Your turn x2 (no Remember, Explore, Check me, last build, start card); K: no sorting opener, Check me
 // once (no "Find my mistake!"). No Check or Next (a build on a model is judged on its own, a Next goes on after its line); Pre-K: at most
