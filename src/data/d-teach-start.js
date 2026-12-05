@@ -1,6 +1,6 @@
 /* ---------- fix2 v194: the recorded teacher lines said outside a lesson (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach-start) ----------
    The lines of src/data/d-teach-audio.js (EN_TEACH, in the teach12 part) that the code or data outside the lessons says word for word
-   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 145 lines. */
+   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 151 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "Add every side.":"e85aa34f679a",
@@ -36,6 +36,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Go across first, then up.":"50b1c67a0819",
 "Half the perimeter is one long side and one short side.":"28316cad8ee2",
 "Heavy for its size sinks.":"caebda8b4880",
+"Here is a bookmark for your shelf.":"e410de0284d9",
 "Home":"3a2e8ed323a6",
 "Hooray!":"dd634f17d21d",
 "How long is the missing side?":"9fef2c29a1a5",
@@ -70,6 +71,8 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Listen to the middle sound.":"88effcc1375f",
 "Listen to the very first sound.":"6be7000d4d7f",
 "Look again.":"9393e169225e",
+"Look at the frame.":"210c34c4d3be",
+"Look at the frame. Are there any counters?":"07424ebfddad",
 "Look at the pattern.":"d6dfc6b25a32",
 "Look at the picture.":"0544fce4fbbd",
 "Look!":"33c159295cf1",
@@ -108,6 +111,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Tap the circle.":"0351139e6e3d",
 "Tap the glowing stop to play!":"059490efe8c3",
 "Tap the rectangle.":"441416056c96",
+"Tap the sentence that proves it.":"cb4c92aade73",
 "Tap the square.":"eaf343ffacc1",
 "Tap the treasure chest!":"765d2147b441",
 "Tap the triangle.":"15c04b7dab8a",
@@ -144,6 +148,8 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Which shadow matches the shape?":"b940875cd7ec",
 "Which word is this?":"c904ba5834c5",
 "You earned game time!":"71561c2eceac",
+"You fixed it!":"40de3ffed792",
+"You read the whole story!":"a6fdf689c899",
 "You're my best friend!":"6c9336952b8c",
 "Your turn!":"3b0fd4519e3f",
 "Yum yum!":"e5199266125f"}};

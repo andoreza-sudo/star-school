@@ -246,6 +246,9 @@ const SCREENS = {
   // KINDS2-D: find the mistake (kind tap: the steps of a worked example), fresh and after a wrong step; why (the sentence above the hint
   // after the misconception value of a real sub 4 question)
   'fix-question': { run: k2Start('big', 3, 'tap'), act: answerAct },
+  // LETTER-SOUNDS: First Sounds (Kindergarten) after a miss: the hint carries "Hear it", the answer's letter sound
+  'sound-miss': { run: async p => { await k2Start('sound', 1, 'choice')(p); await p.evaluate(() => { window.say = window.__a11y.say; const e = [...document.querySelectorAll('.inp .ch')].find(x => G.q.choices[x.dataset.i].v !== String(G.q.ans)); e.click(); }); await p.waitForTimeout(1400);
+    if (!(await p.$('#hint button[data-lsnd]'))) throw new Error('sound-miss: no Hear it in the hint'); } },
   'fix-miss': { run: async p => { await k2Start('sub', 4, 'tap')(p); await p.evaluate(() => { const e = [...document.querySelectorAll('#prompt [data-v]')].find(x => x.dataset.v !== String(G.q.ans)); e.click(); }); await p.waitForTimeout(1400); } },
   'why-miss': { run: async p => {
     await p.evaluate(() => { let q = null; for (let s = 1; s < 400 && !q; s++) { const t = genQ('sub', 4, s); if (t.kind == 'num' && t.why) q = t; } G = newG({ sk: 'sub', mix: true, n: 2, pool: [q, genQ('sub', 4, 7)] }); next(); });
@@ -335,6 +338,16 @@ const SCREENS = {
   'story-read': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('cvc-1'); st7Play(); }); await p.waitForTimeout(1500); } },
   'story-you': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('team2-2'); st7You(); st7Tap(3); }); await p.waitForTimeout(600); } },
   'story-quiz': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('cvc-1'); st7Quiz(0); }); await p.waitForTimeout(600); } },
+  // LEARN-FIX-1 (LEARN_W1 as if approved): the proof question (4 sentences of its passage), the symbol line under 3 × 5, a Pre-K numeral
+  // choice at 104 px, and the story end with its sticker and bookmark line
+  // v218: the proof question is in its passage now; the screen checks its own parts (the prompt, the 4 sentence choices) without the passage
+  // panel (q.ctx), whose tap-to-hear words every passage question has and no screen here checks (a closed panel still measures as shown)
+  'proof-question': qScreen(() => { LEARN_W1 = true; S.grade = 3; const q = compRound('comp', 4).find(x => /bproof/.test(x.cls || '')); delete q.ctx; G = newG({ sk: 'comp', lv: 4, mix: true, n: 1, pool: [q] }); next(); }),
+  'sym-question': qScreen(() => { LEARN_W1 = true; S.grade = 3; S.symN = {}; let q; for (let s = 1; s < 200 && !q; s++) { const t = genQ('mfact', 2, s); if (t.kind == 'num' && /×/.test(t.html)) q = t; } G = newG({ sk: 'mfact', lv: 2, mix: true, n: 1, pool: [q] }); next(); }),
+  // (a round of 3, so the screen is still a question after the act: with 1 the round end could come before the sound check on a busy
+  // machine, and the end screen rightly does not repeat the question's spoken words)
+  'pk-numerals': qScreen(() => { S.grade = -1; let q; for (let s = 1; s < 200 && !q; s++) { const t = genQ('pk_num', 1, s); if (t.kind == 'choice' && /\bsyms\b/.test(t.cls || '')) q = t; } G = newG({ sk: 'pk_num', lv: 1, mix: true, n: 3, pool: [q, genQ('pk_num', 1, 201), genQ('pk_num', 1, 202)] }); next(); }),
+  'story-pay': { run: async p => { await storyReady(p); await p.evaluate(() => { LEARN_W1 = true; S.day = {}; ST7.open('cvc-1'); st7Fin(); }); await p.waitForTimeout(600); } },
   'story-end': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('rvowel-1'); st7Fin(); }); await p.waitForTimeout(600); } },
   // OLDER-14: the older look as if the owner had approved it (OLDER_ON = 1), a 5th grader: the score card with no chest (a 10 of 10 over an
   // earlier best: New best!), Home with Show my pet off, and the switch in Grown-ups
@@ -454,6 +467,8 @@ const SCREENS = {
   // picture choice (Which Has More)
   'teach4-sort': { run: async p => teach4Beat(p, 'sound1', 'exp', 0) },
   'teach4-name': { run: async p => teach4Beat(p, 'sound1', 'name', 0) },
+  // LETTER-SOUNDS: ABC Beach's Name it (Pre-K; after its Explore, whose letter it names): the big letter, its letter sound's Hear it, the two pictures
+  'teach4-abc-name': { run: async p => { await teach4Beat(p, 'abc1', 'exp', 0); await p.evaluate(() => { const st = LS.st; Object.assign(st.ctx, st.exp.react(lsRight(st.exp.q)).ctx); LS.beat(st, LSB.indexOf('name')); LS.show(); }); await p.waitForTimeout(1500); if (!(await p.$('#prompt button[data-lsnd]'))) throw new Error('teach4-abc-name: no Hear it under the letter'); } },
   'teach4-build': { run: async p => teach4Beat(p, 'build1', 'tog', 0) },
   'teach4-pet': { run: async p => teach4Beat(p, 'build1', 'chk', 0) },
   'teach4-fix': { run: async p => teach4Beat(p, 'build1', 'chk', 1) },
@@ -608,6 +623,13 @@ const SCREENS = {
   'rally-garage2': { run: ev(() => { rlSave(); S.rally.spk = 900; S.rally.cups = { msprout: { best: 2, runs: 1 } }; S.rally.trails = { star: 1 }; S.rally.trail = 'star';
     rlGarage({ k: 'kit', id: 'fins' }); }) },
   'rally-race': { run: async p => { await p.evaluate(() => rlSave()); await p.evaluate(() => rlRace('meadow-0')); await p.waitForTimeout(4500); }, main: '.rl-btn', sheet: pauseSheet },
+  // HERO-RALLY-PLAY: a race finished off the podium (the road map with the mistakes, what each cost, how far ahead the podium was) and
+  // one won (the three stars' reasons: the podium, a clean race, the clock)
+  'rally-fail': { run: async p => { await p.evaluate(() => { rlSave(); rlRace('meadow-0'); }); await p.waitForTimeout(4500);
+    await p.evaluate(() => { const st = RL.st; st.np.mk.push([120, 'off'], [300, 'spin'], [520, 'wall']); Object.assign(st.np.loss, { off: 2.3, spin: 1.4, wall: .6 }); st.np.bumps = 3;
+      for (const c of st.cars) { c.d = st.fin + 50; c.fin = st.rt - 1; } st.P.d = st.fin - 20; }); await p.waitForTimeout(3500); } },
+  'rally-end': { run: async p => { await p.evaluate(() => { rlSave(); rlRace('meadow-0'); }); await p.waitForTimeout(4500);
+    await p.evaluate(() => { const st = RL.st; for (const c of st.cars) c.d = 0; st.P.d = st.fin - 20; }); await p.waitForTimeout(3500); } },
   'snack-menu': { run: ev(() => { snSave(); snMenu(); }) },
   'snack-day': { run: async p => { await p.evaluate(() => snSave()); await p.evaluate(() => snDay()); await p.waitForTimeout(2500); }, main: '.sn-fb, .sn-serve, .sn-undo', sheet: pauseSheet },
   'snack-shop': { run: ev(() => { snSave(); snShop('lettuce'); }) },

@@ -110,8 +110,10 @@ const LS = {
       const c = st.repair && LS.contrast(st, st.repair);
       if (c) it.unshift(c);
     } else if (B == 'name') {
+      // SMALL-FIX: a lesson resumed at Name it (LS.keep saves the beat, not st.ctx) has no Explore answer yet: Explore draws one, answered right
+      if (!Object.keys(st.ctx).length && L.exp) { st.exp = L.exp(r); Object.assign(st.ctx, (st.exp.react(lsRight(st.exp.q)) || {}).ctx); }
       const n = L.name(st.ctx, r);
-      it = [{m: 'say', html: n.html, lines: n.lines}].concat(n.also || []); // TEACH-5S: Spanish "say it with me" after the naming
+      it = [{m: 'say', html: n.html, lines: n.lines, snd: n.snd}].concat(n.also || []); // LETTER-SOUNDS: n.snd, a letter whose sound follows the lines // TEACH-5S: Spanish "say it with me" after the naming
     } else if (B == 'tog') it = [LS.togItem(st, [T.tog])];
     else if (B == 'chk') it = L.chk ? L.chk(st) : [LS.petItem(st)]; // TEACH-3: grades 3-5 have their own Check me (52i-bench35.js)
     else if (B == 'show') it = [0, 1].slice(st.post.length).map(k => { // fix179: a resumed Show asks only the items not yet answered
@@ -514,6 +516,7 @@ const LS = {
     }
     fit();
     LS.talk(lines, wake, it.m == 'say' ? it.lines[it.lines.length - 1] : (it.lines || []).filter(Boolean).join(' ') || q.say);
+    if (it.snd && LS.voice() && typeof letterSound == 'function') letterSound(it.snd, null, 1); // LETTER-SOUNDS: after the lines (the controls wake after it)
   },
   // the pet's answer drawn on the question, for Check me
   petWork(q, v) {

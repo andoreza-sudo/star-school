@@ -43,3 +43,8 @@
   .st7-story{padding-top:var(--s-2)}
   .st7-tip{margin:var(--s-2) auto}
 }
+/* LEARN-FIX-1: a story read to the end: its sticker on the end card, and a bookmark ribbon on its card on the shelf */
+.st7-pay{display:flex;flex-direction:column;align-items:center;gap:var(--s-2)}
+.st7-payt{margin:0;font-size:var(--fs-3);line-height:var(--lh-3);color:var(--ink)}
+.btn.st7-card{position:relative}
+.btn.st7-card.st7-bm::after{content:'';position:absolute;top:0;right:var(--s-3);width:18px;height:28px;background:var(--read);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}

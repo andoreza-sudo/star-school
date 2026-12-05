@@ -1,6 +1,9 @@
 /* ---------- hints ---------- */
 function rod(n,c,cls='',x=0){if(n<=0)return'';let s='';for(let i=0;i<n;i++)s+=`<i class="${i>=n-x?'x':''}"></i>`;return`<span class="rod ${cls}" style="--c:${c||PAL[(n-1)%10]}">${s}</span>`}
-function hintHTML(q){const h=q.hint;if(!h)return'';
+// LETTER-SOUNDS: hintLsnd(q), the answer of a one-letter Letter Sounds question, whose hint gets its letter sound's Hear it (12-speech.js)
+const hintLsnd=q=>q&&q.sk=='sound'&&q.kind=='choice'&&/^[a-z]$/.test(String(q.ans))?String(q.ans):'';
+function hintHTML(q){const h=hintHTML0(q),L=hintLsnd(q);return L&&typeof lsndBtn=='function'?h+lsndBtn(L):h}
+function hintHTML0(q){const h=q.hint;if(!h)return'';
   if(h.k=='text'){if(h.w)setTimeout(()=>say(h.w),150);return esc(h.s)} // R-01d: h.w (Pre-K and K bank items) is read aloud
   if(h.k=='steps')return hintSteps(q); // P2-08
   if(h.k=='say'){setTimeout(()=>say(h.w,null,h.lang,0,h.slow),150);return esc(h.s)} // h.slow (R-01s): replay slower
@@ -34,10 +37,8 @@ function hintSteps(q) {
   // prompt goes onto one line (the board shows the columns), older rows of the board hide, rows get tighter (39-steps.css)
   setTimeout(() => {
     const qa = $('.qarea');
-    if (qa && qa.querySelector('.hs') && !qa.classList.contains('hs-fold') && qa.scrollHeight > qa.clientHeight + 1) {
-      qa.classList.add('hs-fold');
-      fit();
-    }
+    const over = () => qa.scrollHeight > qa.clientHeight + 1;
+    if (qa && qa.querySelector('.hs')) for (const c of ['hs-fold', 'hs-fold2']) if (!qa.classList.contains(c) && over()) { qa.classList.add(c); fit(); }
   }, 0);
   setTimeout(() => say(s.say), 150);
   return `<div class="hs${lay}" data-hs="${at}"><span class="hs-pips" role="img" aria-label="Step ${at + 1} of ${n}">${pips}</span>`

@@ -425,7 +425,7 @@ function genSgSort() {
 // tenf: ten frames (VIZ.tenFrame)
 function genTenf(lv) {
   if (lv == 1) {
-    const n = R(0, 10), w = n == 0 ? 'Zero. The frame is empty.' : n > 5 ? 'Five on top. Then count on.' : 'Count the counters, one by one.';
+    const n = R(0, 10), w = n == 0 ? LWX.tenf0() : n > 5 ? 'Five on top. Then count on.' : 'Count the counters, one by one.';
     return pkQ({
       kind: 'num', ans: String(n), html: `<div class="pkq">${VIZ.tenFrame(n)}</div>${pkTxt('How many counters?')}${sgEq(SLOT)}`,
       say: 'How many counters?', hint: PK.hint(`<div class="pkhint">${VIZ.tenFrame(n, 10, { b: Math.max(0, n - 5) })}${pkTxt(w)}</div>`, w), label: `frame ${n}`,

@@ -1,7 +1,7 @@
 /* ---------- EN-PRAISE: recorded English encouragement (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js) ----------
    Every fixed praise / try-again / well-done line say() speaks -> [kind, [file per voice]]: the file is audio/en/<file>.ogg (xAI text to
    speech, English, speed 1, Opus 16 kbps mono). voices: [id, f|m] in the order of the files. kind: the grown-up clip kind that
-   replaces the line (cheer, oops, done) or "". Keys are esKey(text). 73 lines x 6 voices. */
+   replaces the line (cheer, oops, done) or "". Keys are esKey(text). 75 lines x 6 voices. */
 const EN_AUDIO={dir:"audio/en/",ext:".ogg",voices:[["eve","f"],["iris","f"],["luna","f"],["castor","m"],["lumen","m"],["sirius","m"]],lines:{
 "10 in a row!":["cheer",["8f63f58b7d86","ee97b30f292b","7c16449db125","28ee229eabc7","fb8809cfd958","bb7592e58bef"]],
 "3 in a row!":["cheer",["581898b89969","079fc0b02d1e","cd31eb825ef6","62652d9026a4","75c96b008d37","be940437db8a"]],
@@ -40,10 +40,10 @@ const EN_AUDIO={dir:"audio/en/",ext:".ogg",voices:[["eve","f"],["iris","f"],["lu
 "Perfect build! Three stars!":["done",["b87f505c089f","4bd18b4cc66f","12dd0a461c70","a967b9aba711","97a0aa04fa84","c59005934f02"]],
 "Perfect!":["done",["2af2a41717ba","38c20e16aa8b","a7db3d25386c","fc505a95b281","dfafe515ec56","dadc8783185f"]],
 "So close! Try again!":["oops",["9daa4247ea2b","f46ca373852f","7a69754f6dfa","be65687412e6","e4e1c1089113","11755cc0753f"]],
-"So smart!":["cheer",["92658f8ca410","53e8f32fb3ee","be8812f9472c","3440d56456a6","e8670407a956","04d447d07470"]],
 "Solved!":["done",["269824ff1d2e","990190f4e91b","86fe3a21708e","4225ef578204","aa31b996e1cc","fa31502ce35d"]],
 "Splash! Go faster to jump!":["oops",["e5631b5684d8","c4f874110ca9","8739a2531c7f","8808fc4dd25f","d2f54c9d019f","75e9abd433f8"]],
 "Super!":["cheer",["34e4c776f354","638cf9d9aed7","ef3f812e6b95","71fff270ce36","73b3f6ea6289","4d1a2fee8772"]],
+"That one was tricky, and you stuck with it.":["cheer",["879658001b57","2863c625a70d","a836f35d819f","256bc1b3515b","fc9df5ab7aef","a6c61f1f9522"]],
 "The picture matches!":["",["a5e481d13b09","6d6023165c05","77724afe60d3","c2ee9afb01e5","891b1d4f2892","cf27e8b3eb53"]],
 "Three stars! Amazing!":["done",["fe3f66505237","899b7a3bc7b4","fc45c8912ede","aaba03ce9fa4","41eece71a739","619c2922870b"]],
 "Try again!":["oops",["a31a53cff769","e433420a16b9","e25cd5ab2b9a","be158ed8dabf","36c835c1c6a0","be3316a3450b"]],
@@ -60,6 +60,7 @@ const EN_AUDIO={dir:"audio/en/",ext:".ogg",voices:[["eve","f"],["iris","f"],["lu
 "You did it! Every row, column and box has every animal.":["",["c3be59d80f19","4502c1f958df","66b22dc4e8bf","06d912989e12","1e0031f25e2a","d0561b2757e1"]],
 "You filled the whole shape!":["",["ccd13a373d59","7ae7c2673a99","149476d13503","ca475710ca09","2a3a7a734d14","d52fe49dffc0"]],
 "You finished the race! Well done!":["done",["7462611b7aa6","2ea012c58865","3134f43585bc","994c4c630dd4","00de397a638a","631c308d13d6"]],
+"You fixed it! Mistakes help us learn.":["cheer",["fa094721b91c","f101af93facc","18147be2909c","c5458e3ab475","62dfa5f94882","d7eae13e8d65"]],
 "You found every word!":["",["1abe49447e6c","30a197c0badc","974c0987f00c","b1cf09e6fb19","78e0685376ef","56a89b316dfc"]],
 "You got 1 star!":["done",["d7867d06a738","a8e7688eac5e","1ecbbb4412a3","81ad3cfa2189","8bd3a4d9f4ad","ebd9059e9140"]],
 "You got 10 stars!":["done",["f88a46c12d48","f2dd06f68699","ce059dda811b","50f864d305b2","01872551f3d8","93ed4945eec1"]],
@@ -75,4 +76,5 @@ const EN_AUDIO={dir:"audio/en/",ext:".ogg",voices:[["eve","f"],["iris","f"],["lu
 "You made it!":["done",["7239659ec5af","0aa03c1f8f4d","1196bd400035","fe48d2f156dd","26ec623cc688","65c7b0d5cf74"]],
 "You solved it!":["done",["0c157e981e6d","f15f123356a4","44623861359f","e2fc98df9f1c","f99f5f68089e","896dd2e44875"]],
 "You unlocked the next stop!":["done",["12799efae251","fd14d54c364e","83632da7369c","8a54aeebf3d8","17bbbfbf4e9c","74d0961c29bb"]],
+"You worked that out!":["cheer",["a1d596dbf79a","d4f1c9327358","1be6a1b46211","7d47339f0594","cc050f2ca91e","75f0c8e2361a"]],
 "Your egg hatched!":["",["d1eb8c543fe1","e1b213f3956b","fbd9982eed3f","7dcd97947153","7dc80008220d","6e10cae42b8e"]]}};

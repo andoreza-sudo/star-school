@@ -2,7 +2,7 @@ import base64, json, os, re, sys
 # Build: python3 tools/build.py   (run from anywhere; writes index.html, bt/games/data.<VER>.js, sw.js, manifest.json, icons to the repo root)
 # (BRAND, v193: the icons are copied from docs/brand/icons/, drawn by tools/brand-icons.js; the build no longer needs Pillow)
 # Bump VER on every release so tablets pick up the update.
-VER = 'v216'
+VER = 'v219'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = ROOT
 F = os.path.join(ROOT, 'tools', 'fonts', 'andika-latin-%s-normal.woff2')
@@ -251,7 +251,7 @@ PARTS = [
     ('gen2', r'(35-gen-math-upper|36-gen-phonics|37-bank|37-comp|39b-steps|49b-kinds2|51b-checkin)\.js|(37b-kinds-c|51b-checkin)\.css'),  # A11c: question generators, part 2 (35 is the big one); KINDS2: the sort and mark kinds; CHECK-IN: check-ins and stop badges
     ('bt', r'\d+-bt-[\w-]+\.(js|css)|d-(puz-[a-z]+|riddles|memory|words-bt)\.js'),  # Brain Teaser puzzle types NN-bt-*.js and NN-bt-*.css (74-teasers.js, the framework, stays); TRIM-START (v196): and the src/data files only those types read (PUZ, RIDDLES, MEMW, BTW, 130 KB, read only inside functions), off the start-up path
     ('games', r'(60-gl|62-hill|62b-hill-gl|64-gtimer|66-colornum|68-lowpoly|70-art|72-shapes|59-game-hub|59b-fx)\.js|(40-games-room|48-game-hub|61-hill)\.css'),  # the Game Room: hub (P4-16) and the first games (G-02b moved Star Rally to games2, G-RALLY2 to rally, G-BB2 Block Builder to games3); GL-01: the shared WebGL layer and Hill Climb's 3D look; ROOM-CSS (v204): 40-games-room.css, the Game Room's own rules once in 40-games.css (index.html)
-    ('rally', r'(63-game-race|63b-rally-gl|63c-rally-hero)\.js|49-game-race\.css'),  # G-RALLY2: Star Rally on its own (games2 had passed its 400 KB warning); loads after games, before games2; GL-02: its 3D look (on games' GLX)
+    ('rally', r'(63-game-race|63b-rally-gl|63c-rally-hero|63d-rally-play)\.js|49-game-race\.css'),  # G-RALLY2: Star Rally on its own (games2 had passed its 400 KB warning); loads after games, before games2; GL-02: its 3D look (on games' GLX)
     ('games2', r'(?!60-game-blocks)\d+-game-[\w-]+\.(js|css)|59c-fx2\.js'),  # G-04a: every newer Game Room game NN-game-*.js / .css (Snack Stand, Sky Hop ...); GFX-JUICE: the juice kit v2 (games is near its 400 KB warning; the Game Room loads its parts together)
     ('games3', r'(60-blocks|61-bb-gl|61b-bb-hero|61c-bb-animals|61d-bb-play)\.js|60-game-blocks\.css'),  # G-BB2: Block Builder and its WebGL renderer (games was over its 400 KB warning); HERO-BB: 61b-bb-hero.js, its living world (sky, sea and shore, dust, the pet); HERO2: 61c-bb-animals.js, the animals as small models; HERO-BB-PLAY: 61d-bb-play.js, the challenges (build, test with Go!, stars by skill)
     ('petrig', r'59c-petrig\.js'),  # GFX-PET: the pet rig every Game Room game draws the child's pet with (PETRIG: parts, poses, faces), its own small part loaded with the Game Room (GAME_PARTS): games was 19 KB under its 400 KB warning
@@ -362,7 +362,8 @@ json.dump({"name": "Whistlestop", "short_name": "Whistlestop", "start_url": "./"
 # TEACH-4: and the pet's recorded teacher lines, audio/teach/*.ogg (tools/en-audio.js; src/data/d-teach-audio.js), the same way and cache.
 # REC-198: and the recorded stories of STORIES-7, audio/story/*.ogg (tools/en-audio.js --story; src/data/d-story-audio.js), the same way and cache.
 # REC-WHY: and the recorded Discover lines, audio/disc/*.ogg (tools/en-audio.js --disc; src/data/d-disc-audio.js), the same way and cache.
-AUDIO = [d + '/' + n for d in ('es', 'en', 'teach', 'story', 'disc') if os.path.isdir(os.path.join(ROOT, 'audio', d))
+# LETTER-SOUNDS: and the 26 owner-approved letter sounds, audio/letters/*.ogg (tools/letter-audio.js; src/data/d-letter-audio.js), the same way and cache.
+AUDIO = [d + '/' + n for d in ('es', 'en', 'teach', 'story', 'disc', 'letters') if os.path.isdir(os.path.join(ROOT, 'audio', d))
          for n in sorted(os.listdir(os.path.join(ROOT, 'audio', d))) if n.endswith('.ogg')]
 AUDIO_BYTES = sum(os.path.getsize(os.path.join(ROOT, 'audio', n)) for n in AUDIO)
 # Service worker. Cache name and precache list carry VER, so one release's index.html, part files and data file are cached and replaced together.
@@ -400,7 +401,7 @@ const fillAudio=()=>filling||(filling=caches.open(A).then(async c=>{const have=n
 self.addEventListener('message',e=>{if(e.data==='audio')e.waitUntil(fillAudio());if(e.data==='hush')hushT=Date.now()+HUSH_MS});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
  const rg=e.request.headers.get('range');
- if(rg&&/\\/audio\\/e[ns]\\/|\\/audio\\/teach\\/|\\/audio\\/story\\/|\\/audio\\/disc\\//.test(e.request.url)){e.respondWith(caches.match(e.request.url,{ignoreSearch:true}).then(r=>r?r.arrayBuffer().then(b=>{const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[],n=b.byteLength,s=m[1]?+m[1]:0,t=m[2]?Math.min(+m[2],n-1):n-1;
+ if(rg&&/\\/audio\\/e[ns]\\/|\\/audio\\/teach\\/|\\/audio\\/story\\/|\\/audio\\/disc\\/|\\/audio\\/letters\\//.test(e.request.url)){e.respondWith(caches.match(e.request.url,{ignoreSearch:true}).then(r=>r?r.arrayBuffer().then(b=>{const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[],n=b.byteLength,s=m[1]?+m[1]:0,t=m[2]?Math.min(+m[2],n-1):n-1;
   return new Response(b.slice(s,t+1),{status:206,headers:{'Content-Type':r.headers.get('Content-Type')||'audio/ogg','Content-Range':'bytes '+s+'-'+t+'/'+n,'Content-Length':String(t-s+1)}})}):onDemand(e.request)));return}
  if(e.request.mode==='navigate'&&!/\\/(index\\.html)?$/.test(new URL(e.request.url).pathname)){const net=fetch(e.request),own=()=>caches.match(e.request,{ignoreSearch:true});e.waitUntil(net.catch(()=>{}));
   e.respondWith(new Promise(ok=>{let done=0;const fin=r=>{if(!done&&r){done=1;ok(r)}},t=setTimeout(()=>own().then(fin),NAV_MS);
@@ -419,4 +420,4 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
 for f in ('privacy.html', 'icon-192.png'):
     shutil.copyfile(os.path.join(ROOT, f), os.path.join(ROOT, 'site', f))
 print(os.listdir(OUT), os.path.getsize(OUT + '/index.html'), [os.path.getsize(OUT + '/' + f) for f in FILES])
-print('audio (ES-AUDIO, EN-PRAISE, TEACH-4, REC-198 and REC-WHY, not loaded at start, precached by sw.js): %d files, %d bytes (budget: tools/test.js AUDIO_FAIL)' % (len(AUDIO), AUDIO_BYTES))
+print('audio (ES-AUDIO, EN-PRAISE, TEACH-4, REC-198, REC-WHY and LETTER-SOUNDS, not loaded at start, precached by sw.js): %d files, %d bytes (budget: tools/test.js AUDIO_FAIL)' % (len(AUDIO), AUDIO_BYTES))

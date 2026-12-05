@@ -25,12 +25,13 @@
 @media (orientation:landscape){.bctx-b{max-height:44vh}}
 @media (max-height:520px){.bctx-b{max-height:36vh}.bctx-h{min-height:var(--tap);padding-top:0;padding-bottom:0}}
 
-/* passage questions (P2-25): the choices sit under the passage panel, so they are compact and the question line stays on screen */
+/* passage questions (P2-25): compact choices under the panel */
 .choices.bpass{gap:var(--s-2)}
+.bctx~.prompt .bq{font-size:max(.55em,var(--fs-3))} /* SMALL-FIX: never under 18 px; fit0 shrinks the panel */
 .choices.wide.bpass .choice.ch{font-size:clamp(20px,3.7vh,22px);padding:6px var(--s-3);min-height:var(--tap);line-height:1.2}
 .choices.bpass:not(.wide) .choice.ch{font-size:clamp(20px,3.2vh,28px);padding:8px var(--s-3);min-height:var(--tap);line-height:1.2} /* short answers (2 x 2 tiles) are compact too (P2-26) */
 @media (orientation:portrait) and (max-height:900px){.bctx-b{max-height:24vh}}
-/* long passages (P2-29, over 700 characters: grade 4 and up): on a tall phone the panel takes less so the question line and four choices stay on screen */
+/* long passages (P2-29, over 700 characters): on a tall phone the panel takes less */
 @media (orientation:portrait) and (max-height:900px){
   .bctx.long .bctx-b{max-height:19vh}.bctx.long .bctx-say{margin-bottom:var(--s-1)}
   .qs .qarea:has(.bctx.long){padding-top:var(--s-3);padding-bottom:var(--s-3);gap:var(--s-2)}
@@ -59,7 +60,10 @@
 .choices.pics.bpics .choice.ch{font-size:clamp(40px,7vh,60px);padding:var(--s-2);min-height:var(--tap-pk)}
 .choices.pics.bpics .ch .pcap small{font-size:max(.3em,var(--fs-2));color:var(--ink-2);white-space:normal;overflow-wrap:anywhere;margin-top:2px}
 .bgrid{margin-bottom:0}
-/* on a phone the one-per-row answers of Discover are a little more compact, so a long question, its hint and four answers fit */
+/* LEARN-FIX-1: "Tap the sentence that proves it": four sentences as choices, compact (on a phone, SMALL-FIX: 18 px) */
+.choices.wide.bproof .choice.ch{font-size:clamp(18px,2.8vh,22px)}
+/* on a phone Discover's one-per-row answers are more compact, so a long question, its hint and four answers fit */
 @media (orientation:portrait) and (max-height:900px){
   .qs.s-disc .choices.wide .choice.ch{font-size:clamp(18px,2.9vh,24px);padding:6px var(--s-6);min-height:var(--tap);line-height:1.2}
+  .choices.wide.bproof .choice.ch{font-size:18px;padding:4px var(--s-3)}
 }

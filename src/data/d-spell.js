@@ -393,7 +393,7 @@ guarantee|The shop will guarantee the repair.
 reference|Use a dictionary for reference.
 relevant|Keep your answer relevant to the question.
 responsible|I am responsible for feeding the dog.
-sandwich|She packed a ham sandwich.
+sandwich|She packed a cheese sandwich.
 secretary|The secretary answered the phone.
 silhouette|We saw a silhouette against the wall.
 suppose|I suppose you are right.
@@ -412,7 +412,8 @@ yacht|The yacht sailed past the island.`
 const SPELL_CACHE={};
 // [[word, sentence], ...] of a level, parsed once
 function spellList(lv){
-  if(!SPELL_CACHE[lv])SPELL_CACHE[lv]=String(SPELL_WORDS[lv]||'').split('\n').map(l=>l.split('|'));
+  if(!SPELL_CACHE[lv])SPELL_CACHE[lv]=String(SPELL_WORDS[lv]||'').split('\n').map(l=>l.split('|'))
+    .map(w=>LEARN_W1&&lv==5&&w[0]=='would'?LW1.spell5.slice():w); // LEARN-FIX-1: "would" is a level 4 word too; level 5 gets another homophone
   return SPELL_CACHE[lv];
 }
 // A picture for words the reading lists already have an emoji for; picFor swaps in the drawing when one exists

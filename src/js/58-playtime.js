@@ -20,6 +20,13 @@ function ptGate(){const c=ptCfg(),p=pt(),need=c.need*60,open=p.open===today();
   return{need,done:Math.min(done,need),more:Math.max(0,need-done),open,locked:done<need&&!open}}
 function ptLeft(){const p=pt(),c=ptCfg();if(c.pause||ptGate().locked)return 0;const cap=c.max?c.max*60-p.used:1e9;return Math.max(0,Math.min(p.bank,cap))}
 function ptEarn(sec){pt().bank+=sec;save()}
+/* LEARN-FIX-1: a story read to the end (the questions answered, 52x-story7.js) pays STORY_PAY seconds of game time and a sticker once
+   per story a day (S.day.st7: the ids paid today) and puts a bookmark on its shelf card (S.st7bm {id: 1}, kept). The stories themselves never
+   write the save; they call this. Returns the award ({s, isNew}) or null (already paid today). */
+const STORY_PAY=60;
+function storyPay(id){try{id=String(id);const d=day(),r=Array.isArray(d.st7)?d.st7:(d.st7=[]);
+  const bm=S.st7bm&&typeof S.st7bm=='object'&&!Array.isArray(S.st7bm)?S.st7bm:(S.st7bm={});bm[id]=1;
+  if(r.includes(id)){save();return null}r.push(id);ptEarn(STORY_PAY);const a=award();save();return a}catch(e){logErr('story reward: '+e.message);return null}}
 /* RC-1 (owner): a grown-up gives (+) or takes away (-) game time in Grown-ups. It goes straight into the bank, never below 0. It is not
    learning: the activity log keeps it apart (ACT.gift, the report card's "from a grown-up" line), so "learn first" does not count it;
    the daily max still caps how much is played. S.pt.gift holds what was given since Home last said so ("A grown-up gave you ...").

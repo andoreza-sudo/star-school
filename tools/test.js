@@ -272,8 +272,10 @@ run('migrations: fixtures, backups, corrupt and newer saves',()=>{
   if(!(S.maps.math.add1===2&&S.maps.math.cnt1===1&&S.maps.read.sight1===3&&S.maps.read.build1===2))bad('legacy-single-map: map progress '+JSON.stringify(S.maps));
   // maps keyed by index become keyed by stop id
   reset(fx('legacy-index-maps'));
-  const mn=NODES.math.filter(n=>n.wid=='m_meadow'&&n.sk!='boss'); // index 0, 1, 2 of the v42 map are the first stops of Number Meadow
-  if(!(S.maps.math[nid(mn[0])]===2&&S.maps.math[nid(mn[1])]===3&&S.maps.math[nid(mn[2])]===1&&S.maps.read.sound1===1))bad('legacy-index-maps: re-keyed '+JSON.stringify(S.maps.math));
+  // owner decision 2026-12-04: learning review phase 1: index 0, 1, 2 of the v42 map are add1 cnt1 eo1 (MAP_V42); eo1 has left Number Meadow, so the
+  // ids come from the frozen v42 table and no longer from today's meadow
+  const mn=v42Stops('math').slice(0,3);
+  if(!(S.maps.math[mn[0]]===2&&S.maps.math[mn[1]]===3&&S.maps.math[mn[2]]===1&&S.maps.read.sound1===1))bad('legacy-index-maps: re-keyed '+JSON.stringify(S.maps.math));
   // empty save: new, at the latest version, nothing to back up
   reset(null);
   if(S.v!==LATEST||S.stars!==0||S.coins!==0||!S.maps.math)bad('empty save wrong');
@@ -935,8 +937,13 @@ run('worlds: ids, grade tags, migration 3 keeps every star, gating, inserted wor
     });
     // MAP_V42 (migrations read it, never today's maps): every v42 world and stop still exists in today's maps, in the same relative order
     // (worlds may be inserted before, between and after; stops may be added inside a world). Ids never change meaning.
+    // owner decision 2026-12-04: learning review phase 1. Even or Odd (eo1) moved from Number Meadow (K) to Space Station (grade 2, 2.OA.3),
+    // and Even/Odd to 99 (eo2) with it from Ocean Reef (grade 1), right after it, so the two stay in order; their ids and stars are unchanged,
+    // so they are checked in their new world instead. MOVED lists the only stops allowed to change world.
+    const MOVED={math:{eo1:'m_space',eo2:'m_space'}};
     for(const p in MAP_V42){
       let lastW=-1;
+      for(const[sid,wid]of Object.entries(MOVED[p]||{}))if(!NODES[p].some(n=>n.wid==wid&&n.sk!='boss'&&nid(n)==sid))bad('MAP_V42 '+p+': moved stop '+sid+' is not in '+wid);
       MAP_V42[p].forEach(([id,stops],k)=>{
         const wi=PATHS[p].worlds.findIndex(x=>x.id==id);
         if(wi<0){bad('MAP_V42 '+p+' '+k+': world '+id+' is gone');return}
@@ -945,6 +952,7 @@ run('worlds: ids, grade tags, migration 3 keeps every star, gating, inserted wor
         const now=NODES[p].filter(n=>n.wi==wi&&n.sk!='boss').map(nid);
         let at=-1;
         for(const sid of stops.split(' ')){
+          if((MOVED[p]||{})[sid])continue;
           const j=now.indexOf(sid);
           if(j<0)bad('MAP_V42 '+p+' '+id+': stop '+sid+' is gone');
           else if(j<=at)bad('MAP_V42 '+p+' '+id+': stop '+sid+' is out of its v42 order');
@@ -978,13 +986,16 @@ run('worlds: ids, grade tags, migration 3 keeps every star, gating, inserted wor
         if(JSON.stringify(was)!==JSON.stringify(now))bad(name+' '+p+': stars '+JSON.stringify(was)+' -> '+JSON.stringify(now));
         // a v42 stop that now sits right behind a stop added later (sound3 before the boss) waits for that new stop: not a lock bug
         const V=new Set(E.map(e=>e.i)),behindNew=E.map(e=>{const j=e.i-1;return j>=0&&!V.has(j)&&NODES[p][j].wi==NODES[p][e.i].wi&&!passed(p,j)});
-        const wo=oldOpen(was,S.unlockAll).map((o,i)=>o&&!behindNew[i]),no=E.map((e,i)=>unlocked(p,e.i)&&!behindNew[i]);
+        // owner decision 2026-12-04: learning review phase 1: a moved stop (MOVED: eo1, now in a 2nd grade world) follows its new world's locks
+        const mv=E.map(e=>!!(MOVED[p]||{})[e.old]);
+        const wo=oldOpen(was,S.unlockAll).map((o,i)=>o&&!behindNew[i]&&!mv[i]),no=E.map((e,i)=>unlocked(p,e.i)&&!behindNew[i]&&!mv[i]);
         // maxed and fresh look exactly the same. Legacy saves (stops skipped by the old single map) and midway (P1-06 infers grade 1, which opens the grade-1 worlds) may open more, never less.
         if(name.startsWith('legacy')||name=='midway'?wo.some((o,i)=>o&&!no[i]):JSON.stringify(wo)!==JSON.stringify(no))bad(name+' '+p+': locks changed');
         {const oc=E[oldCur(was)].i,nc=curNode(p),addedHere=!V.has(nc)&&nc<oc&&MAP_V42[p].some(w=>w[0]==NODES[p][nc].wid), // a stop added later to a v42 world, just before the old one
           frontier=was.every(x=>x>0)&&!MAP_V42[p].some(w=>w[0]==NODES[p][nc].wid), // every v42 stop passed: the map may open on a world added since
           pristine=was.every(x=>!x)&&nc===WR[p][startWorld(p)][0]; // no stop passed yet: the map opens on the first stop of the start world (P2-02: Shape Garden is the first K world)
-        if(oc!==nc&&!addedHere&&!frontier&&!pristine)bad(name+' '+p+': current stop '+oc+' -> '+nc)}
+        const moved=(MOVED[p]||{})[E[oldCur(was)].old]; // owner decision 2026-12-04: learning review phase 1 (a child whose next v42 stop was eo1 or eo2 now goes on in their world)
+        if(oc!==nc&&!addedHere&&!frontier&&!pristine&&!moved)bad(name+' '+p+': current stop '+oc+' -> '+nc)}
       }
     }
     load(fx('midway'));
@@ -1951,8 +1962,10 @@ run('spelling P2-19: word data, 3000 questions per level, visible clue, hints, m
     for(let lv=1;lv<=7;lv++)if(JSON.stringify(genQ('spell',lv,77))!==JSON.stringify(genQ('spell',lv,77)))bad('level '+lv+' is not reproducible');
     // homophone pairs sit at level 5 with different sentences
     const l5=Object.fromEntries(spellList(5));
-    for(const [a,b] of [['their','there'],['hear','here'],['to','too'],['see','sea'],['by','buy'],['week','weak'],['tail','tale'],['new','knew'],['wood','would']])
+    for(const [a,b] of [['their','there'],['hear','here'],['to','too'],['see','sea'],['by','buy'],['week','weak'],['tail','tale'],['new','knew']])
       if(!l5[a]||!l5[b]||l5[a]===l5[b])bad('homophone pair '+a+'/'+b+' missing or same sentence');
+    // owner decision 2026-12-04 (learning words approved): level 5 has "hour" in place of "would" (a level 4 word too); wood stays
+    if(!l5.wood||l5.would||l5.hour!==LW1.spell5[1])bad('level 5: wood and hour wanted, would only at level 4');
     // map: spell 1 to 7 each once on the reading path, in the worlds CURRICULUM section 2.2 names
     const rd=NODES.read.filter(n=>n.sk=='spell').map(n=>n.lv+'@'+n.wid).join(' ');
     if(rd!=='1@r_candy 2@r_reef 3@r_space 4@r_summit 5@r_library 6@r_island 7@r_legend')bad('spell stops: '+rd);
@@ -3364,7 +3377,8 @@ run('Clock Tower (P2-03): CURRICULUM M-1 levels, answers by rule, 3,000 samples 
     }
     for(const [sk,max] of [['pv',1],['meas',2],['data',1],['frac',1],['add',6],['shape',4]])if(!SK[sk]||SK[sk].max<max||SK[sk].area!=='math')b('skill '+sk+' max '+(SK[sk]&&SK[sk].max));
     // existing stops keep their ids and order inside their worlds
-    const was={m_candy:'add2 big1 cnt2 cmp1 miss2 sub2 story2',m_reef:'add3 time1 big2 coins1 eo2 cmp2 time2 sub3 story3'};
+    // owner decision 2026-12-04: learning review phase 1: eo2 left Ocean Reef for Space Station (with eo1, 2.OA.3)
+    const was={m_candy:'add2 big1 cnt2 cmp1 miss2 sub2 story2',m_reef:'add3 time1 big2 coins1 cmp2 time2 sub3 story3'};
     for(const id in was){const now=NODES.math.filter(n=>n.wid==id&&n.sk!='boss').map(nid).join(' ');if(now!==was[id])b(id+' changed: '+now)}
     // 2. generators: every level, hint, say, label, answer by rule
     const spy={pg:null,cut:[]},oPg=VIZ.pictograph,oCut=CT.cut;
@@ -3853,7 +3867,7 @@ run('Treasure Bay (P2-04): CURRICULUM M-2 levels, old levels unchanged, answers 
     }
     for(const [sk,max] of [['pv',3],['big',5],['sub',5],['time',4],['coins',5],['meas',3],['data',2],['arr',2],['cnt',5],['story',5],['pat',3]])
       if(!SK[sk]||SK[sk].max<max||SK[sk].area!=='math')b('skill '+sk+' max '+(SK[sk]&&SK[sk].max));
-    const was={m_space:'big3 mult1 coins2 cnt3 sub4 time3 big4 mult2 cmp3 coins3'};
+    const was={m_space:'big3 mult1 coins2 cnt3 eo1 eo2 sub4 time3 big4 mult2 cmp3 coins3'}; // owner decision 2026-12-04: learning review phase 1 (both even/odd stops moved here, 2.OA.3)
     for(const id in was){const now=NODES.math.filter(n=>n.wid==id&&n.sk!='boss').map(nid).join(' ');if(now!==was[id])b(id+' changed: '+now)}
     // 2. old levels give exactly what they gave before (the same seed gives the same question through the new dispatchers)
     {const old={pv:{1:genPv1},big:{1:genBig,2:genBig,3:genBig,4:genBig},sub:{1:genSub,2:genSub,3:genSub,4:genSub},time:{1:genTime,2:genTime,3:genTime},
@@ -5023,7 +5037,7 @@ run('comprehension P2-25: passages validate, 2nd grade reading level, every answ
       titles.forEach((t,k)=>{
         const part=rd.slice(k*5,k*5+5),src=COMP.find(c=>c.title==t);
         if(!part.every(q=>q.ctx.title==t))b('round: questions of "'+t+'" are not in a block');
-        if(part.map(q=>q.label).join('|')!==src.qs.map((q,j)=>t+' #'+(j+1)+' '+q.t).join('|'))b('round: questions of "'+t+'" not in order');
+        /* owner decision 2026-12-04 (learning words approved): a proof question (LEARN_W1) stands in place of its question */if(part.map(q=>q.label.replace(/ proof$/,'')).join('|')!==src.qs.map((q,j)=>t+' #'+(j+1)+(/ proof$/.test(part[j].label)?'':' '+q.t)).join('|'))b('round: questions of "'+t+'" not in order');
       });
       if(!rd.every(q=>q.sk=='comp'&&q.lv==3&&q.seed===rd[0].seed))b('round: questions not stamped');
     }
@@ -5415,7 +5429,8 @@ run('vocabulary P2-23: levels 6-10 bank validates, one right answer per item, 30
   const fx=n=>fs.readFileSync(path.join(__dirname,'fixtures',n+'.json'),'utf8');
   const serrs=[],bad=m=>serrs.push(m);
   const body=function(){
-    const want={6:95,7:47,8:59,9:62,10:64},LV=[6,7,8,9,10],KINDS=['simile','metaphor','personification','idiom'];
+    // owner decision 2026-12-04: learning review phase 1: level 6 gains 2 homophone items at the end (off until LEARN_W1); wish/which are marked off
+    const want={6:97,7:47,8:59,9:62,10:64},LV=[6,7,8,9,10],KINDS=['simile','metaphor','personification','idiom'];
     if(!SK.vocab||SK.vocab.max!==10||SK.vocab.bank!=='vocab'||SK.vocab.area!=='read')bad('SK.vocab is wrong');
     for(const m of bankProblems('vocab',{levels:[1,2,3,4,5,6,7,8,9,10],min:40}))bad(m);
     const items=BANK.vocab;
@@ -5832,7 +5847,7 @@ run('passages grade 4 P2-27',()=>{
         titles.forEach((t,k)=>{
           const part=rd.slice(k*5,k*5+5),src=COMP.find(c=>c.title==t);
           if(!part.every(q=>q.ctx.title==t))b('round: questions of "'+t+'" are not in a block');
-          if(part.map(q=>q.label).join('|')!==src.qs.map((q,j)=>t+' #'+(j+1)+' '+q.t).join('|'))b('round: questions of "'+t+'" not in order');
+          /* owner decision 2026-12-04 (learning words approved): a proof question (LEARN_W1) stands in place of its question */if(part.map(q=>q.label.replace(/ proof$/,'')).join('|')!==src.qs.map((q,j)=>t+' #'+(j+1)+(/ proof$/.test(part[j].label)?'':' '+q.t)).join('|'))b('round: questions of "'+t+'" not in order');
         });
         if(!rd.every(q=>q.sk==sk&&q.lv==lv&&q.seed===rd[0].seed))b('round: questions not stamped');
       }
@@ -7451,7 +7466,7 @@ run('Volcano Lab P2-11: stops in CURRICULUM order, 3,000 samples per new level w
     if(!tallies.pv6['÷']||!tallies.pv6['×'])add('pv6 needs both × and ÷');
     inr(frac('dbig4','rem'),.4,.6,'dbig4 remainder share');if(!tallies.dbig4.len3||!tallies.dbig4.len4)add('dbig4 needs 3- and 4-digit dividends');
     inr(frac('dec3','+'),.4,.6,'dec3 add share');inr(frac('dec3','ragged'),.6,.95,'dec3 ragged share');if(!(tallies.dec3.whole>30))add('dec3 never mixes a whole number');
-    inr(frac('dec4','decwhole'),.4,.6,'dec4 decimal x whole');inr(frac('dec4','decdec'),.4,.6,'dec4 decimal x decimal');if(!tallies.dec4.tt||!tallies.dec4.th)add('dec4 needs tenths x tenths and tenths x hundredths');
+    inr(frac('dec4','decwhole'),.4,.6,'dec4 decimal x whole');inr(frac('dec4','decdec'),.4,.6,'dec4 decimal x decimal');if(!tallies.dec4.tt||tallies.dec4.th)add('dec4 needs tenths x tenths and no tenths x hundredths'); // owner decision 2026-12-04: learning review phase 1: grade 5 decimal products go only to hundredths (5.NBT.7), so tenths x hundredths is gone
     for(const f of ['exact','whole','tenths'])if(!(tallies.dec5[f]>N*.15))add('dec5 '+f+' rare');
     for(const f of ['whole number','tenth','hundredth'])inr(frac('round4',f),.25,.42,'round4 '+f);
     if(!(tallies.round4.five>N*.08))add('round4 rarely has a 5 just right of the place');
@@ -10037,7 +10052,8 @@ run('Sky City P2-13: stops in CURRICULUM order, 3,000 samples per new level with
             tally('unit');if((tot/n)%10==5)tally('unit-odd5');
           }else if(m=L.match(/^ratio2 rate (\d+) (\d+) (miles|pages|laps|words)$/)){
             const tot=+m[1],n=+m[2];
-            if(n<2||n>8||tot%n!==0)add(W+'operands '+L);
+            // owner decision 2026-12-04: learning review phase 1: laps are 1 to 3 a minute over 4 to 12 minutes (a real runner's pace)
+            if(n<2||n>(m[3]=='laps'?12:8)||tot%n!==0||m[3]=='laps'&&(n<4||tot/n>3))add(W+'operands '+L);
             if(!t.includes(tot+' '+m[3])||!t.includes(' '+n+' '))add(W+'text '+t);
             if(a!==String(tot/n)||q.pad)add(W+L+' -> '+a);
             tally('rate');
@@ -17257,8 +17273,9 @@ run('math words WORDS-MATH',()=>{
      eq(genQ('mfact',1,12).ansSay,'1 row of 6','mfact 1 seed 12');eq(genQ('dec',1,24).ansSay,'1 tenth','dec 1 seed 24');
      eq(genQ('int',2,13).hint.s,'−1 is 1 step from 0. Its opposite is 1 step from 0 on the other side.','int 2 seed 13');
      eq(Object.values(genQ('pv',1,46).why)[0],'10 is 1 ten. The 4 goes in the ones place.','pv 1 seed 46');
-     eq(Object.values(k2WhyAdd({label:'190 + 15 = ?'})||{})[0],'9 tens + 1 ten is 10 tens. Write the 0 and carry 1 hundred.','W22');
-     eq(Object.values(k2WhyAdd({label:'180 + 75 = ?'})||{})[0],'8 + 7 tens is 15 tens. Write the 5 and carry 1 hundred.','W22: no 1, as before')}
+     // owner decision 2026-12-04 (learning words approved): "trade" for "carry" (up to 2nd grade: the tests' child is in K)
+     eq(Object.values(k2WhyAdd({label:'190 + 15 = ?'})||{})[0],'9 tens + 1 ten is 10 tens. Write the 0. Trade 10 tens for 1 hundred.','W22');
+     eq(Object.values(k2WhyAdd({label:'180 + 75 = ?'})||{})[0],'8 + 7 tens is 15 tens. Write the 5. Trade 10 tens for 1 hundred.','W22: no 1, as before')}
     // W23, W24: lesson questions, their lines, the pet's answer; the filler's rule
     eq(lsFill('Put in {n} counters with me.',{n:1}),'Put in 1 counter with me.','lsFill');eq(lsFill('Put in {n} counters with me.',{n:2}),'Put in 2 counters with me.','lsFill 2');
     eq(lsFill('The path needs {n} rocks. Put them in the frame.',{n:1}),'The path needs 1 rock. Put them in the frame.','lsFill rocks');
@@ -17491,12 +17508,17 @@ run('reading review fixes R-01r',()=>{
     // RELC-WORDS (owner, 2026-11-28) set three again: sent3 (R3 "My hat is on the bed.", was f0054eae04f3), vocab4 (R1 "___ fair means
     // not fair." and its spoken line, was 7b71ef3d8a97), vocab10 (R2 the analogies said in words, R4 the LEAST tiredness item off, R5,
     // was c440a0af5eb4); with the bea0dcd text of d-vocab.js and 32-gen-read.js this check gives the old hashes again.
-    const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:b69941486ec1 comp1:1fb0940c60e3 '+
+    // owner decision 2026-12-04: learning review phase 1 (LEARN-FIX-1) set three again: sound2 (no c offered beside s or x: only the choices
+    // differ, was b69941486ec1), gram5 ("cannot", was 98e3569be110), vocab9 (the CSV's definitions of thermometer, microphone and astronaut,
+    // and the thermometer distractors, was b56f0001a6cb). With the old filter and text they give the old hashes again.
+    // owner decision 2026-12-04 (learning words approved): sound2 (was 11dff5103203: "Which letter does it end with?") and spell5 (was e6a4a11ef010:
+    // "hour" in place of "would") re-pinned; with LEARN_W1 off they give the old hashes again (diffed: only those words changed)
+    const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:3e657252ee5a comp1:1fb0940c60e3 '+
       'comp2:acfa177fed10 comp3:1152d58029da comp4:bfd8a77b0656 comp5:3c064be2d179 comp7:9ead20baae65 info1:c3c35d9c1753 info3:25ad998d9e5b '+
       'info4:8edd1307198b sight2:5833688bee63 sight3:03216fa7fca5 sight5:7b324e4e7522 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:06a31dd5bb11 '+
-      'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:e6a4a11ef010 gram1:51ea83d72579 gram3:2ee838affdca gram5:98e3569be110 '+
+      'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:dcdbdde3da9c gram1:51ea83d72579 gram3:2ee838affdca gram5:527ce4c221df '+
       'gram6:ef46db97c3e0 gram7:4d0a9714bf4a vocab1:d3e03636c01b vocab2:305b1d815e94 vocab3:0ab31b6d0199 vocab4:971ab777e762 vocab7:7a8f9ffae5f2 '+
-      'vocab8:99776c775830 vocab9:b56f0001a6cb vocab10:f71b4034d6f0').split(' ').map(x=>x.split(':'));
+      'vocab8:99776c775830 vocab9:5b066dfff98f vocab10:f71b4034d6f0').split(' ').map(x=>x.split(':'));
     const artKeep=Object.assign({},ART);for(const k in ART)delete ART[k];
     try{for(const [k,h] of OLD){const [,id,lv]=k.match(/^([a-z]+)(\d+)$/),a=[];
       for(let s=1;s<=150;s++)a.push(JSON.stringify(genQ(id,+lv,s)));
@@ -20518,7 +20540,8 @@ run('recorded encouragement EN-PRAISE',()=>{
   const s3=E.loadApp(null,{Audio:class{canPlayType(){return''}}});if(vm.runInContext('enCheerOn()',s3)!==false)p.push('enCheerOn is true where Opus cannot play');
   // 5. the round says the cheer it shows, through cheerSay (clips first); Grown-ups has the Cheer voices row
   const rnd50=fs.readFileSync(path.join(SRC,'js','50-round.js'),'utf8'),gr=fs.readFileSync(path.join(SRC,'js','80-grown.js'),'utf8');
-  if(!/const pr=pick\(CHEERS\);fb\(pr\);[^\n]*cheerSay\('cheer',pr,\.3\)/.test(rnd50)||!/cheerSay\('oops',oo,\.5,300\)/.test(rnd50))p.push('50-round.js: a right answer / a miss does not say its cheer through cheerSay');
+  // owner decision 2026-12-04: learning review phase 1: with LEARN_W1 a right answer after a miss shows and says an effort line instead (still through cheerSay)
+  if(!/const pr=(?:LEARN_W1&&!first\?pick\(\[LW1\.tricky,LW1\.fixed\]\):)?pick\(CHEERS\);fb\(pr\);[^\n]*cheerSay\('cheer',pr,\.3\)/.test(rnd50)||!/cheerSay\('oops',oo,\.5,300\)/.test(rnd50))p.push('50-round.js: a right answer / a miss does not say its cheer through cheerSay');
   if(!/GW\.seg\('cheer',\['mix','f','m','tts'\],cheerMode\(\)/.test(gr)||!/S\.cheerV=b\.dataset\.cheer;save\(\)/.test(gr))p.push('Grown-ups: no Cheer voices choice saved per child');
   if(vm.runInContext("PRF.SHARED.includes('cheerV')",ctx))p.push('cheerV must be per child');
   const kb=Math.round(total/1000);
@@ -21053,6 +21076,7 @@ run('KINDS2 mix: kind share per stop, Pre-K and K rules, seed stability, K2.off 
       // 31f438e97f6b))
       // (WHY-3, owner approved 2026-11-29, set sci_earth3 again, ac0e7d4d27ba: its axis why line now says "about 23.5 degrees" (was 23);
       // with the old line put back and every other change kept, it gives 6af36b714a31 again (run). The Garden, Canyon and Ridge stops have no pin)
+      // (owner decision 2026-12-04: learning review phase 1: sound1, sound2, gram5 and gram8 set again in kinds2-seeds.json, see its note)
       K2.off=true;
       try{for(const id in F.off){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/),a=[];for(let s=1;s<=150;s++)a.push(JSON.stringify(genQ(sk,+lv,s)));
         const h=require('crypto').createHash('md5').update(a.join('\\n')).digest('hex').slice(0,12);if(h!==F.off[id])bad(id+' with K2.off is not the v169 stop ('+h+')')}}
@@ -21431,6 +21455,110 @@ run('Block Builder gameplay HERO-BB-PLAY',()=>{
   const o=(()=>eval(js+';('+T.toString()+')()'))();
   p.push(...o.bad);
   return{problems:[...new Set(p)].slice(0,40),note:o.note.join('; ')};
+});
+
+// ---- HERO-RALLY-PLAY (owner decision 2026-12-04: Star Rally gameplay: "all I got to do is hold down the gas... hop... copy in blocks.
+// Where's the gameplay? Why do I want to come back and play this again?"): src/js/63d-rally-play.js in the rally part. Bends that push
+// the kart out (steer into them; a racing line), a drift with a risk, rivals that drive believably and are beaten only by driving well,
+// a race passed on the podium with the why of a fail in pictures, stars by skill kept for good, harder through the cup list and by grade,
+// help that never lets holding Go or random steering pass. The full bot tables: tools/rally-bots.js (too slow for the suite); this check
+// races a few tracks with the same bots.
+run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/63d-rally-play.js'),rl=rd('js/63-game-race.js'),css=rd('css/49-game-race.css');
+  if(partOf('63d-rally-play.js')!=='rally')p.push('63d-rally-play.js should be in the lazy part rally with the rest of Star Rally');
+  if(/\p{Extended_Pictographic}/u.test(d)||/magic|spell|evolution/i.test(d))p.push('63d-rally-play.js: emoji or a banned word');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('63d-rally-play.js: a raw colour (use roles)');
+  const cs=css.replace(/\/\*[\s\S]*?\*\//g,'').split('#rldr[data-lv="0"]')[1]||'';
+  if(!cs||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b|gradient|blur/.test(cs))p.push('49-game-race.css: the HERO-RALLY-PLAY rules should use tokens only, no gradients or blur');
+  // owner decision 2026-12-05 (Star Rally words approved): RALLY_W2 is on; every use of the new words stays behind it (rlW)
+  if(!/^var RALLY_W2 = true;/m.test(d))p.push('RALLY_W2 should be on (owner approved the words 2026-12-05)');
+  for(const [f,s] of [['63-game-race.js',rl],['63d-rally-play.js',d]])for(const l of s.split('\n'))if(/RALLY_W2T\.\w|RALLY_W2T\[/.test(l)&&!/RALLY_W2 \?/.test(l))p.push(f+': new words not behind RALLY_W2: '+l.trim().slice(0,90));
+  // the race screen's hooks: a help level and the grade's road for every race; the old rules for a race without one (the older checks)
+  for(const [re,what] of [[/if \(st\.np\) return rlStep2\(st, inp\);/,'rlStep hands a race by the new rules to rlStep2'],[/if \(o\.as != null && typeof rlPlayNew == 'function'\) rlPlayNew\(st, o\);/,'rlNew calls rlPlayNew for a help level'],
+    [/as: rlAsLevel\(r\), gv: rlGv\(\)/,'rlRace gives the help level and the grade'],[/: st\.np && RALLY_W2 \? rlW\('failTitle'\) : 'You finished the race!'/,'a failed race keeps its old title while RALLY_W2 is off (failTitle with it on)'],[/rlPlayS\(r\)/,'rlS checks sk, asu and asf'],[/extra = rlPlayCard\(st\);/,'rlFinish shows the stars and the why'],[/if \(st\.np\) rlPlayEv\(RL, k, a\);/,'rlEvents shows a mistake and the Drift charge']])
+    if(!re.test(rl))p.push('63-game-race.js: '+what);
+  // the bots of tools/rally-bots.js (the same source files): no input, random arrows and a young child, Pre-K to 2nd with the most help
+  const RB=require('./rally-bots.js'),A=RB.A,note=[];
+  if(!RB.AFTER)p.push('tools/rally-bots.js should load 63d-rally-play.js');
+  else{
+    const rate=(tids,kind,as,gv,seeds)=>{let k=0,n=0;for(const t of tids)for(const s of seeds){k+=+RB.pass(RB.race(t,as,gv,kind,s));n++}return[k,n]};
+    const later=['meadow-2','city-0','snow-2','woods-1','beach-1m','city-0m','snow-2m','woods-2m'];
+    const g=rate(later,'gas',3,0,[1,2]),r=rate(later,'rand',3,0,[1,2]),g2=rate(later.slice(0,4),'gas',1,1,[1]);
+    if(g[0]>1)p.push('holding Go / no steering passed '+g[0]+' of '+g[1]+' later races with the most help');
+    if(r[0]>1)p.push('random steering passed '+r[0]+' of '+r[1]+' later races with the most help');
+    if(g2[0])p.push('holding Go passed '+g2[0]+' of '+g2[1]+' later races in Pro (3rd grade, Little help)');
+    // the gentle tracks (RL_MCAP): holding Go in Pro never reaches the podium there, even with the most help, at any grade
+    const g3=rate(['city-1','snow-2','woods-2'],'gas',3,1,[1,2]),g4=rate(['city-1','snow-2','woods-2'],'gas',3,2,[1,2]);
+    if(g3[0]||g4[0])p.push('holding Go passed '+(g3[0]+g4[0])+' Pro races on the gentle tracks with the most help (3rd, 4th-6th)');
+    if(Object.values(A.RL_MCAP||{}).some(g=>g.length!==3||g.some(r=>r.length!==4||r.some((v,i)=>!(v>=A.RL_MFLOOR)||(i&&v>r[i-1])))))p.push('RL_MCAP: [grade][help] caps, never under the floor, never more with more help');
+    const k0=rate(['meadow-0','beach-0','meadow-1'],'kid',3,0,[1,2,3,4]),k9=rate(['woods-0m','woods-1m','woods-2m'],'kid',3,0,[1,2,3,4]),k9o=rate(['woods-0m','woods-1m','woods-2m'],'kid',0,2,[1,2,3,4]);
+    if(k0[0]<k0[1]*.75)p.push('a young child (bot) with the most help should pass the first cup: '+k0[0]+'/'+k0[1]);
+    if(!(k9[0]<k0[0]))p.push('the last cup should be harder than the first for a young child: '+k0[0]+'/'+k0[1]+' then '+k9[0]+'/'+k9[1]);
+    if(!(k9o[0]<k9[0]))p.push('older grades (no help, 4th-6th) should find the last cup harder: '+k9o[0]+'/'+k9o[1]);
+    note.push('no input '+g.join('/')+', random '+r.join('/')+', Pro Go held '+g2.join('/')+'; young child first cup '+k0.join('/')+', last cup '+k9.join('/')+' (4th-6th, no help '+k9o.join('/')+')');
+    // a champion who has won RL_CHAMP_MAX times holds back: a child who steers still wins
+    const st=RB.newRace('meadow-2',3,0,5,{champ:{i:0,n:99}}),bot=RB.bots.kid(9);let n=0;while(!st.done&&n<12000){A.rlStep(st,bot(st));st.ev.length=0;n++}
+    if(!st.np||st.P.place!==1)p.push('a champion race at the cap should still be won by a child who steers (place '+st.P.place+')');
+  }
+  const T=function(){
+    const bad=[];
+    const L0=(h,q)=>({hostname:h,search:q});
+    if(!rlW2Preview(L0('localhost','?rallywords=1'))||!rlW2Preview(L0('127.0.0.1','?rallywords=1'))||!rlW2Preview(L0('x-y.vercel.app','?a=1&rallywords=1')))bad.push('?rallywords=1 should preview the words on localhost and *.vercel.app');
+    if(rlW2Preview(L0('app.whistlestoplearning.com','?rallywords=1'))||rlW2Preview(L0('localhost','?rallywords=1'),true)||rlW2Preview(L0('example.com','?rallywords=1'))||rlW2Preview(L0('localhost','')))bad.push('?rallywords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
+    // owner decision 2026-12-05 (Star Rally words approved): the words show with RALLY_W2 on, and none with it off
+    if(rlW('gap')!==RALLY_W2T.gap||rlW('failTitle')!=='Not on the podium this time')bad.push('rlW should give the words while RALLY_W2 is on');
+    {const w=RALLY_W2;RALLY_W2=false;try{if(rlW('gap')!=='')bad.push('rlW should give no words while RALLY_W2 is off')}finally{RALLY_W2=w}}
+    // the tables: a target time for every track, mode and grade; a margin for every track in the cup list
+    for(const t of RL_ALL){const v=RL_TG[t];if(!v||v.length!==6||!v.every(x=>x>30&&x<120))bad.push(t+': RL_TG needs six target times')}
+    if(RL_MG.length!==RL_CUPORD.length||RL_CUPORD.length!==RL_ALL.length)bad.push('RL_MG: a margin for each track in the cup list');
+    // older grades and less help: in Pro the rivals never closer than RL_MFLOOR over the skilled time (a skilled driver can still make
+    // the podium); per grade and help level a share per cup (RL_GVC, set with the kid bot so no cup is easier than the one before:
+    // tools/rally-bots.js --calibgv, measured there with 100 races a track), none for the youngest at Most help; a narrower road
+    if(!(RL_MFLOOR>0))bad.push('RL_MFLOOR: the rivals need a floor over the skilled time');
+    if(RL_GVC.length!==3||RL_GVC.some(g=>g.length!==4||g.some(a=>a.length!==10||a.some(x=>!(Math.abs(x)<.3)))))bad.push('RL_GVC: 3 grades x 4 help levels x 10 cups, each under 0.3');
+    if(RL_GVC[0][3].some(x=>x!==0))bad.push('RL_GVC: the youngest at Most help follows RL_MG alone');
+    for(const t of RL_ALL){for(const gv of [0,1,2])for(const as of [0,1,2,3])if(!(rlMargin(t,as,gv)>=RL_MFLOOR))bad.push(t+': Pro rivals below the floor at grade '+gv+', help '+as);
+      if(!(rlTrackGv(t,2).rw[5]<rlTrackGv(t,0).rw[5]))bad.push(t+': the road should be narrower for 4th-6th grade')}
+    // 3rd and 4th-6th: no row of three cones with one in the middle of the road and the others on both sides (no clean line there)
+    for(const t of RL_ALL)for(const gv of [1,2]){const T=rlTrackGv(t,gv),cs=T.ob.filter(o=>o.k=='cone').sort((a,b)=>a.s-b.s);
+      for(let a=0;a+2<cs.length;a++)if(cs[a+1].s-cs[a].s==7&&cs[a+2].s-cs[a+1].s==7&&cs.slice(a,a+3).some(o=>o.x==0))bad.push(t+': a cone row with no clean line at grade '+gv);
+      if(rlTrack(t).ob.some((o,i)=>o.x!==T.ob[i].x)&&!rlTrack(t).ob.some(o=>o.x==0))bad.push(t+': cones moved where they did not need to')}
+    // the old rules for a race without a help level; the new ones with one
+    const o=rlNew('meadow-1',{mode:'easy',seed:3}),nw=rlNew('meadow-1',{mode:'easy',seed:3,as:3,gv:0});
+    if(o.np||!nw.np||nw.np.as!==3||!nw.rec)bad.push('rlNew: the old rules without as, the new ones (and a ghost for the race) with it');
+    // a drift still held after its bend spins the kart (a drift is a risk, not a free boost)
+    const st=rlNew('meadow-1',{mode:'pro',seed:2,as:0,gv:1,drift:true}),T=st.T;
+    // a bend of 3 or more with nothing on the road in its first 40 segments (no cone, rolling thing, animal or puddle to spin on first)
+    const clear=k=>{for(let j=k;j<k+40;j++){const q=rlMod(j,T.n);if(T.obAt[q]||T.mvAt[q]||T.sfAt[q])return false}return true};
+    let b=0;while(b<T.n&&!(Math.abs(T.cv[b])>=3&&clear(b)))b++;
+    let e=b;while(e<T.n&&T.cv[e]!==0)e++;
+    const at=k=>(k<RL_START?k+T.n:k)*RL_SEG; // the distance at track segment k
+    st.cd=0;st.P.d=at(b);st.P.v=RL_VMAX*.9;st.P.x=0;for(const c of st.cars)c.d=st.P.d+RL_SEG*300;
+    const ev=[],inp={steer:Math.sign(T.cv[b]),go:true,drift:true};
+    for(let i=0;i<30;i++){rlStep(st,inp);ev.push(...st.ev);st.ev.length=0}
+    const started=ev.some(q=>q[0]=='drift');
+    st.P.d=at(e+2);st.P.x=0;
+    for(let i=0;i<90;i++){rlStep(st,{steer:0,go:true,drift:true});ev.push(...st.ev);st.ev.length=0}
+    if(!started||!ev.some(q=>q[0]=='dmiss'&&q[1]=='long')||!st.np.mk.some(m=>m[1]=='drift'))bad.push('a drift held past its bend should go wrong (a spin, marked for the card): '+JSON.stringify(ev.map(q=>q[0])));
+    // stars: 1 the podium, 2 a clean race, 4 the target time; nothing for 4th to 6th
+    const f=(place,bumps,time)=>rlRate({np:{bumps,A:RL_AS[0],tg:60},done:true,trial:false,P:{place,time}});
+    if(f(2,0,59)!==7||f(1,2,59)!==5||f(3,0,61)!==3||f(4,0,50)!==0)bad.push('rlRate: 1 the podium, 2 clean, 4 the clock; nothing off the podium');
+    // Auto: two failed races in a row on a track step the help up; a three-star race steps it down; never below the grade's own
+    S.grade=1;const r={},fl={tid:'meadow-0',P:{place:5}},win={tid:'meadow-0',np:{bumps:0,A:RL_AS[3],tg:99},done:true,P:{place:1,time:50}};
+    rlAsNote(r,fl);if(r.asu)bad.push('one failed race should not step the help up yet');
+    rlAsNote(r,fl);if(r.asu!==1)bad.push('two failed races in a row should step the help up');
+    rlAsNote(r,win);if(r.asu)bad.push('a three-star race should step the help back down');
+    rlAsNote(r,win);if(r.asu)bad.push('the help never goes below the grade\'s own level');
+    if(rlAsBase()!==3)bad.push('Most help for Pre-K to 2nd');S.grade=3;if(rlAsBase()!==1||rlGv()!==1)bad.push('Little help and the 3rd-grade road for 3rd');S.grade=5;if(rlAsBase()!==0||rlGv()!==2)bad.push('No help and the 4th-6th road from 4th');
+    // old saves: stars, bests, cups and ghosts kept; the new fields checked (bad ones dropped)
+    const old={spk:50,races:9,best:{'meadow-0':60000},stars:{'meadow-0':3,'beach-0':1},cups:{sprout:{best:1,runs:2}},sk:{zz:3,'meadow-0':9,'beach-0':'x'},asu:7,asf:{c:'nope',n:1}};
+    S.rally=JSON.parse(JSON.stringify(old));const before=rlStarsAll(S.rally),s2=rlS();
+    if(rlStarsAll(s2)!==before||s2.best['meadow-0']!==60000||!s2.cups.sprout||JSON.stringify(s2.sk)!=='{"meadow-0":7}'||s2.asu!==3||s2.asf)bad.push('rlS: an old save keeps its stars and bests; bad new fields dropped ('+JSON.stringify([s2.sk,s2.asu,s2.asf])+')');
+    S.rally={};const s3=rlS();if(s3.sk&&Object.keys(s3.sk).length||s3.asu||s3.asf)bad.push('a new save should have no new fields yet');
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:[...new Set(p)].slice(0,40),note:note.join('; ')};
 });
 
 // HERO-BB: Block Builder's living world (src/js/61b-bb-hero.js, games3 part) without a screen: the sea, the shore and the far rocks
@@ -21879,8 +22007,10 @@ const K2_LINE={cnt1:.4,cnt4:.4,round1:.5,round2:.5,round3:.5,round4:.5,frac3:.5,
 // af8199029acb), frac3 (M2 "The line goes from 0 to 2. Each whole is cut into 2 equal jumps.", was dcc09984f3fc) and coins5 (M6 "How much
 // change do you get back?" in dollars, was 83eb32d73172). Checked: with the bea0dcd text of the reworded files and every other change of
 // RELC-WORDS kept, KINDS2-B and KINDS2-C give the old hashes again.
+// owner decision 2026-12-04 (learning words approved): tenf1 re-pinned (was a5b30b2f84ca): the empty ten frame's hint is LW1.tenf0; with
+// LEARN_W1 off it gives a5b30b2f84ca again (diffed: only hint.w and the hint's text changed, on the 16 seeds with 0 counters)
 const K2_OFF0={cnt1:'f08a5be4a531',cnt4:'4f68bb54f1ad',round1:'765adf356ccb',round2:'f7aff9bb37e3',round3:'b05dfd2c8661',round4:'2a7fdbfbde37',
-  frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'c003dd306e0c',int2:'9a9929656881',tenf1:'a5b30b2f84ca',
+  frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'c003dd306e0c',int2:'9a9929656881',tenf1:'62ca621c8981',
   tenf2:'09150b8c2953',tenf3:'0e2009bdefeb',pk_count3:'adc8acdfb356',add4:'9103432c0f67',pv1:'fd3c65b75233',pv2:'e6baef1a2e76',big1:'464826d510ee',
   coins1:'386991574633',coins2:'f439e04cd3e9',coins3:'92270200e77f',coins5:'454e0312d331',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
   time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'5b4f6969ed25',mult1:'e148ee775a9b',mult2:'2b17fd246572',
@@ -21913,6 +22043,8 @@ const k2BC=(kind,plan,exempt,extra,off)=>eval(js+`;(()=>{const out={bad:[],rows:
       out.rows.push(id+' '+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+Math.round(v/4)+'%').join(' '))}
     // K2.off: the stops ask exactly the af3d449 questions (the format draw is the last one and is skipped)
     // AUDIT-MATH M5: frac2's hash is new (was 1cc20152a9de): its typed questions gained eq 'value' (any equal fraction is right), nothing else
+    // owner decision 2026-12-04: learning review phase 1: dec4's hash is new (was 892d5ed2d323): decimal x decimal is tenths x tenths only, so every
+    // product stops at hundredths (5.NBT.7)
     K2.off=true;
     try{for(const id in PLAN){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/),a=[];for(let s=1;s<=150;s++){const q=genQ(sk,+lv,s);a.push(JSON.stringify(q));if(q.kind==KIND_)bad(id+': a '+KIND_+' question with K2.off')}
       const h=require('crypto').createHash('md5').update(a.join('\\n')).digest('hex').slice(0,12);if(h!==OFF[id])bad(id+' with K2.off is not the af3d449 stop ('+h+')')}}
@@ -22002,10 +22134,14 @@ run('KINDS2-C make: samples, same() tables, the six models, kind mix of the swit
 // and the why stops not in K2_OFF0 or the kinds2-seeds fixture), from the generators of commit cac486f (v170, before batch D).
 const K2_FIXD={big3:.2,big4:.2,big5:.2,big6:.2,sub4:.2,sub5:.2,sub6:.2,sub7:.2,sub8:.1,mbig2:.2,mbig3:.2,mbig4:.2,mbig5:.2,dbig1:.2,dbig2:.2,
   dbig3:.2,dec3:.2,dec4:.2,fop1:.2,fop3:.2,ooo1:.2,alg1:.2,alg2:.2,alg3:.2};
-const K2_OFF_D={big3:'decb627d2e51',big4:'dbf6bb48f066',big5:'752f27cab24d',big6:'3f329ad2111f',sub4:'87d6fc297420',sub5:'bcc307bb56b5',
-  sub6:'75d9c8acc2f0',sub7:'3ed8cb858090',sub8:'cc81bee475ae',mbig2:'ffe9818ccc01',mbig3:'ef6c4a91812f',mbig4:'34f31f6d7d31',mbig5:'eba20cbe3d65',
-  dbig1:'461a3960184c',dbig2:'a68933808fbd',dbig3:'5ba20233e7a6',dec3:'37312d1ea683',dec4:'892d5ed2d323',fop1:'e97e0ae92a60',fop3:'605a9fe1b8e7',
-  ooo1:'07bd22d61a8a',alg1:'57608e756aef',alg2:'a93fce988824',alg3:'fabe2af83806',miss1:'29d6c89e718e',miss2:'728e96437f83',frac6:'ba17f505b115'};
+// owner decision 2026-12-04 (learning words approved): big3, big5, big6, sub4, sub6, sub7, sub8, dec3 and ooo1 re-pinned (were decb627d2e51,
+// 752f27cab24d, 3f329ad2111f, 87d6fc297420, 75d9c8acc2f0, 3ed8cb858090, cc81bee475ae, 37312d1ea683, 07bd22d61a8a): "trade" for carry, borrow
+// and regroup (the tests' child is in K) and the new order of operations hint (LWX, 03b-learnw.js). With LEARN_W1 off each gives its old hash
+// again (diffed: only the hint's words, hint.s and the step lines and captions, changed)
+const K2_OFF_D={big3:'d12e11debb8b',big4:'dbf6bb48f066',big5:'17f94cf2c28f',big6:'5ce8440e74e5',sub4:'4cad53a22210',sub5:'bcc307bb56b5',
+  sub6:'08416e78b52f',sub7:'250e2e3cde95',sub8:'065bc5a8dbe3',mbig2:'ffe9818ccc01',mbig3:'ef6c4a91812f',mbig4:'34f31f6d7d31',mbig5:'eba20cbe3d65',
+  dbig1:'461a3960184c',dbig2:'a68933808fbd',dbig3:'5ba20233e7a6',dec3:'eb018f5486f3',dec4:'b3db2346047d',fop1:'e97e0ae92a60',fop3:'605a9fe1b8e7',
+  ooo1:'843a7fd04a39',alg1:'57608e756aef',alg2:'a93fce988824',alg3:'fabe2af83806',miss1:'29d6c89e718e',miss2:'728e96437f83',frac6:'ba17f505b115'};
 // the stops with why sentences (spec 5, the first ten) and the share of their questions that carry one, at least
 const K2_WHY={sub4:.5,sub6:.5,big3:.5,big5:.5,miss1:.5,miss2:.5,tenf2:.3,pv1:.3,pv2:.3,frac4:.15,frac6:.3,fop1:.15,fop3:.3,dec2:.03,
   round1:.9,round2:.9,round3:.9,round4:.9,ooo1:.02,es_art1:.25,es_art2:.25};
@@ -22050,8 +22186,8 @@ run('KINDS2-D find the mistake and why: samples, worked examples, kind mix, K2.o
     // the first ten by hand: the misconception value gets its sentence; another wrong value gets none
     const T=(q,f,v,re)=>{const x=k2WhySet(Object.assign({hint:{k:'text',s:'x'}},q),f(q)||{});const g=k2WhyOf(x,v);if(!g||!re.test(g.s))bad('why '+q.label+' '+v+': '+(g&&g.s))};
     T({kind:'num',label:'52 − 38 = ?',ans:'14',html:SLOT},k2WhySub,'26',/^Looks like 8 − 2\\. .*trade a ten first\\.$/);
-    T({kind:'num',label:'38 + 47 = ?',ans:'85',html:SLOT},k2WhyAdd,'75',/^8 \\+ 7 is 15\\. Write the 5 and carry the 1 ten\\.$/);
-    T({kind:'num',label:'38 + 47 = ?',ans:'85',html:SLOT},k2WhyAdd,'715',/carry the 1 ten/);
+    T({kind:'num',label:'38 + 47 = ?',ans:'85',html:SLOT},k2WhyAdd,'75',/^8 \\+ 7 is 15\\. Write the 5\\. Trade 10 ones for 1 ten\\.$/); // owner decision 2026-12-04 (learning words approved): trade, not carry
+    T({kind:'num',label:'38 + 47 = ?',ans:'85',html:SLOT},k2WhyAdd,'715',/Trade 10 ones for 1 ten/); // owner decision 2026-12-04 (learning words approved)
     T({kind:'num',label:'4 + ? = 12',ans:'8',html:SLOT},k2WhyMiss,'16',/^12 is the total\\. How many more from 4 up to 12\\?$/);
     T({kind:'choice',label:'value of 7 in 736',ans:'700',choices:['7','70','700'].map(v=>({v,l:v}))},k2WhyPv,'7',/^That 7 sits in the hundreds place, so it is worth 700\\.$/);
     T({kind:'choice',label:'frac cmp 1/8 ? 1/4',ans:'<',choices:['<','=','>'].map(v=>({v,l:v}))},k2WhyFrac,'>',/^More parts means smaller parts\\. Eighths are smaller than fourths\\.$/);
@@ -23940,6 +24076,27 @@ run('teach: reading and Pre-K lessons run, Check me, the pet reads cat as cap TE
     if(real<50)bad.push('the pet read a word wrong only '+real+' times');
     return{bad,rows,share,real,wrong}})()`);
   return{problems:[...new Set(r.bad)].slice(0,40),note:r.rows.length/2+' lessons run with fallback and drafted words; Check me: the pet right '+Math.round(r.share*100)+'%, a word read wrong by its code '+r.real+' times'};
+});
+// SMALL-FIX: Name it reached with no Explore answer. LS.keep saves the beat a lesson was left on, not st.ctx, so a lesson left during
+// Name it and resumed (LS.resume) started Name it with an empty ctx: ABC Beach's abc1 / abc2 threw (the letter was undefined). Now the
+// engine draws Explore's pick, answered right (LS.beat), and abc1 / abc2's own Name it picks a letter the same way when it has none.
+run('teach: Name it started on its own (a lesson resumed at Name it; abc1 and abc2 Name it with no Explore) SMALL-FIX',()=>{
+  const R=teachApp();
+  const r=R(`(()=>{const bad=[],ids=Object.keys(LESSONS),nb=LSB.indexOf('name');let n=0;
+    if(!LESSONS.abc1||!LESSONS.abc2)bad.push('abc1 or abc2 is not a lesson');
+    for(const id of ids)for(let s=1;s<=6;s++){
+      try{S.grade=Math.max(0,LESSONS[id].g|0);S.know={};
+        const st=LS.make(id,LS.resume({n:id,b:nb,s,pre:[true,false]},100)),it=LS.cur(st);n++;
+        if(LSB[st.b]!=='name'||!it||it.m!=='say')bad.push(id+' seed '+s+': resumed at '+LSB[st.b]+' '+(it&&it.m));
+        else if(/undefined|NaN/.test(it.html+(it.lines||[]).join(' ')))bad.push(id+' seed '+s+': Name it shows '+(it.html+(it.lines||[]).join(' ')).slice(0,120));
+        if(/^abc[12]$/.test(id)&&(!/^[a-z]$/i.test(st.ctx.letter||'')||!it.html.includes('data-lsnd="'+st.ctx.letter.toUpperCase()+'"')))bad.push(id+' seed '+s+': resumed Name it has no letter or Hear it '+JSON.stringify(st.ctx));
+      }catch(e){bad.push(id+' seed '+s+': resumed at Name it throws '+e.message)}}
+    for(const id of ['abc1','abc2'])for(let s=1;s<=20;s++){
+      try{const c={},x=LESSONS[id].name(c,mulberry32(s));
+        if(!/^[a-z]$/i.test(c.letter||'')||!c.a||!c.b||/undefined|NaN/.test(x.html+x.lines.join(' '))||x.snd!==c.letter)bad.push(id+' seed '+s+': Name it on its own '+JSON.stringify(c)+' '+x.html.slice(0,80));
+      }catch(e){bad.push(id+' seed '+s+': Name it on its own throws '+e.message)}}
+    S.grade=0;return{bad,n}})()`);
+  return{problems:r.bad.slice(0,30),note:r.n+' lessons resumed at Name it; abc1 and abc2 Name it started 20 times each with no Explore'};
 });
 run('teach: the reading and Pre-K planner, the stop record, the notebook TEACH-4',()=>{
   const R=teachApp();
@@ -26141,10 +26298,11 @@ run('practice audit fixes: Fact Race clock, mix-in hints, end-card line, learn-f
      __fresh(2);S.unlockAll=true;{const n=NODES.math[WR.math[6][1]];G=newG({path:'math',node:WR.math[6][1],sk:'boss',boss:{e:'',name:n.boss[1]},hp:7,pool:worldPool('math',n.wi,10)});next();__play(()=>false);o.push(__end())}
      __fresh(2);S.rev=[1,2].map(s=>({sk:'add',lv:1,seed:s,label:revLabel(genQ('add',1,s).label),box:0,due:0,n:1}));startReview();const n=G.n;__play(all);o.push(n+'|'+__end());
      return JSON.stringify(o)})()`));
-   const want=['6 out of 6: You are a superstar!','8 out of 8: You are a superstar!','10 out of 10: You are a superstar!','7 out of 10: Fantastic work!','5 out of 10: Good job! Keep practicing!',
+   // owner decision 2026-12-04 (learning words approved): the top line is LW1.star, "You kept going and it paid off!" (was "You are a superstar!")
+   const want=['6 out of 6: You kept going and it paid off!','8 out of 8: You kept going and it paid off!','10 out of 10: You kept going and it paid off!','7 out of 10: Fantastic work!','5 out of 10: Good job! Keep practicing!',
      // MIX-8 (BEST-APP roadmap 8, approved): card 6 misses its first 6, a hard start (4 misses in the first 4 leave 1 star out of reach),
      // so the round ends at 6 questions, all missed; the line is the same approved one (it was "4 out of 10", the 4 right after question 6)
-     '0 out of 6: Nice try! Practice makes you stronger!','7 out of 7: You are a superstar!','0 out of 10: Nice try! Practice makes you stronger!','2|2 out of 2: You are a superstar!'];
+     '0 out of 6: Nice try! Practice makes you stronger!','7 out of 7: You kept going and it paid off!','0 out of 10: Nice try! Practice makes you stronger!','2|2 out of 2: You kept going and it paid off!'];
    want.forEach((w,i)=>{if(rows[i]!==w)p.push('end card '+(i+1)+': "'+rows[i]+'", want "'+w+'"')})}
   // 4. learn first: the time on a question that ends revealed counts (the question is not counted); every answer wrong logged 0 s
   {const r=JSON.parse(R(`(()=>{__fresh(2);S.unlockAll=true;ptCfg().need=2;const i=NODES.math.findIndex(n=>n.sk=='big'&&n.lv==3);start('math',i);const g=G;let n=0;
@@ -26231,8 +26389,9 @@ run('practice owner decisions P1-P6: the boss only says Try again, short rounds 
    function __fresh(grade){for(const k in __store)delete __store[k];loadSave(null);migrate();S.name='Ava';S.grade=grade;S.voice=false;for(const p in PATHS)S.maps[p]=S.maps[p]||{};G=null;SPK.mic='?';SPK.deny=0}
    // a round with its first 'right' questions right and the rest wrong twice (20 s a question, so no Challenge or hint-first mode gets in the way of the count)
    function __play(right){const g=G;let n=0,k=0;while(g.__pend&&n++<80){const ok=g.retry||k++<right;G.qt=Date.now()-20000;if(ok)check(__OK,__fk);else{check(__NO,__fk);if(!G.lock)check(__NO,__fk)}g.__pend=false;__step(g)}finish();return g}`);
+  // owner decision 2026-12-04: learning review phase 1: Even or Odd (two choices: one try, then the answer) is in this world now, so its questions are left out of the pool
   // P1: a missed boss question: the boss says "Try again!" and nothing else (it could say "Ha ha! Missed me!" or "Hee hee!")
-  {const said=JSON.parse(R(`(()=>{__fresh(2);S.unlockAll=true;const o=new Set();for(let t=0;t<40;t++){const bi=WR.math[6][1],n=NODES.math[bi];G=newG({path:'math',node:bi,sk:'boss',boss:{e:'',name:n.boss[1]},hp:7,pool:worldPool('math',n.wi,10)});next();__pet=[];check(__NO,__fk);__pet.forEach(x=>o.add(x))}return JSON.stringify([...o])})()`));
+  {const said=JSON.parse(R(`(()=>{__fresh(2);S.unlockAll=true;const o=new Set();for(let t=0;t<40;t++){const bi=WR.math[6][1],n=NODES.math[bi];G=newG({path:'math',node:bi,sk:'boss',boss:{e:'',name:n.boss[1]},hp:7,pool:worldPool('math',n.wi,10).filter(q=>!twoWay(q))});next();__pet=[];check(__NO,__fk);__pet.forEach(x=>o.add(x))}return JSON.stringify([...o])})()`));
    if(JSON.stringify(said)!=='["Try again!"]')p.push('P1: the boss says '+JSON.stringify(said)+' on a miss');
    if(/Missed me|Hee hee/.test(rd('50-round.js')))p.push('P1: a laughing boss line is still in 50-round.js')}
   // P2: the right answers a round needs, rounded up: pass and 2 stars by round length; one miss always passes; 10 as before
@@ -26972,7 +27131,8 @@ run('OLDER-14: grades 4 to 6 score card and personal best, no chest, payouts as 
     const a=play(gr,0,[2,5],3,11),b=play(gr,0,[2,5],3,11,true);
     if(!a.chest||a.views[0]!=='chest'||a.card||a.np||/o14|New best|Your best/.test(a.html)||!/rw-chest-o/.test(a.html))p.push('gate off, grade '+gr+': not the chest flow '+JSON.stringify({chest:a.chest,v:a.views[0],card:a.card,np:a.np}));
     if(JSON.parse(a.pay).pb!==undefined)p.push('gate off, grade '+gr+': a personal best was saved');
-    const t=play(gr,0,[],3,11);if(t.line!=='You are a superstar!')p.push('gate off, grade '+gr+': 10 of 10 says "'+t.line+'"');
+    // owner decision 2026-12-04 (learning words approved): the approved line is LW1.star now (was "You are a superstar!")
+    const t=play(gr,0,[],3,11);if(t.line!=='You kept going and it paid off!')p.push('gate off, grade '+gr+': 10 of 10 says "'+t.line+'"');
     const nf=x=>{const o=JSON.parse(x);delete o.petOff;return JSON.stringify(o)};
     if(JSON.stringify(Object.assign({},a,{pay:''}))!==JSON.stringify(Object.assign({},b,{pay:''}))||nf(a.pay)!==nf(b.pay))p.push('gate off, grade '+gr+': S.petOff changed the round end: '+Object.keys(a).filter(k=>JSON.stringify(a[k])!==JSON.stringify(b[k])).map(k=>k=='pay'?(A=>{const B=JSON.parse(b.pay);return 'pay '+Object.keys(Object.assign({},A,B)).filter(x=>JSON.stringify(A[x])!==JSON.stringify(B[x])).join(' ')})(JSON.parse(a.pay)):k).join(', '));
     R(`OLDER_ON=0;__fresh(${gr});`);const h0=R('hmHero()+hmActs()+JSON.stringify(NAV.tabs().map(t=>t[0]))');R('S.petOff=true');const h1=R('hmHero()+hmActs()+JSON.stringify(NAV.tabs().map(t=>t[0]))');
@@ -27079,7 +27239,8 @@ run('OLDER-14: grades 4 to 6 score card and personal best, no chest, payouts as 
   const W=Function(code.replace(/^const OLD14[\s\S]*$/m,'')+';return OLDW')();
   for(const k in W)if(!rows.includes(W[k]))p.push(DOC+' does not list OLDW.'+k+' "'+W[k]+'"');
   const rnd=rd('src/js/50-round.js'),rw=rd('src/js/18-reward-art.js');
-  if(!/const line=sh\(9\)\?\(card\?OLDW\.top:'You are a superstar!'\):sh\(7\)\?'Fantastic work!'/.test(rnd)||!/np\?OLD14\.F\(OLDW\.coins,\{n:coins\}\):`\+\$\{coins\} coins for the pet shop!`/.test(rnd))p.push('50-round.js: the card\'s line or coin words are not OLDW\'s');
+  // owner decision 2026-12-04: learning review phase 1: the line without the card is LW1.star with LEARN_W1, the old line without it
+  if(!/const line=sh\(9\)\?\(card\?OLDW\.top:(?:LEARN_W1\?LW1\.star:)?'You are a superstar!'\):sh\(7\)\?'Fantastic work!'/.test(rnd)||!/np\?OLD14\.F\(OLDW\.coins,\{n:coins\}\):`\+\$\{coins\} coins for the pet shop!`/.test(rnd))p.push('50-round.js: the card\'s line or coin words are not OLDW\'s');
   if(!/if\(card\)\{view\('<div class="center rw-fin" id="fin"><h1 id="sc"><\/h1><\/div>'\);return reveal\(\)\}/.test(rnd)||!/\$\('#chest'\)\.onclick=\(\)=>\{if\(opened\)return;opened=true;clearInterval\(rt\);SFX\.open\(\);reveal\(\)\};/.test(rnd))p.push('50-round.js: the score card and the chest tap do not share reveal()');
   const pay=rnd.slice(rnd.indexOf('function finish()'),rnd.indexOf('const card=OLD14.card('));if(/OLD14|OLDER_ON|OLDW/.test(pay))p.push('50-round.js: the older look reaches the payout code above the card');
   if(!/const art = o\.rate >= 0 \? RW\.rate\(o\.rate\) : o\.np \? '' : RW\.pet\(\);/.test(rw))p.push('18-reward-art.js: RW.done does not drop the pet only with o.np');
@@ -27874,6 +28035,69 @@ run('recorded Discover lines REC-WHY: every why line and DISC-46 question record
 });
 
 
+// ---- LETTER-SOUNDS (owner approved 2026-12-04): 26 letter-sound clips, "The letter B says buh." in the teacher voice (tools/letter-audio.js
+// copies them byte for byte into audio/letters/, named by their bytes; src/data/d-letter-audio.js is EN_LETTER). letterSound(L) plays one:
+// the hint of First, Middle and Last Sounds (a "Hear it" button, and after a revealed answer), and the Name it step of ABC Beach's
+// Big and Little Letters and Letter Meadow's sound lessons. The spelled-out sounds ("buh") are never on screen.
+run('letter sounds LETTER-SOUNDS: 26 approved clips, the manifest, precached not at start, played, never spelled on screen',()=>{
+  const p=[],LA=require('./letter-audio.js'),E=require('./es-audio.js'),vm=require('vm'),rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),dir=path.join(ROOT,LA.DIR);
+  const ctx=E.loadApp(),R=t=>vm.runInContext(t,ctx),M=R('typeof EN_LETTER=="undefined"?null:EN_LETTER'),files=fs.existsSync(dir)?fs.readdirSync(dir).sort():[];
+  if(!M)return{problems:['no EN_LETTER: run node tools/letter-audio.js <dir of A.ogg ... Z.ogg>']};
+  // 1. 26 files, one per letter, each named by its bytes, mono Ogg Opus; the manifest names exactly them, with the approved words
+  if(files.length!==26)p.push(files.length+' files in '+LA.DIR+' (want 26)');
+  if(M.dir!==LA.DIR||M.ext!==LA.EXT||M.voice!=='luna')p.push('EN_LETTER: dir '+M.dir+', ext '+M.ext+', voice '+M.voice);
+  if(JSON.stringify(Object.keys(M.f))!==JSON.stringify(LA.LETTERS))p.push('EN_LETTER.f letters: '+Object.keys(M.f).join(''));
+  if(JSON.stringify(M.t)!==JSON.stringify(LA.TEXT))p.push('EN_LETTER.t is not the approved words (tools/letter-audio.js TEXT)');
+  if(M.t.B!=='The letter B says buh.'||M.t.X!=='The letter X says the sound at the end of fox and six.'||M.t.O!=='The letter O says o, like in octopus.')p.push('the approved words changed: '+M.t.B+' / '+M.t.X+' / '+M.t.O);
+  let total=0;const used=new Set();
+  for(const L of LA.LETTERS){const f=M.f[L]+M.ext;if(!files.includes(f)){p.push(LA.DIR+f+' is missing');continue}used.add(f);
+    const b=fs.readFileSync(path.join(dir,f));total+=b.length;if(LA.fileOf(L,b)!==M.f[L])p.push(f+' is not named by its bytes');
+    const h=b.indexOf('OpusHead');if(b.slice(0,4).toString()!=='OggS'||h<0||h>80||b[h+9]!==1)p.push(f+' is not mono Ogg Opus');
+    if(b.length<600||b.length>AUDIO_FILE_FAIL)p.push(f+' is '+b.length+' bytes')}
+  for(const f of files)if(!used.has(f))p.push(LA.DIR+f+' is not in the manifest');
+  const sum=d=>fs.existsSync(path.join(ROOT,d))?fs.readdirSync(path.join(ROOT,d)).reduce((s,f)=>s+fs.statSync(path.join(ROOT,d,f)).size,0):0,all=['es','en','teach','story','disc','letters'].reduce((s,d)=>s+sum('audio/'+d),0);
+  if(all>AUDIO_FAIL)p.push('the recordings are '+all+' bytes, over the '+AUDIO_FAIL+' limit');
+  // 2. precached by sw.js (AF, with a Range request answered from the cache), and nothing at start: the manifest (names only) is in the data
+  //    file, no start-up file names a clip, the clips are fetched only when one plays
+  const sw=rd('sw.js'),af=((sw.match(/const AF=\[([^\]]*)\]/)||[])[1]||'').split(',').filter(Boolean).map(s=>s.replace(/'/g,'')).filter(u=>u.startsWith('./'+LA.DIR));
+  if(JSON.stringify(af)!==JSON.stringify(files.map(f=>'./'+LA.DIR+f)))p.push('sw.js AF does not list exactly the 26 letter sounds ('+af.length+')');
+  if(!/\\\/audio\\\/letters\\\//.test(sw))p.push('sw.js: a Range request for a letter sound is not answered from the cache');
+  if(!rd(DATA_FILE).includes('const EN_LETTER=')||rd('index.html').includes('const EN_LETTER='))p.push('EN_LETTER must be in '+DATA_FILE+' only');
+  for(const f of ['index.html',...START_FILES])if(Object.values(M.f).some(x=>rd(f).includes(x+'.ogg')))p.push(f+' names a letter-sound file (loaded at start?)');
+  if(fs.statSync(path.join(SRC,'data','d-letter-audio.js')).size>3000)p.push('src/data/d-letter-audio.js is over 3000 bytes (it loads at start)');
+  // 3. never on screen: the words are read only by letterSound (12-speech.js); the screens that play a clip (Letter Sounds questions and
+  //    their hints, the Name it steps) show no spelled-out sound, and carry the replay button "Hear it" for the right letter
+  const srcJs=fs.readdirSync(path.join(SRC,'js')).map(f=>[f,fs.readFileSync(path.join(SRC,'js',f),'utf8')]);
+  for(const [f,t] of srcJs)if(/EN_LETTER\.t\b/.test(t)||/M\.t\[/.test(t)&&f!=='12-speech.js')p.push(f+' reads the letter sounds\' words');
+  if(!/const M=EN_LETTER,f=M\.f\[L\],t=M\.t\[L\]/.test(srcJs.find(x=>x[0]==='12-speech.js')[1]))p.push('letterSound no longer reads the words for the tablet\'s voice only');
+  const spelled=new RegExp('(^|[^\\p{L}])('+LA.SPELLED.join('|')+')(?![\\p{L}])','iu'),shown=h=>String(h).replace(/<[^>]*>/g,' ').replace(/aria-label="[^"]*"/g,'');
+  let nQ=0,nC=0;
+  for(const lv of [1,2,3])for(let sd=1;sd<=40;sd++){const q=R(`(()=>{const q=genQ('sound',${lv},${sd});return{kind:q.kind,html:q.html,ans:q.ans,ch:(q.choices||q.items||[]).map(c=>c.l).join(' '),hint:hintHTML(q),s:q.hint&&q.hint.s,L:hintLsnd(q)}})()`);nQ++;
+    const txt=shown(q.html)+' '+q.ch+' '+shown(q.hint)+' '+(q.s||'');if(spelled.test(txt))p.push('sound '+lv+' seed '+sd+': a spelled-out sound on screen: '+txt.match(spelled)[2]);
+    if(q.kind!=='choice'){if(q.L||/data-lsnd/.test(q.hint))p.push('sound '+lv+' seed '+sd+': a '+q.kind+' with a letter sound');continue} // the picture sorts: two letters, no one answer
+    nC++;if(q.L!==q.ans||!q.hint.includes(`data-lsnd="${q.ans.toUpperCase()}"`)||!/<span>Hear it<\/span>/.test(q.hint))p.push('sound '+lv+' seed '+sd+': the hint has no Hear it for '+q.ans);}
+  if(nC<30)p.push('only '+nC+' one-letter Letter Sounds questions in '+nQ);
+  if(R("hintLsnd(genQ('sound',4,3))")!=='')p.push('Letter Teams (two letters) has a letter sound');
+  for(const [id,c] of [['abc1',{letter:'m',a:'moon',b:'map'}],['abc2',{letter:'b',a:'bus',b:'bed'}],['sound1',{letter:'s',a:'sun',b:'sock'}],['sound3',{letter:'u',a:'bus',b:'cup'}],['sound2',{letter:'x',a:'fox',b:'box'}]]){
+    const n=R(`LESSONS[${JSON.stringify(id)}].name(${JSON.stringify(c)})`);if(!n||n.snd!==c.letter||!n.html.includes(`data-lsnd="${c.letter.toUpperCase()}"`))p.push(id+': Name it has no letter sound for '+c.letter);
+    else if(spelled.test(shown(n.html)))p.push(id+': a spelled-out sound on screen')}
+  // 4. letterSound in a stand-in browser: plays its file; the tablet's voice says the approved words with recordings off, for "Tablet
+  //    voice", or when the file fails; queued (q) behind what is being said; a tap on a button[data-lsnd] plays it
+  const log=[];class FakeAudio{constructor(){this.dataset={}}canPlayType(t){return/opus/.test(t)?'probably':''}play(){log.push('play '+this.src);return Promise.resolve()}pause(){}}
+  const taps=[];const env={Audio:FakeAudio,window:{speechSynthesis:1},SpeechSynthesisUtterance:function(t){this.text=t},speechSynthesis:{getVoices:()=>[{lang:'en-US'}],speak:u=>{log.push('speak '+u.text)},cancel(){},speaking:false,pending:false},
+    document:{querySelector:()=>null,querySelectorAll:()=>[],addEventListener(k,f){if(k==='click')taps.push(f)}}};
+  try{const s=E.loadApp(null,env),S2=t=>vm.runInContext(t,s),pl='play '+M.dir+M.f.B+M.ext;S2("S.voice=true;CLIPS=[];ENA.t=0");
+    log.length=0;S2("letterSound('b')");if(log.join('|')!==pl)p.push('letterSound(b): '+log.join(' | '));
+    S2('hush()');log.length=0;S2("letterSound('ch')");if(log.length)p.push('letterSound of two letters: '+log.join(' | '));
+    S2('ENA.off=true;hush()');log.length=0;S2("letterSound('B')");if(log.join()!=='speak '+M.t.B)p.push('ENA.off: '+log.join(' | '));S2('ENA.off=false');
+    S2("S.cheerV='tts';hush()");log.length=0;S2("letterSound('B')");if(log.join()!=='speak '+M.t.B)p.push('Tablet voice: '+log.join(' | '));S2("S.cheerV='mix'");
+    S2('hush()');log.length=0;S2("letterSound('B')");S2('ESA.au').onerror();if(log.pop()!=='speak '+M.t.B)p.push('a failed file did not fall back to the voice');S2('delete ESA.bad['+JSON.stringify(M.f.B)+']');
+    S2('hush()');log.length=0;S2("say('A line nobody recorded.');letterSound('B',null,1)");if(log.join('|')!=='speak A line nobody recorded.'||S2('ESA.q.length')!==1)p.push('queued: '+log.join(' | '));
+    S2('hush()');log.length=0;const b={disabled:false,dataset:{lsnd:'Z'},classList:{add(){},remove(){}}};if(!taps.length)p.push('no tap handler for button[data-lsnd]');else{for(const f of taps)f({target:{closest:x=>x==='button[data-lsnd]'?b:null}});if(log.join('|')!=='play '+M.dir+M.f.Z+M.ext)p.push('a tap on Hear it: '+log.join(' | '))}
+  }catch(e){p.push('letterSound could not be run: '+String(e.stack||e).split('\n').slice(0,6).join(' | '))}
+  return{problems:p,note:'26 clips, '+total+' bytes; '+nQ+' Letter Sounds questions ('+nC+' with one letter) and 5 Name it steps checked; all audio '+all+' bytes (budget '+AUDIO_FAIL+', '+(AUDIO_FAIL-all)+' left)'};
+});
+
 // ---- OWNER-1127: the owner's decisions of 2026-11-27 on the free sample (docs/drafts/OWNER-DECISIONS-2026-11-27.md; SAMPLE-REHEARSAL.md
 // questions 2 to 5 and wording 1 to 4; SPACED9.md's report line), through the real code in a Node vm with a stand-in page:
 // B2 no second PIN for Unlock or restore within 2 minutes of opening Grown-ups by the PIN (NAV.pinT, in memory, never saved); after
@@ -28032,6 +28256,101 @@ run('young children RELA-YOUNG: the Spanish path per grade, saves, K math shares
     return{p,note}})()`)}finally{global.localStorage=keepLS}
   return{problems:r.p,note:'Pre-K Spanish stops '+r.note.prek+'; zero facts '+['add4','add1','sub1','miss1'].map(k=>k+' '+r.note[k]).join(', ')+'; '+r.note.g1+' g1 rows'};
 });
+// ---- LEARN-FIX-1 (learning review, phase 1, 2026-12-04): the corrections and quick wins. Every new or changed sentence a child sees or
+// hears waits behind LEARN_W1 (src/js/03b-learnw.js, on since the owner decision 2026-12-04 (learning words approved); preview ?learnwords=1 on localhost, 127.0.0.1, *.vercel.app only), modelled on
+// the HOP_W2 and BB_W2 checks; the fixes that change no wording are live (generator ranges, distractor filters, passage rotation, even/odd
+// moved to 2nd grade with its saves kept, game time for stories and Say it!, interleaving, 104 px Pre-K choices).
+run('learning review phase 1 LEARN-W1',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/03b-learnw.js');
+  if(partOf('03b-learnw.js'))p.push('03b-learnw.js should be in index.html (every generator and data file reads LEARN_W1)');
+  // owner decision 2026-12-04 (learning words approved): LEARN_W1 is on; every use of the new words stays behind LEARN_W1
+  if(!/^var LEARN_W1 = true; \/\/ owner approved 2026-12-04/m.test(d))p.push('LEARN_W1 should be on: the owner approved the words 2026-12-04');
+  const lw=d.slice(d.indexOf('const LW1 = {'),d.indexOf('\n};',d.indexOf('const LW1 = {'))); // the new words (LWX keeps the old ones, the alligator too)
+  if(/\p{Extended_Pictographic}/u.test(lw)||/magic|spell(?!5)|evolution/i.test(lw.replace(/\/\/.*$|\/\*[\s\S]*?\*\//gm,'')))p.push('03b-learnw.js: emoji or a banned word');
+  // every use of the new words behind LEARN_W1
+  for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&n!=='03b-learnw.js'))
+    for(const l of rd(dir+'/'+f).split('\n'))if(/\bLW1(\.|\[)/.test(l)&&!/LEARN_W1/.test(l))p.push(f+': new words not behind LEARN_W1: '+l.trim().slice(0,90));
+  const T=function(){
+    const bad=[],note=[],L=(h,q)=>({hostname:h,search:q});
+    if(!learnW1Preview(L('localhost','?learnwords=1'))||!learnW1Preview(L('127.0.0.1','?learnwords=1'))||!learnW1Preview(L('x-y.vercel.app','?a=1&learnwords=1')))bad.push('?learnwords=1 should preview the words on localhost and *.vercel.app');
+    if(learnW1Preview(L('app.whistlestoplearning.com','?learnwords=1'))||learnW1Preview(L('localhost','?learnwords=1'),true)||learnW1Preview(L('example.com','?learnwords=1'))||learnW1Preview(L('localhost','')))bad.push('?learnwords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
+    // owner decision 2026-12-04 (learning words approved): the flag is on, so the new words: PET_YAY, phonics
+    if(!LEARN_W1)bad.push('LEARN_W1 is off in the tests');
+    if(PET_YAY.includes('So smart!')||!PET_YAY.includes(LW1.smart))bad.push('PET_YAY should say the new words with LEARN_W1 on');
+    for(let s=1;s<=60;s++){const q=genQ('sound',1,s);if(/^starts: /.test(q.label)&&!q.html.includes(LW1.start))bad.push('sound 1: the new prompt should show with LEARN_W1 on')}
+    // grade 3 story problems: products within the grade (within 100, or one digit times a multiple of 10)
+    let n6=0;for(let s=1;s<=4000;s++){const q=genQ('story',6,s),l=q.label;let m;
+      if((m=/^story6 \((\d+) − (\d+)\) × (\d+)$/.exec(l))){n6++;const r=+m[1]-+m[2],k=+m[3];if(!(r>=2&&(r<=10||r%10==0&&r<=90)&&k>=2&&k<=9))bad.push('story 6 seed '+s+': '+l)}
+      if((m=/^story6 (\d+) × (\d+) − (\d+)$/.exec(l))&&!(+m[1]<=9&&(+m[2]<=9||+m[2]%10==0)))bad.push('story 6 seed '+s+': '+l)}
+    if(n6<300)bad.push('story 6: the take away, then multiply form came up only '+n6+' times');
+    // grade 5 decimal products: to hundredths only
+    for(let s=1;s<=4000;s++){const q=genQ('dec',4,s),f=(String(q.ans).split('.')[1]||'');if(f.length>2)bad.push('dec 4 seed '+s+': '+q.label+' '+q.ans)}
+    // phonics: no j for dr- and tr- words, no c beside s or x
+    let dr=0;for(const lv of [1,2])for(let s=1;s<=6000;s++){const q=genQ('sound',lv,s),w=String(q.label.split(': ')[1]||''),cs=(q.choices||[]).map(c=>c.v);
+      if(/^(dr|tr)/.test(w)){dr++;if(cs.includes('j'))bad.push('sound '+lv+' seed '+s+': j offered for '+w)}
+      if((q.ans=='s'||q.ans=='x')&&cs.includes('c'))bad.push('sound '+lv+' seed '+s+': c offered beside '+q.ans+' ('+w+')')}
+    if(!dr)bad.push('no dr- or tr- word came up in First Sounds');
+    // the rates of a runner: 1 to 3 laps a minute
+    for(let s=1;s<=3000;s++){const q=genQ('ratio',2,s),m=/^ratio2 rate (\d+) (\d+) laps$/.exec(q.label);if(m&&!(+m[1]/+m[2]<=3&&+m[2]>=4&&+m[2]<=12))bad.push('ratio 2 seed '+s+': '+q.label)}
+    // passage rotation: a passage read in the last 7 days waits while another of the level has not been read (S.pseen, by id)
+    S.pseen={};const ids=r=>[...new Set(r.filter(q=>q.ctx).map(q=>q.ctx.title))]; // owner decision 2026-12-04 (learning words approved): the proof questions (no passage panel) left out
+    const age=n=>{for(const k in S.pseen)S.pseen[k]-=n}; // as if n days went by
+    for(const [sk,lv] of [['comp',3],['info',1],['comp',5]]){
+      S.pseen={};bankReset();bankRound();const all=PASS[sk].filter(x=>x.lv==lv).map(x=>x.title),r1=ids(compRound(sk,lv));
+      bankReset();bankRound();age(1);const r2=ids(compRound(sk,lv));
+      bankReset();bankRound();age(1);const r3=ids(compRound(sk,lv));
+      if(r2.some(t=>r1.includes(t)))bad.push(sk+' '+lv+': a passage came back the next day while others were unread: '+r1+' / '+r2);
+      const left=all.filter(t=>!r1.includes(t)&&!r2.includes(t));
+      if(!left.every(t=>r3.includes(t)))bad.push(sk+' '+lv+': the passage not read yet did not come next: '+left+' / '+r3);
+      bankReset();bankRound();age(7);const r4=ids(compRound(sk,lv));if(r4.length!==Math.min(COMPN,all.length))bad.push(sk+' '+lv+': a round after a week should still have '+COMPN+' passages');
+      if(Object.keys(S.pseen).some(k=>!/^g\d[fn]\d\d$/.test(k)))bad.push('S.pseen should be keyed by passage id: '+Object.keys(S.pseen))}
+    bankReset();S.pseen={};
+    // no rotation outside live play: the same seed gives the same round (review, tests)
+    // the proof question: only with LEARN_W1; with it, one per passage, its answer an evidence sentence
+    // owner decision 2026-12-04 (learning words approved): with the flag off (as before the approval) no proof question
+    LEARN_W1=false;try{if(compRound('comp',3).some(q=>/bproof/.test(q.cls||'')))bad.push('a proof question with LEARN_W1 off')}finally{LEARN_W1=true}
+    // v218: the proof question takes the place of one question (not the first) of its passage: rounds stay 10 questions, the passage panel
+    // stays (ctx), 4 choices: the evidence sentence and 3 others of the passage, in passage order
+    for(const [sk,lv] of [['comp',3],['comp',4],['comp',7],['info',1],['info',5]])for(let s=1;s<=20;s++){bankRound();const r=compRound(sk,lv),pq=r.filter(q=>/bproof/.test(q.cls||''));
+      if(r.length!==10)bad.push(sk+lv+': a round of '+r.length+' questions with the proof questions, want 10');
+      if(lv<7&&!(sk=='info'&&lv==5)?pq.length!==COMPN:pq.length>COMPN)bad.push(sk+lv+': one proof question per passage wanted, '+pq.length+' found'); // grade 6 passages: only where a one-sentence question is (most ask for evidence already)
+      for(const q of pq){const i=r.indexOf(q),vs=q.choices.map(c=>+c.v);
+        if(!q.choices.some(c=>c.v===q.ans)||q.choices.length!==4||!q.html.includes(LW1.proof)||!q.ctx||!q.ctx.text||!q.bk||i%5===0||vs.some((v,k)=>k&&v<=vs[k-1]))bad.push(sk+lv+' proof question: '+q.label)}}
+    bankReset();
+    // even/odd: in a 2nd grade world now, the same id; old saves keep their stars and nothing that was open closes
+    const eo=NODES.math.find(n=>nid(n)=='eo1'),w=eo&&PATHS.math.worlds[eo.wi];
+    if(!w||w.g!==2)bad.push('eo1 should be in a 2nd grade world, is in '+(w&&w.id));
+    if(NODES.math.some(n=>n.wid=='m_meadow'&&n.sk=='eo'))bad.push('eo1 is still in Number Meadow');
+    const store={},keepLS=global.localStorage;
+    global.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+    try{
+      const load=o=>{for(const k in store)delete store[k];const raw=o?JSON.stringify(o):null;if(raw)store[KEY]=raw;loadSave(raw);migrate()};
+      const base={v:11,name:'Ava',pet:'dragon',stars:9,coins:9,prog:{},stickers:{},day:{},voice:true,sound:true,mapv:2,grade:0,wdone:{},owned:{meadow:1}};
+      const ei=NODES.math.findIndex(n=>nid(n)=='eo1'),after=ei+1,before=ei-1;
+      // no migration: stars, review items and check-ins are keyed by the stop id, which does not change
+      if(LATEST!==11)bad.push('the even/odd move should need no migration, LATEST is '+LATEST);
+      // a K child who had Count by 1s passed and eo1 next: the next K stop opens now, nothing is lost
+      load({...base,maps:{math:{add1:3,cnt1:2},read:{},es:{}},rev:[{sk:'eo',lv:1,seed:5,label:'7 even',box:0,due:0,n:1}],spc:{s:{eo1:{b:1,d:3}}}});
+      const m1=NODES.math.findIndex(n=>nid(n)=='miss1');
+      if(!unlocked('math',m1))bad.push('an old K save: Missing Number should open after Count by 1s');
+      if(nid(NODES.math[curNode('math')])=='eo1')bad.push('an old K save is sent to a 2nd grade stop');
+      if(S.maps.math.cnt1!==2||S.maps.math.add1!==3||S.rev.length!==1||S.rev[0].sk!=='eo'||!S.spc||!S.spc.s||!S.spc.s.eo1)bad.push('an old save lost a star, a review item or a check-in');
+      // a 2nd grader who passed the stop before eo1: eo1 is open, the stop after it waits for it (a normal stop of its world)
+      load({...base,grade:2,maps:{math:{[nid(NODES.math[before])]:2},read:{},es:{}}});
+      if(!unlocked('math',ei)||unlocked('math',after))bad.push('a 2nd grade save: eo1 should be the open stop after '+nid(NODES.math[before]));
+      if(nid(NODES.math[after])!=='eo2')bad.push('Even/Odd to 99 (eo2) should come right after eo1, is '+nid(NODES.math[after]));
+      // eo1 passed in K: its stars stay and it does not hold back the 2nd grade stops
+      load({...base,grade:2,maps:{math:{add1:3,cnt1:2,eo1:3,[nid(NODES.math[before])]:2},read:{},es:{}}});
+      if(S.maps.math.eo1!==3||!passed('math',ei)||!unlocked('math',after))bad.push('an old save with eo1 passed should keep it');
+    }finally{global.localStorage=keepLS}
+    note.push(n6+' story 6 take-away-then-multiply items, '+dr+' dr/tr words checked');
+    return{bad,note};
+  };
+  const o=(()=>eval(js+';('+T.toString()+')()'))();
+  p.push(...o.bad);
+  return{problems:[...new Set(p)].slice(0,40),note:o.note.join('; ')};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

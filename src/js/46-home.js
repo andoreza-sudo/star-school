@@ -364,6 +364,15 @@ function home(first){
 // ASK-01: the Ask button beside the pet (Home's stage, the map's pet), only once the owner has reviewed a question (ASK_ON, 39t-askon.js);
 // a tap loads the hints part, then opens the menu (askOpen, 39r-ask.js) if the button is still on screen
 const askBtn=(c,st='')=>ASK_ON?`<button class="btn icon ak-btn ${c}"${st?` style="${st}"`:''} aria-label="Ask ${esc(petN())} a question">${ico('question',30)}</button>`:'';
+/* LEARN-FIX-1: the map's Ask button sits up beside the pet; when a stop's or a lesson's label is there (where the stops fall changes
+   with the map: a stop moved to another world shifts the zigzag), it takes the first free place lower beside the pet, then the other side */
+function askPlace(m,cp,side,W){const b=m&&m.querySelector('.ak-mp');if(!b||!cp)return;
+  const els=[...m.querySelectorAll('.node,.lsn,.nlab,.tobtn,.wtitle,.st7n')],hit=()=>{const r=b.getBoundingClientRect();
+    return els.some(e=>{const q=e.getBoundingClientRect();return q.width&&r.left<q.right-2&&r.right>q.left+2&&r.top<q.bottom-2&&r.bottom>q.top+2})};
+  if(!hit())return;
+  for(const[dx,dy]of[[side*1.8,6],[side*1.8,56],[-side*1.8,-40],[-side*1.8,6]]){const x=cp[0]+dx;if(x<30||x>W-30)continue;
+    b.style.left=x+'px';b.style.top=(cp[1]+dy)+'px';if(!hit())return}
+  b.style.left=(cp[0]+side*1.8)+'px';b.style.top=(cp[1]-40)+'px'}
 function askBind(){$$('.ak-btn').forEach(b=>b.onclick=e=>{e.stopPropagation();partLoad('hints').then(ok=>{if(ok&&b.isConnected&&typeof askOpen=='function')askOpen(b)})})}
 let MAPP='math',MAPW={}; // MAPW[path] = the world picked in the strip (this session only, not saved)
 /* P4-18: drawn map chrome (until P4-09 draws world scenes). A world badge is a disc in the world's own colour with the icon of
@@ -434,7 +443,7 @@ function drawMap(p){const m=$('#map');if(!m)return;const N=NODES[p],ws=PATHS[p].
     stops:pts.slice(k0,k1).map(([x,yy,i,ls])=>ls==2?[x,yy,'Stories',false,false,false]:ls?[x,yy,'Learn with '+petN(),false,false,lsLearned(nid(N[i]))]:[x,yy,N[i].t,N[i].sk=='boss',stopNew(p,i)])})).join('');
   const kw=allDone?pts.length:pts.filter(q=>q[2]<=cur).length;
   m.innerHTML=scenes+bands+SCN.trail(W,y+20,pts,kw,wb.slice(1).map(([,top])=>top-14))+nodes
-    +(cp&&petShown()?`<div class="mappet ${petAura()}" style="left:${cp[0]+side}px;top:${cp[1]+18}px">${petHTML()}</div>`:'')+(cp&&petShown()?askBtn('ak-mp',`left:${cp[0]+side*1.8}px;top:${cp[1]-40}px`):'')+(end&&allDone?`<div class="wtitle mp-champ" style="top:${y+10}px">${ico('trophy',30)}<span>${esc(PATHS[p].n)} Champion!</span></div>`:'');askBind(); // ASK-01
+    +(cp&&petShown()?`<div class="mappet ${petAura()}" style="left:${cp[0]+side}px;top:${cp[1]+18}px">${petHTML()}</div>`:'')+(cp&&petShown()?askBtn('ak-mp',`left:${cp[0]+side*1.8}px;top:${cp[1]-40}px`):'')+(end&&allDone?`<div class="wtitle mp-champ" style="top:${y+10}px">${ico('trophy',30)}<span>${esc(PATHS[p].n)} Champion!</span></div>`:'');askBind();askPlace(m,cp,side,W); // ASK-01
   $$('.node').forEach(b=>b.onclick=()=>{const i=+b.dataset.n;if(PLAY.lockedS(p,i))return PLAY.kid(PLAY.lockedW(p,N[i].wi)?'world':'stop',p);if(!unlocked(p,i)){SFX.wrong();anim(b,'sad');fbSay('Finish the stop before this one!');return}
     if(lsGate(p,i)){SFX.pop();anim($(`.lsn[data-ls="${i}"]`),'jump');fbSay(`Learn it with ${petN()} first!`);return} // LS-STOP: practice waits for the lesson
     SFX.whoosh();open(p,i)});

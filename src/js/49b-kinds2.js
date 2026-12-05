@@ -1563,7 +1563,7 @@ function k2FixMbig(q0) {
   rows.forEach((r, j) => muts.push([j, 'zero'], [j, 'zero'], [j, 'up'], [j, 'down']));
   muts.push([rows.length, 'up'], [rows.length, 'down']);
   return k2FixQ(q0, {prob: `${a} × ${b}`, lab: `${a}x${b}`, build, muts,
-    hint: 'Check each part. A tens part ends in 0: 2 × 60 is 2 × 6 tens, which is 12 tens, or 120.'});
+    hint: LWX.fixMul()});
 }
 // dbig 1-3: long division, one step a digit (36 ÷ 7 = 5 R1), then the answer
 function k2FixDiv(q0) {
@@ -1732,7 +1732,7 @@ function k2FixOoo(q0) {
   const muts = [];
   for (let j = 0; j < nOps; j++) muts.push([j, 'order'], [j, 'order'], [j, 'up'], [j, 'down']);
   return k2FixQ(q0, {prob: m[1], lab: m[1].replace(/ /g, ''), build, muts,
-    hint: 'Work inside the brackets first. Then times and divide, from left to right. Then plus and minus.'});
+    hint: LWX.paren()});
 }
 // alg 1-3: undo each operation on both sides (the inverse operation), work it out; a wrong step can do the same operation again
 const K2UNDO = {'+': ['−', 'Take away {k} from both sides'], '−': ['+', 'Add {k} to both sides'], '×': ['÷', 'Divide both sides by {k}'], '÷': ['×', 'Multiply both sides by {k}']};
@@ -1906,8 +1906,8 @@ function k2WhyAdd(q) {
     if (!first && s >= 10) first = [n - 1 - j, +a[j], +b[j], s];
   }
   if (!first || first[0] > 2) return null;
-  const [p, x, y, s] = first, t = p ? `${x == 1 || y == 1 ? `${qN(x, K2P1[p])} + ${qN(y, K2P1[p])}` : `${x} + ${y} ${K2P1[p]}s`} is ${s} ${K2P1[p]}s. Write the ${s % 10} and carry 1 ${K2P1[p + 1]}.`
-    : `${x} + ${y} is ${s}. Write the ${s % 10} and carry the 1 ten.`;
+  const [p, x, y, s] = first, t = p ? `${x == 1 || y == 1 ? `${qN(x, K2P1[p])} + ${qN(y, K2P1[p])}` : `${x} + ${y} ${K2P1[p]}s`} is ${s} ${K2P1[p]}s. ${LWX.why(s % 10, K2P1[p], K2P1[p + 1])}`
+    : `${x} + ${y} is ${s}. ${LWX.why(s % 10)}`;
   return {[String(+nc)]: t, [String(+both)]: t};
 }
 // miss 1-2, tenf 2: the two numbers shown added (4 + ? = 12 gives 16)

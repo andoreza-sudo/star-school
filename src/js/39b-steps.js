@@ -175,7 +175,7 @@ function stepsAdd(...xs) {
     } else {
       res.c[e] = {t: col.s % 10, k: 'nw'};
       if (terms.length < 2) text = `Write the ${terms[0]}.`;
-      else if (col.s >= 10) text = `${terms.join(' + ')} = ${col.s}. Write ${col.s % 10}, carry ${Math.floor(col.s / 10)}.`;
+      else if (col.s >= 10) text = `${terms.join(' + ')} = ${col.s}. ${LWX.col(col.s, ST.NAME[e], ST.ONE[e + 1], ST.NAME[e + 1])}`;
       else text = `${terms.join(' + ')} = ${col.s}. Write ${col.s}.`;
     }
     rows.push(res);
@@ -229,10 +229,10 @@ function stepsSub(a, b) {
       }
       // the caption stays short (the marks show the rest); the spoken text tells the whole move
       const nines = zeros > 1 ? 'the zeros become 9s' : 'the zero becomes 9';
-      const text = zeros ? `${from} is less than ${bv}. Regroup from the ${ST.NAME[j]}. Now ${cur[e]} ${ST.NAME[e]}.`
-        : `${from} is less than ${bv}. Regroup 1 ${ST.ONE[j]}. Now ${cur[e]} ${ST.NAME[e]}.`;
-      const said = zeros ? `${head} ${from} is less than ${bv}, so we regroup from the ${ST.NAME[j]}. ${jFrom} becomes ${cur[j]}, ${nines},`
-        + ` and ${from} becomes ${cur[e]}.` : `${head} ${from} is less than ${bv}, so we regroup 1 ${ST.ONE[j]}. ${jFrom} becomes ${cur[j]},`
+      const text = zeros ? `${from} is less than ${bv}. ${LWX.rgFrom(ST.NAME[j])} Now ${cur[e]} ${ST.NAME[e]}.`
+        : `${from} is less than ${bv}. ${LWX.rg1(ST.ONE[j], ST.NAME[e])} Now ${cur[e]} ${ST.NAME[e]}.`;
+      const said = zeros ? `${head} ${from} is less than ${bv}, ${LWX.rgSaidFrom(ST.NAME[j])} ${jFrom} becomes ${cur[j]}, ${nines},`
+        + ` and ${from} becomes ${cur[e]}.` : `${head} ${from} is less than ${bv}, ${LWX.rgSaid(ST.ONE[j], ST.NAME[e])} ${jFrom} becomes ${cur[j]},`
         + ` and ${from} becomes ${cur[e]}.`;
       steps.push(ST.step(draw(e), head, text, {op: 'rg', x: [from, bv], r: cur[e], e, j, from, to: cur[e], jFrom, jTo: cur[j], b: bv}, said));
     }
