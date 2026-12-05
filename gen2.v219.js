@@ -2559,6 +2559,7 @@ function bankBuild(id,it,pass){
   if(pass)q.ctx={title:pass.title,text:pass.text};
   if(why&&q.kind=='choice'&&typeof K2!='undefined'&&!K2.off)k2WhySet(q,why);
   if(typeof DWHY=='function')DWHY(id,it,q);
+  it.w2&&it.w2(q); // LEARN-2
   return q;
 }
 

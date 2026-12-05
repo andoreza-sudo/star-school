@@ -28351,6 +28351,35 @@ run('learning review phase 1 LEARN-W1',()=>{
   return{problems:[...new Set(p)].slice(0,40),note:o.note.join('; ')};
 });
 
+// ---- LEARN-2: learning review phase 2: heart words, 50 more passages, Discover predict / fair test / chart / claim items ----
+run('learning review phase 2 LEARN-W2',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/03b-learnw.js');
+  // 1. the flag: off until the owner approves the words; in index.html (start() and genSight read it); the content in the lazy part hints
+  if(!/^var LEARN_W2 = false;/m.test(d))p.push('LEARN_W2 should be off (var LEARN_W2 = false; in 03b-learnw.js) until the owner approves the words');
+  if(partOf('03b-learnw.js'))p.push('03b-learnw.js should be in index.html');
+  for(const f of ['39w-learnw2.js','d-learnw2.js','39w-learnw2.css'])if(partOf(f)!=='hints')p.push(f+' should be in the lazy part hints, is in '+(partOf(f)||'index.html'));
+  if(!LAZY.includes('hints'))p.push('hints is not lazy');
+  const html=fs.existsSync(path.join(ROOT,'index.html'))?fs.readFileSync(path.join(ROOT,'index.html'),'utf8'):'';
+  if(/LW2P|LW2HW|LW2D\b|Guess first!/.test(html)||START_FILES.some(f=>fs.existsSync(path.join(ROOT,f))&&/LW2P|LW2HW|Guess first!/.test(fs.readFileSync(path.join(ROOT,f),'utf8'))))p.push('the phase 2 content is in a start-up file');
+  // 2. every use outside the two files is behind LEARN_W2 (bankBuild's it.w2: only the new Discover items have one, added only by lw2On)
+  for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&!['39w-learnw2.js','d-learnw2.js'].includes(n)))
+    for(const l of rd(dir+'/'+f).split('\n'))if(/\b(LW2[A-Z]*|lw2[A-Z][A-Za-z]*|lw2On)\b/.test(l)&&!/LEARN_W2/.test(l))p.push(f+': phase 2 used without LEARN_W2: '+l.trim().slice(0,90));
+  if(!/function start\(p,i\)\{if\(LEARN_W2&&!partReady\('hints'\)\)return partThen\('hints',\(\)=>start\(p,i\)\);/.test(rd('js/50-round.js')))p.push('start() should wait for the part hints only with LEARN_W2 on');
+  if(!/\n  it\.w2&&it\.w2\(q\); \/\/ LEARN-2\n/.test(rd('js/37-bank.js')))p.push('bankBuild: the it.w2 hook');
+  const T=function(){
+    const bad=[],L=(h,q)=>({hostname:h,search:q});
+    // 3. the preview ?learnwords2=1, as LEARN_W1's: localhost, 127.0.0.1, *.vercel.app only, never in the Play app; neither preview turns on the other
+    if(!learnW1Preview(L('localhost','?learnwords2=1'),false,'learnwords2')||!learnW1Preview(L('127.0.0.1','?learnwords2=1'),false,'learnwords2')||!learnW1Preview(L('x-y.vercel.app','?a=1&learnwords2=1'),false,'learnwords2'))bad.push('?learnwords2=1 should preview the words on localhost and *.vercel.app');
+    if(learnW1Preview(L('app.whistlestoplearning.com','?learnwords2=1'),false,'learnwords2')||learnW1Preview(L('localhost','?learnwords2=1'),true,'learnwords2')||learnW1Preview(L('example.com','?learnwords2=1'),false,'learnwords2')||learnW1Preview(L('localhost',''),false,'learnwords2'))bad.push('?learnwords2=1 must not turn the words on there');
+    if(learnW1Preview(L('localhost','?learnwords=1'),false,'learnwords2')||learnW1Preview(L('localhost','?learnwords2=1')))bad.push('?learnwords=1 and ?learnwords2=1 must each turn on their own words only');
+    // 4. the content (tools/learnw2-check.js): passages, heart words, Discover items
+    return LW2CHECK();
+  };
+  const o=(()=>eval(js+';const LW2CHECK='+require('./learnw2-check.js').check.toString()+';('+T.toString()+')()'))(); // the checker runs in the app's scope
+  p.push(...o.bad);
+  return{problems:[...new Set(p)].slice(0,60),note:(o.note||[]).join('; ')};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

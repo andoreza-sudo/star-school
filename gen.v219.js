@@ -2090,7 +2090,7 @@ function genBayPat3() {
 }
 /* ---------- reading generators ---------- */
 function words(t){return t.split(' ').map(w=>`<span class="w" data-w="${esc(w.replace(/[^A-Za-z']/g,''))}">${esc(w)}</span>`).join(' ')}
-function genSight(lv){const L=DOL[lv-1],w=pick(L),hw=sameSound(w);
+function genSight(lv){const L=DOL[lv-1],w=pick(L),hw=sameSound(w),h=LEARN_W2&&typeof lw2H<'u'&&lw2H(w);if(h)return h;
   const sim=x=>(x[0].toLowerCase()==w[0].toLowerCase()?2:0)+(x.length==w.length?1:0);
   // R-01r: never a word that sounds the same as the one heard (to / two, right / write): the child could not tell which is meant
   const d=shuffle(shuffle(L.filter(x=>x!==w&&!hw.includes(x.toLowerCase()))).sort((x,y)=>sim(y)-sim(x)).slice(0,6)).slice(0,3);

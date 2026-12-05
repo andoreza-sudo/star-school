@@ -42,17 +42,19 @@ const LW1 = {
 };
 // "regroup" from 3rd grade, "trade" below (the child's grade)
 const lwRg = () => typeof gradeOf == 'function' && gradeOf() >= 3;
-function learnW1Preview(loc, play) {
+function learnW1Preview(loc, play, k = 'learnwords') {
   try {
     const h = String(loc.hostname || '').toLowerCase();
     if (play || h == 'app.whistlestoplearning.com' || !(/\.vercel\.app$/.test(h) || h == 'localhost' || h == '127.0.0.1')) return false;
-    return /[?&]learnwords=1(&|$)/.test(String(loc.search || ''));
+    return new RegExp('[?&]' + k + '=1(&|$)').test(String(loc.search || ''));
   } catch (e) { return false; }
 }
 try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on)) LEARN_W1 = true; } catch (e) {}
+// LEARN-2 (39w-learnw2.js): waits for the owner
+var LEARN_W2 = false;
+try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on, 'learnwords2')) LEARN_W2 = true; } catch (e) {}
 
-/* LWX: the words the generators show where LEARN_W1 changes them, the new words with the flag on, the old ones (as they were) with it off.
-   The generators (parts gen and gen2, near their 400 KB warning) call these, so the words of both live here, in index.html. */
+/* LWX: the new words with LEARN_W1 on, the old ones with it off; the generators (gen, gen2, near 400 KB) call these. */
 const LWX = {
   sub1: (a1, b1) => LEARN_W1 ? LW1.sub1(lwRg(), a1, b1) : `${a1} − ${b1}? Too small! Borrow a ten:`,
   add1: d => LEARN_W1 ? LW1.add1(lwRg(), d) : `Write ${d}, carry the 1 to the tens!`,
