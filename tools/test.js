@@ -24075,6 +24075,27 @@ run('teach: reading and Pre-K lessons run, Check me, the pet reads cat as cap TE
     return{bad,rows,share,real,wrong}})()`);
   return{problems:[...new Set(r.bad)].slice(0,40),note:r.rows.length/2+' lessons run with fallback and drafted words; Check me: the pet right '+Math.round(r.share*100)+'%, a word read wrong by its code '+r.real+' times'};
 });
+// SMALL-FIX: Name it reached with no Explore answer. LS.keep saves the beat a lesson was left on, not st.ctx, so a lesson left during
+// Name it and resumed (LS.resume) started Name it with an empty ctx: ABC Beach's abc1 / abc2 threw (the letter was undefined). Now the
+// engine draws Explore's pick, answered right (LS.beat), and abc1 / abc2's own Name it picks a letter the same way when it has none.
+run('teach: Name it started on its own (a lesson resumed at Name it; abc1 and abc2 Name it with no Explore) SMALL-FIX',()=>{
+  const R=teachApp();
+  const r=R(`(()=>{const bad=[],ids=Object.keys(LESSONS),nb=LSB.indexOf('name');let n=0;
+    if(!LESSONS.abc1||!LESSONS.abc2)bad.push('abc1 or abc2 is not a lesson');
+    for(const id of ids)for(let s=1;s<=6;s++){
+      try{S.grade=Math.max(0,LESSONS[id].g|0);S.know={};
+        const st=LS.make(id,LS.resume({n:id,b:nb,s,pre:[true,false]},100)),it=LS.cur(st);n++;
+        if(LSB[st.b]!=='name'||!it||it.m!=='say')bad.push(id+' seed '+s+': resumed at '+LSB[st.b]+' '+(it&&it.m));
+        else if(/undefined|NaN/.test(it.html+(it.lines||[]).join(' ')))bad.push(id+' seed '+s+': Name it shows '+(it.html+(it.lines||[]).join(' ')).slice(0,120));
+        if(/^abc[12]$/.test(id)&&(!/^[a-z]$/i.test(st.ctx.letter||'')||!it.html.includes('data-lsnd="'+st.ctx.letter.toUpperCase()+'"')))bad.push(id+' seed '+s+': resumed Name it has no letter or Hear it '+JSON.stringify(st.ctx));
+      }catch(e){bad.push(id+' seed '+s+': resumed at Name it throws '+e.message)}}
+    for(const id of ['abc1','abc2'])for(let s=1;s<=20;s++){
+      try{const c={},x=LESSONS[id].name(c,mulberry32(s));
+        if(!/^[a-z]$/i.test(c.letter||'')||!c.a||!c.b||/undefined|NaN/.test(x.html+x.lines.join(' '))||x.snd!==c.letter)bad.push(id+' seed '+s+': Name it on its own '+JSON.stringify(c)+' '+x.html.slice(0,80));
+      }catch(e){bad.push(id+' seed '+s+': Name it on its own throws '+e.message)}}
+    S.grade=0;return{bad,n}})()`);
+  return{problems:r.bad.slice(0,30),note:r.n+' lessons resumed at Name it; abc1 and abc2 Name it started 20 times each with no Explore'};
+});
 run('teach: the reading and Pre-K planner, the stop record, the notebook TEACH-4',()=>{
   const R=teachApp();
   const r=R(`(()=>{const bad=[],rows=[],K=${TEACH_KIDS},at=(p,id)=>NODES[p].findIndex(n=>nid(n)===id),g=(p,id)=>PATHS[p].worlds[NODES[p][at(p,id)].wi].g;

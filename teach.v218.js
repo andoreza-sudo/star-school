@@ -113,6 +113,8 @@ const LS = {
       const c = st.repair && LS.contrast(st, st.repair);
       if (c) it.unshift(c);
     } else if (B == 'name') {
+      // SMALL-FIX: a lesson resumed at Name it (LS.keep saves the beat, not st.ctx) has no Explore answer yet: Explore draws one, answered right
+      if (!Object.keys(st.ctx).length && L.exp) { st.exp = L.exp(r); Object.assign(st.ctx, (st.exp.react(lsRight(st.exp.q)) || {}).ctx); }
       const n = L.name(st.ctx, r);
       it = [{m: 'say', html: n.html, lines: n.lines, snd: n.snd}].concat(n.also || []); // LETTER-SOUNDS: n.snd, a letter whose sound follows the lines // TEACH-5S: Spanish "say it with me" after the naming
     } else if (B == 'tog') it = [LS.togItem(st, [T.tog])];

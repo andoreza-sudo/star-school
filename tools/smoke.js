@@ -3083,9 +3083,10 @@ async function main() {
             words: d ? d.querySelectorAll('.bctx-p .w').length : 0, ch: chs.length,
             min: Math.min(...chs.map(e => Math.min(e.offsetWidth, e.offsetHeight))),
             qTop: Math.round(r(pr).top), qBottom: Math.round(r(pr).bottom), qh: Math.round(r(pr).height), vh: innerHeight,
-            chBottom: Math.round(Math.max(...chs.map(e => r(e).bottom))), panelH: d ? Math.round(r(d).height) : 0 };
+            chBottom: Math.round(Math.max(...chs.map(e => r(e).bottom))), panelH: d ? Math.round(r(d).height) : 0,
+            fs: parseFloat(getComputedStyle(pr.querySelector('.bq') || pr).fontSize) }; // SMALL-FIX: the question text is 16 px or more
         });
-        if (lay.sk !== sk || lay.lv !== lv || lay.n !== 10 || lay.w > 380 || !lay.open || lay.words < 120 || lay.ch !== 4 || lay.min < 48 || lay.qh < 10 || lay.qTop < 0 || lay.qBottom > lay.vh || lay.chBottom > lay.vh)
+        if (lay.sk !== sk || lay.lv !== lv || lay.n !== 10 || lay.w > 380 || !lay.open || lay.words < 120 || lay.ch !== 4 || lay.min < 48 || lay.qh < 10 || lay.qTop < 0 || lay.qBottom > lay.vh || lay.chBottom > lay.vh || lay.fs < 16)
           fail('P2-27 ' + id + ' first question layout: ' + JSON.stringify(lay));
         await playRound(pg, 'P2-27 ' + id, 10);
         const st = await pg.evaluate(id => S.maps.read[id] || 0, id);
@@ -3126,9 +3127,12 @@ async function main() {
           const m = await pg.evaluate(() => {
             const pr = document.querySelector('#prompt'), r = pr.getBoundingClientRect(), d = document.querySelector('.bctx'), ch = [...document.querySelectorAll('.ch')];
             const cr = ch.map(e => e.getBoundingClientRect());
+            const bq = pr.querySelector('.bq'); // SMALL-FIX: the question line's own size (fit0 once shrank it to 9.7 px here)
             return { sk: G.sk, lv: G.lv, top: r.top, bottom: r.bottom, h: innerHeight, w: document.documentElement.scrollWidth, open: !!d && d.open, words: d ? d.querySelectorAll('.bctx-p .w').length : 0,
-              n: ch.length, min: Math.min(...ch.map(e => Math.min(e.offsetWidth, e.offsetHeight))), low: Math.max(...cr.map(c => c.bottom)) };
+              n: ch.length, min: Math.min(...ch.map(e => Math.min(e.offsetWidth, e.offsetHeight))), low: Math.max(...cr.map(c => c.bottom)),
+              fs: bq ? parseFloat(getComputedStyle(bq).fontSize) : 0, proof: !!document.querySelector('.bproof') };
           });
+          if (m.fs < 16) bad.push(`q${k}${m.proof ? ' (proof)' : ''}: question text ${m.fs} px, under 16 px with the panel open`);
           if (m.sk !== sk || m.lv !== lv) bad.push(`q${k}: ${m.sk}${m.lv}`);
           if (m.top < 0 || m.bottom > m.h) bad.push(`q${k}: question line not visible (${Math.round(m.top)}-${Math.round(m.bottom)} of ${m.h})`);
           if (!m.open || m.words < 200) bad.push(`q${k}: panel open ${m.open}, ${m.words} words`);
@@ -3139,7 +3143,7 @@ async function main() {
         const st = await pg.evaluate(id => S.maps.read[id] || 0, id);
         if (st < 1) fail('P2-29 ' + id + ' did not save stars');
       }
-      step('P2-29: Legend Lab comp 7 and info 5 played at 380x780 (10 questions each): question line visible with the passage panel, buttons >= 48 px, no sideways scroll, stars saved');
+      step('P2-29: Legend Lab comp 7 and info 5 played at 380x780 (10 questions each): question line visible and 16 px or more with the passage panel, buttons >= 48 px, no sideways scroll, stars saved');
       await vwait(pg, 500);
       network.push(...cp29.network);
       for (const e of cp29.errors) fail(e);

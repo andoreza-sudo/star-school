@@ -605,7 +605,10 @@ function ls4Abc(id, t, up, o) {
       html: lsAsk(`${cs(a)} or ${cs(b)}?`), label: `${id} sort ${a}/${b}`}), names: ls4Names(items), nudge: 'Tap a picture to hear it. Then tap its letter.',
     react: () => ({ctx: {letter: a, a: wa[0], b: wa[1]}, lines: [`${wa[0]} and ${wa[1]} start with ${a}.`]})};
   };
-  D.name = c => ({html: ls4Big(cs(c.letter)) + ls4Lsnd(c.letter) + `<div class="ls4-row">${ls4Pic(c.a, 'ls4-m')}${ls4Pic(c.b, 'ls4-m')}</div>`, sl: c, snd: c.letter}); // LETTER-SOUNDS
+  D.name = (c, r) => {
+    if (!c.letter) Object.assign(c, D.exp(r || Math.random).react().ctx); // SMALL-FIX: no Explore answer (Name it started on its own): Explore's pick
+    return {html: ls4Big(cs(c.letter)) + ls4Lsnd(c.letter) + `<div class="ls4-row">${ls4Pic(c.a, 'ls4-m')}${ls4Pic(c.b, 'ls4-m')}</div>`, sl: c, snd: c.letter}; // LETTER-SOUNDS
+  };
   D.fix = (q, pv, r) => q;
   D.warm = r => ls4WarmLetter(D)(r);
   return D;

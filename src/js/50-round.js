@@ -114,23 +114,23 @@ function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01:
   else if(G.missed.length){G.q=G.missed.shift();G.retry=true}
   else return finish();
   renderQ()}
-// CH-FIT: a choice whose one long word does not fit its button ("Composite" in a half-width tile at 380 px) shrinks the font of its
-// whole row of choices just enough (not below 60%), instead of being cut off; the buttons keep their size, so taps stay >= 48 px.
-// Measured on the label itself (a Range), since a centered flex button hides the overflow on both sides. Only ever shrinks.
+// CH-FIT: a choice whose long word does not fit its button ("Composite" at 380 px) shrinks the font of its row of choices (not below
+// 60%); the buttons keep their size (taps >= 48 px). Measured on the label (a Range): a centered flex button hides the overflow.
 function fitCh(){for(const g of document.querySelectorAll('.choices')){const bs=[...g.querySelectorAll('.choice.ch')];if(!bs.length)continue;
   bs.forEach(b=>b.style.fontSize='');let k=1;
   for(const b of bs){if(b.scrollWidth<=b.clientWidth+1)continue;const cs=getComputedStyle(b),av=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     const r=document.createRange();r.selectNodeContents(b);const w=r.getBoundingClientRect().width;if(w>av+1)k=Math.min(k,av/w)}
   if(k<1){const f=Math.max(.6,k*.97);bs.forEach(b=>b.style.fontSize=(parseFloat(getComputedStyle(b).fontSize)*f).toFixed(1)+'px')}}}
-// The step loop forces a layout per step. When the overflow is one --k does not shrink (a boss's stage over a question at 1024x600:
-// 4-62 px at any --k) it ran all 12 steps for nothing, 15-45 ms inside the tap that opened the question (P4-17: Let's go over 100 ms
-// on a busy machine). So an overflowing question tries the smallest --k first: still over, the loop would end there anyway (the
-// same FIT_KMIN); it fits there, the loop finds the largest --k that fits, as before.
+// P4-17: the step loop forces a layout per step, so an overflowing question tries the smallest --k first: still over (a boss's stage
+// at 1024x600), it stops there at once; it fits, the loop finds the largest --k that fits.
 const FIT_KMIN=(()=>{let k=1;while(k>.42)k-=.05;return k})();
 function fit(){fit0();if(typeof qpFit=='function')qpFit()} // RELB-PET: the pet in the card (39v-qpet.js, part hints)
-function fit0(){fitCh();const qa=$('.qarea'),pr=$('#prompt');if(!qa||!pr)return;let k=1;pr.style.setProperty('--k',1);
-  const over=()=>qa.scrollHeight>qa.clientHeight+1||pr.scrollWidth>pr.clientWidth+1;
-  if(!over())return;
+function fit0(){fitCh();const qa=$('.qarea'),pr=$('#prompt');if(!qa||!pr)return;
+  const over=()=>qa.scrollHeight>qa.clientHeight+1||pr.scrollWidth>pr.clientWidth+1,b=qa.querySelector('.bctx-b'),o=()=>qa.scrollHeight-qa.clientHeight;
+  if(b)b.style.maxHeight='';fitK(pr,over);
+  // SMALL-FIX: a passage question (its line never under 18 px, 38-bank.css) still over: the panel gives the room (56 px at least, it scrolls)
+  if(b&&o()>1){b.style.maxHeight=Math.max(56,b.clientHeight-o())+'px';fitK(pr,over)}}
+function fitK(pr,over){let k=1;pr.style.setProperty('--k',1);if(!over())return;
   pr.style.setProperty('--k',FIT_KMIN);if(over())return;pr.style.setProperty('--k',1);
   while(k>.42&&over()){k-=.05;pr.style.setProperty('--k',k)}}
 let rsT;addEventListener('resize',()=>{fit();clearTimeout(rsT);rsT=setTimeout(()=>{if($('#map'))drawMap(MAPP)},150)});
