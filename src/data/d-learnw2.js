@@ -1001,4 +1001,5 @@ const LW2P = [
   {t:"purpose",q:"Why does the author describe the soldiers' code?",a:"To show where Louis got the idea of raised dots",d:["To explain how soldiers trained","To show that soldiers wrote books for blind children","To compare Paris with other cities"],ev:[4,5]}]},
 ];
 
-lw2On(); // last line: adds the passages and items when LEARN_W2 is on (it is false in the tests until a check turns it on)
+lw2On(); // last line: adds the passages and items when LEARN_W2 is on (in tools/test.js, which reads the parts before the data, the banks
+// are not there yet and this does nothing; a check calls lw2On)

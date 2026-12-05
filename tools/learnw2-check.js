@@ -1,7 +1,7 @@
 // LEARN-2: the checker of the learning review phase 2 content (src/data/d-learnw2.js, src/js/39w-learnw2.js).
 // Run: node tools/learnw2-check.js   (it runs the tools/test.js check "learning review phase 2 LEARN-W2", which calls check() below)
-// check() runs INSIDE the app's code (tools/test.js evals every src file, then this function): it turns LEARN_W2 on, adds the new
-// content with lw2On() and returns {bad, note}. What it checks:
+// check() runs INSIDE the app's code (tools/test.js evals every src file, then this function): LEARN_W2 is on (owner decision 2026-12-05),
+// it adds the new content with lw2On() and returns {bad, note}. What it checks:
 //   passages: every new passage passes compProblems for its grade on its own (5 fiction and 5 nonfiction per grade, words, sentence
 //     lengths, reading level, the grade's question types, ev indexes that exist, detail and sequence answers in the evidence, quoted
 //     vocabulary words in the evidence, the right answer not the longest choice in more than half), plus the grade checks of
@@ -15,14 +15,18 @@ function check() {
   const BANNED = /\b(magic\w*|spells?|wizards?|witch\w*|wands?|potions?|enchant\w*|curse[sd]?|fairy|fairies|evolution|evolv\w*|millions? of years|billions?|prehistoric|dinosaurs?|fossils?|ghosts?|monsters?|haunt\w*|blood\w*|dead|death|die[sd]?|dying|kill\w*|weapons?|guns?|scary|terrif\w*|nightmares?|devil|demons?|hell)\b/i;
   const bad = [], note = [], b = m => { if (bad.length < 60 && !bad.includes(m)) bad.push(m); };
   const ban = (t, where) => { const m = BANNED.exec(String(t)); if (m) b(where + ': banned word "' + m[0] + '"'); };
-  // 1. with the flag off: nothing is added, no heart step
+  // 1. with the flag off: nothing is added, no heart step. Owner decision 2026-12-05 (round 2 words approved): LEARN_W2 is on, so the
+  //    flag is off only for a moment here (as before the approval); tools/test.js reads the parts before the data, so lw2On has not run
   const n0 = COMP.length, ids0 = COMP.map(p => p.id).join(), pc0 = PASS.comp.length, pi0 = PASS.info.length;
   const bk0 = Object.fromEntries(['sci_life', 'sci_earth', 'sci_phys'].map(k => [k, BANK[k].length]));
-  if (LEARN_W2) b('LEARN_W2 should be off');
-  if (lw2On() !== false || COMP.length !== n0) b('lw2On added content with LEARN_W2 off');
-  for (let lv = 1; lv <= 5; lv++) for (let s = 1; s <= 300; s++) if (/^heart /.test(genQ('sight', lv, s).label)) { b('a heart step with LEARN_W2 off'); break; }
+  if (!LEARN_W2) b('LEARN_W2 should be on (owner decision 2026-12-05)');
+  if (lw2On.done) b('lw2On ran before the data was in');
+  LEARN_W2 = false;
+  try {
+    if (lw2On() !== false || COMP.length !== n0) b('lw2On added content with LEARN_W2 off');
+    for (let lv = 1; lv <= 5; lv++) for (let s = 1; s <= 300; s++) if (/^heart /.test(genQ('sight', lv, s).label)) { b('a heart step with LEARN_W2 off'); break; }
+  } finally { LEARN_W2 = true; }
   // 2. on: appended after the 50, nothing before them moves
-  LEARN_W2 = true;
   if (lw2On() !== true) b('lw2On did not add with LEARN_W2 on');
   if (lw2On() !== false) b('lw2On added twice');
   const NEW = COMP.slice(n0);
@@ -113,14 +117,16 @@ function check() {
       h++; const w = q.label.slice(7, -1); hw.add(w);
       const o = lw2Boxes(w);
       if (!o || q.ans !== o.b[o.hi] || q.choices.length !== o.b.length || q.choices.map(c => c.v).join('') !== w) b('sight ' + lv + ' seed ' + s + ': ' + q.label + ' boxes');
-      if (q.say !== lw2Line(w) + ' ' + LW2T.heart || !q.html.includes(LW2T.heart) || (q.choices[o.hi].l.match(/hw-ht/g) || []).length !== 1 || q.choices.filter(c => /hw-ht/.test(c.l)).length !== 1) b('sight ' + lv + ' seed ' + s + ': heart step words or heart');
+      if (q.hint.k !== 'say' || q.hint.w !== LW2T.heartHint || q.say !== lw2Line(w) + ' ' + LW2T.heart || !q.html.includes(LW2T.heart) || (q.choices[o.hi].l.match(/hw-ht/g) || []).length !== 1 || q.choices.filter(c => /hw-ht/.test(c.l)).length !== 1) b('sight ' + lv + ' seed ' + s + ': heart step words or heart');
       for (const m of kindProblems(q)) b('sight ' + lv + ': ' + m);
       try { KIND.choice.render(q); } catch (e) { b('sight ' + lv + ': render threw ' + e.message); }
       if (/undefined|NaN|\[object/.test(q.html + q.choices.map(c => c.l).join())) b('sight ' + lv + ': bad html');
     }
     if (h < 30 || h > n * .3) b('sight ' + lv + ': ' + h + ' heart steps in ' + n);
   }
-  if (hw.size !== Object.keys(LW2HW).length) b('heart steps reached ' + hw.size + ' of ' + Object.keys(LW2HW).length + ' heart words');
+  // owner decision 2026-12-05 (round 2 words approved): a word of more than 4 boxes (pretty) keeps the old question (2 to 4 choices)
+  const hw4 = Object.keys(LW2HW).filter(w => lw2Boxes(w).b.length <= 4);
+  if (hw.size !== hw4.length || [...hw].some(w => !hw4.includes(w))) b('heart steps reached ' + hw.size + ' of ' + hw4.length + ' heart words of 4 boxes or fewer');
   // 6. Discover items: in their banks, at the end, valid, each one builds; the chart and the predict line
   let nd = 0;
   const band = {};

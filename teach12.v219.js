@@ -596,7 +596,7 @@ lsDraft('coins5', lsChangeStop('coins5', 'Making Change'));
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1514 lines. */
+   one speaker. Keys are esKey(text). 1516 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -1166,6 +1166,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Look closer.":"53b5d8dc7a13",
 "Look for a ten, then add the last number.":"278332bac5b8",
 "Look for a ten.":"13de42b0de50",
+"Look for the box with the heart.":"98bf55c09701",
 "Look for the number on both lists.":"b05ba025f6ad",
 "Look how tall each one is.":"da737318e5aa",
 "Look where the long hand points.":"757d04bc75e0",
@@ -1619,6 +1620,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Tap the circle.":"0351139e6e3d",
 "Tap the facts you think are true.":"7bd9b8906ca4",
 "Tap the glowing stop to play!":"059490efe8c3",
+"Tap the heart part.":"bd7f476fc516",
 "Tap the letter it starts with.":"a65b3fc2e885",
 "Tap the lines you think fold it into matching halves.":"10033df7d32c",
 "Tap the number you hear.":"1667643e79a5",

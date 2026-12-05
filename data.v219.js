@@ -7369,7 +7369,7 @@ function genSpell(lv){
 }
 /* ---------- fix2 v194: the recorded teacher lines said outside a lesson (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach-start) ----------
    The lines of src/data/d-teach-audio.js (EN_TEACH, in the teach12 part) that the code or data outside the lessons says word for word
-   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 151 lines. */
+   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 153 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "Add every side.":"e85aa34f679a",
@@ -7444,6 +7444,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Look at the frame. Are there any counters?":"07424ebfddad",
 "Look at the pattern.":"d6dfc6b25a32",
 "Look at the picture.":"0544fce4fbbd",
+"Look for the box with the heart.":"98bf55c09701",
 "Look!":"33c159295cf1",
 "Looking good!":"03eb8b6ae222",
 "Match each big letter to its little letter.":"e56dc1527a5e",
@@ -7479,6 +7480,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Tap the arrows to help the robot get to the flag.":"86553b9fac84",
 "Tap the circle.":"0351139e6e3d",
 "Tap the glowing stop to play!":"059490efe8c3",
+"Tap the heart part.":"bd7f476fc516",
 "Tap the rectangle.":"441416056c96",
 "Tap the sentence that proves it.":"cb4c92aade73",
 "Tap the square.":"eaf343ffacc1",

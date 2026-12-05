@@ -1,5 +1,5 @@
 /* ---------- LEARN-2: learning review phase 2 (part hints, loaded where a Practice round starts) ----------
-   Every new sentence a child sees or hears waits for the owner behind LEARN_W2 (03b-learnw.js, index.html; preview ?learnwords2=1
+   Every new sentence a child sees or hears is behind LEARN_W2 (on: owner decision 2026-12-05; 03b-learnw.js, index.html; preview ?learnwords2=1
    on localhost, 127.0.0.1 and *.vercel.app only). With the flag off nothing here is used: lw2On adds nothing, genSight never calls
    lw2H. With it on, start() (50-round.js) waits for this part, then a round has everything:
    1. Heart words (genSight, 32-gen-read.js): a sight word with one part that does not say its usual sound is shown in sound boxes,
@@ -30,15 +30,16 @@ function lw2Line(w) {
   const regs = r.length == 1 ? r[0] + ' says its sound.' : r.slice(0, -1).join(', ') + ' and ' + r[r.length - 1] + ' say their sounds.';
   return `${w[0].toUpperCase() + w.slice(1)}. T${regs.slice(1)} The ${pos}, ${lw2Sp(o.b[o.hi])}, is the part to learn by heart.`;
 }
-// the heart step: about 2 in 5 sight word questions of a heart word (genSight calls it with the word it picked)
+// the heart step: about 2 in 5 sight word questions of a heart word (genSight calls it with the word it picked). A word of more than 4
+// boxes (pretty) keeps the old question: a choice question has 2 to 4 choices. The hint is said aloud, as every Pre-K and K reading help
 function lw2H(w) {
   const o = lw2Boxes(w);
-  if (!o || rnd() >= .4) return null;
+  if (!o || o.b.length > 4 || rnd() >= .4) return null;
   const line = lw2Line(w) + ' ' + LW2T.heart;
   return {kind: 'choice', cls: 'hwb', auto: 'must', say: line, ans: o.b[o.hi], after: w, topic: 'heart',
     html: `<button class="btn hear" data-say="${esc(line)}">🔊</button><div class="sub">${LW2T.heart}</div>`,
     choices: o.b.map((x, i) => ({v: x, l: (i == o.hi ? `<span class="hw-ht">${ico('heart', 22)}</span>` : '') + esc(x), h: true})),
-    hint: {k: 'text', s: LW2T.heartHint}, label: `heart “${w}”`};
+    hint: {k: 'say', s: LW2T.heartHint, w: LW2T.heartHint}, label: `heart “${w}”`};
 }
 // Discover: predict, then see (the result is said after the answer, as the Discover why lines: q.after, q.aw)
 const lw2See = s => q => { q.after = s; q.aw = Math.max(0, s.split(' ').length * 400 - 1500); };
@@ -50,9 +51,11 @@ const lw2Chart = (title, data, see) => q => {
   q.html = `<div class="bpic lw2c"><div class="sub"><b>${esc(title)}</b></div><div class="lw2g" role="img" aria-label="${esc(title)}: ${esc(lab)}">${cols}</div></div>` + q.html;
   if (see) lw2See(see)(q);
 };
-// adds the passages and the Discover items once, only with LEARN_W2 (the last line of d-learnw2.js calls it; the tests call it)
+// adds the passages and the Discover items once, only with LEARN_W2 (the last line of d-learnw2.js calls it; the tests call it). The app
+// loads this part after the data file, so the banks are there; tools/test.js reads the parts before the data: then this does nothing
+// (as deep15Apply), and a check that wants the new content calls it
 function lw2On() {
-  if (!LEARN_W2 || lw2On.done) return false;
+  if (!LEARN_W2 || lw2On.done || !BANK.sci_life || !COMP.length) return false;
   lw2On.done = true;
   compAdd(LW2P);
   for (const [id, lv, list] of LW2D) BANK[id].push(...list.map(it => Object.assign({lv, grade: DISC_GRADE[lv]}, lv == 1 ? {aloud: true} : {}, it)));

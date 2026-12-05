@@ -50,8 +50,8 @@ function learnW1Preview(loc, play, k = 'learnwords') {
   } catch (e) { return false; }
 }
 try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on)) LEARN_W1 = true; } catch (e) {}
-// LEARN-2 (39w-learnw2.js): waits for the owner
-var LEARN_W2 = false;
+// LEARN-2 (39w-learnw2.js)
+var LEARN_W2 = true; // owner approved 2026-12-05 (all learning round 2 words)
 try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on, 'learnwords2')) LEARN_W2 = true; } catch (e) {}
 
 /* LWX: the new words with LEARN_W1 on, the old ones with it off; the generators (gen, gen2, near 400 KB) call these. */

@@ -3269,7 +3269,7 @@ async function main() {
             if (l.w > 380 || !l.panel || !l.open || l.ch !== 4 || l.min < 48 || l.h < 8 || l.top < 0 || l.bottom > l.vh || l.last > l.vh || l.help > l.first + 4) fail('P2-26 ' + pid + ' q' + (qi + 1) + ': ' + JSON.stringify(l));
           }
         }
-        if (ids.length !== 5) fail('P2-26 ' + id + ': ' + ids.length + ' passages checked, expected 5');
+        if (ids.length !== 10) fail('P2-26 ' + id + ': ' + ids.length + ' passages checked, expected 10'); // owner decision 2026-12-05 (round 2 words approved): 5 more a level (LEARN_W2, appended)
         await goStop26(id);
         await pg.click('#hb');
         const hint = await pg.evaluate(() => document.querySelector('#hint').textContent);
@@ -3281,7 +3281,7 @@ async function main() {
       }
       const after26 = await pg.evaluate(() => JSON.stringify({ a: S.maps.read.spell4, b: S.maps.read.vocab5, c: S.maps.read.comp3, d: S.maps.read.info1 }));
       if (before26 !== after26) fail('P2-26: old stops changed their stars: ' + before26 + ' -> ' + after26);
-      else step('P2-26: Read a Story 3 and Learn About It 2 at 380x780: 10 passages x 5 questions checked with the panel open (question line and four choices on screen, targets 48 px, no sideways scroll), 10/10 rounds saved 3 stars, old stops untouched');
+      else step('P2-26: Read a Story 3 and Learn About It 2 at 380x780: 20 passages x 5 questions checked with the panel open (question line and four choices on screen, targets 48 px, no sideways scroll), 10/10 rounds saved 3 stars, old stops untouched');
       await vwait(pg, 500);
       network.push(...cp26.network);
       for (const e of cp26.errors) fail(e);

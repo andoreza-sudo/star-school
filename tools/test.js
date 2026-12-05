@@ -2970,6 +2970,7 @@ run('phonics P2-18: sight 4-5, r-controlled and vowel-team picture words, 3,000 
         const q=genQ(sk,lv,i+1);
         const pr=kindProblems(q);if(pr.length)bad(w2+q.label+': '+pr.join('; '));
         if(q.sk!==sk||q.lv!==lv)bad(w2+'genQ did not stamp sk/lv');
+        if(sk=='sight'&&/^heart /.test(q.label))continue; // owner decision 2026-12-05 (round 2 words approved): a heart step (LEARN_W2) offers the word's sound boxes, not 4 list words; the LEARN-W2 check checks it
         if(!q.say||!q.hint||!q.label)bad(w2+'say, hint or label missing');
         labels[q.label]=1;seen.add(q.ans);
         if(sk=='build'){
@@ -2993,7 +2994,7 @@ run('phonics P2-18: sight 4-5, r-controlled and vowel-team picture words, 3,000 
     }
     // existing levels still draw from their own lists
     for(let i=0;i<300;i++){
-      for(let lv=1;lv<=3;lv++){const q=genQ('sight',lv,i+1);if(!DOL[lv-1].includes(q.ans))bad('sight'+lv+' changed')}
+      for(let lv=1;lv<=3;lv++){const q=genQ('sight',lv,i+1),hw=/^heart “(.*)”$/.exec(q.label);if(!DOL[lv-1].includes(hw?hw[1]:q.ans))bad('sight'+lv+' changed')} // owner decision 2026-12-05 (round 2 words approved): a heart step's answer is a sound box of its word (LEARN_W2), the word is in its label
       for(let lv=1;lv<=4;lv++){
         const q=genQ('pic',lv,i+1);if(!WL(lv).some(x=>x[0]===q.ans))bad('pic'+lv+' changed');
         const b=genQ('build',lv,i+1);if(!WL(lv).some(x=>x[0]===b.word))bad('build'+lv+' changed');
@@ -17513,9 +17514,11 @@ run('reading review fixes R-01r',()=>{
     // and the thermometer distractors, was b56f0001a6cb). With the old filter and text they give the old hashes again.
     // owner decision 2026-12-04 (learning words approved): sound2 (was 11dff5103203: "Which letter does it end with?") and spell5 (was e6a4a11ef010:
     // "hour" in place of "would") re-pinned; with LEARN_W1 off they give the old hashes again (diffed: only those words changed)
+    // owner decision 2026-12-05 (round 2 words approved): sight2 (was 5833688bee63), sight3 (was 03216fa7fca5) and sight5 (was 7b324e4e7522)
+    // re-pinned for the heart steps (LEARN_W2); with LEARN_W2 off they give the old hashes again (diffed: only the questions of heart words differ)
     const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:3e657252ee5a comp1:1fb0940c60e3 '+
       'comp2:acfa177fed10 comp3:1152d58029da comp4:bfd8a77b0656 comp5:3c064be2d179 comp7:9ead20baae65 info1:c3c35d9c1753 info3:25ad998d9e5b '+
-      'info4:8edd1307198b sight2:5833688bee63 sight3:03216fa7fca5 sight5:7b324e4e7522 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:06a31dd5bb11 '+
+      'info4:8edd1307198b sight2:89ed8e6c5483 sight3:b10b36449a9e sight5:767a9ae5f802 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:06a31dd5bb11 '+
       'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:dcdbdde3da9c gram1:51ea83d72579 gram3:2ee838affdca gram5:527ce4c221df '+
       'gram6:ef46db97c3e0 gram7:4d0a9714bf4a vocab1:d3e03636c01b vocab2:305b1d815e94 vocab3:0ab31b6d0199 vocab4:971ab777e762 vocab7:7a8f9ffae5f2 '+
       'vocab8:99776c775830 vocab9:5b066dfff98f vocab10:f71b4034d6f0').split(' ').map(x=>x.split(':'));
@@ -28354,8 +28357,9 @@ run('learning review phase 1 LEARN-W1',()=>{
 // ---- LEARN-2: learning review phase 2: heart words, 50 more passages, Discover predict / fair test / chart / claim items ----
 run('learning review phase 2 LEARN-W2',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/03b-learnw.js');
-  // 1. the flag: off until the owner approves the words; in index.html (start() and genSight read it); the content in the lazy part hints
-  if(!/^var LEARN_W2 = false;/m.test(d))p.push('LEARN_W2 should be off (var LEARN_W2 = false; in 03b-learnw.js) until the owner approves the words');
+  // 1. the flag: in index.html (start() and genSight read it); the content in the lazy part hints
+  // owner decision 2026-12-05 (round 2 words approved): LEARN_W2 is on; every use of the new words stays behind LEARN_W2
+  if(!/^var LEARN_W2 = true; \/\/ owner approved 2026-12-05/m.test(d))p.push('LEARN_W2 should be on: the owner approved the words 2026-12-05');
   if(partOf('03b-learnw.js'))p.push('03b-learnw.js should be in index.html');
   for(const f of ['39w-learnw2.js','d-learnw2.js','39w-learnw2.css'])if(partOf(f)!=='hints')p.push(f+' should be in the lazy part hints, is in '+(partOf(f)||'index.html'));
   if(!LAZY.includes('hints'))p.push('hints is not lazy');
@@ -28364,7 +28368,9 @@ run('learning review phase 2 LEARN-W2',()=>{
   // 2. every use outside the two files is behind LEARN_W2 (bankBuild's it.w2: only the new Discover items have one, added only by lw2On)
   for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&!['39w-learnw2.js','d-learnw2.js'].includes(n)))
     for(const l of rd(dir+'/'+f).split('\n'))if(/\b(LW2[A-Z]*|lw2[A-Z][A-Za-z]*|lw2On)\b/.test(l)&&!/LEARN_W2/.test(l))p.push(f+': phase 2 used without LEARN_W2: '+l.trim().slice(0,90));
-  if(!/function start\(p,i\)\{if\(LEARN_W2&&!partReady\('hints'\)\)return partThen\('hints',\(\)=>start\(p,i\)\);/.test(rd('js/50-round.js')))p.push('start() should wait for the part hints only with LEARN_W2 on');
+  // owner decision 2026-12-05 (round 2 words approved): start() waits while the part's code is not in (typeof lw2On), not on the part's
+  // stamp: tools/test.js evals every part without stamps, and with the flag on its rounds must start there as in the app
+  if(!/function start\(p,i\)\{if\(LEARN_W2&&typeof lw2On>'u'\)return partThen\('hints',\(\)=>start\(p,i\)\);/.test(rd('js/50-round.js')))p.push('start() should wait for the part hints only with LEARN_W2 on');
   if(!/\n  it\.w2&&it\.w2\(q\); \/\/ LEARN-2\n/.test(rd('js/37-bank.js')))p.push('bankBuild: the it.w2 hook');
   const T=function(){
     const bad=[],L=(h,q)=>({hostname:h,search:q});
