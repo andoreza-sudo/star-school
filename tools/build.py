@@ -270,6 +270,7 @@ PARTS = [
     ('gate', r'(41b-pin|41c-kidpw|41d-parent)\.js|(36-report|36b-grown|41b-pin|41c-kidpw|41d-parent)\.css'),  # RC-1 (v188): the Grown-ups PIN pad and the children's picture passwords, loaded when asked for (NAV.quiz, the picker); PARENT-11: the report card's Parent corner and certificate (behind the PIN, so the part is in; report() loads it if not); ROOM-CSS (v204): the Grown-ups screens' CSS (36-report.css, 36b-grown.css; once in index.html), which the PIN loads before Grown-ups draws (gwCss in 80-grown.js for a grown() or report() that finds it missing)
     ('sprint', r'(45-placement|57-fluency)\.(js|css)'),  # RELA-SIZE (v200): the Find my level quiz (PLACE, placeApply, its screens) and the Fact Sprint screens, off the start-up path (start-up was over 2.5 MB after RELA-UI, RELA-YOUNG and RELA-PICS); a tap loads it first (partThen in 90-app.js: Home, the Learn hub, the daily mission, the Find my level card and Grown-ups row); their CSS stays in index.html, but for ROOM-CSS (v204): 45-placement.css and 57-fluency.css, the rules only those screens use (the Home card's and the Grown-ups row's stay in 39-place.css)
     ('discwhy', r'd-why\.js'),  # WHY-LAB, WHY-2, WHY-3: the approved Discover why lines of all six worlds (d-why.js: DWHY, which bankBuild calls; until the part loads, no line). SPLIT-WHY (v203): out of teaches (410 KB with them, over its 400 KB warning); the Discover map loads it beside teaches (drawMap in 46-home.js)
+    ('prekh', r'46p-prekh\.(js|css)'),  # PREK-HOME: the Pre-K Home of pictures, the K Home with fewer words, the Pre-K map of one big stop and the kid buttons' names (46p-prekh.js, .css); home() loads it for a Pre-K or K child first (the usual Home if it cannot load), 1st grade up never
 ]
 # P6-02: parts that index.html does NOT load at start (no <script> tag): partsThen() in src/js/90-app.js (LAZY_PARTS, the same list,
 # checked by tools/test.js) loads them the first time they are needed (the Game Room). sw.js still precaches every part, so they work offline.
@@ -285,12 +286,13 @@ PARTS = [
 # STORIES-7: teachrd also carries the decodable mini-stories and their reader; a Stories stop on the reading map loads it with teach and teach12.
 # RELA-SIZE: sprint (the Find my level quiz and the Fact Sprint screens), loaded by the tap that opens one (partThen, 90-app.js); start-up was over 2.5 MB again.
 # SPLIT-WHY: discwhy (the Discover why lines, d-why.js), loaded by the Discover map beside teaches.
+# PREK-HOME: prekh (the Pre-K and K Home and map, 46p-prekh.js), loaded by home() for a Pre-K or K child.
 # GFX-PET: petrig (the pet rig of the games, 59c-petrig.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HILL: hillart (Hill Climb's art, 62c-hill-art.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HOP: hopart (Sky Hop's art, 67c-hop-art.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-SNACK: snackart (Snack Stand's art, 65c-snack-art.js and 49c-snack-art.css), one of the Game Room's parts (GAME_PARTS).
 # HERO-ART: artart (the Art Studio's art and feel, 73-artx.js; its CSS is 49-game-art.css in games2), one of the Game Room's parts (GAME_PARTS).
-LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy')
+LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh')
 def part_of(name):
     return next((stem for stem, rx in PARTS if re.fullmatch(rx, name)), None)
 def cat(sub, ext, part=None):

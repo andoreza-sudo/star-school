@@ -377,6 +377,18 @@ const SCREENS = {
     // P6-03: after the reload the puzzle code is not in yet: BT.start loads it ("Getting the puzzles ready..."), so wait for the maze
     run: async p => { await p.evaluate(() => { S.grade = 2; S.bt = {}; BT.start('maze', BT.band(), 3); }); await p.waitForSelector('#btstage .mz'); await p.waitForTimeout(600); },
   },
+  // PREK-HOME: the Pre-K and K screens (home and map load the part prekh first; mazes are tap only)
+  'pk-home': { run: async p => { await p.evaluate(async () => { setGrade(-1); await partLoad('prekh'); home(true); }); await p.waitForSelector('.pkh-grid'); await p.waitForTimeout(500); } },
+  'pk-map': { run: async p => { await p.evaluate(async () => { setGrade(-1); await partLoad('prekh'); pathMap('math'); }); await p.waitForSelector('.pkh-next'); await p.waitForTimeout(500); } },
+  'k-home': { run: async p => { await p.evaluate(async () => { setGrade(0); await partLoad('prekh'); home(true); }); await p.waitForSelector('.pkh-k'); await p.waitForTimeout(500); } },
+  'k-map': { run: async p => { await p.evaluate(async () => { setGrade(0); await partLoad('prekh'); pathMap('math'); }); await p.waitForSelector('.pkh-km'); await p.waitForTimeout(500); } },
+  'pk-reward': { run: async p => { await p.evaluate(() => setGrade(-1)); await rwRun(p); } },
+  'k-discover': qScreen(() => { window.say = window.__a11y.say; setGrade(0); start('disc', 0); }),
+  'pk-spanish-map': { run: async p => { await p.evaluate(async () => { setGrade(-1); await partLoad('prekh'); pathMap('es'); }); await p.waitForTimeout(600); } },
+  'pk-spanish-learn': { run: ev(() => { setGrade(-1); learn('es', 0); }) },
+  'pk-bt-hub': { run: ev(() => { setGrade(-1); BT.hub(); }) },
+  'pk-bt-maze-rules': { run: ev(() => { setGrade(-1); BT.levels('maze'); }) },
+  'pk-bt-maze': { run: async p => { await p.evaluate(() => { setGrade(-1); S.bt = {}; BT.start('maze', BT.band(), 1); }); await p.waitForSelector('#btstage .mz'); await p.waitForTimeout(600); } },
   report: { adult: true, run: ev(() => report()) },
   // the report card's minutes-per-day chart (two weeks of play) at a phone and a tablet: its labels are measured by smoke.js P5-06
   'report-chart': { adult: true, sizes: [[360, 740], [1024, 600]], run: ev(() => {
