@@ -28368,9 +28368,10 @@ run('learning review phase 2 LEARN-W2',()=>{
   // 2. every use outside the two files is behind LEARN_W2 (bankBuild's it.w2: only the new Discover items have one, added only by lw2On)
   for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&!['39w-learnw2.js','d-learnw2.js'].includes(n)))
     for(const l of rd(dir+'/'+f).split('\n'))if(/\b(LW2[A-Z]*|lw2[A-Z][A-Za-z]*|lw2On)\b/.test(l)&&!/LEARN_W2/.test(l))p.push(f+': phase 2 used without LEARN_W2: '+l.trim().slice(0,90));
-  // owner decision 2026-12-05 (round 2 words approved): start() waits while the part's code is not in (typeof lw2On), not on the part's
-  // stamp: tools/test.js evals every part without stamps, and with the flag on its rounds must start there as in the app
-  if(!/function start\(p,i\)\{if\(LEARN_W2&&typeof lw2On>'u'\)return partThen\('hints',\(\)=>start\(p,i\)\);/.test(rd('js/50-round.js')))p.push('start() should wait for the part hints only with LEARN_W2 on');
+  // owner decision 2026-12-05 (round 2 words approved): start() builds the round at once (G is there when it returns, a cold start does
+  // not wait); every round warms the part hints (newG: hintsWarm), and the last line of d-learnw2.js adds the content when it lands (lw2On)
+  if(!/function start\(p,i\)\{const n=NODES\[p\]\[i\];G=newG\(/.test(rd('js/50-round.js'))||!/const newG=o=>\(bankRound\(\),hintsWarm\(\),/.test(rd('js/50-round.js')))p.push('start() should build the round at once and warm the part hints');
+  if(!/\nlw2On\(\);[^\n]*\n[^\n]*\n?$/.test(rd('data/d-learnw2.js')))p.push('d-learnw2.js should end by calling lw2On');
   if(!/\n  it\.w2&&it\.w2\(q\); \/\/ LEARN-2\n/.test(rd('js/37-bank.js')))p.push('bankBuild: the it.w2 hook');
   const T=function(){
     const bad=[],L=(h,q)=>({hostname:h,search:q});

@@ -540,6 +540,14 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### LEARN-W2-ON-FIX: rounds start at once again; R-01d picks its Nature Trail items by their words (v220, no version bump, 2026-12-05, Claude; branch learn-2 on 084d6cf, not pushed)
+- **Why** (coordinator, full check at v220): a11y say-it and say-it-check ("Cannot set properties of undefined (setting 'spk')"), smoke R-01d (Nature Trail pictures 0, prompt not spoken in order), a11y learn2-passage 380x780 ("no words (toast)") once.
+- **start()** (50-round.js): builds the round at once again, as before LEARN-W2-ON (the wait for the part hints left G undefined after start() and held back a cold start's first round). The content still arrives: every round warms the part hints once its first screen is painted (newG: hintsWarm, unchanged since v182) and the last line of d-learnw2.js runs lw2On when the part lands, so the passages and Discover items are in from the next round (appended, so the current round's questions keep their places) and heart steps from the next sight word question. No start-up code added; start-up 2,499,909 of 2,500,000 bytes (P6-03).
+- **R-01d**: not missing pictures. The shown item had changed: a seed draws among the items of a level, and the 3 new items appended to sci_life level 1 (and 3 to level 3) move what seed 4 (and 201) draws, to "What covers a bird's body?", which has no picture answers. The smoke now picks "Which animal has thick wool?" and "Most of the frogs in a pond die..." by their words (genBank with bi, the seed for the shuffle), the same items it was written for; its checks unchanged. The new items need no pictures (no rule asks for them; bankItemProblems passes).
+- **learn2-passage**: not reproduced: 6 of 6 at 380x780 alone while tools/test.js ran. The toast is set synchronously by the wrong tap (fb, 1 s) and read 250 ms later; the screen awaits the part before it builds its question. The one async round path, start()'s wait, is gone. Taken as load timing.
+- **Tests** ("owner decision 2026-12-05 (round 2 words approved)"): LEARN-W2 wants start() to build the round at once with newG warming the hints, and d-learnw2.js to end with lw2On (was: start() waits).
+- **Checks**: node tools/test.js all pass; a11y say-it, say-it-check, learn2-passage at both sizes: zero failures; smoke R-01d, P2-26, P2-18, R-01r, P2-25, P2-27, P2-28, P2-29, each alone: OK.
+
 ### LEARN-W2-ON: the learning review phase 2 words on, and their recordings (v219, no version bump, 2026-12-05, Claude; branch learn-2 on be453a3, not pushed)
 - **Why** (owner, 2026-12-05: "approve the round 2 words"): every word behind `LEARN_W2` approved: the heart words, the 30 Discover items, the 50 passages.
 - **Flag**: `var LEARN_W2 = true; // owner approved 2026-12-05 (all learning round 2 words)` (03b-learnw.js). The `?learnwords2=1` preview stays (the LEARN-W2 check still tests it).

@@ -1,7 +1,7 @@
 /* ---------- LEARN-2: learning review phase 2 (part hints, loaded where a Practice round starts) ----------
    Every new sentence a child sees or hears is behind LEARN_W2 (on: owner decision 2026-12-05; 03b-learnw.js, index.html; preview ?learnwords2=1
    on localhost, 127.0.0.1 and *.vercel.app only). With the flag off nothing here is used: lw2On adds nothing, genSight never calls
-   lw2H. With it on, start() (50-round.js) waits for this part, then a round has everything:
+   lw2H. With it on, every round warms this part (hintsWarm, 50-round.js) and lw2On adds the content when it lands, for the next round:
    1. Heart words (genSight, 32-gen-read.js): a sight word with one part that does not say its usual sound is shown in sound boxes,
       one box per sound, the heart over the part to learn by heart (LW2HW, d-learnw2.js); the child taps that box.
    2. Passages: LW2P (d-learnw2.js), 5 more fiction and 5 more nonfiction for each of grades 2-6, APPENDED to COMP and PASS by
