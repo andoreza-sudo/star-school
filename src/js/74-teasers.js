@@ -8,7 +8,7 @@ const BT = {
   A_ORDER: ['pattern', 'memory', 'copycat', 'maze', 'riddle', 'rotate', 'fit', 'tangram', 'balance', 'robot', 'sudoku'],
   aSort: L => BT.band() != 'A' ? L : L.slice().sort((a, b) => (BT.A_ORDER.indexOf(a.id) + 99) % 99 - (BT.A_ORDER.indexOf(b.id) + 99) % 99),
   // PREK-HOME: Pre-K and K tap a maze (75-bt-maze.js), so not the drag rule: the new words with PREKH_W1, else none
-  rulesOf: d => gradeOf() < 1 && d.id == 'maze' ? (PREKH_W1 ? PKW.maze : '') : d.rules,
+  rulesOf: d => gradeOf() < 1 && d.id == 'maze' ? (PREKH_W1 ? PKHW.maze : '') : d.rules,
   RESERVED: ['cur', 'daily', 'badges', 'earn', 'rnd'],
   BANDS: 'ABCD',
   BAND_NAME: { A: 'PK-K', B: '1-2', C: '3-4', D: '5-6' },

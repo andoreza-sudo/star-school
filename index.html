@@ -3713,7 +3713,7 @@ function compProof(p, s) {
 /* PREK-HOME: new Pre-K and K words, off until the owner approves (docs/PROGRESS.md PREK-HOME). Every use is behind PREKH_W1
    (tools/test.js PREK-HOME); preview ?prekhomewords=1 on localhost, 127.0.0.1, *.vercel.app only (learnW1Preview, 03b-learnw.js) */
 var PREKH_W1 = false;
-const PKW = { maze: 'Tap where the bear should go.' };
+const PKHW = { maze: 'Tap where the bear should go.' };
 try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on, 'prekhomewords')) PREKH_W1 = true; } catch (e) {}
 /* ---------- pets ---------- */
 const PETS={dragon:{n:'Dragon',s:['🥚','🐍','🐲','🐉'],def:'Sparky'},dino:{n:'Dino',s:['🥚','🦎','🦕','🦖'],def:'Rex'},
@@ -11333,7 +11333,7 @@ const BT = {
   A_ORDER: ['pattern', 'memory', 'copycat', 'maze', 'riddle', 'rotate', 'fit', 'tangram', 'balance', 'robot', 'sudoku'],
   aSort: L => BT.band() != 'A' ? L : L.slice().sort((a, b) => (BT.A_ORDER.indexOf(a.id) + 99) % 99 - (BT.A_ORDER.indexOf(b.id) + 99) % 99),
   // PREK-HOME: Pre-K and K tap a maze (75-bt-maze.js), so not the drag rule: the new words with PREKH_W1, else none
-  rulesOf: d => gradeOf() < 1 && d.id == 'maze' ? (PREKH_W1 ? PKW.maze : '') : d.rules,
+  rulesOf: d => gradeOf() < 1 && d.id == 'maze' ? (PREKH_W1 ? PKHW.maze : '') : d.rules,
   RESERVED: ['cur', 'daily', 'badges', 'earn', 'rnd'],
   BANDS: 'ABCD',
   BAND_NAME: { A: 'PK-K', B: '1-2', C: '3-4', D: '5-6' },

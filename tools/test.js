@@ -28421,11 +28421,11 @@ run('learning review phase 2 LEARN-W2',()=>{
 // Brain Teasers band A (picture puzzles first, rules pictured and said, mazes by tapping). New words wait behind PREKH_W1 (03c-prekhw.js).
 run('Pre-K and K home, map, Discover, Spanish, teasers PREK-HOME',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/03c-prekhw.js');
-  // 1. the flag: off until the owner approves; in index.html; every use of the new words (PKW) behind PREKH_W1
+  // 1. the flag: off until the owner approves; in index.html; every use of the new words (PKHW) behind PREKH_W1
   if(!/^var PREKH_W1 = false;/m.test(d))p.push('PREKH_W1 should be off (var PREKH_W1 = false; in 03c-prekhw.js) until the owner approves the words');
   if(partOf('03c-prekhw.js'))p.push('03c-prekhw.js should be in index.html');
   for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&n!=='03c-prekhw.js'))
-    for(const l of rd(dir+'/'+f).split('\n'))if(/\bPKW\b/.test(l)&&!/PREKH_W1/.test(l))p.push(f+': new words not behind PREKH_W1: '+l.trim().slice(0,90));
+    for(const l of rd(dir+'/'+f).split('\n'))if(/\bPKHW\b/.test(l)&&!/PREKH_W1/.test(l))p.push(f+': new words not behind PREKH_W1: '+l.trim().slice(0,90));
   // 2. the Pre-K and K screens are a lazy part, never a start-up file; home() waits for it only below 1st grade
   if(partOf('46p-prekh.js')!=='prekh'||partOf('46p-prekh.css')!=='prekh'||!LAZY.includes('prekh'))p.push('46p-prekh.js and .css should be the lazy part prekh');
   if(!/if\(gradeOf\(\)<1&&!PKH_X\)\{if\(typeof PKH=='undefined'\)/.test(rd('js/46-home.js')))p.push('home() should load prekh only below 1st grade');
