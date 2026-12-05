@@ -1,5 +1,5 @@
-/* Whistlestop gen v219. BUILT by tools/build.py from 23-viz.js, 30-gen-math.js, 30p-pers.js, 31-gen-math-early.js, 32-gen-read.js, 33-gen-math-mid.js, 34-gen-es.js, 45a-place.js, 48-shop.js, 49c-tap10.js, 50-say-cmp.js, 50-say-corner.js, 50-say.js, 54-race.js, 56-petcare.js, 57a-flu.js, 80-grown.js, 81-backup.js, 82-report.js, 88-online.js, 89-play.js: never edit by hand.
-   index.html v219 loads this file with <script src="gen.v219.js"> after its own code, before data.v219.js. */
+/* Whistlestop gen v220. BUILT by tools/build.py from 23-viz.js, 30-gen-math.js, 30p-pers.js, 31-gen-math-early.js, 32-gen-read.js, 33-gen-math-mid.js, 34-gen-es.js, 45a-place.js, 48-shop.js, 49c-tap10.js, 50-say-cmp.js, 50-say-corner.js, 50-say.js, 54-race.js, 56-petcare.js, 57a-flu.js, 80-grown.js, 81-backup.js, 82-report.js, 88-online.js, 89-play.js: never edit by hand.
+   index.html v220 loads this file with <script src="gen.v220.js"> after its own code, before data.v220.js. */
 /* ---------- math visuals (P1-10; P1-11 adds part 2 in this same file) ----------
    Every VIZ.* function returns one inline <svg> string for a question's html (or a hint). No ids, no defs, no filters,
    no Math.random: the same arguments always give the same markup, so a question rebuilt from its seed looks the same.
@@ -5191,4 +5191,4 @@ Object.assign(PLAY, {
 // acknowledgement not confirmed yet)
 if (PLAY.on) setTimeout(() => { PLAY.verify().catch(() => {}); }, 2000);
 
-var GEN_VER='v219'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var GEN_VER='v220'; // last line: the whole file ran (checked by dataReady() before the app starts)
