@@ -2758,8 +2758,7 @@ async function main() {
             words: d ? d.querySelectorAll('.bctx-p .w').length : 0, ch: [...document.querySelectorAll('.ch')].length,
             min: Math.min(...[...document.querySelectorAll('.ch')].map(e => Math.min(e.offsetWidth, e.offsetHeight))) };
         });
-        // owner decision 2026-12-04 (learning words approved): 2 passages x 5 questions and one proof question each (LEARN_W1): 12
-        if (lay.sk !== sk || lay.lv !== lv || lay.n !== 12 || lay.pool !== 12 || lay.w > 380 || !lay.say || !lay.panel || !lay.open || lay.words < 40 || lay.ch !== 4 || lay.min < 48)
+        if (lay.sk !== sk || lay.lv !== lv || lay.n !== 10 || lay.pool !== 10 || lay.w > 380 || !lay.say || !lay.panel || !lay.open || lay.words < 40 || lay.ch !== 4 || lay.min < 48)
           fail('P2-25 ' + id + ' round: ' + JSON.stringify(lay));
         // the panel hides and shows, and the hint quotes the story
         await pg.click('.bctx-h');
@@ -2768,13 +2767,13 @@ async function main() {
         await pg.click('#hb');
         const hint = await pg.evaluate(() => document.querySelector('#hint').textContent);
         if (!hid || !hint.trim()) fail('P2-25 ' + id + ': panel hide or hint failed: ' + hid + ' ' + hint);
-        await playRound(pg, 'P2-25 ' + id, 12); // owner decision 2026-12-04 (learning words approved): with the 2 proof questions
+        await playRound(pg, 'P2-25 ' + id, 10);
         const st = await pg.evaluate(id => S.maps.read[id] || 0, id);
         if (st < 1) fail('P2-25 ' + id + ' did not save stars');
       }
       const after25 = await pg.evaluate(() => JSON.stringify({ a: S.maps.read.sight5, b: S.maps.read.build6, c: S.maps.read.comp1, d: S.maps.read.comp2 }));
       if (before25 !== after25) fail('P2-25: old stops changed their stars: ' + before25 + ' -> ' + after25);
-      else step('P2-25: Read a Story and Learn About It played with real taps (2 stories x 5 questions and a proof question each, panel and hint work), stars saved, old stops untouched');
+      else step('P2-25: Read a Story and Learn About It played with real taps (2 stories x 5 questions each, panel and hint work), stars saved, old stops untouched');
       await vwait(pg, 500);
       network.push(...cp25.network);
       for (const e of cp25.errors) fail(e);
@@ -11190,7 +11189,9 @@ async function main() {
             Object.values(EN_TEACH.lines).map(f => f + EN_TEACH.ext),
             // REC-198 (owner decision 2026-11-27): the recorded STORIES-7 stories, their questions and spoken lines, and the word taps (audio/story,
             // ST7A and ST7S in d-story-audio.js), which sw.js caches with the others
-            Object.values(ST7A).map(a => a.f), Object.values(ST7S.lines).concat(Object.values(ST7S.w)).map(f => f + ST7S.ext), EN_DISC.h.split(' ').map(f => f + EN_DISC.ext)))]; // EN-PRAISE: the English recordings too; TEACH-4: the teacher lines
+            Object.values(ST7A).map(a => a.f), Object.values(ST7S.lines).concat(Object.values(ST7S.w)).map(f => f + ST7S.ext), EN_DISC.h.split(' ').map(f => f + EN_DISC.ext),
+            // owner decision 2026-12-04: letter sounds (audio/letters, EN_LETTER in d-letter-audio.js), which sw.js precaches too
+            Object.values(EN_LETTER.f).map(f => f + EN_LETTER.ext)))]; // EN-PRAISE: the English recordings too; TEACH-4: the teacher lines
           const t0 = Date.now();let have = new Set();
           while (Date.now() - t0 < 90000) {
             const c = await caches.open('starschool-audio');have = new Set((await c.keys()).map(r => r.url.split('/').pop()));

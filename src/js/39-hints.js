@@ -37,10 +37,8 @@ function hintSteps(q) {
   // prompt goes onto one line (the board shows the columns), older rows of the board hide, rows get tighter (39-steps.css)
   setTimeout(() => {
     const qa = $('.qarea');
-    if (qa && qa.querySelector('.hs') && !qa.classList.contains('hs-fold') && qa.scrollHeight > qa.clientHeight + 1) {
-      qa.classList.add('hs-fold');
-      fit();
-    }
+    const over = () => qa.scrollHeight > qa.clientHeight + 1;
+    if (qa && qa.querySelector('.hs')) for (const c of ['hs-fold', 'hs-fold2']) if (!qa.classList.contains(c) && over()) { qa.classList.add(c); fit(); }
   }, 0);
   setTimeout(() => say(s.say), 150);
   return `<div class="hs${lay}" data-hs="${at}"><span class="hs-pips" role="img" aria-label="Step ${at + 1} of ${n}">${pips}</span>`

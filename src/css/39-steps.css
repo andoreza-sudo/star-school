@@ -95,6 +95,10 @@
 .hs-fold .hsb>i{height:1.22em}
 .hs-fold .hs{row-gap:var(--s-1)}
 .hs-fold .hsc{font-size:var(--fs-2);line-height:1.35}
+.hs-fold2 .hsb>i{height:1.08em}
+.hs-fold2 .hs{row-gap:0}
+.hs-fold2 .hsc{line-height:1.2}
+.hs-fold2 .lw-sym{display:none}
 .hs-fold .hsb>i.od,.hs-fold .hsfs>.hfl:first-child,.hs-fold .hsfs>.hfl:last-child>.hop:first-child{display:none}
 .hs-fold .hsb>i.ct{border-radius:0;box-shadow:inset 0 2px 0 var(--line)}
 .hs-fold .hsb>i.ct.on{box-shadow:inset 0 0 0 2px var(--try)}

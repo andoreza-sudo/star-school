@@ -338,9 +338,11 @@ const SCREENS = {
   'story-read': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('cvc-1'); st7Play(); }); await p.waitForTimeout(1500); } },
   'story-you': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('team2-2'); st7You(); st7Tap(3); }); await p.waitForTimeout(600); } },
   'story-quiz': { run: async p => { await storyReady(p); await p.evaluate(() => { ST7.open('cvc-1'); st7Quiz(0); }); await p.waitForTimeout(600); } },
-  // LEARN-FIX-1 (LEARN_W1 as if approved): the proof question (every sentence a choice), the symbol line under 3 × 5, a Pre-K numeral
+  // LEARN-FIX-1 (LEARN_W1 as if approved): the proof question (4 sentences of its passage), the symbol line under 3 × 5, a Pre-K numeral
   // choice at 104 px, and the story end with its sticker and bookmark line
-  'proof-question': qScreen(() => { LEARN_W1 = true; S.grade = 3; const q = compRound('comp', 4).find(x => /bproof/.test(x.cls || '')); G = newG({ sk: 'comp', lv: 4, mix: true, n: 1, pool: [q] }); next(); }),
+  // v218: the proof question is in its passage now; the screen checks its own parts (the prompt, the 4 sentence choices) without the passage
+  // panel (q.ctx), whose tap-to-hear words every passage question has and no screen here checks (a closed panel still measures as shown)
+  'proof-question': qScreen(() => { LEARN_W1 = true; S.grade = 3; const q = compRound('comp', 4).find(x => /bproof/.test(x.cls || '')); delete q.ctx; G = newG({ sk: 'comp', lv: 4, mix: true, n: 1, pool: [q] }); next(); }),
   'sym-question': qScreen(() => { LEARN_W1 = true; S.grade = 3; S.symN = {}; let q; for (let s = 1; s < 200 && !q; s++) { const t = genQ('mfact', 2, s); if (t.kind == 'num' && /×/.test(t.html)) q = t; } G = newG({ sk: 'mfact', lv: 2, mix: true, n: 1, pool: [q] }); next(); }),
   // (a round of 3, so the screen is still a question after the act: with 1 the round end could come before the sound check on a busy
   // machine, and the end screen rightly does not repeat the question's spoken words)
