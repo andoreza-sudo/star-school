@@ -327,6 +327,22 @@ if (process.argv.includes('--plan')) {
 }
 
 // Answer the current question by tapping the on-screen controls.
+// PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Pre-K or K screen (.pkm, .kkm) has no Check and no Next, and its
+// ten frame takes taps on its cells (no +/-): ckGo clicks Check where it shows, else waits for the build to be judged on its own;
+// mmTap(i, d) clicks the stepper where it shows, else the frame's cell; nextGo clicks Next where it shows (else the lesson goes on)
+async function ckGo(page) {
+  const vis = await page.evaluate(() => { const b = document.querySelector('#mcheck'); return !!b && !!(b.offsetWidth || b.offsetHeight); });
+  if (vis) return page.click('#mcheck');
+  await page.waitForFunction(() => { const b = document.querySelector('#mcheck'); return !b || b.disabled || typeof G != 'undefined' && G && G.lock && document.querySelector('.play.qs:not(.ls-play)') || typeof LS != 'undefined' && LS.u && LS.u.lock; }, null, { timeout: 20000 });
+}
+async function mmTap(page, i, d) {
+  const sel = `.mmb[data-i="${i}"][data-d="${d}"]`, vis = await page.evaluate(s => { const b = document.querySelector(s); return !!b && !!(b.offsetWidth || b.offsetHeight); }, sel);
+  if (vis) return page.click(sel);
+  const c = await page.evaluate(d => { const st = typeof LS != 'undefined' && LS.st && document.querySelector('#lsplay') ? LS.u : G, q = typeof LS != 'undefined' && LS.st && document.querySelector('#lsplay') ? LS.cur(LS.st).q : G.q;
+    return (q.m.fixed || 0) + st.mm[0] - (d > 0 ? 0 : 1); }, d);
+  await page.click(`.mmv [data-c="${c}"]`);
+}
+async function nextGo(page) { if (await page.$('#lsnext')) await page.click('#lsnext'); }
 async function answer(page) {
   const q = await page.evaluate(() => ({ kind: G.q.kind, ans: String(G.q.ans), word: G.q.word, alt: G.q.alt, one: !!G.q.one,
     vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null }));
@@ -1091,8 +1107,8 @@ async function main() {
       await gp.click('.node.cur');
       await gp.waitForSelector('#prompt');
       const n6 = await gp.evaluate(() => G.n);
-      await playRound(gp, 'Pre-K math', 6);
-      if (n6 !== 6) fail('Pre-K round length ' + n6); else step('setup: 8 grade buttons, Pre-K saved, round has 6 questions');
+      await playRound(gp, 'Pre-K math', 5); // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K round is 5 questions (6 before)
+      if (n6 !== 5) fail('Pre-K round length ' + n6); else step('setup: 8 grade buttons, Pre-K saved, round has 5 questions');
       await gp.evaluate(() => home());
       await gp.waitForSelector('#gear');
       await gp.click('#gear'); // owner decision 2026-11-19: PIN gate (was: hold the gear 3 s)
@@ -1529,8 +1545,8 @@ async function main() {
       await pp.click('.node.cur');
       await pp.waitForSelector('#prompt');
       const n6 = await pp.evaluate(() => G.n);
-      await playRound(pp, 'P2-15 abc1 Pre-K', 6);
-      if (n6 !== 6) fail('Pre-K ABC Beach round length ' + n6); else step('ABC Beach: Pre-K map opens on abc1, the bot won the 6-question round by tapping');
+      await playRound(pp, 'P2-15 abc1 Pre-K', 5); // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K round is 5 questions (6 before)
+      if (n6 !== 5) fail('Pre-K ABC Beach round length ' + n6); else step('ABC Beach: Pre-K map opens on abc1, the bot won the 5-question round by tapping');
       await pp.evaluate(() => { G.dead = true; home(); });
       await pp.waitForSelector('.game[data-p]');
       await k2Old(pp); // KINDS2: syl 1-2 mix in sort questions; this checks their choice layout
@@ -1570,7 +1586,7 @@ async function main() {
     }
 
     // P2-01 Tiny Town (Pre-K math) at 380x780 with ALL TEXT HIDDEN (html.notext, the debug flag): a Pre-K child opens on Tiny Town, a full
-    //    6-question round is finished by tapping pictures only, every prompt is spoken on its own (say() is stubbed and recorded), the
+    //    5-question round (PREK-LESSON; 6 before) is finished by tapping pictures only, every prompt is spoken on its own (say() is stubbed and recorded), the
     //    replay button is big, no letters are on screen outside the picture choices; then every Tiny Town stop is opened and answered
     //    once through the real taps (numerals, picture choices, plates) with sizes checked (48 px or more, no sideways scroll)
     if (seg('P2-01')) {
@@ -1609,11 +1625,11 @@ async function main() {
       await lsLearnCur(tp); // LS-STOP: as above
       await tp.click('.node.cur');
       await tp.waitForSelector('#prompt', { state: 'attached' }); // text hidden: a listening prompt can be empty
-      await playRound(tp, 'P2-01 Tiny Town round, text hidden', 6);
+      await playRound(tp, 'P2-01 Tiny Town round, text hidden', 5); // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K round is 5 questions
       const rec = await tp.evaluate(() => window.__rec);
       const badRec = rec.filter(r => !r.said || !r.spk || r.spk[0] < 64 || r.spk[1] < 64 || r.letters || !r.txtHidden || !r.nTxt || r.wide > 380);
-      if (rec.length < 6 || badRec.length) fail('Tiny Town text-hidden round: ' + JSON.stringify(badRec.length ? badRec : rec));
-      else step('Tiny Town with text hidden: ' + rec.length + ' prompts spoken on their own, replay button ' + rec[0].spk.join('x') + ', no letters on screen, 6/6 by tapping pictures');
+      if (rec.length < 5 || badRec.length) fail('Tiny Town text-hidden round: ' + JSON.stringify(badRec.length ? badRec : rec));
+      else step('Tiny Town with text hidden: ' + rec.length + ' prompts spoken on their own, replay button ' + rec[0].spk.join('x') + ', no letters on screen, 5/5 by tapping pictures');
       // every stop once, through the real taps; sizes and the Help button (a picture hint, no letters) on each
       // P2-16: the tracing stop (trace1) has no taps to answer; its own block (// P2-16 at the end) plays it
       const stops = await tp.evaluate(() => NODES.math.map((n, i) => [i, nid(n), n.wid]).filter(x => x[2] === 'm_tiny' && x[1] !== 'boss_m_tiny' && x[1] !== 'trace1'));
@@ -1794,7 +1810,7 @@ async function main() {
     }
 
     // P2-02 Shape Garden (K math) at 380x780: a K child's math map opens on Shape Garden (the first K world, after Tiny Town), a full
-    //    8-question round of the first stop is played by taps with every prompt spoken on its own, then each of the 14 stops is opened and
+    //    6-question round (PREK-LESSON; 8 before) of the first stop is played by taps with every prompt spoken on its own, then each of the 14 stops is opened and
     //    answered once through the real taps with all text hidden (html.notext): nothing to read in the prompt, every touch target 48 px
     //    or more, nothing wider than the screen, a Help picture on each; the boss and the three new skills are on the map.
     if (seg('P2-02')) {
@@ -1825,10 +1841,10 @@ async function main() {
       await lsLearnCur(sp); // LS-STOP: as above
       await sp.click('.node.cur');
       await sp.waitForSelector('#prompt');
-      await playRound(sp, 'P2-02 Count to 20', 8);
+      await playRound(sp, 'P2-02 Count to 20', 6); // owner decision 2026-12-05: Pre-K/K for non-readers: a K round is 6 questions
       const rec = await sp.evaluate(() => window.__rec);
       const badRec = rec.filter(r => !r.said || !r.pk);
-      if (rec.length < 8 || badRec.length) fail('Shape Garden round: prompts not spoken or no replay button ' + JSON.stringify(badRec.length ? badRec : rec));
+      if (rec.length < 6 || badRec.length) fail('Shape Garden round: prompts not spoken or no replay button ' + JSON.stringify(badRec.length ? badRec : rec));
       else step('Shape Garden round: ' + rec.length + ' prompts spoken on their own with the big replay button');
       await sp.evaluate(() => { G.dead = true; home(); document.documentElement.classList.add('notext'); }); // the first round can leave a pet or chest overlay: home() clears it
       await sp.waitForSelector('.game[data-p="math"]');
@@ -13719,7 +13735,7 @@ async function main() {
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, s0: q.s0, total: q.m && q.m.total, target: q.m && q.m.target,
             goal: q.goal, tgt: q.target, start: q.start, min: q.line && q.line.min, choices: q.choices && q.choices.map(c => c.v), beat: LSB[LS.st.b] }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { for (const d of wrong ? String(+it.ans + 1) : it.ans) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
@@ -13733,9 +13749,9 @@ async function main() {
           else want = [it.goal == 'less' ? it.s0[0] - 2 : it.goal == 'any' ? 4 : +it.ans + (wrong ? -1 : 0)];
           const cur = await pg.evaluate(() => LS.u.mm.slice());
           // a wrong 0 from an empty frame (the answer is 1, and 2 would not fit): put one in first, so Check wakes
-          if (wrong && want.length == 1 && want[0] == 0 && cur[0] == 0) { await pg.click('.mmb[data-i="0"][data-d="1"]'); cur[0] = 1; }
-          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await pg.click(`.mmb[data-i="${i}"][data-d="${d > 0 ? 1 : -1}"]`); }
-          await pg.click('#mcheck');
+          if (wrong && want.length == 1 && want[0] == 0 && cur[0] == 0) { await mmTap(pg, 0, 1); cur[0] = 1; }
+          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await mmTap(pg, i, d > 0 ? 1 : -1); }
+          await ckGo(pg); // PREK-LESSON
         } else throw new Error('lesson item ' + JSON.stringify(it));
         return it;
       };
@@ -13988,7 +14004,7 @@ async function main() {
         const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {}, r = q.kind ? lsRight(q) : null;
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, right: r, types: q.m && q.m.types, goal: q.goal, choices: q.choices && q.choices.map(c => c.v), beat: LSB[LS.st.b] }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { for (const d of wrong ? String(+it.ans + 1) : String(it.ans)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
@@ -14133,7 +14149,7 @@ async function main() {
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, right: r, goal: q.goal, items: q.items && q.items.map(t => t.v),
             choices: q.choices && q.choices.map(c => c.v), beat: LSB[LS.st.b], d: q.m && q.m.d, line: q.line && { min: q.line.min, snap: q.snap } }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') {
           const a = wrong ? String(it.ans).replace(/\d+/, x => String(+x + 1)) : String(it.ans);
@@ -14269,7 +14285,7 @@ async function main() {
         const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
           return { m: it.m, petOk: it.petOk, kind: q.kind, ans: q.ans, right: q.kind ? lsRight(q) : null, items: q.items && q.items.map(t => t.v), choices: q.choices && q.choices.map(c => c.v), line: q.line && { min: q.line.min, snap: q.snap } }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { const a = wrong ? String(it.ans).replace(/\d/, x => String((+x + 1) % 10)) : String(it.ans); for (const ch of a) await pg.click(/\d/.test(ch) ? `.k[data-k="${ch}"]` : '.k[data-k="go"]'); await pg.click('.k[data-k="go"]'); }
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
@@ -14388,7 +14404,7 @@ async function main() {
         const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
           return { m: it.m, petOk: it.petOk, kind: q.kind, ans: q.ans, right: q.kind ? lsRight(q) : null, items: q.items && q.items.map(t => t.v) }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { const a = wrong ? String(it.ans).replace(/\d/, x => String((+x + 1) % 10)) : String(it.ans);
           for (const ch of a) await pg.click(/\d/.test(ch) ? `.k[data-k="${ch}"]` : ch == '-' ? '.k[data-k="neg"]' : '.k[data-k="go"]'); await pg.click('.k[data-k="go"]'); }
@@ -14473,13 +14489,13 @@ async function main() {
     if (seg('TEACH-4')) {
       const bad = [], notes = [], shots = process.env.TEACH4_SHOTS || require('path').join(__dirname, 'out', 'teach4');
       require('fs').mkdirSync(shots, { recursive: true });
-      const act4 = async (pg, wrong) => {
+      const act4 = async (pg, wrong, s0) => {
         await pg.waitForFunction(() => !LS.st || (document.querySelector('#lsinp') && !document.querySelector('#lsinp.ls-wait') && !LS.u.lock), null, { timeout: 15000 });
-        const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
+        const it = await pg.evaluate(s0 => { const it = LS.st && LS.cur(LS.st); if (!it || s0 != null && LS.seq !== s0) return null; const q = it.q || {}; // PREK-LESSON: s0, not a screen that went on by itself
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, goal: q.goal, tgt: q.target, total: q.m && q.m.total, word: q.word, tiles: q.tiles,
-            items: q.items && q.items.map(c => [c.v, c.b]), bins: q.bins && q.bins.map(b => b.v), order: q.kind == 'order' ? q.ans : null, choices: q.choices && q.choices.map(c => c.v) }; });
+            items: q.items && q.items.map(c => [c.v, c.b]), bins: q.bins && q.bins.map(b => b.v), order: q.kind == 'order' ? q.ans : null, choices: q.choices && q.choices.map(c => c.v) }; }, s0);
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
         else if (it.kind == 'num') { for (const d of String(it.ans)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
@@ -14497,12 +14513,14 @@ async function main() {
           if (it.model == 'frame2') want = [3, 1];
           else want = [it.goal == 'gt' ? it.tgt + 2 : it.goal == 'any' ? 3 : +it.ans + (wrong ? (+it.ans > 1 ? -1 : 1) : 0)];
           const cur = await pg.evaluate(() => LS.u.mm.slice());
-          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await pg.click(`.mmb[data-i="${i}"][data-d="${d > 0 ? 1 : -1}"]`); }
-          await pg.click('#mcheck');
+          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await mmTap(pg, i, d > 0 ? 1 : -1); }
+          await ckGo(pg); // PREK-LESSON
         } else throw new Error('lesson item ' + JSON.stringify(it));
         return it;
       };
-      const step4 = async (pg, wrong) => { const s0 = await pg.evaluate(() => LS.seq), it = await act4(pg, wrong); await pg.waitForFunction(x => !LS.st || LS.seq > x, s0, { timeout: 15000 }); return it; };
+      // PREK-LESSON: a Pre-K or K line goes on by itself (no Next); sB, the screen the loop looked at: when it has gone on already, nothing is tapped
+      const step4 = async (pg, wrong, sB) => { const s0 = sB == null ? await pg.evaluate(() => LS.seq) : sB; if (await pg.evaluate(x => !LS.st || LS.seq > x, s0)) return null;
+        const it = await act4(pg, wrong, s0); await pg.waitForFunction(x => !LS.st || LS.seq > x, s0, { timeout: 15000 }); return it; };
       const fit4 = (pg, at) => pg.evaluate(() => {
         const o = [], vw = document.documentElement.clientWidth, qa = document.querySelector('.qarea');
         if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
@@ -14540,6 +14558,7 @@ async function main() {
             const path = [], seen = [];
             let pet = null, fixed = false;
             for (let n = 0; n < 50; n++) {
+              const sB = await pg.evaluate(() => LS.seq); // PREK-LESSON: the screen looked at (step4/step5)
               const b = await pg.evaluate(() => LS.st ? LSB[LS.st.b] + ':' + LS.cur(LS.st).m + ':' + (LS.cur(LS.st).q && LS.cur(LS.st).q.kind) + (LS.cur(LS.st).fix ? ':fix' : '') : null);
               if (!b) break;
               await pg.waitForFunction(() => !LS.st || !document.querySelector('#lsinp.ls-wait'), null, { timeout: 15000 });
@@ -14548,12 +14567,16 @@ async function main() {
               if (b.startsWith('chk:judge') && !pet) pet = await pg.evaluate(() => { const it = LS.cur(LS.st); return { bub: document.querySelector('#lsbub').textContent, pv: it.pv, petOk: it.petOk, turn: !!document.querySelector('.ls-pet.ls-turn'), say: lsSayV(it.q, it.pv) }; });
               if (/:fix$/.test(b)) fixed = true;
               path.push(b.split(':').slice(0, 2).join(':'));
-              await step4(pg, b.startsWith('pre:ask') && path.length == 1);
+              await step4(pg, b.startsWith('pre:ask') && path.length == 1, sB);
             }
             const order = [...new Set(path.map(x => x.split(':')[0]))].join();
-            if (order !== 'pre,rem,exp,name,tog,chk,show' && order !== 'pre,rem,exp,name,tog,chk,show,win') bad.push(at + id + ' beats ' + order);
-            if (!pet || pet.petOk || !/Check me/.test(pet.bub) || !pet.bub.includes(pet.say) || !pet.turn) bad.push(at + id + ' the pet\'s turn: ' + JSON.stringify(pet));
-            if (!fixed) bad.push(at + id + ': no fix after the pet\'s mistake');
+            // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K lesson is Watch, Together, Your turn (no warm-up, Explore, Check me or
+            // win-back); a K lesson drops an Explore that is a sort or an order (pic1's sound sort)
+            const want4 = gr < 0 ? ['name,tog,show'] : gr == 0 ? ['pre,rem,name,tog,chk,show', 'pre,rem,name,tog,chk,show,win'] : ['pre,rem,exp,name,tog,chk,show', 'pre,rem,exp,name,tog,chk,show,win'];
+            if (!want4.includes(order)) bad.push(at + id + ' beats ' + order);
+            if (gr >= 0 && (!pet || pet.petOk || !/Check me/.test(pet.bub) || !pet.bub.includes(pet.say) || !pet.turn)) bad.push(at + id + ' the pet\'s turn: ' + JSON.stringify(pet));
+            if (gr >= 0 && !fixed) bad.push(at + id + ': no fix after the pet\'s mistake');
+            if (gr < 0 && pet) bad.push(at + id + ' a Pre-K lesson has a Check me');
             await pg.waitForSelector('#lsend', { timeout: 10000 });
             await pg.screenshot({ path: require('path').join(shots, `teach4-${id}-end-${w}x${h}.png`) });
             const end = await pg.evaluate(id => ({ k: S.know[id] && S.know[id].s, lm: S.lm[S.lm.length - 1], idea: document.querySelector('.ls-idea').textContent, tq: S.tq, top: document.querySelector('.ls-top').className }), id);
@@ -14584,14 +14607,14 @@ async function main() {
       require('fs').mkdirSync(shots, { recursive: true });
       const shot = (pg, n) => pg.screenshot({ path: require('path').join(shots, n + '.png') });
       const wake5 = pg => pg.waitForFunction(() => !LS.st || (document.querySelector('#lsinp') && !document.querySelector('#lsinp.ls-wait') && !LS.u.lock), null, { timeout: 15000 });
-      const act5 = async (pg, wrong) => {
+      const act5 = async (pg, wrong, s0) => {
         await wake5(pg);
-        const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
+        const it = await pg.evaluate(s0 => { const it = LS.st && LS.cur(LS.st); if (!it || s0 != null && LS.seq !== s0) return null; const q = it.q || {}; // PREK-LESSON: s0, not a screen that went on by itself
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, word: q.word, tiles: q.tiles, m5: q.m || null,
             items: q.items && q.items.map(c => [c.v, c.b]), opts: q.opts && q.opts.map(c => c.v), bins: q.bins && q.bins.map(b => b.v), order: q.kind == 'order' ? q.ans : null,
-            choices: q.choices && q.choices.map(c => c.v) }; });
+            choices: q.choices && q.choices.map(c => c.v) }; }, s0);
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
         else if (it.kind == 'build') {
@@ -14599,23 +14622,24 @@ async function main() {
           for (const ch of want) { const i = it.tiles.findIndex((t, j) => t == ch && !used.includes(j)); used.push(i); await pg.click(`.lt[data-i="${i}"]`); }
         } else if (it.kind == 'sort') {
           for (let i = 0; i < it.items.length; i++) { await pg.click(`.schip[data-i="${i}"]`); await pg.click(`.sbt[data-b="${it.bins.indexOf(it.items[i][1])}"]`, { position: { x: 16, y: 12 } }); }
-          await pg.click('#mcheck');
+          await ckGo(pg); // PREK-LESSON: no Check for K
         } else if (it.kind == 'order') {
           const used = []; for (const v of it.order) { const i = it.items.findIndex((c, j) => c[0] == v && !used.includes(j)); used.push(i); await pg.click(`.ot[data-i="${i}"]`); }
         } else if (it.kind == 'match') {
           for (let i = 0; i < it.items.length; i++) { await pg.click(`.mb[data-s="L"][data-i="${i}"]`); await pg.click(`.mb[data-s="R"][data-i="${it.opts.indexOf(it.items[i][0])}"]`); }
         } else if (it.kind == 'make' && it.model == 'flash') {
-          await pg.click(`.ls5-card[data-d="${wrong ? (it.m5.t + 1) % 4 : it.m5.t}"]`); await pg.click('#mcheck');
+          await pg.click(`.ls5-card[data-d="${wrong ? (it.m5.t + 1) % 4 : it.m5.t}"]`); await ckGo(pg); // PREK-LESSON: no Check for K
         } else if (it.kind == 'make' && it.model == 'clap') {
-          for (let j = 0; j < it.m5.n + (wrong ? 1 : 0); j++) await pg.click('.ls5-clapb'); await pg.click('#mcheck');
+          for (let j = 0; j < it.m5.n + (wrong ? 1 : 0); j++) await pg.click('.ls5-clapb'); await ckGo(pg); // PREK-LESSON: no Check for K
         } else if (it.kind == 'make' && it.model == 'sfix') {
           const cur = await pg.evaluate(() => LS.u.mm.slice());
           if (!cur[0]) await pg.click('.ls5-fb[data-i="0"]');
-          await pg.click(`.ls5-fb[data-i="1"][data-d="${wrong ? 3 - (it.m5.ask ? 2 : 1) : it.m5.ask ? 2 : 1}"]`); await pg.click('#mcheck');
+          await pg.click(`.ls5-fb[data-i="1"][data-d="${wrong ? 3 - (it.m5.ask ? 2 : 1) : it.m5.ask ? 2 : 1}"]`); await ckGo(pg); // PREK-LESSON: no Check for K
         } else throw new Error('lesson item ' + JSON.stringify(it));
         return it;
       };
-      const step5 = async (pg, wrong) => { const s0 = await pg.evaluate(() => LS.seq), it = await act5(pg, wrong); await pg.waitForFunction(x => !LS.st || LS.seq > x, s0, { timeout: 15000 }); return it; };
+      const step5 = async (pg, wrong, sB) => { const s0 = sB == null ? await pg.evaluate(() => LS.seq) : sB; if (await pg.evaluate(x => !LS.st || LS.seq > x, s0)) return null; // PREK-LESSON: as step4
+        const it = await act5(pg, wrong, s0); await pg.waitForFunction(x => !LS.st || LS.seq > x, s0, { timeout: 15000 }); return it; };
       const fit5 = (pg, at) => pg.evaluate(() => {
         const o = [], vw = document.documentElement.clientWidth, qa = document.querySelector('.qarea');
         if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
@@ -14647,6 +14671,7 @@ async function main() {
             const path = [], seen = [];
             let pet = null, fixed = false;
             for (let n = 0; n < 50; n++) {
+              const sB = await pg.evaluate(() => LS.seq); // PREK-LESSON: the screen looked at (step4/step5)
               const b = await pg.evaluate(() => LS.st ? LSB[LS.st.b] + ':' + LS.cur(LS.st).m + ':' + (LS.cur(LS.st).q && (LS.cur(LS.st).q.model || LS.cur(LS.st).q.kind)) + (LS.cur(LS.st).fix ? ':fix' : '') : null);
               if (!b) break;
               await wake5(pg);
@@ -14680,7 +14705,7 @@ async function main() {
                 if (!gone || !back) bad.push(at + 'the flash card: hidden ' + gone + ', shown again ' + back);
               }
               path.push(b.split(':').slice(0, 2).join(':'));
-              await step5(pg, b.startsWith('pre:ask') && path.length == 1);
+              await step5(pg, b.startsWith('pre:ask') && path.length == 1, sB);
             }
             const order = [...new Set(path.map(x => x.split(':')[0]))].join();
             if (order !== 'pre,rem,exp,name,tog,chk,show' && order !== 'pre,rem,exp,name,tog,chk,show,win') bad.push(at + id + ' beats ' + order);
@@ -14739,7 +14764,7 @@ async function main() {
         const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
           return { m: it.m, petOk: it.petOk, kind: q.kind, ans: q.ans, items: q.items && q.items.map(c => [c.v, c.b]), bins: q.bins && q.bins.map(b => b.v), choices: q.choices && q.choices.map(c => c.v) }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
         else if (it.kind == 'sort') {
@@ -14858,7 +14883,7 @@ async function main() {
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, s0: q.s0, total: q.m && q.m.total, target: q.m && q.m.target,
             goal: q.goal, tgt: q.target, start: q.start, min: q.line && q.line.min, choices: q.choices && q.choices.map(c => c.v) }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { for (const d of wrong ? String(+it.ans + 1) : it.ans) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
@@ -14871,8 +14896,8 @@ async function main() {
           else if (it.model == 'b10') { const n = it.goal == 'gt' ? it.tgt + 2 : it.goal == 'any' ? 34 : +it.ans + (wrong ? 1 : 0); want = [Math.floor(n / 10), n % 10]; }
           else want = [it.goal == 'less' ? it.s0[0] - 2 : it.goal == 'any' ? 4 : +it.ans + (wrong ? (+it.ans > 1 ? -1 : 1) : 0)];
           const cur = await pg.evaluate(() => LS.u.mm.slice());
-          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await pg.click(`.mmb[data-i="${i}"][data-d="${d > 0 ? 1 : -1}"]`); }
-          await pg.click('#mcheck');
+          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await mmTap(pg, i, d > 0 ? 1 : -1); }
+          await ckGo(pg); // PREK-LESSON
         } else throw new Error('lesson item ' + JSON.stringify(it));
         return it;
       };
@@ -17488,9 +17513,10 @@ async function answerK2(page) {
     for (let i = 0; i < 80; i++) {
       const sel = await page.evaluate(`(${KSM.makeStep.toString()})(false)`);
       if (!sel) break;
-      await page.click(sel);
+      const m = /^\.mmb\[data-i="(\d+)"\]\[data-d="(-?\d+)"\]$/.exec(sel);
+      if (m && await page.evaluate(() => G.q.model == 'frame')) await mmTap(page, +m[1], +m[2]); else await page.click(sel); // PREK-LESSON: the cells on a Pre-K or K screen
     }
   }
-  await page.click('#mcheck');
+  await ckGo(page);
 }
 main();

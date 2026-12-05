@@ -466,7 +466,7 @@ function ls4More(id, t, o) {
   D.q = (st, r) => {
     if (st == 0) { const n = lsRi(r, 2, 6); return lsFrame(D.sk, D.lv, 0, n + 1, 10, {goal: 'gt', target: n, html: `<div class="pkq">${VIZ.dots(n, 'row')}</div>` + lsAsk('Make more!'),
       say: 'Put in more counters than the dots.', sl: {}, bug: {fewer: [n - 1].filter(x => x >= 0)}, hint: lsFrameHint(n, 10, {}, 'Match each dot. Then put in more.'), label: `${id} more than ${n}`}); }
-    const k = st == 1 ? 2 : st == 2 ? 3 : 4, ob = ls4Pick(r, LS4_OBJ), ns = ls4Plates(r, k), top = Math.max(...ns), ch = ns.map((n, i) => ({v: String(i), l: plate(n, ob), h: true}));
+    const k = st == 1 ? 2 : 3, ob = ls4Pick(r, LS4_OBJ), ns = ls4Plates(r, k), top = Math.max(...ns), ch = ns.map((n, i) => ({v: String(i), l: plate(n, ob), h: true}));
     return ls4Q(D, Math.min(st, 2), {kind: 'choice', cls: `pics pk${k} ls4-plates`, ans: String(ns.indexOf(top)), choices: ch, sl: {}, bug: {fewer: ns.map((n, i) => (n < top ? String(i) : null)).filter(x => x != null)},
       html: lsAsk(k == 2 ? 'Which has more?' : 'Which has the most?'), say: `Which plate has ${k == 2 ? 'more' : 'the most'} ${ob[1]}?`, vsay: () => 'this plate',
       hint: {k: 'text', s: 'Match them up. Which one has some left over?'}, label: `${id} more ${ns.join('/')} ${ob[1]}`});
@@ -478,7 +478,8 @@ function ls4More(id, t, o) {
   return D;
 }
 // shapes
-const LS4_SHP = ['circle', 'square', 'triangle', 'rectangle', 'star', 'diamond'], LS4_SHLOOK = {square: ['rectangle', 'diamond'], rectangle: [], diamond: ['square'], circle: [], triangle: ['diamond'], star: []};
+// PREK-LESSON: no diamond (a turned square is still a square), at most 3 pictures
+const LS4_SHP = ['circle', 'square', 'triangle', 'rectangle', 'star'], LS4_SHLOOK = {square: ['rectangle'], rectangle: [], circle: [], triangle: [], star: []};
 function ls4Shape(id, t, o) {
   const D = ls4(id, t, 'math', -1, Object.assign({bugs: ['look'], petSt: 2, claim: 'This is the {ans}!',
     fam: 'shape', slots: ls4Sl([], [], ['a', 'b'], [], [])}, o));
@@ -488,12 +489,12 @@ function ls4Shape(id, t, o) {
       html: lsAsk('Sort the shapes!'), label: `${id} sort ${a}/${b}`, hint: {k: 'text', s: 'Look at the sides and the corners.'}}); };
   D.q = (st, r) => {
     if (st == 0) return sortQ(r, 0);
-    const k = st == 1 ? 3 : 4, ans = ls4Pick(r, st == 1 ? LS4_SHP : ['square', 'rectangle', 'diamond', 'triangle']), lk = LS4_SHLOOK[ans].filter(x => x !== ans);
+    const k = 3, ans = ls4Pick(r, st == 1 ? LS4_SHP : ['square', 'rectangle', 'triangle']), lk = LS4_SHLOOK[ans].filter(x => x !== ans);
     const sh = [ans].concat(lk.slice(0, k == 4 ? 2 : 1), ls4Shuf(r, LS4_SHP.filter(x => x !== ans && !lk.includes(x) && !(ans == 'rectangle' && x == 'square')))).slice(0, k), all = ls4Shuf(r, sh), cs = ls4Shuf(r, PK.cols());
     return ls4Q(D, Math.min(st, 2), {kind: 'choice', cls: `pics pk${k}`, ans, auto: 'must', choices: all.map((s, i) => ({v: s, l: PK.shp(s, cs[i % cs.length]) + `<span class="a11y-h">${s}</span>`, h: true})), sl: {},
       bug: {look: lk.filter(x => sh.includes(x))}, html: `<div class="pkq">${pkEar()}</div>` + lsAsk(`Tap the ${ans}.`), say: `Tap the ${ans}.`,
       hint: {k: 'html', html: `<div class="pkhint">${ans == 'circle' || ans == 'star' ? PK.shp(ans, 1) : PK.sides(ans)}</div>`, w: {circle: 'A circle is round.', square: 'A square has four sides, all the same.',
-        triangle: 'A triangle has three sides.', rectangle: 'A rectangle has two long sides and two short sides.', star: 'A star has five points.', diamond: 'A diamond stands on a corner.'}[ans]},
+        triangle: 'A triangle has three sides.', rectangle: 'A rectangle has two long sides and two short sides.', star: 'A star has five points.'}[ans]},
       label: `${id} tap ${ans} ${all.join('/')}`});
   };
   D.exp = r => { const q = sortQ(r, 0), [a, b] = q.bins.map(x => x.v); return {q, nudge: 'Tap a shape, then tap its group.', react: () => ({ctx: {a, b}, lines: [`${a}s here, ${b}s there!`]})}; };
@@ -507,15 +508,15 @@ function ls4Odd(id, t, o) {
     fam: 'odd', slots: ls4Sl([], [], [], [], [])}, o));
   const ANI = ['duck', 'fish', 'frog', 'cat', 'dog', 'pig', 'bird', 'cow', 'owl', 'bee'], FOOD = ['apple', 'banana', 'cookie', 'cake', 'pizza', 'cheese', 'bread', 'milk'];
   D.q = (st, r) => {
-    const k = st == 0 ? 3 : 4;
-    if (st == 2) { const pr = ls4Pick(r, PK.SAFE), s = ls4Pick(r, ['circle', 'square', 'triangle', 'star']), odd = Math.floor(r() * 4);
-      const ch = Array.from({length: 4}, (_, i) => ({v: String(i), l: PK.shp(s, i == odd ? pr[1] : pr[0]) + `<span class="a11y-h">${PK.COL[i == odd ? pr[1] : pr[0]][0]} ${s}</span>`, h: true}));
-      return ls4Q(D, 2, {kind: 'choice', cls: 'pics pk4', ans: String(odd), choices: ch, sl: {}, bug: {alike: ch.map(c => c.v).filter(v => v !== String(odd))}, vsay: () => 'this one',
-        html: lsAsk('Which one is different?'), say: 'Which one is a different color?', hint: {k: 'text', s: 'Look at the colors. Three are the same.'}, label: `${id} colour ${s} ${pr}`}); }
+    const k = 3; // PREK-LESSON: at most 3 pictures
+    if (st == 2) { const pr = ls4Pick(r, PK.SAFE), s = ls4Pick(r, ['circle', 'square', 'triangle', 'star']), odd = Math.floor(r() * 3);
+      const ch = Array.from({length: 3}, (_, i) => ({v: String(i), l: PK.shp(s, i == odd ? pr[1] : pr[0]) + `<span class="a11y-h">${PK.COL[i == odd ? pr[1] : pr[0]][0]} ${s}</span>`, h: true}));
+      return ls4Q(D, 2, {kind: 'choice', cls: 'pics pk3', ans: String(odd), choices: ch, sl: {}, bug: {alike: ch.map(c => c.v).filter(v => v !== String(odd))}, vsay: () => 'this one',
+        html: lsAsk('Which one is different?'), say: 'Which one is a different color?', hint: {k: 'text', s: 'Look at the colors.'}, label: `${id} colour ${s} ${pr}`}); }
     const [A, B] = r() < .5 ? [ANI, FOOD] : [FOOD, ANI], same = ls4Pick(r, A.filter(x => ART[x])), diff = ls4Pick(r, B.filter(x => ART[x])), odd = Math.floor(r() * k);
     const ch = Array.from({length: k}, (_, i) => ({v: String(i), l: ls4Pic(i == odd ? diff : same), h: true}));
     return ls4Q(D, Math.min(st, 2), {kind: 'choice', cls: `pics pk${k}`, ans: String(odd), choices: ch, sl: {}, bug: {alike: ch.map(c => c.v).filter(v => v !== String(odd))}, vsay: () => 'this one',
-      html: lsAsk('Which one is different?'), say: 'Which one is different?', hint: {k: 'text', s: 'Three are the same. Find the one that is not.'}, label: `${id} odd ${diff} in ${same}`});
+      html: lsAsk('Which one is different?'), say: 'Which one is different?', hint: {k: 'text', s: 'Find the one that is not.'}, label: `${id} odd ${diff} in ${same}`});
   };
   D.exp = r => { const a = ls4Shuf(r, ANI.filter(x => ART[x])).slice(0, 2), f = ls4Shuf(r, FOOD.filter(x => ART[x])).slice(0, 2), items = ls4Shuf(r, a.map(w => ls4Chip(w, 'ani')).concat(f.map(w => ls4Chip(w, 'food'))));
     return {q: ls4Sort(D, 0, [{v: 'ani', l: ls4Pic('cat') + '<span class="ls4-bl">Animals</span>', h: true, al: 'Animals'}, {v: 'food', l: ls4Pic('apple') + '<span class="ls4-bl">Food</span>', h: true, al: 'Food'}], items,
@@ -536,7 +537,7 @@ function ls4Size(id, t, o) {
       hint: {k: 'text', s: 'Which ones take up lots of room?'}}); };
   D.q = (st, r) => {
     if (st == 0) return sortQ(r, 0);
-    const k = st == 1 ? 2 : st == 2 ? 3 : 4, top = k == 2 || r() < .5, w = ls4Pick(r, OBJ), vals = ls4Shuf(r, [.5, .75, 1, 1.35]).slice(0, k), want = top ? Math.max(...vals) : Math.min(...vals), far = top ? Math.min(...vals) : Math.max(...vals);
+    const k = st == 1 ? 2 : 3, top = k == 2 || r() < .5, w = ls4Pick(r, OBJ), vals = ls4Shuf(r, [.5, .75, 1, 1.35]).slice(0, k), want = top ? Math.max(...vals) : Math.min(...vals), far = top ? Math.min(...vals) : Math.max(...vals);
     const adj = k == 2 ? (top ? 'bigger' : 'smaller') : top ? 'biggest' : 'smallest';
     return ls4Q(D, Math.min(st, 2), {kind: 'choice', cls: `pics pk${k}`, ans: String(vals.indexOf(want)), choices: vals.map((v, i) => ({v: String(i), l: sized(w, v) + `<span class="a11y-h">${v == want ? adj : 'not ' + adj} ${w}</span>`, h: true})), sl: {},
       bug: {size: [String(vals.indexOf(far))]}, vsay: () => 'this one', html: lsAsk(`Tap the ${adj}.`), say: `Tap the ${adj} ${w}.`, hint: {k: 'text', s: 'Look at all of them. Which takes up the most room?'}, label: `${id} ${adj} ${vals.join('/')}`});
@@ -552,14 +553,15 @@ function ls4Pat(id, t, o) {
   // the last shape IS what comes next, so the pet could never be wrong there
   const D = ls4(id, t, 'math', -1, Object.assign({bugs: ['rep'], petSt: 1, claim: 'Next comes the {ans}!',
     fam: 'pat', slots: ls4Sl([], [], [], [], [])}, o));
-  const mk = (r, k, abb) => {
-    const sh = ls4Shuf(r, ['circle', 'square', 'triangle', 'star', 'diamond']), cs = PK.cols(), A = {s: sh[0], c: cs[0]}, B = {s: sh[1], c: cs[1]}, C = {s: sh[2], c: cs[2]}, E = {s: sh[3], c: cs[3]};
-    const seq = abb ? [A, B, B, A, B] : [A, B, A, B, A], next = abb ? B : B, last = seq[seq.length - 1], opts = ls4Shuf(r, [next, abb ? A : A, C, E].slice(0, k));
+  // PREK-LESSON: AB (A B A B A, next B) and AAB (A A B A A B, next A) only, two whole units shown; no diamond; at most 3 pictures
+  const mk = (r, k, aab) => {
+    const sh = ls4Shuf(r, ['circle', 'square', 'triangle', 'star']), cs = PK.cols(), A = {s: sh[0], c: cs[0]}, B = {s: sh[1], c: cs[1]}, C = {s: sh[2], c: cs[2]};
+    const seq = aab ? [A, A, B, A, A, B] : [A, B, A, B, A], next = aab ? A : B, last = seq[seq.length - 1], opts = ls4Shuf(r, [next, aab ? B : A, C].slice(0, k));
     const nm = x => `${PK.COL[x.c][0]} ${x.s}`, draw = x => PK.shp(x.s, x.c);
     return {seq, opts, ans: String(opts.indexOf(next)), rep: opts.indexOf(last) >= 0 && last !== next ? [String(opts.indexOf(last))] : [], nm, draw};
   };
   D.q = (st, r) => {
-    const k = st == 0 ? 2 : st == 3 ? 4 : 3, P = mk(r, k, st == 2 || st == 3 && r() < .5);
+    const k = st == 0 ? 2 : 3, P = mk(r, k, st == 2);
     return ls4Q(D, Math.min(st, 2), {kind: 'choice', cls: `pics pk${k}`, ans: P.ans, choices: P.opts.map((x, i) => ({v: String(i), l: P.draw(x) + `<span class="a11y-h">${P.nm(x)}</span>`, h: true})), sl: {},
       bug: {rep: P.rep}, vsay: v => (P.opts[+v] ? P.opts[+v].s : 'this one'), html: `<div class="pkq pkpat">${P.seq.map(P.draw).join('')}<span class="pkunk">?</span></div>` + lsAsk('What comes next?'),
       say: `${P.seq.map(x => x.s).join(', ')}. What comes next?`, hint: {k: 'text', s: 'Say it with me, then keep going.'}, label: `${id} pattern ${P.seq.map(x => x.s[0]).join('')}`});
@@ -587,15 +589,15 @@ function ls4Abc(id, t, up, o) {
   const D = ls4(id, t, 'read', -1, Object.assign({bugs: ['look'], petSt: 2, claim: 'That is {ans}!',
     fam: 'abc', up, slots: {remember: ['letter'], explore: ['letter', 'other'], name: ['letter', 'a', 'b'], together: [['word'], ['word'], ['letter']], check: ['ans'], show: ['letter']}}, o));
   D.q = (st, r) => {
-    const c = ls4Pick(r, LS4_LETS()), L = cs(c), w = ls4LetWord(r, c), lk = ls4LookOf(L, up), k = st == 3 ? 4 : 3;
+    const c = ls4Pick(r, LS4_LETS()), L = cs(c), w = ls4LetWord(r, c), lk = ls4LookOf(L, up), k = 3;
     const ds = lk.slice(0, st == 0 ? 1 : 2).concat(ls4Shuf(r, [...(up ? ABC_UP : ABC_LOW)].filter(x => x !== L && !lk.includes(x)))).slice(0, k - 1), all = ls4Shuf(r, [L].concat(ds));
     const bug = {look: ds.filter(x => lk.includes(x))};
-    if (st == 0) return ls4Q(D, 0, {kind: 'build', word: L, tiles: all, ans: L, sl: {word: w}, bug, html: `<div class="emo">${ls4Pic(w)}</div>` + ls4Gap(cs(w), 0, 1),
+    if (st == 0) return ls4Q(D, 0, {kind: 'build', word: L, tiles: all, ans: L, sl: {word: w}, bug, html: `<div class="emo">${ls4Pic(w)}</div>` + ls4Gap(L, 0, 1), // PREK-LESSON: the letter's slot alone (no _AKE)
       say: `${w}. ${w} starts with ${c}. Find the ${size} ${c}.`, hint: {k: 'html', html: `<div class="pkhint">${ls4Big(L)}</div>`, w: `${c} looks like this.`}, label: `${id} build ${L}`,
-      pwHtml: v => `<div class="emo">${ls4Pic(w)}</div>` + ls4Gap(cs(w), 0, 1, v)});
+      pwHtml: v => `<div class="emo">${ls4Pic(w)}</div>` + ls4Gap(L, 0, 1, v)});
     if (st == 1) return ls4Q(D, 1, {kind: 'choice', cls: 'syms', ans: L, choices: ls4TxtCh(all), sl: {word: w}, bug, html: `<div class="emo">${ls4Pic(w)}</div>`,
       say: `${w}. Tap the ${size} letter ${w} starts with.`, hint: {k: 'text', s: `${w} starts with ${c}.`}, label: `${id} pic ${L}`});
-    return ls4Q(D, 2, {kind: 'choice', cls: k == 4 ? 'syms sym4' : 'syms', ans: L, choices: ls4TxtCh(all), sl: {letter: c}, bug, auto: 'must', html: `<div class="pkq">${pkEar()}</div>`,
+    return ls4Q(D, 2, {kind: 'choice', cls: 'syms', ans: L, choices: ls4TxtCh(all), sl: {letter: c}, bug, auto: 'must', html: `<div class="pkq">${pkEar()}</div>`,
       say: `Tap the ${size} letter ${c}.`, hint: {k: 'html', html: `<div class="pkhint">${ls4Big(L)}</div>`, w: `${c} is for ${w}.`}, label: `${id} hear ${L}`});
   };
   D.exp = r => {
@@ -623,7 +625,7 @@ function ls4Match(id, t, o) {
       label: `${id} sort ${ls.join('')}`, hint: {k: 'text', s: 'Many partners look alike, just smaller.'}}); };
   D.q = (st, r) => {
     if (st == 0) return sortQ(r, 0);
-    const c = ls4Pick(r, [...LS]), down = st != 2, ans = down ? c : c.toUpperCase(), lk = ls4LookOf(ans, !down), k = st == 3 ? 4 : 3;
+    const c = ls4Pick(r, [...LS]), down = st != 2, ans = down ? c : c.toUpperCase(), lk = ls4LookOf(ans, !down), k = st == 3 ? 4 : 3; // the test-out keeps 4 (K and up; Pre-K: 3, pkCap)
     const ds = lk.slice(0, 2).concat(ls4Shuf(r, [...(down ? ABC_LOW : ABC_UP)].filter(x => x !== ans && !lk.includes(x)))).slice(0, k - 1), all = ls4Shuf(r, [ans].concat(ds));
     return ls4Q(D, Math.min(st, 2), {kind: 'choice', cls: k == 4 ? 'syms sym4' : 'syms', ans, choices: ls4TxtCh(all), sl: {}, bug: {look: ds.filter(x => lk.includes(x))},
       html: ls4Big(down ? c.toUpperCase() : c), say: down ? `Big ${c}. Tap its little partner.` : `Little ${c}. Tap its big partner.`,
@@ -645,8 +647,8 @@ function ls4Order(id, t, o) {
       return ls4Q(D, 0, {kind: 'build', word: miss, tiles, ans: miss, sl: {}, bug: {abc: [AL[s + g - 2]].filter(x => x && tiles.includes(x))}, html: `<div class="lslots">${run}</div>`,
         say: `Which letter is missing? ${[0, 1, 2, 3].map(k => (k == g ? 'blank' : AL[s + k])).join(', ')}.`, hint: {k: 'text', s: 'Sing the ABC song up to the blank.'}, label: `${id} gap ${AL[s]}${g}`,
         pwHtml: v => `<div class="lslots">${[0, 1, 2, 3].map(k => (k == g ? `<span class="ls ls4-f">${esc(v)}</span>` : `<span class="ab-l">${AL[s + k]}</span>`)).join('')}</div>`}); }
-    const i = lsRi(r, 1, 24), L = AL[i], ans = AL[i + 1], k = st == 3 ? 4 : 3, prev = AL[i - 1], ds = [prev].concat(ls4Shuf(r, [AL[i + 2], AL[i + 3], AL[i - 2]].filter(Boolean))).filter(x => x !== ans && x !== L).slice(0, k - 1);
-    return ls4Q(D, Math.min(st, 2), {kind: 'choice', cls: k == 4 ? 'syms sym4' : 'syms', ans, choices: ls4TxtCh(ls4Shuf(r, [ans].concat(ds))), sl: {}, bug: {abc: [prev]},
+    const i = lsRi(r, 1, 24), L = AL[i], ans = AL[i + 1], k = 3, prev = AL[i - 1], ds = [prev].concat(ls4Shuf(r, [AL[i + 2], AL[i + 3], AL[i - 2]].filter(Boolean))).filter(x => x !== ans && x !== L).slice(0, k - 1);
+    return ls4Q(D, Math.min(st, 2), {kind: 'choice', cls: 'syms', ans, choices: ls4TxtCh(ls4Shuf(r, [ans].concat(ds))), sl: {}, bug: {abc: [prev]},
       html: (st == 1 ? strip(i) : '') + ls4Big(L), say: `What letter comes after ${L}?`, hint: {k: 'text', s: `Sing the ABC song up to ${L}. What comes next?`}, label: `${id} after ${L}`});
   };
   D.exp = r => { const s = lsRi(r, 0, 22), run = [...AL.slice(s, s + 4)], items = ls4Shuf(r, run).map(c => ({v: c, l: c}));
@@ -664,19 +666,26 @@ function ls4Clap(id, t, o) {
     fam: 'clap', slots: ls4Sl([], [], [], [], [])}, o));
   const W = () => SYLP.filter(x => ART[x[0]]), clp = n => sylChoices(3).find(c => c.v === String(n));
   D.q = (st, r) => {
-    if (st == 0) { const one = ls4Shuf(r, W().filter(x => x[2] == 1)).slice(0, 2), two = ls4Shuf(r, W().filter(x => x[2] == 2)).slice(0, 2), items = ls4Shuf(r, one.map(x => ls4Chip(x[0], '1')).concat(two.map(x => ls4Chip(x[0], '2'))));
+    // PREK-LESSON: stage 0 is the Clap button of Count the Claps (K2MM.clap, 52q-bench5r.js) with its words; Explore keeps the sort (sortQ)
+    if (st == 0) { const [w, , n] = ls4Pick(r, W());
+      return ls4Q(D, 0, {kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, vsay: v => `${v} ${+v == 1 ? 'time' : 'times'}`, sl: {}, bug: {clap: [n - 1, n + 1].filter(v => v >= 1 && v <= 3)}, tl: 1,
+        hint: {k: 'text', s: `Say ${w} slowly and clap each part.`}, html: `<div class="emo">${ls4Pic(w)}</div>`, say: `${w}. Clap once for each part.`, label: `${id} clap ${w}`}); }
+    return q2(st, r);
+  };
+  const sortQ = r => { const one = ls4Shuf(r, W().filter(x => x[2] == 1)).slice(0, 2), two = ls4Shuf(r, W().filter(x => x[2] == 2)).slice(0, 2), items = ls4Shuf(r, one.map(x => ls4Chip(x[0], '1')).concat(two.map(x => ls4Chip(x[0], '2'))));
       return ls4Sort(D, 0, [{v: '1', l: clp(1).l, h: true, al: 'one clap'}, {v: '2', l: clp(2).l, h: true, al: 'two claps'}], items, {sl: {}, names: ls4Names(items), say: 'Clap each word. One clap or two?',
-        html: lsAsk('One clap or two?'), hint: {k: 'text', s: 'Say it and clap each part.'}, label: `${id} sort`}); }
+        html: lsAsk('One clap or two?'), hint: {k: 'text', s: 'Say it and clap each part.'}, label: `${id} sort`}); };
+  const q2 = (st, r) => {
     if (st == 3) { const n = lsRi(r, 1, 3), w = ls4Pick(r, W().filter(x => x[2] == n)), ot = [1, 2, 3].filter(x => x !== n).map(m => ls4Pick(r, W().filter(x => x[2] == m)));
-      const extra = ls4Pick(r, W().filter(x => x[2] !== n && !ot.includes(x))), all = ls4Shuf(r, [w].concat(ot, [extra]));
-      return ls4Q(D, 2, {kind: 'choice', cls: 'pics pk4', ans: w[0], choices: ls4PicCh(all.map(x => x[0])), sl: {}, bug: {clap: all.filter(x => Math.abs(x[2] - n) == 1).map(x => x[0])},
+      const all = ls4Shuf(r, [w].concat(ot));
+      return ls4Q(D, 2, {kind: 'choice', cls: 'pics pk3', ans: w[0], choices: ls4PicCh(all.map(x => x[0])), sl: {}, bug: {clap: all.filter(x => Math.abs(x[2] - n) == 1).map(x => x[0])},
         html: `<div class="clp ls4-claps">${clp(n).l}</div>` + lsAsk(`Which has ${n} ${n == 1 ? 'clap' : 'claps'}?`), say: `Which one has ${PK.num(n)} ${n == 1 ? 'clap' : 'claps'}? ${ls4Or(all.map(x => x[0]))}?`,
         hint: {k: 'text', s: 'Clap each one as you say it.'}, label: `${id} which ${n}`}); }
     const x = ls4Pick(r, W()), n = x[2];
     return ls4Q(D, st, {kind: 'choice', cls: 'syms clps', ans: n, choices: sylChoices(3), sl: {}, bug: {clap: [n - 1, n + 1].filter(v => v >= 1 && v <= 3)}, html: `<div class="emo">${ls4Pic(x[0])}</div>`,
       say: `${x[0]}. How many claps in ${x[0]}?`, hint: {k: 'text', s: `Say ${x[0]} slowly and clap each part.`}, label: `${id} claps ${x[0]}`});
   };
-  D.exp = r => { const q = D.q(0, r); return {q, names: q.names, nudge: 'Tap a picture to hear it. Clap it. Then tap its bin.', react: () => ({ctx: {}, lines: ['You clapped them all!']})}; };
+  D.exp = r => { const q = sortQ(r); return {q, names: q.names, nudge: 'Tap a picture to hear it. Clap it. Then tap its bin.', react: () => ({ctx: {}, lines: ['You clapped them all!']})}; };
   D.name = () => ({html: `<div class="emo">${ls4Pic('banana')}</div><div class="ls4-claps clp">${clp(3).l}</div>`, sl: {}});
   D.warm = ls4WarmFrame(D, 4);
   return D;
@@ -698,6 +707,8 @@ lsDraft4('abc1', ls4Abc('abc1', 'Big Letters', true, {first: 1, idea: 'Every let
 lsDraft4('abc2', ls4Abc('abc2', 'Little Letters', false, {idea: 'Little letters have the same names. Some face a different way.', fb: '{a} and {b} start with {letter}.', home: 'Ask {name} to find a little b and a little d. Which way do they face?'}));
 lsDraft4('abc3', ls4Match('abc3', 'Match Big & Little', {idea: 'Every big letter has a little partner.', fb: null, home: 'Ask {name} to find a big letter and its little partner in a book.'}));
 lsDraft4('syl1', ls4Clap('syl1', 'Clap the Syllables', {idea: 'Words have parts. Clap once for each part.', fb: null, home: 'Ask {name} to clap their own name, one clap for each part.'}));
+// PREK-LESSON: the new title waits for PREK_W1 (39x-prekw.js, part hints)
+if (LESSONS.syl1) Object.defineProperty(LESSONS.syl1, 't', {get: () => (typeof PREK_W1 != 'undefined' && PREK_W1 ? PKW.clap : 'Clap the Syllables'), configurable: true, enumerable: true});
 lsDraft4('abc4', ls4Order('abc4', 'ABC Order', {idea: 'Every letter has its own place in the ABC.', fb: null, home: 'Ask {name} to sing the ABC and stop at the letter after D.'}));
 // Letter Meadow (K)
 lsDraft4('sound1', ls4Sound('sound1', 'First Sounds', 'first', LS4_FIRST, {idea: 'Listen to the first sound. It tells the first letter.', fb: '{a} and {b} start with {letter}.', home: 'Ask {name}: "What sound does your name start with?"',
