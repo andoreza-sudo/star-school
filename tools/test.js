@@ -1460,7 +1460,8 @@ run('mastery: records, states, harder/easier, challenge from question 6, support
           if(x.hint)bad(p+' '+own+': hint before the first try for a 100% bot');
           if(x.tag=='ch')ch++;
         });
-        if(G.mode!=='challenge')bad(own+' g'+g+': mode '+G.mode);
+        // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K round has 5 questions, so it ends before mastery adapts (question 6)
+        if(g<0?G.mode!==undefined||o.length!==5:G.mode!=='challenge')bad(own+' g'+g+': mode '+G.mode+', '+o.length+' questions');
       }
     }
     // 100% but slow: no challenge
@@ -2261,11 +2262,12 @@ run('Tiny Town (P2-01): CURRICULUM M-PK levels, audio-first, answers by rule, 3,
         if(sk=='sort'&&lv==1){
           const s=q.choices.map(c=>sig(c.l)),oi=+q.ans;
           const cnt=(k,v)=>s.filter(x=>x[k]===v).length;
-          const col3=s.some(x=>cnt('c',x.c)==3),shp3=s.some(x=>cnt('s',x.s)==3);
+          // owner decision 2026-12-05: Pre-K/K for non-readers: 3 pictures (two alike, one different), was 4 (three alike)
+          const col3=s.some(x=>cnt('c',x.c)==2),shp3=s.some(x=>cnt('s',x.s)==2);
           if(col3==shp3)b(w+': needs exactly one rule (colour '+col3+', shape '+shp3+')');
           const key=col3?'c':'s',odd=s.findIndex(x=>cnt(key,x[key])==1);
           if(odd!==oi||s.filter(x=>cnt(key,x[key])==1).length!==1)b(w+': odd one is '+odd+', answer '+oi);
-          if(q.choices.length!==4)b(w+': '+q.choices.length+' items');
+          if(q.choices.length!==3)b(w+': '+q.choices.length+' items'); // owner decision 2026-12-05: Pre-K/K for non-readers
         }
         if(sk=='sort'&&lv==2){
           const m=/^(\w+) (\w+) ([\d.\/]+)$/.exec(q.label);
@@ -17241,7 +17243,7 @@ run('math audit fixes AUDIT-MATH',()=>{
     for(let s=1;s<=4000;s++){const q=genQ('shape',1,s);if(q.ans=='rectangle'&&q.choices.some(c=>c.v=='square'))add('shape 1 seed '+s+': a square beside "Tap the rectangle"');
       if(q.choices.length!=3||new Set(q.choices.map(c=>c.v)).size!=3)add('shape 1 seed '+s+': choices '+q.choices.map(c=>c.v))}
     for(let s=1;s<=1500;s++)for(const st of [1,2]){const q=LESSONS.shape1.q(st,mulberry32(s));if(q.kind=='choice'&&q.ans=='rectangle'&&q.choices.some(c=>c.v=='square'))add('shape1 lesson seed '+s+': a square beside "Tap the rectangle"');
-      if(q.kind=='choice'&&(new Set(q.choices.map(c=>c.v)).size!=q.choices.length||q.choices.length!=(st==1?3:4)))add('shape1 lesson seed '+s+': choices '+q.choices.map(c=>c.v))}
+      if(q.kind=='choice'&&(new Set(q.choices.map(c=>c.v)).size!=q.choices.length||q.choices.length!=3))add('shape1 lesson seed '+s+': choices '+q.choices.map(c=>c.v))} // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K lesson shows at most 3 pictures (stage 2 had 4)
     {let n=0;for(let s=1;s<=8000;s++){const q=genQ('geo',1,s),m=/has sides of ([\d, ]+) /.exec(q.say);if(!m)continue;n++;const v=m[1].split(', ').map(Number),t=v.reduce((x,y)=>x+y,0);
       if(2*Math.max(...v)>=t)add('geo 1 seed '+s+': no such shape: '+q.say);if(String(t)!==q.ans)add('geo 1 seed '+s+': answer '+q.ans)}note.polygons=n}
     {let n=0;for(let s=1;s<=6000;s++){const q=genQ('fact',3,s);if(/gcf-w/.test(q.label)){n++;if(q.ans=='1')add('fact 3 seed '+s+': '+q.say)}}if(n<800)add('fact 3: only '+n+' GCF stories');note.gcfStories=n}
@@ -24047,11 +24049,17 @@ run('teach: reading and Pre-K lessons run, Check me, the pet reads cat as cap TE
         if(nm.lines.length!==L.w.beats.name.length)bad.push(id+' '+words+': Name it lost a line '+JSON.stringify(re.ctx));
         if(/undefined|NaN/.test(nm.html+re.lines.join(' ')+nm.lines.join(' ')+e.q.say))bad.push(id+': Explore or Name it: '+re.lines+' '+nm.lines);
         if(!/\\S/.test(NB.pic(id,re.ctx)))bad.push(id+': no notebook picture')}
-      if(num<n*.5)bad.push(id+': a code of the lesson predicts a wrong answer on only '+num+' of '+n+' questions');
+      // owner decision 2026-12-05: Pre-K/K for non-readers: no diamond in Pre-K, so Find the Shape's look-alike code fits only a square (a rectangle)
+      if(num<n*(id=='shape1'?.2:.5))bad.push(id+': a code of the lesson predicts a wrong answer on only '+num+' of '+n+' questions');
       // through all the beats as a child of the lesson's grade, missing the first show-me item; the first stop of a world has no Remember yet
       S.grade=L.g;S.know={};const c=K.kid(1,0,mulberry32(7));c.answer0=c.answer;let first=true;c.answer=function(it){if(first&&it.m=='ask'){first=false;return'999'}return this.answer0(it)};
       const {st,path,stuck}=K.run(id,c,11,{rem:[]});if(stuck||!st.done)bad.push(id+': the lesson did not end ('+path.slice(-3)+')');
-      const beats=[...new Set(path.map(x=>x.split(':')[0]))].join();if(beats!==(D.first?'pre,exp,name,tog,chk,show':'pre,rem,exp,name,tog,chk,show'))bad.push(id+': beats '+beats);
+      const beats=[...new Set(path.map(x=>x.split(':')[0]))].join();
+      // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K lesson is Watch (Name it), Together and Your turn (Show); Check me from K
+      // (owner decision 2026-12-05) and a K lesson has no sorting opener: no Explore when it is a sort or an order
+      const kx=L.g===0&&/^(sort|order)$/.test(L.exp(mulberry32(1)).q.kind),want=(L.g<0?'name,tog,show':D.first?'pre,exp,name,tog,chk,show':'pre,rem,exp,name,tog,chk,show').replace(kx?'exp,':'#','');
+      if(beats!==want)bad.push(id+': beats '+beats);
+      S.grade=Math.max(0,L.g);
       // Check me: announced, the pet says its answer and shows its work, right about a quarter of the time; caught: its reason, then the fix
       for(let s=1;s<80;s++){S.know={};const x=LS.make(id,{seed:s,day:100});LS.beat(x,LSB.indexOf('chk'));const it=LS.cur(x);
         if(!it||it.m!=='judge'){bad.push(id+': no judge item');continue}
@@ -24211,7 +24219,9 @@ run('teach: simulated children on reading and Pre-K lessons TEACH-4',()=>{
   const R=teachApp();
   const r=R(`(()=>{const K=${TEACH_KIDS},out={},N=60,KIDS=[['guesser',0,0],['partial',.5,0],['learner',.1,.25],['knower',.95,0]];
     for(const [nm,p0,g] of KIDS){const t={pre:0,post:0,to:0,n:0,per:{}};
-      for(const id of LS_B4){S.grade=LESSONS[id].g;let a=0,b=0,to=0;for(let i=0;i<N;i++){S.know={};S.lm=[];const rr=mulberry32(5000+i*7+id.length),c=K.kid(p0,g,rr);
+      // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K lesson has no show-me items (no start card, no test-out), so the
+      // measure runs its Pre-K lessons as a K child would meet them
+      for(const id of LS_B4){S.grade=Math.max(0,LESSONS[id].g);let a=0,b=0,to=0;for(let i=0;i<N;i++){S.know={};S.lm=[];const rr=mulberry32(5000+i*7+id.length),c=K.kid(p0,g,rr);
         const {st}=K.run(id,c,i*31+5);a+=st.pre.filter(Boolean).length;b+=st.post.filter(Boolean).length;to+=st.to?1:0}
         t.per[id]=[a/N/2,b/N/2,to/N];t.pre+=a/N/2;t.post+=b/N/2;t.to+=to/N;t.n++}
       out[nm]={pre:t.pre/t.n,post:t.post/t.n,to:t.to/t.n,per:t.per}}
@@ -24352,12 +24362,15 @@ run('lesson stops: the skip, the proof, no pay for a failed Show LS-STOP',()=>{
     {const st=LS.make('tenf2',{seed:3,day:100,know:1,proof:true}),q=LS.cur(st).q,res=LS.answer(st,q.ans=='0'?'1':'0');LS.next(st);
       if(!res.slide||res.act!=='next'||res.lines[0]!==LS_TONE2.little.slide||LSB[st.b]=='pre'||st.to||st.pre.length!==1)bad.push('know, one miss: '+JSON.stringify([res,LSB[st.b],st.pre]))}
     // 4. Check me goes on until the pet's mistake is found (at most two more turns, the pet always wrong in them)
+    // owner decision 2026-12-05: Pre-K/K for non-readers: the extra turns are from 1st grade (K has one turn, Pre-K none), so as a 1st grader
+    S.grade=1;
     {let st,s=1;for(;s<200;s++){st=LS.make('tenf2',{seed:s,day:100,proof:true});st.pre=[1,0];LS.beat(st,LSB.indexOf('chk'));if(LS.cur(st).petOk)break}
       LS.answer(st,'1');LS.next(st);if(LSB[st.b]!=='chk'||LS.cur(st).petOk||LS.cur(st).lines[0]!==LS_TONE2.little.findIt)bad.push('a right pet marked right: no turn with a mistake to find');
       LS.answer(st,'0');if(!st.caught)bad.push('the mistake found is not counted')}
     {let ok=0;for(let s=1;s<60;s++){const st=LS.make('tenf2',{seed:s,day:100,proof:true});st.pre=[1,0];LS.beat(st,LSB.indexOf('chk'));let n=0;
       while(LSB[st.b]=='chk'&&n++<30){const it=LS.cur(st);LS.answer(st,it.m=='judge'?'1':lsRight(it.q));LS.next(st)}if(!st.caught&&st.chkN==2&&LSB[st.b]=='show')ok++}
       if(ok<55)bad.push('a child who always says Right is not moved on after two more turns: '+ok+' of 59')}
+    S.grade=0;
     // 5. a failed Show pays no pass (a good try at most), a guessed pass pays nothing, a proven pass pays; repeating pays less
     const day=STRK.idx(today()),fin=(id,o,post,f)=>{const st=LS.make(id,Object.assign({seed:7,day},o));if(f)f(st);LS.beat(st,LSB.indexOf('show'));
       for(const ok of post){const q=LS.cur(st).q;LS.answer(st,ok?q.ans:String(+q.ans+1));LS.next(st)}while(!st.done){const it=LS.cur(st);LS.answer(st,lsRight(it.q));LS.next(st)}return LS.record(st)};
@@ -24387,7 +24400,9 @@ run('lesson stops: the skip, the proof, no pay for a failed Show LS-STOP',()=>{
 run('lesson stops: every pet turn, the extra turns, resume, a part that does not load, practice still required fix179',()=>{
   const p=[],R=teachApp(),FS=JSON.stringify(['sub6','sub7','mbig2','mbig3','mbig4','mbig5','dbig1','dbig2','dbig3','fop1','ooo1']);
   const r=R(`(()=>{const K=${TEACH_KIDS},bad=[],cnt={forced:0,extra:0,mine:0,fs:{}};loadSave(null);migrate();S.grade=0;
-    const gr=id=>LESSONS[id].g!=null?LESSONS[id].g:0,wrongPet=it=>it&&it.m=='judge'&&!it.petOk&&(it.steps?it.code!=null:!lsOk(it.q,String(it.pv))&&String(it.pv)!==String(it.q.ans));
+    // owner decision 2026-12-05: Pre-K/K for non-readers: Check me's extra turns are from 1st grade (K has one turn, Pre-K none): every
+    // lesson's pet turns as a 1st grader would meet them
+    const gr=id=>Math.max(1,LESSONS[id].g!=null?LESSONS[id].g:0),wrongPet=it=>it&&it.m=='judge'&&!it.petOk&&(it.steps?it.code!=null:!lsOk(it.q,String(it.pv))&&String(it.pv)!==String(it.q.ans));
     // 1. every pet turn: in EVERY lesson, a turn where the pet must be wrong (an extra Check me turn, st.chkN) is the pet's turn, and its
     //    answer is not the right one (pat1 had no wrong answer to give; a pet that cannot be wrong makes "find my mistake" impossible)
     for(const id of LS_IDS){S.grade=gr(id);
@@ -26299,7 +26314,8 @@ run('practice audit fixes: Fact Race clock, mix-in hints, end-card line, learn-f
      __fresh(2);S.rev=[1,2].map(s=>({sk:'add',lv:1,seed:s,label:revLabel(genQ('add',1,s).label),box:0,due:0,n:1}));startReview();const n=G.n;__play(all);o.push(n+'|'+__end());
      return JSON.stringify(o)})()`));
    // owner decision 2026-12-04 (learning words approved): the top line is LW1.star, "You kept going and it paid off!" (was "You are a superstar!")
-   const want=['6 out of 6: You kept going and it paid off!','8 out of 8: You kept going and it paid off!','10 out of 10: You kept going and it paid off!','7 out of 10: Fantastic work!','5 out of 10: Good job! Keep practicing!',
+   // owner decision 2026-12-05: Pre-K/K for non-readers: rounds of 5 (Pre-K) and 6 (K), were 6 and 8
+   const want=['5 out of 5: You kept going and it paid off!','6 out of 6: You kept going and it paid off!','10 out of 10: You kept going and it paid off!','7 out of 10: Fantastic work!','5 out of 10: Good job! Keep practicing!',
      // MIX-8 (BEST-APP roadmap 8, approved): card 6 misses its first 6, a hard start (4 misses in the first 4 leave 1 star out of reach),
      // so the round ends at 6 questions, all missed; the line is the same approved one (it was "4 out of 10", the 4 right after question 6)
      '0 out of 6: Nice try! Practice makes you stronger!','7 out of 7: You kept going and it paid off!','0 out of 10: Nice try! Practice makes you stronger!','2|2 out of 2: You kept going and it paid off!'];
@@ -26400,11 +26416,13 @@ run('practice owner decisions P1-P6: the boss only says Try again, short rounds 
    // whole rounds: Pre-K (6), K (8), tracing (5), a round of 10: stars for each number right
    const rows=JSON.parse(R(`(()=>{const o={},go=(g,pth,sk,lv)=>{const out=[];let n=0;for(let k=0;k<=12;k++){__fresh(g);S.unlockAll=true;const i=NODES[pth].findIndex(x=>x.sk==sk&&x.lv==lv);start(pth,i);n=G.n;if(k>n)break;__play(k);out.push(getSt(pth,i))}return n+':'+out.join('')};
      o.prek=go(-1,'math','pk_count',1);o.k=go(0,'math','pk_count',3);o.trace=go(-1,'read','trace',2);o.g2=go(2,'math','big',3);return JSON.stringify(o)})()`));
-   const want={prek:'6:0000023',k:'8:000000123',trace:'5:000023',g2:'10:00000001223'};
+   // owner decision 2026-12-05: Pre-K/K for non-readers: rounds of 5 (Pre-K) and 6 (K), were 6 and 8
+   const want={prek:'5:000023',k:'6:0000023',trace:'5:000023',g2:'10:00000001223'};
    for(const k in want)if(rows[k]!==want[k])p.push('P2: '+k+' stars by right answers '+rows[k]+', want '+want[k]+' (length:stars for 0, 1, 2 ... right)');
    // the tip under a round that did not pass names the new number
-   const tip=R(`(()=>{__fresh(-1);S.unlockAll=true;const i=NODES.math.findIndex(x=>x.sk=='pk_count'&&x.lv==1);var chest={};const q0=document.querySelector;document.querySelector=s=>s=='#chest'?chest:q0(s);let card=null;const d0=RW.done;RW.done=o=>{card=o;return''};start('math',i);__play(4);chest.onclick();RW.done=d0;document.querySelector=q0;return card.tip})()`);
-   if(tip!=='Get 5 right to open the next stop. You can do it!')p.push('P2: a Pre-K round with 4 of 6 says "'+tip+'"')}
+   const tip=R(`(()=>{__fresh(-1);S.unlockAll=true;const i=NODES.math.findIndex(x=>x.sk=='pk_count'&&x.lv==1);var chest={};const q0=document.querySelector;document.querySelector=s=>s=='#chest'?chest:q0(s);let card=null;const d0=RW.done;RW.done=o=>{card=o;return''};start('math',i);__play(3);chest.onclick();RW.done=d0;document.querySelector=q0;return card.tip})()`);
+   // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K round of 5 needs 4 (was a round of 6 needing 5)
+   if(tip!=='Get 4 right to open the next stop. You can do it!')p.push('P2: a Pre-K round with 3 of 5 says "'+tip+'"')}
   // P4: Daily Review pays in proportion to its questions (10 = a full round; 1 question paid a full round)
   {const r=JSON.parse(R(`JSON.stringify([1,2,5,10].map(n=>{__fresh(2);const c=ptCalc({mix:true,daily:true,path:null},n,n,0,0,false,false,null,null);return[n,c.lines[0][0],c.sec]}))`));
    if(JSON.stringify(r)!==JSON.stringify([[1,18,30],[2,36,30],[5,90,90],[10,180,180]]))p.push('P4: Daily Review [questions, "Daily review done" seconds, paid] '+JSON.stringify(r))}
@@ -28378,6 +28396,100 @@ run('learning review phase 2 LEARN-W2',()=>{
   const o=(()=>eval(js+';const LW2CHECK='+require('./learnw2-check.js').check.toString()+';('+T.toString()+')()'))(); // the checker runs in the app's scope
   p.push(...o.bad);
   return{problems:[...new Set(p)].slice(0,60),note:(o.note||[]).join('; ')};
+});
+
+// ---- PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): Pre-K and K lessons and practice a child who cannot read can do alone.
+// Pre-K lesson: Watch, Together x2, Your turn x2 (no Remember, Explore, Check me, last build, start card); K: no sorting opener, Check me
+// once (no "Find my mistake!"). No Check or Next (a build on a model is judged on its own, a Next goes on after its line); Pre-K: at most
+// 3 picture choices, 96 px targets, no drag kinds; rounds of 5 (Pre-K) and 6 (K). New words behind PREK_W1 (off), preview ?prekwords=1.
+run('Pre-K and K for non-readers PREK-LESSON',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),w=rd('js/39x-prekw.js');
+  // 1. the flag and its words: off, in the lazy part hints (with the code and its CSS), every use behind PREK_W1
+  if(!/^var PREK_W1 = false;/m.test(w))p.push('PREK_W1 should be off (var PREK_W1 = false; in 39x-prekw.js) until the owner approves the words');
+  for(const f of ['39x-prekw.js','39y-prek.js','39x-prek.css'])if(partOf(f)!=='hints')p.push(f+' should be in the lazy part hints, is in '+(partOf(f)||'index.html'));
+  if(!/learnW1Preview\(location, typeof PLAY != 'undefined' && PLAY\.on, 'prekwords'\)\) PREK_W1 = true;/.test(w))p.push('the preview ?prekwords=1 (learnW1Preview) is missing');
+  for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&n!=='39x-prekw.js'))
+    for(const l of rd(dir+'/'+f).split('\n'))if(/\bPKW\b/.test(l)&&!/PREK_W1/.test(l))p.push(f+': new words not behind PREK_W1: '+l.trim().slice(0,90));
+  // 2. the hooks: a Pre-K or K round and lesson wait for the part; Pre-K has no start card
+  if(!/function start\(p,i\)\{if\(LEARN_W2&&!partReady\('hints'\)\)return partThen\('hints',\(\)=>start\(p,i\)\);if\(S\.grade<1&&typeof pkRQ>'g'\)return partThen\('hints',\(\)=>start\(p,i\)\);/.test(rd('js/50-round.js')))p.push('start() should wait for the part hints for a Pre-K or K child');
+  const ls=rd('js/52-lesson.js');
+  if(!/if \(lsPkG\(\) != null && typeof pkWire != 'function' && typeof partThen == 'function'\) return partThen\('hints'/.test(ls))p.push('LS.start should wait for the part hints for a Pre-K or K child');
+  if(!/\|\| lsPkG\(\) < 0\) return LS\.start\(id, \{learn: 1\}\);/.test(ls))p.push('LS.open: Pre-K should start the lesson with no start card');
+  if(!/if \(it\.m == 'say' && pk\) input = '';/.test(ls))p.push('LS.show: Pre-K and K should have no Next');
+  // 3. no Check, 96 px main targets (39x-prek.css)
+  const css=rd('css/39x-prek.css').replace(/\/\*[\s\S]*?\*\//g,'');
+  for(const [re,m] of [[/\.pkm #mcheck,\.kkm #mcheck\{display:none\}/,'the Check of a build on a model is hidden'],[/\.pkm \.mm-frame \.mmc,\.kkm \.mm-frame \.mmc\{display:none\}/,'the ten frame takes taps on its cells (no +/-)'],
+    [/\.pkm \.choices \.ch\{min-height:96px;min-width:96px\}/,'Pre-K choices 96 px'],[/\.pkm \.tiles \.lt\{min-width:96px;min-height:96px/,'Pre-K tiles 96 px'],[/\.qs\.pkm \.btn\.pkspk,\.qs\.kkm \.btn\.pkspk,\.ls-play \.btn\.pkhear\{width:96px;height:96px/,'the big Hear it again, 96 px']])
+    if(!re.test(css))p.push('39x-prek.css: '+m);
+  const T=function(){
+    const bad=[],note={},L=(h,q)=>({hostname:h,search:q}),g0=S.grade;
+    // the preview: localhost, 127.0.0.1, *.vercel.app only, never in the Play app; not turned on by the other previews
+    if(!learnW1Preview(L('localhost','?prekwords=1'),false,'prekwords')||!learnW1Preview(L('127.0.0.1','?prekwords=1'),false,'prekwords')||!learnW1Preview(L('x-y.vercel.app','?a=1&prekwords=1'),false,'prekwords'))bad.push('?prekwords=1 should preview the words on localhost and *.vercel.app');
+    if(learnW1Preview(L('app.whistlestoplearning.com','?prekwords=1'),false,'prekwords')||learnW1Preview(L('localhost','?prekwords=1'),true,'prekwords')||learnW1Preview(L('example.com','?prekwords=1'),false,'prekwords')||learnW1Preview(L('localhost','?learnwords2=1'),false,'prekwords'))bad.push('?prekwords=1 must not turn the words on in the Play app, on app.whistlestoplearning.com, or from another preview');
+    if(PREK_W1!==false)bad.push('PREK_W1 is on in the tests');
+    // the lessons of each grade (their stop's world)
+    const of=g=>Object.keys(LESSONS).filter(id=>{for(const pp in NODES){const n=NODES[pp].find(x=>nid(x)===id);if(n)return PATHS[pp].worlds[n.wi].g===g}return false});
+    const pk=of(-1),kk=of(0),DRAG=/^(sort|mark|line|order|multi|spell|match|num|build)$/;
+    if(pk.length<14||kk.length<10)bad.push('lessons found: Pre-K '+pk.length+', K '+kk.length);
+    const sim=(id,seed,miss)=>{const st=LS.make(id,{seed,learn:1,proof:true}),out=[];let n=0;
+      while(!st.done&&n++<40){const it=LS.cur(st);if(!it)break;if(it.q&&it.m!='judge')pkItemQ(it.q,st.pk);out.push({B:LSB[st.b],it});
+        const v=it.m=='say'?'ok':it.m=='judge'?(it.petOk?'1':'0'):miss?'zz':lsRight(it.q);LS.answer(st,v);LS.next(st)}
+      return{st,out}};
+    // 4. Pre-K lesson shape: at most 5 screens, Watch, Together x2, Your turn x2; picture choices, at most 3; no drag, Check me, Next
+    S.grade=-1;let scr=0,nn=0;
+    for(const id of pk)for(let seed=1;seed<=12;seed++)for(const miss of [0,1]){const {st,out}=sim(id,seed,miss),bs=out.map(x=>x.B).join();scr=Math.max(scr,out.length);nn++;
+      if(!st.done)bad.push('Pre-K '+id+' seed '+seed+': did not end');
+      if(bs!=='name,tog,tog,show,show')bad.push('Pre-K '+id+' seed '+seed+(miss?' (misses)':'')+': '+bs);
+      for(const {B,it} of out){const q=it.q;if(it.m=='judge'||it.m=='open')bad.push('Pre-K '+id+': a '+it.m+' item');if(!q)continue;
+        if(DRAG.test(q.kind))bad.push('Pre-K '+id+' '+B+': kind '+q.kind);
+        if(q.kind=='choice'&&q.choices.length>3)bad.push('Pre-K '+id+' '+B+': '+q.choices.length+' choices');
+        if(/diamond/.test(q.label+JSON.stringify(q.choices||'')))bad.push('Pre-K '+id+': a diamond');}}
+    note.pk=pk.length+' Pre-K lessons, '+nn+' runs, at most '+scr+' screens';
+    // the pass that decides What Comes Next is AB (A B A B A); stage 2 is AAB, never ABB; Big Letters never spells a word's first letter
+    for(let seed=1;seed<=300;seed++){const r=mulberry32(seed),a=LESSONS.pat1.q(3,r),b=LESSONS.pat1.q(2,r),c=LESSONS.abc1.q(0,r),d=LESSONS.abc2.q(0,r);
+      if(!/^(\w+), (?!\1\b)(\w+), \1, \2, \1\. /.test(a.say))bad.push('pat1 Your turn is not AB: '+a.say);
+      if(!/^(\w+), \1, (?!\1\b)(\w+), \1, \1, \2\. /.test(b.say))bad.push('pat1 stage 2 is not AAB: '+b.say);
+      for(const q of [c,d])if(/ls4-l/.test(q.html))bad.push(q.label+': the letters of a word around the slot');}
+    if(LESSONS.syl1.q(0,mulberry32(3)).model!=='clap')bad.push('syl1 Together starts with the Clap button');
+    // the pay: a Pre-K pass pays without Check me
+    {const st=LS.make('pk_count1',{seed:5,learn:1,proof:true});while(!st.done){const it=LS.cur(st);LS.answer(st,it.m=='say'?'ok':lsRight(it.q));LS.next(st)}
+      const f=st.post.length==2&&st.post.every(Boolean);if(!f||lsPay('pk_count1',f,f,true).kind=='guess')bad.push('a Pre-K pass is not paid as proven')}
+    // 5. K: no sorting opener, Check me once with no "Find my mistake!", no drag in Together
+    S.grade=0;const fi=lsTone2().findIt;let kj=0;
+    for(const id of kk)for(let seed=1;seed<=12;seed++)for(const miss of [0,1]){const {out}=sim(id,seed,miss);
+      if(out.some(x=>x.B=='exp'&&/^(sort|order)$/.test(x.it.q.kind)))bad.push('K '+id+': a sorting opener');
+      const j=out.filter(x=>x.it.m=='judge').length;kj=Math.max(kj,j);if(j>1)bad.push('K '+id+' seed '+seed+': Check me '+j+' times');
+      if(out.some(x=>(x.it.lines||[]).includes(fi)))bad.push('K '+id+': "'+fi+'"');
+      for(const x of out)if(x.it.q&&x.it.m!='judge'&&/^(sort|order|match|num)$/.test(x.it.q.kind))bad.push('K '+id+' '+x.B+': kind '+x.it.q.kind);}
+    note.k=kk.length+' K lessons';
+    // 1st grade and up: the lesson as before (Check me goes on until the mistake is found)
+    S.grade=1;{const st=LS.make('syl2',{seed:2,learn:1,proof:true});if(st.pk!=null)bad.push('1st grade gets the Pre-K/K lesson')}
+    // 6. rounds: 5 questions for Pre-K, 6 for K, as before for 1st and for no grade chosen
+    const ns=[-1,0,1,undefined].map(g=>(S.grade=g,gradeCfg().n)).join();
+    if(ns!=='5,6,10,8')bad.push('round lengths Pre-K, K, 1st, none: '+ns);
+    if(starNeed(5,.7)!==4||starNeed(6,.7)!==5)bad.push('stars: get '+starNeed(5,.7)+' of 5, '+starNeed(6,.7)+' of 6');
+    if(!(MAST.AT>=5))bad.push('mastery adapts before question 6');
+    // Pre-K practice: one tap, at most 3 pictures, no diamond; K: no keypad, sort, order or match in math and reading
+    for(const g of [-1,0]){S.grade=g;let n=0;
+      for(const pp of ['math','read'])NODES[pp].forEach(nd=>{if(PATHS[pp].worlds[nd.wi].g!==g||nd.sk=='boss'||!SK[nd.sk])return;
+        for(let t=0;t<120;t++){G={kh:[]};const q=pkRQ(pickQ(nd.sk,nd.lv),g);n++;
+          if(DRAG.test(q.kind)&&!(q.kind=='build'))bad.push((g<0?'Pre-K ':'K ')+nid(nd)+': kind '+q.kind);
+          if(g<0&&q.kind=='choice'&&q.choices.length>3)bad.push('Pre-K '+nid(nd)+': '+q.choices.length+' choices');
+          if(g<0&&q.kind=='build'&&q.tiles.length>3)bad.push('Pre-K '+nid(nd)+': '+q.tiles.length+' tiles');
+          if(g<0&&/diamond/.test(q.label+(q.html||'')+JSON.stringify(q.choices||'')))bad.push('Pre-K '+nid(nd)+': a diamond');
+          if(q.kind=='choice'&&!q.choices.some(c=>String(c.v)===String(q.ans)))bad.push(nid(nd)+': the answer is not a choice');}});
+      note[g<0?'pq':'kq']=n}
+    G=null;
+    // 7. the words with PREK_W1 off: the old ones; on: the new ones
+    const stp={pk:-1};
+    if(LESSONS.syl1.t!=='Clap the Syllables'||LS.pips(stp).map(x=>x[2]).join()!=='Name it,Together,Show')bad.push('PREK_W1 off: the old words should show');
+    PREK_W1=true;if(LESSONS.syl1.t!==PKW.clap||LS.pips(stp).map(x=>x[2]).join()!=='Watch,Together,Your turn')bad.push('PREK_W1 on: the new words should show');PREK_W1=false;
+    S.grade=g0;
+    return{bad,note:Object.entries(note).map(([k,v])=>k+': '+v)};
+  };
+  const o=(()=>eval(js+';('+T.toString()+')()'))();
+  p.push(...o.bad);
+  return{problems:[...new Set(p)].slice(0,60),note:o.note.join('; ')};
 });
 
 Promise.all(PENDING).then(()=>{

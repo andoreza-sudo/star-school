@@ -471,15 +471,26 @@ const SCREENS = {
   // TEACH-4: the reading and Pre-K lessons (teachrd): the sound sort with pictures (First Sounds), the letter named (Name it), building a word
   // from letter tiles (Build a Word), the pet's letters in Check me and its fix, the sentence matched to a picture (Picture Words), a Pre-K
   // picture choice (Which Has More)
-  'teach4-sort': { run: async p => teach4Beat(p, 'sound1', 'exp', 0) },
+  // owner decision 2026-12-05: Pre-K/K for non-readers: the sorting opener is gone for Pre-K and K, so the sort shows as a 1st grader meets it
+  'teach4-sort': { run: async p => teach4Beat(p, 'sound1', 'exp', 0, 1) },
   'teach4-name': { run: async p => teach4Beat(p, 'sound1', 'name', 0) },
   // LETTER-SOUNDS: ABC Beach's Name it (Pre-K; after its Explore, whose letter it names): the big letter, its letter sound's Hear it, the two pictures
-  'teach4-abc-name': { run: async p => { await teach4Beat(p, 'abc1', 'exp', 0); await p.evaluate(() => { const st = LS.st; Object.assign(st.ctx, st.exp.react(lsRight(st.exp.q)).ctx); LS.beat(st, LSB.indexOf('name')); LS.show(); }); await p.waitForTimeout(1500); if (!(await p.$('#prompt button[data-lsnd]'))) throw new Error('teach4-abc-name: no Hear it under the letter'); } },
+  // owner decision 2026-12-05: Pre-K/K for non-readers: as a 1st grader (Pre-K has no Explore)
+  'teach4-abc-name': { run: async p => { await teach4Beat(p, 'abc1', 'exp', 0, 1); await p.evaluate(() => { const st = LS.st; Object.assign(st.ctx, st.exp.react(lsRight(st.exp.q)).ctx); LS.beat(st, LSB.indexOf('name')); LS.show(); }); await p.waitForTimeout(1500); if (!(await p.$('#prompt button[data-lsnd]'))) throw new Error('teach4-abc-name: no Hear it under the letter'); } },
   'teach4-build': { run: async p => teach4Beat(p, 'build1', 'tog', 0) },
   'teach4-pet': { run: async p => teach4Beat(p, 'build1', 'chk', 0) },
   'teach4-fix': { run: async p => teach4Beat(p, 'build1', 'chk', 1) },
   'teach4-sent': { run: async p => teach4Beat(p, 'pic1', 'show', 0) },
   'teach4-plates': { run: async p => teach4Beat(p, 'pk_more1', 'show', 0) },
+  // PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Pre-K lesson's Watch, Together (the ten frame, no Check) and Your
+  // turn; a K lesson's Together (a ten frame, no Check) and its one Check me; a Pre-K and a K practice question (no Check, the big Hear it)
+  'prek-lesson-watch': { run: async p => prekLesson(p, 'pk_count1', -1, 'name', 0) },
+  'prek-lesson-tog': { run: async p => prekLesson(p, 'pk_count1', -1, 'tog', 0) },
+  'prek-lesson-turn': { run: async p => prekLesson(p, 'shape1', -1, 'show', 0) },
+  'k-lesson-tog': { run: async p => prekLesson(p, 'tenf2', 0, 'tog', 0) },
+  'k-lesson-chk': { run: async p => prekLesson(p, 'tenf2', 0, 'chk', 0) },
+  'prek-round': { run: async p => prekRound(p, -1, 'shape', 1), act: answerAct },
+  'k-round': { run: async p => prekRound(p, 0, 'tenf', 2) },
   // READ-SHAPES: the K-2 reading lesson shapes (teachrd): word cards to turn over, the word that flashes, the rhyme sorter, clap-to-count,
   // dictation tiles, the story card with a speaker per sentence and the pet's pick on it, the pairs match, the sentence fixer, word tiles in
   // order, the naming and doing sorter, plurals built from tiles
@@ -738,14 +749,32 @@ async function teach6Beat(p, id, beat, k, model) {
   await p.waitForTimeout(1500);
 }
 // TEACH-4: a reading or Pre-K lesson at a beat (k: the item; in Check me, 1 is the fix after the pet's mistake)
-async function teach4Beat(p, id, beat, k) {
+async function teach4Beat(p, id, beat, k, g) {
   await p.evaluate(() => partsLoad(['teach', 'teach12', 'teachrd']));
   await p.waitForFunction(() => typeof LS_B4 != 'undefined', null, { timeout: 30000 });
-  await p.evaluate(([id, beat, k]) => { window.say = window.__a11y.say; teachSave(); S.grade = LESSONS[id].g; LS.WAKE = 400; LS.PET_OK = 0;
+  await p.evaluate(([id, beat, k, g]) => { window.say = window.__a11y.say; teachSave(); S.grade = g != null ? g : LESSONS[id].g; LS.WAKE = 400; LS.PET_OK = 0;
     const st = LS.make(id, { seed: 3, day: lsDay() }); st.pre = [true, false]; LS.beat(st, LSB.indexOf(beat));
     for (let i = 0; i < k; i++) { const it = LS.cur(st); LS.answer(st, it.m == 'judge' ? '0' : lsRight(it.q)); LS.next(st); }
-    LS.PET_OK = .25; LS.st = st; LS.show(); }, [id, beat, k]);
+    LS.PET_OK = .25; LS.st = st; LS.show(); }, [id, beat, k, g]);
   await p.waitForTimeout(1500);
+}
+// PREK-LESSON: a lesson as a Pre-K (-1) or K (0) child, run with right answers up to the beat wanted (its k-th item)
+async function prekLesson(p, id, g, beat, k) {
+  await p.evaluate(() => partsLoad(['teach', 'teach12', 'teachrd', 'hints']));
+  await p.waitForFunction(() => typeof LS_B4 != 'undefined' && typeof pkWire == 'function', null, { timeout: 30000 });
+  await p.evaluate(([id, g, beat, k]) => { window.say = window.__a11y.say; teachSave(); S.grade = g; LS.WAKE = 400; LS.PET_OK = 0;
+    const st = LS.make(id, { seed: 3, day: lsDay(), learn: 1, proof: true });
+    for (let n = 0; n < 30 && !st.done && LSB[st.b] != beat; n++) { const it = LS.cur(st); LS.answer(st, it.m == 'judge' ? '0' : it.m == 'say' ? 'ok' : lsRight(it.q)); LS.next(st); }
+    for (let i = 0; i < k; i++) { const it = LS.cur(st); LS.answer(st, it.m == 'judge' ? '0' : lsRight(it.q)); LS.next(st); }
+    LS.PET_OK = .25; LS.st = st; if (beat == 'name') LS.go = () => {}; LS.show(); }, [id, g, beat, k]); // Watch goes on by itself after its line: held for the scan
+  await p.waitForSelector('#lsplay.pkm, #lsplay.kkm', { timeout: 10000 });
+  await p.waitForTimeout(1500);
+}
+// PREK-LESSON: a practice round of a Pre-K (-1) or K (0) child (start() waits for the part hints)
+async function prekRound(p, g, sk, lv) {
+  await p.evaluate(([g, sk, lv]) => { window.say = window.__a11y.say; S.grade = g; S.unlockAll = true; start('math', NODES.math.findIndex(n => n.sk == sk && n.lv == lv)); }, [g, sk, lv]);
+  await p.waitForSelector('.play.qs.pkm, .play.qs.kkm', { timeout: 15000 });
+  await p.waitForTimeout(500);
 }
 // TEACH-5S: a beat of a Spanish or Discover lesson (part teaches, after teachrd); seed: a seed that draws the item wanted
 async function teach5Beat(p, id, beat, k, seed) {

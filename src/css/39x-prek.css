@@ -1,0 +1,10 @@
+/* PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Pre-K (.pkm) or K (.kkm) round or lesson screen (39y-prek.js).
+   No Check (a build on a model is judged on its own), the ten frame's cells take the taps (no +/-), main targets 96 px. */
+.pkm #mcheck,.kkm #mcheck{display:none}
+.pkm .mm-frame .mmc,.kkm .mm-frame .mmc{display:none}
+.pkm .mm-frame .mmv .viz,.kkm .mm-frame .mmv .viz{width:min(100%,560px);max-width:100%;height:auto}
+.pkm .choices .ch{min-height:96px;min-width:96px}
+.pkm .tiles .lt{min-width:96px;min-height:96px;font-size:var(--fs-6,44px)}
+.pkm .ls5-clapb,.kkm .ls5-clapb{min-height:96px;min-width:160px}
+.qs.pkm .btn.pkspk,.qs.kkm .btn.pkspk,.ls-play .btn.pkhear{width:96px;height:96px;min-width:96px;min-height:96px;padding:0;border-radius:50%}
+.qs.pkm .btn.pkspk .ic,.qs.kkm .btn.pkspk .ic,.ls-play .btn.pkhear .ic{width:52px;height:52px}
