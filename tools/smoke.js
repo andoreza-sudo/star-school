@@ -483,7 +483,7 @@ async function d15Wait(page, timeout = 30000) {
 
 // Plays the round that is on screen to the end and opens the chest (grades 4 to 6 with OLDER-14: the score card, nothing to open).
 async function playRound(page, label, total, onAsk) {
-  if (total === undefined) total = await page.evaluate(() => G.n); // 8 at the default grade (K), 6 Pre-K, 10 from 1st
+  if (total === undefined) total = await page.evaluate(() => G.n); // 6 at the default grade (K), 5 Pre-K (PREK-LESSON), 10 from 1st
   let n = 0;
   for (let guard = 0; guard < 40; guard++) {
     const state = await page.evaluate(() => document.querySelector('#fin') ? 'fin' : (G && G.q && !G.lock ? 'ask' : 'none'));
@@ -692,6 +692,10 @@ async function main() {
       if (asked !== 5 || sc !== 5) fail(`passage round: asked ${asked}, score ${sc}, expected 5 and 5`);
       else step('passage round: one passage, 5 questions, panel opens and closes, score 5/5');
       await page.click('#chest', { timeout: 5000 }).catch(() => {});
+      // PREK-LESSON: a K round is 6 questions now (it was 8), so the egg hatches on this round's stars; tap its Yay as playRound does
+      await vwait(page, 800);
+      const yay = await page.waitForSelector('#yay', { timeout: 4000 }).catch(() => null);
+      if (yay) { await yay.click(); step('passage round: pet grew, overlay dismissed'); }
       const stars = await page.evaluate(() => getSt('read', NODES.read.length - 1));
       if (stars !== 3) fail('passage round with 5 of 5 should earn 3 stars, got ' + stars); else step('5 of 5 on a 5-question round earns 3 stars');
 
@@ -837,7 +841,7 @@ async function main() {
       const files = g.files.map(f => f[0] + '.' + g.dv + '.js'), want = 'data.' + g.dv + '.js';
       const startFiles = g.files.filter(f => !g.lazy.includes(f[0])).map(f => f[0] + '.' + g.dv + '.js'); // P6-02: the <script> tags at start
       const btF = 'bt.' + g.dv + '.js', gamesF = 'games.' + g.dv + '.js'; // A11c: the order of the parts is build.py's, so name them
-      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]' || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
+      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]' /* PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
         || g.spell !== 'function' || !g.vq || g.pz !== 'later' || g.ix < 0) {
         fail('A11 data globals: ' + JSON.stringify(g));
       }
@@ -893,9 +897,9 @@ async function main() {
       if (room !== 3) fail('A11b: the Game Room did not open (' + room + ' of 3 games)');
       // MERGE-185: the hints part (with PERS-01's picker <style>) loads on its own when a round starts, so like its <script> tag its <style> is left out of these lists
       const lz = await d.page.evaluate(() => ({ css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join(), // SPLIT-WHY: discwhy (the Discover why lines) is the Discover map's, left out like gate and sprint
-        ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
-      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart' /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(x => String(!/^teach/.test(x))).join() // TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
-        || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
+        ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy|prekh)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
+      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart' /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(x => String(!/^teach/.test(x))).join() // PREK-HOME: prekh is the Pre-K/K Home's, not the Game Room's; TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
+        || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
       if (opened.length === 3 && room === 3) step('A11b: puzzle types ' + g.bt + ' registered from ' + btF + ', its <style> in, opened from the hub: '
         + opened.join(', ') + '; Game Room from ' + gamesF + ' opened');
       await d.page.evaluate(() => home());
@@ -9396,20 +9400,29 @@ async function main() {
       const dir = process.env.R01B_SHOTS || require('path').join(__dirname, 'out');
       const shot = n => rp.screenshot({ path: require('path').join(dir, 'r01b-' + n + '-380x780.png') }).catch(() => {});
       const bad = [], notes = [];
-      // (1) Pre-K Home
-      const hm = await rp.evaluate(() => {
+      // (1) Pre-K Home. PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): the Pre-K Home is the picture Home of the
+      //     lazy part prekh (no counts, missions, review or Fact Sprint), so the part is loaded first and the review tile (at most 10,
+      //     no red count bubble, 2 columns at 380 px) is checked on the K Home, the usual Home with fewer words
+      await rp.evaluate(() => partsLoad(['prekh']));
+      const pk = await rp.evaluate(() => {
         S.grade = -1; S.day.m = null; S.voice = true;
         S.rev = Array.from({ length: 14 }, (_, i) => ({ sk: 'add', lv: 1, seed: i + 1, label: genQ('add', 1, i + 1).label + ' #' + i, box: 0, due: 0, n: 1 }));
         save(); home();
+        return { pkh: !!document.querySelector('.pkh'), flu: !!document.querySelector('#flu'), rev: !!document.querySelector('#revcard'), mis: !!document.querySelector('.hm-mi'),
+          w: document.documentElement.scrollWidth };
+      });
+      if (!pk.pkh || pk.flu || pk.rev || pk.mis || pk.w > 380) bad.push('Pre-K picture Home: ' + JSON.stringify(pk));
+      const hm = await rp.evaluate(() => {
+        S.grade = 0; save(); home();
         const t = document.querySelector('#revcard');
         return { flu: !!document.querySelector('#flu'), kinds: MIS.get().map(x => x.k), rev: t ? t.textContent.trim() : '', bubble: !!document.querySelector('.hm-cnt'),
           revn: (document.querySelector('#revn') || {}).textContent, w: document.documentElement.scrollWidth, cols: getComputedStyle(document.querySelector('.hm-today')).gridTemplateColumns.split(' ').length };
       });
-      if (hm.flu || hm.kinds.includes('sprint') || hm.kinds.includes('perfect')) bad.push('Pre-K Home: ' + JSON.stringify(hm));
+      if (hm.flu || hm.kinds.includes('sprint') || hm.kinds.includes('perfect')) bad.push('K Home: ' + JSON.stringify(hm));
       if (hm.bubble || hm.revn !== '10' || !/10 to review/.test(hm.rev) || hm.w > 380 || hm.cols !== 2) bad.push('review tile: ' + JSON.stringify(hm));
       await rp.evaluate(() => document.querySelector('.hm-today').scrollIntoView({ block: 'center' }));
       await shot('home-prek');
-      notes.push('Pre-K Home: no Fact Sprint, missions ' + hm.kinds.join(', ') + ', review tile "' + hm.rev + '"');
+      notes.push('Pre-K Home of pictures (no Fact Sprint, missions or review); K Home: no Fact Sprint, missions ' + hm.kinds.join(', ') + ', review tile "' + hm.rev + '"');
       // a 1st grader who passed Adding to 10 does see it
       const g1 = await rp.evaluate(() => { S.grade = 1; S.maps.math.add1 = Math.max(1, S.maps.math.add1 || 0); S.day.m = null; save(); home(); return !!document.querySelector('#flu'); });
       if (!g1) bad.push('a 1st grader who passed Adding to 10 has no Fact Sprint tile');
@@ -10676,6 +10689,14 @@ async function main() {
       const said = () => dp.evaluate(() => window.__said.slice());
       const locked = () => dp.evaluate(() => !!G.lock);
       await dp.waitForTimeout(900);
+      // PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a child whose chosen grade is K gets no mark, match or order
+      // item (no Check, no two-step taps: the round draws a one-tap question from the stop instead); a save with no grade chosen plays
+      // as a Kindergartner as before (gradeOf() 0), so the taps below are that child's. First the chosen-K child's mark item.
+      const kq = await dp.evaluate(() => { const bi = BANK.sci_life.findIndex(it => it.lv === 1 && /what covers a bird/.test(it.q)); G.q = genBank('sci_life', 1, { bi, s: 3 });
+        G.q.sk = 'sci_life'; G.q.lv = 1; G.tries = 0; G.lock = false; renderQ(); return { kind: G.q.kind, k: (document.querySelector('.play.qs') || {}).className }; });
+      if (kq.kind !== 'choice' || !/\bkkm\b/.test(kq.k)) bad.push('K: a mark item is not drawn again as a one-tap question: ' + JSON.stringify(kq));
+      await dp.evaluate(() => { delete S.grade; });
+      await dp.waitForTimeout(900);
       let it = await showItem('sci_life', 'what covers a bird');
       await dp.waitForTimeout(700);
       if (it.kind !== 'mark' || !(await said()).some(t => /covers a bird\. A bird has soft feathers\.$/.test(t))) bad.push('K-2 mark: the sentence is not read: ' + JSON.stringify([it, await said()]));
@@ -10718,7 +10739,7 @@ async function main() {
       await dp.click('.mb[data-s="R"][data-i="0"]');
       if ((await said()).length) bad.push('2nd grade: a tapped match word is said: ' + JSON.stringify(await said()));
       await dp.evaluate(() => { S.grade = 0; });
-      notes.push('K-2 mark, match and order: every word says itself on a tap, the mark sentence is read, Check answers');
+      notes.push('K: a mark item becomes a one-tap question; no grade chosen (as K) mark, match and order: every word says itself on a tap, the mark sentence is read, Check answers');
       if (bad.length) fail('R-01d Discover review fixes:\n  ' + bad.join('\n  '));
       else step('R-01d at 380x780: ' + notes.join('; ') + '; 48 px buttons, no sideways scroll');
       network.push(...dx.network);
@@ -11211,7 +11232,7 @@ async function main() {
           const ver = DATA_VER, c = await caches.open('starschool-' + ver);
           return { ver, cached: (await c.keys()).map(r => r.url.split('/').pop()).sort(), tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')) };
         });
-        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy'].map(x => x + '.' + c1.ver + '.js'); // SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6
+        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh'].map(x => x + '.' + c1.ver + '.js'); // PREK-HOME: prekh; SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6
         if (!lazyF.every(f => c1.cached.includes(f)) || !c1.cached.includes('index.html')) bad.push('the service worker did not precache the on-demand parts: ' + c1.cached.join(' '));
         // PET-AGE2: Home itself loads petage for a grade 3+ child (petAgeWarm), so its tag may be there; the others may not
         if (lazyF.filter(f => !/^petage\./.test(f)).some(f => c1.tags.includes(f))) bad.push('index.html loaded an on-demand part at start: ' + c1.tags.join(' '));
@@ -11250,7 +11271,7 @@ async function main() {
         await p2.locator('#groom').waitFor({ timeout: 15000 });
         const s2 = await p2.evaluate(() => {
           S.pt = { bank: 900, day: today(), used: 0 }; save(); home();
-          return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
+          return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
             tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).join() };
         });
         if (!s2.ready || s2.games !== 'undefined' || s2.parts !== 'false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false' || // HERO-ART, HERO-HOP, HERO-SNACK: nineteen with artart, hopart and snackart (Game Room parts); GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
@@ -11268,7 +11289,7 @@ async function main() {
         await p2.click('#groom');
         await p2.locator('.gh-room .gh-card').first().waitFor({ timeout: 15000 });
         const wait = await p2.evaluate(() => window.__w);
-        const s3 = await p2.evaluate(() => ({ parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
+        const s3 = await p2.evaluate(() => ({ parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
           cards: document.querySelectorAll('.gh-card').length, games: GH.games.map(g => g.id).join() }));
         if (!wait || wait.line !== 'Getting the games ready...' || !wait.back || wait.hub) bad.push('no "Getting the games ready..." screen first: ' + JSON.stringify(wait));
         // P6-03: the Game Room loads only the games parts, not bt
@@ -14823,7 +14844,7 @@ async function main() {
               if (!seen.includes(b)) { seen.push(b); await fit6(pg, at + id + ' ' + b + ': '); await shot(pg, `teach5s-${id}-${String(seen.length).padStart(2, '0')}-${b.replace(/:/g, '-')}-${w}x${h}`); }
               if (b.startsWith('chk:judge') && !pet) pet = await pg.evaluate(() => { const it = LS.cur(LS.st); return { bub: document.querySelector('#lsbub').textContent, pv: it.pv, petOk: it.petOk, code: it.code, say: lsSayV(it.q, it.pv).replace(/[«»]/g, ''),
                 es: !LS.voice() || window.__said.some(([t, l]) => l == 'es' && t == String(it.pv)), voice: LS.voice() }; }); // an older child with the voice off hears nothing
-              if (/:with$/.test(b)) sayW = await pg.evaluate(() => { const e = document.querySelector('#prompt .ls6-es'); return { btn: document.querySelector('#lsnext').textContent.trim(), ear: !!e && e.offsetWidth >= 47.5, es: !LS.voice() || window.__said.some(([t, l]) => l == 'es' && /^(el|la) /.test(t)) }; });
+              if (/:with$/.test(b)) sayW = await pg.evaluate(() => { const e = document.querySelector('#prompt .ls6-es'); return { btn: document.querySelector('#lsnext') ? document.querySelector('#lsnext').textContent.trim() : null, pk: LS.st.pk, ear: !!e && e.offsetWidth >= 47.5, es: !LS.voice() || window.__said.some(([t, l]) => l == 'es' && /^(el|la) /.test(t)) }; });
               if (/:fix$/.test(b)) fixed = true;
               path.push(b.split(':').slice(0, 2).join(':'));
               const isTog = /^tog:ask/.test(b);
@@ -14831,11 +14852,15 @@ async function main() {
               if (isTog && id.startsWith('sci_')) look += await pg.evaluate(() => window.__said.some(([t]) => /Look!/.test(t)) ? 1 : 0);
             }
             const order = [...new Set(path.map(x => x.split(':')[0]))].join();
-            if (order !== 'pre,rem,exp,name,tog,chk,show' && order !== 'pre,rem,exp,name,tog,chk,show,win' && order !== 'pre,exp,name,tog,chk,show' && order !== 'pre,exp,name,tog,chk,show,win') bad.push(at + id + ' beats ' + order);
+            // PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Kindergartner's lesson has no sorting opener (Explore)
+            const okOrders = ['pre,rem,exp,name,tog,chk,show', 'pre,rem,exp,name,tog,chk,show,win', 'pre,exp,name,tog,chk,show', 'pre,exp,name,tog,chk,show,win'];
+            if (!(gr < 1 ? okOrders.map(o => o.replace(',exp', '')) : okOrders).includes(order)) bad.push(at + id + ' beats ' + order);
             if (!pet || pet.petOk || !/Check/.test(pet.bub) || !pet.bub.includes(pet.say)) bad.push(at + id + ' the pet\'s turn: ' + JSON.stringify(pet));
             if (id.startsWith('es_') && (!pet || !pet.es || !['esArt', 'esEnd'].includes(pet.code))) bad.push(at + id + ' the pet\'s el or la slip is not said in Spanish: ' + JSON.stringify(pet));
             if (id == 'es_art1' && pet && !/Check my work/.test(pet.bub)) bad.push(at + 'a 5th grader does not hear the teen-like pet: ' + pet.bub);
-            if (id.startsWith('es_') && (!sayW || sayW.btn !== 'I said it!' || !sayW.ear || !sayW.es)) bad.push(at + id + ' say it with me: ' + JSON.stringify(sayW));
+            // PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Kindergartner has no "I said it!" (no Next for Pre-K and K):
+            // the lesson goes on by itself after the line; from 1st grade the button as before
+            if (id.startsWith('es_') && (!sayW || sayW.btn !== (gr < 1 ? null : 'I said it!') || sayW.pk !== (gr < 1 ? gr : null) || !sayW.ear || !sayW.es)) bad.push(at + id + ' say it with me: ' + JSON.stringify(sayW));
             if (id.startsWith('sci_') && !look) bad.push(at + id + ': no "Look!" after a Together answer');
             if (!fixed) bad.push(at + id + ': no fix after the pet\'s mistake');
             await pg.waitForSelector('#lsend', { timeout: 10000 });
