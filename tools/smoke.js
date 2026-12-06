@@ -243,7 +243,8 @@ const k2Old = (pg, on = true) => pg.evaluate(v => { K2.off = v; }, on);
 // stop's questions, sizes, sounds), so where the stop they tap is locked behind its lesson they mark that lesson learned first (as
 // passing its Show does) and tap the stop as before; a stop that is not locked is left alone. The LS-STOP step tests the lock itself.
 async function lsLearnAt(pg, i) {
-  await pg.waitForSelector('#map .node', { timeout: 15000 });
+  // owner decision 2026-12-05: Pre-K/K for non-readers. The Pre-K map shows only the next stop, so the first .node can be hidden: attached
+  await pg.waitForSelector('#map .node', { timeout: 15000, state: 'attached' });
   await pg.evaluate(i => { const p = MAPP; if (i === 'cur') i = curNode(p); if (typeof lsGate != 'function' || !lsGate(p, i)) return;
     (S.know = S.know || {})[nid(NODES[p][i])] = { s: 2, n: 1, lv: [[0, 0], [0, 0], [0, 0]], b: {}, box: 0, due: 0 }; save(); drawMap(p); }, i);
 }
@@ -16150,7 +16151,7 @@ async function main() {
           for (const p of ['math', 'read', 'es', 'disc']) {
             await pg.evaluate(() => home());
             await pg.click(`.game[data-p="${p}"]`);
-            await pg.waitForSelector('#map .node');
+            await pg.waitForSelector('#map .node', { state: 'attached' }); // owner decision 2026-12-05: Pre-K/K for non-readers (Pre-K map: one stop shown)
             // the lesson parts load in the background (teachWarm), then LS.mapAdd marks the planner's pick: wait for both
             await pg.waitForFunction(() => typeof LS != 'undefined' || TEACH.off, null, { timeout: 20000 }).catch(() => {});
             await pg.waitForTimeout(400);
