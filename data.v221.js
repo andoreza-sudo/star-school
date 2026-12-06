@@ -1,5 +1,5 @@
-/* Whistlestop data banks v220. BUILT by tools/build.py from src/data/*.js (sorted): never edit by hand.
-   index.html v220 loads this file with <script src="data.v220.js"> between the code and the start-up script. */
+/* Whistlestop data banks v221. BUILT by tools/build.py from src/data/*.js (sorted): never edit by hand.
+   index.html v221 loads this file with <script src="data.v221.js"> between the code and the start-up script. */
 /* ---------- object art set B: 40 pictures (P4-14; DESIGN_SYSTEM.md section 6.5) ----------
    The words children see most that set A (src/js/16-art-a.js) did not draw: picture words, Spanish units (animals, food, body,
    house, clothes, school, transport), riddles, Memory Match, Discover, vocabulary and counting. Same style, rules and limits
@@ -7369,7 +7369,7 @@ function genSpell(lv){
 }
 /* ---------- fix2 v194: the recorded teacher lines said outside a lesson (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach-start) ----------
    The lines of src/data/d-teach-audio.js (EN_TEACH, in the teach12 part) that the code or data outside the lessons says word for word
-   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 153 lines. */
+   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 155 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "Add every side.":"e85aa34f679a",
@@ -7477,6 +7477,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Tap an item to try it on!":"313ddc9099f3",
 "Tap each card to hear it in English and Spanish!":"b4a4bf47657b",
 "Tap it.":"8401ba6ad343",
+"Tap its little partner.":"a506b9adc606",
 "Tap the arrows to help the robot get to the flag.":"86553b9fac84",
 "Tap the circle.":"0351139e6e3d",
 "Tap the glowing stop to play!":"059490efe8c3",
@@ -7486,6 +7487,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Tap the square.":"eaf343ffacc1",
 "Tap the treasure chest!":"765d2147b441",
 "Tap the triangle.":"15c04b7dab8a",
+"Tap where the bear should go.":"b6b8a931a748",
 "Ten counters are in the frame.":"b6186ed0b47c",
 "Thank you!":"de1b2f3452c3",
 "That was fun!":"ababe62598da",
@@ -8887,4 +8889,4 @@ WEAR_EMB['🎵'] = `<path ${wF('v2')} d="M21 15L49 7L49 15L21 23Z"/>` +
   }
 })();
 
-var DATA_VER='v220'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var DATA_VER='v221'; // last line: the whole file ran (checked by dataReady() before the app starts)

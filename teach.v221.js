@@ -1,5 +1,5 @@
-/* Whistlestop teach v220. BUILT by tools/build.py from 52-lesson.css, 52-lesson.js, 52b-know.js, 52c-scripts.js, 52d-notebook.js: never edit by hand.
-   index.html v220 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v220.js. */
+/* Whistlestop teach v221. BUILT by tools/build.py from 52-lesson.css, 52-lesson.js, 52b-know.js, 52c-scripts.js, 52d-notebook.js: never edit by hand.
+   index.html v221 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v221.js. */
 (function(){var s=document.createElement('style');s.id='css-teach';s.textContent="/* TEACH-1: the lesson screen (52-lesson.js, part teach). It is the question screen (.play.qs, .qarea, .inp) with the pet on top of\n   the prompt card: the pet, its caption bubble and \"Hear it again\". Tokens only. */\n.ls-pips{display:flex;gap:6px;align-items:center;flex:1;justify-content:center;min-width:0}\n/* LESSON-STAGE (owner, 2026-11-23): the six beats as a little train's stops on a worn path like the map's trail: white stones, gold\n   once passed (each holds the world's job prop, so the job fills up), the train at the stop of now */\n.ls-top .ls-pips{position:relative;padding:0 var(--s-1)}\n.ls-top .ls-pips::before{content:'';position:absolute;left:var(--s-3);right:var(--s-3);top:50%;height:12px;margin-top:-6px;border-radius:var(--r-pill);\n  background:var(--ill-cream-1);box-shadow:0 0 0 3px var(--surface),0 3px 0 3px var(--line)}\n.ls-pip{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:var(--r-pill);background:var(--ill-white-2);\n  box-shadow:inset 0 -3px 0 var(--ill-grey);transition:transform var(--t) var(--ease)}\n.ls-pip .ls-jp{width:26px;height:26px;display:block}\n.ls-pip .ls-tr{width:30px;height:30px;display:block}\n.ls-pip.on{background:var(--star);box-shadow:inset 0 -3px 0 var(--star-shade)}\n.ls-pip.now{background:var(--surface);box-shadow:inset 0 0 0 3px var(--c,var(--math)),0 3px 0 var(--c-shade,var(--math-shade));transform:scale(1.2)}\n/* TEACH-UX: the beat label under the dots (\"Step 1 of 6 · Remember\"); the pair is no taller than the house button, so the bar keeps its\n   height. On a phone the lesson's name gives the label its room (the start card has the name), and the bar's gaps are smaller under 400 px */\n.ls-beats{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:0}\n.ls-beats .ls-pips{flex:none;max-width:100%}\n.ls-step{max-width:100%;font-size:var(--fs-2);font-weight:700;line-height:1.1;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n/* LESSON-STAGE: the words are for screen readers only (the train's stops show the step) */\n.ls-beats>.ls-step{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\n@media (max-width:480px){.ls-top .ls-tag{display:none}}\n@media (max-width:400px){.top.tbar.ls-top{gap:var(--s-1)}} /* fix v194: \" of 6\" stays (the label is for screen readers only now) */\n.ls-tag span{max-width:9em;overflow:hidden;text-overflow:ellipsis}\n.ls-top .ls-tag{flex:none}\n.ls-pet{display:flex;align-items:center;gap:var(--s-2);width:100%;max-width:560px;text-align:left}\n.ls-art{flex:none;width:96px;height:96px}\n.ls-art .petwrap,.ls-art svg{width:100%;height:100%;display:block}\n.ls-bub{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;position:relative;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);border-radius:var(--r-card);\n  padding:var(--s-1) var(--s-3);font-size:var(--fs-2);font-weight:700;line-height:var(--lh-2);opacity:.35;transition:opacity var(--t) var(--ease)}\n.ls-bub>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}\n.ls-bub.on{opacity:1}\n.ls-bub::before{content:'';position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:var(--surface)}\n.btn.ls-hear{flex:none}\n.ls-turn .ls-bub{background:var(--star-tint);box-shadow:inset 0 0 0 3px var(--star)}\n.ls-turn .ls-bub::before{border-right-color:var(--star)}\n.ls-pw{display:flex;justify-content:center;max-width:100%}\n.ls-pw .viz{max-width:100%}\n.slot.ls-pv{background:var(--star-tint);color:var(--ink)}\n.ls-oops .ls-pw,.ls-oops .ls-pv{outline:4px dashed var(--try);outline-offset:4px;border-radius:var(--r-chip)}\n.ls-qm{color:var(--math-shade)}\n.ls-judge{display:flex;gap:var(--s-3);justify-content:center}\n.ls-judge .btn{flex:1 1 0;min-width:0;max-width:220px;min-height:72px}\n.ls-judge .btn .ic{width:36px;height:36px}\n.ls-judge .btn.right{background:var(--good-tint);box-shadow:inset 0 0 0 3px var(--good),0 4px 0 var(--good)}\n.ls-judge .btn.ls-pk{outline:4px solid var(--brand);outline-offset:2px}\n.inp.ls-wait{opacity:.45;pointer-events:none;transition:opacity var(--t) var(--ease)}\n#lsinp>.btn.lg{margin:0 auto;display:flex}\n.ls-dot{display:inline-block;width:26px;height:26px;border-radius:50%;vertical-align:middle}\n.ls-dot.ls-d1{background:var(--math);box-shadow:inset 0 -3px 0 var(--math-shade)}\n.ls-dot.ls-d2{background:var(--play);box-shadow:inset 0 -3px 0 var(--play-shade)}\n/* the offer on the math map: a notebook in a bubble, by the stop the pet suggests */\n.btn.ls-go{position:absolute;width:56px;height:56px;min-height:56px;margin:-28px 0 0 -28px;padding:0;border-radius:50%;z-index:4;display:grid;place-items:center;\n  background:var(--surface);color:var(--math-shade);box-shadow:inset 0 0 0 3px var(--math),0 4px 0 var(--math-shade)}\n.btn.ls-go .ic{width:30px;height:30px}\n.btn.ls-go::after{content:'';position:absolute;inset:-7px;border:3px solid var(--math);border-radius:50%;opacity:0;animation:k-ring var(--t-loop) var(--ease) infinite;pointer-events:none}\n.btn.ls-go:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px var(--math),0 1px 0 var(--math-shade)}\n/* LESSON-STAGE (owner, 2026-11-23): the lesson happens in its stop's world (LS.scene: the map's world scene, behind everything, no\n   taps, no motion). The prompt card shrinks to what it holds (no empty half card), the pet stands big on the ground under it and\n   reacts (its jump on a right answer, its wobble and \"oops\" face on a miss); names in the top bar sit on white pills over the sky. */\n.ls-scn{position:fixed;left:0;top:0;right:0;bottom:0;z-index:0;overflow:hidden;pointer-events:none}\n.ls-scn>.wband{border-radius:0;box-shadow:none}\n.ls-top,.ls-play,.ls-end{position:relative;z-index:1}\n.ls-top .ttl,.ls-top .ls-tag{flex:0 1 auto;padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line)}\n.ls-top .ttl{display:flex;align-items:center;gap:var(--s-1);margin-right:auto}\n.ls-top .ls-tag{color:var(--ink-2)}\n.qs.ls-play .qarea{background:none;box-shadow:none;border-top:0;padding:var(--s-2);justify-content:flex-start}\n.qs.ls-play .qarea>*{margin-top:0;margin-bottom:0}\n.qs.ls-play .prompt{padding:var(--s-3) var(--s-4);border-radius:var(--r-card);background:var(--surface);border-top:5px solid var(--c,var(--brand));box-shadow:inset 0 0 0 2px var(--line),var(--shadow)}\n.qs.ls-play .prompt:empty{display:none}\n.qs.ls-play .qhint:empty,.qs.ls-play .qhint:has(.hint:empty){display:none}\n.qs.ls-play .ls-pet{order:3;margin-top:auto;align-items:flex-end;max-width:none}\n.qs.ls-play .ls-bub{align-self:center}\n.qs.ls-play .inp{position:relative}\n.qs.ls-play .inp>.btn.lg,.qs.ls-play .ls-judge{margin-top:auto;margin-bottom:auto}\n/* the start and end cards. LESSON-STAGE: the pet stands on the stop's world, the card beside it (side by side when wide, so the\n   buttons always fit a 1024 x 600 tablet); auto margins centre them and never push anything out of reach when it is taller */\n.ls-end{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-4) var(--s-4)}\n.ls-end>.ls-art{margin-top:auto}\n.ls-endc{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center;max-width:560px;width:100%;margin-bottom:auto;\n  padding:var(--s-4);border-radius:var(--r-hero);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line),var(--shadow)}\n.ls-endc h1{margin:0;font-size:var(--fs-5)}\n.ls-h{display:flex;align-items:center;justify-content:center;gap:var(--s-2)}\n.ls-art.ls-big{width:150px;height:150px}\n.ls-idea{display:flex;align-items:center;gap:var(--s-2);margin:0;font-size:var(--fs-4);font-weight:700;color:var(--ink);background:var(--math-tint);border-radius:var(--r-card);padding:var(--s-2) var(--s-4)}\n.ls-idea .ic{flex:none;color:var(--math-shade)}\n.ls-win{display:flex;align-items:center;justify-content:center;gap:var(--s-4);flex-wrap:wrap}\n.ls-earn{align-self:stretch}\n.ls-acts{display:flex;gap:var(--s-3);flex-wrap:wrap;justify-content:center}\n.ls-job{display:flex;align-items:center;gap:var(--s-2);margin:0;font-size:var(--fs-4);font-weight:700;color:var(--ink);text-align:left}\n.ls-job .ls-jp{flex:none;width:56px;height:56px}\n.ls-win .ls-jp{flex:none;width:40px;height:40px} /* fix v194: the job the lesson helped with, by the stars (a picture, no words) */\n@media (orientation:landscape){\n  .ls-end{flex-direction:row;justify-content:center;align-items:flex-end;gap:var(--s-5)}\n  .ls-end>.ls-art.ls-big{width:clamp(130px,34vh,240px);height:clamp(130px,34vh,240px);margin:0}\n  .ls-endc{align-self:center;margin:auto 0}\n}\n@media (orientation:portrait) and (max-height:820px){.ls-art.ls-big{width:112px;height:112px}.ls-endc{gap:var(--s-2);padding:var(--s-3)}}\n@media (max-height:640px){.ls-endc{gap:var(--s-2);padding:var(--s-3) var(--s-4)}.ls-endc .ls-acts .btn.lg{min-height:60px;font-size:var(--fs-4)}.ls-idea{font-size:var(--fs-3)}}\n@media (max-width:480px){.ls-endc .ls-acts .btn.lg{min-height:56px;font-size:var(--fs-4);padding-left:var(--s-4);padding-right:var(--s-4)}.ls-idea,.ls-job{font-size:var(--fs-3)}}\n@media (min-width:700px) and (min-height:700px){.ls-play .ls-art{width:150px;height:150px}.ls-bub{font-size:var(--fs-3);min-height:64px}.ls-pet{max-width:640px}}\n@media (orientation:landscape) and (min-width:700px){.ls-play .ls-art{width:clamp(110px,28vh,190px);height:clamp(110px,28vh,190px)}}\nhtml.calm .btn.ls-go::after{animation:none}\n/* TEACH-2: a repair's contrast (the right answer beside the held idea's, on one picture each) */\n.ls-con{display:flex;gap:var(--s-3);justify-content:center;flex-wrap:wrap;width:100%}\n.ls-cpane{flex:1 1 140px;max-width:300px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:var(--s-1);padding:var(--s-2);border-radius:var(--r-card);background:var(--surface)}\n.ls-cpane.ok{box-shadow:inset 0 0 0 3px var(--good)}.ls-cpane.ok>.ic{color:var(--good-ink)}\n.ls-cpane.no{box-shadow:inset 0 0 0 3px var(--try)}.ls-cpane.no>.ic{color:var(--ink-2)}\n.ls-cpane .viz,.ls-cpane svg{max-width:100%;height:auto}\n/* TEACH-2: the notebook (52d-notebook.js) */\n.nbk{padding:var(--s-3) var(--s-4) var(--s-6)}\n.nbk-in{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s-4);align-items:center}\n.nbk-top .chip{flex:none}\n.nbk-pages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:var(--s-3);width:100%;align-items:start}\n.nbk-pg{display:flex;flex-direction:column;gap:var(--s-2);padding:var(--s-3);background:var(--surface);border-radius:var(--r-card);box-shadow:inset 0 0 0 2px var(--line),0 4px 0 var(--line);cursor:pointer;min-width:0}\n.nbk-pg.kept{box-shadow:inset 0 0 0 3px var(--star),0 4px 0 var(--star-shade)}\n.nbk-pic{display:flex;flex-direction:column;align-items:center;gap:var(--s-1);min-height:120px;background:var(--math-tint);border-radius:var(--r-chip);padding:var(--s-2);overflow:hidden}\n.nbk-pic .pkq,.nbk-pic .viz,.nbk-pic svg{max-width:100%;height:auto}\n.nbk-pic .eq{font-size:var(--fs-4)}\n.nbk-idea{margin:0;font-size:var(--fs-3);font-weight:700;color:var(--ink);line-height:var(--lh-2)}\n.nbk-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--s-2)}\n.nbk-t{display:flex;align-items:center;gap:var(--s-1);color:var(--ink-2);font-weight:700;min-width:0}\n.nbk-star{color:var(--star-ink);flex:none}\n.nbk-empty{display:grid;place-items:center;width:160px;height:160px;border-radius:50%;background:var(--math-tint);color:var(--math-shade)}\n.nbk-next .btn{min-width:220px}\n/* TEACH-2: the report card's lessons by stage (82-report.js calls LSREP) */\n.rp-ls{display:grid;gap:2px;margin:var(--s-2) 0;font-size:var(--fs-1)}\n.rp-lsr{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(4,minmax(0,1fr));gap:var(--s-1);align-items:center;padding:var(--s-1) 0;border-bottom:1px solid var(--line)}\n.rp-lsh{font-weight:700;color:var(--ink-2);align-items:end;overflow-wrap:anywhere}.rp-lsh>span+span{text-align:center}\n.rp-lsn{text-align:center;font-weight:700;color:var(--ink-2)}\n.rp-lsn.on{color:var(--ink);background:var(--good-tint);border-radius:var(--r-chip)}\n.rp-noticed .rp-pin{display:flex;margin-top:var(--s-2)}\n@media (max-width:560px){.rp-lsr{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:2px}.rp-lsr>[role=rowheader]{grid-column:1/-1;font-weight:700}\n  .rp-lsh>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rp-lsh{text-align:center}}\n/* TEACH-2b: the workbench pieces of the grade 1 and 2 lessons (52f-bench.js): blocks in a second colour, the trade buttons, groups,\n   the named clock hands */\n.viz .ls-b2{fill:var(--play-shade)}\n.viz .ls-gd{fill:none;stroke:var(--math)}\n.ls-trs{gap:var(--s-2)}\n.mmb.ls-tr{font-size:var(--fs-2);font-weight:700;padding:0 var(--s-3);white-space:nowrap}\n.ls-hh,.ls-mh{display:inline-block;vertical-align:middle;width:22px;height:6px;border-radius:3px;margin-right:6px;background:var(--read)}\n.ls-mh{width:30px;height:4px;background:var(--math)}\n.mm-hands .mms{column-gap:var(--s-2);row-gap:2px}\n.mm-hands .mml{min-width:0;flex-basis:100%;text-align:center}\n/* LS-STOP: the end card's ticket that lands in the bank chip. Calm mode and reduced motion end the motion at once (20-base.css).\n   LESSON-STAGE (owner, 2026-11-23): no ticket meter in the top bar and no price on the start card: game time shows only at the end. */\n.ls-tk{display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-4) var(--s-1) var(--s-2);border-radius:var(--r-pill);\n  font-family:var(--font-display);font-size:var(--fs-5);font-weight:700;color:var(--ink);background:var(--play-tint);box-shadow:inset 0 0 0 3px var(--play),0 3px 0 var(--play-shade)}\n.ls-tk .ic{color:var(--play-shade)}\n.ls-tk.land{animation:ls-land var(--t-slow) var(--ease) forwards}\n@keyframes ls-land{to{transform:translateY(-40px) scale(.6);opacity:0}}\n.ls-earn .ls-gt b{color:var(--ink)}\n.ls-earn .ls-gt0 span{color:var(--ink-2)}\n\n/* LESSON-STAGE (owner, 2026-11-23): models tapped directly (frame2: the squares, bars2: the parts, K2MM.*.tap); the drawing is bigger\n   and is the control, the stepper rows (the keyboard's way) sit side by side under it, smaller */\n.mm-frame2 .mmc.mmcol,.mm-bars2 .mmc.mmcol{flex-direction:row;flex-wrap:wrap;column-gap:var(--s-4);row-gap:var(--s-1)}\n.mm-frame2 .mmn,.mm-bars2 .mmn{font-size:var(--fs-4)}\n.mm-frame2 .mmb,.mm-bars2 .mmb{box-shadow:inset 0 0 0 2px var(--line),0 3px 0 var(--line)}\n@media (max-width:480px){.qs.ls-play .prompt{padding:var(--s-2)}.qs.ls-play .qarea{gap:var(--s-2)}.ls-play .ls-art{width:72px;height:72px}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- TEACH-1: "Sparky teaches", the lesson (part teach; docs/TEACH-PLAN-2.md, batch 1) ----------
    A lesson is a short class the child's pet runs, about 3 minutes (owner decision 2): it always opens with two "show me" items and
@@ -61,7 +61,7 @@ const LS = {
     const L = LESSONS[id], seed = (o.seed >>> 0) || ((Math.random() * 4294967296) >>> 0);
     const st = {id, L, seed, r: mulberry32(seed + (o.at | 0)), b: -1, items: [], i: 0, pre: (o.pre || []).slice(), post: (o.post || []).slice(0, 2), to: false, ctx: {}, chk: [],
       rem: (o.rem || []).filter(x => LESSONS[x] && x !== id), day: o.day || 0, S: o.S || S, last: -1, drop: false, done: false,
-      repair: BUGS[o.repair] ? o.repair : null, proof: !!o.proof, slide: !!o.know, caught: !!o.caught, chkN: Math.min(2, o.chkN | 0), rush: 0};
+      repair: BUGS[o.repair] ? o.repair : null, proof: !!o.proof, slide: !!o.know, caught: !!o.caught, chkN: Math.min(2, o.chkN | 0), rush: 0, pk: lsPkG(o.S || S)};
     if (o.at && st.pre.length == 2 && st.pre.every(Boolean) && o.at <= LSB.indexOf('show')) st.to = true;
     // fix179: a test-out already missed after "I already know this!" (the child left during the slide line) goes on into the teaching beats
     const at = !o.at && st.slide && st.pre.some(x => !x) ? 1 : o.at | 0;
@@ -96,6 +96,7 @@ const LS = {
     st.b = b;
     st.i = 0;
     let it = [];
+    if (st.pk < 0 && /^(pre|rem|exp|chk|win)$/.test(B)) { st.items = []; return LS.after(st); } // PREK-LESSON: Pre-K is Watch, Together x2, Your turn x2
     if (B == 'pre') it = [0, 1].slice(st.pre.length).map(k => ({m: 'ask', one: 1, q: L.q(L.test, r), lines: k ? [] : [T.hi(lsName()), T.first]}));
     else if (B == 'rem') {
       // TEACH-UX: the line first says that building comes after this one item (T.remGo)
@@ -108,7 +109,8 @@ const LS = {
     }
     else if (B == 'exp') {
       st.exp = L.exp(r);
-      it = [{m: 'open', q: st.exp.q, nudge: st.exp.nudge, lines: [T.play].concat(st.exp.lines || [])}];
+      // PREK-LESSON: K has no sorting opener (Name it draws its own Explore answer, as for a resumed lesson)
+      it = st.pk === 0 && /^(sort|order)$/.test(st.exp.q.kind) ? [] : [{m: 'open', q: st.exp.q, nudge: st.exp.nudge, lines: [T.play].concat(st.exp.lines || [])}];
       // a repair (TEACH-PLAN-2 system C): the lesson opens with a contrast on the model, the right answer beside the held idea's
       const c = st.repair && LS.contrast(st, st.repair);
       if (c) it.unshift(c);
@@ -116,7 +118,8 @@ const LS = {
       // SMALL-FIX: a lesson resumed at Name it (LS.keep saves the beat, not st.ctx) has no Explore answer yet: Explore draws one, answered right
       if (!Object.keys(st.ctx).length && L.exp) { st.exp = L.exp(r); Object.assign(st.ctx, (st.exp.react(lsRight(st.exp.q)) || {}).ctx); }
       const n = L.name(st.ctx, r);
-      it = [{m: 'say', html: n.html, lines: n.lines, snd: n.snd}].concat(n.also || []); // LETTER-SOUNDS: n.snd, a letter whose sound follows the lines // TEACH-5S: Spanish "say it with me" after the naming
+      it = [{m: 'say', html: n.html, lines: n.lines, snd: n.snd}].concat(n.also || []);
+      if (st.pk < 0) it.length = 1; // PREK-LESSON: Pre-K, one Watch screen (no say it with me) // LETTER-SOUNDS: n.snd, a letter whose sound follows the lines // TEACH-5S: Spanish "say it with me" after the naming
     } else if (B == 'tog') it = [LS.togItem(st, [T.tog])];
     else if (B == 'chk') it = L.chk ? L.chk(st) : [LS.petItem(st)]; // TEACH-3: grades 3-5 have their own Check me (52i-bench35.js)
     else if (B == 'show') it = [0, 1].slice(st.post.length).map(k => { // fix179: a resumed Show asks only the items not yet answered
@@ -124,7 +127,7 @@ const LS = {
       const q = L.q(L.test, r), w = L.w && !st.to ? lsW(L.w.beats.show, k, q.sl) : [];
       return {m: 'ask', one: 1, q, lines: k ? (L.w && L.w.beats.show.length > 1 ? w : []) : [st.to ? T.testOut : w[0] || T.showMe]};
     });
-    else if (B == 'win') it = [{m: 'ask', help: 3, win: 1, q: L.q(0, r), lines: [T.more]}];
+    else if (B == 'win') it = [{m: 'ask', help: 3, win: 1, q: LS.pkq(st, L.q(0, r)), lines: [T.more]}];
     st.items = it;
     return it.length ? st : LS.after(st);
   },
@@ -134,7 +137,7 @@ const LS = {
      choice's picture hint names the answer (the letter, the shape). '' when there is none. */
   model(q) {
     // fixRev (v184): a hint whose picture is only the result (Add Three's one-colour sum) says mdl: false
-    if (!q || q.kind != 'num' || !q.hint || q.hint.k != 'html' || q.hint.mdl === false || /<svg/.test(q.html || '')) return '';
+    if (!q || (q.k0 || q.kind) != 'num' || !q.hint || q.hint.k != 'html' || q.hint.mdl === false || /<svg/.test(q.html || '')) return '';
     return (q.hint.html.match(/<svg[\s\S]*?<\/svg>/g) || []).join('');
   },
   // the question area of an item (TEACH-UX: with its model above the question when the item carries one, it.mdl)
@@ -152,9 +155,15 @@ const LS = {
     return it.m == 'ask' || it.m == 'open' ? il.concat(told) : it.m == 'judge' && q.tell ? il.slice(0, -1).concat(told, il.slice(-1)) : il;
   },
   // TEACH-UX: the beat label under the dots ("Step 1 of 6 · Remember"); the show-me items and the last build are outside the six
-  step(B) {
-    const at = LS_PIPS.findIndex(x => x[0] == B);
-    return at >= 0 ? `Step ${at + 1} of ${LS_PIPS.length} · ${LS_PIPS[at][2]}` : B == 'pre' ? 'Show me' : B == 'win' ? 'One more' : '';
+  step(B, st = LS.st) {
+    const P = LS.pips(st), at = P.findIndex(x => x[0] == B);
+    return at >= 0 ? `Step ${at + 1} of ${P.length} · ${P[at][2]}` : B == 'pre' ? 'Show me' : B == 'win' ? 'One more' : '';
+  },
+  // PREK-LESSON: Pre-K's three steps: Watch (Name it), Together, Your turn (Show); their new names wait for PREK_W1
+  pips(st) {
+    if (!st || !(st.pk < 0)) return LS_PIPS;
+    const w = typeof PREK_W1 != 'undefined' && PREK_W1;
+    return LS_PIPS.filter(x => /^(name|tog|show)$/.test(x[0])).map(x => (w && x[0] != 'tog' ? [x[0], x[1], x[0] == 'name' ? PREK_W1 && PKW.watch : PREK_W1 && PKW.turn] : x));
   },
   // the next Together item: stage 0 first, then one up after a right first try, one down after a miss (the picture comes back)
   // When two misconception codes fit the child's wrong answers equally, the item is the probe: a question on which they predict
@@ -163,11 +172,15 @@ const LS = {
     const s = st.last < 0 ? 0 : st.drop ? Math.max(0, st.last - 1) : Math.min(2, st.last + 1), tie = knowTie(st.id, st.S, st.day);
     st.last = s;
     st.drop = false;
-    const pq = tie && knowProbe(tie[0], tie[1], () => st.L.q(s, st.r)), q = pq || st.L.q(s, st.r);
+    const pq = tie && knowProbe(tie[0], tie[1], () => st.L.q(s, st.r));
+    let q = pq || st.L.q(s, st.r);
+    q = LS.pkq(st, q);
     // TEACH-2b: a drafted script's Together line for this item's stage (1 build, 2 picture, 3 symbols; the stage can drop after a miss),
     // its numbers from the item
-    return {m: 'ask', help: 1, tog: 1, probe: pq ? tie : null, q, lines: (lines || []).concat(st.L.w ? lsW(st.L.w.beats.together, q.st | 0, q.sl) : [])};
+    return {m: 'ask', help: 1, tog: 1, probe: pq ? tie : null, q, lines: (lines || []).concat(st.L.w ? lsW(st.L.w.beats.together, q.tl != null ? q.tl : q.st | 0, q.sl) : [])}; // PREK-LESSON: q.tl, the line of another stage
   },
+  // PREK-LESSON: no sort, order or two-step match for Pre-K and K (nor a spelled letter for Pre-K): the stop's picture item instead
+  pkq: (st, q) => (st.pk < 0 && /^(sort|build|order|match)$/.test(q.kind) || st.pk === 0 && /^(sort|order|match)$/.test(q.kind) ? st.L.q(1, st.r) : q),
   // the contrast that opens a repair: one question with two answers on its picture, the right one and the one the held idea gives
   contrast(st, code) {
     for (let n = 0; n < 30; n++) {
@@ -238,7 +251,7 @@ const LS = {
     if (it.m == 'judge') {
       const yes = String(v) === '1', ok = yes === it.petOk;
       st.chk.push(ok ? 1 : 0);
-      if (!it.petOk && !yes) st.caught = true; // LS-STOP: the pet's mistake found
+      if (!it.petOk && !yes || st.pk === 0 && ok) st.caught = true; // LS-STOP: the pet's mistake found (PREK-LESSON: K's one turn, judged right)
       if (!it.petOk) st.items.splice(st.i + 1, 0, ...(it.after ? it.after(st) : [LS.fixItem(it)])); // TEACH-3: the fix, then the reason from tiles
       // TEACH-2b: a drafted script's reason for the pet's mistake (its misconception code), after it is caught
       const why = !it.petOk && it.code && st.L.w ? lsW((st.L.w.reasons || {})[it.code], 0, it.q.sl) : [];
@@ -266,7 +279,7 @@ const LS = {
   // on to the next item (Together grows one item at a time), the next beat, or the end
   next(st) {
     if (st.done) return st;
-    if (LSB[st.b] == 'tog' && st.i == st.items.length - 1 && st.items.length < LS.TOG) {
+    if (LSB[st.b] == 'tog' && st.i == st.items.length - 1 && st.items.length < (st.pk < 0 ? 2 : LS.TOG)) {
       st.items.push(LS.togItem(st));
       st.i++;
       return st;
@@ -282,12 +295,12 @@ const LS = {
     }
     // LS-STOP: Check me goes on until the pet's mistake is found: up to two more turns, in which the pet is always wrong
     // (fix179: st.chkN > 0 makes every Check me builder give a wrong pet, LS.petRight; a turn whose pet is somehow right is never offered)
-    if (B == 'chk' && st.proof && !st.caught && st.chkN < 2) {
+    if (B == 'chk' && st.proof && !st.caught && st.chkN < 2 && st.pk == null) { // PREK-LESSON: K has one turn (no "Find my mistake!")
       st.chkN++;
       const it = st.L.chk ? st.L.chk(st) : [LS.petItem(st)];
       if (it.length && it[0].m == 'judge' && !it[0].petOk) { it[0].lines = [lsTone2().findIt].concat(it[0].lines || []); st.items = it; st.i = 0; return st; }
     }
-    if (B == 'show' && st.post.length == 2 && st.post.every(Boolean) || B == 'win') {
+    if (B == 'show' && (st.pk < 0 || st.post.length == 2 && st.post.every(Boolean)) || B == 'win') { // PREK-LESSON: Pre-K ends after Your turn
       st.done = true;
       return st;
     }
@@ -333,7 +346,8 @@ const LS = {
     const stk = streakTick(), mi = MIS.done({k: 'round', p, mix: false, test: false, boss: false, daily: false, perfect: sc >= n, n: d.r});
     mi.won.forEach(w => prizes.push(w.st));
     if (mi.bonus) prizes.push(award());
-    const effort = !st.to && st.caught && (st.rush | 0) < 2 && st.post.length == 2, pay = lsPay(st.id, f.pass, st.to || st.caught, effort);
+    // PREK-LESSON: Pre-K has no Check me: its pass is its proof
+    const effort = (st.pk < 0 || !st.to && st.caught) && (st.rush | 0) < 2 && st.post.length == 2, pay = lsPay(st.id, f.pass, st.pk < 0 ? f.pass : st.to || st.caught, effort);
     const coins = sc + (mi.bonus ? 5 : 0) + (wDone ? 20 : 0), PT = {sec: pay.sec, lines: pay.lines.slice(), pay}, bank0 = pt().bank;
     if (mi.bonus) { PT.sec += 60; PT.lines.push([60, 'Daily mission done']); }
     if (PT.sec) ptEarn(PT.sec);
@@ -347,6 +361,7 @@ const LS = {
   // o: {learn: no show-me items} | {know: the test-out, sliding into the lesson at the first miss} | {} (both show-me items, as before)
   start(id, o = {}) {
     if (!LESSONS[id]) return;
+    if (lsPkG() != null && typeof pkWire != 'function' && typeof partThen == 'function') return partThen('hints', () => LS.start(id, o)); // PREK-LESSON (39y-prek.js)
     const day0 = lsDay(), pl = planToday(S, day0, LESSONS[id].p || 'math') || {}, // TEACH-4: Remember from the lesson's own subject
       les = S.les && S.les.n === id ? S.les : null;
     LS.st = LS.make(id, les ? LS.resume(les, day0)
@@ -362,7 +377,7 @@ const LS = {
   open(id) {
     const L = LESSONS[id];
     if (!L) return;
-    if (S.les && S.les.n === id) return LS.start(id);
+    if (S.les && S.les.n === id || lsPkG() < 0) return LS.start(id, {learn: 1}); // PREK-LESSON: no start card for Pre-K
     LS.st = null;
     const p = L.p || 'math', up = gradeOf() > 2, T2 = lsTone2(), title = up ? 'Challenge: ' + L.t : `Learn ${L.t} with ${petN()}`;
     // LESSON-STAGE (owner, 2026-11-23): no price on the start card (game time shows only at the end); the stop's world behind it, the
@@ -431,7 +446,7 @@ const LS = {
      ("Step 4 of 6 · Together") stay for screen readers only (.ls-step). */
   track(st, B, at) {
     const job = LS.jobPic(st.id, 'ls-jp'), tr = typeof ART != 'undefined' && ART.train ? picArt('train', 26, 'ls-tr') : '';
-    return LS_PIPS.map((x, j) => {
+    return LS.pips(st).map((x, j) => {
       const on = j < at || B == 'win', now = j == at;
       return `<span class="ls-pip${on ? ' on' : now ? ' now' : ''}" aria-hidden="true">${on ? job : now ? tr : ''}</span>`;
     }).join('');
@@ -484,12 +499,14 @@ const LS = {
     LS.screen();
     save();
     LS.seq++; // screens shown (tests wait for the next one)
-    const q = it.q, B = LSB[st.b], T = lsTone(), sp = st.L.p || 'math';
+    if (st.pk != null && it.q && it.m != 'judge' && typeof pkItemQ == 'function') pkItemQ(it.q, st.pk); // PREK-LESSON: a numeral to tap, at most 3 for Pre-K
+    const q = it.q, B = LSB[st.b], T = lsTone(), sp = st.L.p || 'math', pk = st.pk != null;
     LS.u = {lock: true, typed: '', built: [], tries: 0};
-    const at = LS_PIPS.findIndex(x => x[0] == B), pips = LS.track(st, B, at);
+    const at = LS.pips(st).findIndex(x => x[0] == B), pips = LS.track(st, B, at);
     const prompt = LS.prompt(it);
     let input = '';
-    if (it.m == 'say') input = UI.btn(it.nx || 'Next', {kind: 'primary', size: 'lg', icon: it.nx ? 'check' : 'go', id: 'lsnext'}); // TEACH-5S: "I said it!" after say it with me
+    if (it.m == 'say' && pk) input = ''; // PREK-LESSON: no Next for Pre-K and K (the lesson goes on after the line)
+    else if (it.m == 'say') input = UI.btn(it.nx || 'Next', {kind: 'primary', size: 'lg', icon: it.nx ? 'check' : 'go', id: 'lsnext'}); // TEACH-5S: "I said it!" after say it with me
     else if (it.m == 'judge') {
       input = `<div class="ls-judge">${UI.btn('Right', {kind: 'soft', size: 'lg', icon: 'thumbs-up', id: 'lsyes'})}${UI.btn('Not right', {kind: 'soft', size: 'lg', icon: 'close', id: 'lsno'})}</div>`;
     } else input = KIND[q.kind].render(q);
@@ -500,7 +517,7 @@ const LS = {
      <div class="pl-tag ls-tag">${ico('doc', 24)}<span>${esc(st.L.t)}</span></div></div>
     <div class="play qs s-${sp} ls-play" id="lsplay" data-beat="${B}" data-mode="${it.m}"><div class="qarea">
      <div class="ls-pet${it.m == 'judge' ? ' ls-turn' : ''}"><div class="ls-art" id="lsart" aria-hidden="true"></div><div class="ls-bub" id="lsbub" role="status"><span></span></div>
-      ${UI.ibtn('speak', 'Hear it again', {size: 'sm', id: 'lshear', cls: 'ls-hear'})}</div>
+      ${UI.ibtn('speak', 'Hear it again', {size: pk ? 'lg' : 'sm', id: 'lshear', cls: pk ? 'ls-hear pkhear' : 'ls-hear'})}</div>
      <div class="prompt" id="prompt">${prompt}</div><div class="qhint"><div id="hint" class="hint"></div></div></div>
     <div class="inp ls-wait" id="lsinp">${input}</div></div>`);
     LS.mood(it.m == 'judge' ? 'idle' : 'happy');
@@ -509,14 +526,17 @@ const LS = {
     $('#lshear').onclick = () => LS.talk(it.m == 'say' ? it.lines : lines.length ? lines : [q.say]);
     UI.hear();
     // fixRev (v184): what must start only once the child can answer (the flash card's fade) carries data-wake, the class to add then
-    const wake = () => { const w = $('#lsinp'); if (w) w.classList.remove('ls-wait'); for (const e of $$('#lsplay [data-wake]')) e.classList.add(e.dataset.wake);
+    let wake = () => { const w = $('#lsinp'); if (w) w.classList.remove('ls-wait'); for (const e of $$('#lsplay [data-wake]')) e.classList.add(e.dataset.wake);
       if (LS.u) { LS.u.lock = false; LS.u.w = Date.now(); } };
-    if (it.m == 'say') $('#lsnext').onclick = () => { if (!LS.u.lock) { LS.tick(); LS.go(LS.answer(st, 'ok')); } };
+    const said = () => { if (LS.st === st && LS.cur(st) === it && LS.u && !LS.u.lock) { LS.u.lock = true; LS.tick(); LS.go(LS.answer(st, 'ok')); } };
+    if (it.m == 'say' && pk) { const w0 = wake; wake = () => { w0(); setTimeout(said, it.nx ? 2500 : 900); }; } // PREK-LESSON: on after the line
+    else if (it.m == 'say') $('#lsnext').onclick = () => { if (!LS.u.lock) { LS.tick(); LS.go(LS.answer(st, 'ok')); } };
     else if (it.m == 'judge') { $('#lsyes').onclick = () => LS.judge('1'); $('#lsno').onclick = () => LS.judge('0'); }
     else {
       KIND[q.kind].bind(q, LS.u, LS.submit);
       if (q.kind == 'make' && q.s0) { LS.u.mm = q.s0.slice(); LS.u.mm0 = q.s0.slice(); KIND.make.draw(q, LS.u); }
     }
+    if (pk && typeof pkWire == 'function') pkWire($('#lsplay'), st.pk, it.m == 'ask' || it.m == 'open' ? () => { if (LS.st === st && LS.cur(st) === it && LS.u && !LS.u.lock) LS.talk(lines.length ? lines : [q.say]); } : null);
     fit();
     LS.talk(lines, wake, it.m == 'say' ? it.lines[it.lines.length - 1] : (it.lines || []).filter(Boolean).join(' ') || q.say);
     if (it.snd && LS.voice() && typeof letterSound == 'function') letterSound(it.snd, null, 1); // LETTER-SOUNDS: after the lines (the controls wake after it)
@@ -695,6 +715,8 @@ if (typeof document != 'undefined' && document.addEventListener) document.addEve
 // fix v194: a turned phone (or a resized window) draws the lesson's scene again for the new shape, once it settles
 if (typeof addEventListener == 'function') { let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { try { const e = document.querySelector('.ls-scn'), h = e && LS.scnId && LS.scene(LS.scnId); if (h) e.outerHTML = h; } catch (x) {} }, 200); }); }
 const lsName = () => (S.name || 'friend');
+// PREK-LESSON: the child's chosen grade when it is Pre-K (-1) or K (0), else null (no grade chosen: the lesson as before)
+const lsPkG = (S0 = S) => (S0 && (S0.grade === -1 || S0.grade === 0) ? S0.grade : null);
 /* LESSON-STAGE (owner, 2026-11-23): practice in more than one shape. When a stop's generator makes only one kind of question (KMONO),
    pickQ (49b-kinds2.js) asks here for the third question in a row: one of the stop's own lesson items in another kind (its build on
    the model or its picture, stages 0 and 1), as the lesson asks it (the same reviewed words), once the child has learned that lesson.
@@ -1588,4 +1610,4 @@ const LSREP = {
   },
 };
 
-var TEACH_VER='v220'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var TEACH_VER='v221'; // last line: the whole file ran (checked by dataReady() before the app starts)

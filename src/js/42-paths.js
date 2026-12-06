@@ -51,10 +51,11 @@ const NODES={},WR={}; // WR[p][wi] = [first, last] stop index of world wi (the b
 /* RELA-YOUNG: a cut Spanish path (a cut world has no boss) for Pre-K and K (a chosen grade), not with Unlock every stop or a star or Test out past it.
    PATHS.es.full keeps the whole. After migrate() only (ES_FIT); esRefit() on a grade or unlock change. */
 const ES_YOUNG=new Set('e_plaza e_fiesta e_repaso es_house1 es_clothes1 es_feel1 es_toy1 es_nature1'.split(' '));let ES_FIT=0;
-const esCut=ws=>ws.map(w=>ES_YOUNG.has(w.id)?w:{...w,cut:1,nodes:w.nodes.filter(n=>ES_YOUNG.has(n[0]+n[1]))}).filter(w=>w.nodes.length);
+// PREK-HOME (pk): Pre-K listens only, no "Read" (level 2) stops; a Pre-K child who played one keeps the K cut
+const esCut=(ws,pk)=>ws.map(w=>ES_YOUNG.has(w.id)?pk?{...w,nodes:w.nodes.filter(n=>n[1]<2)}:w:{...w,cut:1,nodes:w.nodes.filter(n=>ES_YOUNG.has(n[0]+n[1]))}).filter(w=>w.nodes.length);
 function esYoung(ws){if(!ES_FIT||!S||!(S.grade===-1||S.grade===0)||S.unlockAll)return null;
-  const c=esCut(ws),ids=a=>a.flatMap(w=>[w.cut?'':'boss_'+w.id,...w.nodes.map(n=>n[0]+n[1])]),ok=new Set(ids(c)),m=S.maps.es||{},k=S.skip||{};
-  return ids(ws).every(x=>ok.has(x)||!(m[x]>0))&&ws.every(w=>!k[w.id]||ok.has('boss_'+w.id))?c:null}
+  const ids=a=>a.flatMap(w=>[w.cut?'':'boss_'+w.id,...w.nodes.map(n=>n[0]+n[1])]),m=S.maps.es||{},k=S.skip||{};
+  for(const c of S.grade<0?[esCut(ws,1),esCut(ws)]:[esCut(ws)]){const ok=new Set(ids(c));if(ids(ws).every(x=>ok.has(x)||!(m[x]>0))&&ws.every(w=>!k[w.id]||ok.has('boss_'+w.id)))return c}return null}
 function esRefit(){const w=PATHS.es.worlds[MAPW.es],g=G&&G.path=='es'&&NODES.es[G.node];buildNodes('es');
   if(w)MAPW.es=Math.max(0,PATHS.es.worlds.findIndex(x=>x.id==w.id));if(g)G.node=NODES.es.findIndex(n=>nid(n)==nid(g))}
 /* (Re)builds NODES[p] and WR[p] from PATHS[p]. Runs once per path at load; tests call it after adding fake worlds. */

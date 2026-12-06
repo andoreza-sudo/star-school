@@ -2871,7 +2871,7 @@ const pick=a=>a[Math.floor(rnd()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='starschool-v2';
-const BUILD='v220'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v220 in index.html only; the Grown-ups screens are in gen)
+const BUILD='v221'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v221 in index.html only; the Grown-ups screens are in gen)
 const RELEASE='1.0.0'; // P6-05: the release number parents see (Home footer, Grown-ups > About). VER (tools/build.py) stays the build stamp and bumps every chunk.
 const LATEST=11; // newest save schema version = MIGRATIONS.length (ROADMAP section 9)
 let S,SAVE_RAW=null,SAVE_CORRUPT=false,SAVE_FAILED=false;
@@ -3100,7 +3100,7 @@ function save(){if(SAVE_HOLD||SAVE_OFF)return;try{localStorage.setItem(SKEY,JSON
 function logErr(msg){
   try{
     const a=Array.isArray(S.err)?S.err:(S.err=[]);
-    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v220'});
+    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v221'});
     if(a.length>20)a.splice(0,a.length-20);
     save();
   }catch(e){}
@@ -3710,6 +3710,11 @@ function compProof(p, s) {
       html: `<div class="bq">${esc(it.q)} <b>${esc(it.a)}</b></div><div class="sub">${esc(LEARN_W1 && LW1.proof)}</div>`,
       say: `${bankSay(it.q)} ${it.a}. ${LEARN_W1 && LW1.proof}`, hint: {k: 'text', s: LEARN_W1 && LW1.proofHint}, label: p.title.slice(0, 40) + ' #' + (j + 1) + ' proof'}); }};
 }
+/* PREK-HOME: new Pre-K and K words, owner approved 2026-12-06 (docs/PROGRESS.md PREK-WORDS-ON). Every use is behind PREKH_W1
+   (tools/test.js PREK-HOME); preview ?prekhomewords=1 on localhost, 127.0.0.1, *.vercel.app only (learnW1Preview, 03b-learnw.js) */
+var PREKH_W1 = true; // owner approved 2026-12-06 (Pre-K home words)
+const PKHW = { maze: 'Tap where the bear should go.' };
+try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on, 'prekhomewords')) PREKH_W1 = true; } catch (e) {}
 /* ---------- pets ---------- */
 const PETS={dragon:{n:'Dragon',s:['🥚','🐍','🐲','🐉'],def:'Sparky'},dino:{n:'Dino',s:['🥚','🦎','🦕','🦖'],def:'Rex'},
   bird:{n:'Bird',s:['🥚','🐣','🐥','🦅'],def:'Tweety'},ocean:{n:'Sea pal',s:['🥚','🐟','🐬','🐳'],def:'Bubbles'}};
@@ -4034,14 +4039,14 @@ const UI = {
     const cls = ['btn', o.kind || 'soft', o.size && o.size != 'md' ? o.size : '', o.wide ? 'wide' : '', o.p ? 's-' + o.p : '', o.cls || '']
       .filter(Boolean).join(' ');
     const icon = o.icon ? ico(o.icon) : '';
-    return `<button class="${cls}"${UI._id(o.id)}${o.off ? ' disabled' : ''}${o.attrs ? ' ' + o.attrs : ''}>${icon}<span>${UI.t(label)}</span></button>`;
+    return `<button class="${cls}"${UI._id(o.id)}${o.off ? ' disabled' : ''}${o.attrs ? ' ' + o.attrs : ''}${o.kid ? UI.kid(label) : ''}>${icon}<span>${UI.t(label)}</span></button>`;
   },
 
   // Round icon-only button; aria is the spoken name (required). o: kind (soft default, or primary | subject | risk), size, p, id, cls, attrs.
   ibtn(icon, aria, o = {}) {
     const kind = o.kind && o.kind != 'soft' ? ' ' + o.kind : '';
     const cls = 'btn icon' + kind + (o.size && o.size != 'md' ? ' ' + o.size : '') + (o.p ? ' s-' + o.p : '') + (o.cls ? ' ' + o.cls : '');
-    return `<button class="${cls}"${UI._id(o.id)} aria-label="${esc(aria)}"${o.off ? ' disabled' : ''}${o.attrs ? ' ' + o.attrs : ''}>${ico(icon)}</button>`;
+    return `<button class="${cls}"${UI._id(o.id)} aria-label="${esc(aria)}"${o.off ? ' disabled' : ''}${o.attrs ? ' ' + o.attrs : ''}${o.kid ? UI.kid(aria) : ''}>${ico(icon)}</button>`;
   },
 
   // Stat chip: kind star | coin | ticket | flame | timer. o: id, tap (render as a button), aria, off (greyed flame).
@@ -4357,6 +4362,20 @@ UI.hear = (root = document) => {
     b.setAttribute('aria-label', 'Hear it again');
   }
 };
+
+// PREK-HOME kid buttons: for a Pre-K or K child with "Read questions out loud" on, a touched control matching UI.KID says its name:
+// data-kid, else its UI.KIDN child's words, else aria-label, else its words (data-kidl="es": in Spanish). One name per 700 ms.
+// Adopt: UI.btn(label, {kid: 1}), UI.ibtn(icon, aria, {kid: 1}) or `<button${UI.kid('Next')}>` ('' from 1st grade). Docs: PROGRESS PREK-HOME
+UI.kidOn = () => typeof S != 'undefined' && !!S && !!S.voice && gradeOf() < 1;
+UI.kid = n => UI.kidOn() ? ` data-kid="${esc(n)}"` : '';
+UI.KID = '[data-kid]';
+UI.KIDN = '.kn';
+UI.kidT = 0;
+UI.kidName = b => { const c = b.querySelector(UI.KIDN); return (b.dataset.kid || c && c.textContent || b.getAttribute('aria-label') || b.textContent).trim(); };
+if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {
+  const b = UI.kidOn() && e.target.closest && e.target.closest(UI.KID), n = b && !b.disabled && UI.kidName(b), t = Date.now();
+  if (n && t - UI.kidT > 700) { UI.kidT = t; say(n, null, b.dataset.kidl); }
+}, true);
 
 // The screen's one h1 (called by view()): the top bar's title (.ttl) is the heading; a screen without one, or whose title is not
 // shown at this size (a game's title over the canvas on a phone), gets an h1 only screen readers see, with the title's words.
@@ -7354,10 +7373,11 @@ const NODES={},WR={}; // WR[p][wi] = [first, last] stop index of world wi (the b
 /* RELA-YOUNG: a cut Spanish path (a cut world has no boss) for Pre-K and K (a chosen grade), not with Unlock every stop or a star or Test out past it.
    PATHS.es.full keeps the whole. After migrate() only (ES_FIT); esRefit() on a grade or unlock change. */
 const ES_YOUNG=new Set('e_plaza e_fiesta e_repaso es_house1 es_clothes1 es_feel1 es_toy1 es_nature1'.split(' '));let ES_FIT=0;
-const esCut=ws=>ws.map(w=>ES_YOUNG.has(w.id)?w:{...w,cut:1,nodes:w.nodes.filter(n=>ES_YOUNG.has(n[0]+n[1]))}).filter(w=>w.nodes.length);
+// PREK-HOME (pk): Pre-K listens only, no "Read" (level 2) stops; a Pre-K child who played one keeps the K cut
+const esCut=(ws,pk)=>ws.map(w=>ES_YOUNG.has(w.id)?pk?{...w,nodes:w.nodes.filter(n=>n[1]<2)}:w:{...w,cut:1,nodes:w.nodes.filter(n=>ES_YOUNG.has(n[0]+n[1]))}).filter(w=>w.nodes.length);
 function esYoung(ws){if(!ES_FIT||!S||!(S.grade===-1||S.grade===0)||S.unlockAll)return null;
-  const c=esCut(ws),ids=a=>a.flatMap(w=>[w.cut?'':'boss_'+w.id,...w.nodes.map(n=>n[0]+n[1])]),ok=new Set(ids(c)),m=S.maps.es||{},k=S.skip||{};
-  return ids(ws).every(x=>ok.has(x)||!(m[x]>0))&&ws.every(w=>!k[w.id]||ok.has('boss_'+w.id))?c:null}
+  const ids=a=>a.flatMap(w=>[w.cut?'':'boss_'+w.id,...w.nodes.map(n=>n[0]+n[1])]),m=S.maps.es||{},k=S.skip||{};
+  for(const c of S.grade<0?[esCut(ws,1),esCut(ws)]:[esCut(ws)]){const ok=new Set(ids(c));if(ids(ws).every(x=>ok.has(x)||!(m[x]>0))&&ws.every(w=>!k[w.id]||ok.has('boss_'+w.id)))return c}return null}
 function esRefit(){const w=PATHS.es.worlds[MAPW.es],g=G&&G.path=='es'&&NODES.es[G.node];buildNodes('es');
   if(w)MAPW.es=Math.max(0,PATHS.es.worlds.findIndex(x=>x.id==w.id));if(g)G.node=NODES.es.findIndex(n=>nid(n)==nid(g))}
 /* (Re)builds NODES[p] and WR[p] from PATHS[p]. Runs once per path at load; tests call it after adding fake worlds. */
@@ -8340,8 +8360,10 @@ function hmSaveWarn(){if(!SAVE_FAILED||SAVE_WARNED)return'';SAVE_WARNED=true;
 const hmGiftLine=s=>{const m=Math.round(s/60);return`A grown-up gave you ${m} minute${m==1?'':'s'}!`};
 function hmGift(){const p=S.pt;if(!p||!(p.gift>=30))return'';const t=hmGiftLine(p.gift);p.gift=0;save();
   return`<div class="hm-gift" id="hmgift" role="status">${ico('ticket',26)}<span>${t}</span></div>`}
+let PKH_X=0; // PREK-HOME: Pre-K and K load the part prekh (46p-prekh.js) first; if it cannot load, the usual Home
 function home(first){
   if(!S.name)return setup();
+  if(gradeOf()<1&&!PKH_X){if(typeof PKH=='undefined'){const at=$('#app').firstElementChild;partLoad('prekh').then(ok=>{PKH_X=!ok;if(!at||at.isConnected)home(first)});return}if(gradeOf()<0)return PKH.home(first)}
   const inst = installEvt && !isApp() ? UI.btn('Install', { kind: 'primary', size: 'sm', icon: 'plus', id: 'inst' }) : '';
   view(`<div class="top tbar hm-top">${UI.logo('hm-logo')}<div class="sp"></div>${inst}
     ${UI.ibtn(S.sound ? 'sound-on' : 'sound-off', S.sound ? 'Sound is on' : 'Sound is off', { id: 'snd', size: 'sm' })}
@@ -8349,7 +8371,7 @@ function home(first){
   <div class="scroll hm" id="hs">${hmSaveWarn()}${hmGift()}<div class="hm-cols">
    <div class="hm-col">${spkStarHTML()}${hmHero()}${hmPlace()}<h2 class="hm-h">${ico('target', 26)}<span>Today's missions</span></h2>${hmMissions()}<h2 class="hm-h">${ico('calendar', 26)}<span>Today</span></h2>${hmToday()}${hmDaily()}</div>
    <div class="hm-col"><h2 class="hm-h">${ico('map', 26)}<span>Pick a game!</span></h2>${hmPaths()}${hmActs()}</div></div>
-   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v220)</span></p></div>`);
+   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v221)</span></p></div>`);
   NAV.bar('home');NAV.mapFrom='home';music(true);petAgeWarm(); // NAV-01: the picture bar (Home lit); a map's Back comes back here. PET-AGE2: grade 3+ loads the grown-up pet drawings
   const pet=$('#pet');if(pet)pet.onclick=()=>{anim(pet,'jump');SFX.giggle();const r=pet.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'heart');
     if(S.voice)say(pick(stage()==0?['Crack crack! Earn stars to hatch me!','I am almost ready to hatch!']:[`Hi ${S.name}!`,`Let's go on an adventure!`,`I love stars!`,`You're my best friend!`,`Pick a game!`]))};
@@ -8363,6 +8385,7 @@ function home(first){
   if($('#hmday'))$('#hmday').onclick=()=>{SFX.whoosh();const d=BT.dailyInfo();if(d&&!d.done)BT.start(d.id,d.band,d.level);else BT.hub()};
   if($('#inst'))$('#inst').onclick=async()=>{try{installEvt.prompt();await installEvt.userChoice}catch(e){}installEvt=null;home()};
   NAV.gateBind(); // NAV-01: Grown-ups: hold 3 seconds, or a tap asks a times-table question
+  if(gradeOf()<1&&!PKH_X)PKH.k();
   if(first&&S.voice)setTimeout(()=>say(`Hi ${S.name}! Pick a game!`),400)}
 
 // ASK-01: the Ask button beside the pet (Home's stage, the map's pet), only once the owner has reviewed a question (ASK_ON, 39t-askon.js);
@@ -8447,7 +8470,7 @@ function drawMap(p){const m=$('#map');if(!m)return;const N=NODES[p],ws=PATHS[p].
     stops:pts.slice(k0,k1).map(([x,yy,i,ls])=>ls==2?[x,yy,'Stories',false,false,false]:ls?[x,yy,'Learn with '+petN(),false,false,lsLearned(nid(N[i]))]:[x,yy,N[i].t,N[i].sk=='boss',stopNew(p,i)])})).join('');
   const kw=allDone?pts.length:pts.filter(q=>q[2]<=cur).length;
   m.innerHTML=scenes+bands+SCN.trail(W,y+20,pts,kw,wb.slice(1).map(([,top])=>top-14))+nodes
-    +(cp&&petShown()?`<div class="mappet ${petAura()}" style="left:${cp[0]+side}px;top:${cp[1]+18}px">${petHTML()}</div>`:'')+(cp&&petShown()?askBtn('ak-mp',`left:${cp[0]+side*1.8}px;top:${cp[1]-40}px`):'')+(end&&allDone?`<div class="wtitle mp-champ" style="top:${y+10}px">${ico('trophy',30)}<span>${esc(PATHS[p].n)} Champion!</span></div>`:'');askBind();askPlace(m,cp,side,W); // ASK-01
+    +(cp&&petShown()?`<div class="mappet ${petAura()}" style="left:${cp[0]+side}px;top:${cp[1]+18}px">${petHTML()}</div>`:'')+(cp&&petShown()?askBtn('ak-mp',`left:${cp[0]+side*1.8}px;top:${cp[1]-40}px`):'')+(end&&allDone?`<div class="wtitle mp-champ" style="top:${y+10}px">${ico('trophy',30)}<span>${esc(PATHS[p].n)} Champion!</span></div>`:'');askBind();askPlace(m,cp,side,W);if(gradeOf()<1&&typeof PKH!='undefined')PKH.map(p,m,W); // ASK-01; PREK-HOME
   $$('.node').forEach(b=>b.onclick=()=>{const i=+b.dataset.n;if(PLAY.lockedS(p,i))return PLAY.kid(PLAY.lockedW(p,N[i].wi)?'world':'stop',p);if(!unlocked(p,i)){SFX.wrong();anim(b,'sad');fbSay('Finish the stop before this one!');return}
     if(lsGate(p,i)){SFX.pop();anim($(`.lsn[data-ls="${i}"]`),'jump');fbSay(`Learn it with ${petN()} first!`);return} // LS-STOP: practice waits for the lesson
     SFX.whoosh();open(p,i)});
@@ -8464,7 +8487,7 @@ function teachWarm(p='math'){const up=gradeOf()>2,rd=p=='read'||gradeOf()<0,sd=p
 function open(p,i){if(d15Want(p))return d15Open(p,i);if(d46Want(p))return d46Open(p,i);const n=NODES[p][i];if(lsGate(p,i))return lsOpen(p,i);if(n.sk=='boss')bossIntro(p,i);else if(n.sk.startsWith('es_')&&SPN[n.sk.slice(3)]&&n.lv==1)learn(p,i);else start(p,i)}
 
 function learn(p,i){const n=NODES[p][i],un=ES_UNITS.find(u=>u.id==n.sk.slice(3)),items=SPN[n.sk.slice(3)].slice(0,un&&un.l1||1e3),rec=items.every(it=>esHas(it[5]||esFull(it))); // ES-AUDIO: every card recorded; RELA-YOUNG: l1
-  view(`<div class="top tbar gx-mtop gx-learn s-es">${UI.ibtn('back','Back',{size:'sm',id:'back'})}<div class="ttl gx-ttl"><span class="gx-tb">${ico('path-es',24)}</span><span>Let's learn!</span></div>${UI.btn('¡Vamos!',{kind:'subject',p:'es',icon:'play',id:'go'})}</div>
+  view(`<div class="top tbar gx-mtop gx-learn s-es">${UI.ibtn('back','Back',{size:'sm',id:'back'})}<div class="ttl gx-ttl"><span class="gx-tb">${ico('path-es',24)}</span><span>Let's learn!</span></div>${UI.btn('¡Vamos!',{kind:'subject',p:'es',icon:'play',id:'go',kid:1,attrs:UI.kidOn()?'data-kidl="es"':''})}</div>
   <div class="scroll"><p class="sub" style="text-align:center">${rec?'Tap each card to hear it in English, then Spanish. Then tap ¡Vamos!':'Tap a card to hear it in Spanish. Tap it again for English. Then tap ¡Vamos!'}</p>
   <div class="lgrid">${items.map(it=>`<button class="btn lcard" data-es="${esc(it[5]||esFull(it))}" data-en="${esc(it[1])}"><span class="lp">${picHTML(it,false)}</span><b>${esc(esFull(it)).replace(/ \/ /g,' <br>')}</b><small>${esc(it[1])}</small></button>`).join('')}</div></div>`);
   if(esVoice()=='no'&&!rec)esNote();
@@ -9785,7 +9808,7 @@ function hintsWarm(){
 }
 var ASK_LM=null; // ASK-01: the first wrong try of the last Practice question missed: {q, v, k (the child's save key)}
 const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0, the round's start (the score card's time)
-function start(p,i){const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
+function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>start(p,i));const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
   const rd=SK[n.sk].round&&SK[n.sk].round(n.lv); // a skill's own list of questions (passages); null = the usual round
   if(rd){G.pool=rd;G.n=rd.length}
   if(p=='es')spkProbe(); // S-SPK: is there a microphone (asked once per session)
@@ -11301,66 +11324,16 @@ function revCardBind(){
   if(b)b.onclick=()=>{SFX.whoosh();startReview()};
 }
 /* ---------- Brain Teasers: hub and puzzle framework (P3-01; BRAIN_TEASERS.md sections 2, 3, 9) ----------
-   Every puzzle type lives in its own file 75-bt-<id>.js and plugs in with BT.reg(). This file owns everything a puzzle must not redo:
-   the hub, the level strip, the play frame (top bar, timer, hint button with tiers and a cooldown, restart), the win card, stars,
-   game time, saving, level unlocking and the seeded random numbers.
-
-   P6-03: the puzzle types' code is in bt.<VER>.js, which index.html does NOT load at start (LAZY in tools/build.py): Home, the hub,
-   the level strip, badges and the Puzzle of the Day only need each type's name, icon, bands, allow and rules, so those live here in
-   BT.CAT and every catalog type is in BT.types from the start, without its make/mount/solve. BT.start() loads bt.<VER>.js the first
-   time a puzzle opens ("Getting the puzzles ready...", partsThen in 90-app.js); the hub and the level strip start loading it as soon
-   as they are drawn (BT.warm), so a tap on a level is usually instant. A file of another release is refused (BT.loaded).
-   REGISTER A TYPE (in 75-bt-<id>.js, at load time; BT is defined before any 75- file runs):
-     a new type gets its line in BT.CAT (below) with these fields; its file then registers only the code:
-     BT.reg({
-       id: 'maze',                 // lowercase letters and digits, unique; never 'cur', 'daily', 'badges', 'earn', 'rnd'
-                                   // in BT.CAT, or in BT.reg for a type that is not in the catalog (tests):
-       name: 'Mazes',              // shown on the hub card and in the top bar
-       icon: 'maze',               // a name from ICONS (15-icons.js); an unknown name shows the 'puzzle' icon
-       bands: 'ABCD',              // the bands the type is offered in (A PK-K, B grades 1-2, C 3-4, D 5-6)
-       levels: band => 12,         // optional: levels in a band (default 12); after the last one, "Endless" opens
-       allow: 2,                   // optional: mistakes that still earn 3 stars (default 2)
-       rules: 'Find the way out.', // optional: one line on the level strip, with a speak button
-       make(band, level, rnd) {},  // -> JSON-safe puzzle that includes or implies its solution. rnd() is seeded: use it (the globals
-                                   //    rnd, R, pick, shuffle and coin are seeded too while make runs, so old helpers work)
-       mount(el, puzzle, api) {},  // draw the puzzle into el; return {hint(tier), destroy()}
-       solve(puzzle) {},           // -> the moves that win (used by tests and the smoke bot only)
-     });
-   mount():
-     api.win({mistakes, hints, sec})  the child solved it (call once; hints and sec are filled in by the frame when left out)
-                                      note: optional lines of plain text for the win card (P3-07: the answer in words)
-     api.sfx                          the SFX object      api.say(text)   speak a line (ignored when the voice is off)
-     api.saveState(obj)               store this puzzle's unfinished state (JSON-safe); call after every move
-     api.loadState()                  the stored state to resume from, or null     api.band, api.level  read-only
-   hint(tier) is called with 1, 2, 3 (a 4th press repeats 3); return false when no hint could be given (nothing is counted).
-   destroy() must stop every timer the puzzle started (the frame also calls it when the screen changes, see view() in 40-view.js).
-   make() runs again for a new play, so level N of a type is the same puzzle for the day (seed = type|band|level|day) and a different
-   one tomorrow. An unfinished puzzle is saved whole in S.bt.cur (puzzle, state, hints, seconds) and resumes exactly.
-
-   SAVE (S.bt, read with defaults, no migration; ROADMAP 9):
-     S.bt[type][band] = {lvl, stars: [0..3 per level], endless}   lvl = highest unlocked level (12 solved -> 13 = Endless open)
-     S.bt.cur    = {id, band, level (number or 'E'), puzzle, state, hints, sec, day}  one unfinished puzzle at a time
-     S.bt[type][band].quit = {lv, n}   unsolved attempts left on level lv (P3-17: the third one offers the band below; section 7)
-     S.bt.daily  = {day, done: [type ids], pick: {id, band, level}}                   Puzzle of the Day (Home card and hub, P3-17)
-     S.bt.badges = {got: {badge id: day}, n: puzzles solved, dd: {day, n, best}}       badges (P3-17), see BADGES below
-     S.bt.earn = {day, sec} game time earned today.   S.bt.rnd = {day, n} solves today.
-   STARS: 3 = no hint and mistakes <= allow, 2 = at most one hint, 1 = finished.
-   REWARDS (section 9): first solve of a level: its stars, and game time 45/60/90/120 s (band A/B/C/D) x stars/3, least a half,
-   where the stars for game time leave hints out (R-01b: a hint costs a star, not game time; BT.rate(0, mistakes));
-   replay or Endless: 15 s, and only stars that improve the level's best are paid. The Puzzle of the Day adds 5 coins and 60 s once
-   a day. Game time from puzzles stops at half of the grown-up's daily cap. Three solves in a day make one round (day().r, streak,
-   activity log, the daily mission). Nothing here is sent anywhere.
-   PUZZLE OF THE DAY (P3-17): one of the types offered in the child's band, chosen by the date alone (pickFor), at the child's next
-   level in it; stored in S.bt.daily.pick so it stays all day (picked again only if the grade changes before it is done). Paid once a
-   day: 5 coins and 60 s on top of the level's own stars and game time. Shown on Home (hmDaily in 46-home.js) and on the hub.
-   BADGES (P3-17, section 9): 'first.<type>' first solve of a type; 'n10' 'n25' 'n50' 'n100' puzzles solved; 'day7' the Puzzle of the
-   Day 7 days in a row; 'all.<type>.<band>' every level of a type in a band. badgeCheck() stores each one once, with the day it was
-   earned; nothing ever takes one away. A save from before badges counts its solved levels, so old work still earns them.
-   LEAVING A LEVEL (P3-17, section 7): each time an unsolved puzzle is left (Back, another screen, Start again) counts; the
-   third time on the same level offers that level in the band below, without penalty (noteQuit, offerLower). */
+   The framework reference (registering a type, mount() and its api, the save S.bt, stars, rewards, Puzzle of the Day, badges,
+   leaving a level) is docs/BRAIN_TEASERS.md section 12; PREK-HOME moved it there to keep start-up small. */
 const BT = {
   ORDER: ['sudoku', 'mdoku', 'logic', 'maze', 'pattern', 'pyramid', 'balance', 'target', 'tangram', 'fit', 'robot', 'riddle', 'memory',
     'copycat', 'wsearch', 'scramble', 'cubes', 'rotate', 'mirror'], // the catalog order of BRAIN_TEASERS.md section 4
+  // PREK-HOME: the hub's order for band A (Pre-K, K): picture puzzles first, Sudoku last
+  A_ORDER: ['pattern', 'memory', 'copycat', 'maze', 'riddle', 'rotate', 'fit', 'tangram', 'balance', 'robot', 'sudoku'],
+  aSort: L => BT.band() != 'A' ? L : L.slice().sort((a, b) => (BT.A_ORDER.indexOf(a.id) + 99) % 99 - (BT.A_ORDER.indexOf(b.id) + 99) % 99),
+  // PREK-HOME: Pre-K and K tap a maze (75-bt-maze.js), so not the drag rule: the new words with PREKH_W1, else none
+  rulesOf: d => gradeOf() < 1 && d.id == 'maze' ? (PREKH_W1 ? PKHW.maze : '') : d.rules,
   RESERVED: ['cur', 'daily', 'badges', 'earn', 'rnd'],
   BANDS: 'ABCD',
   BAND_NAME: { A: 'PK-K', B: '1-2', C: '3-4', D: '5-6' },
@@ -11432,7 +11405,7 @@ const BT = {
   },
   // P6-03: the type's code is in (BT.reg checked make/mount/solve), and no bt file of another release ran (that one is refused, see
   // partLoad). In tools/test.js the source runs without the built stamps, so there a type with its code counts as loaded.
-  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v220'); },
+  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v221'); },
   // P6-03: start reading bt.<VER>.js once the screen on show is painted (the hub, a level strip), so the tap that opens a puzzle
   // seldom waits. Nothing happens when it is in, or while it loads; a file that cannot be read is tried again by BT.start.
   warm() {
@@ -11718,7 +11691,7 @@ const BT = {
     let body;
     if (!L.length) body = UI.empty('puzzle', 'Puzzles are on their way. Come back soon!');
     else {
-      const cards = L.map(t => {
+      const cards = BT.aSort(L).map(t => {
         const b = BT.band(), n = BT.starsOf(t.id), lv = BT.nowLevel(t, b);
         return GFX.card({ cls: 'bt-type', attrs: `data-t="${t.id}"`, p: 'bt', icon: BT.icon(t), title: t.name, go: PLAY.locked() ? 'lock' : undefined, // PLAY-01: only the Puzzle of the Day in the free sample
           sub: `<span class="gx-ln">${ico('star', 18)}<b>${n}</b><span>${n == 1 ? 'star' : 'stars'}</span>${UI.tag('Level ' + lv, '', '')}</span>` });
@@ -11827,7 +11800,9 @@ const BT = {
         `${open ? '' : ' aria-disabled="true"'}>${open ? `<b>${i}</b>` : ico('lock', 26)}${s ? UI.stars(s, 3, 16) : ''}</button>`;
     }
     const seg = bands.length > 1 ? `<div class="bt-bands">${UI.seg(bands.map(b => [b, BT.BAND_NAME[b]]), band, { id: 'btband', label: 'Puzzle group' })}</div>` : '';
-    const rules = d.rules ? `<div class="bt-rules"><p>${UI.t(d.rules)}</p>${UI.ibtn('speak', 'Hear the rules', { size: 'sm', id: 'btsay' })}</div>` : '';
+    const ru = BT.rulesOf(d), kid = gradeOf() < 1; // PREK-HOME: Pre-K and K see the type's picture, hear the rules on open
+    const rules = !ru ? '' : kid ? `<div class="bt-rules bt-rk"><span class="bt-rpic">${ico(BT.icon(d), 72)}</span><p class="a11y-h">${UI.t(ru)}</p>${UI.ibtn('speak', 'Hear the rules', { id: 'btsay' })}</div>`
+      : `<div class="bt-rules"><p>${UI.t(ru)}</p>${UI.ibtn('speak', 'Hear the rules', { size: 'sm', id: 'btsay' })}</div>`;
     view(`<div class="top tbar gx-mtop s-bt">${UI.ibtn('back', 'Back', { size: 'sm', id: 'back' })}<div class="ttl gx-ttl"><span class="gx-tb">${ico(BT.icon(d), 24)}</span>` +
       `<span>${esc(d.name)}</span></div>${UI.chip('star', BT.starsIn(id, band), { aria: 'Stars in this group' })}</div>` +
       `<div class="scroll gx-list bt-lvl">${seg}${rules}<div class="bt-lvs">${cells}</div>` +
@@ -11835,7 +11810,8 @@ const BT = {
     NAV.bar('puzzles');
     $('#back').onclick = () => BT.hub();
     UI.segOn($('#btband'), v => BT.levels(id, v));
-    if ($('#btsay')) $('#btsay').onclick = () => say(d.rules);
+    if ($('#btsay')) $('#btsay').onclick = () => say(ru);
+    if (kid && ru) nrSay(ru, '.bt-lvl', 500);
     $$('.bt-lv').forEach(b => b.onclick = () => {
       if (b.classList.contains('lock')) return UI.toast('Finish the level before to open this one.', 'info', 1800, 'lock');
       SFX.whoosh(); BT.start(id, band, +b.dataset.l);
@@ -12074,17 +12050,18 @@ function appFiles() {
     ['gate', typeof GATE_VER === 'undefined' ? null : GATE_VER],
     ['sprint', typeof SPRINT_VER === 'undefined' ? null : SPRINT_VER],
     ['discwhy', typeof DISCWHY_VER === 'undefined' ? null : DISCWHY_VER],
+    ['prekh', typeof PREKH_VER === 'undefined' ? null : PREKH_VER],
     ['data', typeof DATA_VER === 'undefined' ? null : DATA_VER],
   ];
 }
 // P6-02: the start-up files only; the parts in LAZY_PARTS load later (partsThen below)
 function dataReady() {
-  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v220');
+  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v221');
 }
 // the Try again screen and one line in the App log: for the start-up files, or (P6-02) for the parts in stems that did not load on demand
 function dataMissing(stems) {
-  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v220')
-    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v220)');
+  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v221')
+    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v221)');
   const again = UI.btn('Try again', { kind: 'primary', size: 'lg', icon: 'replay', id: 'dataretry' });
   view(`<div class="scroll" id="datamiss"><div class="wl-top">${UI.logo('', true, false)}</div>${UI.empty('download', 'Whistlestop needs to finish updating. Connect to the internet, then tap Try again.', again)}</div>`);
   $('#dataretry').onclick = () => location.reload();
@@ -12101,20 +12078,20 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
+const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
 const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  return !!f && f[1] === 'v220';
+  return !!f && f[1] === 'v221';
 }
 function partLoad(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  if (!f || f[1] === 'v220') return Promise.resolve(!!f);
+  if (!f || f[1] === 'v221') return Promise.resolve(!!f);
   if (f[1] !== null) return Promise.resolve(false); // a file of another release ran: refused
   return partsAsked[stem] || (partsAsked[stem] = new Promise(res => {
     const s = document.createElement('script');
-    s.src = stem + '.v220.js';
+    s.src = stem + '.v221.js';
     s.onload = () => { delete partsAsked[stem]; res(partReady(stem)); };
     s.onerror = () => { delete partsAsked[stem]; s.remove(); res(false); };
     document.body.appendChild(s);
@@ -12146,9 +12123,9 @@ function partThen(stem, go) {
   partLoad(stem).then(ok => { if (at && !at.isConnected) return; if (ok) go(); else dataMissing([stem]); });
 }
 </script>
-<script src="gen.v220.js"></script>
-<script src="gen2.v220.js"></script>
-<script src="data.v220.js"></script>
+<script src="gen.v221.js"></script>
+<script src="gen2.v221.js"></script>
+<script src="data.v221.js"></script>
 <script>
 if (dataReady()) {
   loadClips();
