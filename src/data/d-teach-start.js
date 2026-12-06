@@ -1,6 +1,6 @@
 /* ---------- fix2 v194: the recorded teacher lines said outside a lesson (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach-start) ----------
    The lines of src/data/d-teach-audio.js (EN_TEACH, in the teach12 part) that the code or data outside the lessons says word for word
-   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 154 lines. */
+   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 155 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "Add every side.":"e85aa34f679a",
@@ -118,6 +118,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Tap the square.":"eaf343ffacc1",
 "Tap the treasure chest!":"765d2147b441",
 "Tap the triangle.":"15c04b7dab8a",
+"Tap where the bear should go.":"b6b8a931a748",
 "Ten counters are in the frame.":"b6186ed0b47c",
 "Thank you!":"de1b2f3452c3",
 "That was fun!":"ababe62598da",

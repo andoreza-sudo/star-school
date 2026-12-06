@@ -3710,9 +3710,9 @@ function compProof(p, s) {
       html: `<div class="bq">${esc(it.q)} <b>${esc(it.a)}</b></div><div class="sub">${esc(LEARN_W1 && LW1.proof)}</div>`,
       say: `${bankSay(it.q)} ${it.a}. ${LEARN_W1 && LW1.proof}`, hint: {k: 'text', s: LEARN_W1 && LW1.proofHint}, label: p.title.slice(0, 40) + ' #' + (j + 1) + ' proof'}); }};
 }
-/* PREK-HOME: new Pre-K and K words, off until the owner approves (docs/PROGRESS.md PREK-HOME). Every use is behind PREKH_W1
+/* PREK-HOME: new Pre-K and K words, owner approved 2026-12-06 (docs/PROGRESS.md PREK-WORDS-ON). Every use is behind PREKH_W1
    (tools/test.js PREK-HOME); preview ?prekhomewords=1 on localhost, 127.0.0.1, *.vercel.app only (learnW1Preview, 03b-learnw.js) */
-var PREKH_W1 = false;
+var PREKH_W1 = true; // owner approved 2026-12-06 (Pre-K home words)
 const PKHW = { maze: 'Tap where the bear should go.' };
 try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on, 'prekhomewords')) PREKH_W1 = true; } catch (e) {}
 /* ---------- pets ---------- */

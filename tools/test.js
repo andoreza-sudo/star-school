@@ -28418,11 +28418,12 @@ run('learning review phase 2 LEARN-W2',()=>{
 // ---- PREK-HOME (owner plan 2026-12-05, items 3, 7 and 8): Pre-K and K for children who cannot read yet. Kid buttons (a picture and their
 // name said when touched, UI.kid / UI.KID in 14-ui.js), the Pre-K Home and map of pictures and the K Home with fewer words (the lazy part
 // prekh, 46p-prekh.js), K Discover with choices only (bankYoung, 37-bank.js), Pre-K Spanish with no Read stops (esYoung, 42-paths.js),
-// Brain Teasers band A (picture puzzles first, rules pictured and said, mazes by tapping). New words wait behind PREKH_W1 (03c-prekhw.js).
+// Brain Teasers band A (picture puzzles first, rules pictured and said, mazes by tapping). New words behind PREKH_W1 (03c-prekhw.js), on since
+// the owner approved them 2026-12-06 (PREK-WORDS-ON).
 run('Pre-K and K home, map, Discover, Spanish, teasers PREK-HOME',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/03c-prekhw.js');
-  // 1. the flag: off until the owner approves; in index.html; every use of the new words (PKHW) behind PREKH_W1
-  if(!/^var PREKH_W1 = false;/m.test(d))p.push('PREKH_W1 should be off (var PREKH_W1 = false; in 03c-prekhw.js) until the owner approves the words');
+  // 1. the flag: owner decision 2026-12-06 (Pre-K/K words approved): on; in index.html; every use of the new words (PKHW) still behind PREKH_W1
+  if(!/^var PREKH_W1 = true; \/\/ owner approved 2026-12-06/m.test(d))p.push('PREKH_W1 should be on: the owner approved the words 2026-12-06');
   if(partOf('03c-prekhw.js'))p.push('03c-prekhw.js should be in index.html');
   for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&n!=='03c-prekhw.js'))
     for(const l of rd(dir+'/'+f).split('\n'))if(/\bPKHW\b/.test(l)&&!/PREKH_W1/.test(l))p.push(f+': new words not behind PREKH_W1: '+l.trim().slice(0,90));
@@ -28437,7 +28438,7 @@ run('Pre-K and K home, map, Discover, Spanish, teasers PREK-HOME',()=>{
     // the preview ?prekhomewords=1: localhost, 127.0.0.1, *.vercel.app only, never in the Play app
     if(!learnW1Preview(Lk('localhost','?prekhomewords=1'),false,'prekhomewords')||!learnW1Preview(Lk('127.0.0.1','?prekhomewords=1'),false,'prekhomewords')||!learnW1Preview(Lk('a.vercel.app','?prekhomewords=1'),false,'prekhomewords'))bad.push('?prekhomewords=1 should preview on localhost and *.vercel.app');
     if(learnW1Preview(Lk('app.whistlestoplearning.com','?prekhomewords=1'),false,'prekhomewords')||learnW1Preview(Lk('localhost','?prekhomewords=1'),true,'prekhomewords')||learnW1Preview(Lk('example.com','?prekhomewords=1'),false,'prekhomewords'))bad.push('?prekhomewords=1 must not work in the Play app or elsewhere');
-    if(PREKH_W1)bad.push('PREKH_W1 is on in the tests');
+    if(PREKH_W1!==true)bad.push('PREKH_W1 should be on in the tests'); // owner decision 2026-12-06 (Pre-K/K words approved)
     const said=[],keepSay=say;say=(t,b,l)=>said.push(t+(l?'|'+l:''));
     const D=global.document,app={style:{},innerHTML:'',classList:{add(){},remove(){},toggle(){},contains:()=>false},querySelector:()=>null,querySelectorAll:()=>[],insertAdjacentHTML(w,h){app.innerHTML+=h}};
     const dummy={style:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},dataset:{},setAttribute(){},getAttribute(){return null},
@@ -28494,6 +28495,9 @@ run('Pre-K and K home, map, Discover, Spanish, teasers PREK-HOME',()=>{
       // 9. Brain Teasers band A: picture puzzles first, Sudoku last; the maze rule is not the drag rule; 1st grade as before
       const A=BT.aSort(BT.offered()).map(t=>t.id);if(!A.length||A[0]=='sudoku'||A.indexOf('sudoku')!=A.length-1)bad.push('band A order: '+A);
       const mzd=BT.get('maze');if(/Drag/.test(BT.rulesOf(mzd)))bad.push('Pre-K maze rule says drag');
+      // owner decision 2026-12-06 (Pre-K/K words approved): PREKH_W1 on: the new rule; off for a moment: no rule text (the picture only)
+      if(BT.rulesOf(mzd)!==PKHW.maze)bad.push('PREKH_W1 on: the Pre-K maze rule should be '+PKHW.maze);
+      PREKH_W1=false;try{if(BT.rulesOf(mzd)!=='')bad.push('PREKH_W1 off: the Pre-K maze should have no rule text')}finally{PREKH_W1=true}
       if(MZ.kid()!==true)bad.push('MZ.kid() should be true for Pre-K');
       S.grade=1;if(BT.rulesOf(mzd)!==mzd.rules||MZ.kid()||BT.aSort(BT.offered()).map(t=>t.id).join()!==BT.offered().map(t=>t.id).join())bad.push('1st grade teasers changed');
     }finally{say=keepSay;music=kp;global.document=D;S.grade=0;buildNodes('es')}
@@ -28505,11 +28509,13 @@ run('Pre-K and K home, map, Discover, Spanish, teasers PREK-HOME',()=>{
 // ---- PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): Pre-K and K lessons and practice a child who cannot read can do alone.
 // Pre-K lesson: Watch, Together x2, Your turn x2 (no Remember, Explore, Check me, last build, start card); K: no sorting opener, Check me
 // once (no "Find my mistake!"). No Check or Next (a build on a model is judged on its own, a Next goes on after its line); Pre-K: at most
-// 3 picture choices, 96 px targets, no drag kinds; rounds of 5 (Pre-K) and 6 (K). New words behind PREK_W1 (off), preview ?prekwords=1.
+// 3 picture choices, 96 px targets, no drag kinds; rounds of 5 (Pre-K) and 6 (K). New words behind PREK_W1 (on: the owner approved them
+// 2026-12-06, PREK-WORDS-ON), preview ?prekwords=1.
 run('Pre-K and K for non-readers PREK-LESSON',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),w=rd('js/39x-prekw.js');
-  // 1. the flag and its words: off, in the lazy part hints (with the code and its CSS), every use behind PREK_W1
-  if(!/^var PREK_W1 = false;/m.test(w))p.push('PREK_W1 should be off (var PREK_W1 = false; in 39x-prekw.js) until the owner approves the words');
+  // 1. the flag and its words: owner decision 2026-12-06 (Pre-K/K words approved): on; in the lazy part hints (with the code and its CSS),
+  //    every use still behind PREK_W1
+  if(!/^var PREK_W1 = true; \/\/ owner approved 2026-12-06/m.test(w))p.push('PREK_W1 should be on: the owner approved the words 2026-12-06');
   for(const f of ['39x-prekw.js','39y-prek.js','39x-prek.css'])if(partOf(f)!=='hints')p.push(f+' should be in the lazy part hints, is in '+(partOf(f)||'index.html'));
   if(!/learnW1Preview\(location, typeof PLAY != 'undefined' && PLAY\.on, 'prekwords'\)\) PREK_W1 = true;/.test(w))p.push('the preview ?prekwords=1 (learnW1Preview) is missing');
   for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&n!=='39x-prekw.js'))
@@ -28530,7 +28536,7 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
     // the preview: localhost, 127.0.0.1, *.vercel.app only, never in the Play app; not turned on by the other previews
     if(!learnW1Preview(L('localhost','?prekwords=1'),false,'prekwords')||!learnW1Preview(L('127.0.0.1','?prekwords=1'),false,'prekwords')||!learnW1Preview(L('x-y.vercel.app','?a=1&prekwords=1'),false,'prekwords'))bad.push('?prekwords=1 should preview the words on localhost and *.vercel.app');
     if(learnW1Preview(L('app.whistlestoplearning.com','?prekwords=1'),false,'prekwords')||learnW1Preview(L('localhost','?prekwords=1'),true,'prekwords')||learnW1Preview(L('example.com','?prekwords=1'),false,'prekwords')||learnW1Preview(L('localhost','?learnwords2=1'),false,'prekwords'))bad.push('?prekwords=1 must not turn the words on in the Play app, on app.whistlestoplearning.com, or from another preview');
-    if(PREK_W1!==false)bad.push('PREK_W1 is on in the tests');
+    if(PREK_W1!==true)bad.push('PREK_W1 should be on in the tests'); // owner decision 2026-12-06 (Pre-K/K words approved)
     // the lessons of each grade (their stop's world)
     const of=g=>Object.keys(LESSONS).filter(id=>{for(const pp in NODES){const n=NODES[pp].find(x=>nid(x)===id);if(n)return PATHS[pp].worlds[n.wi].g===g}return false});
     const pk=of(-1),kk=of(0),DRAG=/^(sort|mark|line|order|multi|spell|match|num|build)$/;
@@ -28584,10 +28590,12 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
           if(q.kind=='choice'&&!q.choices.some(c=>String(c.v)===String(q.ans)))bad.push(nid(nd)+': the answer is not a choice');}});
       note[g<0?'pq':'kq']=n}
     G=null;
-    // 7. the words with PREK_W1 off: the old ones; on: the new ones
+    // 7. the words with PREK_W1 on: the new ones; off (for a moment): the old ones. Owner decision 2026-12-06 (Pre-K/K words approved): the
+    //    flag is on, so the off check turns it off and back
     const stp={pk:-1};
-    if(LESSONS.syl1.t!=='Clap the Syllables'||LS.pips(stp).map(x=>x[2]).join()!=='Name it,Together,Show')bad.push('PREK_W1 off: the old words should show');
-    PREK_W1=true;if(LESSONS.syl1.t!==PKW.clap||LS.pips(stp).map(x=>x[2]).join()!=='Watch,Together,Your turn')bad.push('PREK_W1 on: the new words should show');PREK_W1=false;
+    if(LESSONS.syl1.t!==PKW.clap||LS.pips(stp).map(x=>x[2]).join()!=='Watch,Together,Your turn')bad.push('PREK_W1 on: the new words should show');
+    PREK_W1=false;try{if(LESSONS.syl1.t!=='Clap the Syllables'||LS.pips(stp).map(x=>x[2]).join()!=='Name it,Together,Show')bad.push('PREK_W1 off: the old words should show')}finally{PREK_W1=true}
+    if(LS.pips({pk:0}).map(x=>x[2]).join()!==LS_PIPS.map(x=>x[2]).join())bad.push('K and up: the six steps keep their names');
     S.grade=g0;
     return{bad,note:Object.entries(note).map(([k,v])=>k+': '+v)};
   };

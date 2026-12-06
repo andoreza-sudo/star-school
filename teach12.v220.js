@@ -596,7 +596,7 @@ lsDraft('coins5', lsChangeStop('coins5', 'Making Change'));
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1516 lines. */
+   one speaker. Keys are esKey(text). 1517 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -1636,6 +1636,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Tap the true facts.":"d12234b80211",
 "Tap their number.":"1c913b78f8cc",
 "Tap what comes after each.":"829bc87482e2",
+"Tap where the bear should go.":"b6b8a931a748",
 "Telling ends with a period.":"7921c9c30a1f",
 "Ten counters are in the frame.":"b6186ed0b47c",
 "Ten more or ten less changes the tens digit.":"12c690c92bca",
