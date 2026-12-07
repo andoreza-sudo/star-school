@@ -88,7 +88,7 @@ const XG_DECO = {
   },
   // fireworks over the fair: three bursts of light and the sparks falling
   fireworks() {
-    const burst = (x, y, r, h) => {
+    const pop3 = (x, y, r, h) => {
       let d = '', e = '';
       for (let k = 0; k < 12; k++) {
         const a = k * Math.PI / 6, c = Math.cos(a), sn = Math.sin(a);
@@ -97,7 +97,7 @@ const XG_DECO = {
       }
       return ghL(d, h, 2.4) + ghL(e, h + '1', 3.4) + ghC(x, y, r * .2, 'w', .9);
     };
-    return burst(-22, -70, 18, 'p') + burst(20, -78, 15, 'y') + burst(2, -46, 12, 'c') + ghL('M-22 -46V-6M20 -58V-8', 'e3', 1, .5) +
+    return pop3(-22, -70, 18, 'p') + pop3(20, -78, 15, 'y') + pop3(2, -46, 12, 'c') + ghL('M-22 -46V-6M20 -58V-8', 'e3', 1, .5) +
       ghR(-24, -8, 4, 8, 1, 'r') + ghR(18, -10, 4, 10, 1, 'b') + ghShad(-2, 1, 28, 2.4);
   },
 };

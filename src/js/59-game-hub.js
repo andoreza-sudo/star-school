@@ -222,6 +222,7 @@ const GH = {
    <ul>${earn.map(([i, t, v]) => `<li>${R_(i)}<span>${esc(t)}</span><b>${esc(v)}</b></li>`).join('')}</ul>
    <p>Replaying a stop you already mastered, or the same stop over and over, earns less.</p></section></div></div>`);
     NAV.bar('games');
+    if (typeof XG != 'undefined') XG.hubAdd(); // HERO-XGAME: today's challenges and the book (part xgame)
     if (!on) nrSay(ptWhyNot(), '.gh-room', 600); // AUDIO-12: with no game time, a non-reader hears why (the line under the ticket; 12-speech.js)
     $('#back').onclick = () => home();
     if ($('#learn')) $('#learn').onclick = () => home();
@@ -327,7 +328,7 @@ const GH = {
       ghP(land('M0 146Q70 132 150 142T300 138T450 144T600 138T750 144T900 140T960 142V180H0Z'), 'g2') +
       ghP(land('M0 150Q70 136 150 146T300 142T450 148T600 142T750 148T900 144T960 146V180H0Z'), 'g') +
       ghL(land('M0 150Q70 136 150 146T300 142T450 148T600 142T750 148T900 144T960 146'), 'g1', 2.4, .9) + ghL(tufts, 'g2', 1.6, .8) +
-      ghTree(962, 160, 1.2) + stall(248, 'b') + stall(740, 'g') + wheel + tent + balloons + ghL(str, 'e3', 1.4) + flags + '</svg>';
+      ghTree(962, 160, 1.2) + stall(248, 'b') + stall(740, 'g') + wheel + tent + balloons + ghL(str, 'e3', 1.4) + flags + (typeof XG != 'undefined' ? XG.fairSVG() : '') + '</svg>';
   },
 
   // the game-time ticket (300 x 104): an orange ticket with a star stub and a cream face for the time (grey when there is none)

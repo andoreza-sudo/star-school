@@ -1,5 +1,6 @@
 /* ---------- HERO-XGAME (owner ask 2026-12-07: cross-game features): prizes earned by skill, daily challenges, the collection book ----------
    Its own lazy part, xgame (tools/build.py PARTS; GAME_PARTS loads it last, with the Game Room), so start-up carries none of it.
+   The Game Room calls it behind typeof (59-game-hub.js): GH.hub() then XG.hubAdd(), GH.scene() adds XG.fairSVG().
    Everything lives in the Game Room: under the game-time ticket a strip with today's challenges and the way into the book.
    1. Prizes (XG_FAIR, the stamps): unlocked by the stars the six games give for SKILL (each game's own stars by skill: Hill Climb's
       stages, Sky Hop's courses, Block Builder's challenges, Star Rally's tracks, Snack Stand's places, Art Challenge's levels). Stars
@@ -216,7 +217,8 @@ const XG = {
       `<div class="xg-tiles n${d ? d.c.length : 0}">${tiles}${gift}</div></div>${book}</section>`;
   },
   // called after GH.hub() has drawn: the strip goes under the line about game time; the moments follow
-  hubAdd() {
+  hubAdd() { try { XG.hubAdd1(); } catch (e) { try { logErr('xgame hub: ' + e.message); } catch (e2) {} } },
+  hubAdd1() {
     const why = typeof document != 'undefined' && document.querySelector ? document.querySelector('.gh-why') : null;
     if (!why || !why.insertAdjacentHTML) return;
     why.insertAdjacentHTML('afterend', XG.stripHTML());
@@ -257,7 +259,8 @@ const XG = {
   },
   // the decorations the child has opened, in the fair (GH.scene's frame)
   fairSVG() {
-    const pr = xgPrizes(xgAll());
+    let pr = [];
+    try { pr = xgPrizes(xgAll()); } catch (e) {}
     return pr.filter(p => p.k == 'fair' && p.open).map(p => { const [x, y, s] = XG_DECO_AT[p.d]; return `<g transform="translate(${x} ${y}) scale(${s})">${XG_DECO[p.d]()}</g>`; }).join('');
   },
 
@@ -327,11 +330,3 @@ const XG = {
       `<section class="xg-sec"><h2>${ico('calendar', 26)}<span>${esc(w ? XG_WT.today : 'Today')}</span></h2><div class="xg-tiles n${d ? d.c.length : 0}">${tiles}</div></section>`;
   },
 };
-
-/* ---- hook into the Game Room (games part, loaded before this one): the strip after the hub draws, the decorations in its fair ---- */
-if (typeof GH != 'undefined' && !GH.xg) {
-  GH.xg = 1;
-  const hub0 = GH.hub, scene0 = GH.scene;
-  GH.hub = function () { const r = hub0.apply(this, arguments); try { XG.hubAdd(); } catch (e) { try { logErr('xgame hub: ' + e.message); } catch (e2) {} } return r; };
-  GH.scene = function () { const s = scene0.apply(this, arguments); let f = ''; try { f = XG.fairSVG(); } catch (e) {} return f ? s.replace(/<\/svg>$/, f + '</svg>') : s; };
-}
