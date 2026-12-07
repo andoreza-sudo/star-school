@@ -50,8 +50,8 @@ const LSW4 = {
   "spell1": {"idea":"Listen to each sound. Write a letter for each one.","beats":{"remember":["Do you remember this? Listen for the first sound."],"explore":["Listen: {word}. Build it with the tiles any way you think."],"name":["Look at {word}.","Every sound you hear got its letter.","Listen to each sound. Write a letter for each one."],"together":["Listen to {word}. Build it with me.","Listen to {word}. Which word is right?","Listen to {word}. Say each sound as you build."],"check":["My turn. Check me!","I wrote {ans}. Am I right?"],"show":["The candy shop needs name tags. Build each word I say!"]},"reasons":{"first":["Oops. I wrote the first sound wrong."],"last":["Oops. I wrote the last sound wrong."],"mid":["Oops. I wrote the middle sound wrong."]},"home":"Say \"map\" and ask {name} to write it."},
   "spell2": {"idea":"In a blend we hear both letters. Write both of them.","beats":{"remember":["Do you remember this? Listen to the first sound."],"explore":["Listen: {word}. Build it with the tiles any way you think."],"name":["Look at {word}.","Both letters of {letter} are there.","In a blend we hear both letters. Write both."],"together":["Listen to {word}. Build it with me.","Listen to {word}. Which word is right?","Listen to {word}. Say both blend letters as you build."],"check":["My turn. Check me!","I wrote {ans}. Am I right?"],"show":["The sea animals need name tags. Build each word I say!"]},"reasons":{"blend":["Oops. I left out a letter of the blend."],"mid":["Oops. I wrote the middle sound wrong."]},"home":"Say \"frog\" and ask {name} to write it."},
   "spell3": {"idea":"Some sounds need more letters: a quiet e, or a vowel team.","beats":{"remember":["Do you remember this? Listen for the first sound."],"explore":["Listen: {word}. Build it with the tiles any way you think."],"name":["Look at {letter} in {word}.","Some letters we do not hear. They still go in.","The letters we do not hear go in too."],"together":["Listen to {word}. Build it with me.","Listen to {word}. Which word is right?","Listen to {word}. Do not forget the quiet letters."],"check":["My turn. Check me!","I wrote {ans}. Am I right?"],"show":["The space station needs labels. Build each word I say!"]},"reasons":{"silent":["Oops. I forgot the quiet e at the end."],"team":["Oops. I wrote only one letter of the vowel team."],"mid":["Oops. I wrote the wrong vowel."]},"home":"Say \"kite\" and ask {name} to write it."},
-  "syl1": {"idea":"Words have parts. Clap once for each part.","beats":{"remember":["Do you remember this? Count with me."],"explore":["Let's sort the pictures. Clap once for each part."],"name":["Listen. Ba, na, na. Clap with me!","Clap once for each part.","Words have parts. Clap once for each part."],"together":["Clap each word. Then put it in its bin.","Say the word and clap with me.","Say it slowly. Clap each part."],"check":["My turn. Check me!","I clap {ans}. Am I right?"],"show":["The beach needs signs. Clap and pick the right one!"]},"reasons":{"clap":["Oops. I clapped wrong. Clap once for each part."]},"home":"Ask {name}: \"Can you clap the parts in banana?\""},
-  "syl2": {"idea":"Words have parts. Clap once for each part you say.","beats":{"remember":["Do you remember this? Clap the parts of the word."],"explore":["{word}! Say it slowly and clap each part."],"name":["{word} has {n} parts.","We clapped once for each part.","Words have parts. Clap once for each part."],"together":["Clap {word} with me. Tap Clap for each part.","Say {word} slowly. Count your claps.","Read {word} and say it. Count the claps."],"check":["My turn. Check me!","I clap {ans}. Am I right?"],"show":["The candy shop has a clapping game. Clap each word!"]},"reasons":{"clap":["Oops. I clapped one too many or too few."]},"home":"Ask {name} to clap \"butterfly\". How many claps?"},
+  "syl1": {"idea":"Words have syllables. Clap once for each syllable.","beats":{"remember":["Do you remember this? Count with me."],"explore":["Let's sort the pictures. Clap once for each syllable."],"name":["Listen. Ba, na, na. Clap with me!","Clap once for each syllable.","Words have syllables. Clap once for each syllable."],"together":["Clap each word. Then put it in its bin.","Say the word and clap with me.","Say it slowly. Clap each syllable."],"check":["My turn. Check me!","I clap {ans}. Am I right?"],"show":["The beach needs signs. Clap and pick the right one!"]},"reasons":{"clap":["Oops. I clapped wrong. Clap once for each syllable."]},"home":"Ask {name}: \"Can you clap the syllables in banana?\""},
+  "syl2": {"idea":"Words have syllables. Clap once for each syllable you say.","beats":{"remember":["Do you remember this? Clap the syllables of the word."],"explore":["{word}! Say it slowly and clap each syllable."],"name":["{word} has {n} syllables.","We clapped once for each syllable.","Words have syllables. Clap once for each syllable."],"together":["Clap {word} with me. Tap Clap for each syllable.","Say {word} slowly. Count your claps.","Read {word} and say it. Count the claps."],"check":["My turn. Check me!","I clap {ans}. Am I right?"],"show":["The candy shop has a clapping game. Clap each word!"]},"reasons":{"clap":["Oops. I clapped one too many or too few."]},"home":"Ask {name} to clap \"butterfly\". How many claps?"},
   "vocab1": {"idea":"Opposites are as different as can be: hot and cold.","beats":{"remember":["Do you remember this word? Tap it."],"explore":["Match each word to its opposite."],"name":["{a} and {b} are opposites.","They are as different as can be."],"together":["Match each word to its opposite.","Listen to {word}. What is its opposite?","Read the word. Then find its opposite."],"check":["My turn. Check me!","I think the opposite of {word} is {ans}."],"show":["The reef shop needs labels. Find each opposite!"]},"reasons":{"oppSame":["Oops. That means about the same, not the opposite."]},"home":"Ask {name} for the opposite of \"up\"."},
   "vocab2": {"idea":"Some words mean almost the same: big and huge.","beats":{"remember":["Do you remember this word? Tap it."],"explore":["Match each word to one that means the same."],"name":["{a} and {b} mean almost the same.","They are synonyms!","Some words mean almost the same."],"together":["Match each word to one that means the same.","Listen to {word}. Which word means the same?","Read the word. Which one means the same?"],"check":["My turn. Check me!","I think {ans} means the same as {word}."],"show":["The toy shop needs labels. Find each word that means the same!"]},"reasons":{"synOpp":["Oops. I picked the opposite, not the same."]},"home":"Ask {name} for another word for \"happy\"."},
 };
@@ -83,7 +83,7 @@ Object.assign(BUGS, {
   fewer: {d: 'picks the group with fewer as the one with more', say: 'Match them up. More has some left over.'},
   alike: {d: 'picks one that is the same as the others', say: 'Find the one that does not match the rest.'},
   rep: {d: 'says the last thing again instead of what comes next', say: 'Say the pattern out loud. What comes next?'},
-  clap: {d: 'claps one beat too many or too few', say: 'Clap once for each part you say.'},
+  clap: {d: 'claps one beat too many or too few', say: 'Clap once for each syllable you say.'},
   abc: {d: 'picks the letter before instead of the letter after', say: 'Sing the ABC song. Which letter comes after?'},
   size: {d: 'picks the small one when asked for the big one (or the other way)', say: 'Look how tall each one is.'},
 });
@@ -669,12 +669,12 @@ function ls4Clap(id, t, o) {
     // PREK-LESSON: stage 0 is the Clap button of Count the Claps (K2MM.clap, 52q-bench5r.js) with its words; Explore keeps the sort (sortQ)
     if (st == 0) { const [w, , n] = ls4Pick(r, W());
       return ls4Q(D, 0, {kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, vsay: v => `${v} ${+v == 1 ? 'time' : 'times'}`, sl: {}, bug: {clap: [n - 1, n + 1].filter(v => v >= 1 && v <= 3)}, tl: 1,
-        hint: {k: 'text', s: `Say ${w} slowly and clap each part.`}, html: `<div class="emo">${ls4Pic(w)}</div>`, say: `${w}. Clap once for each part.`, label: `${id} clap ${w}`}); }
+        hint: {k: 'text', s: `Say ${w} slowly and clap each syllable.`}, html: `<div class="emo">${ls4Pic(w)}</div>`, say: `${w}. Clap once for each syllable.`, label: `${id} clap ${w}`}); }
     return q2(st, r);
   };
   const sortQ = r => { const one = ls4Shuf(r, W().filter(x => x[2] == 1)).slice(0, 2), two = ls4Shuf(r, W().filter(x => x[2] == 2)).slice(0, 2), items = ls4Shuf(r, one.map(x => ls4Chip(x[0], '1')).concat(two.map(x => ls4Chip(x[0], '2'))));
       return ls4Sort(D, 0, [{v: '1', l: clp(1).l, h: true, al: 'one clap'}, {v: '2', l: clp(2).l, h: true, al: 'two claps'}], items, {sl: {}, names: ls4Names(items), say: 'Clap each word. One clap or two?',
-        html: lsAsk('One clap or two?'), hint: {k: 'text', s: 'Say it and clap each part.'}, label: `${id} sort`}); };
+        html: lsAsk('One clap or two?'), hint: {k: 'text', s: 'Say it and clap each syllable.'}, label: `${id} sort`}); };
   const q2 = (st, r) => {
     if (st == 3) { const n = lsRi(r, 1, 3), w = ls4Pick(r, W().filter(x => x[2] == n)), ot = [1, 2, 3].filter(x => x !== n).map(m => ls4Pick(r, W().filter(x => x[2] == m)));
       const all = ls4Shuf(r, [w].concat(ot));
@@ -683,7 +683,7 @@ function ls4Clap(id, t, o) {
         hint: {k: 'text', s: 'Clap each one as you say it.'}, label: `${id} which ${n}`}); }
     const x = ls4Pick(r, W()), n = x[2];
     return ls4Q(D, st, {kind: 'choice', cls: 'syms clps', ans: n, choices: sylChoices(3), sl: {}, bug: {clap: [n - 1, n + 1].filter(v => v >= 1 && v <= 3)}, html: `<div class="emo">${ls4Pic(x[0])}</div>`,
-      say: `${x[0]}. How many claps in ${x[0]}?`, hint: {k: 'text', s: `Say ${x[0]} slowly and clap each part.`}, label: `${id} claps ${x[0]}`});
+      say: `${x[0]}. How many claps in ${x[0]}?`, hint: {k: 'text', s: `Say ${x[0]} slowly and clap each syllable.`}, label: `${id} claps ${x[0]}`});
   };
   D.exp = r => { const q = sortQ(r); return {q, names: q.names, nudge: 'Tap a picture to hear it. Clap it. Then tap its bin.', react: () => ({ctx: {}, lines: ['You clapped them all!']})}; };
   D.name = () => ({html: `<div class="emo">${ls4Pic('banana')}</div><div class="ls4-claps clp">${clp(3).l}</div>`, sl: {}});
@@ -706,7 +706,7 @@ lsDraft4('sort2', ls4Size('sort2', 'Big and Small', {idea: 'Look at how much roo
 lsDraft4('abc1', ls4Abc('abc1', 'Big Letters', true, {first: 1, idea: 'Every letter has a name and a sound.', fb: '{a} and {b} start with {letter}.', home: 'Ask {name} to find a big letter M on a sign or a box.'}));
 lsDraft4('abc2', ls4Abc('abc2', 'Little Letters', false, {idea: 'Little letters have the same names. Some face a different way.', fb: '{a} and {b} start with {letter}.', home: 'Ask {name} to find a little b and a little d. Which way do they face?'}));
 lsDraft4('abc3', ls4Match('abc3', 'Match Big & Little', {idea: 'Every big letter has a little partner.', fb: null, home: 'Ask {name} to find a big letter and its little partner in a book.'}));
-lsDraft4('syl1', ls4Clap('syl1', 'Clap the Syllables', {idea: 'Words have parts. Clap once for each part.', fb: null, home: 'Ask {name} to clap their own name, one clap for each part.'}));
+lsDraft4('syl1', ls4Clap('syl1', 'Clap the Syllables', {idea: 'Words have syllables. Clap once for each syllable.', fb: null, home: 'Ask {name} to clap their own name, one clap for each syllable.'}));
 // PREK-LESSON: the new title waits for PREK_W1 (39x-prekw.js, part hints)
 if (LESSONS.syl1) Object.defineProperty(LESSONS.syl1, 't', {get: () => (typeof PREK_W1 != 'undefined' && PREK_W1 ? PKW.clap : 'Clap the Syllables'), configurable: true, enumerable: true});
 lsDraft4('abc4', ls4Order('abc4', 'ABC Order', {idea: 'Every letter has its own place in the ABC.', fb: null, home: 'Ask {name} to sing the ABC and stop at the letter after D.'}));
@@ -884,7 +884,7 @@ K2MM.clap = {
     + `<button class="mmb" data-i="0" data-d="-1" aria-label="Take back a clap">${ico('undo', 26)}</button></div>`,
   of: (q, v) => [+v],
   fits: (q, v) => /^\d$/.test(String(v)) && +v >= 1 && +v <= 6,
-  miss: (q, s) => (s[0] > q.m.n ? 'Too many claps. Say it slowly again.' : 'Not yet. Say it slowly. Clap each part.'),
+  miss: (q, s) => (s[0] > q.m.n ? 'Too many claps. Say it slowly again.' : 'Not yet. Say it slowly. Clap each syllable.'),
 };
 // the sentence fixer: m {w: the words, lower case; ask: 1 an asking sentence}; state [capital 0 | 1, end mark 0 none | 1 . | 2 ?]; value cap*10+mark
 const ls5FixB = (i, d, al, t) => `<button class="mmb ls5-fb" data-i="${i}" data-d="${d}" aria-label="${al}">${t}</button>`;
@@ -1043,18 +1043,18 @@ function ls5Claps(id, t, g, o) {
   const P = () => SYLP.filter(x => ART[x[0]]), Wd = r => { const n = lsRi(r, 1, 4); return [ls4Pick(r, SYLW[n - 1].filter(w => !ksBad(w, true))), n]; };
   const bugOf = n => ({clap: [n - 1, n + 1].filter(v => v >= 1 && v <= 6)});
   const clapQ = (st, w, n, html, say, o2) => ls4Q(D, st, Object.assign({kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, vsay: v => `${v} ${+v == 1 ? 'time' : 'times'}`, sl: {word: w}, bug: bugOf(n),
-    hint: {k: 'text', s: `Say ${w} slowly. Clap each part.`}, html, say, label: `${id} clap ${w}`}, o2));
+    hint: {k: 'text', s: `Say ${w} slowly. Clap each syllable.`}, html, say, label: `${id} clap ${w}`}, o2));
   D.q = (st, r) => {
-    if (st == 0) { const [w, , n] = ls4Pick(r, P()); return clapQ(0, w, n, `<div class="emo">${ls4Pic(w)}</div>`, `${w}. Clap once for each part.`); }
+    if (st == 0) { const [w, , n] = ls4Pick(r, P()); return clapQ(0, w, n, `<div class="emo">${ls4Pic(w)}</div>`, `${w}. Clap once for each syllable.`); }
     if (st == 3) { const [w, n] = Wd(r); return clapQ(2, w, n, `<div class="ls4-word">${esc(w)}</div>`, `${w}. Clap it, then check.`, {label: `${id} clap ${w} show`}); }
     const [w, n] = st == 1 ? (x => [x[0], x[2]])(ls4Pick(r, P())) : Wd(r), k = st == 1 ? 3 : 4;
     return ls4Q(D, st, {kind: 'choice', cls: k == 4 ? 'syms sym4 clps' : 'syms clps', ans: n, choices: sylChoices(k), sl: {word: w}, bug: bugOf(n),
       html: st == 1 ? `<div class="emo">${ls4Pic(w)}</div>` : `<div class="ls4-word">${esc(w)}</div>`, say: `${w}. How many claps?`,
-      hint: {k: 'text', s: `Say ${w} slowly. Clap each part.`}, label: `${id} claps ${w}`});
+      hint: {k: 'text', s: `Say ${w} slowly. Clap each syllable.`}, label: `${id} claps ${w}`});
   };
   D.exp = r => {
     const [w, , n] = ls4Pick(r, P().filter(x => x[2] >= 2));
-    return {q: clapQ(0, w, n, `<div class="emo">${ls4Pic(w)}</div>`, `${w}! Clap it with me.`, {label: `${id} try ${w}`}), nudge: 'Not yet. Say it slowly. Clap each part.',
+    return {q: clapQ(0, w, n, `<div class="emo">${ls4Pic(w)}</div>`, `${w}! Clap it with me.`, {label: `${id} try ${w}`}), nudge: 'Not yet. Say it slowly. Clap each syllable.',
       react: () => ({ctx: {word: w, n}, lines: [`${w} has ${n} claps!`]})};
   };
   D.name = c => {
@@ -1064,7 +1064,7 @@ function ls5Claps(id, t, g, o) {
   D.fix = q => q;
   D.warm = r => { const [w, , n] = ls4Pick(r, P());
     return ls4Q(D, 0, {kind: 'choice', cls: 'syms clps', ans: n, choices: sylChoices(3), sl: {}, html: `<div class="emo">${ls4Pic(w)}</div>`, say: `${w}. How many claps?`,
-      hint: {k: 'text', s: 'Clap each part as you say it.'}, label: `warm claps ${w}`}); };
+      hint: {k: 'text', s: 'Clap each syllable as you say it.'}, label: `warm claps ${w}`}); };
   return D;
 }
 
@@ -1401,7 +1401,7 @@ lsDraft4('rhyme2', ls5Rhyme('rhyme2', 'Rhyme & Read', 1, true, {idea: 'Words tha
   home: 'Ask {name} to read "dog" and "frog" and say why they rhyme.'}));
 lsDraft4('comp1', ls5Story('comp1', 'Story Time', 1, false, {idea: 'A story tells who, what and where. Listen for each one.', fb: 'The {a} is who. The {b} is what.',
   home: 'Ask {name}: "Who was in a story you heard today?"'}));
-lsDraft4('syl2', ls5Claps('syl2', 'Count the Claps', 1, {idea: 'Words have parts. Clap once for each part you say.', fb: '{word} has {n} parts. One clap for each part.',
+lsDraft4('syl2', ls5Claps('syl2', 'Count the Claps', 1, {idea: 'Words have syllables. Clap once for each syllable you say.', fb: '{word} has {n} syllables. One clap for each syllable.',
   home: 'Ask {name} to clap "butterfly". How many claps?'}));
 lsDraft4('spell1', ls5Spell('spell1', 'Spell Short Words', 1, LS4W.cvc, 'mid', ['mid', 'last', 'first'], {what: 'writing short words of three sounds (c-a-t), one letter for each sound', idea: 'Listen to each sound. Write a letter for each one.',
   fb: 'Every sound in {word} gets its letter.', home: 'Say "map" and ask {name} to write it.'}));
