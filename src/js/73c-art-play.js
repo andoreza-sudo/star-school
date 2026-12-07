@@ -401,7 +401,8 @@ ACH.check = () => {
   st.phase = 'end'; ACH.clear(); gtStop();
   const L = st.L, sc = achScore(L, st.P), bits = achRate(sc, st.peeks), r = achS(), rec = r.g[L.gv], pct = Math.round(sc.s * 100);
   const first = !(rec.s[L.lv] & 1) && !!(bits & 1), newBest = pct > rec.b[L.lv];
-  rec.s[L.lv] |= bits; rec.b[L.lv] = Math.max(rec.b[L.lv], pct);
+  rec.s[L.lv] |= bits; if (typeof xgRun == 'function') xgRun('art', bits); // HERO-XGAME: daily challenges
+  rec.b[L.lv] = Math.max(rec.b[L.lv], pct);
   achAsNote(r, L.gv + ':' + L.lv, bits);
   save();
   st.sc = sc; st.bits = bits; for (let i = 0; i < st.P.length; i++) if (L.giv[i]) st.P[i] = L.T[i];

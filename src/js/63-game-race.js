@@ -3403,6 +3403,7 @@ function rlFinish() {
     if (st.np) {
       r.sk = rlObj(r.sk);
       r.sk[tid] = rlNum(r.sk[tid], 0, 7) | bits;
+      if (typeof xgRun == 'function') xgRun('rally', bits); // HERO-XGAME: daily challenges
       r.stars[tid] = Math.max(r.stars[tid] || 0, rlBits(r.sk[tid]));
       rlAsNote(r, st);
       const b = st.rec && st.rec.best;

@@ -4705,6 +4705,7 @@ function bbcWin(K, r) {
   const L = K.L, id = L.id, b = bbcS(), bits = bbcRate(r, K.par), old = bbcBits(id), before = [0, 1, 2, 3].map(bbcGOpen), first = (BB && BB.chp && BB.chp.tests) == 1;
   const nb = old | bits, cx = b.cx = b.cx || {}, cb = b.cb = b.cb || {}, bk = L.gv ? id + '~' + L.gv : id, best0 = cb[bk] || 0;
   cx[id] = nb;
+  if (typeof xgRun == 'function') xgRun('blocks', bits); // HERO-XGAME: daily challenges
   if (!best0 || r.n < best0) cb[bk] = r.n;
   bbcAsNote(id, true, first);
   const coins = Math.max(0, bbcBitsN(nb) - bbcBitsN(old)) * 3 + 1;

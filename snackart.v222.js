@@ -1305,6 +1305,7 @@ function snAsNote(r, st) {
 function snPlayDone(r, st) {
   const bits = snRate(st), pid = st.place, stars = snBits(bits);
   r.sk[pid] = (r.sk[pid] || 0) | bits;
+  if (!st.np.fail && typeof xgRun == 'function') xgRun('snack', bits); // HERO-XGAME: daily challenges
   r.stars[pid] = Math.max(snNum(r.stars[pid], 0, 3), snBits(r.sk[pid]));
   const best = !st.np.fail && st.coins > (r.bd[pid] || 0) && !!r.bd[pid];
   if (!st.np.fail) r.bd[pid] = Math.max(r.bd[pid] || 0, st.coins);
