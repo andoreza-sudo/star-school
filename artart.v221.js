@@ -349,9 +349,10 @@ const AART = (() => {
      number pictures, mandalas, windows, animals, then the packs still shut: one page of shelves), Pixel Art (pixel pictures and
      Block Paint), Neon; My gallery beside them. Every word is one the old tabs and headings already had (artMenuHTML and
      classicHTML in 70-art.js, which stay as they were: AART.m3 = false brings the old menu back). ---- */
-  // HERO-ART-PLAY: Challenge (73c-art-play.js, ACH), the fourth mode, when that file is in the part
-  A.TABS = [['packs', 'Pictures'], ['pixel', 'Pixel Art'], ['neon', 'Neon'], ['play', 'Challenge'], ['gallery', 'My gallery']];
+    A.TABS = [['packs', 'Pictures'], ['pixel', 'Pixel Art'], ['neon', 'Neon'], ['gallery', 'My gallery']];
   const hasPlay = () => typeof ACH != 'undefined';
+  // HERO-ART-PLAY: the Challenge mode before My gallery when 73c-art-play.js is in (its word only with ART_W2; else its picture)
+  const tabs = () => (hasPlay() ? A.TABS.slice(0, 3).concat([['play', achW('mode')]], A.TABS.slice(3)) : A.TABS);
   A.tab = t => (t == 'pixel' || t == 'paint' ? 'pixel' : t == 'neon' || t == 'gallery' ? t : t == 'play' && hasPlay() ? 'play' : 'packs');
   // the big picture on a mode's button
   const modeArt = k => {
@@ -389,8 +390,8 @@ const AART = (() => {
         sec('paint', artIco('paint', 30), 'Block Paint', neu('paint', 'New Drawing', 'Paint anything you want, block by block', 'free') +
           (cs.art.length ? `<h3 class="cbdh">My Drawings</h3><div class="cbgrid">${cs.art.map((a, i) => `<button class="btn cbitem" data-art="${i}"><img src="${cbThumb(a.split(',').map(k => k || 'blanco'), true)}" alt=""><b>Drawing ${i + 1}</b></button>`).join('')}</div>` : '<p class="small" style="text-align:center">Your saved drawings show up here.</p>'));
     } else if (m == 'play') body = ACH.pathHTML();
-    } else body = inner(m);
-    return `<div class="tabs sttabs aa-modes" role="tablist">${A.TABS.filter(([k]) => k != 'play' || hasPlay()).map(([k, l]) => `<button class="btn tab aa-mode aa-m-${k} ${k == m ? 'on' : ''}" data-t="${k}" role="tab" aria-selected="${k == m}">${modeArt(k)}<span>${l}</span></button>`).join('')}</div><div class="scroll art-menu aa-menu">${body}</div>`;
+    else body = inner(m);
+    return `<div class="tabs sttabs aa-modes" role="tablist">${tabs().map(([k, l]) => `<button class="btn tab aa-mode aa-m-${k} ${k == m ? 'on' : ''}" data-t="${k}" role="tab" aria-selected="${k == m}"${k == 'play' ? ' aria-label="Challenge"' : ''}>${modeArt(k)}${l ? `<span>${l}</span>` : ''}</button>`).join('')}</div><div class="scroll art-menu aa-menu">${body}</div>`;
   };
 
   return A;
@@ -715,6 +716,7 @@ const AART = (() => {
    previews them on localhost, 127.0.0.1 or *.vercel.app only, never in the Play app (artW2Preview, as rlW2Preview). */
 var ART_W2 = false;
 const ART_W2T = {
+  mode: 'Challenge',
   look: 'Look closely!', now: 'Now paint it!',
   doMirror: 'Paint the other half like a mirror.', doMirror2: 'Paint the other corners like a mirror.',
   doCoord: 'Paint each square on the list.', doCoordM: 'Remember the list, then paint the squares.',
@@ -751,11 +753,11 @@ const achAsBase = g => { g = g == null ? 0 : +g; return g <= 2 ? 3 : g == 3 ? 1 
    look first (fixed difficulty); the looks after them are set harder still. ---- */
 const ACH_LV = [
   [ // gv 0: Pre-K and K (3 wide, every square 96 px or more, pictures only, taps only; mirrors top to bottom, like a pond)
-    { k: 'count', w: 3, h: 3, n: 5, ct: [2] }, { k: 'mirror', ax: 'h', w: 3, h: 4, n: 4, ch: 3, nc: 3 },
+    { k: 'count', w: 3, h: 3, n: 6, ct: [2] }, { k: 'mirror', ax: 'h', w: 3, h: 4, n: 4, ch: 3, nc: 3 },
     { k: 'copy', w: 3, h: 3, n: 3, ch: 2, nc: 2, m: 1 }, { k: 'count', w: 3, h: 3, n: 8, ct: [3, 2], m: 1 },
-    { k: 'mirror', ax: 'h', w: 3, h: 4, n: 4, ch: 2, nc: 2, m: 1 }, { k: 'copy', w: 3, h: 3, n: 4, ch: 3, nc: 3, m: 1 },
+    { k: 'mirror', ax: 'h', w: 3, h: 4, n: 5, ch: 3, nc: 3, m: 1 }, { k: 'copy', w: 3, h: 3, n: 4, ch: 3, nc: 3, m: 1 },
     { k: 'copy', w: 3, h: 4, n: 5, ch: 3, nc: 3, tw: 1, m: 1 }, { k: 'count', w: 3, h: 4, n: 11, ct: [4, 3, 2], m: 1 },
-    { k: 'mirror', ax: 'h', w: 3, h: 4, n: 5, ch: 3, nc: 3, m: 1 }, { k: 'copy', w: 3, h: 4, n: 6, ch: 4, nc: 4, tw: 1, m: 1 },
+    { k: 'mirror', ax: 'h', w: 3, h: 4, n: 6, ch: 4, nc: 3, m: 1 }, { k: 'copy', w: 3, h: 4, n: 6, ch: 4, nc: 4, tw: 1, m: 1 },
     { k: 'copy', w: 3, h: 4, n: 7, ch: 4, nc: 4, tw: 1, m: 1 }, { k: 'copy', w: 3, h: 4, n: 7, ch: 5, nc: 4, tw: 2, m: 1 },
   ],
   [ // gv 1: 1st and 2nd
@@ -787,7 +789,7 @@ const ACH_N = 12;
 /* the look (s): [grade band][help level][level], 0 without one. tools/art-bots.js --calib (young-child bot, 2000 seeds a level):
    near a line from about 95% to 55% for Pre-K to 2nd at Most help (3rd Little 88 to 48, 4th-6th none 85 to 42), each level at
    least 2 points under the one before where a look allows. */
-const ACH_VT = [[[0,0,2.2,2.8,2.1,3.8,6,5.6,3.3,8.5,7.6,11.8],[0,0,2.5,3.1,2.4,4.1,6,5.6,3.3,8.5,7.6,12.2],[0,0,2.5,3.2,2.4,4.1,6,6.9,3.3,8.5,9.6,15],[0,0,2.8,3.5,2.5,4.1,7.4,8.8,3.9,9.9,9.9,15.2]],[[0,0,3.4,3,2.9,7.4,8.6,7.5,4.7,7.7,7.8,10.6],[0,0,3.4,3,2.9,7.4,8.6,7.5,4.7,7.7,8,10.6],[0,0,3.4,3.5,2.9,7.4,10,7.5,6.1,8.2,8.6,10.6],[0,0,4,3.9,3.3,8.4,10,8.5,7.1,8.2,8.8,12.7]],[[0,0,0,3,2.6,3.6,4.3,3.4,5,5.7,4.6,6.3],[0,0,0,4.6,4,5.4,6.4,5.2,7.5,8.8,7.1,8.9],[0,0,0,5.6,4.6,5.5,6.1,5.4,7,8.1,6.6,8.2],[0,0,0,4.7,3.7,5.1,6.1,4.9,7,8.5,6.1,7.9]],[[0,0,0,0,2.1,4.8,3.5,3.2,5,4.1,4.8,6.1],[0,0,0,0,2.8,6.3,5.6,4.3,7.2,5.2,6.3,7.7],[0,0,0,0,3,5.8,5.7,4.5,7,5.5,6.7,7.8],[0,0,0,0,2.9,5.2,5.4,4,7.1,5,6.3,7.6]]];
+const ACH_VT = [[[0,0,2.2,2.8,4.3,3.8,6.2,5.8,4.4,8.7,7.6,11.8],[0,0,2.5,3.1,4.3,3.8,6.2,5.8,4.4,8.7,7.9,12.5],[0,0,2.5,3.2,4.3,4.3,6.2,7.1,4.4,8.7,9.7,15],[0,0,2.8,3.5,4.8,4.3,7.6,9,5.2,9.9,9.9,15.2]],[[0,0,3.4,3,2.9,7.4,8.6,7.5,4.7,7.7,7.8,10.6],[0,0,3.4,3,2.9,7.4,8.6,7.5,4.7,7.7,8,10.6],[0,0,3.4,3.5,2.9,7.4,10,7.5,6.1,8.2,8.6,10.6],[0,0,4,3.9,3.3,8.4,10,8.5,7.1,8.2,8.8,12.7]],[[0,0,0,3,2.6,3.6,4.3,3.4,5,5.7,4.6,6.3],[0,0,0,4.6,4,5.4,6.4,5.2,7.5,8.8,7.1,8.9],[0,0,0,5.6,4.6,5.5,6.1,5.4,7,8.1,6.6,8.2],[0,0,0,4.7,3.7,5.1,6.1,4.9,7,8.5,6.1,7.9]],[[0,0,0,0,2.1,4.8,3.5,3.2,5,4.1,4.8,6.1],[0,0,0,0,2.8,6.3,5.6,4.3,7.2,5.2,6.3,7.7],[0,0,0,0,3,5.8,5.7,4.5,7,5.5,6.7,7.8],[0,0,0,0,2.9,5.2,5.4,4,7.1,5,6.3,7.6]]];
 const ACH_COL = ['r', 'b', 'y', 'g', 'v', 'o']; // art roles (--a-r ...)
 const ACH_CN = ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'];
 const ACH_SH = ['sq', 'ci', 'tr', 'st'];

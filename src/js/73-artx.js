@@ -346,9 +346,10 @@ const AART = (() => {
      number pictures, mandalas, windows, animals, then the packs still shut: one page of shelves), Pixel Art (pixel pictures and
      Block Paint), Neon; My gallery beside them. Every word is one the old tabs and headings already had (artMenuHTML and
      classicHTML in 70-art.js, which stay as they were: AART.m3 = false brings the old menu back). ---- */
-  // HERO-ART-PLAY: Challenge (73c-art-play.js, ACH), the fourth mode, when that file is in the part
-  A.TABS = [['packs', 'Pictures'], ['pixel', 'Pixel Art'], ['neon', 'Neon'], ['play', 'Challenge'], ['gallery', 'My gallery']];
+    A.TABS = [['packs', 'Pictures'], ['pixel', 'Pixel Art'], ['neon', 'Neon'], ['gallery', 'My gallery']];
   const hasPlay = () => typeof ACH != 'undefined';
+  // HERO-ART-PLAY: the Challenge mode before My gallery when 73c-art-play.js is in (its word only with ART_W2; else its picture)
+  const tabs = () => (hasPlay() ? A.TABS.slice(0, 3).concat([['play', achW('mode')]], A.TABS.slice(3)) : A.TABS);
   A.tab = t => (t == 'pixel' || t == 'paint' ? 'pixel' : t == 'neon' || t == 'gallery' ? t : t == 'play' && hasPlay() ? 'play' : 'packs');
   // the big picture on a mode's button
   const modeArt = k => {
@@ -386,8 +387,8 @@ const AART = (() => {
         sec('paint', artIco('paint', 30), 'Block Paint', neu('paint', 'New Drawing', 'Paint anything you want, block by block', 'free') +
           (cs.art.length ? `<h3 class="cbdh">My Drawings</h3><div class="cbgrid">${cs.art.map((a, i) => `<button class="btn cbitem" data-art="${i}"><img src="${cbThumb(a.split(',').map(k => k || 'blanco'), true)}" alt=""><b>Drawing ${i + 1}</b></button>`).join('')}</div>` : '<p class="small" style="text-align:center">Your saved drawings show up here.</p>'));
     } else if (m == 'play') body = ACH.pathHTML();
-    } else body = inner(m);
-    return `<div class="tabs sttabs aa-modes" role="tablist">${A.TABS.filter(([k]) => k != 'play' || hasPlay()).map(([k, l]) => `<button class="btn tab aa-mode aa-m-${k} ${k == m ? 'on' : ''}" data-t="${k}" role="tab" aria-selected="${k == m}">${modeArt(k)}<span>${l}</span></button>`).join('')}</div><div class="scroll art-menu aa-menu">${body}</div>`;
+    else body = inner(m);
+    return `<div class="tabs sttabs aa-modes" role="tablist">${tabs().map(([k, l]) => `<button class="btn tab aa-mode aa-m-${k} ${k == m ? 'on' : ''}" data-t="${k}" role="tab" aria-selected="${k == m}"${k == 'play' ? ' aria-label="Challenge"' : ''}>${modeArt(k)}${l ? `<span>${l}</span>` : ''}</button>`).join('')}</div><div class="scroll art-menu aa-menu">${body}</div>`;
   };
 
   return A;

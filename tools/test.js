@@ -18807,7 +18807,8 @@ run('Art Studio art and feel HERO-ART',()=>{
   const oldWords=ART_TABS.map(t=>t[2]).concat(['Pictures','Pixel Art','Block Paint']);for(const t of AART.TABS)if(!oldWords.includes(t[1]))bad('a new word on a mode: '+t[1]);
   const M={packs:AART.menuHTML('packs'),pixel:AART.menuHTML('pixel'),neon:AART.menuHTML('neon'),gallery:AART.menuHTML('gallery')};
   for(const k in M){if(/undefined|NaN|\\[object /.test(M[k]))bad('menu '+k+' has undefined/NaN');if(/\\p{Extended_Pictographic}/u.test(M[k]))bad('emoji in menu '+k);
-    if((M[k].match(/class="btn tab aa-mode/g)||[]).length!==4||(M[k].match(/aria-selected="true"/g)||[]).length!==1)bad('menu '+k+': four mode buttons, one chosen')}
+    // owner decision 2026-12-07: Art gameplay: a fifth mode button, Challenge (HERO-ART-PLAY, 73c-art-play.js), beside the four
+    if((M[k].match(/class="btn tab aa-mode/g)||[]).length!==5||(M[k].match(/aria-selected="true"/g)||[]).length!==1)bad('menu '+k+': five mode buttons (Challenge too), one chosen')}
   const cnt=(h,re)=>(h.match(re)||[]).length;
   if(cnt(M.packs,/<section class="art-pack/g)!==ART_PACKS.length||cnt(M.packs,/data-sh="/g)!==SHAPES.length||!/id="newm"/.test(M.packs)||!/id="newg"/.test(M.packs)||cnt(M.packs,/data-k="p:/g)<Object.keys(POLYART).length||!/data-day=/.test(M.packs)||!/id="artgoal"/.test(M.packs))bad('Pictures: the goal, today, the packs, the number pictures, mandalas, windows and animals');
   if(M.packs.indexOf('art-pack shut')<M.packs.indexOf('id="aa-animal"'))bad('Pictures: packs still shut come last');
@@ -21564,6 +21565,84 @@ run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
     S.rally=JSON.parse(JSON.stringify(old));const before=rlStarsAll(S.rally),s2=rlS();
     if(rlStarsAll(s2)!==before||s2.best['meadow-0']!==60000||!s2.cups.sprout||JSON.stringify(s2.sk)!=='{"meadow-0":7}'||s2.asu!==3||s2.asf)bad.push('rlS: an old save keeps its stars and bests; bad new fields dropped ('+JSON.stringify([s2.sk,s2.asu,s2.asf])+')');
     S.rally={};const s3=rlS();if(s3.sk&&Object.keys(s3.sk).length||s3.asu||s3.asf)bad.push('a new save should have no new fields yet');
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:[...new Set(p)].slice(0,40),note:note.join('; ')};
+});
+
+// ---- HERO-ART-PLAY (owner decision 2026-12-07: Art gameplay: "All I got to do is hold down the gas... hop... copy in blocks.
+// Where's the gameplay? Why do I want to come back and play this again?"): src/js/73c-art-play.js (and src/css/49d-art-play.css) in
+// the artart part. Free colouring stays; Challenge, the Art menu's fourth mode, is a path of 12 levels per grade band (copy from
+// memory, mirror, count, fractions of a shape, coordinates), scored by accuracy against a pass bar, the why of a fail in pictures,
+// stars and bests, help that steps up and down. The full bot tables: tools/art-bots.js (too slow for the suite); this check plays
+// a few levels with the same bots.
+run('Art Challenge gameplay HERO-ART-PLAY',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/73c-art-play.js'),ax=rd('js/73-artx.js'),art=rd('js/70-art.js'),css=rd('css/49d-art-play.css');
+  if(partOf('73c-art-play.js')!=='artart'||partOf('49d-art-play.css')!=='artart')p.push('73c-art-play.js and 49d-art-play.css should be in the lazy part artart with the rest of the Art Studio\'s art');
+  if(/\p{Extended_Pictographic}/u.test(d)||/magic|spell|evolution/i.test(d))p.push('73c-art-play.js: emoji or a banned word');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('73c-art-play.js: a raw colour (use roles)');
+  const cs=css.replace(/\/\*[\s\S]*?\*\//g,'');
+  if(!/\.ach-board\{/.test(cs)||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b|gradient|blur|filter/.test(cs))p.push('49d-art-play.css: tokens only, no gradients, blur or filters');
+  // the new words wait for the owner: ART_W2 off; every use of them stays behind it (achW)
+  if(!/^var ART_W2 = false;/m.test(d))p.push('ART_W2 should be off until the owner approves the words');
+  for(const [f,s] of [['73-artx.js',ax],['70-art.js',art],['73c-art-play.js',d]])for(const l of s.split('\n'))if(/ART_W2T\.\w|ART_W2T\[/.test(l)&&!/ART_W2 \?/.test(l))p.push(f+': new words not behind ART_W2: '+l.trim().slice(0,90));
+  // the hooks: the Challenge mode in the three-mode menu, its levels wired after colorMenu draws them
+  if(!/\[\['play', achW\('mode'\)\]\]/.test(ax)||!/\} else if \(m == 'play'\) body = ACH\.pathHTML\(\);/.test(ax))p.push('73-artx.js: the Challenge mode (play) in AART.TABS and menuHTML');
+  if(!/if\(m3&&STTAB=='play'&&typeof ACH!='undefined'\)ACH\.wire\(\);/.test(art))p.push('70-art.js: colorMenu wires the Challenge path (ACH.wire)');
+  // the bots of tools/art-bots.js (the same source file): nobody passes without skill; a young child with the most help passes the
+  // first level and less of the last; older grades find the last level harder; the skilled player passes with 3 stars
+  const AB=require('./art-bots.js'),note=[];
+  if(!AB.AFTER)p.push('tools/art-bots.js should load 73c-art-play.js');
+  else{
+    // doing nothing and one stamp everywhere never pass; random taps pass only by chance (a tiny Pre-K board: under 1 play in 100)
+    let k=0,n=0,rm=0;for(const bot of ['none','mash','rand'])for(let gv=0;gv<4;gv++)for(const lv of [0,1,4,6,11]){const r=AB.rate(gv,lv,3,bot,1,bot=='rand'?300:25);if(bot=='rand')rm=Math.max(rm,r);else{k+=r>0?1:0;n++}}
+    if(k)p.push('doing nothing or one stamp everywhere passed plays on '+k+' of '+n+' levels with the most help');
+    if(rm>=1)p.push('random taps passed '+rm.toFixed(1)+'% of plays on a level with the most help (should be under 1%)');
+    const k0=AB.rate(0,0,3,'kid',1,200),k11=AB.rate(0,11,3,'kid',1,200),o11=AB.rate(3,11,0,'kid',1,200),sk=AB.rate(3,11,0,'skill',1,100);
+    if(k0<88)p.push('a young child (bot) with the most help should pass the first level: '+k0+'%');
+    if(!(k11<k0-25&&k11>35))p.push('the last level should be clearly harder but passable for a young child: '+k0+'% then '+k11+'%');
+    if(!(o11<k11))p.push('4th-6th with no help should find the last level harder: '+o11+'%');
+    if(sk<95)p.push('a skilled player should pass the last level with 3 stars at 4th-6th with no help: '+sk+'%');
+    note.push('none, masher 0 of '+n+' levels, random at most '+rm.toFixed(1)+'%; young child first level '+k0+'%, last '+k11+'%; 4th-6th no help last '+o11+'%; skilled 3 stars '+sk+'%');
+  }
+  const T=function(){
+    const bad=[];
+    const L0=(h,q)=>({hostname:h,search:q});
+    if(!artW2Preview(L0('localhost','?artwords=1'))||!artW2Preview(L0('127.0.0.1','?artwords=1'))||!artW2Preview(L0('x-y.vercel.app','?a=1&artwords=1')))bad.push('?artwords=1 should preview the words on localhost and *.vercel.app');
+    if(artW2Preview(L0('app.whistlestoplearning.com','?artwords=1'))||artW2Preview(L0('localhost','?artwords=1'),true)||artW2Preview(L0('example.com','?artwords=1'))||artW2Preview(L0('localhost','')))bad.push('?artwords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
+    {const w=ART_W2;ART_W2=false;try{if(achW('miss')!=='')bad.push('achW should give no words while ART_W2 is off')}finally{ART_W2=w}}
+    {const w=ART_W2;ART_W2=true;try{if(achW('miss')!==ART_W2T.miss||achW('failTitle')!=='Not quite this time')bad.push('achW should give the words while ART_W2 is on')}finally{ART_W2=w}}
+    // the tables: 4 grade bands x 12 levels; looks for 4 help levels, 0 exactly where a level has none, 2 to 16 s; less help than
+    // the grade's own never a longer look; more help never fewer peeks or a higher bar; no stamp alone ever passes
+    if(ACH_LV.length!==4||ACH_LV.some(r=>r.length!==ACH_N))bad.push('ACH_LV: 4 grade bands x 12 levels');
+    if(ACH_VT.length!==4||ACH_VT.some((g,gv)=>g.length!==4||g.some(r=>r.length!==ACH_N||r.some((v,lv)=>ACH_LV[gv][lv].m?!(v>=2&&v<=16):v!==0))))bad.push('ACH_VT: a look of 2-16 s for each level with one, 0 for the rest');
+    [3,3,1,0].forEach((d,gv)=>{for(let as=0;as<d;as++)for(let lv=0;lv<ACH_N;lv++)if(ACH_VT[gv][as][lv]>ACH_VT[gv][as+1][lv])bad.push('ACH_VT: less help, a longer look (grade band '+gv+', help '+as+', level '+(lv+1)+')')});
+    if(ACH_AS.some((a,i)=>i&&(a.pk<ACH_AS[i-1].pk||a.bar>ACH_AS[i-1].bar||a.lab<ACH_AS[i-1].lab)))bad.push('ACH_AS: more help never fewer peeks, a higher bar or fewer labels');
+    if(!(ACH_MAX<Math.min(...ACH_AS.map(a=>a.bar))))bad.push('ACH_MAX should be under every pass bar');
+    // every level makes a board for many seeds; Pre-K and K: 3 wide (96 px squares fit a phone), pictures only (no names, fractions)
+    for(let gv=0;gv<4;gv++)for(let lv=0;lv<ACH_N;lv++)for(let s=1;s<=12;s++){const L=achGen(gv,lv,s,3);if(!L){bad.push('achGen: no board for grade band '+gv+' level '+(lv+1)+' seed '+s);break}
+      if(L.parts&&L.parts.reduce((a,q)=>a+q.c,0)!==L.n)bad.push('the parts should fill the shape: grade band '+gv+' level '+(lv+1));
+      if(!L.parts&&L.pal.some((q,j)=>L.scope.filter(i=>L.T[i]==j+1).length>L.scope.length*ACH_MAX))bad.push('one stamp covers too much: grade band '+gv+' level '+(lv+1))}
+    if(ACH_LV[0].some(R=>R.w!==3||R.k=='coord'||R.k=='frac'))bad.push('Pre-K and K: 3-wide boards, no names or fractions');
+    if(!ACH_LV[2].some(R=>R.k=='frac')||!ACH_LV[2].some(R=>R.k=='coord')||!ACH_LV[3].some(R=>R.k=='mirror2')||!ACH_LV[3].some(R=>R.xy)||!ACH_LV[0].some(R=>R.k=='count'))bad.push('skills by grade: counting (Pre-K), fractions and coordinates (3rd), (x, y) and both mirrors (4th-6th)');
+    // scoring: a blank painting fails; the answer passes with every star; one stamp everywhere fails; a fraction one square off fails
+    const L=achGen(1,4,7,3),P0=new Int8Array(L.w*L.h).map((_,i)=>L.giv[i]?L.T[i]:0);
+    if(achScore(L,P0).pass)bad.push('a blank painting should fail');
+    if(achRate(achScore(L,L.T),0)!==7||achRate(achScore(L,L.T),1)!==3)bad.push('the answer: 3 stars without a peek, 2 with one');
+    const P1=P0.slice();for(const i of L.scope)P1[i]=1;if(achScore(L,P1).pass)bad.push('one stamp on every square should fail');
+    const sc=achScore(L,P1);if(!Object.keys(sc.m).length||sc.n.wrong+sc.n.miss+sc.n.extra!==Object.keys(sc.m).length)bad.push('a fail should mark each wrong square');
+    const F=achGen(2,0,3,1),PF=F.T.slice(),i0=F.reg.find(i=>F.T[i]==1);PF[i0]=2;if(achScore(F,PF).pass||achScore(F,PF).e!==2)bad.push('a fraction one square off should fail (2 squares off: one too few, one too many)');
+    // Auto: two fails in a row on a level step the help up; a three-star play steps it down; never below the grade's own
+    S.grade=6;const r={};achAsNote(r,'3:1',0);if(r.asu)bad.push('one fail should not step the help up yet');
+    achAsNote(r,'3:1',0);if(r.asu!==1)bad.push('two fails in a row should step the help up');
+    achAsNote(r,'3:1',7);if(r.asu)bad.push('a three-star play should step the help back down');
+    achAsNote(r,'3:1',7);if(r.asu)bad.push('the help never goes below the grade\'s own level');
+    S.grade=1;if(achAsBase(S.grade)!==3||achGvOf(1)!==1)bad.push('Most help for Pre-K to 2nd');S.grade=3;if(achAsBase(S.grade)!==1||achGvOf(3)!==2)bad.push('Little help for 3rd');if(achAsBase(6)!==0||achGvOf(6)!==3||achGvOf(-1)!==0)bad.push('No help from 4th; Pre-K and K band 0');
+    // saves: bad fields dropped, stars and bests kept
+    S.artc={g:{0:{s:[7,3,'x',99],b:[100,40,-3]},9:{}},asu:7,asf:{l:3,n:1}};const s2=achS();
+    if(s2.g[0].s.slice(0,4).join()!=='7,3,0,0'||s2.g[0].b.slice(0,3).join()!=='100,40,0'||s2.asu!==undefined||s2.asf||s2.g[3].s.length!==ACH_N)bad.push('achS: an old or bad save is cleaned');
+    S.artc={};const s3=achS();s3.g[0].s[0]=1;if(!achOpen(0,1)||achOpen(0,2)||achStars(0)!==1)bad.push('a level opens when the one before is passed');
     return bad;
   };
   p.push(...(()=>eval(js+';('+T.toString()+')()'))());
