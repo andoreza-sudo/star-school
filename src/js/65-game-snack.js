@@ -198,6 +198,7 @@ function snS() {
   // G-MOVES fields, by id with defaults: mv (1 once the Star serve card was seen), bs (the chef's taste tests: {placeId: {n, w}})
   if (r.mv !== 1) delete r.mv;
   r.bs = GH.bossRec(r.bs, k => SN_PLACES.some(p => p.id === k));
+  if (typeof snPlayS == 'function') snPlayS(r); // HERO-SNACK-PLAY: sk, bd, asu, asf (65f-snack-play.js)
   return r;
 }
 // the hub and the tests read without creating S.snack
@@ -576,7 +577,7 @@ function snNew(o) {
   }
   const g = snGoal(snRng(seed * 7 + 3), mode, !!o.till, o.own || {}, how, list);
   const sp = list.find(c => c.special);
-  return {
+  const st = {
     seed, mode, place, kind, how, till: !!o.till, list, n: list.length, next: 0, at: [], sel: 0,
     slots: mode == 'busy' ? Math.max(2, Math.min(3, o.slots || 2)) : 1, clock: 0, nextAt: .6,
     plate: [], pq: [], pans: [null, null], served: 0, right: 0, combo: 0, best: 0, coins: 0, hearts: 0, golds: 0, changes: 0,
@@ -584,6 +585,9 @@ function snNew(o) {
     special: sp ? sp.dish : '', made: {}, tasted: {}, guest: 0,
     star: o.star ? 0 : null, armed: false, starServes: 0, // G-MOVES: Star serve (null: not open yet)
   };
+  // HERO-SNACK-PLAY: a help level (o.as) plays the day by the new rules (patience, smiles, counting, change: 65f-snack-play.js)
+  if (o.as != null && typeof snPlayNew == 'function') snPlayNew(st, o);
+  return st;
 }
 const snKey = a => a.slice().sort().join(',');
 function snGoalAdd(st, id, n = 1) {
@@ -599,8 +603,12 @@ function snGoalAdd(st, id, n = 1) {
 function snStep(st, dt) {
   if (st.done) return;
   st.clock += dt;
+  if (st.np) {
+    snPlayStep(st, dt);
+    if (st.done) return;
+  }
   // patience (Busy) drains only while nobody is paying at the till
-  if (st.mode == 'busy' && !st.pay) for (const c of st.at) if (c.state == 'wait' && c.pat > 0) {
+  if (st.mode == 'busy' && !st.pay && !st.np) for (const c of st.at) if (c.state == 'wait' && c.pat > 0) {
     c.pat = Math.max(0, c.pat - dt);
     if (!c.pat) st.ev.push(['tired', c]);
   }
@@ -612,7 +620,7 @@ function snStep(st, dt) {
     if (t0 < SN_COOK[0] && p.t >= SN_COOK[0]) st.ev.push(['gold', k]);
   }
   // happy customers walk off
-  for (const c of st.at.slice()) if (c.state == 'happy' && st.clock >= c.leave) {
+  for (const c of st.at.slice()) if ((c.state == 'happy' || c.state == 'sad') && st.clock >= c.leave) {
     st.at.splice(st.at.indexOf(c), 1);
     st.ev.push(['leave', c]);
     if (st.sel >= st.at.length) st.sel = 0;
@@ -699,13 +707,16 @@ function snServe(st) {
     const t = chosen || wait[0];
     t.tries++;
     st.combo = 0;
-    return Object.assign({ ok: false, c: t }, t.any ? { missing: [], extra: st.plate.slice() } : snDiff(t.order, st.plate));
+    const d = t.any ? { missing: [], extra: st.plate.slice() } : snDiff(t.order, st.plate);
+    if (st.np) snPlayWrong(st, t, d);
+    return Object.assign({ ok: false, c: t }, d);
   }
   if (c.any) {
     c.order = st.plate.slice();
     c.price = snPrice(c.order);
     c.paid = snPaid(c.price);
   }
+  if (st.np) snPlayOk(st, c);
   const first = !c.tries, heart = st.mode == 'calm' || c.pat > 0;
   const gold = st.pq.every(q => q == 'gold');
   const perfect = first && heart && gold;
@@ -755,7 +766,7 @@ function snServe(st) {
   st.served++;
   c.state = 'happy';
   c.leave = st.clock + (c.group ? 2 : 1.4);
-  if (st.till) {
+  if (st.till && !c.noch) {
     c.state = 'pay';
     st.pay = { c, price: c.price, paid: c.paid, change: c.paid - c.price, tries: 0 };
   }
@@ -774,6 +785,7 @@ function snChange(st, coins) {
   const sum = coins.reduce((a, b) => a + b, 0), ok = sum === p.change;
   if (!ok) {
     p.tries++;
+    if (st.np && p.tries == 1) snPlayMiss(st, 'change', p.c, { sum, change: p.change, price: p.price, paid: p.paid });
     return { ok: false, sum, tries: p.tries, change: p.change };
   }
   const bonus = p.tries ? 0 : 1;
@@ -1827,6 +1839,7 @@ function snTakePan(k) {
 // a picky order shows the usual snack with the change (crossed out or plus); a recipe numbers its steps.
 // cell: {id, n (how many), no (crossed out: not counted), plus, step (1, 2, 3 ...), ask (the station's picture)}
 function snCells(c) {
+  if (c.mx && typeof snPlayCells == 'function') return snPlayCells(c);
   if (c.any) return [{ id: (SN_STATIONS.find(s => s[0] == c.ast) || [])[2] || c.any[0], n: 1, ask: 1 }];
   if (c.group) {
     const out = [];
