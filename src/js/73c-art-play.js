@@ -428,7 +428,7 @@ function achWhy(st) {
 }
 ACH.failCard = (st, pct) => {
   const L = st.L, lines = [], W = ART_W2 && L.gv > 0;
-  if (W) lines.push(L.parts ? ['hash', esc(achW('countWhy'))] : ['target', esc(achW('bar'))]);
+  if (W) lines.push(L.parts ? ['eye', esc(achW('countWhy'))] : ['target', esc(achW('bar'))]);
   lines.push(['star', 'Your stars are saved.']);
   const time = ptLeft() > 0;
   const o = GH.end('art', { win: false, made: true, title: ART_W2 ? achW('failTitle') : 'Oops! Try again!', pic: `<div class="ach-mine">${achBoardSvg(L, st.P, { marks: L.parts ? {} : st.sc.m, giv: 1 })}</div>`, extra: achWhy(st), lines,
