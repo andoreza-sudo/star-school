@@ -1929,15 +1929,14 @@ function pkxQ(k, lv) {
   if (k == 'feel') return rnd() < 2 / 3 ? pkxFeelQ() : pkxKindQ();
   return [pkxSinkQ, pkxHotQ, pkxAliveQ, pkxHeavyQ][Math.floor(rnd() * 4)]();
 }
-// ---- the hook: a tap on a choice of these stops shows the result (the scene's class go), right or wrong ----
-if (typeof check == 'function' && !check.pkx) {
-  const c0 = check;
-  check = function (v, el) {
-    const q = typeof G != 'undefined' && G && G.q;
-    if (q && q.pkxa && !G.lock && typeof document != 'undefined' && document.querySelector) { const s = document.querySelector('#prompt .pkx-sc'); if (s) s.classList.add('go'); }
-    return c0.apply(this, arguments);
-  };
-  check.pkx = 1;
+// ---- the hook: a tap on a choice of these stops shows the result (the scene's class go), right or wrong. A click listener in the
+// capture phase (it runs before the choice's own handler, while the round is still open), so check() itself stays as it is ----
+if (typeof document != 'undefined' && document.addEventListener && !PKN.on) {
+  PKN.on = 1;
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest && e.target.closest('.choices.pkx-ch .ch'), q = typeof G != 'undefined' && G && G.q;
+    if (b && q && q.pkxa && !G.lock) { const s = document.querySelector('#prompt .pkx-sc'); if (s) s.classList.add('go'); }
+  }, true);
 }
 /* ---------- PREK-NEW: the words of the two new Pre-K stops, Feelings (feel) and Little Scientist (lsci) ----------
    Part hints (with 39z-pkx.js). Every word here waits for the owner: the stops exist only with PKX_W1 (42-paths.js, false until
