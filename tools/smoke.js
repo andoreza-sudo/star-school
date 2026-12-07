@@ -1559,7 +1559,8 @@ async function main() {
         await pp.evaluate(i => { start('read', NODES.read.findIndex(n => n.sk + n.lv === i)); }, id);
         await pp.waitForSelector('#prompt');
         const sz = await pp.evaluate(() => {
-          const els = [...document.querySelectorAll('.ch, .mb, .lt')];
+          // owner decision 2026-12-07: Pre-K/K fixes: a Pre-K practice clap is the Clap button (.mmb, PREK-FIX), not 3 choices
+          const els = [...document.querySelectorAll('.ch, .mb, .lt, .mmb')];
           const sc = document.querySelector('.scroll') || document.body;
           return { n: els.length, min: Math.min(...els.map(e => Math.min(e.offsetHeight, e.offsetWidth))), over: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
             kind: G.q.kind, hint: !!G.q.hint, say: !!G.q.say };
