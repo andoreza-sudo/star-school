@@ -841,7 +841,7 @@ async function main() {
       const files = g.files.map(f => f[0] + '.' + g.dv + '.js'), want = 'data.' + g.dv + '.js';
       const startFiles = g.files.filter(f => !g.lazy.includes(f[0])).map(f => f[0] + '.' + g.dv + '.js'); // P6-02: the <script> tags at start
       const btF = 'bt.' + g.dv + '.js', gamesF = 'games.' + g.dv + '.js'; // A11c: the order of the parts is build.py's, so name them
-      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]' /* owner decision 2026-12-07: cross-game features (the xgame part).  PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
+      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap"]' /* owner decision 2026-12-07: cross-game features (the xgame part); MATH-GAPS (the mgap part).  PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
         || g.spell !== 'function' || !g.vq || g.pz !== 'later' || g.ix < 0) {
         fail('A11 data globals: ' + JSON.stringify(g));
       }
@@ -17648,6 +17648,91 @@ async function main() {
       await ta.ctx.close();
       if (bad.length) fail('DISC-46 recorded questions:\n  ' + bad.slice(0, 20).join('\n  '));
       else step('DISC-46 (REC-WHY): Hear it on a Canyon Trail stop (4th grade) and a Volcano Ridge stop (6th grade) plays the question\'s recording from audio/disc/ (' + notes.join('; ') + '); no console errors, no network requests');
+    }
+
+    if (seg('MATH-GAPS')) {
+      // MATH-GAPS (part mgap, MG_W1): with the words flag on, a tap on the math map loads part mgap and adds the eleven stops; then one
+      // question of every new kind, answered by touch at 1024x600 and 380x780: true/false and sort (what = means), a missing number in
+      // the first place, the balance (make, the stepper), the tape (make), the bar pictures, the area model (a tap on a part), the hundred
+      // grid (make, two steppers), a decimal on the pad, the double number line (a tap on a spot). Each is right on the first try, fits
+      // the screen (no sideways scroll, targets 48 px), and a first wrong "k more" answer to "times as many" gets its why line.
+      // With the flag off the map loads no part and has none of the stops.
+      const bad = [], notes = [];
+      const CASES = [['eqs', 1, 'choice', /^eqs tf /], ['eqs', 1, 'sort', /^eqs sort/], ['eqs', 2, 'num', /^\d+ = \? /], ['eqs', 1, 'make', /bal /],
+        ['eqs', 3, 'num', /bal3/], ['tmul', 1, 'make', /build/], ['tmul', 1, 'choice', /pick/], ['tmul', 2, 'num', /times/], ['tmul', 2, 'choice', /tmul eq/],
+        ['amod', 1, 'tap', /tap/], ['amod', 2, 'num', /total/], ['amod', 2, 'choice', /expr/], ['hgrid', 1, 'make', /shade/], ['hgrid', 2, 'make', /shade/],
+        ['hgrid', 2, 'num', /hgrid dec/], ['hgrid', 2, 'choice', /frac/], ['dnl', 1, 'tap', /tap/], ['dnl', 1, 'num', /miss/], ['dnl', 2, 'tap', /tapp/], ['dnl', 2, 'num', /pct/]];
+      for (const [w, h] of [[1024, 600], [380, 780]]) {
+        const ma = await openApp(browser, { fixture: 'midway', width: w, height: h }), pg = ma.page, at = 'MATH-GAPS ' + w + 'x' + h + ' ';
+        try {
+          await pg.waitForSelector('.game[data-p="math"]', { timeout: 10000 });
+          if (w == 1024) { // the flag off: the map as it was, part mgap never asked for
+            await pg.evaluate(() => { S.grade = 4; save(); });
+            await pg.click('.game[data-p="math"]');
+            await pg.waitForSelector('#map', { timeout: 10000 });
+            await vwait(pg, 800);
+            const off = await pg.evaluate(() => ({ f: typeof mgApply, n: NODES.math.filter(n => ['eqs', 'tmul', 'amod', 'hgrid', 'dnl'].includes(n.sk)).length, req: [...document.scripts].some(s => /mgap\./.test(s.src)) }));
+            if (off.f !== 'undefined' || off.n || off.req) bad.push(at + 'flag off: ' + JSON.stringify(off));
+            await pg.evaluate(() => home());
+            await pg.waitForSelector('.game[data-p="math"]');
+          }
+          await pg.evaluate(() => { MG_W1 = true; S.grade = 4; save(); });
+          await pg.click('.game[data-p="math"]');
+          await pg.waitForFunction(() => typeof MGF != 'undefined' && MGF === 1 && document.querySelector('#map'), null, { timeout: 30000 });
+          const on = await pg.evaluate(() => ({ n: NODES.math.filter(n => ['eqs', 'tmul', 'amod', 'hgrid', 'dnl'].includes(n.sk)).length, sw: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
+          if (on.n !== 11 || on.sw) bad.push(at + 'flag on, the map: ' + JSON.stringify(on));
+          for (const [sk, lv, kind, re] of CASES) {
+            const tag = sk + lv + ' ' + kind + ' ' + re.source;
+            const lab = await pg.evaluate(([sk, lv, kind, re]) => {
+              const R = new RegExp(re);
+              for (let s = 1; s < 3000; s++) { const q = genQ(sk, lv, s); if (q.kind == kind && R.test(q.label)) { G = newG({ sk, mix: true, n: 1, pool: [q] }); next(); return q.label; } }
+              return null;
+            }, [sk, lv, kind, re.source]);
+            if (!lab) { bad.push(at + tag + ': no such question'); continue; }
+            const up = await pg.waitForFunction(l => G && G.q && G.q.label === l && !document.querySelector('#fin, #chest') && (G.q.kind == 'tap' ? document.querySelector('#prompt [data-v]') : document.querySelector('.inp') && document.querySelector('.inp').children.length), lab, { timeout: 8000 }).then(() => 1, () => 0);
+            if (!up) { bad.push(at + lab + ': the question did not show ' + JSON.stringify(await pg.evaluate(() => ({ q: G && G.q && G.q.label, fin: !!document.querySelector('#fin, #chest'), inp: (document.querySelector('.inp') || {}).innerHTML })))); continue; }
+            await vwait(pg, 300);
+            await animsDone(pg);
+            const fit = await pg.evaluate(() => {
+              const o = [], vw = document.documentElement.clientWidth;
+              if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
+              for (const e of document.querySelectorAll('.inp button, #prompt [data-v], .mmb, .ch, .schip')) {
+                const r = e.getBoundingClientRect();
+                if (r.width && (r.width < 47.5 || r.height < 47.5)) o.push('small ' + (e.getAttribute('class') || e.tagName) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+                if (r.width && (r.left < -1 || r.right > vw + 1)) o.push('outside ' + (e.getAttribute('class') || e.tagName));
+              }
+              for (const t of document.querySelectorAll('#prompt svg text')) { const fs = parseFloat(getComputedStyle(t).fontSize), sv = t.ownerSVGElement, k = sv.getBoundingClientRect().width / sv.viewBox.baseVal.width;
+                if (t.textContent.trim() && fs * k < 15.95) o.push('tiny text "' + t.textContent + '" ' + (fs * k).toFixed(1) + 'px'); }
+              return o;
+            });
+            fit.forEach(x => bad.push(at + lab + ': ' + x));
+            await answer(pg);
+            await pg.waitForFunction(() => G.score === 1 || G.lock, null, { timeout: 8000 }).catch(() => {});
+            const s = await pg.evaluate(() => G.score);
+            if (s !== 1) bad.push(at + lab + ': not right by touch (score ' + s + ')');
+            else notes.push(kind);
+            await pg.waitForSelector('#chest, #fin', { timeout: 10000 }).catch(() => bad.push(at + lab + ': the round did not finish'));
+          }
+          // a first wrong answer: "3 more" for "3 times as many" gets its why line
+          const wq = await pg.evaluate(() => { for (let s = 1; s < 3000; s++) { const q = genQ('tmul', 1, s); const m = /^tmul big (\d+)x(\d+)/.exec(q.label); if (m && q.why && q.why[+m[1] + +m[2]]) { G = newG({ sk: 'tmul', mix: true, n: 1, pool: [q] }); next(); return { w: String(+m[1] + +m[2]), s: q.why[+m[1] + +m[2]] }; } } return null; });
+          if (!wq) bad.push(at + 'no "k more" why line on tmul big');
+          else {
+            await pg.waitForSelector('.k[data-k="go"]', { timeout: 5000 });
+            for (const d of wq.w) await pg.click(`.k[data-k="${d}"]`);
+            await pg.click('.k[data-k="go"]');
+            await vwait(pg, 500);
+            const g = await pg.evaluate(() => ({ s: G.score, why: G.why && G.why.s }));
+            if (g.s !== 0 || g.why !== wq.s) bad.push(at + 'wrong "k more": ' + JSON.stringify(g));
+            else notes.push('why');
+          }
+          if (w == 380) await pg.screenshot({ path: '/tmp/mathgaps-smoke-380.png' }).catch(() => {});
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of ma.errors) bad.push(at + e);
+        for (const u of ma.network) bad.push(at + 'network request: ' + u);
+        await ma.ctx.close();
+      }
+      if (bad.length) fail('MATH-GAPS:\n  ' + bad.slice(0, 30).join('\n  '));
+      else step('MATH-GAPS: the flag off loads nothing; on, the math map loads part mgap with 11 stops; ' + CASES.length + ' new questions (choice, sort, num, make, tap) right by touch at 1024x600 and 380x780, fitting, 48 px targets; a "k more" answer gets its why line (' + notes.length + ' ok); no console errors, no network requests');
     }
 
     for (const u of network) fail('network request: ' + u);
