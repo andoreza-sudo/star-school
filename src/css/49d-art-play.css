@@ -28,11 +28,10 @@
 .ach-task{grid-area:task;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);max-width:440px}
 .ach-task>.ach-kp{width:44px;height:44px;flex:none}
 .ach-tt{margin:0;flex:1;min-width:160px;font-size:var(--fs-3);font-weight:700}
-.ach-ring{width:44px;height:44px;flex:none;transform:rotate(-90deg)}
-.ach-ring circle{fill:none;stroke:var(--line);stroke-width:6}
-.ach-ring .ach-rf{stroke:var(--read-shade);stroke-dasharray:100.6;stroke-dashoffset:0;animation:ach-ring var(--d) linear forwards}
+.ach-ring{display:block;width:96px;height:14px;flex:none;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.ach-ring .ach-rf{display:block;width:100%;height:100%;border-radius:inherit;background:var(--read-shade);transform-origin:left center;animation:ach-ring var(--d) linear forwards}
 .ach-wrap.hid .ach-ring{opacity:0}
-@keyframes ach-ring{to{stroke-dashoffset:100.6}}
+@keyframes ach-ring{to{transform:scaleX(0)}}
 .ach-bw{grid-area:board;position:relative;display:grid;grid-template-columns:auto auto;grid-template-areas:'. x' 'y b';align-self:center}
 .ach-board{grid-area:b;position:relative;display:grid;grid-template-columns:repeat(var(--w),var(--cs));grid-auto-rows:var(--cs);gap:3px;padding:6px;border-radius:var(--r-btn);background:var(--ill-cream-2);box-shadow:var(--ledge) var(--ledge-soft)}
 .ach-board.show{box-shadow:0 0 0 4px var(--read-shade)}

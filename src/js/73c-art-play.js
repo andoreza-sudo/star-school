@@ -330,7 +330,7 @@ ACH.start = (lv, o = {}) => {
   const pk = L.pk ? `<button class="btn ach-pk" id="achpk" aria-label="${esc(achW('peek') || 'Hint')}">${ico('eye', 30)}<span class="ach-pkn" aria-hidden="true">${'<i></i>'.repeat(L.pk)}</span></button>` : '';
   view(`${GH.top('art', { play: true, sub: (achW('mode') || 'Level') + ' ' + (lv + 1) })}
     <div class="ach-wrap g${gv} k-${L.k}${L.xy ? ' xy' : ''}${L.view > 0 ? ' mem' : ''}" style="--w:${L.w};--h:${L.h}">
-      <div class="ach-task">${achKindPic(L.k)}${task && gv ? `<p class="ach-tt" id="achtt">${esc(task)}</p>` : ''}${L.view > 0 ? `<svg class="ach-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="ach-rf" cx="20" cy="20" r="16" style="--d:${L.view.toFixed(2)}s"/></svg>` : ''}${side}</div>
+      <div class="ach-task">${achKindPic(L.k)}${task && gv ? `<p class="ach-tt" id="achtt">${esc(task)}</p>` : ''}${L.view > 0 ? `<span class="ach-ring" aria-hidden="true"><span class="ach-rf" style="--d:${L.view.toFixed(2)}s"></span></span>` : ''}${side}</div>
       <div class="ach-bw"><div class="ach-board${L.view > 0 ? ' show' : ''}" id="achb" role="group" aria-label="${esc(achW(achTaskK(L)) || 'Challenge')}">${cells}</div>${axes}</div>
       <div class="ach-side"><div class="ach-pal" role="group" aria-label="Colors">${pal}</div><div class="ach-acts">${pk}<button class="btn primary ach-done" id="achdone" aria-label="Done">${ico('check', 36)}<span>Done</span></button></div></div>
     </div>`);
