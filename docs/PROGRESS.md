@@ -540,6 +540,10 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### XGAME-WORDS-ON v223: prizes, daily challenges and the collection book live with their words; syllables not parts (2026-12-07, Claude; branch claude/beautiful-rubin-1urk3d)
+- **Why** (owner, 2026-12-07): "go" on HERO-XGAME after trying the preview; SYLLABLES-WORDS ships with it.
+- **Flag**: `var XG_W1 = true; // owner approved 2026-12-07 (all 52 prize, challenge and book words)` (59x-xgame.js); HERO-XGAME expects it on (owner decision 2026-12-07).
+
 ### SYLLABLES-WORDS: the syllable lessons say "syllable", not "part"; syl1 is "Clap the Syllables" again (v222, no version bump, 2026-12-07, Claude; branch syllables on edc5876, not pushed)
 - **Why** (owner, 2026-12-07): "clap the syllables. That's how they're going to learn it the rest of their life. And instead of parts, it should say syllables in the other part of it."
 - **Words** (every other word kept): drafts docs/drafts/syl1.md and syl2.md (still reviewed, note "owner 2026-12-07: part -> syllable"), rebuilt into 52k-words4.js; the clap hint docs/drafts/hints/clap.md (rebuilt into 39n-hintw.js; HINTS-READ.md regenerated); code lines in 52m-lessons4.js (syl1 hints, say, idea, tonight's fallback), 52r-lessons5r.js (syl2 fallback idea and Name it), 52q-bench5r.js (the clap model's miss line, the Count the Claps hints, say and nudge, the warm-up hint), 52l-bench4.js (BUGS.clap.say). PKW.clap is "Clap the Syllables" (39x-prekw.js), the same as the map stop. "{word} has {n} syllables." is said only with n 2 or 3 (Explore picks words of 2 or more claps; the default is banana, 3).

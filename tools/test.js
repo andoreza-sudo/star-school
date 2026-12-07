@@ -21759,7 +21759,8 @@ run('Cross-game features HERO-XGAME',()=>{
   if(!/html\.calm [^{]*\.xg-mfig\{animation:none\}/.test(css)||!/prefers-reduced-motion:reduce\)\{[^}]*\.xg-mfig\{animation:none\}/.test(css))p.push('49e-xgame.css: no animation in calm mode or with reduced motion');
   if(/font-size:(1[0-5]|\d)px/.test(css))p.push('49e-xgame.css: text under 16 px');
   // the words wait for the owner: XG_W1 off, and every use of the new words is behind it (xgWords() or a local w = xgWords())
-  if(!/^var XG_W1 = false;/m.test(d))p.push('XG_W1 should be off until the owner approves the words');
+  // owner decision 2026-12-07 (cross-game words approved): XG_W1 is on
+  if(!/^var XG_W1 = true; \/\/ owner approved 2026-12-07/m.test(d))p.push('XG_W1 should be on (owner approved the words 2026-12-07)');
   for(const l of d.split('\n'))if(/XG_WT[.[]/.test(l)&&!/^const XG_WT|^\s*(const xgPrizeName|const xgChLine)/.test(l)&&!/\bw \?|\bw &&|&& w\)|xgWords\(\)/.test(l))p.push('59x-xgame.js: new words not behind XG_W1: '+l.trim().slice(0,90));
   // the games tell xgRun what a play earned
   for(const [f,g] of [['62-hill.js','hill'],['67-game-skyhop.js','hop'],['61d-bb-play.js','blocks'],['63-game-race.js','rally'],['65f-snack-play.js','snack'],['73c-art-play.js','art']])

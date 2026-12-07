@@ -27,7 +27,7 @@
 /* ---- words: the new sentences wait for the owner (XG_W1 off: only words the app already has, and pictures) ----
    Preview: ?xgwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play app or
    on app.whistlestoplearning.com (xgW1Preview, as rlW2Preview in 63d-rally-play.js). Pre-K and K see pictures only either way. */
-var XG_W1 = false;
+var XG_W1 = true; // owner approved 2026-12-07 (all 52 prize, challenge and book words)
 const XG_WT = {
   today: "Today's challenges", book: 'Collection book', prizes: 'Prizes', days: 'Days', next: 'Next prize',
   more: n => `${n} more star${n == 1 ? '' : 's'} to the next prize`,
