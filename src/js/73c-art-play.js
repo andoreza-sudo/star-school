@@ -328,7 +328,7 @@ ACH.start = (lv, o = {}) => {
     `<div class="ach-ax ach-axy" aria-hidden="true">${Array.from({ length: L.h }, (_, y) => `<i>${achLabOn(L, L.xy ? L.h - 1 - y : y, L.h) ? (L.xy ? L.h - y : y + 1) : ''}</i>`).join('')}</div>` : '';
   const pal = L.pal.map((p, j) => `<button class="btn ach-st${j == 0 ? ' on' : ''}" data-s="${j + 1}" aria-pressed="${j == 0}" aria-label="${esc(achStampName(p))}">${achStampSvgBox(p)}</button>`).join('');
   const pk = L.pk ? `<button class="btn ach-pk" id="achpk" aria-label="${esc(achW('peek') || 'Hint')}">${ico('eye', 30)}<span class="ach-pkn" aria-hidden="true">${'<i></i>'.repeat(L.pk)}</span></button>` : '';
-  view(`${GH.top('art', { play: true, sub: 'Challenge ' + (lv + 1) })}
+  view(`${GH.top('art', { play: true, sub: (achW('mode') || 'Level') + ' ' + (lv + 1) })}
     <div class="ach-wrap g${gv} k-${L.k}${L.xy ? ' xy' : ''}${L.view > 0 ? ' mem' : ''}" style="--w:${L.w};--h:${L.h}">
       <div class="ach-task">${achKindPic(L.k)}${task && gv ? `<p class="ach-tt" id="achtt">${esc(task)}</p>` : ''}${L.view > 0 ? `<svg class="ach-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="ach-rf" cx="20" cy="20" r="16" style="--d:${L.view.toFixed(2)}s"/></svg>` : ''}${side}</div>
       <div class="ach-bw"><div class="ach-board${L.view > 0 ? ' show' : ''}" id="achb" role="group" aria-label="${esc(achW(achTaskK(L)) || 'Challenge')}">${cells}</div>${axes}</div>
