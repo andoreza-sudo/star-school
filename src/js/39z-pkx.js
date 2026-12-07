@@ -196,10 +196,10 @@ const PKX_BG = {
 // the scene: an svg that names what it shows (screen readers), with the pieces; class go (39z-pkx.css) shows the result
 const pkxScene = (bg, body, label, cls = '') => `<svg class="art pkx-sc${cls ? ' ' + cls : ''}" viewBox="0 0 240 150" role="img" aria-label="${esc(label)}">${PKX_BG[bg] || ''}${body}</svg>`;
 // a small picture of 160 x 110 (a choice)
-const pkxMini = (bg, body) => `<svg class="art pkx-pic pkx-mini" viewBox="0 0 160 110" aria-hidden="true" focusable="false">${bg}${body}</svg>`;
+const pkxMini = (bg, body, vb) => `<svg class="art pkx-pic${vb ? '' : ' pkx-mini'}" viewBox="${vb || '0 0 160 110'}" aria-hidden="true" focusable="false">${bg}${body}</svg>`;
 const pkxHint = (pic, line) => PK.hint(`<div class="pkhint pkx-hint">${pic}${pkTxt(esc(line))}</div>`, line);
 const pkxPic = n => `<svg class="art pkx-pic" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${pkxArt(n)}</svg>`;
-const pkxOne = (o) => pkQ(Object.assign({kind: 'choice', cls: 'pics pk3 pkx-ch', pkxa: 1, aw: 700}, o));
+const pkxOne = (o) => pkQ(Object.assign({kind: 'choice', cls: 'pics pkx-ch', pkxa: 1, aw: 700}, o));
 
 // ---- Feelings ----
 function pkxFeelQ() {
@@ -220,20 +220,20 @@ function pkxFeelQ() {
 // the two small pictures of a kind item: the kind thing (both happy, a heart) and the other (the friend sad, the pet away or keeping it)
 function pkxActPics(act, th) {
   const P = pkxPet(), Fk = pkxFriend(), bg = '<rect width="160" height="110" fill="var(--a-m1)"/><rect y="92" width="160" height="18" fill="var(--a-g1)"/>';
-  const me = (m, x, s = .3) => pkxPetG(P, m, x, 100, s), fr = (m, x, s = .3) => pkxPetG(Fk, m, x, 100, s), heart = pkxP('heart', 80, 18, 24);
+  const me = (m, x, s = .4) => pkxPetG(P, m, x, 104, s), fr = (m, x, s = .4) => pkxPetG(Fk, m, x, 104, s), heart = pkxP('heart', 80, 16, 26);
   let good, bad;
   if (act == 'share') {
-    good = me('happy', 42) + fr('happy', 118) + pkxP(th, 64, 70, 22) + pkxP(th, 96, 70, 22) + heart;
-    bad = me('idle', 42) + fr('sad', 128) + pkxP(th, 64, 62, 22) + pkxP(th, 64, 80, 22, 20) + pkxP(th, 80, 74, 20, -20);
+    good = me('happy', 38) + fr('happy', 122) + pkxP(th, 64, 70, 22) + pkxP(th, 96, 70, 22) + heart;
+    bad = me('idle', 38) + fr('sad', 128) + pkxP(th, 64, 62, 22) + pkxP(th, 64, 80, 22, 20) + pkxP(th, 80, 74, 20, -20);
   } else if (act == 'turns') {
-    good = me('happy', 34) + pkxP(th, 108, 66, 54) + fr('happy', 108, .24) + heart;
-    bad = pkxP(th, 52, 66, 54) + me('idle', 52, .24) + fr('sad', 130);
+    good = me('happy', 36) + pkxP(th, 110, 62, 64) + fr('happy', 110, .3) + heart;
+    bad = pkxP(th, 50, 62, 64) + me('idle', 50, .3) + fr('sad', 128);
   } else if (act == 'sorry') {
     good = me('sad', 52) + fr('happy', 108) + heart;
-    bad = me('idle', 150, .22) + fr('sad', 64) + pkxP('zz', 128, 70, 20);
+    bad = me('idle', 146, .28) + fr('sad', 64) + pkxP('zz', 128, 70, 20);
   } else {
     good = me('happy', 48) + fr('happy', 112) + (th == 'zz' ? '' : pkxP(th, 80, 76, 26)) + heart;
-    bad = me('idle', 150, .22) + fr('sad', 64) + (th == 'zz' ? '' : pkxP(th, 98, 86, 24, 14)) + pkxP('zz', 128, 70, 20);
+    bad = me('idle', 146, .28) + fr('sad', 64) + (th == 'zz' ? '' : pkxP(th, 98, 86, 24, 14)) + pkxP('zz', 128, 70, 20);
   }
   return [pkxMini(bg, good), pkxMini(bg, bad)];
 }
@@ -263,9 +263,9 @@ const pkxTank = (body, w) => `<rect x="${w ? 30 : 10}" y="${w ? 56 : 30}" width=
   `<rect x="${w ? 32 : 12}" y="${w ? 74 : 44}" width="${w ? 176 : 76}" height="${w ? 60 : 46}" rx="4" fill="var(--a-c)" opacity=".25"/>` +
   `<rect x="${w ? 30 : 10}" y="${w ? 56 : 30}" width="${w ? 180 : 80}" height="${w ? 80 : 62}" rx="6" fill="none" stroke="var(--a-c2)" stroke-width="3"/>`;
 function pkxSinkQ() {
-  const [n, sk] = pick(PKX_SINK), x = pkxTh(n), sz = 40, dy = sk ? 90 : (n == 'feather' || n == 'leaf' ? 44 : 48);
+  const [n, sk] = pick(PKX_SINK), x = pkxTh(n), sz = 48, dy = sk ? 82 : (n == 'feather' || n == 'leaf' ? 42 : 46);
   const body = `<g class="pkx-ob" style="--dy:${dy}px">${pkxP(n, 120, 22, sz)}</g>` + `<ellipse class="pkx-h" cx="120" cy="75" rx="34" ry="4" fill="none" stroke="var(--a-w)" stroke-width="2.4"/>`;
-  const pic = d => pkxMini('', `<g transform="translate(30 0)">${pkxTank(pkxP(n, 50, d ? 76 : 44, 30), 0)}</g>`);
+  const pic = d => pkxMini('', pkxTank(pkxP(n, 50, d ? 74 : 42, 34), 0), '6 6 88 88');
   const ch = shuffle([{v: 'sink', l: pic(1), h: true, al: PKXW.sinkName.sink}, {v: 'float', l: pic(0), h: true, al: PKXW.sinkName.float}]);
   const after = sk ? PKXW.sinks(x) : PKXW.floats(x), ask = PKXW.sinkAsk(x);
   return pkxOne({ans: sk ? 'sink' : 'float', choices: ch, html: pkxScene('lab', pkxTank(body, 1), ask, 'pkx-sci') + pkTxt(esc(ask)), say: ask, after,
@@ -277,7 +277,7 @@ const pkxTherm = (x, y, h, lv, cls, st) => `<rect x="${x - 7}" y="${y}" width="1
   `<g${cls ? ` class="${cls}" style="${st}"` : ''}><rect x="${x - 3.5}" y="${y + h - lv}" width="7" height="${lv + 6}" rx="3.5" fill="var(--a-r)"/></g>`;
 const pkxHC = hot => pkxMini('', hot
   ? pkxTherm(118, 10, 76, 70) + pkxP('fire', 56, 58, 70)
-  : pkxTherm(118, 10, 76, 12) + pkxP('snowflake', 56, 58, 70));
+  : pkxTherm(118, 10, 76, 12) + pkxP('snowflake', 56, 58, 70), '16 4 120 100');
 function pkxHotQ() {
   const [n, hot] = pick(PKX_HOT), x = pkxTh(n);
   const steam = hot ? '<path class="pkx-st" fill="none" stroke="var(--a-e1)" stroke-width="3" d="M70 42Q64 32 70 22Q76 12 70 4M96 40Q90 30 96 20Q102 10 96 2"/>'
