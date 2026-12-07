@@ -8,3 +8,10 @@
 .pkm .ls5-clapb,.kkm .ls5-clapb{min-height:96px;min-width:160px}
 .qs.pkm .btn.pkspk,.qs.kkm .btn.pkspk,.ls-play .btn.pkhear{width:96px;height:96px;min-width:96px;min-height:96px;padding:0;border-radius:50%}
 .qs.pkm .btn.pkspk .ic,.qs.kkm .btn.pkspk .ic,.ls-play .btn.pkhear .ic{width:52px;height:52px}
+/* PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): a ten frame whose squares are under 96 px (pkFrame, 39y-prek.js) is a picture;
+   its two buttons, 96 px, put in and take away */
+.pkm .mm-frame.pkbig .mmc,.kkm .mm-frame.pkbig .mmc{display:flex;justify-content:center;gap:var(--s-4)}
+.pkbig .mmc .mmb{min-width:96px;min-height:96px}
+.pkbig .mmc .mmb .ic{width:44px;height:44px}
+.pkbig .mmv.mm-notap{cursor:default}
+.mmv.mm-notap [data-c]{pointer-events:none}

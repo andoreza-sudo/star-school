@@ -30,6 +30,32 @@ function pkMatch(q) {
   return {kind: 'choice', cls: 'syms', sk: q.sk, lv: q.lv, seed: q.seed, label: q.label, auto: 'must', ans: a.v, choices: r.map(o => ({l: o.l, v: o.v})),
     html: `<div class="emo">${esc(it.l)}</div>`, say: `Big ${c}. Tap its little partner.`, hint: {k: 'say', s: `Big ${c} and little ${c} are partners.`, w: `Big ${c} and little ${c} are partners.`}};
 }
+// PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): the Spanish Spell stops (level 3) and sentence stops (es_sent) a child who cannot
+// read yet can do: Spell asks the stop's own Listen question (tap the picture for the word heard, its recording); a sentence is heard
+// (its recording) and the child taps the picture it is about (level 1: the thing; level 2: the place), 3 pictures drawn in code. Only
+// words the app already says ("Tap the picture that matches.", the Listen hint). 1st grade and up: as before (pkRQ runs only below 1st).
+const pkEsPic = w => { const it = Object.values(SPN).flat().find(x => x[0] == w); return it && it[4] && ART[it[4]] ? it : null; };
+function pkEs(q) {
+  if (!/^es_/.test(q.sk || '') || !/^(spell|order)$/.test(q.kind)) return null;
+  if (q.kind == 'spell') { try { return genQ(q.sk, 1); } catch (e) { return null; } }
+  if (q.sk != 'es_sent' || typeof ES_GRAM == 'undefined') return null;
+  const lv = q.lv == 2 ? 2 : 1, key = s => { const w = s.replace(/\.$/, '').toLowerCase().split(' '), k = lv == 1 ? w[1] : w[w.length - 1]; return pkEsPic(k) && k; };
+  const L = ES_GRAM.sent[lv].filter(x => key(x[0])), it = L.find(x => x[0] == q.after) || pick(L), sp = it[0], a = key(sp),
+    ws = sp.toLowerCase().split(/[ .]/), others = shuffle([...new Set(L.map(x => key(x[0])))].filter(k => !ws.includes(k))).slice(0, 2),
+    opts = shuffle([a, ...others]).map(pkEsPic);
+  return {kind: 'choice', cls: 'pics', sk: q.sk, lv: q.lv, ...gSay(sp), html: `<div class="sent">${esc(sp)}</div>${gSub('Tap the picture that matches.')}`, ans: esFull(pkEsPic(a)),
+    choices: opts.map(x => ({l: picHTML(x, false), v: esFull(x), h: 1})), hint: {k: 'say', lang: 'es', w: sp, slow: .75, s: `Listen again, slowly: “${sp}”. Which picture is it?`}, label: `${sp} (picture)`};
+}
+// PREK-FIX: the practice "How many claps?" (genSyl level 1) as the syl1 lesson asks it: the picture, the word said, the Clap button
+// (K2MM.clap, part teachrd: the reading map loads it; until it is in, the question stays as it was and the part is asked for)
+function pkClap(q) {
+  const m = q.kind == 'choice' && /^claps: /.test(q.label || '') && /\bclps\b/.test(q.cls || '') && q.label.slice(7);
+  if (!m) return null;
+  if (typeof K2MM == 'undefined' || !K2MM.clap) { if (typeof partsLoad == 'function') partsLoad(['teach', 'teach12', 'teachrd']).catch(() => {}); return null; }
+  const n = +q.ans;
+  return {kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, sk: q.sk, lv: q.lv, auto: 'must', after: q.after, html: String(q.html).replace(/<div class="sub">[\s\S]*<\/div>$/, ''),
+    say: `${m}. Clap once for each syllable.`, hint: {k: 'text', s: `Say ${m} slowly and clap each syllable.`}, label: q.label};
+}
 // a whole number typed on the keypad as a tap on one of 3 numerals: the answer and two near it
 function pkNum(q) {
   const a = +q.ans, near = shuffle([a - 1, a + 1]).concat(shuffle([a - 2, a + 2])).filter(x => x >= 0), ch = shuffle([a].concat(near.slice(0, 2)));
@@ -52,7 +78,7 @@ function pkCap(q) {
 // the question changed in place for a Pre-K or K child (once: a question that comes back is already done)
 function pkRQ(q, gr) {
   if (!q || q.pkx) return q;
-  let n = q;
+  let n = pkEs(q) || pkClap(q) || q;
   for (let t = 0; t < 8 && !pkOk(n); t++) n = pkGen(q) || n;
   if (n.kind == 'match' && n.sk == 'abc') n = pkMatch(n);
   if (n.kind == 'num' && pkOk(n)) n = pkNum(n);
@@ -71,15 +97,15 @@ function pkRQ(q, gr) {
 function pkWire(el, gr, again) {
   if (!el) return;
   el.classList.add(gr < 0 ? 'pkm' : 'kkm');
+  pkFrame();
   // a picture choice with no name gets its value's word when it is one ("circle"); a screen reader had nothing to read
   const q = typeof G != 'undefined' && G && G.q;
   if (q && q.choices && el.matches('.qs:not(.ls-play)')) el.querySelectorAll('.ch').forEach(b => { const c = q.choices[+b.dataset.i];
     if (c && !b.getAttribute('aria-label') && !b.textContent.trim() && /^[a-z][a-z ]+$/i.test(c.al || c.v)) b.setAttribute('aria-label', c.al || c.v); });
-  for (const b of el.querySelectorAll('#undo,.mmb[data-d="-1"]')) pkSpeak(b);
+  // Undo and the take-back buttons say their names on touch: the kid buttons of 14-ui.js (PREK-FIX: was a local helper here)
+  for (const b of el.querySelectorAll('#undo,.mmb[data-d="-1"]')) if (UI.kidOn()) b.dataset.kid = b.getAttribute('aria-label') || b.textContent.trim();
   pkIdle(el, again);
 }
-// a button that says its own name when touched (local helper; to become UI.kid / UI.KID of 14-ui.js when the branches merge)
-function pkSpeak(b) { b.addEventListener('pointerdown', () => { try { say(b.getAttribute('aria-label') || b.textContent.trim()); } catch (e) {} }); }
 // the nudge: PKX.NUDGE ms with no tap on this screen, the question once more (not while something is being said, or Go Home? is open)
 function pkIdle(el, again) {
   clearTimeout(PKX.n);
@@ -123,6 +149,25 @@ if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pk) {
     if (b && st && st.mmMoved) PKX.t = setTimeout(() => { if (b.isConnected && !b.disabled && st.mmMoved && !st.lock) b.click(); }, PKX.IDLE);
   };
   KIND.make.pk = 1;
+}
+// PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): a ten frame whose squares come out under 96 px (5 in a row: a phone, a 20 frame
+// beside the question) takes no taps on its squares; its own two buttons (Put one in, Take one away), 96 px, do it (.pkbig, 39x-prek.css).
+// Measured when drawn and on a resize. 96 px and up: the squares take the taps, the buttons stay hidden.
+function pkFrame() {
+  const w = typeof document != 'undefined' && document.querySelector && document.querySelector('.pkm .mmw.mm-frame,.kkm .mmw.mm-frame,.pkm .mmw.mm-frame2,.kkm .mmw.mm-frame2');
+  if (!w) return;
+  const v = w.querySelector('.mmv'), g = v && v.querySelector('svg'), vb = g && g.viewBox && g.viewBox.baseVal;
+  if (!vb || !vb.width || !g.clientWidth) return;
+  const small = 40 * g.clientWidth / vb.width < 96 - .5; // a square is 40 units of VIZ.tenFrame; layout size (a screen-in scale does not count)
+  w.classList.toggle('pkbig', small);
+  if (v) v.classList.toggle('mm-notap', small);
+  if (small && UI.kidOn()) w.querySelectorAll('.mmc .mmb').forEach(b => { b.dataset.kid = b.getAttribute('aria-label'); });
+}
+if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pkf) {
+  const p0 = KIND.make.paint;
+  KIND.make.paint = function (q) { p0.apply(this, arguments); if (pkGr() != null && /^frame2?$/.test(q.model)) pkFrame(); };
+  KIND.make.pkf = 1;
+  if (typeof addEventListener == 'function') addEventListener('resize', () => { if (pkGr() != null) pkFrame(); });
 }
 // a lesson item (52-lesson.js LS.show): a number typed on the keypad as a tap on one of 3 numerals; Pre-K: at most 3 choices
 function pkItemQ(q, gr) {
