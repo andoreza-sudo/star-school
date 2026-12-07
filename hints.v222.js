@@ -850,7 +850,7 @@ const HINTW = {
   "bigden": "A bigger bottom number means smaller pieces. Compare the pieces.",
   "blend": "Say each sound slowly. Did you hear every letter?",
   "cat": "{x} + {y} = {n}. Only one digit fits in the {place}.",
-  "clap": "Clap once for each part you say. Try it slowly.",
+  "clap": "Clap once for each syllable you say. Try it slowly.",
   "col": "In the {place}, {x} take away {y} needs a trade first.",
   "conv": "Smaller units need more of them. Multiply, do not add.",
   "count": "You counted {n} coins. Add what each coin is worth.",
@@ -1474,7 +1474,7 @@ var PREK_W1 = true; // owner approved 2026-12-06 (Pre-K/K lesson words)
 const PKW = {
   watch: 'Watch',          // the lesson step where the pet shows the idea (screen readers: the step label)
   turn: 'Your turn',       // the lesson step of the two one-try items (screen readers: the step label)
-  clap: 'Clap the Parts',  // the Pre-K syllable lesson's title (was "Clap the Syllables")
+  clap: 'Clap the Syllables',  // the Pre-K syllable lesson's title, as its map stop (owner decision 2026-12-07: "clap the syllables", not "Clap the Parts")
 };
 try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on, 'prekwords')) PREK_W1 = true; } catch (e) {}
 /* ---------- PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): practice and lessons a child who cannot read yet can do alone ----------

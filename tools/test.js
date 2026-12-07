@@ -24255,9 +24255,8 @@ run('teach: reading and Pre-K lessons, the part, their words, the review gate TE
   const ids=R('LS_B4'),g=R(`Object.fromEntries(LS_B4.map(id=>{const L=LESSONS[id],p=L.p,i=NODES[p].findIndex(n=>nid(n)===id);return[id,i<0?null:[PATHS[p].worlds[NODES[p][i].wi].g,NODES[p][i].t,L.t,!!L.fb,L.band,p,PATHS[p].worlds[NODES[p][i].wi].n]]}))`);
   if(ids.length<25)p.push('only '+ids.length+' batch 4 lessons (want 25 or more)');
   for(const id of ids){const x=g[id];if(!x){p.push(id+': no such stop on its map');continue}
-    // owner decision 2026-12-06 (Pre-K/K words approved): syl1's title is "Clap the Parts" (PKW.clap, PREK_W1 on); its map stop keeps "Clap the Syllables"
-    const pkTitle=id=='syl1'&&x[1]=='Clap the Syllables'&&R('typeof PREK_W1!="undefined"&&PREK_W1&&PKW.clap')===x[2];
-    if(x[0]>2)p.push(id+': grade '+x[0]);if(x[1]!==x[2]&&!pkTitle)p.push(id+': not the stop '+x[1]);if(x[4]!=='4')p.push(id+': not marked band 4');
+    // owner decision 2026-12-07: syllables not parts: syl1's title is "Clap the Syllables" again, as its map stop, so the 2026-12-06 exception is gone
+    if(x[0]>2)p.push(id+': grade '+x[0]);if(x[1]!==x[2])p.push(id+': not the stop '+x[1]);if(x[4]!=='4')p.push(id+': not marked band 4');
     if(x[0]==-1&&!['Tiny Town','ABC Beach'].includes(x[6]))p.push(id+': a Pre-K lesson outside Tiny Town and ABC Beach');if(x[0]>=0&&x[5]!=='read')p.push(id+': a K-2 lesson of batch 4 that is not reading');
     const d=DW[id];if(!d){p.push(id+': no draft in docs/drafts');continue}
     if(d.problems.length)p.push(d.file+': '+d.problems.slice(0,3).join('; '));

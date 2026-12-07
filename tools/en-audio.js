@@ -140,7 +140,7 @@ TEACH_GROUPS.push(['the learning review phase 1 lines said aloud (LW1, 03b-learn
 TEACH_GROUPS.push(['the learning review phase 2 lines said aloud (LW2T, 39w-learnw2.js)', R => R('typeof LW2T=="undefined"?[]:[LW2T.heart, LW2T.heartHint]'), 1]);
 /* PREK-WORDS-ON (owner decision 2026-12-06, Pre-K/K words approved): the Pre-K and K maze rule (PKHW.maze, 03c-prekhw.js; 74-teasers.js
    BT.rulesOf, said on the level page's open and by Hear the rules), in the teacher voice as the other band A rules. Not here: "Watch",
-   "Your turn" (the Pre-K step names, .ls-step, for screen readers only) and "Clap the Parts" (syl1's title, shown, never said). */
+   "Your turn" (the Pre-K step names, .ls-step, for screen readers only) and "Clap the Syllables" (syl1's title, shown, never said; "Clap the Parts" until the owner's decision 2026-12-07). */
 TEACH_GROUPS.push(['the Pre-K and K home lines said aloud (PKHW, 03c-prekhw.js)', R => R('typeof PKHW=="undefined"?[]:[PKHW.maze]'), 1]);
 TEACH_GROUPS.push([NR_FROM + ' (AUDIO12.md Tier 1, in src/js)', NR_LIT.filter(t => !NO_REC.has(t)), 1], [NR_FROM + ' (AUDIO12.md Tier 1, generated)', NR_GEN, 0],
   [NR_FROM + ' (AUDIO12.md new wording)', NR_NEW, 1]);

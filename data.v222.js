@@ -7377,7 +7377,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Bubbles!":"642c9dcccc2a",
 "Check me!":"3aad6d33e964",
 "Clap each word.":"78cb83528b4c",
-"Clap once for each part you say.":"24f0d21733c9",
+"Clap once for each syllable you say.":"212553b4c2ad",
 "Count back.":"8fb5f3960048",
 "Count on.":"d75a172bf124",
 "Count the dots.":"dc3c191195bb",

@@ -455,7 +455,7 @@ never in a check-in, and not when Grown-ups has lessons off.
 ### Syllable Claps (syl)
 
 - **clap** (level 1): "bicycle. How many claps in bicycle?" Answer given: 2
-  Hint: "Clap once for each part you say. Try it slowly." (reviewed)
+  Hint: "Clap once for each syllable you say. Try it slowly." (reviewed)
 
 ### Letter Sounds (sound)
 
@@ -701,7 +701,7 @@ Each line as written, with the {slots} the app fills, and what the child did.
 - **lcmx** (multiplies the two numbers (a common multiple, but not the least)): "That is a common multiple. Is there a smaller one?"
 - **rmax** (gives the biggest number instead of the range): "The range is the biggest take away the smallest."
 - **mean** (adds the numbers and forgets to share the total out): "That is the total. Now share it equally among the numbers."
-- **clap** (claps one beat too many or too few): "Clap once for each part you say. Try it slowly."
+- **clap** (claps one beat too many or too few): "Clap once for each syllable you say. Try it slowly."
 - **abc** (picks the letter before instead of the letter after): "That letter comes before. Which letter comes after?"
 - **first** (hears or reads the first sound wrong (sun as bun)): "Listen to the very first sound again. Say it slowly."
 - **wstart** (picks a word that starts the same way without reading to the end): "Read all the way to the end of each word."

@@ -3,6 +3,7 @@
 status: reviewed owner 2026-11-19
 made: 2026-11-19 by tools/author.js --draft (xAI API)
 edited: 2026-11-19 by Claude after reading every line (words only; see "After reading")
+edited: 2026-12-07 owner 2026-12-07: part -> syllable ("clap the syllables": every "part" of a word is now "syllable"; no other word changed)
 
 <!-- For the owner: read the sheet below, change any wording in the JSON, then replace "unreviewed" above with
      "reviewed <your name> <date>" (or run: node tools/author.js --approve <stop> --by <your name>). Until then the lesson
@@ -12,18 +13,18 @@ edited: 2026-11-19 by Claude after reading every line (words only; see "After re
 
 ```text
 Count the Claps (syl2), grade 1, the little pet
-Idea: Words have parts. Clap once for each part you say.
+Idea: Words have syllables. Clap once for each syllable you say.
 
 Remember:
-  - Do you remember this? Clap the parts of the word.
+  - Do you remember this? Clap the syllables of the word.
 Explore:
-  - {word}! Say it slowly and clap each part.
+  - {word}! Say it slowly and clap each syllable.
 Name it:
-  - {word} has {n} parts.
-  - We clapped once for each part.
-  - Words have parts. Clap once for each part.
+  - {word} has {n} syllables.
+  - We clapped once for each syllable.
+  - Words have syllables. Clap once for each syllable.
 Together:
-  - Clap {word} with me. Tap Clap for each part.
+  - Clap {word} with me. Tap Clap for each syllable.
   - Say {word} slowly. Count your claps.
   - Read {word} and say it. Count the claps.
 Check me:
@@ -59,21 +60,21 @@ About 3.3 minutes.
  "t": "Count the Claps",
  "grade": 1,
  "age": "little",
- "idea": "Words have parts. Clap once for each part you say.",
+ "idea": "Words have syllables. Clap once for each syllable you say.",
  "beats": {
   "remember": [
-   "Do you remember this? Clap the parts of the word."
+   "Do you remember this? Clap the syllables of the word."
   ],
   "explore": [
-   "{word}! Say it slowly and clap each part."
+   "{word}! Say it slowly and clap each syllable."
   ],
   "name": [
-   "{word} has {n} parts.",
-   "We clapped once for each part.",
-   "Words have parts. Clap once for each part."
+   "{word} has {n} syllables.",
+   "We clapped once for each syllable.",
+   "Words have syllables. Clap once for each syllable."
   ],
   "together": [
-   "Clap {word} with me. Tap Clap for each part.",
+   "Clap {word} with me. Tap Clap for each syllable.",
    "Say {word} slowly. Count your claps.",
    "Read {word} and say it. Count the claps."
   ],
