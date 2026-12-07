@@ -65,7 +65,7 @@
 .btn.ach-done{min-height:64px;flex:1;min-width:120px;font-size:var(--fs-4)}
 /* the list, the parts, the counts: hidden once the look ends (a list or counts to remember), back for a peek */
 .ach-chips{display:flex;flex-wrap:wrap;gap:var(--s-1);width:100%}
-.btn.ach-chip{min-height:48px;padding:var(--s-1) var(--s-2);gap:var(--s-1);font-size:var(--fs-3);background:var(--surface)}
+.btn.ach-chip{min-height:48px;min-width:48px;flex:0 0 auto;padding:var(--s-1) var(--s-2);gap:var(--s-1);font-size:var(--fs-3);background:var(--surface)}
 .btn.ach-chip .ach-hs{width:24px;height:24px}
 .ach-fr{display:flex;flex-wrap:wrap;gap:var(--s-3);width:100%}
 .ach-frc{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-btn);background:var(--surface);box-shadow:var(--ledge) var(--ledge-soft)}
