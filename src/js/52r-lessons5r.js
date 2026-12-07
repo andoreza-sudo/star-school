@@ -19,7 +19,7 @@ lsDraft4('rhyme2', ls5Rhyme('rhyme2', 'Rhyme & Read', 1, true, {idea: 'Words tha
   home: 'Ask {name} to read "dog" and "frog" and say why they rhyme.'}));
 lsDraft4('comp1', ls5Story('comp1', 'Story Time', 1, false, {idea: 'A story tells who, what and where. Listen for each one.', fb: 'The {a} is who. The {b} is what.',
   home: 'Ask {name}: "Who was in a story you heard today?"'}));
-lsDraft4('syl2', ls5Claps('syl2', 'Count the Claps', 1, {idea: 'Words have parts. Clap once for each part you say.', fb: '{word} has {n} parts. One clap for each part.',
+lsDraft4('syl2', ls5Claps('syl2', 'Count the Claps', 1, {idea: 'Words have syllables. Clap once for each syllable you say.', fb: '{word} has {n} syllables. One clap for each syllable.',
   home: 'Ask {name} to clap "butterfly". How many claps?'}));
 lsDraft4('spell1', ls5Spell('spell1', 'Spell Short Words', 1, LS4W.cvc, 'mid', ['mid', 'last', 'first'], {what: 'writing short words of three sounds (c-a-t), one letter for each sound', idea: 'Listen to each sound. Write a letter for each one.',
   fb: 'Every sound in {word} gets its letter.', home: 'Say "map" and ask {name} to write it.'}));

@@ -397,12 +397,12 @@ function ls4Clap(id, t, o) {
     // PREK-LESSON: stage 0 is the Clap button of Count the Claps (K2MM.clap, 52q-bench5r.js) with its words; Explore keeps the sort (sortQ)
     if (st == 0) { const [w, , n] = ls4Pick(r, W());
       return ls4Q(D, 0, {kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, vsay: v => `${v} ${+v == 1 ? 'time' : 'times'}`, sl: {}, bug: {clap: [n - 1, n + 1].filter(v => v >= 1 && v <= 3)}, tl: 1,
-        hint: {k: 'text', s: `Say ${w} slowly and clap each part.`}, html: `<div class="emo">${ls4Pic(w)}</div>`, say: `${w}. Clap once for each part.`, label: `${id} clap ${w}`}); }
+        hint: {k: 'text', s: `Say ${w} slowly and clap each syllable.`}, html: `<div class="emo">${ls4Pic(w)}</div>`, say: `${w}. Clap once for each syllable.`, label: `${id} clap ${w}`}); }
     return q2(st, r);
   };
   const sortQ = r => { const one = ls4Shuf(r, W().filter(x => x[2] == 1)).slice(0, 2), two = ls4Shuf(r, W().filter(x => x[2] == 2)).slice(0, 2), items = ls4Shuf(r, one.map(x => ls4Chip(x[0], '1')).concat(two.map(x => ls4Chip(x[0], '2'))));
       return ls4Sort(D, 0, [{v: '1', l: clp(1).l, h: true, al: 'one clap'}, {v: '2', l: clp(2).l, h: true, al: 'two claps'}], items, {sl: {}, names: ls4Names(items), say: 'Clap each word. One clap or two?',
-        html: lsAsk('One clap or two?'), hint: {k: 'text', s: 'Say it and clap each part.'}, label: `${id} sort`}); };
+        html: lsAsk('One clap or two?'), hint: {k: 'text', s: 'Say it and clap each syllable.'}, label: `${id} sort`}); };
   const q2 = (st, r) => {
     if (st == 3) { const n = lsRi(r, 1, 3), w = ls4Pick(r, W().filter(x => x[2] == n)), ot = [1, 2, 3].filter(x => x !== n).map(m => ls4Pick(r, W().filter(x => x[2] == m)));
       const all = ls4Shuf(r, [w].concat(ot));
@@ -411,7 +411,7 @@ function ls4Clap(id, t, o) {
         hint: {k: 'text', s: 'Clap each one as you say it.'}, label: `${id} which ${n}`}); }
     const x = ls4Pick(r, W()), n = x[2];
     return ls4Q(D, st, {kind: 'choice', cls: 'syms clps', ans: n, choices: sylChoices(3), sl: {}, bug: {clap: [n - 1, n + 1].filter(v => v >= 1 && v <= 3)}, html: `<div class="emo">${ls4Pic(x[0])}</div>`,
-      say: `${x[0]}. How many claps in ${x[0]}?`, hint: {k: 'text', s: `Say ${x[0]} slowly and clap each part.`}, label: `${id} claps ${x[0]}`});
+      say: `${x[0]}. How many claps in ${x[0]}?`, hint: {k: 'text', s: `Say ${x[0]} slowly and clap each syllable.`}, label: `${id} claps ${x[0]}`});
   };
   D.exp = r => { const q = sortQ(r); return {q, names: q.names, nudge: 'Tap a picture to hear it. Clap it. Then tap its bin.', react: () => ({ctx: {}, lines: ['You clapped them all!']})}; };
   D.name = () => ({html: `<div class="emo">${ls4Pic('banana')}</div><div class="ls4-claps clp">${clp(3).l}</div>`, sl: {}});
@@ -434,7 +434,7 @@ lsDraft4('sort2', ls4Size('sort2', 'Big and Small', {idea: 'Look at how much roo
 lsDraft4('abc1', ls4Abc('abc1', 'Big Letters', true, {first: 1, idea: 'Every letter has a name and a sound.', fb: '{a} and {b} start with {letter}.', home: 'Ask {name} to find a big letter M on a sign or a box.'}));
 lsDraft4('abc2', ls4Abc('abc2', 'Little Letters', false, {idea: 'Little letters have the same names. Some face a different way.', fb: '{a} and {b} start with {letter}.', home: 'Ask {name} to find a little b and a little d. Which way do they face?'}));
 lsDraft4('abc3', ls4Match('abc3', 'Match Big & Little', {idea: 'Every big letter has a little partner.', fb: null, home: 'Ask {name} to find a big letter and its little partner in a book.'}));
-lsDraft4('syl1', ls4Clap('syl1', 'Clap the Syllables', {idea: 'Words have parts. Clap once for each part.', fb: null, home: 'Ask {name} to clap their own name, one clap for each part.'}));
+lsDraft4('syl1', ls4Clap('syl1', 'Clap the Syllables', {idea: 'Words have syllables. Clap once for each syllable.', fb: null, home: 'Ask {name} to clap their own name, one clap for each syllable.'}));
 // PREK-LESSON: the new title waits for PREK_W1 (39x-prekw.js, part hints)
 if (LESSONS.syl1) Object.defineProperty(LESSONS.syl1, 't', {get: () => (typeof PREK_W1 != 'undefined' && PREK_W1 ? PKW.clap : 'Clap the Syllables'), configurable: true, enumerable: true});
 lsDraft4('abc4', ls4Order('abc4', 'ABC Order', {idea: 'Every letter has its own place in the ABC.', fb: null, home: 'Ask {name} to sing the ABC and stop at the letter after D.'}));
