@@ -123,7 +123,7 @@ K2MM.clap = {
     + `<button class="mmb" data-i="0" data-d="-1" aria-label="Take back a clap">${ico('undo', 26)}</button></div>`,
   of: (q, v) => [+v],
   fits: (q, v) => /^\d$/.test(String(v)) && +v >= 1 && +v <= 6,
-  miss: (q, s) => (s[0] > q.m.n ? 'Too many claps. Say it slowly again.' : 'Not yet. Say it slowly. Clap each part.'),
+  miss: (q, s) => (s[0] > q.m.n ? 'Too many claps. Say it slowly again.' : 'Not yet. Say it slowly. Clap each syllable.'),
 };
 // the sentence fixer: m {w: the words, lower case; ask: 1 an asking sentence}; state [capital 0 | 1, end mark 0 none | 1 . | 2 ?]; value cap*10+mark
 const ls5FixB = (i, d, al, t) => `<button class="mmb ls5-fb" data-i="${i}" data-d="${d}" aria-label="${al}">${t}</button>`;
@@ -282,18 +282,18 @@ function ls5Claps(id, t, g, o) {
   const P = () => SYLP.filter(x => ART[x[0]]), Wd = r => { const n = lsRi(r, 1, 4); return [ls4Pick(r, SYLW[n - 1].filter(w => !ksBad(w, true))), n]; };
   const bugOf = n => ({clap: [n - 1, n + 1].filter(v => v >= 1 && v <= 6)});
   const clapQ = (st, w, n, html, say, o2) => ls4Q(D, st, Object.assign({kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, vsay: v => `${v} ${+v == 1 ? 'time' : 'times'}`, sl: {word: w}, bug: bugOf(n),
-    hint: {k: 'text', s: `Say ${w} slowly. Clap each part.`}, html, say, label: `${id} clap ${w}`}, o2));
+    hint: {k: 'text', s: `Say ${w} slowly. Clap each syllable.`}, html, say, label: `${id} clap ${w}`}, o2));
   D.q = (st, r) => {
-    if (st == 0) { const [w, , n] = ls4Pick(r, P()); return clapQ(0, w, n, `<div class="emo">${ls4Pic(w)}</div>`, `${w}. Clap once for each part.`); }
+    if (st == 0) { const [w, , n] = ls4Pick(r, P()); return clapQ(0, w, n, `<div class="emo">${ls4Pic(w)}</div>`, `${w}. Clap once for each syllable.`); }
     if (st == 3) { const [w, n] = Wd(r); return clapQ(2, w, n, `<div class="ls4-word">${esc(w)}</div>`, `${w}. Clap it, then check.`, {label: `${id} clap ${w} show`}); }
     const [w, n] = st == 1 ? (x => [x[0], x[2]])(ls4Pick(r, P())) : Wd(r), k = st == 1 ? 3 : 4;
     return ls4Q(D, st, {kind: 'choice', cls: k == 4 ? 'syms sym4 clps' : 'syms clps', ans: n, choices: sylChoices(k), sl: {word: w}, bug: bugOf(n),
       html: st == 1 ? `<div class="emo">${ls4Pic(w)}</div>` : `<div class="ls4-word">${esc(w)}</div>`, say: `${w}. How many claps?`,
-      hint: {k: 'text', s: `Say ${w} slowly. Clap each part.`}, label: `${id} claps ${w}`});
+      hint: {k: 'text', s: `Say ${w} slowly. Clap each syllable.`}, label: `${id} claps ${w}`});
   };
   D.exp = r => {
     const [w, , n] = ls4Pick(r, P().filter(x => x[2] >= 2));
-    return {q: clapQ(0, w, n, `<div class="emo">${ls4Pic(w)}</div>`, `${w}! Clap it with me.`, {label: `${id} try ${w}`}), nudge: 'Not yet. Say it slowly. Clap each part.',
+    return {q: clapQ(0, w, n, `<div class="emo">${ls4Pic(w)}</div>`, `${w}! Clap it with me.`, {label: `${id} try ${w}`}), nudge: 'Not yet. Say it slowly. Clap each syllable.',
       react: () => ({ctx: {word: w, n}, lines: [`${w} has ${n} claps!`]})};
   };
   D.name = c => {
@@ -303,7 +303,7 @@ function ls5Claps(id, t, g, o) {
   D.fix = q => q;
   D.warm = r => { const [w, , n] = ls4Pick(r, P());
     return ls4Q(D, 0, {kind: 'choice', cls: 'syms clps', ans: n, choices: sylChoices(3), sl: {}, html: `<div class="emo">${ls4Pic(w)}</div>`, say: `${w}. How many claps?`,
-      hint: {k: 'text', s: 'Clap each part as you say it.'}, label: `warm claps ${w}`}); };
+      hint: {k: 'text', s: 'Clap each syllable as you say it.'}, label: `warm claps ${w}`}); };
   return D;
 }
 

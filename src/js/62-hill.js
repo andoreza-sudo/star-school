@@ -567,7 +567,7 @@ function hcBitsOf(H){const s=H.st;if(!s||H.result!='win')return 0;const g=s[2];l
   return b}
 // save a finished stage: new stars pay bolts (more in later worlds); returns {bits, old, gain, opened: [lines]}
 function hcBank(H){const gs=garageS(),id=H.st?H.st[0]:null,bits=hcBitsOf(H),old=id?gs.st[id]||0:0,wasW=HCW.map((_,w)=>hcWOpen(w)),nxt=H.st&&H.si+1<HC_SPW?hcSOpen(H.wi,H.si+1):true;
-  const fresh=bits&~old,gain=hcBits(fresh)*(8+4*H.wi);if(id&&bits)gs.st[id]=old|bits;gs.bolts+=H.bolts+gain;if(id){H.noted=1;hcAsNote(H)}
+  const fresh=bits&~old,gain=hcBits(fresh)*(8+4*H.wi);if(id&&bits)gs.st[id]=old|bits;if(id&&typeof xgRun=='function')xgRun('hill',bits);gs.bolts+=H.bolts+gain;if(id){H.noted=1;hcAsNote(H)}
   // HERO-HILL-PLAY: the best time of a won stage, and that drive as the ghost to race next time
   let best=false;const tm=Math.round((H.t-(H.t0||0))*100)/100,bk=hcBk(H);if(id&&hcStage(id)&&bits&1&&tm>0&&!(gs.bt[bk]<=tm)){best=gs.bt[bk]>0;gs.bt[bk]=tm;if(H.rec&&H.rec.length>=6)gs.gh[bk]=hcGhostPack(H.rec,H.gdt/HC_GH_DT)}
   const opened=[];HCW.forEach((W,w)=>{if(!wasW[w]&&hcWOpen(w))opened.push(W.n)});

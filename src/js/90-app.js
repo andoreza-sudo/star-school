@@ -54,6 +54,7 @@ function appFiles() {
     ['hopart', typeof HOPART_VER === 'undefined' ? null : HOPART_VER],
     ['snackart', typeof SNACKART_VER === 'undefined' ? null : SNACKART_VER],
     ['artart', typeof ARTART_VER === 'undefined' ? null : ARTART_VER],
+    ['xgame', typeof XGAME_VER === 'undefined' ? null : XGAME_VER],
     ['teach', typeof TEACH_VER === 'undefined' ? null : TEACH_VER],
     ['teach12', typeof TEACH12_VER === 'undefined' ? null : TEACH12_VER],
     ['teach35', typeof TEACH35_VER === 'undefined' ? null : TEACH35_VER],
@@ -93,8 +94,8 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
-const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
+const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
+const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {
   const f = appFiles().find(x => x[0] === stem);

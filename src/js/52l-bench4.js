@@ -26,7 +26,7 @@ Object.assign(BUGS, {
   fewer: {d: 'picks the group with fewer as the one with more', say: 'Match them up. More has some left over.'},
   alike: {d: 'picks one that is the same as the others', say: 'Find the one that does not match the rest.'},
   rep: {d: 'says the last thing again instead of what comes next', say: 'Say the pattern out loud. What comes next?'},
-  clap: {d: 'claps one beat too many or too few', say: 'Clap once for each part you say.'},
+  clap: {d: 'claps one beat too many or too few', say: 'Clap once for each syllable you say.'},
   abc: {d: 'picks the letter before instead of the letter after', say: 'Sing the ABC song. Which letter comes after?'},
   size: {d: 'picks the small one when asked for the big one (or the other way)', say: 'Look how tall each one is.'},
 });

@@ -692,6 +692,17 @@ const SCREENS = {
   'snack-cafe': { run: ev(() => { snSave(); S.snack.days = 8; S.snack.coins = 400; S.snack.cafe = { cart: 1 }; snShop('c:lights'); }) },
   // G-MOVES (v188): the new move's card (once, over a menu), each game's boss screen (GH.boss), the rival run with the Hop button, the
   // chef's taste test with the Star serve button, the champion race with the Drift button, Bea's mirror build, the sky race's Dash
+  // HERO-XGAME: the Game Room's challenge strip (two done, the third to do), the collection book's three pages, a Pre-K child's book
+  // (pictures only, 96 px targets) and the unlock moment (a sheet); -w: XG_W1's words on (as if approved)
+  'game-xg-hub': { run: ev(() => { S.grade = 3; xgFill(1); xgSeen(); const d = xgToday(); xgRun(d.c[0][0], 7); xgRun(d.c[1][0], 7); gameRoom(); }) },
+  'game-xg-hub-w': { run: ev(() => { XG_W1 = true; S.grade = 3; xgFill(1); xgSeen(); const d = xgToday(); xgRun(d.c[0][0], 7); gameRoom(); }) },
+  'game-xg-book': { run: ev(() => { S.grade = 3; xgFill(2); xgSeen(); XG.book('prize'); }) },
+  'game-xg-book-w': { run: ev(() => { XG_W1 = true; S.grade = 3; xgFill(1); xgSeen(); XG.book('prize'); }) },
+  'game-xg-games': { run: ev(() => { XG_W1 = true; S.grade = 3; xgFill(2); xgSeen(); XG.book('games'); }) },
+  'game-xg-days': { run: ev(() => { XG_W1 = true; S.grade = 3; xgFill(2); xgSeen(); const d = xgToday(); xgRun(d.c[0][0], 7); XG.book('days'); }) },
+  'game-xg-book-k': { run: ev(() => { S.grade = -1; xgFill(1); xgSeen(); XG.book('prize'); }) },
+  'game-xg-moment': { run: ev(() => { S.grade = 3; xgFill(1); xgS().seen = {}; gameRoom(); }), sheet: async () => ({ close: 'enter' }) },
+  'game-xg-moment-w': { run: ev(() => { XG_W1 = true; S.grade = 3; xgFill(2); xgS().seen = {}; gameRoom(); }), sheet: async () => ({ close: 'enter' }) },
   'game-move': { run: ev(() => { gtime(); S.garage = { st: { m1: 7, m2: 7 } }; garage(); }) }, // the Hop's card at the top of the menu
   'hill-boss': { run: ev(() => { gtime(); S.garage = { st: { m5: 1 } }; hcBossMenu(0); }), main: '#gbgo' },
   'hill-race': { run: ev(() => { gtime(); S.garage = { st: { m1: 7, m2: 7, m5: 7 } }; hcStart(0, null, null, true); }), main: '.pedal, #hchop', sheet: pauseSheet },
@@ -859,6 +870,15 @@ function pageInit() {
     PLAY.st = { v: 1, on: 1, own: 0 }; PLAY.write(); PLAY.read(); PLAY.priceT = '';
   };
   window.rlSave = () => { gtime(); const r = rlS(); r.spk = 130; r.stars = { 'meadow-0': 3 }; save(); };
+  // HERO-XGAME: some stars by skill in every game (k 1: a few, 2: more), for the challenge strip, the book and the unlock moment
+  window.xgFill = k => { gtime(); const n = [0, 3, 9][k];
+    const gs = garageS(); gs.st = {}; HC_ST.flat().slice(0, n).forEach((s, i) => { gs.st[s[0]] = i % 3 ? 7 : 3; });
+    const r = hopS(); r.rv = 2; r.sk = {}; HOP_COURSES.slice(0, n).forEach((c, i) => { r.sk[c.id] = i % 2 ? 7 : 5; r.best[c.id] = 30000; });
+    const bb = bbcS(); bb.cx = {}; BBC_IDS.slice(0, n).forEach((id, i) => { bb.cx[id] = i % 2 ? 7 : 1; });
+    const rl = rlS(); rl.sk = {}; rl.stars = {}; RL_ALL.slice(0, n).forEach(t => { rl.sk[t] = 7; rl.stars[t] = 3; });
+    const sn = snS(); sn.sk = {}; sn.stars = {}; SN_PLACES.slice(0, k == 2 ? 6 : 0).forEach((q, i) => { sn.sk[q.id] = i % 2 ? 7 : 3; sn.stars[q.id] = i % 2 ? 3 : 2; });
+    save(); };
+  window.xgSeen = () => { xgS().seen = Object.fromEntries(xgPrizes(xgAll()).map(q => [q.id, 1])); };
   window.snSave = () => { gtime(); S.grade = 3; const r = snS(); r.coins = 80; r.days = 2; save(); };
   A.mark = k => { A.marks[k] = A.now(); };
   // TEACH-2: a Kindergartner with two ideas learned (one kept) and a misconception held on Add to 5, for the notebook and the report

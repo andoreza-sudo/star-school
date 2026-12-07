@@ -13,7 +13,7 @@ const HINTW = {
   "bigden": "A bigger bottom number means smaller pieces. Compare the pieces.",
   "blend": "Say each sound slowly. Did you hear every letter?",
   "cat": "{x} + {y} = {n}. Only one digit fits in the {place}.",
-  "clap": "Clap once for each part you say. Try it slowly.",
+  "clap": "Clap once for each syllable you say. Try it slowly.",
   "col": "In the {place}, {x} take away {y} needs a trade first.",
   "conv": "Smaller units need more of them. Multiply, do not add.",
   "count": "You counted {n} coins. Add what each coin is worth.",

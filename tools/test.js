@@ -8051,7 +8051,7 @@ run('code split A11b (and data file split A11)',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   if(!BUILD_VER)return{problems:['no VER in tools/build.py']};
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
-  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout)
+  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last)
   const FILES=[...PART_FILES,DATA_FILE];
   for(const f of ['index.html',...FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))p.push(f+' not built; run python3 tools/build.py first');
   if(p.length)return{problems:p};
@@ -8062,7 +8062,7 @@ run('code split A11b (and data file split A11)',()=>{
   const srcs=tags.filter(t=>t.src!==undefined).map(t=>t.src),n=START_FILES.length+2;
   // P6-03: bt joined the LAZY parts (the puzzle code loads when a puzzle opens; "performance P6-03")
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last)
   if(JSON.stringify(srcs)!==JSON.stringify(START_FILES))p.push('index.html loads '+JSON.stringify(srcs)+', expected exactly '+JSON.stringify(START_FILES));
   if(tags.length!==n||tags[0].src!==undefined||tags[n-1].src!==undefined||START_FILES.some((f,i)=>tags[i+1].src!==f))p.push('index.html scripts are not code, '+START_FILES.join(', ')+', boot');
   else if(!/dataReady\(\)/.test(tags[n-1].body)||!/home\(true\)/.test(tags[n-1].body))p.push('boot script does not check dataReady() before home(true)');
@@ -8240,7 +8240,7 @@ run('parts split A11c',()=>{
       for(const [k,sk,lv] of [['math','add',1],['math','mult',1],['math','frac',3],['read','abc',1],['read','sound',1],['es','es_color',1],['disc','sci_life',1]]){
         try{const q=genQ(sk,lv,7);qs[k+':'+sk]=!!(q&&q.html&&q.sk===sk)}catch(e){qs[k+':'+sk]=String(e)}}
       return{ready:dataReady(),files,qs}})()`,ctx);
-    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','data']; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints
+    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','xgame','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','data']; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last)
     if(JSON.stringify(r.files.map(f=>f[0]))!==JSON.stringify(stems))p.push('appFiles() lists '+JSON.stringify(r.files.map(f=>f[0]))+', expected '+stems.join());
     if(!r.ready||r.files.some(f=>f[1]!==BUILD_VER))p.push('a part is not '+BUILD_VER+': '+JSON.stringify(r.files));
     for(const [k,v] of Object.entries(r.qs))if(v!==true)p.push('question '+k+' did not build from the loaded files: '+v);
@@ -8679,7 +8679,7 @@ run('performance P6-02',()=>{
   // 1. what loads at start: index.html names only the start-up files; the games parts are LAZY, in build.py and in 90-app.js alike
   // P6-03: so is bt (the puzzle code, BT.start loads it: the check "performance P6-03"); the Game Room asks only for GAME_PARTS
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY));
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY)); // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last)
   const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh']; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's
   const GAME_FILES=LAZY_FILES.filter((f,i)=>!NOT_GAME.includes(LAZY[i])),parts_=on=>LAZY.map(x=>String(!NOT_GAME.includes(x)&&on)).join(); // parts_(true): the games in, bt, teach and teach12 (TEACH-1/2b, the math map's) and petage not
   const gp=(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8').match(/const GAME_PARTS = (\[[^\]]*\]);/)||[])[1];
@@ -8720,7 +8720,7 @@ run('performance P6-02',()=>{
     if(asked.join()!==GAME_FILES.join())p.push('the Game Room asked for '+asked.join(', ')+', expected '+GAME_FILES.join(', ')+' one after the other');
     s=state(pg);
     const hub=pg.app.innerHTML,ids=pg.run('GH.games.map(g=>g.btn)');
-    if(s.parts!==parts_(true)||!/class="gh-room"/.test(hub)||ids.length<5||ids.some(b=>!hub.includes('id="'+b+'"'))||pg.styles.join()!=='css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart' /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag *//* HERO-HOP: hopart has rules of its own (the Sky Hop menu): one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge and knock rules (src/css/61b-hill-gauges.css, kept out of games for its size): one more */)
+    if(s.parts!==parts_(true)||!/class="gh-room"/.test(hub)||ids.length<5||ids.some(b=>!hub.includes('id="'+b+'"'))||pg.styles.join()!=='css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart,css-xgame' /* owner decision 2026-12-07: cross-game features: xgame, the Game Room's last part (HERO-XGAME) */ /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag *//* HERO-HOP: hopart has rules of its own (the Sky Hop menu): one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge and knock rules (src/css/61b-hill-gauges.css, kept out of games for its size): one more */)
       p.push('after the lazy load: '+JSON.stringify(s)+' hub '+/gh-room/.test(hub)+' cards '+ids+' styles '+pg.styles.join());
     for(const [id,want] of [['snack','snopen'],['art',''],['rally','rlgar']]){ // a games2 game (Snack Stand), a games one (Coloring), Star Rally (rally), through their hub cards
       try{const b=pg.run(`GH.get('${id}').btn`);pg.el(b).onclick();const h=pg.app.innerHTML;
@@ -19336,7 +19336,7 @@ run('snack stand G-04a',()=>{
   // 12. plumbing: the games2 part, stopped by view(), the test hook off, the game-time rules, the shared chrome
   if(partOf('65-game-snack.js')!=='games2'||partOf('49-game-snack.css')!=='games2')p.push('Snack Stand must ship in games2.'+BUILD_VER+'.js');
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
-  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout)
+  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last)
   if(!/if\(typeof snStop=='function'\)snStop\(\)/.test(rd('js/40-view.js')))p.push('view() must stop the day (snStop)');
   if(o.dev!=='{"fast":1}')p.push('SN_DEV test hook must be off: '+o.dev);
   // AUDIO-12: the no-game-time toast is fbSay (fb, and said for non-readers); the "AUDIO-12" check forbids a bare fb(ptWhyNot())
@@ -21739,6 +21739,97 @@ run('Art Challenge gameplay HERO-ART-PLAY',()=>{
   };
   p.push(...(()=>eval(js+';('+T.toString()+')()'))());
   return{problems:[...new Set(p)].slice(0,40),note:note.join('; ')};
+});
+// ---- HERO-XGAME (owner ask 2026-12-07: cross-game features): prizes unlocked by the games' stars by skill, daily challenges from the
+// local date, the collection book. Its own lazy part (xgame, the Game Room's last), words behind XG_W1 (off), a save sanitizer.
+run('Cross-game features HERO-XGAME',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/59x-xgame.js'),a=rd('js/59y-xgame-art.js'),css=rd('css/49e-xgame.css'),app=rd('js/90-app.js');
+  for(const f of ['59x-xgame.js','59y-xgame-art.js','49e-xgame.css'])if(partOf(f)!=='xgame')p.push(f+' should be in the lazy part xgame');
+  if(!LAZY.includes('xgame'))p.push('xgame should be lazy (no start-up bytes)');
+  if(!/const GAME_PARTS = \[[^\]]*'artart', 'xgame'\]/.test(app))p.push('GAME_PARTS should load xgame last');
+  const hb=rd('js/59-game-hub.js');if(!/if \(typeof XG != 'undefined'\) XG\.hubAdd\(\);/.test(hb)||!/\(typeof XG != 'undefined' \? XG\.fairSVG\(\) : ''\) \+ '<\/svg>'/.test(hb))p.push('59-game-hub.js: the hub should call XG.hubAdd() and the fair XG.fairSVG(), behind typeof');
+  for(const [f,s] of [['59x-xgame.js',d],['59y-xgame-art.js',a],['49e-xgame.css',css]]){
+    const c=s.replace(/\/\*[\s\S]*?\*\//g,'');
+    if(/\p{Extended_Pictographic}/u.test(s)||/magic|spell|evolv|evolution/i.test(c))p.push(f+': emoji or a banned word');
+    if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(/.test(c))p.push(f+': a raw colour (use roles and tokens)');
+  }
+  // motion only on transform and opacity, none in calm mode or with reduced motion
+  const kf=[...css.matchAll(/@keyframes [\w-]+\{([\s\S]*?\})\}/g)].map(m=>m[1]).join('');
+  if(/(?:^|[{;])\s*(?!transform|opacity)[a-z-]+\s*:/.test(kf.replace(/\d+%\{/g,'{')))p.push('49e-xgame.css: a keyframe animates something other than transform or opacity');
+  if(!/html\.calm [^{]*\.xg-mfig\{animation:none\}/.test(css)||!/prefers-reduced-motion:reduce\)\{[^}]*\.xg-mfig\{animation:none\}/.test(css))p.push('49e-xgame.css: no animation in calm mode or with reduced motion');
+  if(/font-size:(1[0-5]|\d)px/.test(css))p.push('49e-xgame.css: text under 16 px');
+  // the words wait for the owner: XG_W1 off, and every use of the new words is behind it (xgWords() or a local w = xgWords())
+  // owner decision 2026-12-07 (cross-game words approved): XG_W1 is on
+  if(!/^var XG_W1 = true; \/\/ owner approved 2026-12-07/m.test(d))p.push('XG_W1 should be on (owner approved the words 2026-12-07)');
+  for(const l of d.split('\n'))if(/XG_WT[.[]/.test(l)&&!/^const XG_WT|^\s*(const xgPrizeName|const xgChLine)/.test(l)&&!/\bw \?|\bw &&|&& w\)|xgWords\(\)/.test(l))p.push('59x-xgame.js: new words not behind XG_W1: '+l.trim().slice(0,90));
+  // the games tell xgRun what a play earned
+  for(const [f,g] of [['62-hill.js','hill'],['67-game-skyhop.js','hop'],['61d-bb-play.js','blocks'],['63-game-race.js','rally'],['65f-snack-play.js','snack'],['73c-art-play.js','art']])
+    if(!new RegExp("typeof xgRun ?== ?'function'\\)? ?xgRun\\('"+g+"', ?bits\\)").test(rd('js/'+f)))p.push(f+' should call xgRun(\''+g+'\', bits) when a play is banked');
+  const pf=path.join(ROOT,'xgame.'+BUILD_VER+'.js');
+  if(!fs.existsSync(pf))p.push('xgame part not built');else if(fs.statSync(pf).size>=PART_WARN)p.push('xgame is over its part warning');
+  const T=function(){
+    const bad=[];
+    const L0=(h,q)=>({hostname:h,search:q});
+    if(!xgW1Preview(L0('localhost','?xgwords=1'))||!xgW1Preview(L0('a-b.vercel.app','?x=1&xgwords=1')))bad.push('?xgwords=1 should preview the words on localhost and *.vercel.app');
+    if(xgW1Preview(L0('app.whistlestoplearning.com','?xgwords=1'))||xgW1Preview(L0('localhost','?xgwords=1'),true)||xgW1Preview(L0('example.com','?xgwords=1')))bad.push('?xgwords=1 must not turn the words on in the Play app or the live site');
+    S.grade=3;{const w=XG_W1;XG_W1=false;try{if(xgWords())bad.push('no new words while XG_W1 is off')}finally{XG_W1=w}} // owner decision 2026-12-07: XG_W1 on, so the off case is set here
+    XG_W1=true;try{if(!xgWords())bad.push('the words with XG_W1 on');S.grade=0;if(xgWords())bad.push('Pre-K and K: pictures only, even with the words on')}finally{XG_W1=false;S.grade=3}
+    // the daily draw: the same all day, new another day, 2 for Pre-K and K, 3 from 1st; first a pass, then a skill star, then three
+    // stars only with No or Little help; never the same game twice; every open game comes up
+    const G=h=>XG_IDS.map(id=>({id,help:h}));
+    const a1=JSON.stringify(xgDraw('2026-12-7','Ava|3',3,G(0)));
+    if(a1!==JSON.stringify(xgDraw('2026-12-7','Ava|3',3,G(0))))bad.push('xgDraw: not the same for the same day');
+    const seen=new Set();let diff=0,k2=0;
+    for(let i=0;i<60;i++){const k=STRK.key(STRK.idx('2026-12-1')+i),c=xgDraw(k,'Ava|3',3,G(i%4)),y=xgDraw(k,'Ava|0',0,G(3));
+      if(JSON.stringify(c)!==a1)diff++;c.forEach(x=>seen.add(x[0]));
+      if(c.length!==3||y.length!==2)k2++;
+      if(c[0][1]!==1||![2,4].includes(c[1][1])||new Set(c.map(x=>x[0])).size!==3)bad.push('xgDraw: pass, then a skill star, three games: '+JSON.stringify(c));
+      if((i%4<=1)!==(c[2][1]===7))bad.push('xgDraw: three stars only with No or Little help: help '+(i%4)+' '+JSON.stringify(c));
+      if(y.some(x=>x[1]===7))bad.push('xgDraw: Pre-K and K are never asked for three stars with the most help');}
+    if(diff<50)bad.push('xgDraw: the challenges should change from day to day ('+diff+' of 60)');
+    if(k2)bad.push('xgDraw: 3 challenges from 1st grade, 2 for Pre-K and K');
+    if(seen.size!==XG_IDS.length)bad.push('xgDraw: every game should come up ('+[...seen]+')');
+    if(xgDraw('2026-12-7','x|1',1,[]).length)bad.push('xgDraw: no games, no challenges');
+    if(xgDraw('2026-12-7','x|3',3,G(0).slice(0,2)).length!==2)bad.push('xgDraw: never more challenges than open games');
+    // prizes: from stars only (no time, no spending), monotone, variety needed for the later decorations; stamps by each game's own stars
+    const inf=(st,n)=>XG_IDS.map((id,i)=>({id,max:90,stars:i<n?st:0}));
+    const op=x=>xgPrizes(x).filter(q=>q.open).map(q=>q.id);
+    if(op(inf(0,6)).length)bad.push('xgPrizes: nothing open with no stars');
+    if(!op(inf(3,1)).includes('f:flowers')||op(inf(3,1)).includes('f:lanterns'))bad.push('xgPrizes: the flower bed at 3 stars');
+    if(op(inf(60,1)).includes('f:kite')||!op(inf(8,2)).includes('f:kite'))bad.push('xgPrizes: the kite needs stars in 2 games, not more stars in one');
+    let prev=0;for(let s=0;s<=90;s+=3){const n=op(inf(s,6)).length;if(n<prev)bad.push('xgPrizes: more stars closed a prize');prev=n}
+    if(op(inf(90,6)).length!==XG_FAIR.length+3*XG_IDS.length)bad.push('xgPrizes: all prizes open with every star');
+    if(!op(inf(3,1)).includes('s:hill0')||op(inf(26,1)).includes('s:hill1')||!op(inf(27,1)).includes('s:hill1')||!op(inf(59,1)).includes('s:hill2'))bad.push('xgPrizes: stamps at 3, 30% and 65% of a game\'s stars');
+    if(XG_FAIR.some((f,i)=>i&&(f[1]<=XG_FAIR[i-1][1]||f[2]<XG_FAIR[i-1][2]))||XG_FAIR.some(f=>!XG_DECO[f[0]]||!XG_DECO_AT[f[0]]))bad.push('XG_FAIR: rising, each drawn and placed');
+    for(const f of XG_FAIR){const s=XG_DECO[f[0]]();if(!/var\(--a-/.test(s)||/#[0-9a-f]{3}|NaN|undefined/i.test(s))bad.push('XG_DECO.'+f[0]+': roles only');}
+    for(const g of XG_IDS)for(let t=0;t<3;t++){const s=xgStampArt(g,t);if(/NaN|undefined/.test(s)||!XG_EMB[g])bad.push('xgStampArt '+g+' '+t);}
+    const nx=xgNext(xgPrizes(inf(10,1)));if(!nx||nx.d!=='kite'||nx.moreS!==5||nx.moreG!==1)bad.push('xgNext: the kite next, 5 more stars, 1 more game: '+JSON.stringify(nx));
+    // the save: bad fields dropped, the rest kept; an old save has none
+    S.xg={d:{k:'2026-12-7',c:[['hop',2],['nope',1],['art',9],['rally',7]],m:99,s:'x',st:{}},days:{'2026-12-6':2,'x':3,'2026-12-5':-1,'1999-1-1':1},tot:-4,best:'q',seen:{'f:kite':1,'bad key':1,'s:hop2':1,'s:hop9':1}};
+    const r=xgS();
+    if(JSON.stringify(r.d.c)!=='[["hop",2],["rally",7]]'||r.d.m!==3||r.d.s!==0||r.d.st)bad.push('xgS: the day kept, bad challenges and marks dropped: '+JSON.stringify(r.d));
+    if(Object.keys(r.days).join()!==(STRK.idx('2026-12-6')>STRK.idx(today())-STRK.KEEP&&STRK.idx('2026-12-6')<=STRK.idx(today())?'2026-12-6':''))bad.push('xgS: bad and old days dropped: '+JSON.stringify(r.days));
+    if(Object.keys(r.seen).join()!=='f:kite,s:hop2'||r.best!==0||!(r.tot>=0))bad.push('xgS: seen prizes and counts cleaned: '+JSON.stringify(r));
+    delete S.xg;const r0=xgS();if(r0.d||Object.keys(r0.days).length||r0.tot)bad.push('xgS: an old save starts empty');
+    S.xg=[1,2];if(Array.isArray(xgS()))bad.push('xgS: a damaged save is replaced');
+    // a play banked: the right game and stars mark a challenge; all of them: one sticker, once; the day counts in the streak
+    const k=today();S.stickers={};S.xg={d:{k,c:[['hop',1],['snack',2],['art',7]],m:0,s:0}};
+    xgRun('hop',0);xgRun('rally',7);xgRun('snack',5);xgRun('art',3);
+    if(xgS().d.m)bad.push('xgRun: a play that missed the challenge marked it');
+    xgRun('hop',1);xgRun('snack',3);
+    if(xgS().d.m!==3||xgS().days[k]!==2||xgS().d.st)bad.push('xgRun: two challenges done, no sticker yet: '+JSON.stringify(xgS()));
+    xgRun('art',7);const st=xgS().d.st,nS=Object.values(S.stickers).reduce((x,y)=>x+y,0);
+    if(xgS().d.m!==7||!st||nS!==1)bad.push('xgRun: all done gives one sticker');
+    xgRun('art',7);xgRun('hop',7);if(Object.values(S.stickers).reduce((x,y)=>x+y,0)!==1)bad.push('xgRun: the sticker only once a day');
+    xgRun('nope',7);xgRun('hop','x');
+    // the streak forgives a missed day; the days in all never drop
+    const t=STRK.idx(today()),dk=i=>STRK.key(t-i);S.xg.days={};[0,1,3,4].forEach(i=>S.xg.days[dk(i)]=1);
+    if(xgStreak().count!==4)bad.push('xgStreak: one missed day is forgiven ('+xgStreak().count+')');
+    S.xg.tot=40;if(xgS().tot!==40)bad.push('xgS: the days in all are kept past the 120 days');
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:[...new Set(p)].slice(0,40)};
 });
 
 // HERO-BB: Block Builder's living world (src/js/61b-bb-hero.js, games3 part) without a screen: the sea, the shore and the far rocks
@@ -24165,9 +24256,8 @@ run('teach: reading and Pre-K lessons, the part, their words, the review gate TE
   const ids=R('LS_B4'),g=R(`Object.fromEntries(LS_B4.map(id=>{const L=LESSONS[id],p=L.p,i=NODES[p].findIndex(n=>nid(n)===id);return[id,i<0?null:[PATHS[p].worlds[NODES[p][i].wi].g,NODES[p][i].t,L.t,!!L.fb,L.band,p,PATHS[p].worlds[NODES[p][i].wi].n]]}))`);
   if(ids.length<25)p.push('only '+ids.length+' batch 4 lessons (want 25 or more)');
   for(const id of ids){const x=g[id];if(!x){p.push(id+': no such stop on its map');continue}
-    // owner decision 2026-12-06 (Pre-K/K words approved): syl1's title is "Clap the Parts" (PKW.clap, PREK_W1 on); its map stop keeps "Clap the Syllables"
-    const pkTitle=id=='syl1'&&x[1]=='Clap the Syllables'&&R('typeof PREK_W1!="undefined"&&PREK_W1&&PKW.clap')===x[2];
-    if(x[0]>2)p.push(id+': grade '+x[0]);if(x[1]!==x[2]&&!pkTitle)p.push(id+': not the stop '+x[1]);if(x[4]!=='4')p.push(id+': not marked band 4');
+    // owner decision 2026-12-07: syllables not parts: syl1's title is "Clap the Syllables" again, as its map stop, so the 2026-12-06 exception is gone
+    if(x[0]>2)p.push(id+': grade '+x[0]);if(x[1]!==x[2])p.push(id+': not the stop '+x[1]);if(x[4]!=='4')p.push(id+': not marked band 4');
     if(x[0]==-1&&!['Tiny Town','ABC Beach'].includes(x[6]))p.push(id+': a Pre-K lesson outside Tiny Town and ABC Beach');if(x[0]>=0&&x[5]!=='read')p.push(id+': a K-2 lesson of batch 4 that is not reading');
     const d=DW[id];if(!d){p.push(id+': no draft in docs/drafts');continue}
     if(d.problems.length)p.push(d.file+': '+d.problems.slice(0,3).join('; '));

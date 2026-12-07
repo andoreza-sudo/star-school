@@ -2420,7 +2420,7 @@ function hopRecord(r, c, st, rec) {
   if (!tw && rec && rec.s.length >= 8 && (isRec || !r.ghost[vk]) && hopGhostIn(rec.s)) r.ghost[vk] = rec.s;
   r.stars[c.id] = (r.stars[c.id] || 0) | st.stars;
   const bits = tw ? 0 : 1 | (r.stars[c.id] == 7 ? 2 : 0) | (typeof hopTarget == 'function' && st.t <= hopTarget(c.id, gv) ? 4 : 0);
-  if (!tw) { r.sk = hopObj(r.sk); r.sk[c.id] = (r.sk[c.id] | 0) | bits; if (st.fog) hopAsNote(r, st, true); }
+  if (!tw) { r.sk = hopObj(r.sk); r.sk[c.id] = (r.sk[c.id] | 0) | bits; if (st.fog) hopAsNote(r, st, true); if (typeof xgRun == 'function') xgRun('hop', bits); } // HERO-XGAME: daily challenges
   if (!tw) r.medal[c.id] = Math.max(r.medal[c.id] || 0, md);
   r.runs++;
   if (!tw && next) r.cur = next.id;
