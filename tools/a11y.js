@@ -725,6 +725,22 @@ const SCREENS = {
     await p.evaluate(() => { const st = HP.st; st.stars = 7; st.t = 30; st.done = true; hopFinish(); }); await p.waitForTimeout(1500); } },
   'blocks-boss': { run: ev(() => { gtime(); for (let i = 0; i < 6; i++) bbBP()[BBP[i].id] = 2; bbBossMenu(0); }), main: '#gbgo' },
   'blocks-mirror': { run: ev(() => { gtime(); for (let i = 0; i < 6; i++) bbBP()[BBP[i].id] = 2; blockBuilder('boss0'); }), main: '.bb-pal button', sheet: pauseSheet },
+  // MATH-GAPS (part mgap, MG_W1 on): a two-question round of each new kind on its real generator (the first two questions whose label
+  // matches), answered wrong then right by answerAct: true/false, sort, the balance and the tape (make), the bar pictures, the area model
+  // (a tap on a part, and the sum), the hundred grid (make), the percent choice, the double number line (a number, and a tap on a spot)
+  ...Object.fromEntries([['mg-tf', 'eqs', 1, 'choice', '^eqs tf'], ['mg-sort', 'eqs', 2, 'sort', ''], ['mg-bal', 'eqs', 1, 'make', ''], ['mg-bal3', 'eqs', 3, 'num', 'bal3'],
+    ['mg-tape', 'tmul', 1, 'make', ''], ['mg-pick', 'tmul', 1, 'choice', 'pick'], ['mg-times', 'tmul', 2, 'num', 'times'], ['mg-area-tap', 'amod', 1, 'tap', ''],
+    ['mg-area-sum', 'amod', 2, 'num', 'total'], ['mg-grid', 'hgrid', 1, 'make', ''], ['mg-pct', 'hgrid', 2, 'choice', 'frac'], ['mg-dnl', 'dnl', 1, 'num', 'miss'],
+    ['mg-dnl-tap', 'dnl', 2, 'tap', '']].map(([id, sk, lv, kind, re]) => [id, { act: answerAct, run: async p => {
+    await p.evaluate(async ([sk, lv, kind, re]) => {
+      MG_W1 = true; await partLoad('mgap'); mgApply();
+      const qs = [], R = new RegExp(re);
+      for (let s = 1; s < 3000 && qs.length < 2; s++) { const q = genQ(sk, lv, s); if (q.kind == kind && R.test(q.label) && !qs.some(x => x.label == q.label)) qs.push(q); }
+      G = newG({ sk, mix: true, n: 2, pool: qs });
+      next();
+    }, [sk, lv, kind, re]);
+    await p.waitForTimeout(600);
+  } }])),
   'game-timeup': {
     run: async p => { await p.evaluate(() => { gtime(); artPage('m:17'); }); await p.waitForTimeout(600); await p.evaluate(() => timeUpOverlay()); await p.waitForTimeout(900); },
     sheet: async () => ({ close: 'enter' }),

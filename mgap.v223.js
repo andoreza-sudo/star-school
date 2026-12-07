@@ -1,6 +1,6 @@
 /* Whistlestop mgap v223. BUILT by tools/build.py from 58m-mgap.css, 58m-mgap.js: never edit by hand.
    index.html v223 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v223.js. */
-(function(){var s=document.createElement('style');s.id='css-mgap';s.textContent="/* MATH-GAPS (part mgap, 58m-mgap.js): the balance, bar, area model, hundred grid and double number line pictures. Tokens only. */\n.viz .mgbt{font-size:20px}\n.viz .mgnm{fill:var(--ink-2)}\n.viz text.mgnt{pointer-events:none}\n.viz .vp.mgc1{fill:var(--math-tint)}\n.viz .vp.mgc2{fill:var(--play-tint)}\n.viz .vp.mgc1.right,.viz .vp.mgc2.right{fill:var(--good);stroke:var(--good-ink)}\n.viz .vp.mgc1.wrong,.viz .vp.mgc2.wrong{fill:var(--try);stroke:var(--try-ink)}\n.viz-mgarea .vt{cursor:pointer}\n.choices.mgpics{grid-template-columns:1fr}\n@media (min-width:600px){.choices.mgpics{grid-template-columns:repeat(3,1fr)}}\n.choices.mgpics .ch{padding:6px}\n.choices.mgpics .ch .viz{--k:1;width:auto;height:84px;max-width:100%}\n@media (min-width:600px){.choices.mgpics .ch .viz{height:110px}}\n.mgpair{display:flex;justify-content:center;align-items:flex-start;gap:var(--s-4);flex-wrap:wrap}\n.mgpair>div{display:flex;flex-direction:column;align-items:center}\n.mm-mgbal .mmv .viz{max-height:170px}\n.mm-mggrid .mmv .viz{max-height:170px}\n.mm-mgtape .mmv .viz{max-height:110px}\n@media (min-width:600px) and (min-height:700px){.mm-mgbal .mmv .viz,.mm-mggrid .mmv .viz{max-height:220px}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+(function(){var s=document.createElement('style');s.id='css-mgap';s.textContent="/* MATH-GAPS (part mgap, 58m-mgap.js): the balance, bar, area model, hundred grid and double number line pictures. Tokens only. */\n.viz .mgbt{font-size:20px}\n.viz .mgnm{fill:var(--ink-2)}\n.viz text.mgnt{pointer-events:none}\n.viz .vp.mgc1{fill:var(--math-tint)}\n.viz .vp.mgc2{fill:var(--play-tint)}\n/* text drawn larger where a phone shrinks the picture beside the keypad (to 0.75): still 16 px on screen */\n.viz-mgdnl text,.viz-mgbal text,.viz-mgdnl .vqt,.viz-mgbal .vqt{font-size:22px}\n.viz-mgtape text{font-size:18px}\n.viz-mgarea text{font-size:18px}\n/* tap targets: real buttons over the picture (mgTapWrap); class tp gives the tick or cross badge */\n.mgtw{position:relative;width:fit-content;max-width:100%;margin:0 auto}\n.mgtw>.viz{display:block}\n.mgtw .tp.mgtb{position:absolute;padding:0;min-width:0;min-height:0;background:transparent;box-shadow:none;border-radius:var(--r-chip);cursor:pointer}\n.mgtw .tp.mgtb.right{box-shadow:inset 0 0 0 4px var(--good)}\n.mgtw .tp.mgtb.wrong{box-shadow:inset 0 0 0 4px var(--try-ink)}\n.choices.mgpics{grid-template-columns:1fr}\n@media (min-width:600px){.choices.mgpics{grid-template-columns:repeat(3,1fr)}}\n.choices.mgpics .ch{padding:6px}\n.choices.mgpics .ch .viz{--k:1;width:auto;height:110px;max-width:100%}\n.mgpair{display:flex;justify-content:center;align-items:flex-start;gap:var(--s-4);flex-wrap:wrap}\n.mgpair>div{display:flex;flex-direction:column;align-items:center}\n.mm-mgbal .mmv .viz{max-height:170px}\n.mm-mggrid .mmv .viz{max-height:170px}\n.mm-mgtape .mmv .viz{max-height:110px}\n@media (min-width:600px) and (min-height:700px){.mm-mgbal .mmv .viz,.mm-mggrid .mmv .viz{max-height:220px}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- MATH-GAPS: three gaps a learning-research review found in Math, as new stops (lazy part mgap) ----------
    1. What "=" means (grades 1-3): eqs 1-3. The equals sign as "the same amount on both sides", not "the answer comes next": true or
       false equations (5 = 5, 3 + 2 = 4 + 1, 7 = 3 + 4), a missing number in any place (8 = ? + 3, 4 + ? = 3 + 5), balance pictures
@@ -26,6 +26,9 @@ const mgSay = s => String(s).replace(/<[^>]+>/g, '').replace(/ \+ /g, ' plus ').
   .replace(/ ÷ /g, ' divided by ').replace(/ = /g, ' equals ').replace(/\?/g, 'what number');
 // a step hint from [picture, head, text] rows (the hint panel shows one step at a time; never the final answer)
 const mgHint = rows => ({k: 'steps', w: 0, steps: rows.map(([pic, head, text]) => ST.step(pic || '', head, text, null, mgSay((head ? head + ' ' : '') + text).replace(/what number/g, 'what')))});
+/* tap targets as real buttons over a picture (the KINDS2 line kind's way: the picture is a picture, the controls are controls): each spot
+   {v, l, x, y, w, h} in the picture's units, placed in percent so it follows the picture's size; class tp draws the tick and cross badges */
+const mgTapWrap = (svg, W, H, spots) => !spots.length ? svg : `<div class="mgtw">${svg}${spots.map(t => `<button type="button" class="tp mgtb" data-v="${t.v}" aria-label="${t.l}" style="left:${(100 * t.x / W).toFixed(2)}%;top:${(100 * t.y / H).toFixed(2)}%;width:${(100 * t.w / W).toFixed(2)}%;height:${(100 * t.h / H).toFixed(2)}%"></button>`).join('')}</div>`;
 const mgSvg = (name, w, h, body, label, tap) => `<svg class="viz viz-${name}${tap ? ' vi' : ''}" viewBox="0 0 ${w} ${h}" style="--vw:${w}" role="${tap ? 'group' : 'img'}" aria-label="${label}">${body}</svg>`;
 const mgQbox = (x, y, w = 30, h = 28) => `<rect class="vq" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="7"/><text class="vqt" x="${x}" y="${y + 6}">?</text>`;
 const mgTxt = (x, y, t, cls) => (t === '?' ? mgQbox(x, y - 6) : t === '' || t == null ? '' : `<text${cls ? ` class="${cls}"` : ''} x="${x}" y="${y}">${t}</text>`);
@@ -259,13 +262,15 @@ function mgTmul(lv) {
       label: `tmul build ${u}x${k}`};
   }
   if (F == 'pick') { // which bar picture shows it? the right one; "k more" (k small squares added); the names swapped
-    const P = (rows, al) => mgTape(rows, {bw: 22}).replace('aria-label="bar picture"', `aria-label="${al}"`);
-    const right = P([{name: big, boxes: k, each: ''}, {name: sm, boxes: 1, each: ''}], 'bar picture A');
-    const more = mgSvg('mgtape', 50 + 22 + k * 10 + 56, 94, `<text class="vta" x="44" y="33">${big}</text><rect class="vwr" x="50" y="10" width="22" height="34" rx="4"/>`
-      + Array.from({length: k}, (_, j) => `<rect class="vwr" x="${74 + j * 10}" y="34" width="8" height="10" rx="2"/>`).join('')
-      + `<text class="vta" x="44" y="83">${sm}</text><rect class="vwl" x="50" y="60" width="22" height="34" rx="4"/>`, 'bar picture B');
-    const swap = P([{name: big, boxes: 1, each: ''}, {name: sm, boxes: k, each: ''}], 'bar picture C');
-    const ch = shuffle([{v: 'times', l: right, h: true}, {v: 'more', l: more, h: true}, {v: 'swap', l: swap, h: true}]);
+    // one size for all three (the bars compare across pictures), the names above the bars so a 144 px wide choice still draws them at 16 px
+    const BW = 24, pic = (rows, i) => mgSvg('mgtape', 5 * BW + 16, 128, rows.map((r, j) => {
+      const y = 4 + j * 64, cl = j ? 'vwl' : 'vwr';
+      return `<text class="vts mgbt" x="8" y="${y + 20}">${r.name}</text>`
+        + Array.from({length: r.boxes}, (_, m) => `<rect class="${cl}" x="${8 + m * BW}" y="${y + 26}" width="${BW}" height="30" rx="4"/>`).join('')
+        + Array.from({length: r.extra || 0}, (_, m) => `<rect class="${cl}" x="${10 + BW + m * 10}" y="${y + 46}" width="8" height="10" rx="2"/>`).join('');
+    }).join(''), 'bar picture ' + 'ABC'[i]);
+    const kinds = shuffle([['times', [{name: big, boxes: k}, {name: sm, boxes: 1}]], ['more', [{name: big, boxes: 1, extra: k}, {name: sm, boxes: 1}]], ['swap', [{name: big, boxes: 1}, {name: sm, boxes: k}]]]);
+    const ch = kinds.map(([v, rows], i) => ({v, l: pic(rows, i), h: true}));
     const t = `Which picture shows this? ${big} has ${k} times as many ${many} as ${sm}.`;
     const q = {kind: 'choice', cls: 'mgpics', choices: ch, ans: 'times', html: `<div class="sub">${t}</div>`, say: t,
       hint: mgHint([['', 'Who has more?', `${big} has more, so ${big}'s bar is longer.`], ['', `${k} times:`, `${big}'s bar is ${k} boxes, each the same size as ${sm}'s box.`]]),
@@ -295,6 +300,7 @@ function mgArea(cols, rows, cells, o = {}) {
   const sz = (ps, tot, min) => { const s = ps.reduce((a, b) => a + b, 0); let w = ps.map(p => Math.max(min, p / s * tot)); const k = tot / w.reduce((a, b) => a + b, 0); return w.map(x => Math.round(x * k)); };
   const cw = sz(cols, W, 70), rh = rows.length > 1 ? sz(rows, H, 52) : [H];
   let body = '', x = X;
+  const spots = [];
   cols.forEach((c, j) => { body += `<text x="${x + cw[j] / 2}" y="${Y - 10}">${c}</text>`; x += cw[j]; });
   let y = Y;
   rows.forEach((r, i) => {
@@ -302,14 +308,14 @@ function mgArea(cols, rows, cells, o = {}) {
     x = X;
     cols.forEach((c, j) => {
       const cl = `vp mgc${(i + j) % 2 + 1}`, t = cells[i][j];
-      body += o.tap ? `<rect class="vt ${cl}" data-v="${i}-${j}" role="button" aria-label="${r} by ${c}" x="${x}" y="${y}" width="${cw[j]}" height="${rh[i]}"/>`
-        : `<rect class="${cl}" x="${x}" y="${y}" width="${cw[j]}" height="${rh[i]}"/>`;
+      body += `<rect class="${cl}" x="${x}" y="${y}" width="${cw[j]}" height="${rh[i]}"/>`;
+      if (o.tap) spots.push({v: `${i}-${j}`, l: `${r} by ${c}`, x, y, w: cw[j], h: rh[i]});
       body += mgTxt(x + cw[j] / 2, y + rh[i] / 2 + 6, t, o.tap ? 'mgnt' : '');
       x += cw[j];
     });
     y += rh[i];
   });
-  return mgSvg('mgarea', X + W + 8, Y + H + 8, body, 'area model', o.tap);
+  return mgTapWrap(mgSvg('mgarea', X + W + 8, Y + H + 8, body, 'area model'), X + W + 8, Y + H + 8, spots);
 }
 function mgAmodNums(lv) {
   let a, b;
@@ -480,6 +486,7 @@ function mgHgrid2() {
    tick of that line but 0 (data-v = k), 48 units at least; o.names [top, bottom] written at the left above each line */
 function mgDnl(top, bot, n, o = {}) {
   const X = 22, W = 292, step = W / n, y1 = 60, y2 = 136, tx = k => Math.round(X + k * step);
+  const spots = [];
   let body = `<text class="vts mgnm" x="${X - 6}" y="${y1 - 42}">${o.names[0]}</text><text class="vts mgnm" x="${X - 6}" y="${y2 + 52}">${o.names[1]}</text>`
     + `<path class="va" d="M${X} ${y1}H${X + W}M${X} ${y2}H${X + W}"/>`;
   for (let k = 0; k <= n; k++) {
@@ -487,10 +494,11 @@ function mgDnl(top, bot, n, o = {}) {
     body += mgTxt(tx(k), y1 - 14, top[k]) + mgTxt(tx(k), y2 + 28, bot[k]);
     if (o.tap && k > 0) {
       const y = o.tap == 't' ? y1 : y2;
-      body += `<g class="vt" data-v="${k}" role="button" aria-label="Spot ${k}"><rect class="vh" x="${tx(k) - 24}" y="${y - 24}" width="48" height="48"/><circle class="vm" cx="${tx(k)}" cy="${y}" r="9"/></g>`;
+      body += `<circle class="vm" cx="${tx(k)}" cy="${y}" r="9"/>`;
+      spots.push({v: k, l: `Spot ${k}`, x: tx(k) - 28, y: y - 28, w: 56, h: 56});
     }
   }
-  return mgSvg('mgdnl', X + W + 20, y2 + 60, body, 'double number line', !!o.tap);
+  return mgTapWrap(mgSvg('mgdnl', X + W + 20, y2 + 60, body, 'double number line'), X + W + 20, y2 + 60, spots);
 }
 const MG_RATES = [
   {t: ['cups', 'lemons'], s: (a, b) => `${qN(a, 'cup')} of lemonade ${a == 1 ? 'uses' : 'use'} ${qN(b, 'lemon')}.`},
