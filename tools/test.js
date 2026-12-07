@@ -8720,7 +8720,7 @@ run('performance P6-02',()=>{
     if(asked.join()!==GAME_FILES.join())p.push('the Game Room asked for '+asked.join(', ')+', expected '+GAME_FILES.join(', ')+' one after the other');
     s=state(pg);
     const hub=pg.app.innerHTML,ids=pg.run('GH.games.map(g=>g.btn)');
-    if(s.parts!==parts_(true)||!/class="gh-room"/.test(hub)||ids.length<5||ids.some(b=>!hub.includes('id="'+b+'"'))||pg.styles.join()!=='css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart'/* HERO-HOP: hopart has rules of its own (the Sky Hop menu): one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge and knock rules (src/css/61b-hill-gauges.css, kept out of games for its size): one more */)
+    if(s.parts!==parts_(true)||!/class="gh-room"/.test(hub)||ids.length<5||ids.some(b=>!hub.includes('id="'+b+'"'))||pg.styles.join()!=='css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart' /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag *//* HERO-HOP: hopart has rules of its own (the Sky Hop menu): one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge and knock rules (src/css/61b-hill-gauges.css, kept out of games for its size): one more */)
       p.push('after the lazy load: '+JSON.stringify(s)+' hub '+/gh-room/.test(hub)+' cards '+ids+' styles '+pg.styles.join());
     for(const [id,want] of [['snack','snopen'],['art',''],['rally','rlgar']]){ // a games2 game (Snack Stand), a games one (Coloring), Star Rally (rally), through their hub cards
       try{const b=pg.run(`GH.get('${id}').btn`);pg.el(b).onclick();const h=pg.app.innerHTML;
@@ -18807,7 +18807,8 @@ run('Art Studio art and feel HERO-ART',()=>{
   const oldWords=ART_TABS.map(t=>t[2]).concat(['Pictures','Pixel Art','Block Paint']);for(const t of AART.TABS)if(!oldWords.includes(t[1]))bad('a new word on a mode: '+t[1]);
   const M={packs:AART.menuHTML('packs'),pixel:AART.menuHTML('pixel'),neon:AART.menuHTML('neon'),gallery:AART.menuHTML('gallery')};
   for(const k in M){if(/undefined|NaN|\\[object /.test(M[k]))bad('menu '+k+' has undefined/NaN');if(/\\p{Extended_Pictographic}/u.test(M[k]))bad('emoji in menu '+k);
-    if((M[k].match(/class="btn tab aa-mode/g)||[]).length!==4||(M[k].match(/aria-selected="true"/g)||[]).length!==1)bad('menu '+k+': four mode buttons, one chosen')}
+    // owner decision 2026-12-07: Art gameplay: a fifth mode button, Challenge (HERO-ART-PLAY, 73c-art-play.js), beside the four
+    if((M[k].match(/class="btn tab aa-mode/g)||[]).length!==5||(M[k].match(/aria-selected="true"/g)||[]).length!==1)bad('menu '+k+': five mode buttons (Challenge too), one chosen')}
   const cnt=(h,re)=>(h.match(re)||[]).length;
   if(cnt(M.packs,/<section class="art-pack/g)!==ART_PACKS.length||cnt(M.packs,/data-sh="/g)!==SHAPES.length||!/id="newm"/.test(M.packs)||!/id="newg"/.test(M.packs)||cnt(M.packs,/data-k="p:/g)<Object.keys(POLYART).length||!/data-day=/.test(M.packs)||!/id="artgoal"/.test(M.packs))bad('Pictures: the goal, today, the packs, the number pictures, mandalas, windows and animals');
   if(M.packs.indexOf('art-pack shut')<M.packs.indexOf('id="aa-animal"'))bad('Pictures: packs still shut come last');
@@ -21564,6 +21565,176 @@ run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
     S.rally=JSON.parse(JSON.stringify(old));const before=rlStarsAll(S.rally),s2=rlS();
     if(rlStarsAll(s2)!==before||s2.best['meadow-0']!==60000||!s2.cups.sprout||JSON.stringify(s2.sk)!=='{"meadow-0":7}'||s2.asu!==3||s2.asf)bad.push('rlS: an old save keeps its stars and bests; bad new fields dropped ('+JSON.stringify([s2.sk,s2.asu,s2.asf])+')');
     S.rally={};const s3=rlS();if(s3.sk&&Object.keys(s3.sk).length||s3.asu||s3.asf)bad.push('a new save should have no new fields yet');
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:[...new Set(p)].slice(0,40),note:note.join('; ')};
+});
+
+// ---- HERO-SNACK-PLAY (owner decision 2026-12-05: Snack Stand gameplay: "all I got to do is hold down the gas... hop... copy in blocks.
+// Where's the gameplay? Why do I want to come back and play this again?"): src/js/65f-snack-play.js in the snackart part. Every customer
+// has a patience heart; a wrong plate, a customer who leaves sad and wrong change each cost a smile, and with none left the stand closes
+// early (the day not passed, the why in pictures); counting, adding, times and change by grade; orders that hide (remember them);
+// stars by skill, the best day, help that steps up and down. The full bot tables: tools/snack-bots.js (too slow for the suite); this
+// check plays a few days with the same bots.
+run('Snack Stand gameplay HERO-SNACK-PLAY',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/65f-snack-play.js'),sn=rd('js/65-game-snack.js'),css=rd('css/49c-snack-art.css');
+  if(partOf('65f-snack-play.js')!=='snackart')p.push('65f-snack-play.js should be in the lazy part snackart with the rest of Snack Stand\'s art');
+  if(/\p{Extended_Pictographic}/u.test(d)||/magic|spell|evolution/i.test(d))p.push('65f-snack-play.js: emoji or a banned word');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('65f-snack-play.js: a raw colour (use roles)');
+  const cs=css.replace(/\/\*[\s\S]*?\*\//g,'').split('.sn-smiles{')[1]||'';
+  if(!cs||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b|gradient|blur|filter/.test(cs))p.push('49c-snack-art.css: the HERO-SNACK-PLAY rules should use tokens only, no gradients, blur or filters');
+  // the new words wait for the owner: SNACK_W2 off; every use of them stays behind it (snW)
+  // owner decision 2026-12-07 (Snack Stand words approved): SNACK_W2 is on; every use of the new words stays behind it (snW)
+  if(!/^var SNACK_W2 = true; \/\/ owner approved 2026-12-07/m.test(d))p.push('SNACK_W2 should be on (owner approved the words 2026-12-07)');
+  for(const [f,s] of [['65-game-snack.js',sn],['65f-snack-play.js',d]])for(const l of s.split('\n'))if(/SNACK_W2T\.\w|SNACK_W2T\[/.test(l)&&!/SNACK_W2 \?/.test(l))p.push(f+': new words not behind SNACK_W2: '+l.trim().slice(0,90));
+  // the day screen's hooks: a help level for every day from the menu (not the chef's taste test); the old rules without one
+  for(const [re,what] of [[/as: !chef && typeof snAsLevel == 'function' \? snAsLevel\(r\) : null/,'snDay gives the help level'],[/if \(o\.as != null && typeof snPlayNew == 'function'\) snPlayNew\(st, o\);/,'snNew calls snPlayNew for a help level'],
+    [/if \(st\.np\) \{\n    snPlayStep\(st, dt\);/,'snStep runs the hearts'],[/if \(st\.np\) snPlayWrong\(st, t, d\);/,'a wrong plate costs a smile'],[/if \(st\.np && p\.tries == 1\) snPlayMiss\(st, 'change'/,'wrong change costs a smile'],
+    [/snPlayS\(r\)/,'snS checks sk, bd, asu and asf'],[/const pe = st\.np \? snPlayEnd\(r, st\) : null;/,'snFinish keeps the stars, the best day and Auto'],[/extra: pe \? snPlayCard\(st\) : ''/,'the end card shows the stars and the why'],
+    [/if \(SN\.st\.np && snPlayTap\(i\)\) return;/,'a tap on a customer shows a hidden order'],[/if \(st\.np && \(k == 'sad' \|\| k == 'miss' \|\| k == 'hide'\)\) \{ line = true; snPlayEv\(k, c\); \}/,'snTick shows a mistake']])
+    if(!re.test(sn))p.push('65-game-snack.js: '+what);
+  // the bots of tools/snack-bots.js (the same source files): nobody passes without skill; a young child with the most help passes
+  // the first place and less of the last; older grades with no help find the last place harder still
+  const SB=require('./snack-bots.js'),note=[];
+  if(!SB.AFTER)p.push('tools/snack-bots.js should load 65f-snack-play.js');
+  else{
+    const rate=(bot,o,n)=>{let k=0;for(let s=1;s<=n;s++)k+=+SB.passed(SB.play(SB.newDay(Object.assign({seed:s},o)),SB.BOTS[bot](s*31+7,o.grade)));return k};
+    for(const bot of ['none','rand','mash'])for(const mode of ['calm','busy']){const k=rate(bot,{L:0,as:3,grade:0,mode},12)+rate(bot,{L:4,as:3,grade:2,mode},6);if(k)p.push(bot+' passed '+k+' of 18 '+mode+' days with the most help')}
+    const k0=rate('kid',{L:0,as:3,grade:0,mode:'calm'},30),k7=rate('kid',{L:7,as:3,grade:0,mode:'calm'},30),o7=rate('kid',{L:7,as:0,grade:5,mode:'calm'},30),sk=rate('skill',{L:7,as:0,grade:5,mode:'busy'},10);
+    if(k0<24)p.push('a young child (bot) with the most help should pass the first place: '+k0+'/30');
+    if(!(k7<k0))p.push('the last place should be harder than the first: '+k0+' then '+k7+' of 30');
+    if(!(o7<k0))p.push('4th-6th with no help should find the last place harder: '+o7+'/30');
+    if(sk<9)p.push('a skilled player should pass the last place in Busy at 4th-6th with no help: '+sk+'/10');
+    note.push('none, random, masher 0 of 18; young child first place '+k0+'/30, last '+k7+'/30; 4th-6th no help last '+o7+'/30; skilled '+sk+'/10');
+  }
+  const T=function(){
+    const bad=[];
+    const L0=(h,q)=>({hostname:h,search:q});
+    if(!snW2Preview(L0('localhost','?snackwords=1'))||!snW2Preview(L0('127.0.0.1','?snackwords=1'))||!snW2Preview(L0('x-y.vercel.app','?a=1&snackwords=1')))bad.push('?snackwords=1 should preview the words on localhost and *.vercel.app');
+    if(snW2Preview(L0('app.whistlestoplearning.com','?snackwords=1'))||snW2Preview(L0('localhost','?snackwords=1'),true)||snW2Preview(L0('example.com','?snackwords=1'))||snW2Preview(L0('localhost','')))bad.push('?snackwords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
+    {const w=SNACK_W2;SNACK_W2=false;try{if(snW('wrong')!=='')bad.push('snW should give no words while SNACK_W2 is off')}finally{SNACK_W2=w}}
+    {const w=SNACK_W2;SNACK_W2=true;try{if(snW('wrong')!==SNACK_W2T.wrong||snW('failTitle')!=='The stand closed early')bad.push('snW should give the words while SNACK_W2 is on')}finally{SNACK_W2=w}}
+    // the tables: patience for Calm, Busy (three at the counter) and Busy on a phone (two) x 6 grade bands x 4 help levels x 8 places
+    if(SN_PF.length!==3||SN_PF.some(M=>M.length!==6||M.some(B=>B.length!==4||B.some(r=>r.length!==SN_PLACES.length||r.some(v=>!(v>0&&v<8))))))bad.push('SN_PF: 3 x 6 x 4 x 8 patience shares');
+    if(SN_AS.some((a,i)=>i&&(a.lives<SN_AS[i-1].lives||a.pat<SN_AS[i-1].pat)))bad.push('SN_AS: more help never fewer smiles or less patience');
+    // the old rules without a help level; the new ones with it
+    S.grade=0;const o=snNew({seed:3,place:'park',mode:'calm'}),nw=snNew({seed:3,place:'park',mode:'calm',as:3});
+    if(o.np||!nw.np||nw.np.lives!==SN_AS[3].lives)bad.push('snNew: the old rules without as, the new ones with it');
+    // the math by grade: Pre-K and K pictures only (at most 5 in a counted order), sums from 1st, change from 2nd at the fifth place, times from 4th
+    const days=(g,L,n=40)=>{const out=[];for(let s=1;s<=n;s++)out.push(snNew({seed:s,place:SN_PLACES[L].id,mode:'calm',as:3,grade:g,own:{tomato:1,milk:1,straw:1,lettuce:1,grape:1,choc:1}}));return out};
+    const mxs=ds=>ds.flatMap(st=>st.list.map(c=>Object.values(c.mx||{}))).flat();
+    const pk=days(-1,6);if(mxs(pk).length)bad.push('Pre-K orders should be pictures only');
+    if(pk.some(st=>st.list.some(c=>!c.chef&&!c.group&&!c.steps&&!c.req&&new Set(c.order).size<c.order.length&&c.order.length>5)))bad.push('Pre-K counting orders should have at most 5 pictures');
+    if(!mxs(days(1,5)).some(x=>/\+/.test(x)))bad.push('1st grade should add (a+b) from the fifth place');
+    if(!mxs(days(5,5)).some(x=>/×/.test(x)))bad.push('4th-6th should multiply');
+    if(days(2,2).some(st=>st.till)||!days(2,5).some(st=>st.till&&st.list.some(c=>!c.noch)))bad.push('2nd grade gives change from the fifth place, not before');
+    // a day: an empty heart sends the customer away sad and costs a smile; the smiles run out: the stand closes, not passed
+    const st=snNew({seed:5,place:'park',mode:'calm',as:0,grade:0});let ev=[];for(let i=0;i<4000&&!st.done;i++){snStep(st,.1);ev.push(...st.ev.map(e=>e[0]));st.ev.length=0}
+    if(!ev.includes('sad')||!st.np.fail||st.np.miss!==SN_AS[0].lives||!st.np.mk.every(m=>m.k=='slow')||!ev.includes('closed'))bad.push('a day with nobody served should close early: '+JSON.stringify([st.np.miss,st.np.fail,[...new Set(ev)]]));
+    if(snRate(st)!==0)bad.push('a day not passed earns no star');
+    // a wrong plate: a smile, the plate kept for the card (the wrong food and the missing food)
+    const w=snNew({seed:7,place:'park',mode:'calm',as:3,grade:0});while(!w.at.length)snStep(w,.1);const c=w.at[0],other=Object.keys(SN_ING).find(k=>!c.order.includes(k)&&SN_ING[k][1]==SN_ING[c.order[0]][1]&&k!='icecube'&&k!='pancake');
+    w.plate=[other];const r1=snServe(w);if(r1.ok!==false||w.np.miss!==1||w.np.mk[0].k!=='wrong'||w.np.mk[0].extra[0]!==other||!w.np.mk[0].missing.length)bad.push('a wrong plate should cost a smile and keep the plate for the card');
+    // an order that hides (remember it), and a look again that costs a little patience
+    const h=snNew({seed:9,place:SN_PLACES[6].id,mode:'calm',as:0,grade:5});while(!h.at.length)snStep(h,.1);const hc=h.at[0];
+    if(!(hc.hideAt>0))bad.push('4th-6th with no help: orders should hide at the later places');
+    else{while(!snPlayHid(h,hc)&&!h.done)snStep(h,.1);const p0=hc.pat;if(!snPlayPeek(h,0)||snPlayHid(h,hc)||!(hc.pat<p0))bad.push('a look again should show the order and cost patience')}
+    // stars: 1 open to the end, 2 few mistakes, 4 fast service; nothing when not passed
+    const f=(miss,fast,fail)=>snRate({done:true,n:10,np:{miss,fast,fail,A:SN_AS[0]}});
+    if(f(0,10,0)!==7||f(1,10,0)!==5||f(0,7,0)!==3||f(0,10,1)!==0)bad.push('snRate: 1 open to the end, 2 few mistakes, 4 fast service');
+    // Auto: two failed days in a row at a place step the help up; a three-star day steps it down; never below the grade's own
+    S.grade=5;const r={},fl={place:'park',np:{fail:1}},win={place:'park',done:true,n:10,np:{miss:0,fast:10,fail:0,A:SN_AS[0]}};
+    snAsNote(r,fl);if(r.asu)bad.push('one failed day should not step the help up yet');
+    snAsNote(r,fl);if(r.asu!==1)bad.push('two failed days in a row should step the help up');
+    snAsNote(r,win);if(r.asu)bad.push('a three-star day should step the help back down');
+    snAsNote(r,win);if(r.asu)bad.push('the help never goes below the grade\'s own level');
+    S.grade=1;if(snAsBase()!==3)bad.push('Most help for Pre-K to 2nd');S.grade=3;if(snAsBase()!==1)bad.push('Little help for 3rd');S.grade=6;if(snAsBase()!==0)bad.push('No help from 4th');
+    // old saves: stars kept; the new fields checked (bad ones dropped)
+    S.snack={stars:{park:2,beach:1},sk:{zz:3,park:9,beach:'x'},bd:{park:40,nope:3},asu:7,asf:{c:'nope',n:1}};const s2=snS();
+    if(s2.stars.park!==2||JSON.stringify(s2.sk)!=='{"park":7}'||JSON.stringify(s2.bd)!=='{"park":40}'||s2.asu!==3||s2.asf)bad.push('snS: an old save keeps its stars; bad new fields dropped ('+JSON.stringify([s2.sk,s2.bd,s2.asu,s2.asf])+')');
+    // the end of a day: a better day than the best is a best; the stars kept as bits and as the best count
+    S.snack={};const s3=snS();s3.bd.park=10;const e=snPlayDone(s3,{place:'park',done:true,n:10,coins:20,np:{miss:0,fast:10,fail:0,A:SN_AS[0]}});
+    if(!e.best||e.stars!==3||s3.sk.park!==7||s3.stars.park!==3||s3.bd.park!==20)bad.push('snPlayDone: stars, bits and the best day');
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:[...new Set(p)].slice(0,40),note:note.join('; ')};
+});
+
+// ---- HERO-ART-PLAY (owner decision 2026-12-07: Art gameplay: "All I got to do is hold down the gas... hop... copy in blocks.
+// Where's the gameplay? Why do I want to come back and play this again?"): src/js/73c-art-play.js (and src/css/49d-art-play.css) in
+// the artart part. Free colouring stays; Challenge, the Art menu's fourth mode, is a path of 12 levels per grade band (copy from
+// memory, mirror, count, fractions of a shape, coordinates), scored by accuracy against a pass bar, the why of a fail in pictures,
+// stars and bests, help that steps up and down. The full bot tables: tools/art-bots.js (too slow for the suite); this check plays
+// a few levels with the same bots.
+run('Art Challenge gameplay HERO-ART-PLAY',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/73c-art-play.js'),ax=rd('js/73-artx.js'),art=rd('js/70-art.js'),css=rd('css/49d-art-play.css');
+  if(partOf('73c-art-play.js')!=='artart'||partOf('49d-art-play.css')!=='artart')p.push('73c-art-play.js and 49d-art-play.css should be in the lazy part artart with the rest of the Art Studio\'s art');
+  if(/\p{Extended_Pictographic}/u.test(d)||/magic|spell|evolution/i.test(d))p.push('73c-art-play.js: emoji or a banned word');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('73c-art-play.js: a raw colour (use roles)');
+  const cs=css.replace(/\/\*[\s\S]*?\*\//g,'');
+  if(!/\.ach-board\{/.test(cs)||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b|gradient|blur|filter/.test(cs))p.push('49d-art-play.css: tokens only, no gradients, blur or filters');
+  // the new words wait for the owner: ART_W2 off; every use of them stays behind it (achW)
+  // owner decision 2026-12-07 (Art Challenge words approved): ART_W2 is on; every use of the new words stays behind it (achW)
+  if(!/^var ART_W2 = true; \/\/ owner approved 2026-12-07/m.test(d))p.push('ART_W2 should be on (owner approved the words 2026-12-07)');
+  for(const [f,s] of [['73-artx.js',ax],['70-art.js',art],['73c-art-play.js',d]])for(const l of s.split('\n'))if(/ART_W2T\.\w|ART_W2T\[/.test(l)&&!/ART_W2 \?/.test(l))p.push(f+': new words not behind ART_W2: '+l.trim().slice(0,90));
+  // the hooks: the Challenge mode in the three-mode menu, its levels wired after colorMenu draws them
+  if(!/\[\['play', achW\('mode'\)\]\]/.test(ax)||!/\} else if \(m == 'play'\) body = ACH\.pathHTML\(\);/.test(ax))p.push('73-artx.js: the Challenge mode (play) in AART.TABS and menuHTML');
+  if(!/if\(m3&&STTAB=='play'&&typeof ACH!='undefined'\)ACH\.wire\(\);/.test(art))p.push('70-art.js: colorMenu wires the Challenge path (ACH.wire)');
+  // the bots of tools/art-bots.js (the same source file): nobody passes without skill; a young child with the most help passes the
+  // first level and less of the last; older grades find the last level harder; the skilled player passes with 3 stars
+  const AB=require('./art-bots.js'),note=[];
+  if(!AB.AFTER)p.push('tools/art-bots.js should load 73c-art-play.js');
+  else{
+    // doing nothing and one stamp everywhere never pass; random taps pass only by chance (a tiny Pre-K board: under 1 play in 100)
+    let k=0,n=0,rm=0;for(const bot of ['none','mash','rand'])for(let gv=0;gv<4;gv++)for(const lv of [0,1,4,6,11]){const r=AB.rate(gv,lv,3,bot,1,bot=='rand'?300:25);if(bot=='rand')rm=Math.max(rm,r);else{k+=r>0?1:0;n++}}
+    if(k)p.push('doing nothing or one stamp everywhere passed plays on '+k+' of '+n+' levels with the most help');
+    if(rm>=1)p.push('random taps passed '+rm.toFixed(1)+'% of plays on a level with the most help (should be under 1%)');
+    const k0=AB.rate(0,0,3,'kid',1,200),k11=AB.rate(0,11,3,'kid',1,200),o11=AB.rate(3,11,0,'kid',1,200),sk=AB.rate(3,11,0,'skill',1,100);
+    if(k0<88)p.push('a young child (bot) with the most help should pass the first level: '+k0+'%');
+    if(!(k11<k0-25&&k11>35))p.push('the last level should be clearly harder but passable for a young child: '+k0+'% then '+k11+'%');
+    if(!(o11<k11))p.push('4th-6th with no help should find the last level harder: '+o11+'%');
+    if(sk<95)p.push('a skilled player should pass the last level with 3 stars at 4th-6th with no help: '+sk+'%');
+    note.push('none, masher 0 of '+n+' levels, random at most '+rm.toFixed(1)+'%; young child first level '+k0+'%, last '+k11+'%; 4th-6th no help last '+o11+'%; skilled 3 stars '+sk+'%');
+  }
+  const T=function(){
+    const bad=[];
+    const L0=(h,q)=>({hostname:h,search:q});
+    if(!artW2Preview(L0('localhost','?artwords=1'))||!artW2Preview(L0('127.0.0.1','?artwords=1'))||!artW2Preview(L0('x-y.vercel.app','?a=1&artwords=1')))bad.push('?artwords=1 should preview the words on localhost and *.vercel.app');
+    if(artW2Preview(L0('app.whistlestoplearning.com','?artwords=1'))||artW2Preview(L0('localhost','?artwords=1'),true)||artW2Preview(L0('example.com','?artwords=1'))||artW2Preview(L0('localhost','')))bad.push('?artwords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
+    {const w=ART_W2;ART_W2=false;try{if(achW('miss')!=='')bad.push('achW should give no words while ART_W2 is off')}finally{ART_W2=w}}
+    {const w=ART_W2;ART_W2=true;try{if(achW('miss')!==ART_W2T.miss||achW('failTitle')!=='Not quite this time')bad.push('achW should give the words while ART_W2 is on')}finally{ART_W2=w}}
+    // the tables: 4 grade bands x 12 levels; looks for 4 help levels, 0 exactly where a level has none, 2 to 16 s; less help than
+    // the grade's own never a longer look; more help never fewer peeks or a higher bar; no stamp alone ever passes
+    if(ACH_LV.length!==4||ACH_LV.some(r=>r.length!==ACH_N))bad.push('ACH_LV: 4 grade bands x 12 levels');
+    if(ACH_VT.length!==4||ACH_VT.some((g,gv)=>g.length!==4||g.some(r=>r.length!==ACH_N||r.some((v,lv)=>ACH_LV[gv][lv].m?!(v>=2&&v<=16):v!==0))))bad.push('ACH_VT: a look of 2-16 s for each level with one, 0 for the rest');
+    [3,3,1,0].forEach((d,gv)=>{for(let as=0;as<d;as++)for(let lv=0;lv<ACH_N;lv++)if(ACH_VT[gv][as][lv]>ACH_VT[gv][as+1][lv])bad.push('ACH_VT: less help, a longer look (grade band '+gv+', help '+as+', level '+(lv+1)+')')});
+    if(ACH_AS.some((a,i)=>i&&(a.pk<ACH_AS[i-1].pk||a.bar>ACH_AS[i-1].bar||a.lab<ACH_AS[i-1].lab)))bad.push('ACH_AS: more help never fewer peeks, a higher bar or fewer labels');
+    if(!(ACH_MAX<Math.min(...ACH_AS.map(a=>a.bar))))bad.push('ACH_MAX should be under every pass bar');
+    // every level makes a board for many seeds; Pre-K and K: 3 wide (96 px squares fit a phone), pictures only (no names, fractions)
+    for(let gv=0;gv<4;gv++)for(let lv=0;lv<ACH_N;lv++)for(let s=1;s<=12;s++){const L=achGen(gv,lv,s,3);if(!L){bad.push('achGen: no board for grade band '+gv+' level '+(lv+1)+' seed '+s);break}
+      if(L.parts&&L.parts.reduce((a,q)=>a+q.c,0)!==L.n)bad.push('the parts should fill the shape: grade band '+gv+' level '+(lv+1));
+      if(!L.parts&&L.pal.some((q,j)=>L.scope.filter(i=>L.T[i]==j+1).length>L.scope.length*ACH_MAX))bad.push('one stamp covers too much: grade band '+gv+' level '+(lv+1))}
+    if(ACH_LV[0].some(R=>R.w!==3||R.k=='coord'||R.k=='frac'))bad.push('Pre-K and K: 3-wide boards, no names or fractions');
+    if(!ACH_LV[2].some(R=>R.k=='frac')||!ACH_LV[2].some(R=>R.k=='coord')||!ACH_LV[3].some(R=>R.k=='mirror2')||!ACH_LV[3].some(R=>R.xy)||!ACH_LV[0].some(R=>R.k=='count'))bad.push('skills by grade: counting (Pre-K), fractions and coordinates (3rd), (x, y) and both mirrors (4th-6th)');
+    // scoring: a blank painting fails; the answer passes with every star; one stamp everywhere fails; a fraction one square off fails
+    const L=achGen(1,4,7,3),P0=new Int8Array(L.w*L.h).map((_,i)=>L.giv[i]?L.T[i]:0);
+    if(achScore(L,P0).pass)bad.push('a blank painting should fail');
+    if(achRate(achScore(L,L.T),0)!==7||achRate(achScore(L,L.T),1)!==3)bad.push('the answer: 3 stars without a peek, 2 with one');
+    const P1=P0.slice();for(const i of L.scope)P1[i]=1;if(achScore(L,P1).pass)bad.push('one stamp on every square should fail');
+    const sc=achScore(L,P1);if(!Object.keys(sc.m).length||sc.n.wrong+sc.n.miss+sc.n.extra!==Object.keys(sc.m).length)bad.push('a fail should mark each wrong square');
+    const F=achGen(2,0,3,1),PF=F.T.slice(),i0=F.reg.find(i=>F.T[i]==1);PF[i0]=2;if(achScore(F,PF).pass||achScore(F,PF).e!==2)bad.push('a fraction one square off should fail (2 squares off: one too few, one too many)');
+    // Auto: two fails in a row on a level step the help up; a three-star play steps it down; never below the grade's own
+    S.grade=6;const r={};achAsNote(r,'3:1',0);if(r.asu)bad.push('one fail should not step the help up yet');
+    achAsNote(r,'3:1',0);if(r.asu!==1)bad.push('two fails in a row should step the help up');
+    achAsNote(r,'3:1',7);if(r.asu)bad.push('a three-star play should step the help back down');
+    achAsNote(r,'3:1',7);if(r.asu)bad.push('the help never goes below the grade\'s own level');
+    S.grade=1;if(achAsBase(S.grade)!==3||achGvOf(1)!==1)bad.push('Most help for Pre-K to 2nd');S.grade=3;if(achAsBase(S.grade)!==1||achGvOf(3)!==2)bad.push('Little help for 3rd');if(achAsBase(6)!==0||achGvOf(6)!==3||achGvOf(-1)!==0)bad.push('No help from 4th; Pre-K and K band 0');
+    // saves: bad fields dropped, stars and bests kept
+    S.artc={g:{0:{s:[7,3,'x',99],b:[100,40,-3]},9:{}},asu:7,asf:{l:3,n:1}};const s2=achS();
+    if(s2.g[0].s.slice(0,4).join()!=='7,3,0,0'||s2.g[0].b.slice(0,3).join()!=='100,40,0'||s2.asu!==undefined||s2.asf||s2.g[3].s.length!==ACH_N)bad.push('achS: an old or bad save is cleaned');
+    S.artc={};const s3=achS();s3.g[0].s[0]=1;if(!achOpen(0,1)||achOpen(0,2)||achStars(0)!==1)bad.push('a level opens when the one before is passed');
     return bad;
   };
   p.push(...(()=>eval(js+';('+T.toString()+')()'))());

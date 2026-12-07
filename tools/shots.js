@@ -2372,7 +2372,7 @@ Object.assign(SCREENS, {
   'snack-busy': snShot(() => { S.snack.mode = 'busy'; snDay(); }, 5000, () => { SN.tab = 'grill'; snTabs(); snAddFood('pancake'); snAddFood('pancake'); }),
   'snack-till': snShot(() => { S.snack.till = true; snDay(); }, 2500, () => { for (const i of SN.st.at[0].order) snAddFood(i); snDoServe(); }),
   'snack-shop': snShot(() => snShop('lettuce'), 600),
-  'snack-end': snShot(() => snDay(), 1500, () => { SN.st.served = SN.st.n; SN.st.right = SN.st.n - 1; SN.st.best = 5; SN.st.coins = 44; snFinish(); }),
+  'snack-end': snShot(() => snDay(), 1500, () => { SN.st.served = SN.st.n; SN.st.right = SN.st.n - 1; SN.st.best = 5; SN.st.coins = 44; SN.st.done = true; snFinish(); }),
 });
 GROUPS.g04a = ['snack-menu', 'snack-day', 'snack-busy', 'snack-till', 'snack-shop', 'snack-end'];
 // G-04a2: the kinds of days, the café journey, the recipe book (a later save: 12 days, the stand shop bought, the café built to `stage`)
