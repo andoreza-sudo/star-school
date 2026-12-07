@@ -8720,7 +8720,7 @@ run('performance P6-02',()=>{
     if(asked.join()!==GAME_FILES.join())p.push('the Game Room asked for '+asked.join(', ')+', expected '+GAME_FILES.join(', ')+' one after the other');
     s=state(pg);
     const hub=pg.app.innerHTML,ids=pg.run('GH.games.map(g=>g.btn)');
-    if(s.parts!==parts_(true)||!/class="gh-room"/.test(hub)||ids.length<5||ids.some(b=>!hub.includes('id="'+b+'"'))||pg.styles.join()!=='css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart'/* HERO-HOP: hopart has rules of its own (the Sky Hop menu): one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge and knock rules (src/css/61b-hill-gauges.css, kept out of games for its size): one more */)
+    if(s.parts!==parts_(true)||!/class="gh-room"/.test(hub)||ids.length<5||ids.some(b=>!hub.includes('id="'+b+'"'))||pg.styles.join()!=='css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart' /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag *//* HERO-HOP: hopart has rules of its own (the Sky Hop menu): one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge and knock rules (src/css/61b-hill-gauges.css, kept out of games for its size): one more */)
       p.push('after the lazy load: '+JSON.stringify(s)+' hub '+/gh-room/.test(hub)+' cards '+ids+' styles '+pg.styles.join());
     for(const [id,want] of [['snack','snopen'],['art',''],['rally','rlgar']]){ // a games2 game (Snack Stand), a games one (Coloring), Star Rally (rally), through their hub cards
       try{const b=pg.run(`GH.get('${id}').btn`);pg.el(b).onclick();const h=pg.app.innerHTML;
