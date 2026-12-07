@@ -898,7 +898,7 @@ async function main() {
       // MERGE-185: the hints part (with PERS-01's picker <style>) loads on its own when a round starts, so like its <script> tag its <style> is left out of these lists
       const lz = await d.page.evaluate(() => ({ css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join(), // SPLIT-WHY: discwhy (the Discover why lines) is the Discover map's, left out like gate and sprint
         ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy|prekh)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
-      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart' /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(x => String(!/^teach/.test(x))).join() // PREK-HOME: prekh is the Pre-K/K Home's, not the Game Room's; TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
+      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart' /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag */ /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(x => String(!/^teach/.test(x))).join() // PREK-HOME: prekh is the Pre-K/K Home's, not the Game Room's; TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
         || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
       if (opened.length === 3 && room === 3) step('A11b: puzzle types ' + g.bt + ' registered from ' + btF + ', its <style> in, opened from the hub: '
         + opened.join(', ') + '; Game Room from ' + gamesF + ' opened');
@@ -10303,6 +10303,39 @@ async function main() {
           if (ne.k != 'n' || ne.n != 1 || !(ne.pts > 5) || !ne.saved) bad.push(at + 'Neon Done: ' + JSON.stringify(ne));
           await tapSel('#amore');
           await pg.waitForSelector('.sttabs');
+          // HERO-ART-PLAY: the Challenge by touch: level 1 painted right (stamp, then squares) passes with stars saved; Play again with
+          // nothing painted fails (the why card), the stars kept
+          stage = 'challenge';
+          await tapSel('[data-t="play"]');
+          await pg.waitForSelector('.ach-lv[data-lv="0"]');
+          bad.push(...await look(at + 'challenge path'));
+          await tapSel('.ach-lv[data-lv="0"]');
+          await pg.waitForSelector('#achb .ach-c');
+          await pg.waitForFunction(() => ACH.st && ACH.st.phase == 'paint', null, { timeout: 15000 });
+          await pg.waitForTimeout(300);
+          bad.push(...await look(at + 'challenge level', '#achdone'));
+          const todo = await pg.evaluate(() => { const L = ACH.st.L; return Array.from(L.T).map((v, i) => [i, v]).filter(([i, v]) => v && !L.giv[i]); });
+          for (const v of [...new Set(todo.map(t => t[1]))]) {
+            await tapSel('.ach-st[data-s="' + v + '"]');
+            for (const [i, tv] of todo) if (tv == v) await tapSel('.ach-c[data-i="' + i + '"]');
+          }
+          const painted = await pg.evaluate(() => { const st = ACH.st; return Array.from(st.L.T).every((v, i) => st.L.giv[i] || st.P[i] == v); });
+          await tapSel('#achdone');
+          await pg.waitForSelector('.gh-end.ach-end', { timeout: 8000 });
+          const cw = await pg.evaluate(() => ({ fail: !!document.querySelector('.ach-fail'), s: achS().g[ACH.gv()].s[0], b: achS().g[ACH.gv()].b[0], saved: !!JSON.parse(localStorage.getItem(SKEY)).artc }));
+          if (!painted || cw.fail || !(cw.s & 1) || cw.b != 100 || !cw.saved) bad.push(at + 'challenge painted right by touch: ' + JSON.stringify(cw) + ' painted ' + painted);
+          bad.push(...await look(at + 'challenge end card'));
+          await tapSel('#achagain');
+          await pg.waitForFunction(() => ACH.st && ACH.st.phase == 'paint', null, { timeout: 15000 });
+          await pg.waitForTimeout(300);
+          await tapSel('#achdone');
+          await pg.waitForSelector('.gh-end.ach-fail', { timeout: 8000 });
+          const cf = await pg.evaluate(() => ({ why: !!document.querySelector('.ach-why svg'), s: achS().g[ACH.gv()].s[0] }));
+          if (!cf.why || !(cf.s & 1)) bad.push(at + 'challenge left blank: ' + JSON.stringify(cf));
+          bad.push(...await look(at + 'challenge why card'));
+          await tapSel('#achmenu');
+          await pg.waitForSelector('.ach-lv[data-lv="1"]:not(.lock)');
+          notes.push(at + 'challenge ' + todo.length + ' squares painted');
           notes.push(at + 'gallery ' + (await pg.evaluate(() => stS().gal.length)) + ' pictures, mandala ' + col + ' pieces');
         } catch (e) { bad.push(at + stage + ': ' + e.message.split('\n')[0]); }
         network.push(...ga.network);
@@ -10312,7 +10345,8 @@ async function main() {
       if (bad.length) fail('G-ART2 Art Studio:\n  ' + [...new Set(bad)].slice(0, 40).join('\n  '));
       else step('G-ART2 Art Studio by real touch at 380x780 and 1024x600 (' + notes.join(', ') + '): packs menu with the next goal and today\'s picture, ' +
         'old Neon pictures moved into the gallery (old store untouched); pixel art with 40 px+ squares coloured by a tap; a mandala coloured by taps, Done -> framed end card -> ' +
-        'My gallery shows it first and its big view; a Neon drawing kept as strokes; 48 px targets (Done 64), no emoji, no sideways scroll');
+        'My gallery shows it first and its big view; a Neon drawing kept as strokes; Challenge level 1 painted right by touch passes (stars saved), left blank fails ' +
+        'with the why card; 48 px targets (Done 64), no emoji, no sideways scroll');
     }
 
     // G-04a Snack Stand (src/js/65-game-snack.js, games2 part). Midway save with 20 min of game time, real touch (CDP touch events,
@@ -11294,7 +11328,7 @@ async function main() {
         if (!wait || wait.line !== 'Getting the games ready...' || !wait.back || wait.hub) bad.push('no "Getting the games ready..." screen first: ' + JSON.stringify(wait));
         // P6-03: the Game Room loads only the games parts, not bt
         if (s3.parts !== 'false,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false' || // HERO-ART, HERO-HOP, HERO-SNACK: artart, hopart and snackart are the Game Room's (GAME_PARTS); GFX-PET: petrig is the Game Room's (GAME_PARTS); SPLIT-WHY: discwhy is the Discover map's, not the Game Room's; RELA-SIZE: sprint is not the Game Room's; RC-1: gate is not the Game Room's; TEACH-6M: teach6 is the math map's, not the Game Room's; // TEACH-2b: teach and teach12 are the math map's (TEACH-3: and teach35; TEACH-4: teachrd, the reading map's; TEACH-5S: teaches, the Spanish and Discover maps')
-            s3.css !== 'main,css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart' /* HERO-HOP: hopart's style tag; HERO-HILL-GAUGES (owner decision 2026-12-02): hillart's */ || s3.cards < 5 || !/snack/.test(s3.games)) bad.push('Game Room offline: ' + JSON.stringify(s3));
+            s3.css !== 'main,css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart' /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag */ /* HERO-HOP: hopart's style tag; HERO-HILL-GAUGES (owner decision 2026-12-02): hillart's */ || s3.cards < 5 || !/snack/.test(s3.games)) bad.push('Game Room offline: ' + JSON.stringify(s3));
         // 4. a game from games2 starts: Snack Stand's card, then its Open button, then the day is on screen with the shared Pause
         await p2.click('#gsnack');
         await p2.click('#snopen', { timeout: 8000 });

@@ -410,6 +410,7 @@ function colorMenu(tab){const m3=typeof AART!='undefined'&&AART.on&&AART.m3; // 
     if($('#free'))$('#free').onclick=()=>{if(chk()){bk('paint');freePaint(-1)}};$$('[data-art]').forEach(b=>b.onclick=()=>{if(chk()){bk('paint');freePaint(+b.dataset.art)}});
     $$('[data-id]').forEach(b=>b.onclick=()=>{if(chk())modeChooser(m=>{bk('pixel');colorPic(b.dataset.id,m)},false)});
     $$('[data-sh]').forEach(b=>b.onclick=()=>{if(chk())modeChooser(m=>{bk('shape');shapePage(b.dataset.sh,m)},true)})}
+  if(m3&&STTAB=='play'&&typeof ACH!='undefined')ACH.wire(); // HERO-ART-PLAY
   artThumbs()}
 // the big view of a gallery picture: a heart to keep it, Delete (tap twice), and the glow replay for Neon drawings
 function galView(i){const e=galGet(i);if(!e)return;let del=false,stop=null;

@@ -628,6 +628,21 @@ const SCREENS = {
     sheet: async p => { await p.click('[data-gi]'); await p.waitForTimeout(500); return { close: 'escape' }; },
   },
   'art-neon': { run: ev(() => { gtime(); neonDraw(); }), main: '#adone', sheet: pauseSheet },
+  // HERO-ART-PLAY: the Challenge path (stars by level), a level being painted (the squares, the stamps, Peek and Done), a missed
+  // painting (the why card: the picture beside the child's, the marks with their counts) and a passed one (the three stars' row);
+  // -w: the same cards with ART_W2's words (as if approved)
+  'art-play': { run: ev(() => { gtime(); S.grade = 3; S.artc = { g: { 2: { s: [7, 3], b: [100, 90] } } }; colorMenu('play'); }) },
+  'art-chal': { run: async p => { await p.evaluate(() => { gtime(); S.grade = 3; ACH.start(2, { seed: 7 }); }); await p.waitForTimeout(400); await p.evaluate(() => ACH.hide()); await p.waitForTimeout(300); },
+    main: '#achdone', sheet: pauseSheet },
+  'art-chal-k': { run: async p => { await p.evaluate(() => { gtime(); S.grade = 0; ACH.start(0, { seed: 7 }); }); await p.waitForTimeout(500); }, main: '#achdone, .ach-c:not(:disabled), .ach-st', sheet: pauseSheet },
+  'art-fail': { run: async p => { await p.evaluate(() => { gtime(); S.grade = 3; ACH.start(2, { seed: 7 }); ACH.hide(); }); await p.waitForTimeout(200);
+    await p.evaluate(() => { const st = ACH.st; st.P = st.P.map((v, i) => i % 3 ? v : (st.L.T[i] ? 0 : 1)); ACH.check(); }); await p.waitForTimeout(900); }, sheet: async () => ({ close: 'enter' }) },
+  'art-end': { run: async p => { await p.evaluate(() => { gtime(); S.grade = 3; ACH.start(2, { seed: 7 }); ACH.hide(); }); await p.waitForTimeout(200);
+    await p.evaluate(() => { const st = ACH.st; st.P = st.L.T.slice(); ACH.check(); }); await p.waitForTimeout(900); }, sheet: async () => ({ close: 'enter' }) },
+  'art-fail-w': { run: async p => { await p.evaluate(() => { ART_W2 = true; gtime(); S.grade = 3; ACH.start(2, { seed: 7 }); ACH.hide(); }); await p.waitForTimeout(200);
+    await p.evaluate(() => { const st = ACH.st; st.P = st.P.map((v, i) => i % 3 ? v : (st.L.T[i] ? 0 : 1)); ACH.check(); }); await p.waitForTimeout(900); }, sheet: async () => ({ close: 'enter' }) },
+  'art-end-w': { run: async p => { await p.evaluate(() => { ART_W2 = true; gtime(); S.grade = 3; ACH.start(2, { seed: 7 }); ACH.hide(); }); await p.waitForTimeout(200);
+    await p.evaluate(() => { const st = ACH.st; st.P = st.L.T.slice(); ACH.check(); }); await p.waitForTimeout(900); }, sheet: async () => ({ close: 'enter' }) },
   'blocks-menu': { run: ev(() => { gtime(); bbMenu(); }) },
   'blocks-build': {
     run: ev(() => { gtime(); blockBuilder(); }),
