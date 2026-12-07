@@ -39,9 +39,11 @@ function pkEs(q) {
   if (!/^es_/.test(q.sk || '') || !/^(spell|order)$/.test(q.kind)) return null;
   if (q.kind == 'spell') { try { return genQ(q.sk, 1); } catch (e) { return null; } }
   if (q.sk != 'es_sent' || typeof ES_GRAM == 'undefined') return null;
-  const lv = q.lv == 2 ? 2 : 1, key = s => { const w = s.replace(/\.$/, '').toLowerCase().split(' '), k = lv == 1 ? w[1] : w[w.length - 1]; return pkEsPic(k) && k; };
+  // no clase (its picture, a bell, and the school both fit "en clase"); parque (a tree) and jardín (a flower) never side by side
+  const lv = q.lv == 2 ? 2 : 1, key = s => { const w = s.replace(/\.$/, '').toLowerCase().split(' '), k = lv == 1 ? w[1] : w[w.length - 1]; return k != 'clase' && pkEsPic(k) && k; },
+    park = k => k == 'parque' || k == 'jardín';
   const L = ES_GRAM.sent[lv].filter(x => key(x[0])), it = L.find(x => x[0] == q.after) || pick(L), sp = it[0], a = key(sp),
-    ws = sp.toLowerCase().split(/[ .]/), others = shuffle([...new Set(L.map(x => key(x[0])))].filter(k => !ws.includes(k))).slice(0, 2),
+    ws = sp.toLowerCase().split(/[ .]/), others = shuffle([...new Set(L.map(x => key(x[0])))].filter(k => !ws.includes(k) && !(park(a) && park(k)))).slice(0, 2),
     opts = shuffle([a, ...others]).map(pkEsPic);
   return {kind: 'choice', cls: 'pics', sk: q.sk, lv: q.lv, ...gSay(sp), html: `<div class="sent">${esc(sp)}</div>${gSub('Tap the picture that matches.')}`, ans: esFull(pkEsPic(a)),
     choices: opts.map(x => ({l: picHTML(x, false), v: esFull(x), h: 1})), hint: {k: 'say', lang: 'es', w: sp, slow: .75, s: `Listen again, slowly: “${sp}”. Which picture is it?`}, label: `${sp} (picture)`};
@@ -52,9 +54,10 @@ function pkClap(q) {
   const m = q.kind == 'choice' && /^claps: /.test(q.label || '') && /\bclps\b/.test(q.cls || '') && q.label.slice(7);
   if (!m) return null;
   if (typeof K2MM == 'undefined' || !K2MM.clap) { if (typeof partsLoad == 'function') partsLoad(['teach', 'teach12', 'teachrd']).catch(() => {}); return null; }
-  const n = +q.ans;
-  return {kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, sk: q.sk, lv: q.lv, auto: 'must', after: q.after, html: String(q.html).replace(/<div class="sub">[\s\S]*<\/div>$/, ''),
-    say: `${m}. Clap once for each syllable.`, hint: {k: 'text', s: `Say ${m} slowly and clap each syllable.`}, label: q.label};
+  // a word with no drawing (candy, dragon, crocodile, bicycle, triangle: their emoji) gives way to a drawn one with as many syllables
+  const n = +q.ans, w = ART[m] || typeof SYLP == 'undefined' ? m : (pick(SYLP.filter(x => x[2] == n && ART[x[0]])) || [m])[0];
+  return {kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, sk: q.sk, lv: q.lv, auto: 'must', after: `${w} has ${n} ${n == 1 ? 'clap' : 'claps'}!`, html: `<div class="emo">${picFor(w)}</div>`,
+    say: `${w}. Clap once for each syllable.`, hint: {k: 'text', s: `Say ${w} slowly and clap each syllable.`}, label: `claps: ${w}`};
 }
 // a whole number typed on the keypad as a tap on one of 3 numerals: the answer and two near it
 function pkNum(q) {
@@ -78,8 +81,9 @@ function pkCap(q) {
 // the question changed in place for a Pre-K or K child (once: a question that comes back is already done)
 function pkRQ(q, gr) {
   if (!q || q.pkx) return q;
-  let n = pkEs(q) || pkClap(q) || q;
+  let n = pkEs(q) || q;
   for (let t = 0; t < 8 && !pkOk(n); t++) n = pkGen(q) || n;
+  n = pkClap(n) || n;
   if (n.kind == 'match' && n.sk == 'abc') n = pkMatch(n);
   if (n.kind == 'num' && pkOk(n)) n = pkNum(n);
   if (n !== q) {

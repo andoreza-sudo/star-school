@@ -28745,7 +28745,10 @@ run('Pre-K and K home, map, Discover, Spanish, teasers PREK-HOME',()=>{
           if(!it||!/^(choice|wide)$/.test(it.form||'choice'))bad.push('grade '+g+' '+sk+' seed '+s+': a '+(it&&it.form)+' item ('+q.label+')');
           else if(it.cp)pic++}
         if(g==0)note.push(sk+' '+Math.round(100*pic/n)+'% pictures')
-        if(BANK[sk].filter(x=>x.lv==1&&x.cp&&!x.g1).length>5&&pic<n)bad.push('grade '+g+' '+sk+': a word choice came up though the stop has pictures')}}
+        if(BANK[sk].filter(x=>x.lv==1&&x.cp&&!x.g1).length>5&&pic<n)bad.push('grade '+g+' '+sk+': a word choice came up though the stop has pictures')
+        // owner decision 2026-12-07: Pre-K/K fixes: every K stop of Discover is all pictures (was sci_phys 8%, geo_world 6%, civ 3%: PREK-FIX,
+        // 39z-prekart.js); geo_us (States & Capitals, 3rd-4th grade words) is no K stop and stays words
+        if(sk!=='geo_us'&&pic<n)bad.push('grade '+g+' '+sk+': '+Math.round(100*pic/n)+'% pictures, want 100% (owner decision 2026-12-07: Pre-K/K fixes)')}}
       S.grade=1;let mk=0;for(let s=1;s<=400;s++){const q=genQ('sci_life',1,s);if(q.kind=='mark')mk++}if(!mk)bad.push('1st grade Discover should still ask word taps');
       // 8. Pre-K Spanish: listen only (no Read stops, level 1 only), every card a picture, the choices pictures; K keeps its Read stops
       S.grade=-1;buildNodes('es');const pk=NODES.es.filter(n=>n.sk!='boss');
@@ -28861,6 +28864,53 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
     if(LS.pips({pk:0}).map(x=>x[2]).join()!==LS_PIPS.map(x=>x[2]).join())bad.push('K and up: the six steps keep their names');
     S.grade=g0;
     return{bad,note:Object.entries(note).map(([k,v])=>k+': '+v)};
+  };
+  const o=(()=>eval(js+';('+T.toString()+')()'))();
+  p.push(...o.bad);
+  return{problems:[...new Set(p)].slice(0,60),note:o.note.join('; ')};
+});
+
+// ---- PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): the gaps PREK-HOME and PREK-LESSON left. K Discover all pictures (39z-prekart.js,
+// part hints: the drawings and PKCP; cp only for a Pre-K or K child), the Spanish Spell and sentence stops picture-first, the practice
+// claps on the Clap button, ten frames whose squares are under 96 px take two 96 px buttons, Undo's name through UI.kid. No new words.
+run('Pre-K and K fixes PREK-FIX',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),pk=rd('js/39y-prek.js'),art=rd('js/39z-prekart.js'),css=rd('css/39x-prek.css');
+  if(partOf('39z-prekart.js')!=='hints')p.push('39z-prekart.js should be in the lazy part hints, is in '+(partOf('39z-prekart.js')||'index.html'));
+  if(/pkSpeak/.test(pk)||!/UI\.kidOn\(\)\) b\.dataset\.kid = /.test(pk))p.push('39y-prek.js: Undo should say its name through UI.kid (no local helper)');
+  if(!/\.pkm \.mm-frame\.pkbig \.mmc,\.kkm \.mm-frame\.pkbig \.mmc\{display:flex/.test(css)||!/\.pkbig \.mmc \.mmb\{min-width:96px;min-height:96px\}/.test(css))p.push('39x-prek.css: the ten frame buttons, 96 px, when the squares are small');
+  if(/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(art))p.push('39z-prekart.js has an emoji');
+  if(/#[0-9a-f]{3,6}\b|rgb\(/i.test(art))p.push('39z-prekart.js has a raw colour');
+  const T=function(){
+    const bad=[],note=[],g0=S.grade,emo=/[\u{1F300}-\u{1FAFF}☀-➿]/u;
+    // 1. K and Pre-K Discover: every picture drawn (no emoji fallback), 3 or 4 of them; 1st grade: no new pictures
+    for(const g of [-1,0]){S.grade=g;for(const sk of ['sci_phys','geo_world','civ']){let n=0;
+      for(let s=1;s<=150;s++){const q=genQ(sk,1,s),it=BANK[q.bk.id][q.bk.bi];n++;
+        if(!it.cp){bad.push('grade '+g+' '+sk+' seed '+s+': no pictures ('+it.q+')');continue}
+        for(const c of q.choices)if(!/<svg class="art/.test(c.l)||emo.test(c.l))bad.push('grade '+g+' '+sk+' seed '+s+': '+c.v+' is not drawn');
+        if(g<0?q.choices.length>3:q.choices.length<3)bad.push('grade '+g+' '+sk+': '+q.choices.length+' pictures')}
+      if(g==0)note.push(sk+' '+BANK[sk].filter(x=>x.lv==1&&x.cp&&!x.g1&&(x.form||'choice')=='choice').length+' pictured')}}
+    S.grade=1;for(const sk of ['sci_phys','geo_world','civ'])if(BANK[sk].some(x=>x.pkcp&&x.cp))bad.push('1st grade: '+sk+' got the K pictures');
+    S.grade=undefined;if(BANK.civ.some(x=>x.pkcp&&x.cp))bad.push('no grade chosen: civ got the K pictures');
+    for(const k of Object.keys(PKA))if(!ART[k]||!/<(path|circle|ellipse|rect|g) /.test(ART[k]))bad.push('drawing '+k+' is empty');
+    // 2. Spanish Spell (level 3) and sentence stops: a picture choice with the recording; 1st grade as before
+    for(const g of [-1,0]){S.grade=g;for(const [sk,lv] of [['es_house',3],['es_clothes',3],['es_school',3],['es_sent',1],['es_sent',2]])for(let s=1;s<=40;s++){
+      G={kh:[]};const q=pkRQ(genQ(sk,lv,s),g),w=sk+lv+' seed '+s+' grade '+g;
+      if(q.kind!=='choice'||!/\bpics\b/.test(q.cls||''))bad.push(w+': '+q.kind+' (not a picture choice)');
+      else{if(!q.choices.some(c=>c.v===q.ans))bad.push(w+': the answer is not a choice');if(q.choices.length!==3)bad.push(w+': '+q.choices.length+' choices');
+        if(new Set(q.choices.map(c=>c.v)).size!==q.choices.length)bad.push(w+': two choices alike');
+        // the sentence's pictures are drawings; Spell asks the stop's own Listen question (its pictures as level 1 has them)
+        if(sk=='es_sent')for(const c of q.choices)if(!/<svg class="art/.test(c.l)||emo.test(c.l))bad.push(w+': '+c.v+' is not drawn');
+        if(lv==3&&!/ \(listen\)$/.test(q.label))bad.push(w+': not the Listen question: '+q.label)}
+      if(q.lang!=='es'||!ES_AUDIO.lines[esKey(q.say)])bad.push(w+': no Spanish recording for '+q.say);
+      if(sk=='es_sent'&&!/Tap the picture that matches\./.test(q.html))bad.push(w+': the words should be the app\'s own')}}
+    S.grade=1;if(genQ('es_sent',1,3).kind!=='order'||genQ('es_house',3,3).kind!=='spell')bad.push('1st grade Spanish changed');
+    // 3. practice claps: the Clap button with the picture and the word said; "syllable", never "part" (owner decision 2026-12-07)
+    for(const g of [-1,0]){S.grade=g;let k=0;for(let s=1;s<=60;s++){G={kh:[]};const q0=K2.off?genQ('syl',1,s):(K2.off=true,(()=>{try{return genQ('syl',1,s)}finally{K2.off=false}})());
+      if(q0.kind!=='choice')continue;const n=+q0.ans,q=pkRQ(q0,g);k++;
+      if(q.kind!=='make'||q.model!=='clap'||q.m.n!==n||+q.ans!==n)bad.push('grade '+g+' seed '+s+': the claps are '+q.kind+' '+q.model);
+      if(!/Clap once for each syllable\.$/.test(q.say)||/\bparts?\b/i.test(q.say+q.hint.s)||/How many claps/.test(q.html)||!/<svg/.test(q.html))bad.push('grade '+g+': the clap words or picture: '+q.say)}
+      if(!k)bad.push('no clap questions drawn')}
+    S.grade=g0;G=null;return{bad,note};
   };
   const o=(()=>eval(js+';('+T.toString()+')()'))();
   p.push(...o.bad);
