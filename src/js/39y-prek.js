@@ -105,7 +105,7 @@ function pkWire(el, gr, again) {
   // a picture choice with no name gets its value's word when it is one ("circle"); a screen reader had nothing to read
   const q = typeof G != 'undefined' && G && G.q;
   if (q && q.choices && el.matches('.qs:not(.ls-play)')) el.querySelectorAll('.ch').forEach(b => { const c = q.choices[+b.dataset.i];
-    if (c && !b.getAttribute('aria-label') && !b.textContent.trim() && /^[a-z][a-z ]+$/i.test(c.al || c.v)) b.setAttribute('aria-label', c.al || c.v); });
+    if (c && !b.getAttribute('aria-label') && !b.textContent.trim() && /^\p{L}[\p{L} ]+$/u.test(c.al || c.v)) b.setAttribute('aria-label', c.al || c.v); });
   // Undo and the take-back buttons say their names on touch: the kid buttons of 14-ui.js (PREK-FIX: was a local helper here)
   for (const b of el.querySelectorAll('#undo,.mmb[data-d="-1"]')) if (UI.kidOn()) b.dataset.kid = b.getAttribute('aria-label') || b.textContent.trim();
   pkIdle(el, again);

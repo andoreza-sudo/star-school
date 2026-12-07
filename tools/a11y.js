@@ -503,6 +503,14 @@ const SCREENS = {
   'k-lesson-chk': { run: async p => prekLesson(p, 'tenf2', 0, 'chk', 0) },
   'prek-round': { run: async p => prekRound(p, -1, 'shape', 1), act: answerAct },
   'k-round': { run: async p => prekRound(p, 0, 'tenf', 2) },
+  // PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): K Discover's drawn picture answers (Our Community), a Pre-K Spanish sentence stop
+  // (tap the picture that matches), the practice claps on the Clap button, a K round's ten frame with its two 96 px buttons
+  'k-disc-civ': qScreen(() => { window.say = window.__a11y.say; setGrade(0); S.unlockAll = true; start('disc', NODES.disc.findIndex(n => n.sk == 'civ')); }),
+  'pk-es-sent': qScreen(() => { window.say = window.__a11y.say; setGrade(-1); S.unlockAll = true; buildNodes('es'); start('es', NODES.es.findIndex(n => n.sk == 'es_sent' && n.lv == 2)); }),
+  'pk-clap': { run: async p => { await p.evaluate(() => partsLoad(['teach', 'teach12', 'teachrd'])); await p.waitForFunction(() => typeof K2MM != 'undefined' && K2MM.clap, null, { timeout: 30000 });
+    await p.evaluate(() => { window.say = window.__a11y.say; S.grade = -1; S.unlockAll = true; start('read', NODES.read.findIndex(n => n.sk == 'syl' && n.lv == 1)); });
+    await p.waitForSelector('.play.qs.pkm .mm-clap', { timeout: 15000 }); await p.waitForTimeout(800); } },
+  'k-frame-btns': { run: async p => { await prekRound(p, 0, 'tenf', 2); await p.evaluate(() => { for (let i = 0; i < 60 && !(G.q.kind == 'make' && G.q.model == 'frame'); i++) { G.q = pickQ('tenf', 2); renderQ(); } }); await p.waitForTimeout(800); } },
   // READ-SHAPES: the K-2 reading lesson shapes (teachrd): word cards to turn over, the word that flashes, the rhyme sorter, clap-to-count,
   // dictation tiles, the story card with a speaker per sentence and the pet's pick on it, the pairs match, the sentence fixer, word tiles in
   // order, the naming and doing sorter, plurals built from tiles
