@@ -28867,6 +28867,168 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
   return{problems:[...new Set(p)].slice(0,60),note:o.note.join('; ')};
 });
 
+// ---- MATH-GAPS: what "=" means, "times as many", area models, hundred grids, double number lines (part mgap, 58m-mgap.js) ----
+// 1. MG_W1 off (the words are not approved): mgApply does nothing, the math map, skills and nodes are as without it, no start-up file
+// carries the generators, the map loads no part. 2. MG_W1 on: the eleven stops go where they belong, past the Play app's free sample,
+// no stars or stops move, a running round keeps its stop. 3. Every new skill and level, 3000 seeds each: valid questions, the same
+// question from the same seed, every answer worked out again here from the label (not from the generator), distractors are wrong, the
+// pictures match the numbers, numbers stay in the grade's range. 4. The lazy load on a fresh page, gate on and off.
+run('MATH-GAPS: equals, times as many, area models, hundred grids, double number lines',()=>{
+  const p=[],bad=m=>{if(p.length<80&&!p.includes(m))p.push(m)},rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),note=[];
+  if(partOf('58m-mgap.js')!=='mgap'||partOf('58m-mgap.css')!=='mgap'||!LAZY.includes('mgap'))bad('58m-mgap.js/.css are not the lazy part mgap');
+  if(partOf('42p-mgapon.js'))bad('42p-mgapon.js (MG_W1) is not in index.html');
+  if(!/^var MG_W1=false;/m.test(rd('src/js/42p-mgapon.js')))bad('MG_W1 is not off (the words wait for the owner)');
+  if(!rd('src/js/46-home.js').includes("if(MG_W1&&p=='math')partsLoad(['mgap']).then(b=>b||mgApply()&&MAPP==p&&$('#map')&&pathMap(p));"))bad('46-home.js: the map hook');
+  const body=function(){
+    const r={bad:[],note:[]},B=m=>{if(r.bad.length<80&&!r.bad.includes(m))r.bad.push(m)};
+    // 1. gate off
+    const snap=()=>JSON.stringify({P:PATHS.math,N:NODES.math,SK:Object.keys(SK),ST:REP.STRANDS,I:ICO_SK});
+    const s0=snap();
+    if(MG_W1!==false)B('MG_W1 is on in the app');
+    if(mgApply()!==false||snap()!==s0||MGF)B('gate off: mgApply changed something');
+    // 2. gate on, with a 4th grader part way through and a round running at Decimal Desert dec 2
+    loadSave(JSON.stringify({v:LATEST,mapv:2,name:'Kid',grade:4,maps:{math:{add2:3,sub2:2,story2:1,dec1:3,dec2:1}}}));migrate();
+    const at=NODES.math.findIndex(n=>nid(n)=='dec2');G={path:'math',node:at};MAPW.math=PATHS.math.worlds.findIndex(w=>w.id=='m_desert');
+    const stars=JSON.stringify(S.maps.math),olds=NODES.math.map(nid);
+    const free={};for(const w of PATHS.math.worlds){const [a]=WR.math[PATHS.math.worlds.indexOf(w)];free[w.id]=NODES.math.slice(a,a+PLAY.FREE_STOPS).map(nid).join()}
+    MG_W1=true;
+    if(mgApply()!==true)B('gate on: mgApply did not apply');
+    if(mgApply()!==false)B('mgApply applied twice');
+    if(nid(NODES.math[G.node])!=='dec2'||PATHS.math.worlds[MAPW.math].id!=='m_desert')B('the running round or the picked world moved');
+    if(JSON.stringify(S.maps.math)!==stars)B('stars moved');
+    const now=NODES.math.map(nid),kept=now.filter(x=>olds.includes(x));
+    if(kept.join()!==olds.join())B('an old stop is gone or out of order');
+    const WANT={eqs1:['m_candy','sub2',1],eqs2:['m_space','eo2',2],eqs3:['m_mult','dfact4',3],tmul1:['m_mult','mbig1',3],tmul2:['m_factory','dbig1',4],
+      amod1:['m_factory','mbig3',4],amod2:['m_factory','mbig4',4],hgrid1:['m_desert','dec1',4],dnl1:['m_sky','int2',6],hgrid2:['m_sky','ratio4',6],dnl2:['m_galaxy','data5',6]};
+    if(now.length!==olds.length+11)B('not eleven new stops: '+(now.length-olds.length));
+    for(const id in WANT){const [wid,after,g]=WANT[id],i=now.indexOf(id),n=NODES.math[i];
+      if(i<0||now[i-1]!==after||n.wid!==wid||PATHS.math.worlds[n.wi].g!==g)B(id+' is not after '+after+' in '+wid);
+      if(!SK[n.sk]||n.lv>SK[n.sk].max||!n.t||n.t.length>24||SK[n.sk].area!=='math')B(id+': skill, level or title');
+      if(REP.strandOf(n.sk)==='Other skills'||icoSk(n.sk)==='star'||!ICONS[icoSk(n.sk)])B(id+': report strand or icon');
+      if(lsStopAt('math',i))B(id+' has a lesson stop (no lesson words exist for it)');}
+    for(const w of PATHS.math.worlds){const [a]=WR.math[PATHS.math.worlds.indexOf(w)];if(NODES.math.slice(a,a+PLAY.FREE_STOPS).map(nid).join()!==free[w.id])B(w.id+': the free sample changed')}
+    // 3. the generators
+    const ev=t=>Function('return ('+String(t).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')+')')();
+    const nums=t=>(String(t).match(/\d+(\.\d+)?/g)||[]).map(Number);
+    const LV={eqs:3,tmul:2,amod:2,hgrid:2,dnl:2},kinds={};let n=0;
+    const parts=x=>{const s=String(x),o=[];for(let i=0;i<s.length;i++)if(s[i]!='0')o.push(+s[i]*10**(s.length-1-i));return o};
+    for(const sk in LV)for(let lv=1;lv<=LV[sk];lv++){const ansOf={},seen=new Set();
+      for(let s=1;s<=3000;s++){
+        const q=genQ(sk,lv,s),w=sk+lv+' '+q.label+': ';n++;
+        const k=sk+lv+' '+q.kind+(q.model?'/'+q.model:'');kinds[k]=(kinds[k]||0)+1;
+        if(JSON.stringify(genQ(sk,lv,s))!==JSON.stringify(q))B(w+'not the same from the same seed');
+        if(q.sk!==sk||q.lv!==lv)B(w+'not stamped');
+        for(const x of kindProblems(q))B(w+x);
+        if(!q.say||!q.say.trim()||!q.label||q.label.length>=60)B(w+'say or label');
+        if(/\bundefined\b|\bNaN\b|\[object |\bnull\b/.test(q.html+q.say+q.label+JSON.stringify(q.choices||'')+JSON.stringify(q.why||'')))B(w+'undefined or NaN');
+        if(/\b1 (stickers|shells|marbles|stamps|cards|rocks|books|beads|cups|lemons|scoops|laps|minutes|boxes|muffins|tickets|dollars|rows|squares|jumps|hundredths|tenths)\b/.test(q.say+q.html))B(w+'a 1 with a plural');
+        try{hintHTML(q)}catch(e){B(w+'hintHTML threw '+e.message)}
+        if(/^\d+(\.\d+)?$/.test(String(q.ans))&&q.hint&&q.hint.k==='steps'&&q.hint.steps.some(st=>new RegExp('(^|[^\\d.])'+String(q.ans).replace('.','\\.')+'([^\\d.]|$)').test(st.html.replace(/<[^>]*>/g,''))&&!/^(eqs|tmul big|tmul times|hgrid (hund|read|not))/.test(q.label)&&!(/^dnl part/.test(q.label)&&q.ans==10)&&String(q.ans).length>1&&!nums(q.html.replace(/<[^>]*>/g,' ')).includes(+q.ans)))B(w+'a hint step says the answer '+q.ans);
+        if(ansOf[q.label]!==undefined&&ansOf[q.label]!==String(q.ans))B(w+'one label, two answers');ansOf[q.label]=String(q.ans);seen.add(q.label);
+        if(q.kind==='choice'&&q.choices.filter(c=>String(c.v)===String(q.ans)).length!==1)B(w+'not exactly one right choice');
+        if(q.kind==='make'&&!KIND.make.same(q,mmOf(q,K2MM[q.model].ans(q))))B(w+'the model at its answer does not give the answer');
+        const L=q.label,a=String(q.ans);let m;
+        // answers worked out again from the label
+        if(sk==='eqs'){
+          const top=lv==1?10:lv==2?20:90;
+          for(const x of nums(L))if(x>top)B(w+'a number over '+top);
+          if((m=/^eqs tf (.+) = (.+)$/.exec(L))){if(a!==(ev(m[1])===ev(m[2])?'True':'False'))B(w+'wrong verdict')}
+          else if(/^eqs sort /.test(L)){if(q.items.some(c=>{const [x,y]=c.l.split(' = ');return c.b!==(ev(x)===ev(y)?'t':'f')}))B(w+'a chip in the wrong bin');
+            if(!q.items.some(c=>c.b==='t')||!q.items.some(c=>c.b==='f'))B(w+'one bin empty')}
+          else if((m=/^eqs bal (\d+)\+(\d+)=(\d+)\+\?$/.exec(L))){if(+m[3]+ +a!==+m[1]+ +m[2])B(w+'the balance is not level at the answer');
+            if(+m[1]+ +m[2]>20||+m[3]+q.m.top>20)B(w+'more than 20 counters a side');
+            if(!/class="vbm" d="M(\d+) (\d+)L\d+ \2"/.test(K2MM.mgbal.draw(q,[+a]))||/class="vbm" d="M(\d+) (\d+)L\d+ \2"/.test(K2MM.mgbal.draw(q,[0])))B(w+'the beam is not level only at the answer')}
+          else if((m=/^eqs bal3 (.+) = (.+)$/.exec(L))){if(ev(m[1])!==ev(m[2].replace('?',a)))B(w+'wrong')}
+          else if(L.includes('?')){const [x,y]=L.split(' = ');if(ev(x.replace('?',a))!==ev(y.replace('?',a)))B(w+'the missing number does not make it true')}
+          else B(w+'unknown label');
+          if(lv==3&&/eqs (tf|sort)/.test(L))for(const t of (L.match(/\d+ × \d+/g)||[]))if(nums(t).some(x=>x>10))B(w+'a factor over 10');
+        }else if(sk==='tmul'){
+          if((m=/^tmul (big|build) (\d+)x(\d+)/.exec(L))){if(+a!==m[2]*m[3])B(w+'wrong');var U=+m[2],K=+m[3]}
+          else if((m=/^tmul small (\d+)\/(\d+)/.exec(L))){if(+a*m[2]!==+m[1])B(w+'wrong');U=+a;K=+m[2]}
+          else if((m=/^tmul times (\d+)\/(\d+)/.exec(L))){if(+a*m[2]!==+m[1])B(w+'wrong');U=+m[2];K=+a}
+          else if((m=/^tmul pick (\d+)/.exec(L))){if(a!=='times')B(w+'wrong');K=+m[1];U=2;
+            const right=q.choices.find(c=>c.v=='times').l,boxes=s=>(s.match(/<rect class="(vwr|vwl)"/g)||[]).map(x=>x.includes('vwr')?'r':'l').join('');
+            if(boxes(right)!=='r'.repeat(K)+'l')B(w+'the right picture is not '+K+' boxes to 1')}
+          else if((m=/^tmul eq (\d+)(x|\/)(\d+)/.exec(L))){const good=m[2]=='x'?`${m[3]} × ${m[1]} = ?`:`${m[3]} × ? = ${m[1]}`;if(a!==good)B(w+'wrong');
+            const val=c=>{const [x,y]=c.split(' = ');return x.includes('?')?null:ev(x)};
+            if(m[2]=='x'&&q.choices.some(c=>c.v!==a&&val(c.v)===m[1]*m[3]))B(w+'a wrong choice gives the answer');K=+m[3];U=m[2]=='x'?+m[1]:m[1]/m[3]}
+          else B(w+'unknown label');
+          if(lv==1&&(K<2||K>5||U>10||U*K>50))B(w+'out of the grade 3 range');
+          if(lv==2&&(K<2||K>9||U>25))B(w+'out of the grade 4 range');
+          if(q.kind==='make'&&(+a/q.m.u!==K||K2MM.mgtape.ans(q)[0]!==K))B(w+'the bar is not '+K+' boxes at the answer');
+          if(/tmul (big|small)/.test(L)&&q.why&&q.why[String(U+K)]===undefined&&/big/.test(L)&&U+K!==U*K)B(w+'no line for "k more"');
+        }else if(sk==='amod'){
+          m=/^amod (\w+) (\d+)x(\d+)/.exec(L);if(!m){B(w+'unknown label');continue}
+          const A=+m[2],Bn=+m[3],cs=parts(A),rs=parts(Bn);
+          if(lv==1&&(Bn<3||Bn>9||A<12||A>999||A%10==0))B(w+'out of the 1-digit range');
+          if(lv==2&&(A<12||A>99||Bn<12||Bn>99))B(w+'out of the 2-digit range');
+          for(const c of cs)if(!q.html.includes(`>${c}</text>`))B(w+'the model has no side '+c);
+          if(m[1]=='part'){const ij=/ (\d)(\d)$/.exec(L);if(+a!==cs[ij[2]]*rs[lv==1?0:ij[1]])B(w+'wrong part');if(!q.html.includes('class="vq"'))B(w+'no ? box')}
+          else if(m[1]=='total'){if(+a!==A*Bn)B(w+'wrong total');if(!/empty/.test(L))for(const rr of rs)for(const c of cs)if(!q.html.includes(`>${c*rr}</text>`))B(w+'a part is missing or wrong')}
+          else if(m[1]=='expr'){if(ev(a)!==A*Bn)B(w+'the right choice is not '+A*Bn);for(const c of q.choices)if(c.v!==a&&ev(c.v)===A*Bn)B(w+'a wrong choice is right too: '+c.v)}
+          else if(m[1]=='tap'){const [i,j]=a.split('-').map(Number);if(!q.html.includes(`${cs[j]} × ${rs[i]}`))B(w+'the tapped part is not the one asked');if((q.html.match(/data-v=/g)||[]).length!==cs.length*rs.length)B(w+'not every part is a target')}
+        }else if(sk==='hgrid'){
+          const gr=x=>q.html.includes(mgGrid(x));
+          if((m=/^hgrid shade ([\d.]+)(%?)$/.exec(L))){if(a!==m[1]||!!q.m.pct!==!!m[2])B(w+'wrong');const st=K2MM.mggrid.ans(q);if(10*st[0]+st[1]!==(m[2]?+m[1]:Math.round(+m[1]*100)))B(w+'the grid at its answer is not '+m[1])}
+          else if((m=/^hgrid more (\S+) (\S+)$/.exec(L))){if(+a!==Math.max(+m[1],+m[2]))B(w+'wrong');if(!gr(Math.round(m[1]*100))||!gr(Math.round(m[2]*100)))B(w+'the grids do not show them')}
+          else if((m=/^hgrid hund (\d)$/.exec(L))){if(+a!==10*m[1]||!gr(10*m[1]))B(w+'wrong')}
+          else if((m=/^hgrid same (\S+)$/.exec(L))){if(+a!==+m[1]||!gr(Math.round(m[1]*100)))B(w+'wrong');if(q.choices.some(c=>c.v!==a&&+c.v===+m[1]))B(w+'two right choices')}
+          else if((m=/^hgrid read (\d+)$/.exec(L))){if(+a!==+m[1]||!gr(+m[1]))B(w+'wrong')}
+          else if((m=/^hgrid not (\d+)$/.exec(L))){if(+a!==100-m[1]||!gr(+m[1]))B(w+'wrong')}
+          else if((m=/^hgrid frac (\d+)\/(\d+)$/.exec(L))){if(+a!==100*m[1]/m[2]||!gr(+a))B(w+'wrong');if(q.choices.some(c=>+c.v<1||+c.v>99))B(w+'a choice outside 1 to 99%')}
+          else if((m=/^hgrid dec (\d+)$/.exec(L))){if(Math.abs(+a-m[1]/100)>1e-9||!gr(+m[1]))B(w+'wrong')}
+          else B(w+'unknown label');
+          for(const x of nums(L))if(x>100)B(w+'over 100');
+        }else if(sk==='dnl'){
+          // the lines: every pair of numbers across from each other keeps one ratio, and every label grows by the same jump
+          const tx=[...q.html.matchAll(/<text x="(\d+)" y="(\d+)">([\d.]+)%?<\/text>/g)].map(x=>[+x[1],+x[2],+x[3]]);
+          const ys=[...new Set(tx.map(t=>t[1]))].sort((x,y)=>x-y),top=tx.filter(t=>t[1]==ys[0]),bot=tx.filter(t=>t[1]==ys[1]);
+          const X0=22;const step=(top.find(t=>t[0]>X0)||[])[0]-X0;
+          for(const line of [top,bot]){const ps=line.filter(t=>t[0]>X0);if(ps.length>=2){const r0=ps[0][2]/(ps[0][0]-X0);if(ps.some(t=>Math.abs(t[2]/(t[0]-X0)/r0-1)>.03))B(w+'a line is not evenly spaced')}}
+          let rr=null;for(const t of top)for(const b of bot)if(t[0]==b[0]&&t[0]>X0){const v=b[2]/t[2];if(rr!=null&&Math.abs(v-rr)>1e-9)B(w+'the two lines do not keep one ratio');rr=v}
+          if((m=/^dnl miss (\d+):(\d+) (\d)(t|b)/.exec(L))){if(+a!==(m[4]=='t'?m[1]:m[2])*m[3])B(w+'wrong');if(lv!==1||m[1]>5||m[2]>9)B(w+'range')}
+          else if((m=/^dnl unit (\d+):(\d+)/.exec(L))){if(+a*m[1]!==+m[2])B(w+'wrong')}
+          else if((m=/^dnl tap (\d+):(\d+) (\d)/.exec(L))){if(a!==m[3]||!q.html.includes(`do ${m[2]*m[3]} `))B(w+'wrong')}
+          else if((m=/^dnl part (\d+)% of (\d+)$/.exec(L))){if(+a!==m[1]*m[2]/100)B(w+'wrong')}
+          else if((m=/^dnl whole (\d+) is (\d+)%$/.exec(L))){if(+a*m[2]/100!==+m[1])B(w+'wrong')}
+          else if((m=/^dnl pct (\d+) of (\d+)$/.exec(L))){if(+a!==m[1]*100/m[2])B(w+'wrong')}
+          else if((m=/^dnl tapp (\d+) of (\d+)$/.exec(L))){const nt=(q.html.match(/data-v=/g)||[]).length;if(+a!==m[1]*nt/m[2])B(w+'wrong')}
+          else B(w+'unknown label');
+          if(q.kind==='tap'&&(q.html.match(/data-v=/g)||[]).length>5)B(w+'more than 5 spots (under 48 px on a phone)');
+        }
+      }
+      r.note.push(sk+lv+' '+seen.size+' different');
+    }
+    r.note.unshift(n+' questions');r.kinds=kinds;
+    for(const k of ['eqs1 choice','eqs1 sort','eqs1 num','eqs1 make/mgbal','eqs3 num','tmul1 make/mgtape','tmul1 choice','tmul2 num','amod1 tap','amod2 choice','hgrid1 make/mggrid','hgrid2 make/mggrid','dnl1 tap','dnl2 tap','dnl2 num'])if(!(kinds[k]>100))B('few or no '+k+': '+(kinds[k]||0));
+    return r;
+  };
+  const o=eval(js+';('+body.toString()+')()');
+  p.push(...o.bad);note.push(...o.note);
+  // 4. the lazy load on a fresh page: nothing of it at start; gate off: the math map asks for no part; gate on: it adds the stops
+  const need=['index.html',...START_FILES,...LAZY_FILES];
+  if(need.some(f=>!fs.existsSync(path.join(ROOT,f))))bad('not built: run python3 tools/build.py');
+  else try{
+    const html=rd('index.html'),files=Object.fromEntries([...START_FILES,...LAZY_FILES].map(f=>[f,rd(f)])),MF='mgap.'+BUILD_VER+'.js';
+    for(const f of ['index.html',...START_FILES])if(/function mgApply|function mgEqs|K2MM\.mggrid/.test(f==='index.html'?html:files[f]))bad(f+' carries MATH-GAPS code (it belongs in part mgap)');
+    if(!files[MF]||!files[MF].includes('function mgApply()'))bad(MF+' does not carry the code');
+    const page=(on,g)=>{const pg=lazyPage((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1],files);pg.run('S.grade='+g+';MG_W1='+on);return pg};
+    const serveAll=pg=>{for(let k=0;k<20;k++){pg.flush();if(!pg.scripts.length)break;while(pg.scripts.length)pg.serve()}pg.flush()};
+    let pg=page(false,4);pg.run('pathMap("math")');
+    if(pg.scripts.some(s=>s.src===MF))bad('gate off: the math map asks for '+MF);
+    serveAll(pg);
+    if(pg.run('typeof mgApply')!=='undefined'||pg.run('NODES.math.some(n=>n.sk=="tmul")'))bad('gate off: the new stops are on the map');
+    pg=page(true,4);pg.run('pathMap("math")');serveAll(pg);
+    const st=JSON.parse(pg.run('JSON.stringify({f:MGF,n:NODES.math.filter(n=>["eqs","tmul","amod","hgrid","dnl"].includes(n.sk)).length,map:!!document.querySelector("#map")&&document.querySelector("#map").innerHTML.includes("Times as Many Stories")})'));
+    if(st.f!==1||st.n!==11||!st.map)bad('gate on: after the part loaded the map is '+JSON.stringify(st));
+    pg.run('S.unlockAll=true;open("math",NODES.math.findIndex(n=>nid(n)=="amod1"))');pg.flush();
+    const g1=JSON.parse(pg.run('JSON.stringify({sk:G.sk,q:G.q&&G.q.sk})'));
+    if(g1.sk!=='amod'||g1.q!=='amod')bad('gate on: Area Models did not start: '+JSON.stringify(g1));
+    note.push('lazy load ok');
+  }catch(e){bad('the lazy load could not be run: '+String(e.stack||e).split('\n').slice(0,3).join(' | '))}
+  return{problems:p,note:note.join('; ')};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

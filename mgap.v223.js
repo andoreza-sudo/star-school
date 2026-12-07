@@ -1,6 +1,6 @@
 /* Whistlestop mgap v223. BUILT by tools/build.py from 58m-mgap.css, 58m-mgap.js: never edit by hand.
    index.html v223 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v223.js. */
-(function(){var s=document.createElement('style');s.id='css-mgap';s.textContent="/* MATH-GAPS (part mgap, 58m-mgap.js): the balance, bar, area model, hundred grid and double number line pictures. Tokens only. */\n.viz .mgbt{font-size:16px}\n.viz text.mgnt{pointer-events:none}\n.viz .vp.mgc1{fill:var(--math-tint)}\n.viz .vp.mgc2{fill:var(--play-tint)}\n.viz .vp.mgc1.right,.viz .vp.mgc2.right{fill:var(--good);stroke:var(--good-ink)}\n.viz .vp.mgc1.wrong,.viz .vp.mgc2.wrong{fill:var(--try);stroke:var(--try-ink)}\n.viz-mgarea .vt{cursor:pointer}\n.choices.mgpics{grid-template-columns:repeat(3,1fr)}\n.choices.mgpics .ch{padding:6px}\n.choices.mgpics .ch .viz{--k:1;width:100%;max-height:120px}\n.mgpair{display:flex;justify-content:center;align-items:flex-start;gap:var(--s-4);flex-wrap:wrap}\n.mgpair>div{display:flex;flex-direction:column;align-items:center}\n.mm-mgbal .mmv .viz{max-height:170px}\n.mm-mggrid .mmv .viz{max-height:170px}\n.mm-mgtape .mmv .viz{max-height:110px}\n@media (min-width:600px) and (min-height:700px){.mm-mgbal .mmv .viz,.mm-mggrid .mmv .viz{max-height:220px}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+(function(){var s=document.createElement('style');s.id='css-mgap';s.textContent="/* MATH-GAPS (part mgap, 58m-mgap.js): the balance, bar, area model, hundred grid and double number line pictures. Tokens only. */\n.viz .mgbt{font-size:20px}\n.viz .mgnm{fill:var(--ink-2)}\n.viz text.mgnt{pointer-events:none}\n.viz .vp.mgc1{fill:var(--math-tint)}\n.viz .vp.mgc2{fill:var(--play-tint)}\n.viz .vp.mgc1.right,.viz .vp.mgc2.right{fill:var(--good);stroke:var(--good-ink)}\n.viz .vp.mgc1.wrong,.viz .vp.mgc2.wrong{fill:var(--try);stroke:var(--try-ink)}\n.viz-mgarea .vt{cursor:pointer}\n.choices.mgpics{grid-template-columns:1fr}\n@media (min-width:600px){.choices.mgpics{grid-template-columns:repeat(3,1fr)}}\n.choices.mgpics .ch{padding:6px}\n.choices.mgpics .ch .viz{--k:1;width:auto;height:84px;max-width:100%}\n@media (min-width:600px){.choices.mgpics .ch .viz{height:110px}}\n.mgpair{display:flex;justify-content:center;align-items:flex-start;gap:var(--s-4);flex-wrap:wrap}\n.mgpair>div{display:flex;flex-direction:column;align-items:center}\n.mm-mgbal .mmv .viz{max-height:170px}\n.mm-mggrid .mmv .viz{max-height:170px}\n.mm-mgtape .mmv .viz{max-height:110px}\n@media (min-width:600px) and (min-height:700px){.mm-mgbal .mmv .viz,.mm-mggrid .mmv .viz{max-height:220px}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- MATH-GAPS: three gaps a learning-research review found in Math, as new stops (lazy part mgap) ----------
    1. What "=" means (grades 1-3): eqs 1-3. The equals sign as "the same amount on both sides", not "the answer comes next": true or
       false equations (5 = 5, 3 + 2 = 4 + 1, 7 = 3 + 4), a missing number in any place (8 = ? + 3, 4 + ? = 3 + 5), balance pictures
@@ -29,7 +29,8 @@ const mgHint = rows => ({k: 'steps', w: 0, steps: rows.map(([pic, head, text]) =
 const mgSvg = (name, w, h, body, label, tap) => `<svg class="viz viz-${name}${tap ? ' vi' : ''}" viewBox="0 0 ${w} ${h}" style="--vw:${w}" role="${tap ? 'group' : 'img'}" aria-label="${label}">${body}</svg>`;
 const mgQbox = (x, y, w = 30, h = 28) => `<rect class="vq" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="7"/><text class="vqt" x="${x}" y="${y + 6}">?</text>`;
 const mgTxt = (x, y, t, cls) => (t === '?' ? mgQbox(x, y - 6) : t === '' || t == null ? '' : `<text${cls ? ` class="${cls}"` : ''} x="${x}" y="${y}">${t}</text>`);
-const mgWhy = (q, w) => k2WhySet(q, w);
+// q.why only where KINDS2-D shows it (num, choice, line); a key a child cannot type (a negative number) is left out
+const mgWhy = (q, w) => k2WhySet(q, Object.fromEntries(Object.entries(w).filter(([k]) => !/^-/.test(k))));
 const MG_NAMES = ['Ana', 'Sam', 'Leo', 'Mia', 'Kai', 'Zoe', 'Ben', 'Ivy', 'Max', 'Lily'];
 const mgTwo = () => { const a = pick(MG_NAMES); let b; do b = pick(MG_NAMES); while (b == a); return [a, b]; };
 
@@ -66,10 +67,14 @@ function mgEquation(lv, truth) {
     const e = mgExpr(v, lv); return [e, mgEx(String(v), v), true, 'fwd'];
   }
   if (r < .45) { // the running total: 4 + 1 = 5 + 2 (4 + 1 is 5, so it "looks" right)
-    const e = mgExpr(v, lv), d = lv == 3 ? R(2, 6) : R(1, Math.max(1, Math.min(4, MG_EQ[lv].max - v)));
-    return [e, mgEx(`${v} + ${d}`, v + d), false, 'trap'];
+    const vt = lv == 3 ? v : Math.min(v, MG_EQ[lv].max - 1), e = mgExpr(vt, lv), d = lv == 3 ? R(2, 6) : R(1, Math.min(4, MG_EQ[lv].max - vt));
+    return [e, mgEx(`${vt} + ${d}`, vt + d), false, 'trap'];
   }
-  const w = v + (coin() || v < 4 ? 1 : -1) * (lv == 3 ? pick([1, 2, 3]) : 1);
+  if (lv == 3) { // one group too many: 4 × 6 = 4 × 7, or 24 = 4 × 7
+    const e = mgExpr(v, 3), [x, , y] = e.t.split(' ').map(Number), up = y < 10 && (x == 10 || coin()), dn = x == 10 && y == 10, off = dn ? mgEx(`${x} × ${y - 1}`, x * (y - 1)) : mgEx(up ? `${x} × ${y + 1}` : `${x + 1} × ${y}`, up ? x * (y + 1) : (x + 1) * y); // factors stay 10 or less
+    return r < .75 ? [e, off, false, 'near'] : [mgEx(String(v), v), off, false, 'backF'];
+  }
+  const w = v + ((coin() || v < 4) && v < MG_EQ[lv].max ? 1 : -1);
   if (r < .75) { const e1 = mgExpr(v, lv), e2 = mgExpr(w, lv); return [e1, e2, false, 'near']; }
   const e = mgExpr(w, lv); return [mgEx(String(v), v), e, false, 'backF'];
 }
@@ -137,7 +142,7 @@ function mgEqsMiss(lv) {
     if (op == '+' && op2 == '+') why[nums.reduce((s, x) => s + x, 0)] = 'Do not add all the numbers. Make both sides the same amount.';
   }
   const q = {kind: 'num', html: `<div class="sub">What number makes it true?</div><div class="eq">${text.replace('?', SLOT)}</div>`,
-    say: `${mgSay(text)}?`, ans: String(ans),
+    say: `${k2Cap(mgSay(text))}?`, ans: String(ans),
     hint: mgHint([['', 'Same amount:', 'The = sign means both sides are the same amount.'],
       ['', 'The full side:', text.split(' = ').find(s => !s.includes('?')) + ' is how much? Work it out first.'],
       ['', 'The other side:', 'Which number makes the side with the box the same amount?']]),
@@ -170,12 +175,12 @@ function mgBalance(L, Rr, o = {}) { // L, Rr: {n1, n2, t}, or {t} for words only
 // make: put counters on the right pan until both sides are the same (lv 1-2: sums only, at most 20 counters a side)
 function mgEqsBal(lv) {
   const v = lv == 1 ? R(4, 10) : R(8, 18), a = R(1, v - 1), b = v - a, c = R(1, v - 1), need = v - c;
-  return mgWhy({kind: 'make', model: 'mgbal', m: {a, b, c, top: Math.min(20, v + 6) - c}, ans: String(need), eq: 'value',
+  return {kind: 'make', model: 'mgbal', m: {a, b, c, top: Math.min(20, v + 6) - c}, ans: String(need), eq: 'value',
     html: `<div class="sub">Make both sides the same amount. Put counters on the right.</div><div class="eq">${a} + ${b} = ${c} + ?</div>`,
     say: `Make both sides the same amount. ${a} plus ${b} equals ${c} plus what number? Put counters on the right side.`,
     ansSay: String(need),
     hint: mgHint([['', 'The left side:', `${a} + ${b} = ?`], ['', 'Level:', `The right side has ${c} already. How many more make it the same as the left side?`]]),
-    label: `eqs bal ${a}+${b}=${c}+?`}, {[String(v)]: `${a} + ${b} is ${v}, but the right side has ${c} already. Put in just enough to make ${v} in all.`});
+    label: `eqs bal ${a}+${b}=${c}+?`};
 }
 // lv 3: the balance with numbers on its pans, drawn level: which number keeps it level?
 function mgEqsBal3() {
@@ -201,10 +206,10 @@ const MG_THINGS = [['sticker', 'stickers'], ['shell', 'shells'], ['marble', 'mar
 /* a bar picture: rows [{name, boxes, each (number or '?'), tot (number, '?' or null), long: one long box (no parts)}]; every box is the
    same width, so "3 times as many" is 3 boxes as long as the 1 box */
 function mgTape(rows, o = {}) {
-  const bw = o.bw || 40, X = 50, H = 34, gap = 16, maxB = Math.max(...rows.map(r => r.boxes));
+  const bw = o.bw || 40, X = 62, H = 34, gap = 16, maxB = Math.max(...rows.map(r => r.boxes));
   let body = '', y = 10;
   for (const [i, r] of rows.entries()) {
-    body += `<text class="vta" x="${X - 6}" y="${y + 23}">${r.name}</text>`;
+    body += `<text class="vta mgbt" x="${X - 6}" y="${y + 24}">${r.name}</text>`;
     if (r.long) body += `<rect class="${i ? 'vwl' : 'vwr'}" x="${X}" y="${y}" width="${r.boxes * bw}" height="${H}" rx="4"/>` + mgTxt(X + r.boxes * bw / 2, y + 23, r.each);
     else for (let k = 0; k < r.boxes; k++) body += `<rect class="${i ? 'vwl' : 'vwr'}" x="${X + k * bw}" y="${y}" width="${bw}" height="${H}" rx="4"/>` + mgTxt(X + k * bw + bw / 2, y + 23, r.each);
     if (r.tot != null) body += `<path class="vk" d="M${X + r.boxes * bw + 6} ${y + 2}h6v${H - 4}h-6"/>` + mgTxt(X + r.boxes * bw + 32, y + 23, r.tot);
@@ -214,9 +219,10 @@ function mgTape(rows, o = {}) {
   return mgSvg('mgtape', w, y - gap + 10, body, 'bar picture');
 }
 function mgTmulNums(lv) {
-  if (lv == 1) { const k = R(2, 5); return {k, u: R(2, k == 5 ? 9 : 10)}; }
+  // never 2 and 2: "2 times as many" and "2 more" would both be right
+  if (lv == 1) { const k = R(2, 5); return {k, u: R(k == 2 ? 3 : 2, k == 5 ? 9 : 10)}; }
   if (rnd() < .2) { const k = R(2, 4); return {k, u: R(13, 25)}; }
-  return {k: R(2, 9), u: R(2, 12)};
+  const k = R(2, 9); return {k, u: R(k == 2 ? 3 : 2, 12)};
 }
 function mgTmul(lv) {
   const {k, u} = mgTmulNums(lv), B = k * u, [big, sm] = mgTwo(), [one, many] = pick(MG_THINGS);
@@ -247,10 +253,10 @@ function mgTmul(lv) {
   }
   if (F == 'build') {
     const t = `${sm} has ${n(u)}. ${big} has ${k} times as many. Make ${big}'s bar.`;
-    return mgWhy({kind: 'make', model: 'mgtape', m: {u, big, sm}, ans: String(B), eq: 'value', ansSay: `${k} boxes of ${u}, ${B}`,
+    return {kind: 'make', model: 'mgtape', m: {u, big, sm}, ans: String(B), eq: 'value', ansSay: `${k} boxes of ${u}, ${B}`,
       html: `<div class="sub">${t}</div>`, say: t,
       hint: mgHint([['', 'Same size:', `Each box is the same as ${sm}'s box, ${u}.`], ['', 'How many boxes?', `${k} times as many means ${k} boxes.`]]),
-      label: `tmul build ${u}x${k}`}, {[String((k + 1) * u)]: `That is ${k + 1} boxes. ${k} times as many is ${k} boxes in all.`});
+      label: `tmul build ${u}x${k}`};
   }
   if (F == 'pick') { // which bar picture shows it? the right one; "k more" (k small squares added); the names swapped
     const P = (rows, al) => mgTape(rows, {bw: 22}).replace('aria-label="bar picture"', `aria-label="${al}"`);
@@ -313,13 +319,15 @@ function mgAmodNums(lv) {
 }
 function mgAmod(lv) {
   const {a, b, cols, rows} = mgAmodNums(lv), r = rnd(), P = rows.map(y => cols.map(x => x * y)), tot = a * b;
-  const flat = P.flat(), F = r < .3 ? 'part' : r < .55 ? 'total' : r < .8 ? 'expr' : 'tap';
+  const flat = P.flat(), F = r < .3 ? 'part' : r < .55 ? 'total' : r < .8 || flat.length < 3 ? 'expr' : 'tap'; // tap: 3 parts or more
   const eq = `${a} × ${b}`;
   if (F == 'part') {
-    const i = R(0, rows.length - 1), j = R(0, cols.length - 1), cells = P.map((row, ii) => row.map((v, jj) => (ii == i && jj == j ? '?' : String(v))));
+    let i, j;
+    do { i = R(0, rows.length - 1); j = R(0, cols.length - 1); } while (cols[j] < 10 && rows[i] < 10);
+    const cells = P.map((row, ii) => row.map((v, jj) => (ii == i && jj == j ? '?' : String(v))));
     const t = `${cols[j]} × ${rows[i]} = ?`;
     const q = {kind: 'num', max: 5, html: `<div class="sub">The area model of ${eq}. What goes in the box?</div>${mgArea(cols, rows, cells)}<div class="eq">${cols[j]} × ${rows[i]} = ${SLOT}</div>`,
-      say: `The area model of ${mgSay(eq)}. What goes in the box? ${mgSay(t)}`, ans: String(P[i][j]),
+      say: `The area model of ${mgSay(eq)}. What goes in the box? ${mgSay(t)}?`, ans: String(P[i][j]),
       hint: mgHint([['', 'Find its sides:', `The box is under ${cols[j]} and next to ${rows[i]}.`], ['', 'Use a fact:', `${String(cols[j])[0]} × ${String(rows[i])[0]} = ${+String(cols[j])[0] * +String(rows[i])[0]}. Now put back the zeros of ${cols[j]} and ${rows[i]}.`]]),
       label: `amod part ${a}x${b} ${i}${j}`};
     const fact = +String(cols[j])[0] * +String(rows[i])[0];
@@ -367,9 +375,7 @@ function mgAmod(lv) {
     ans: `${i}-${j}`, ansSay: `${cols[j]} by ${rows[i]}`,
     hint: mgHint([['', 'Look at the edges:', `Find ${cols[j]} along the top and ${rows[i]} down the side.`], ['', 'Where they meet:', 'The part under one and beside the other is the one.']]),
     label: `amod tap ${a}x${b} ${i}${j}`};
-  const w = {};
-  rows.forEach((y, ii) => cols.forEach((x, jj) => { if (ii != i || jj != j) w[`${ii}-${jj}`] = `That part is ${x} × ${y}. Find ${cols[j]} along the top and ${rows[i]} down the side.`; }));
-  return mgWhy(q, w);
+  return q;
 }
 
 /* ======== 3b. The hundred grid: hgrid 1 (grade 4: tenths and hundredths), 2 (grade 6: percents) ======== */
@@ -396,11 +402,7 @@ function mgHgrid1() {
       html: `<div class="sub">The whole grid is 1. Shade ${d}.</div>`, say: `The whole grid is 1. Shade ${d.replace('.', ' point ').replace(/point (\d)(\d)/, 'point $1 $2')}.`,
       hint: mgHint([['', 'Rows and squares:', 'Each row of 10 is one tenth. Each small square is one hundredth.'], ['', 'Read the digits:', `In ${d}, the first digit after the point is tenths (rows), the next is hundredths (squares).`]]),
       label: `hgrid shade ${d}`};
-    const w = {};
-    if (n % 10 == 0) w[mgDec(n / 10)] = `${d} is ${qN(n / 10, 'tenth')}: ${qN(n / 10, 'whole row')}. A small square is only a hundredth.`;
-    if (n < 10) w[mgDec(n * 10)] = `${d} is ${qN(n, 'hundredth')}: ${qN(n, 'small square')}, not ${qN(n, 'row')}.`;
-    if (n > 10 && n % 10) w[mgDec((n % 10) * 10 + Math.floor(n / 10))] = 'Tenths are rows, hundredths are squares. Check which is which.';
-    return mgWhy(q, w);
+    return q;
   }
   if (r < .6) { // which is more? the longer decimal is not always bigger
     const a = 10 * R(1, 9); let b; do b = R(11, 99); while (b % 10 == 0 || Math.abs(b - a) < 3);
@@ -437,7 +439,7 @@ function mgHgrid2() {
       html: `<div class="sub">Shade ${p}% of the grid.</div>`, say: `Shade ${p} percent of the grid.`,
       hint: mgHint([['', 'Out of 100:', 'The grid has 100 squares. Percent means out of 100.'], ['', 'Rows and squares:', `Each row is 10 squares. How many rows and squares make ${p}?`]]),
       label: `hgrid shade ${p}%`};
-    return mgWhy(q, p % 10 == 0 ? {[String(p / 10)]: `${p}% is ${p} squares: ${qN(p / 10, 'whole row')}.`} : {});
+    return q;
   }
   const p = R(3, 97);
   if (r < .5) {
@@ -460,10 +462,10 @@ function mgHgrid2() {
     const opts = [...new Set([cat, rev, 100 - pc, d * 10, pc + 10, pc - 5].filter(v => v > 0 && v < 100 && v != pc))];
     const ch = shuffle([pc, ...opts.slice(0, 3)].map(v => ({v: String(v), l: v + '%'})));
     const q = {kind: 'choice', cls: 'wide', choices: ch, ans: String(pc), html: `${mgGrid(pc)}<div class="sub">${fcFr(n, d)} of the grid is shaded. What percent is that?</div>`,
-      say: `${fcSay(n, d)} of the grid is shaded. What percent is that?`,
+      say: `${skyFcSay(n, d)} of the grid is shaded. What percent is that?`,
       hint: mgHint([['', 'Out of 100:', `Count the shaded squares, or make the bottom 100: ${d} × ? = 100.`]]),
       label: `hgrid frac ${n}/${d}`};
-    const w = {[String(cat)]: `${fcFr(n, d)} is not ${cat}%. Percent means out of 100: count the shaded squares.`, [String(100 - pc)]: 'That is the white part.'};
+    const w = {[String(cat)]: `${n}/${d} is not ${cat}%. Percent means out of 100: count the shaded squares.`, [String(100 - pc)]: 'That is the white part.'};
     return mgWhy(q, w);
   }
   const q = {kind: 'num', pad: 'dec', eq: 'value', html: `${mgGrid(p)}<div class="sub">${p}% is shaded. Write it as a decimal.</div><div class="eq">${SLOT}</div>`,
@@ -477,8 +479,8 @@ function mgHgrid2() {
 /* two lines, ticks 0..n at the same places; top[k] and bot[k] are the labels ('?' a box, '' none); o.tap 't' or 'b': a tap spot on every
    tick of that line but 0 (data-v = k), 48 units at least; o.names [top, bottom] written at the left above each line */
 function mgDnl(top, bot, n, o = {}) {
-  const X = 22, W = 292, step = W / n, y1 = 46, y2 = 126, tx = k => Math.round(X + k * step);
-  let body = `<text class="vts" x="${X - 6}" y="${y1 - 30}">${o.names[0]}</text><text class="vts" x="${X - 6}" y="${y2 + 46}">${o.names[1]}</text>`
+  const X = 22, W = 292, step = W / n, y1 = 60, y2 = 136, tx = k => Math.round(X + k * step);
+  let body = `<text class="vts mgnm" x="${X - 6}" y="${y1 - 42}">${o.names[0]}</text><text class="vts mgnm" x="${X - 6}" y="${y2 + 52}">${o.names[1]}</text>`
     + `<path class="va" d="M${X} ${y1}H${X + W}M${X} ${y2}H${X + W}"/>`;
   for (let k = 0; k <= n; k++) {
     body += `<path class="vk" d="M${tx(k)} ${y1 - 8}v16M${tx(k)} ${y2 - 8}v16"/>`;
@@ -488,14 +490,14 @@ function mgDnl(top, bot, n, o = {}) {
       body += `<g class="vt" data-v="${k}" role="button" aria-label="Spot ${k}"><rect class="vh" x="${tx(k) - 24}" y="${y - 24}" width="48" height="48"/><circle class="vm" cx="${tx(k)}" cy="${y}" r="9"/></g>`;
     }
   }
-  return mgSvg('mgdnl', X + W + 20, y2 + 54, body, 'double number line', !!o.tap);
+  return mgSvg('mgdnl', X + W + 20, y2 + 60, body, 'double number line', !!o.tap);
 }
 const MG_RATES = [
-  {t: ['cups', 'lemons'], s: (a, b) => `${qN(a, 'cup')} of lemonade use ${qN(b, 'lemon')}.`},
-  {t: ['scoops', 'cups'], s: (a, b) => `${qN(a, 'scoop')} of mix go with ${qN(b, 'cup')} of water.`},
+  {t: ['cups', 'lemons'], s: (a, b) => `${qN(a, 'cup')} of lemonade ${a == 1 ? 'uses' : 'use'} ${qN(b, 'lemon')}.`},
+  {t: ['scoops', 'cups'], s: (a, b) => `${qN(a, 'scoop')} of mix ${a == 1 ? 'goes' : 'go'} with ${qN(b, 'cup')} of water.`},
   {t: ['laps', 'minutes'], s: (a, b) => `A runner does ${qN(a, 'lap')} in ${qN(b, 'minute')}.`},
-  {t: ['boxes', 'muffins'], s: (a, b) => `${qN(a, 'box', 'boxes')} hold ${qN(b, 'muffin')}.`},
-  {t: ['tickets', 'dollars'], s: (a, b) => `${qN(a, 'ticket')} cost ${qN(b, 'dollar')}.`}];
+  {t: ['boxes', 'muffins'], s: (a, b) => `${qN(a, 'box', 'boxes')} ${a == 1 ? 'holds' : 'hold'} ${qN(b, 'muffin')}.`},
+  {t: ['tickets', 'dollars'], s: (a, b) => `${qN(a, 'ticket')} ${a == 1 ? 'costs' : 'cost'} ${qN(b, 'dollar')}.`}];
 function mgDnl1() {
   const c = pick(MG_RATES), r = rnd();
   let a, b; do { a = R(1, 5); b = R(2, 9); } while (a == b || skyGcd(a, b) != 1);
@@ -527,9 +529,7 @@ function mgDnl1() {
   const q = {kind: 'tap', html: `<div class="sub">${c.s(a, b)} ${t}</div>${mgDnl(top, bot, n, {names: nm, tap: 'b'})}`, say: `${c.s(a, b)} ${t}`, ans: String(k), ansSay: `across from ${T(k)} ${nm[0]}`,
     hint: mgHint([['', 'Count by:', `The bottom line counts by ${b}s: 0, ${b}, ${2 * b} ...`], ['', 'Find it:', `Which spot is ${Bv(k)}?`]]),
     label: `dnl tap ${a}:${b} ${k} ${nm[0]}`};
-  const w = {};
-  for (let j = 1; j <= n; j++) if (j != k) w[String(j)] = `That spot is ${Bv(j)} ${nm[1]}. Count by ${b}s along the bottom line.`;
-  return mgWhy(q, w);
+  return q;
 }
 function mgDnl2() {
   const n = pick([4, 5, 10]), stp = 100 / n, u = R(2, n == 10 ? 9 : 15), W = u * n, r = rnd();
@@ -551,8 +551,8 @@ function mgDnl2() {
       label: `dnl whole ${val(k)} is ${p}%`};
     return mgWhy(q, {[val(k) + 100 - p]: 'Percents grow by equal jumps. Multiply, do not add on.', [val(k)]: `${val(k)} is only ${p}%. The whole is at 100%.`});
   }
-  if (r < .8) { // the percent
-    const k = R(1, n - 1), p = k * stp, top = pct.map((x, j) => (j == k ? '?' : n == 10 && (j == k - 1 || j == k + 1) ? '' : x)), bot = Array.from({length: n + 1}, (_, j) => (j == 0 ? '0' : j == k ? String(val(k)) : j == n ? String(W) : ''));
+  if (r < .8) { // the percent (never one jump: the hint would say it)
+    const k = R(2, n - 1), p = k * stp, top = pct.map((x, j) => (j == k ? '?' : n == 10 && (j == k - 1 || j == k + 1) ? '' : x)), bot = Array.from({length: n + 1}, (_, j) => (j == 0 ? '0' : j == k ? String(val(k)) : j == n ? String(W) : ''));
     const q = {kind: 'num', html: `${mgDnl(top, bot, n, {names: ['percent', 'amount']})}<div class="sub">${val(k)} out of ${W} is what percent?</div><div class="eq">${SLOT} %</div>`,
       say: `${val(k)} out of ${W} is what percent?`, ans: String(p),
       hint: mgHint([['', 'Equal jumps:', `Each jump on the top is ${stp}%. Each jump on the bottom is ${W} ÷ ${n}.`], ['', 'Count:', `How many jumps to ${val(k)}?`]]),
@@ -566,10 +566,7 @@ function mgDnl2() {
     ans: String(k), ansSay: `under ${k * s2} percent`,
     hint: mgHint([['', 'One jump:', `The bottom line has ${qN(m, 'jump')} from 0 to ${W}. One jump is ${W} ÷ ${m}.`], ['', 'Count:', `How many jumps make ${u2 * k}?`]]),
     label: `dnl tapp ${u2 * k} of ${W}`};
-  const w = {};
-  for (let j = 1; j < m; j++) if (j != k) w[String(j)] = `That spot is ${u2 * j}. Each jump is ${W} ÷ ${m}.`;
-  w[String(m)] = `That end is 100%, all ${W}.`;
-  return mgWhy(q, w);
+  return q;
 }
 
 /* ======== the make models (KINDS2 make, 49b-kinds2.js K2MM): mgbal, mgtape, mggrid ======== */
