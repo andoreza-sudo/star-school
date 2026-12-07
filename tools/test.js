@@ -21740,6 +21740,95 @@ run('Art Challenge gameplay HERO-ART-PLAY',()=>{
   p.push(...(()=>eval(js+';('+T.toString()+')()'))());
   return{problems:[...new Set(p)].slice(0,40),note:note.join('; ')};
 });
+// ---- HERO-XGAME (owner ask 2026-12-07: cross-game features): prizes unlocked by the games' stars by skill, daily challenges from the
+// local date, the collection book. Its own lazy part (xgame, the Game Room's last), words behind XG_W1 (off), a save sanitizer.
+run('Cross-game features HERO-XGAME',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/59x-xgame.js'),a=rd('js/59y-xgame-art.js'),css=rd('css/49e-xgame.css'),app=rd('js/90-app.js');
+  for(const f of ['59x-xgame.js','59y-xgame-art.js','49e-xgame.css'])if(partOf(f)!=='xgame')p.push(f+' should be in the lazy part xgame');
+  if(!LAZY.includes('xgame'))p.push('xgame should be lazy (no start-up bytes)');
+  if(!/const GAME_PARTS = \[[^\]]*'artart', 'xgame'\]/.test(app))p.push('GAME_PARTS should load xgame last (it hooks GH.hub and GH.scene)');
+  for(const [f,s] of [['59x-xgame.js',d],['59y-xgame-art.js',a],['49e-xgame.css',css]]){
+    const c=s.replace(/\/\*[\s\S]*?\*\//g,'');
+    if(/\p{Extended_Pictographic}/u.test(s)||/magic|spell|evolv|evolution/i.test(c))p.push(f+': emoji or a banned word');
+    if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(/.test(c))p.push(f+': a raw colour (use roles and tokens)');
+  }
+  // motion only on transform and opacity, none in calm mode or with reduced motion
+  const kf=[...css.matchAll(/@keyframes [\w-]+\{([\s\S]*?\})\}/g)].map(m=>m[1]).join('');
+  if(/(?:^|[{;])\s*(?!transform|opacity)[a-z-]+\s*:/.test(kf.replace(/\d+%\{/g,'{')))p.push('49e-xgame.css: a keyframe animates something other than transform or opacity');
+  if(!/html\.calm [^{]*\.xg-mfig\{animation:none\}/.test(css)||!/prefers-reduced-motion:reduce\)\{[^}]*\.xg-mfig\{animation:none\}/.test(css))p.push('49e-xgame.css: no animation in calm mode or with reduced motion');
+  if(/font-size:(1[0-5]|\d)px/.test(css))p.push('49e-xgame.css: text under 16 px');
+  // the words wait for the owner: XG_W1 off, and every use of the new words is behind it (xgWords() or a local w = xgWords())
+  if(!/^var XG_W1 = false;/m.test(d))p.push('XG_W1 should be off until the owner approves the words');
+  for(const l of d.split('\n'))if(/XG_WT[.[]/.test(l)&&!/^const XG_WT|^\s*(const xgPrizeName|const xgChLine)/.test(l)&&!/\bw \?|\bw &&|&& w\)|xgWords\(\)/.test(l))p.push('59x-xgame.js: new words not behind XG_W1: '+l.trim().slice(0,90));
+  // the games tell xgRun what a play earned
+  for(const [f,g] of [['62-hill.js','hill'],['67-game-skyhop.js','hop'],['61d-bb-play.js','blocks'],['63-game-race.js','rally'],['65f-snack-play.js','snack'],['73c-art-play.js','art']])
+    if(!new RegExp("typeof xgRun ?== ?'function'\\)? ?xgRun\\('"+g+"', ?bits\\)").test(rd('js/'+f)))p.push(f+' should call xgRun(\''+g+'\', bits) when a play is banked');
+  const pf=path.join(ROOT,'xgame.'+BUILD_VER+'.js');
+  if(!fs.existsSync(pf))p.push('xgame part not built');else if(fs.statSync(pf).size>=PART_WARN)p.push('xgame is over its part warning');
+  const T=function(){
+    const bad=[];
+    const L0=(h,q)=>({hostname:h,search:q});
+    if(!xgW1Preview(L0('localhost','?xgwords=1'))||!xgW1Preview(L0('a-b.vercel.app','?x=1&xgwords=1')))bad.push('?xgwords=1 should preview the words on localhost and *.vercel.app');
+    if(xgW1Preview(L0('app.whistlestoplearning.com','?xgwords=1'))||xgW1Preview(L0('localhost','?xgwords=1'),true)||xgW1Preview(L0('example.com','?xgwords=1')))bad.push('?xgwords=1 must not turn the words on in the Play app or the live site');
+    S.grade=3;if(xgWords())bad.push('no new words while XG_W1 is off');
+    XG_W1=true;try{if(!xgWords())bad.push('the words with XG_W1 on');S.grade=0;if(xgWords())bad.push('Pre-K and K: pictures only, even with the words on')}finally{XG_W1=false;S.grade=3}
+    // the daily draw: the same all day, new another day, 2 for Pre-K and K, 3 from 1st; first a pass, then a skill star, then three
+    // stars only with No or Little help; never the same game twice; every open game comes up
+    const G=h=>XG_IDS.map(id=>({id,help:h}));
+    const a1=JSON.stringify(xgDraw('2026-12-7','Ava|3',3,G(0)));
+    if(a1!==JSON.stringify(xgDraw('2026-12-7','Ava|3',3,G(0))))bad.push('xgDraw: not the same for the same day');
+    const seen=new Set();let diff=0,k2=0;
+    for(let i=0;i<60;i++){const k=STRK.key(STRK.idx('2026-12-1')+i),c=xgDraw(k,'Ava|3',3,G(i%4)),y=xgDraw(k,'Ava|0',0,G(3));
+      if(JSON.stringify(c)!==a1)diff++;c.forEach(x=>seen.add(x[0]));
+      if(c.length!==3||y.length!==2)k2++;
+      if(c[0][1]!==1||![2,4].includes(c[1][1])||new Set(c.map(x=>x[0])).size!==3)bad.push('xgDraw: pass, then a skill star, three games: '+JSON.stringify(c));
+      if((i%4<=1)!==(c[2][1]===7))bad.push('xgDraw: three stars only with No or Little help: help '+(i%4)+' '+JSON.stringify(c));
+      if(y.some(x=>x[1]===7))bad.push('xgDraw: Pre-K and K are never asked for three stars with the most help');}
+    if(diff<50)bad.push('xgDraw: the challenges should change from day to day ('+diff+' of 60)');
+    if(k2)bad.push('xgDraw: 3 challenges from 1st grade, 2 for Pre-K and K');
+    if(seen.size!==XG_IDS.length)bad.push('xgDraw: every game should come up ('+[...seen]+')');
+    if(xgDraw('2026-12-7','x|1',1,[]).length)bad.push('xgDraw: no games, no challenges');
+    if(xgDraw('2026-12-7','x|3',3,G(0).slice(0,2)).length!==2)bad.push('xgDraw: never more challenges than open games');
+    // prizes: from stars only (no time, no spending), monotone, variety needed for the later decorations; stamps by each game's own stars
+    const inf=(st,n)=>XG_IDS.map((id,i)=>({id,max:90,stars:i<n?st:0}));
+    const op=x=>xgPrizes(x).filter(q=>q.open).map(q=>q.id);
+    if(op(inf(0,6)).length)bad.push('xgPrizes: nothing open with no stars');
+    if(!op(inf(3,1)).includes('f:flowers')||op(inf(3,1)).includes('f:lanterns'))bad.push('xgPrizes: the flower bed at 3 stars');
+    if(op(inf(60,1)).includes('f:kite')||!op(inf(8,2)).includes('f:kite'))bad.push('xgPrizes: the kite needs stars in 2 games, not more stars in one');
+    let prev=0;for(let s=0;s<=90;s+=3){const n=op(inf(s,6)).length;if(n<prev)bad.push('xgPrizes: more stars closed a prize');prev=n}
+    if(op(inf(90,6)).length!==XG_FAIR.length+3*XG_IDS.length)bad.push('xgPrizes: all prizes open with every star');
+    if(!op(inf(3,1)).includes('s:hill0')||op(inf(26,1)).includes('s:hill1')||!op(inf(27,1)).includes('s:hill1')||!op(inf(59,1)).includes('s:hill2'))bad.push('xgPrizes: stamps at 3, 30% and 65% of a game\'s stars');
+    if(XG_FAIR.some((f,i)=>i&&(f[1]<=XG_FAIR[i-1][1]||f[2]<XG_FAIR[i-1][2]))||XG_FAIR.some(f=>!XG_DECO[f[0]]||!XG_DECO_AT[f[0]]))bad.push('XG_FAIR: rising, each drawn and placed');
+    for(const f of XG_FAIR){const s=XG_DECO[f[0]]();if(!/var\(--a-/.test(s)||/#[0-9a-f]{3}|NaN|undefined/i.test(s))bad.push('XG_DECO.'+f[0]+': roles only');}
+    for(const g of XG_IDS)for(let t=0;t<3;t++){const s=xgStampArt(g,t);if(/NaN|undefined/.test(s)||!XG_EMB[g])bad.push('xgStampArt '+g+' '+t);}
+    const nx=xgNext(xgPrizes(inf(10,1)));if(!nx||nx.d!=='kite'||nx.moreS!==5||nx.moreG!==1)bad.push('xgNext: the kite next, 5 more stars, 1 more game: '+JSON.stringify(nx));
+    // the save: bad fields dropped, the rest kept; an old save has none
+    S.xg={d:{k:'2026-12-7',c:[['hop',2],['nope',1],['art',9],['rally',7]],m:99,s:'x',st:{}},days:{'2026-12-6':2,'x':3,'2026-12-5':-1,'1999-1-1':1},tot:-4,best:'q',seen:{'f:kite':1,'bad key':1,'s:hop2':1,'s:hop9':1}};
+    const r=xgS();
+    if(JSON.stringify(r.d.c)!=='[["hop",2],["rally",7]]'||r.d.m!==3||r.d.s!==0||r.d.st)bad.push('xgS: the day kept, bad challenges and marks dropped: '+JSON.stringify(r.d));
+    if(Object.keys(r.days).join()!==(STRK.idx('2026-12-6')>STRK.idx(today())-STRK.KEEP&&STRK.idx('2026-12-6')<=STRK.idx(today())?'2026-12-6':''))bad.push('xgS: bad and old days dropped: '+JSON.stringify(r.days));
+    if(Object.keys(r.seen).join()!=='f:kite,s:hop2'||r.best!==0||!(r.tot>=0))bad.push('xgS: seen prizes and counts cleaned: '+JSON.stringify(r));
+    delete S.xg;const r0=xgS();if(r0.d||Object.keys(r0.days).length||r0.tot)bad.push('xgS: an old save starts empty');
+    S.xg=[1,2];if(Array.isArray(xgS()))bad.push('xgS: a damaged save is replaced');
+    // a play banked: the right game and stars mark a challenge; all of them: one sticker, once; the day counts in the streak
+    const k=today();S.stickers={};S.xg={d:{k,c:[['hop',1],['snack',2],['art',7]],m:0,s:0}};
+    xgRun('hop',0);xgRun('rally',7);xgRun('snack',5);xgRun('art',3);
+    if(xgS().d.m)bad.push('xgRun: a play that missed the challenge marked it');
+    xgRun('hop',1);xgRun('snack',3);
+    if(xgS().d.m!==3||xgS().days[k]!==2||xgS().d.st)bad.push('xgRun: two challenges done, no sticker yet: '+JSON.stringify(xgS()));
+    xgRun('art',7);const st=xgS().d.st,nS=Object.values(S.stickers).reduce((x,y)=>x+y,0);
+    if(xgS().d.m!==7||!st||nS!==1)bad.push('xgRun: all done gives one sticker');
+    xgRun('art',7);xgRun('hop',7);if(Object.values(S.stickers).reduce((x,y)=>x+y,0)!==1)bad.push('xgRun: the sticker only once a day');
+    xgRun('nope',7);xgRun('hop','x');
+    // the streak forgives a missed day; the days in all never drop
+    const t=STRK.idx(today()),dk=i=>STRK.key(t-i);S.xg.days={};[0,1,3,4].forEach(i=>S.xg.days[dk(i)]=1);
+    if(xgStreak().count!==4)bad.push('xgStreak: one missed day is forgiven ('+xgStreak().count+')');
+    S.xg.tot=40;if(xgS().tot!==40)bad.push('xgS: the days in all are kept past the 120 days');
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:[...new Set(p)].slice(0,40)};
+});
 
 // HERO-BB: Block Builder's living world (src/js/61b-bb-hero.js, games3 part) without a screen: the sea, the shore and the far rocks
 // round the world (a sea of clouds for sky worlds), water at the world's edge with no side, the light of day and night, dust only
