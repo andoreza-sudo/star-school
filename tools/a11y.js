@@ -731,7 +731,7 @@ const SCREENS = {
   ...Object.fromEntries([['mg-tf', 'eqs', 1, 'choice', '^eqs tf'], ['mg-sort', 'eqs', 2, 'sort', ''], ['mg-bal', 'eqs', 1, 'make', ''], ['mg-bal3', 'eqs', 3, 'num', 'bal3'],
     ['mg-tape', 'tmul', 1, 'make', ''], ['mg-pick', 'tmul', 1, 'choice', 'pick'], ['mg-times', 'tmul', 2, 'num', 'times'], ['mg-area-tap', 'amod', 1, 'tap', ''],
     ['mg-area-sum', 'amod', 2, 'num', 'total'], ['mg-grid', 'hgrid', 1, 'make', ''], ['mg-pct', 'hgrid', 2, 'choice', 'frac'], ['mg-dnl', 'dnl', 1, 'num', 'miss'],
-    ['mg-dnl-tap', 'dnl', 2, 'tap', '']].map(([id, sk, lv, kind, re]) => [id, { act: answerAct, run: async p => {
+    ['mg-dnl-tap', 'dnl', 2, 'tap', '']].map(([id, sk, lv, kind, re]) => [id, { act: id == 'mg-tf' ? undefined : answerAct, run: async p => { // mg-tf: two choices get one try (TEACH-1, twoWay), so no wrong-then-right act
     await p.evaluate(async ([sk, lv, kind, re]) => {
       MG_W1 = true; await partLoad('mgap'); mgApply();
       const qs = [], R = new RegExp(re);
