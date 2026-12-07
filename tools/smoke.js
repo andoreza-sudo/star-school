@@ -841,7 +841,7 @@ async function main() {
       const files = g.files.map(f => f[0] + '.' + g.dv + '.js'), want = 'data.' + g.dv + '.js';
       const startFiles = g.files.filter(f => !g.lazy.includes(f[0])).map(f => f[0] + '.' + g.dv + '.js'); // P6-02: the <script> tags at start
       const btF = 'bt.' + g.dv + '.js', gamesF = 'games.' + g.dv + '.js'; // A11c: the order of the parts is build.py's, so name them
-      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]' /* PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
+      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]' /* owner decision 2026-12-07: cross-game features (the xgame part).  PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
         || g.spell !== 'function' || !g.vq || g.pz !== 'later' || g.ix < 0) {
         fail('A11 data globals: ' + JSON.stringify(g));
       }
@@ -12519,6 +12519,9 @@ async function main() {
           await K.touch('#groom');
           await pg.waitForSelector('#g4x4', { timeout: 15000 });
           await pg.waitForTimeout(400);
+          // owner decision 2026-12-07: cross-game features: the save's Hill Climb stars open a prize, so its "New!" card shows over the
+          // Game Room first; Got it! closes it, as a child would
+          if (await pg.evaluate(() => !!document.querySelector('.xg-ovl #xgok'))) { await K.touch('#xgok'); await pg.waitForTimeout(300); }
           await K.touch('#g4x4');
           await pg.waitForSelector('.gh-mvb #gmvok', { timeout: 8000 });
           const mv = await pg.evaluate(() => document.querySelector('.gh-mvb').textContent);

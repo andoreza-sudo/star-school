@@ -21772,7 +21772,7 @@ run('Cross-game features HERO-XGAME',()=>{
     const L0=(h,q)=>({hostname:h,search:q});
     if(!xgW1Preview(L0('localhost','?xgwords=1'))||!xgW1Preview(L0('a-b.vercel.app','?x=1&xgwords=1')))bad.push('?xgwords=1 should preview the words on localhost and *.vercel.app');
     if(xgW1Preview(L0('app.whistlestoplearning.com','?xgwords=1'))||xgW1Preview(L0('localhost','?xgwords=1'),true)||xgW1Preview(L0('example.com','?xgwords=1')))bad.push('?xgwords=1 must not turn the words on in the Play app or the live site');
-    S.grade=3;if(xgWords())bad.push('no new words while XG_W1 is off');
+    S.grade=3;{const w=XG_W1;XG_W1=false;try{if(xgWords())bad.push('no new words while XG_W1 is off')}finally{XG_W1=w}} // owner decision 2026-12-07: XG_W1 on, so the off case is set here
     XG_W1=true;try{if(!xgWords())bad.push('the words with XG_W1 on');S.grade=0;if(xgWords())bad.push('Pre-K and K: pictures only, even with the words on')}finally{XG_W1=false;S.grade=3}
     // the daily draw: the same all day, new another day, 2 for Pre-K and K, 3 from 1st; first a pass, then a skill star, then three
     // stars only with No or Little help; never the same game twice; every open game comes up
