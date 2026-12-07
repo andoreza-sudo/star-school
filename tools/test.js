@@ -28889,8 +28889,8 @@ run('Pre-K and K fixes PREK-FIX',()=>{
         for(const c of q.choices)if(!/<svg class="art/.test(c.l)||emo.test(c.l))bad.push('grade '+g+' '+sk+' seed '+s+': '+c.v+' is not drawn');
         if(g<0?q.choices.length>3:q.choices.length<3)bad.push('grade '+g+' '+sk+': '+q.choices.length+' pictures')}
       if(g==0)note.push(sk+' '+BANK[sk].filter(x=>x.lv==1&&x.cp&&!x.g1&&(x.form||'choice')=='choice').length+' pictured')}}
-    S.grade=1;for(const sk of ['sci_phys','geo_world','civ'])if(BANK[sk].some(x=>x.pkcp&&x.cp))bad.push('1st grade: '+sk+' got the K pictures');
-    S.grade=undefined;if(BANK.civ.some(x=>x.pkcp&&x.cp))bad.push('no grade chosen: civ got the K pictures');
+    S.grade=1;for(const sk of ['sci_phys','geo_world','civ'])if(BANK[sk].some(x=>x.pkcp===1&&x.cp))bad.push('1st grade: '+sk+' got the K pictures');
+    S.grade=undefined;if(BANK.civ.some(x=>x.pkcp===1&&x.cp))bad.push('no grade chosen: civ got the K pictures');
     for(const k of Object.keys(PKA))if(!ART[k]||!/<(path|circle|ellipse|rect|g) /.test(ART[k]))bad.push('drawing '+k+' is empty');
     // 2. Spanish Spell (level 3) and sentence stops: a picture choice with the recording; 1st grade as before
     for(const g of [-1,0]){S.grade=g;for(const [sk,lv] of [['es_house',3],['es_clothes',3],['es_school',3],['es_sent',1],['es_sent',2]])for(let s=1;s<=40;s++){

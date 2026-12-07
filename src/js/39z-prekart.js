@@ -2,7 +2,8 @@
    Part hints (a Pre-K or K round or lesson waits for it: start() in 50-round.js, LS.start in 52-lesson.js), so none of these bytes load at
    start-up. Object art drawn in code like 16-art-a.js (64 x 64, light from the top left, the --a-* roles of 21-art.css, no emoji):
    materials and forces, landforms and map words, community helpers, needs and wants, and the pictures some K items already named
-   but nobody had drawn (brick, sponge, mirror, desert, island, eagle, kangaroo, panda: they showed their emoji).
+   but nobody had drawn (brick, sponge, mirror, desert, island, kangaroo, panda: they showed their emoji; the bald eagle is
+   bald-eagle, for Pre-K and K only: ART.eagle stays undrawn on purpose, DRAW8 E1).
    PKCP maps a choice's words to its drawing. pkCpOn() gives every level 1 item of sci_phys, geo_world and civ whose choices all have
    one picture answers (cp, as R-01d's DISC_PIC does), only for a Pre-K or K child (a getter: 1st grade and up, and a save with no
    grade, draw exactly as before). bankYoung (37-bank.js) then asks a K child only pictured items (100% where 6 or more are pictured).
@@ -128,7 +129,7 @@ const PKA = (() => {
   const splat = c => sh(20) + P(c + '2', 'M32 9Q40 8 42 15Q50 12 53 19Q57 26 51 31Q58 37 52 44Q48 51 41 48Q37 56 29 53Q21 56 18 48Q9 49 9 41Q6 34 13 30Q8 22 15 17Q20 11 26 14Q27 9 32 9Z')
     + P(c, 'M32 10.6Q39 10 41 16.6Q48.6 14 51.4 20Q55 26 49.4 31Q56 36.6 50.6 43Q47 49 40.6 46.4Q36.6 54 29.4 51.4Q22 54 19.4 46.6Q11 47.6 11 41Q8.4 34.6 15 30.4Q10.4 23 16.4 18.4Q21 13 26.6 15.6Q27.6 10.6 32 10.6Z') + shine(22, 22, -40);
   for (const c of [['blue', 'b'], ['green', 'g'], ['yellow', 'y'], ['black', 'k2']]) A['paint-' + c[0]] = splat(c[1]);
-  A.eagle = sh(18) + P('n2', 'M10 30Q20 18 32 26Q44 18 54 30Q46 30 42 36L40 52H24L22 36Q18 30 10 30Z') + P('n', 'M14 31Q22 23 30 29L26 48H25L23 36Q20 32 14 31Z') + P('n', 'M50 31Q42 23 34 29L38 48H39L41 36Q44 32 50 31Z')
+  A['bald-eagle'] = sh(18) + P('n2', 'M10 30Q20 18 32 26Q44 18 54 30Q46 30 42 36L40 52H24L22 36Q18 30 10 30Z') + P('n', 'M14 31Q22 23 30 29L26 48H25L23 36Q20 32 14 31Z') + P('n', 'M50 31Q42 23 34 29L38 48H39L41 36Q44 32 50 31Z')
     + C('w', 32, 20, 9) + C('w2', 33, 22, 6, ' opacity="0.6"') + P('y', 'M36 20L44 22L38 26Z') + P('y2', 'M38 24L44 22L40 27Z') + C('k2', 34.6, 18, 1.4) + L('y', 2, 'M28 52V58M36 52V58');
   A.kangaroo = sh(24) + L('n2', 5, 'M24 46Q10 50 6 58') + E('n', 30, 40, 12, 14) + E('t', 32, 44, 6, 7) + C('n', 40, 22, 8) + P('n', 'M36 16L34 4L40 13Z') + P('n2', 'M42 15L46 4L46 15Z') + E('n', 47, 25, 6, 4) + C('k2', 42, 20, 1.3) + C('k2', 52.4, 24.6, 1.4)
     + L('n2', 4, 'M38 46L42 58H50') + L('n2', 3, 'M38 32L44 38');
@@ -163,7 +164,7 @@ const PKCP = (() => {
   for (const s of ['top', 'bottom', 'left', 'right']) add('edge-' + s, s);
   add('compass', 'compass'); add('clock', 'clock'); add('ruler', 'ruler'); add('scale', 'scale');
   for (const l of ['mountain', 'valley', 'island', 'lake', 'plain', 'desert', 'river', 'hill', 'ocean', 'waterfall', 'beach', 'volcano']) add(l, l, 'a ' + l, 'an ' + l);
-  add('cloud', 'a cloud');
+  add('cloud', 'a cloud'); add('bald-eagle', 'the bald eagle'); add('kangaroo', 'a kangaroo'); add('panda', 'a panda'); add('lion', 'a lion');
   const job = (art, ...ws) => add(art, ...ws.flatMap(w => ['a ' + w, w + 's']));
   job('firefighter', 'firefighter'); job('police', 'police officer'); job('pilot', 'pilot'); job('farmer', 'farmer'); job('baker', 'baker'); job('painter', 'painter');
   job('doctor', 'doctor'); job('teacher', 'teacher'); job('dentist', 'dentist'); job('librarian', 'librarian'); job('vet', 'vet', 'veterinarian'); job('builder', 'builder');
@@ -180,6 +181,11 @@ function pkCpOn() {
   if (PKCPD || typeof BANK == 'undefined' || !BANK.civ) return;
   PKCPD = 1;
   for (const id of ['sci_phys', 'geo_world', 'civ']) for (const it of BANK[id] || []) {
+    if (it.lv == 1 && it.cp && !it.pkcp && Object.keys(it.cp).some(x => !ART[it.cp[x][0]] && PKCP[x])) { // a picture never drawn: ours, for Pre-K and K
+      const c0 = it.cp, c1 = Object.fromEntries(Object.entries(c0).map(([x, v]) => [x, !ART[v[0]] && PKCP[x] ? [PKCP[x], ''] : v]));
+      it.pkcp = 2;
+      Object.defineProperty(it, 'cp', {get: () => (typeof S != 'undefined' && S && (S.grade === -1 || S.grade === 0) ? c1 : c0), enumerable: true, configurable: true});
+    }
     if (it.lv != 1 || it.cp || it.pkcp || (it.form || 'choice') != 'choice' || !Array.isArray(it.d)) continue;
     const all = [it.a, ...it.d.map(x => (Array.isArray(x) ? x[0] : x))];
     // a compass, a map's edge or an arrow is a picture only beside its own kind ("the opposite of north": south, east, west, up is not)
