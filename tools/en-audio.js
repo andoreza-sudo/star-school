@@ -132,6 +132,16 @@ const NR_FROM = 'REC-12 non-reader lines';
    Pre-K, PK.hint) and the story bookmark line (52x-story7.js st7Fin, after the end line with the title: one file per sentence). Not here: the
    phonics prompts (the word is in the sentence), the proof hint, the end card line and the × / ÷ lines (shown, never said). */
 TEACH_GROUPS.push(['the learning review phase 1 lines said aloud (LW1, 03b-learnw.js)', R => R('[LW1.proof, LW1.tenf0, ...enSplit(LW1.story)]'), 1]);
+/* LEARN-W2-ON (owner decision 2026-12-05, round 2 words approved): the heart step's prompt (39w-learnw2.js, the end of q.say) and its
+   hint (read aloud, as every Pre-K and K reading help), in the teacher voice as LW1.proof and LW1.tenf0. Not here: the heart line before
+   the prompt (every sentence holds the word or its letters: "Said. The s and the d say their sounds."), the passages and their questions
+   (the tablet's voice, as the 50 before them) and the Discover prompts (the tablet's voice, as every Science Lab, Nature Trail and Star
+   Observatory question); the Discover result lines are why lines (--disc). */
+TEACH_GROUPS.push(['the learning review phase 2 lines said aloud (LW2T, 39w-learnw2.js)', R => R('typeof LW2T=="undefined"?[]:[LW2T.heart, LW2T.heartHint]'), 1]);
+/* PREK-WORDS-ON (owner decision 2026-12-06, Pre-K/K words approved): the Pre-K and K maze rule (PKHW.maze, 03c-prekhw.js; 74-teasers.js
+   BT.rulesOf, said on the level page's open and by Hear the rules), in the teacher voice as the other band A rules. Not here: "Watch",
+   "Your turn" (the Pre-K step names, .ls-step, for screen readers only) and "Clap the Parts" (syl1's title, shown, never said). */
+TEACH_GROUPS.push(['the Pre-K and K home lines said aloud (PKHW, 03c-prekhw.js)', R => R('typeof PKHW=="undefined"?[]:[PKHW.maze]'), 1]);
 TEACH_GROUPS.push([NR_FROM + ' (AUDIO12.md Tier 1, in src/js)', NR_LIT.filter(t => !NO_REC.has(t)), 1], [NR_FROM + ' (AUDIO12.md Tier 1, generated)', NR_GEN, 0],
   [NR_FROM + ' (AUDIO12.md new wording)', NR_NEW, 1]);
 /* REC-ALL (owner decision 2026-11-24: "the tablet's voice is awful so any recordings you can do the better"; the owner picked "All lesson
@@ -472,6 +482,7 @@ function collectDisc(ctx) {
   const R = s => vm.runInContext(s, ctx);
   R('if(typeof disc46Apply=="function"&&typeof D46F!="undefined"&&!D46F&&typeof SCN_W=="object"){const o=DISC46_ON;DISC46_ON=1;try{disc46Apply()}finally{DISC46_ON=o}}');
   R('if(typeof deep15Apply=="function"&&typeof D15F!="undefined"&&!D15F){const o=DEEP15_ON;DEEP15_ON=1;try{deep15Apply()}finally{DEEP15_ON=o}}');
+  R('if(typeof lw2On=="function"&&LEARN_W2)lw2On()'); // LEARN-W2-ON: the new Discover items (their result lines are why lines); the tools read the parts before the data
   const rows = R(`(()=>{const w={},o=[],d46=new Set(typeof D46=='undefined'?[]:D46.disc.map(s=>s.id));
     for(const W of PATHS.disc.worlds)for(const n of W.nodes)w[n[0]+' '+n[1]]=W.n;
     for(const id in BANK)(BANK[id]||[]).forEach((it,i)=>{if(it.off)return;const q=bankWith(i+1,()=>bankBuild(id,it)),at=w[id+' '+it.lv]||id+' '+it.lv;

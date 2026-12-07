@@ -32,6 +32,7 @@ const MZ = {
   BIAS: { A: 0.7, B: 0.35, C: 0.2, D: 0.12 }, // chance to keep going straight while carving
   HUE: { A: 'green', B: 'green', C: 'blue', D: 'purple' }, // wall colour by band
   KEY_HUE: ['yellow', 'aqua'],
+  kid: () => gradeOf() < 1, // PREK-HOME: Pre-K and K tap (no drag): a tap in a straight open line walks there, any other one step toward it
   cur: null, // the maze on screen (for the smoke bot): {p, st, at(cell), draw()}
 
   size(band, level) {
@@ -608,6 +609,7 @@ BT.reg({
       const i = st.t.indexOf(T);
       if (i >= 0) { while (head() != T) move(dirTo(head(), st.t[st.t.length - 2])); return; }
       const c = head(), dx = T % w - c % w, dy = Math.floor(T / w) - Math.floor(c / w);
+      if (dx && dy && MZ.kid()) { for (const d of Math.abs(dx) >= Math.abs(dy) ? [dx > 0 ? 1 : 3, dy > 0 ? 2 : 0] : [dy > 0 ? 2 : 0, dx > 0 ? 1 : 3]) if (nbIn(c, d) >= 0) { move(d); return; } return api.sfx.rattle(); }
       if (dx && dy) return tell('Drag the bear, or tap a spot in a straight line.');
       const d = dx > 0 ? 1 : dx < 0 ? 3 : dy > 0 ? 2 : 0;
       for (let k = c; k != T; k = nbIn(k, d)) if (nbIn(k, d) < 0) return tell('A wall is in the way.');
@@ -620,7 +622,7 @@ BT.reg({
       e.preventDefault();
       try { cv.setPointerCapture(e.pointerId); } catch (er) {}
       told = '';
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: nearHead(e), moved: false };
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: !MZ.kid() && nearHead(e), moved: false };
       if (drag.on) { const T = cellAt(e); if (T >= 0) toward(T); }
     });
     cv.addEventListener('pointermove', e => {
@@ -632,7 +634,7 @@ BT.reg({
       if (!drag || e.pointerId != drag.id) return;
       const d = drag;
       drag = null;
-      if (!d.on && !d.moved && e.type == 'pointerup') tap(cellAt(e));
+      if (!d.on && (!d.moved || MZ.kid()) && e.type == 'pointerup') tap(cellAt(e));
       else if (!d.on && d.moved) tell('Start the drag on the bear.');
       if (dirty) save();
     };

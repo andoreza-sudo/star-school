@@ -129,11 +129,14 @@ function bankBuild(id,it,pass){
   if(pass)q.ctx={title:pass.title,text:pass.text};
   if(why&&q.kind=='choice'&&typeof K2!='undefined'&&!K2.off)k2WhySet(q,why);
   if(typeof DWHY=='function')DWHY(id,it,q);
+  it.w2&&it.w2(q); // LEARN-2
   return q;
 }
 
-// RELA-YOUNG: no g1 item for a Pre-K or K child (a chosen grade) while others are left; Pre-K Discover: one wrong answer fewer
-const bankYoung=(items,c)=>{if(!S||!(S.grade===-1||S.grade===0))return c;const y=c.filter(i=>!items[i].g1);return y.length?y:c};
+// RELA-YOUNG: no g1 item for a Pre-K or K child (a chosen grade) while others are left; Pre-K Discover: one wrong answer fewer.
+// PREK-HOME: their Discover asks choices only (no word taps, sorts, matches, orders), with pictures when 6 or more have them
+const bankYoung=(items,c,id)=>{if(!S||!(S.grade===-1||S.grade===0))return c;let y=c.filter(i=>!items[i].g1);y=y.length?y:c;
+  if(!SK[id]||SK[id].area!='disc')return y;const f=y.filter(i=>/^(choice|wide)$/.test(items[i].form||'choice')),p=f.filter(i=>items[i].cp);return p.length>5?p:f.length?f:y};
 const bankPre=(id,it)=>S&&S.grade===-1&&Array.isArray(it.d)&&it.d.length>2&&!!SK[id]&&SK[id].area=='disc'?Object.assign({},it,{d:it.d.slice(0,-1)}):it;
 /* genBank(id, lv): one question from BANK[id] at level lv. o.bi forces the item and o.s the seed (both used by bankRebuild). */
 function genBank(id,lv,o={}){
@@ -141,7 +144,7 @@ function genBank(id,lv,o={}){
   const s0=o.s!=null?o.s:bankSeed();
   // KINDS2: items of the new forms (BANKNEW) are drawn by their share, with one more seeded draw after the usual choice
   const nw=i=>typeof BANKNEW!='undefined'&&BANKNEW.includes(items[i].form);
-  const all=bankYoung(items,items.map((it,i)=>i).filter(i=>items[i].lv==lv&&!items[i].off&&bankCan(items[i]))),old=all.filter(i=>!nw(i)),cands=old.length?old:all;
+  const all=bankYoung(items,items.map((it,i)=>i).filter(i=>items[i].lv==lv&&!items[i].off&&bankCan(items[i])),id),old=all.filter(i=>!nw(i)),cands=old.length?old:all;
   if(!cands.length)throw new Error('bank '+id+' has no usable item at level '+lv);
   let bi=o.bi!=null?o.bi:bankChoose(id,cands,s0);
   if(o.bi==null&&old.length&&old.length<all.length){

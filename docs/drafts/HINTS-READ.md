@@ -470,7 +470,7 @@ never in a check-in, and not when Grown-ups has lessons off.
 
 ### Sight Words (sight)
 
-- **wstart** (level 1): "the" Answer given: to
+- **wstart** (level 1): "the" Answer given: three
   Hint: "Read all the way to the end of each word." (reviewed)
 
 ### Rhyme Time (rhyme)

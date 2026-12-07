@@ -1,0 +1,35 @@
+/* PREK-HOME (part prekh, 46p-prekh.js): the Pre-K Home of pictures, the K Home with fewer words, the Pre-K map of one big stop. Tokens only. */
+.pkh-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--s-5);align-items:stretch;max-width:1100px;margin:0 auto}
+.pkh-pet{grid-area:auto;min-height:300px;border:0;padding:0;cursor:pointer;font:inherit;box-shadow:var(--shadow),0 5px 0 var(--ledge-soft)}
+.hm .pkh-pet .petbig{font-size:120px;margin-bottom:34px}
+.pkh-pet .kn,.pkh-t .kn{font-family:var(--font-display);font-size:var(--fs-4);font-weight:700;line-height:1.1}
+.pkh-pet .kn{position:absolute;left:0;right:0;bottom:var(--s-2);text-align:center;color:var(--ink)}
+.pkh-paths{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s-4)}
+.pkh-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);min-height:168px;padding:var(--s-3);border:0;
+  border-radius:var(--r-card);font:inherit;color:var(--surface);cursor:pointer;
+  background:linear-gradient(var(--hi),var(--hi-0) 45%) var(--c);box-shadow:0 6px 0 var(--c-shade);transition:transform var(--t-fast) var(--ease)}
+.pkh-t:active{transform:translateY(4px);box-shadow:0 2px 0 var(--c-shade)}
+.pkh-art{display:grid;place-items:center;width:108px;height:108px;border-radius:28px;background:var(--surface);box-shadow:inset 0 -6px 0 var(--c-tint)}
+.pkh-art .hm-svg{width:90px;height:90px}
+.pkh-art>.ic{width:64px;height:64px;color:var(--c)}
+@media (max-width:640px){.pkh-grid{grid-template-columns:1fr}.pkh-pet{min-height:220px}.hm .pkh-pet .petbig{font-size:96px}
+  .pkh-paths{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3)}.pkh-t{min-height:150px}}
+/* K Home: no counts, grow line, ticket, missions text or subtitles (their words stay the spoken names; 46p-prekh.js names the tiles) */
+.pkh-k .hm-pm,.pkh-k .hm-pn,.pkh-k .hm-grow,.pkh-k .hm-ms>span:last-child,.pkh-k .hm-chips,.pkh-k .hm-mt>span,.pkh-k .hm-podt>span,
+.pkh-k .hm-podr,.pkh-k .hm-gsub,.pkh-k .hm-tl,.pkh-k .hm-ms{display:none}
+.pkh-k .hm-path{min-height:96px}
+/* the maps: no star count (K and Pre-K); Pre-K: one big stop, no strip, labels, tickets, Test out or notebook */
+.pkh-pk .stat,.pkh-km .stat,.pkh-pk #nbopen,.wstrip.pkh-hide{display:none}
+.pkm .node:not(.pkh-next),.pkm .lsn:not(.pkh-next),.pkm .nlab,.pkm .lsn-tk,.pkm .nnew,.pkm .tobtn,.pkm .wmore,.pkm .ck-go,.pkm .ck-mapm,
+.pkm .st7n,.pkm .wtitle,.pkm .ak-mp,.pkm .ls-go:not(.lsn),.pkm .mp-champ,.pkm .pl-band{display:none}
+.pkm .btn.pkh-next{width:136px;height:136px;min-height:136px;margin:-68px 0 0 -68px;border-radius:50%;z-index:4}
+.pkm .btn.pkh-next .ic{width:76px;height:76px}
+.pkm .btn.pkh-next::after{border-radius:50%}
+.pkm .mappet{font-size:72px;z-index:4}
+.pkh-pt{position:absolute;transform:translate(-50%,-50%);z-index:4;color:var(--star-shade);pointer-events:none;animation:pkh-pt 1.2s var(--ease) 6 alternate}
+.pkh-pt .ic{width:48px;height:48px}
+@keyframes pkh-pt{to{transform:translate(calc(-50% + var(--pkh-dx,-10px)),-50%)}}
+html.calm .pkh-pt{animation:none}
+/* Brain Teasers, Pre-K and K: the rules as the type's picture and a big speaker (74-teasers.js levels) */
+.bt-rk .bt-rpic{display:grid;place-items:center;width:104px;height:104px;border-radius:var(--r-card);background:var(--bt-tint);color:var(--bt)}
+.bt-rk .bt-rpic .ic{width:72px;height:72px}

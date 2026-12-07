@@ -58,7 +58,7 @@ const LS = {
     const L = LESSONS[id], seed = (o.seed >>> 0) || ((Math.random() * 4294967296) >>> 0);
     const st = {id, L, seed, r: mulberry32(seed + (o.at | 0)), b: -1, items: [], i: 0, pre: (o.pre || []).slice(), post: (o.post || []).slice(0, 2), to: false, ctx: {}, chk: [],
       rem: (o.rem || []).filter(x => LESSONS[x] && x !== id), day: o.day || 0, S: o.S || S, last: -1, drop: false, done: false,
-      repair: BUGS[o.repair] ? o.repair : null, proof: !!o.proof, slide: !!o.know, caught: !!o.caught, chkN: Math.min(2, o.chkN | 0), rush: 0};
+      repair: BUGS[o.repair] ? o.repair : null, proof: !!o.proof, slide: !!o.know, caught: !!o.caught, chkN: Math.min(2, o.chkN | 0), rush: 0, pk: lsPkG(o.S || S)};
     if (o.at && st.pre.length == 2 && st.pre.every(Boolean) && o.at <= LSB.indexOf('show')) st.to = true;
     // fix179: a test-out already missed after "I already know this!" (the child left during the slide line) goes on into the teaching beats
     const at = !o.at && st.slide && st.pre.some(x => !x) ? 1 : o.at | 0;
@@ -93,6 +93,7 @@ const LS = {
     st.b = b;
     st.i = 0;
     let it = [];
+    if (st.pk < 0 && /^(pre|rem|exp|chk|win)$/.test(B)) { st.items = []; return LS.after(st); } // PREK-LESSON: Pre-K is Watch, Together x2, Your turn x2
     if (B == 'pre') it = [0, 1].slice(st.pre.length).map(k => ({m: 'ask', one: 1, q: L.q(L.test, r), lines: k ? [] : [T.hi(lsName()), T.first]}));
     else if (B == 'rem') {
       // TEACH-UX: the line first says that building comes after this one item (T.remGo)
@@ -105,7 +106,8 @@ const LS = {
     }
     else if (B == 'exp') {
       st.exp = L.exp(r);
-      it = [{m: 'open', q: st.exp.q, nudge: st.exp.nudge, lines: [T.play].concat(st.exp.lines || [])}];
+      // PREK-LESSON: K has no sorting opener (Name it draws its own Explore answer, as for a resumed lesson)
+      it = st.pk === 0 && /^(sort|order)$/.test(st.exp.q.kind) ? [] : [{m: 'open', q: st.exp.q, nudge: st.exp.nudge, lines: [T.play].concat(st.exp.lines || [])}];
       // a repair (TEACH-PLAN-2 system C): the lesson opens with a contrast on the model, the right answer beside the held idea's
       const c = st.repair && LS.contrast(st, st.repair);
       if (c) it.unshift(c);
@@ -113,7 +115,8 @@ const LS = {
       // SMALL-FIX: a lesson resumed at Name it (LS.keep saves the beat, not st.ctx) has no Explore answer yet: Explore draws one, answered right
       if (!Object.keys(st.ctx).length && L.exp) { st.exp = L.exp(r); Object.assign(st.ctx, (st.exp.react(lsRight(st.exp.q)) || {}).ctx); }
       const n = L.name(st.ctx, r);
-      it = [{m: 'say', html: n.html, lines: n.lines, snd: n.snd}].concat(n.also || []); // LETTER-SOUNDS: n.snd, a letter whose sound follows the lines // TEACH-5S: Spanish "say it with me" after the naming
+      it = [{m: 'say', html: n.html, lines: n.lines, snd: n.snd}].concat(n.also || []);
+      if (st.pk < 0) it.length = 1; // PREK-LESSON: Pre-K, one Watch screen (no say it with me) // LETTER-SOUNDS: n.snd, a letter whose sound follows the lines // TEACH-5S: Spanish "say it with me" after the naming
     } else if (B == 'tog') it = [LS.togItem(st, [T.tog])];
     else if (B == 'chk') it = L.chk ? L.chk(st) : [LS.petItem(st)]; // TEACH-3: grades 3-5 have their own Check me (52i-bench35.js)
     else if (B == 'show') it = [0, 1].slice(st.post.length).map(k => { // fix179: a resumed Show asks only the items not yet answered
@@ -121,7 +124,7 @@ const LS = {
       const q = L.q(L.test, r), w = L.w && !st.to ? lsW(L.w.beats.show, k, q.sl) : [];
       return {m: 'ask', one: 1, q, lines: k ? (L.w && L.w.beats.show.length > 1 ? w : []) : [st.to ? T.testOut : w[0] || T.showMe]};
     });
-    else if (B == 'win') it = [{m: 'ask', help: 3, win: 1, q: L.q(0, r), lines: [T.more]}];
+    else if (B == 'win') it = [{m: 'ask', help: 3, win: 1, q: LS.pkq(st, L.q(0, r)), lines: [T.more]}];
     st.items = it;
     return it.length ? st : LS.after(st);
   },
@@ -131,7 +134,7 @@ const LS = {
      choice's picture hint names the answer (the letter, the shape). '' when there is none. */
   model(q) {
     // fixRev (v184): a hint whose picture is only the result (Add Three's one-colour sum) says mdl: false
-    if (!q || q.kind != 'num' || !q.hint || q.hint.k != 'html' || q.hint.mdl === false || /<svg/.test(q.html || '')) return '';
+    if (!q || (q.k0 || q.kind) != 'num' || !q.hint || q.hint.k != 'html' || q.hint.mdl === false || /<svg/.test(q.html || '')) return '';
     return (q.hint.html.match(/<svg[\s\S]*?<\/svg>/g) || []).join('');
   },
   // the question area of an item (TEACH-UX: with its model above the question when the item carries one, it.mdl)
@@ -149,9 +152,15 @@ const LS = {
     return it.m == 'ask' || it.m == 'open' ? il.concat(told) : it.m == 'judge' && q.tell ? il.slice(0, -1).concat(told, il.slice(-1)) : il;
   },
   // TEACH-UX: the beat label under the dots ("Step 1 of 6 · Remember"); the show-me items and the last build are outside the six
-  step(B) {
-    const at = LS_PIPS.findIndex(x => x[0] == B);
-    return at >= 0 ? `Step ${at + 1} of ${LS_PIPS.length} · ${LS_PIPS[at][2]}` : B == 'pre' ? 'Show me' : B == 'win' ? 'One more' : '';
+  step(B, st = LS.st) {
+    const P = LS.pips(st), at = P.findIndex(x => x[0] == B);
+    return at >= 0 ? `Step ${at + 1} of ${P.length} · ${P[at][2]}` : B == 'pre' ? 'Show me' : B == 'win' ? 'One more' : '';
+  },
+  // PREK-LESSON: Pre-K's three steps: Watch (Name it), Together, Your turn (Show); their new names wait for PREK_W1
+  pips(st) {
+    if (!st || !(st.pk < 0)) return LS_PIPS;
+    const w = typeof PREK_W1 != 'undefined' && PREK_W1;
+    return LS_PIPS.filter(x => /^(name|tog|show)$/.test(x[0])).map(x => (w && x[0] != 'tog' ? [x[0], x[1], x[0] == 'name' ? PREK_W1 && PKW.watch : PREK_W1 && PKW.turn] : x));
   },
   // the next Together item: stage 0 first, then one up after a right first try, one down after a miss (the picture comes back)
   // When two misconception codes fit the child's wrong answers equally, the item is the probe: a question on which they predict
@@ -160,11 +169,15 @@ const LS = {
     const s = st.last < 0 ? 0 : st.drop ? Math.max(0, st.last - 1) : Math.min(2, st.last + 1), tie = knowTie(st.id, st.S, st.day);
     st.last = s;
     st.drop = false;
-    const pq = tie && knowProbe(tie[0], tie[1], () => st.L.q(s, st.r)), q = pq || st.L.q(s, st.r);
+    const pq = tie && knowProbe(tie[0], tie[1], () => st.L.q(s, st.r));
+    let q = pq || st.L.q(s, st.r);
+    q = LS.pkq(st, q);
     // TEACH-2b: a drafted script's Together line for this item's stage (1 build, 2 picture, 3 symbols; the stage can drop after a miss),
     // its numbers from the item
-    return {m: 'ask', help: 1, tog: 1, probe: pq ? tie : null, q, lines: (lines || []).concat(st.L.w ? lsW(st.L.w.beats.together, q.st | 0, q.sl) : [])};
+    return {m: 'ask', help: 1, tog: 1, probe: pq ? tie : null, q, lines: (lines || []).concat(st.L.w ? lsW(st.L.w.beats.together, q.tl != null ? q.tl : q.st | 0, q.sl) : [])}; // PREK-LESSON: q.tl, the line of another stage
   },
+  // PREK-LESSON: no sort, order or two-step match for Pre-K and K (nor a spelled letter for Pre-K): the stop's picture item instead
+  pkq: (st, q) => (st.pk < 0 && /^(sort|build|order|match)$/.test(q.kind) || st.pk === 0 && /^(sort|order|match)$/.test(q.kind) ? st.L.q(1, st.r) : q),
   // the contrast that opens a repair: one question with two answers on its picture, the right one and the one the held idea gives
   contrast(st, code) {
     for (let n = 0; n < 30; n++) {
@@ -235,7 +248,7 @@ const LS = {
     if (it.m == 'judge') {
       const yes = String(v) === '1', ok = yes === it.petOk;
       st.chk.push(ok ? 1 : 0);
-      if (!it.petOk && !yes) st.caught = true; // LS-STOP: the pet's mistake found
+      if (!it.petOk && !yes || st.pk === 0 && ok) st.caught = true; // LS-STOP: the pet's mistake found (PREK-LESSON: K's one turn, judged right)
       if (!it.petOk) st.items.splice(st.i + 1, 0, ...(it.after ? it.after(st) : [LS.fixItem(it)])); // TEACH-3: the fix, then the reason from tiles
       // TEACH-2b: a drafted script's reason for the pet's mistake (its misconception code), after it is caught
       const why = !it.petOk && it.code && st.L.w ? lsW((st.L.w.reasons || {})[it.code], 0, it.q.sl) : [];
@@ -263,7 +276,7 @@ const LS = {
   // on to the next item (Together grows one item at a time), the next beat, or the end
   next(st) {
     if (st.done) return st;
-    if (LSB[st.b] == 'tog' && st.i == st.items.length - 1 && st.items.length < LS.TOG) {
+    if (LSB[st.b] == 'tog' && st.i == st.items.length - 1 && st.items.length < (st.pk < 0 ? 2 : LS.TOG)) {
       st.items.push(LS.togItem(st));
       st.i++;
       return st;
@@ -279,12 +292,12 @@ const LS = {
     }
     // LS-STOP: Check me goes on until the pet's mistake is found: up to two more turns, in which the pet is always wrong
     // (fix179: st.chkN > 0 makes every Check me builder give a wrong pet, LS.petRight; a turn whose pet is somehow right is never offered)
-    if (B == 'chk' && st.proof && !st.caught && st.chkN < 2) {
+    if (B == 'chk' && st.proof && !st.caught && st.chkN < 2 && st.pk == null) { // PREK-LESSON: K has one turn (no "Find my mistake!")
       st.chkN++;
       const it = st.L.chk ? st.L.chk(st) : [LS.petItem(st)];
       if (it.length && it[0].m == 'judge' && !it[0].petOk) { it[0].lines = [lsTone2().findIt].concat(it[0].lines || []); st.items = it; st.i = 0; return st; }
     }
-    if (B == 'show' && st.post.length == 2 && st.post.every(Boolean) || B == 'win') {
+    if (B == 'show' && (st.pk < 0 || st.post.length == 2 && st.post.every(Boolean)) || B == 'win') { // PREK-LESSON: Pre-K ends after Your turn
       st.done = true;
       return st;
     }
@@ -330,7 +343,8 @@ const LS = {
     const stk = streakTick(), mi = MIS.done({k: 'round', p, mix: false, test: false, boss: false, daily: false, perfect: sc >= n, n: d.r});
     mi.won.forEach(w => prizes.push(w.st));
     if (mi.bonus) prizes.push(award());
-    const effort = !st.to && st.caught && (st.rush | 0) < 2 && st.post.length == 2, pay = lsPay(st.id, f.pass, st.to || st.caught, effort);
+    // PREK-LESSON: Pre-K has no Check me: its pass is its proof
+    const effort = (st.pk < 0 || !st.to && st.caught) && (st.rush | 0) < 2 && st.post.length == 2, pay = lsPay(st.id, f.pass, st.pk < 0 ? f.pass : st.to || st.caught, effort);
     const coins = sc + (mi.bonus ? 5 : 0) + (wDone ? 20 : 0), PT = {sec: pay.sec, lines: pay.lines.slice(), pay}, bank0 = pt().bank;
     if (mi.bonus) { PT.sec += 60; PT.lines.push([60, 'Daily mission done']); }
     if (PT.sec) ptEarn(PT.sec);
@@ -344,6 +358,7 @@ const LS = {
   // o: {learn: no show-me items} | {know: the test-out, sliding into the lesson at the first miss} | {} (both show-me items, as before)
   start(id, o = {}) {
     if (!LESSONS[id]) return;
+    if (lsPkG() != null && typeof pkWire != 'function' && typeof partThen == 'function') return partThen('hints', () => LS.start(id, o)); // PREK-LESSON (39y-prek.js)
     const day0 = lsDay(), pl = planToday(S, day0, LESSONS[id].p || 'math') || {}, // TEACH-4: Remember from the lesson's own subject
       les = S.les && S.les.n === id ? S.les : null;
     LS.st = LS.make(id, les ? LS.resume(les, day0)
@@ -359,7 +374,7 @@ const LS = {
   open(id) {
     const L = LESSONS[id];
     if (!L) return;
-    if (S.les && S.les.n === id) return LS.start(id);
+    if (S.les && S.les.n === id || lsPkG() < 0) return LS.start(id, {learn: 1}); // PREK-LESSON: no start card for Pre-K
     LS.st = null;
     const p = L.p || 'math', up = gradeOf() > 2, T2 = lsTone2(), title = up ? 'Challenge: ' + L.t : `Learn ${L.t} with ${petN()}`;
     // LESSON-STAGE (owner, 2026-11-23): no price on the start card (game time shows only at the end); the stop's world behind it, the
@@ -428,7 +443,7 @@ const LS = {
      ("Step 4 of 6 · Together") stay for screen readers only (.ls-step). */
   track(st, B, at) {
     const job = LS.jobPic(st.id, 'ls-jp'), tr = typeof ART != 'undefined' && ART.train ? picArt('train', 26, 'ls-tr') : '';
-    return LS_PIPS.map((x, j) => {
+    return LS.pips(st).map((x, j) => {
       const on = j < at || B == 'win', now = j == at;
       return `<span class="ls-pip${on ? ' on' : now ? ' now' : ''}" aria-hidden="true">${on ? job : now ? tr : ''}</span>`;
     }).join('');
@@ -481,12 +496,14 @@ const LS = {
     LS.screen();
     save();
     LS.seq++; // screens shown (tests wait for the next one)
-    const q = it.q, B = LSB[st.b], T = lsTone(), sp = st.L.p || 'math';
+    if (st.pk != null && it.q && it.m != 'judge' && typeof pkItemQ == 'function') pkItemQ(it.q, st.pk); // PREK-LESSON: a numeral to tap, at most 3 for Pre-K
+    const q = it.q, B = LSB[st.b], T = lsTone(), sp = st.L.p || 'math', pk = st.pk != null;
     LS.u = {lock: true, typed: '', built: [], tries: 0};
-    const at = LS_PIPS.findIndex(x => x[0] == B), pips = LS.track(st, B, at);
+    const at = LS.pips(st).findIndex(x => x[0] == B), pips = LS.track(st, B, at);
     const prompt = LS.prompt(it);
     let input = '';
-    if (it.m == 'say') input = UI.btn(it.nx || 'Next', {kind: 'primary', size: 'lg', icon: it.nx ? 'check' : 'go', id: 'lsnext'}); // TEACH-5S: "I said it!" after say it with me
+    if (it.m == 'say' && pk) input = ''; // PREK-LESSON: no Next for Pre-K and K (the lesson goes on after the line)
+    else if (it.m == 'say') input = UI.btn(it.nx || 'Next', {kind: 'primary', size: 'lg', icon: it.nx ? 'check' : 'go', id: 'lsnext'}); // TEACH-5S: "I said it!" after say it with me
     else if (it.m == 'judge') {
       input = `<div class="ls-judge">${UI.btn('Right', {kind: 'soft', size: 'lg', icon: 'thumbs-up', id: 'lsyes'})}${UI.btn('Not right', {kind: 'soft', size: 'lg', icon: 'close', id: 'lsno'})}</div>`;
     } else input = KIND[q.kind].render(q);
@@ -497,7 +514,7 @@ const LS = {
      <div class="pl-tag ls-tag">${ico('doc', 24)}<span>${esc(st.L.t)}</span></div></div>
     <div class="play qs s-${sp} ls-play" id="lsplay" data-beat="${B}" data-mode="${it.m}"><div class="qarea">
      <div class="ls-pet${it.m == 'judge' ? ' ls-turn' : ''}"><div class="ls-art" id="lsart" aria-hidden="true"></div><div class="ls-bub" id="lsbub" role="status"><span></span></div>
-      ${UI.ibtn('speak', 'Hear it again', {size: 'sm', id: 'lshear', cls: 'ls-hear'})}</div>
+      ${UI.ibtn('speak', 'Hear it again', {size: pk ? 'lg' : 'sm', id: 'lshear', cls: pk ? 'ls-hear pkhear' : 'ls-hear'})}</div>
      <div class="prompt" id="prompt">${prompt}</div><div class="qhint"><div id="hint" class="hint"></div></div></div>
     <div class="inp ls-wait" id="lsinp">${input}</div></div>`);
     LS.mood(it.m == 'judge' ? 'idle' : 'happy');
@@ -506,14 +523,17 @@ const LS = {
     $('#lshear').onclick = () => LS.talk(it.m == 'say' ? it.lines : lines.length ? lines : [q.say]);
     UI.hear();
     // fixRev (v184): what must start only once the child can answer (the flash card's fade) carries data-wake, the class to add then
-    const wake = () => { const w = $('#lsinp'); if (w) w.classList.remove('ls-wait'); for (const e of $$('#lsplay [data-wake]')) e.classList.add(e.dataset.wake);
+    let wake = () => { const w = $('#lsinp'); if (w) w.classList.remove('ls-wait'); for (const e of $$('#lsplay [data-wake]')) e.classList.add(e.dataset.wake);
       if (LS.u) { LS.u.lock = false; LS.u.w = Date.now(); } };
-    if (it.m == 'say') $('#lsnext').onclick = () => { if (!LS.u.lock) { LS.tick(); LS.go(LS.answer(st, 'ok')); } };
+    const said = () => { if (LS.st === st && LS.cur(st) === it && LS.u && !LS.u.lock) { LS.u.lock = true; LS.tick(); LS.go(LS.answer(st, 'ok')); } };
+    if (it.m == 'say' && pk) { const w0 = wake; wake = () => { w0(); setTimeout(said, it.nx ? 2500 : 900); }; } // PREK-LESSON: on after the line
+    else if (it.m == 'say') $('#lsnext').onclick = () => { if (!LS.u.lock) { LS.tick(); LS.go(LS.answer(st, 'ok')); } };
     else if (it.m == 'judge') { $('#lsyes').onclick = () => LS.judge('1'); $('#lsno').onclick = () => LS.judge('0'); }
     else {
       KIND[q.kind].bind(q, LS.u, LS.submit);
       if (q.kind == 'make' && q.s0) { LS.u.mm = q.s0.slice(); LS.u.mm0 = q.s0.slice(); KIND.make.draw(q, LS.u); }
     }
+    if (pk && typeof pkWire == 'function') pkWire($('#lsplay'), st.pk, it.m == 'ask' || it.m == 'open' ? () => { if (LS.st === st && LS.cur(st) === it && LS.u && !LS.u.lock) LS.talk(lines.length ? lines : [q.say]); } : null);
     fit();
     LS.talk(lines, wake, it.m == 'say' ? it.lines[it.lines.length - 1] : (it.lines || []).filter(Boolean).join(' ') || q.say);
     if (it.snd && LS.voice() && typeof letterSound == 'function') letterSound(it.snd, null, 1); // LETTER-SOUNDS: after the lines (the controls wake after it)
@@ -692,6 +712,8 @@ if (typeof document != 'undefined' && document.addEventListener) document.addEve
 // fix v194: a turned phone (or a resized window) draws the lesson's scene again for the new shape, once it settles
 if (typeof addEventListener == 'function') { let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { try { const e = document.querySelector('.ls-scn'), h = e && LS.scnId && LS.scene(LS.scnId); if (h) e.outerHTML = h; } catch (x) {} }, 200); }); }
 const lsName = () => (S.name || 'friend');
+// PREK-LESSON: the child's chosen grade when it is Pre-K (-1) or K (0), else null (no grade chosen: the lesson as before)
+const lsPkG = (S0 = S) => (S0 && (S0.grade === -1 || S0.grade === 0) ? S0.grade : null);
 /* LESSON-STAGE (owner, 2026-11-23): practice in more than one shape. When a stop's generator makes only one kind of question (KMONO),
    pickQ (49b-kinds2.js) asks here for the third question in a row: one of the stop's own lesson items in another kind (its build on
    the model or its picture, stages 0 and 1), as the lesson asks it (the same reviewed words), once the child has learned that lesson.

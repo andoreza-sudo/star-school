@@ -133,9 +133,9 @@ function genPkMore() {
   });
 }
 
-// sort 1: three alike by colour or by shape, one different
+// sort 1: two alike by colour or by shape, one different (PREK-LESSON: 3 pictures, no diamond)
 function genSort1() {
-  const byColour = coin(), SH = ['circle', 'square', 'triangle', 'star', 'diamond'];
+  const byColour = coin(), SH = ['circle', 'square', 'triangle', 'star'];
   const sh = shuffle(SH), cs = shuffle([0, 1, 2, 3, 4, 5]);
   if (byColour) { // R-01m: the odd colour against the others is a pair colour-blind children can tell apart
     const pr = pick(PK.SAFE), flip = coin();
@@ -144,11 +144,11 @@ function genSort1() {
   }
   let items, odd; // items: [shape, colour index]
   if (byColour) {
-    items = [[sh[0], cs[0]], [sh[1], cs[0]], [sh[2], cs[0]]]; // same colour, three different shapes
-    odd = [pick(sh), cs[1]];
+    items = [[sh[0], cs[0]], [sh[1], cs[0]]]; // same colour, different shapes
+    odd = [sh[2], cs[1]]; // a third shape: only the colour tells it
   } else {
-    items = [[sh[0], cs[0]], [sh[0], cs[1]], [sh[0], cs[2]]]; // same shape, three different colours
-    odd = [sh[1], pick(cs.slice(0, 5))];
+    items = [[sh[0], cs[0]], [sh[0], cs[1]]]; // same shape, different colours
+    odd = [sh[1], cs[2]]; // a third colour: only the shape tells it
   }
   const all = shuffle([...items.map(x => ({ x, odd: false })), { x: odd, odd: true }]);
   const oi = all.findIndex(a => a.odd);
@@ -156,11 +156,11 @@ function genSort1() {
   const label = byColour ? `odd ${cn(odd[1])} ${odd[0]} in ${cn(cs[0])}: ${items.map(i => i[0]).join(',')}`
     : `odd ${odd[0]} in ${items[0][0]}: ${items.map(i => cn(i[1])).join(',')}`;
   return pkQ({
-    kind: 'choice', cls: 'pics pk4', ans: String(oi),
+    kind: 'choice', cls: 'pics pk3', ans: String(oi),
     choices: all.map((a, i) => ({ l: PK.shp(a.x[0], a.x[1]), v: String(i), h: true })),
     html: `<div class="pkq pkask">?</div>${pkTxt('Which one does not belong?')}`, say: 'Which one does not belong?',
     hint: PK.hint(`<div class="pkhint">${pkTxt(byColour ? 'Look at the colours.' : 'Look at the shapes.')}</div>`,
-      byColour ? 'Look at the colours. Three are the same.' : 'Look at the shapes. Three are the same.'),
+      byColour ? 'Look at the colours.' : 'Look at the shapes.'),
     label,
   });
 }
@@ -214,7 +214,7 @@ function genPkShape() {
 
 // pat 1: an AB pattern of 5, pick the 6th (colours, each with its own shape; or shapes in one colour)
 function genPkPat() {
-  const byColour = coin(), cs = PK.cols(), sh = shuffle(['circle', 'square', 'triangle', 'star', 'diamond']);
+  const byColour = coin(), cs = PK.cols(), sh = shuffle(['circle', 'square', 'triangle', 'star']);
   // R-01m: a colour pattern gives each colour its own shape too, so it is never colour-only (and never red with green)
   const A = { s: sh[0], c: cs[0] };
   const B = byColour ? { s: sh[1], c: cs[1] } : { s: sh[1], c: cs[0] };

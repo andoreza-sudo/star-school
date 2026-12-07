@@ -243,7 +243,8 @@ const k2Old = (pg, on = true) => pg.evaluate(v => { K2.off = v; }, on);
 // stop's questions, sizes, sounds), so where the stop they tap is locked behind its lesson they mark that lesson learned first (as
 // passing its Show does) and tap the stop as before; a stop that is not locked is left alone. The LS-STOP step tests the lock itself.
 async function lsLearnAt(pg, i) {
-  await pg.waitForSelector('#map .node', { timeout: 15000 });
+  // owner decision 2026-12-05: Pre-K/K for non-readers. The Pre-K map shows only the next stop, so the first .node can be hidden: attached
+  await pg.waitForSelector('#map .node', { timeout: 15000, state: 'attached' });
   await pg.evaluate(i => { const p = MAPP; if (i === 'cur') i = curNode(p); if (typeof lsGate != 'function' || !lsGate(p, i)) return;
     (S.know = S.know || {})[nid(NODES[p][i])] = { s: 2, n: 1, lv: [[0, 0], [0, 0], [0, 0]], b: {}, box: 0, due: 0 }; save(); drawMap(p); }, i);
 }
@@ -327,6 +328,22 @@ if (process.argv.includes('--plan')) {
 }
 
 // Answer the current question by tapping the on-screen controls.
+// PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Pre-K or K screen (.pkm, .kkm) has no Check and no Next, and its
+// ten frame takes taps on its cells (no +/-): ckGo clicks Check where it shows, else waits for the build to be judged on its own;
+// mmTap(i, d) clicks the stepper where it shows, else the frame's cell; nextGo clicks Next where it shows (else the lesson goes on)
+async function ckGo(page) {
+  const vis = await page.evaluate(() => { const b = document.querySelector('#mcheck'); return !!b && !!(b.offsetWidth || b.offsetHeight); });
+  if (vis) return page.click('#mcheck');
+  await page.waitForFunction(() => { const b = document.querySelector('#mcheck'); return !b || b.disabled || typeof G != 'undefined' && G && G.lock && document.querySelector('.play.qs:not(.ls-play)') || typeof LS != 'undefined' && LS.u && LS.u.lock; }, null, { timeout: 20000 });
+}
+async function mmTap(page, i, d) {
+  const sel = `.mmb[data-i="${i}"][data-d="${d}"]`, vis = await page.evaluate(s => { const b = document.querySelector(s); return !!b && !!(b.offsetWidth || b.offsetHeight); }, sel);
+  if (vis) return page.click(sel);
+  const c = await page.evaluate(d => { const st = typeof LS != 'undefined' && LS.st && document.querySelector('#lsplay') ? LS.u : G, q = typeof LS != 'undefined' && LS.st && document.querySelector('#lsplay') ? LS.cur(LS.st).q : G.q;
+    return (q.m.fixed || 0) + st.mm[0] - (d > 0 ? 0 : 1); }, d);
+  await page.click(`.mmv [data-c="${c}"]`);
+}
+async function nextGo(page) { if (await page.$('#lsnext')) await page.click('#lsnext'); }
 async function answer(page) {
   const q = await page.evaluate(() => ({ kind: G.q.kind, ans: String(G.q.ans), word: G.q.word, alt: G.q.alt, one: !!G.q.one,
     vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null }));
@@ -466,7 +483,7 @@ async function d15Wait(page, timeout = 30000) {
 
 // Plays the round that is on screen to the end and opens the chest (grades 4 to 6 with OLDER-14: the score card, nothing to open).
 async function playRound(page, label, total, onAsk) {
-  if (total === undefined) total = await page.evaluate(() => G.n); // 8 at the default grade (K), 6 Pre-K, 10 from 1st
+  if (total === undefined) total = await page.evaluate(() => G.n); // 6 at the default grade (K), 5 Pre-K (PREK-LESSON), 10 from 1st
   let n = 0;
   for (let guard = 0; guard < 40; guard++) {
     const state = await page.evaluate(() => document.querySelector('#fin') ? 'fin' : (G && G.q && !G.lock ? 'ask' : 'none'));
@@ -675,6 +692,10 @@ async function main() {
       if (asked !== 5 || sc !== 5) fail(`passage round: asked ${asked}, score ${sc}, expected 5 and 5`);
       else step('passage round: one passage, 5 questions, panel opens and closes, score 5/5');
       await page.click('#chest', { timeout: 5000 }).catch(() => {});
+      // PREK-LESSON: a K round is 6 questions now (it was 8), so the egg hatches on this round's stars; tap its Yay as playRound does
+      await vwait(page, 800);
+      const yay = await page.waitForSelector('#yay', { timeout: 4000 }).catch(() => null);
+      if (yay) { await yay.click(); step('passage round: pet grew, overlay dismissed'); }
       const stars = await page.evaluate(() => getSt('read', NODES.read.length - 1));
       if (stars !== 3) fail('passage round with 5 of 5 should earn 3 stars, got ' + stars); else step('5 of 5 on a 5-question round earns 3 stars');
 
@@ -820,7 +841,7 @@ async function main() {
       const files = g.files.map(f => f[0] + '.' + g.dv + '.js'), want = 'data.' + g.dv + '.js';
       const startFiles = g.files.filter(f => !g.lazy.includes(f[0])).map(f => f[0] + '.' + g.dv + '.js'); // P6-02: the <script> tags at start
       const btF = 'bt.' + g.dv + '.js', gamesF = 'games.' + g.dv + '.js'; // A11c: the order of the parts is build.py's, so name them
-      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy"]' || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
+      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh"]' /* PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
         || g.spell !== 'function' || !g.vq || g.pz !== 'later' || g.ix < 0) {
         fail('A11 data globals: ' + JSON.stringify(g));
       }
@@ -876,9 +897,9 @@ async function main() {
       if (room !== 3) fail('A11b: the Game Room did not open (' + room + ' of 3 games)');
       // MERGE-185: the hints part (with PERS-01's picker <style>) loads on its own when a round starts, so like its <script> tag its <style> is left out of these lists
       const lz = await d.page.evaluate(() => ({ css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join(), // SPLIT-WHY: discwhy (the Discover why lines) is the Discover map's, left out like gate and sprint
-        ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
-      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart' /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(x => String(!/^teach/.test(x))).join() // TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
-        || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy').map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
+        ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy|prekh)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
+      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart' /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(x => String(!/^teach/.test(x))).join() // PREK-HOME: prekh is the Pre-K/K Home's, not the Game Room's; TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
+        || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh').map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
       if (opened.length === 3 && room === 3) step('A11b: puzzle types ' + g.bt + ' registered from ' + btF + ', its <style> in, opened from the hub: '
         + opened.join(', ') + '; Game Room from ' + gamesF + ' opened');
       await d.page.evaluate(() => home());
@@ -1091,8 +1112,8 @@ async function main() {
       await gp.click('.node.cur');
       await gp.waitForSelector('#prompt');
       const n6 = await gp.evaluate(() => G.n);
-      await playRound(gp, 'Pre-K math', 6);
-      if (n6 !== 6) fail('Pre-K round length ' + n6); else step('setup: 8 grade buttons, Pre-K saved, round has 6 questions');
+      await playRound(gp, 'Pre-K math', 5); // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K round is 5 questions (6 before)
+      if (n6 !== 5) fail('Pre-K round length ' + n6); else step('setup: 8 grade buttons, Pre-K saved, round has 5 questions');
       await gp.evaluate(() => home());
       await gp.waitForSelector('#gear');
       await gp.click('#gear'); // owner decision 2026-11-19: PIN gate (was: hold the gear 3 s)
@@ -1529,8 +1550,8 @@ async function main() {
       await pp.click('.node.cur');
       await pp.waitForSelector('#prompt');
       const n6 = await pp.evaluate(() => G.n);
-      await playRound(pp, 'P2-15 abc1 Pre-K', 6);
-      if (n6 !== 6) fail('Pre-K ABC Beach round length ' + n6); else step('ABC Beach: Pre-K map opens on abc1, the bot won the 6-question round by tapping');
+      await playRound(pp, 'P2-15 abc1 Pre-K', 5); // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K round is 5 questions (6 before)
+      if (n6 !== 5) fail('Pre-K ABC Beach round length ' + n6); else step('ABC Beach: Pre-K map opens on abc1, the bot won the 5-question round by tapping');
       await pp.evaluate(() => { G.dead = true; home(); });
       await pp.waitForSelector('.game[data-p]');
       await k2Old(pp); // KINDS2: syl 1-2 mix in sort questions; this checks their choice layout
@@ -1570,7 +1591,7 @@ async function main() {
     }
 
     // P2-01 Tiny Town (Pre-K math) at 380x780 with ALL TEXT HIDDEN (html.notext, the debug flag): a Pre-K child opens on Tiny Town, a full
-    //    6-question round is finished by tapping pictures only, every prompt is spoken on its own (say() is stubbed and recorded), the
+    //    5-question round (PREK-LESSON; 6 before) is finished by tapping pictures only, every prompt is spoken on its own (say() is stubbed and recorded), the
     //    replay button is big, no letters are on screen outside the picture choices; then every Tiny Town stop is opened and answered
     //    once through the real taps (numerals, picture choices, plates) with sizes checked (48 px or more, no sideways scroll)
     if (seg('P2-01')) {
@@ -1609,11 +1630,11 @@ async function main() {
       await lsLearnCur(tp); // LS-STOP: as above
       await tp.click('.node.cur');
       await tp.waitForSelector('#prompt', { state: 'attached' }); // text hidden: a listening prompt can be empty
-      await playRound(tp, 'P2-01 Tiny Town round, text hidden', 6);
+      await playRound(tp, 'P2-01 Tiny Town round, text hidden', 5); // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K round is 5 questions
       const rec = await tp.evaluate(() => window.__rec);
       const badRec = rec.filter(r => !r.said || !r.spk || r.spk[0] < 64 || r.spk[1] < 64 || r.letters || !r.txtHidden || !r.nTxt || r.wide > 380);
-      if (rec.length < 6 || badRec.length) fail('Tiny Town text-hidden round: ' + JSON.stringify(badRec.length ? badRec : rec));
-      else step('Tiny Town with text hidden: ' + rec.length + ' prompts spoken on their own, replay button ' + rec[0].spk.join('x') + ', no letters on screen, 6/6 by tapping pictures');
+      if (rec.length < 5 || badRec.length) fail('Tiny Town text-hidden round: ' + JSON.stringify(badRec.length ? badRec : rec));
+      else step('Tiny Town with text hidden: ' + rec.length + ' prompts spoken on their own, replay button ' + rec[0].spk.join('x') + ', no letters on screen, 5/5 by tapping pictures');
       // every stop once, through the real taps; sizes and the Help button (a picture hint, no letters) on each
       // P2-16: the tracing stop (trace1) has no taps to answer; its own block (// P2-16 at the end) plays it
       const stops = await tp.evaluate(() => NODES.math.map((n, i) => [i, nid(n), n.wid]).filter(x => x[2] === 'm_tiny' && x[1] !== 'boss_m_tiny' && x[1] !== 'trace1'));
@@ -1794,7 +1815,7 @@ async function main() {
     }
 
     // P2-02 Shape Garden (K math) at 380x780: a K child's math map opens on Shape Garden (the first K world, after Tiny Town), a full
-    //    8-question round of the first stop is played by taps with every prompt spoken on its own, then each of the 14 stops is opened and
+    //    6-question round (PREK-LESSON; 8 before) of the first stop is played by taps with every prompt spoken on its own, then each of the 14 stops is opened and
     //    answered once through the real taps with all text hidden (html.notext): nothing to read in the prompt, every touch target 48 px
     //    or more, nothing wider than the screen, a Help picture on each; the boss and the three new skills are on the map.
     if (seg('P2-02')) {
@@ -1825,10 +1846,10 @@ async function main() {
       await lsLearnCur(sp); // LS-STOP: as above
       await sp.click('.node.cur');
       await sp.waitForSelector('#prompt');
-      await playRound(sp, 'P2-02 Count to 20', 8);
+      await playRound(sp, 'P2-02 Count to 20', 6); // owner decision 2026-12-05: Pre-K/K for non-readers: a K round is 6 questions
       const rec = await sp.evaluate(() => window.__rec);
       const badRec = rec.filter(r => !r.said || !r.pk);
-      if (rec.length < 8 || badRec.length) fail('Shape Garden round: prompts not spoken or no replay button ' + JSON.stringify(badRec.length ? badRec : rec));
+      if (rec.length < 6 || badRec.length) fail('Shape Garden round: prompts not spoken or no replay button ' + JSON.stringify(badRec.length ? badRec : rec));
       else step('Shape Garden round: ' + rec.length + ' prompts spoken on their own with the big replay button');
       await sp.evaluate(() => { G.dead = true; home(); document.documentElement.classList.add('notext'); }); // the first round can leave a pet or chest overlay: home() clears it
       await sp.waitForSelector('.game[data-p="math"]');
@@ -3269,7 +3290,7 @@ async function main() {
             if (l.w > 380 || !l.panel || !l.open || l.ch !== 4 || l.min < 48 || l.h < 8 || l.top < 0 || l.bottom > l.vh || l.last > l.vh || l.help > l.first + 4) fail('P2-26 ' + pid + ' q' + (qi + 1) + ': ' + JSON.stringify(l));
           }
         }
-        if (ids.length !== 5) fail('P2-26 ' + id + ': ' + ids.length + ' passages checked, expected 5');
+        if (ids.length !== 10) fail('P2-26 ' + id + ': ' + ids.length + ' passages checked, expected 10'); // owner decision 2026-12-05 (round 2 words approved): 5 more a level (LEARN_W2, appended)
         await goStop26(id);
         await pg.click('#hb');
         const hint = await pg.evaluate(() => document.querySelector('#hint').textContent);
@@ -3281,7 +3302,7 @@ async function main() {
       }
       const after26 = await pg.evaluate(() => JSON.stringify({ a: S.maps.read.spell4, b: S.maps.read.vocab5, c: S.maps.read.comp3, d: S.maps.read.info1 }));
       if (before26 !== after26) fail('P2-26: old stops changed their stars: ' + before26 + ' -> ' + after26);
-      else step('P2-26: Read a Story 3 and Learn About It 2 at 380x780: 10 passages x 5 questions checked with the panel open (question line and four choices on screen, targets 48 px, no sideways scroll), 10/10 rounds saved 3 stars, old stops untouched');
+      else step('P2-26: Read a Story 3 and Learn About It 2 at 380x780: 20 passages x 5 questions checked with the panel open (question line and four choices on screen, targets 48 px, no sideways scroll), 10/10 rounds saved 3 stars, old stops untouched');
       await vwait(pg, 500);
       network.push(...cp26.network);
       for (const e of cp26.errors) fail(e);
@@ -9379,20 +9400,29 @@ async function main() {
       const dir = process.env.R01B_SHOTS || require('path').join(__dirname, 'out');
       const shot = n => rp.screenshot({ path: require('path').join(dir, 'r01b-' + n + '-380x780.png') }).catch(() => {});
       const bad = [], notes = [];
-      // (1) Pre-K Home
-      const hm = await rp.evaluate(() => {
+      // (1) Pre-K Home. PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): the Pre-K Home is the picture Home of the
+      //     lazy part prekh (no counts, missions, review or Fact Sprint), so the part is loaded first and the review tile (at most 10,
+      //     no red count bubble, 2 columns at 380 px) is checked on the K Home, the usual Home with fewer words
+      await rp.evaluate(() => partsLoad(['prekh']));
+      const pk = await rp.evaluate(() => {
         S.grade = -1; S.day.m = null; S.voice = true;
         S.rev = Array.from({ length: 14 }, (_, i) => ({ sk: 'add', lv: 1, seed: i + 1, label: genQ('add', 1, i + 1).label + ' #' + i, box: 0, due: 0, n: 1 }));
         save(); home();
+        return { pkh: !!document.querySelector('.pkh'), flu: !!document.querySelector('#flu'), rev: !!document.querySelector('#revcard'), mis: !!document.querySelector('.hm-mi'),
+          w: document.documentElement.scrollWidth };
+      });
+      if (!pk.pkh || pk.flu || pk.rev || pk.mis || pk.w > 380) bad.push('Pre-K picture Home: ' + JSON.stringify(pk));
+      const hm = await rp.evaluate(() => {
+        S.grade = 0; save(); home();
         const t = document.querySelector('#revcard');
         return { flu: !!document.querySelector('#flu'), kinds: MIS.get().map(x => x.k), rev: t ? t.textContent.trim() : '', bubble: !!document.querySelector('.hm-cnt'),
           revn: (document.querySelector('#revn') || {}).textContent, w: document.documentElement.scrollWidth, cols: getComputedStyle(document.querySelector('.hm-today')).gridTemplateColumns.split(' ').length };
       });
-      if (hm.flu || hm.kinds.includes('sprint') || hm.kinds.includes('perfect')) bad.push('Pre-K Home: ' + JSON.stringify(hm));
+      if (hm.flu || hm.kinds.includes('sprint') || hm.kinds.includes('perfect')) bad.push('K Home: ' + JSON.stringify(hm));
       if (hm.bubble || hm.revn !== '10' || !/10 to review/.test(hm.rev) || hm.w > 380 || hm.cols !== 2) bad.push('review tile: ' + JSON.stringify(hm));
       await rp.evaluate(() => document.querySelector('.hm-today').scrollIntoView({ block: 'center' }));
       await shot('home-prek');
-      notes.push('Pre-K Home: no Fact Sprint, missions ' + hm.kinds.join(', ') + ', review tile "' + hm.rev + '"');
+      notes.push('Pre-K Home of pictures (no Fact Sprint, missions or review); K Home: no Fact Sprint, missions ' + hm.kinds.join(', ') + ', review tile "' + hm.rev + '"');
       // a 1st grader who passed Adding to 10 does see it
       const g1 = await rp.evaluate(() => { S.grade = 1; S.maps.math.add1 = Math.max(1, S.maps.math.add1 || 0); S.day.m = null; save(); home(); return !!document.querySelector('#flu'); });
       if (!g1) bad.push('a 1st grader who passed Adding to 10 has no Fact Sprint tile');
@@ -10569,6 +10599,16 @@ async function main() {
         renderQ();
         return G.q.label;
       }, [sk, lv, seed]);
+      // owner decision 2026-12-05 (round 2 words approved): the round 2 Discover items are appended to sci_life, so a seed draws from more
+      // items there; the sci_life items are picked by their words (the same items as before), the seed shuffles their choices
+      const showRe = (sk, lv, re, seed) => dp.evaluate(([sk, lv, re, seed]) => {
+        const bi = BANK[sk].findIndex(it => it.lv === lv && new RegExp(re).test(it.q));
+        G.q = genBank(sk, lv, { bi, s: seed });
+        G.q.sk = sk; G.q.lv = lv;
+        window.__said = [];
+        renderQ();
+        return G.q.label;
+      }, [sk, lv, re, seed]);
       const look = () => dp.evaluate(() => {
         const chs = [...document.querySelectorAll('.ch')], bq = document.querySelector('.bq'), g = document.querySelector('.bgrid svg');
         const r = g && g.getBoundingClientRect(), qa = document.querySelector('.qarea').getBoundingClientRect();
@@ -10586,7 +10626,7 @@ async function main() {
       await dp.click('.wchip[data-w="0"]');
       await dp.click(`.node[data-n="${await dp.evaluate(() => NODES.disc.findIndex(n => nid(n) === 'sci_life1'))}"]`);
       await dp.waitForSelector('#prompt');
-      await show('sci_life', 1, 4);
+      await showRe('sci_life', 1, '^Which animal has thick wool', 4);
       await dp.waitForTimeout(700);
       let s = await look();
       if (s.n !== 4 || s.pics !== 4 || s.caps.join() !== s.vs.join() || s.minH < 48 || s.wide) bad.push('Nature Trail pictures: ' + JSON.stringify(s));
@@ -10627,7 +10667,7 @@ async function main() {
       // question now waits for its why line, q.aw, so this waits for the next question instead of a fixed 800 ms)
       await dp.waitForFunction(() => G.q !== window.__gq && !G.lock, null, { timeout: 20000 });
       await dp.waitForTimeout(300);
-      await show('sci_life', 3, 201);
+      await showRe('sci_life', 3, '^Most of the frogs in a pond die', 201);
       await dp.waitForTimeout(300);
       await tapWrong();
       s = await look();
@@ -10648,6 +10688,14 @@ async function main() {
       }, [id, re]);
       const said = () => dp.evaluate(() => window.__said.slice());
       const locked = () => dp.evaluate(() => !!G.lock);
+      await dp.waitForTimeout(900);
+      // PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a child whose chosen grade is K gets no mark, match or order
+      // item (no Check, no two-step taps: the round draws a one-tap question from the stop instead); a save with no grade chosen plays
+      // as a Kindergartner as before (gradeOf() 0), so the taps below are that child's. First the chosen-K child's mark item.
+      const kq = await dp.evaluate(() => { const bi = BANK.sci_life.findIndex(it => it.lv === 1 && /what covers a bird/.test(it.q)); G.q = genBank('sci_life', 1, { bi, s: 3 });
+        G.q.sk = 'sci_life'; G.q.lv = 1; G.tries = 0; G.lock = false; renderQ(); return { kind: G.q.kind, k: (document.querySelector('.play.qs') || {}).className }; });
+      if (kq.kind !== 'choice' || !/\bkkm\b/.test(kq.k)) bad.push('K: a mark item is not drawn again as a one-tap question: ' + JSON.stringify(kq));
+      await dp.evaluate(() => { delete S.grade; });
       await dp.waitForTimeout(900);
       let it = await showItem('sci_life', 'what covers a bird');
       await dp.waitForTimeout(700);
@@ -10691,7 +10739,7 @@ async function main() {
       await dp.click('.mb[data-s="R"][data-i="0"]');
       if ((await said()).length) bad.push('2nd grade: a tapped match word is said: ' + JSON.stringify(await said()));
       await dp.evaluate(() => { S.grade = 0; });
-      notes.push('K-2 mark, match and order: every word says itself on a tap, the mark sentence is read, Check answers');
+      notes.push('K: a mark item becomes a one-tap question; no grade chosen (as K) mark, match and order: every word says itself on a tap, the mark sentence is read, Check answers');
       if (bad.length) fail('R-01d Discover review fixes:\n  ' + bad.join('\n  '));
       else step('R-01d at 380x780: ' + notes.join('; ') + '; 48 px buttons, no sideways scroll');
       network.push(...dx.network);
@@ -11184,7 +11232,7 @@ async function main() {
           const ver = DATA_VER, c = await caches.open('starschool-' + ver);
           return { ver, cached: (await c.keys()).map(r => r.url.split('/').pop()).sort(), tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')) };
         });
-        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy'].map(x => x + '.' + c1.ver + '.js'); // SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6
+        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh'].map(x => x + '.' + c1.ver + '.js'); // PREK-HOME: prekh; SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6
         if (!lazyF.every(f => c1.cached.includes(f)) || !c1.cached.includes('index.html')) bad.push('the service worker did not precache the on-demand parts: ' + c1.cached.join(' '));
         // PET-AGE2: Home itself loads petage for a grade 3+ child (petAgeWarm), so its tag may be there; the others may not
         if (lazyF.filter(f => !/^petage\./.test(f)).some(f => c1.tags.includes(f))) bad.push('index.html loaded an on-demand part at start: ' + c1.tags.join(' '));
@@ -11223,7 +11271,7 @@ async function main() {
         await p2.locator('#groom').waitFor({ timeout: 15000 });
         const s2 = await p2.evaluate(() => {
           S.pt = { bank: 900, day: today(), used: 0 }; save(); home();
-          return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
+          return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
             tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).join() };
         });
         if (!s2.ready || s2.games !== 'undefined' || s2.parts !== 'false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false' || // HERO-ART, HERO-HOP, HERO-SNACK: nineteen with artart, hopart and snackart (Game Room parts); GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
@@ -11241,7 +11289,7 @@ async function main() {
         await p2.click('#groom');
         await p2.locator('.gh-room .gh-card').first().waitFor({ timeout: 15000 });
         const wait = await p2.evaluate(() => window.__w);
-        const s3 = await p2.evaluate(() => ({ parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
+        const s3 = await p2.evaluate(() => ({ parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
           cards: document.querySelectorAll('.gh-card').length, games: GH.games.map(g => g.id).join() }));
         if (!wait || wait.line !== 'Getting the games ready...' || !wait.back || wait.hub) bad.push('no "Getting the games ready..." screen first: ' + JSON.stringify(wait));
         // P6-03: the Game Room loads only the games parts, not bt
@@ -13709,7 +13757,7 @@ async function main() {
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, s0: q.s0, total: q.m && q.m.total, target: q.m && q.m.target,
             goal: q.goal, tgt: q.target, start: q.start, min: q.line && q.line.min, choices: q.choices && q.choices.map(c => c.v), beat: LSB[LS.st.b] }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { for (const d of wrong ? String(+it.ans + 1) : it.ans) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
@@ -13723,9 +13771,9 @@ async function main() {
           else want = [it.goal == 'less' ? it.s0[0] - 2 : it.goal == 'any' ? 4 : +it.ans + (wrong ? -1 : 0)];
           const cur = await pg.evaluate(() => LS.u.mm.slice());
           // a wrong 0 from an empty frame (the answer is 1, and 2 would not fit): put one in first, so Check wakes
-          if (wrong && want.length == 1 && want[0] == 0 && cur[0] == 0) { await pg.click('.mmb[data-i="0"][data-d="1"]'); cur[0] = 1; }
-          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await pg.click(`.mmb[data-i="${i}"][data-d="${d > 0 ? 1 : -1}"]`); }
-          await pg.click('#mcheck');
+          if (wrong && want.length == 1 && want[0] == 0 && cur[0] == 0) { await mmTap(pg, 0, 1); cur[0] = 1; }
+          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await mmTap(pg, i, d > 0 ? 1 : -1); }
+          await ckGo(pg); // PREK-LESSON
         } else throw new Error('lesson item ' + JSON.stringify(it));
         return it;
       };
@@ -13978,7 +14026,7 @@ async function main() {
         const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {}, r = q.kind ? lsRight(q) : null;
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, right: r, types: q.m && q.m.types, goal: q.goal, choices: q.choices && q.choices.map(c => c.v), beat: LSB[LS.st.b] }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { for (const d of wrong ? String(+it.ans + 1) : String(it.ans)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
@@ -14123,7 +14171,7 @@ async function main() {
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, right: r, goal: q.goal, items: q.items && q.items.map(t => t.v),
             choices: q.choices && q.choices.map(c => c.v), beat: LSB[LS.st.b], d: q.m && q.m.d, line: q.line && { min: q.line.min, snap: q.snap } }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') {
           const a = wrong ? String(it.ans).replace(/\d+/, x => String(+x + 1)) : String(it.ans);
@@ -14259,7 +14307,7 @@ async function main() {
         const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
           return { m: it.m, petOk: it.petOk, kind: q.kind, ans: q.ans, right: q.kind ? lsRight(q) : null, items: q.items && q.items.map(t => t.v), choices: q.choices && q.choices.map(c => c.v), line: q.line && { min: q.line.min, snap: q.snap } }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { const a = wrong ? String(it.ans).replace(/\d/, x => String((+x + 1) % 10)) : String(it.ans); for (const ch of a) await pg.click(/\d/.test(ch) ? `.k[data-k="${ch}"]` : '.k[data-k="go"]'); await pg.click('.k[data-k="go"]'); }
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
@@ -14378,7 +14426,7 @@ async function main() {
         const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
           return { m: it.m, petOk: it.petOk, kind: q.kind, ans: q.ans, right: q.kind ? lsRight(q) : null, items: q.items && q.items.map(t => t.v) }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { const a = wrong ? String(it.ans).replace(/\d/, x => String((+x + 1) % 10)) : String(it.ans);
           for (const ch of a) await pg.click(/\d/.test(ch) ? `.k[data-k="${ch}"]` : ch == '-' ? '.k[data-k="neg"]' : '.k[data-k="go"]'); await pg.click('.k[data-k="go"]'); }
@@ -14463,13 +14511,13 @@ async function main() {
     if (seg('TEACH-4')) {
       const bad = [], notes = [], shots = process.env.TEACH4_SHOTS || require('path').join(__dirname, 'out', 'teach4');
       require('fs').mkdirSync(shots, { recursive: true });
-      const act4 = async (pg, wrong) => {
+      const act4 = async (pg, wrong, s0) => {
         await pg.waitForFunction(() => !LS.st || (document.querySelector('#lsinp') && !document.querySelector('#lsinp.ls-wait') && !LS.u.lock), null, { timeout: 15000 });
-        const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
+        const it = await pg.evaluate(s0 => { const it = LS.st && LS.cur(LS.st); if (!it || s0 != null && LS.seq !== s0) return null; const q = it.q || {}; // PREK-LESSON: s0, not a screen that went on by itself
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, goal: q.goal, tgt: q.target, total: q.m && q.m.total, word: q.word, tiles: q.tiles,
-            items: q.items && q.items.map(c => [c.v, c.b]), bins: q.bins && q.bins.map(b => b.v), order: q.kind == 'order' ? q.ans : null, choices: q.choices && q.choices.map(c => c.v) }; });
+            items: q.items && q.items.map(c => [c.v, c.b]), bins: q.bins && q.bins.map(b => b.v), order: q.kind == 'order' ? q.ans : null, choices: q.choices && q.choices.map(c => c.v) }; }, s0);
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
         else if (it.kind == 'num') { for (const d of String(it.ans)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
@@ -14487,12 +14535,14 @@ async function main() {
           if (it.model == 'frame2') want = [3, 1];
           else want = [it.goal == 'gt' ? it.tgt + 2 : it.goal == 'any' ? 3 : +it.ans + (wrong ? (+it.ans > 1 ? -1 : 1) : 0)];
           const cur = await pg.evaluate(() => LS.u.mm.slice());
-          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await pg.click(`.mmb[data-i="${i}"][data-d="${d > 0 ? 1 : -1}"]`); }
-          await pg.click('#mcheck');
+          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await mmTap(pg, i, d > 0 ? 1 : -1); }
+          await ckGo(pg); // PREK-LESSON
         } else throw new Error('lesson item ' + JSON.stringify(it));
         return it;
       };
-      const step4 = async (pg, wrong) => { const s0 = await pg.evaluate(() => LS.seq), it = await act4(pg, wrong); await pg.waitForFunction(x => !LS.st || LS.seq > x, s0, { timeout: 15000 }); return it; };
+      // PREK-LESSON: a Pre-K or K line goes on by itself (no Next); sB, the screen the loop looked at: when it has gone on already, nothing is tapped
+      const step4 = async (pg, wrong, sB) => { const s0 = sB == null ? await pg.evaluate(() => LS.seq) : sB; if (await pg.evaluate(x => !LS.st || LS.seq > x, s0)) return null;
+        const it = await act4(pg, wrong, s0); await pg.waitForFunction(x => !LS.st || LS.seq > x, s0, { timeout: 15000 }); return it; };
       const fit4 = (pg, at) => pg.evaluate(() => {
         const o = [], vw = document.documentElement.clientWidth, qa = document.querySelector('.qarea');
         if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
@@ -14530,6 +14580,7 @@ async function main() {
             const path = [], seen = [];
             let pet = null, fixed = false;
             for (let n = 0; n < 50; n++) {
+              const sB = await pg.evaluate(() => LS.seq); // PREK-LESSON: the screen looked at (step4/step5)
               const b = await pg.evaluate(() => LS.st ? LSB[LS.st.b] + ':' + LS.cur(LS.st).m + ':' + (LS.cur(LS.st).q && LS.cur(LS.st).q.kind) + (LS.cur(LS.st).fix ? ':fix' : '') : null);
               if (!b) break;
               await pg.waitForFunction(() => !LS.st || !document.querySelector('#lsinp.ls-wait'), null, { timeout: 15000 });
@@ -14538,12 +14589,16 @@ async function main() {
               if (b.startsWith('chk:judge') && !pet) pet = await pg.evaluate(() => { const it = LS.cur(LS.st); return { bub: document.querySelector('#lsbub').textContent, pv: it.pv, petOk: it.petOk, turn: !!document.querySelector('.ls-pet.ls-turn'), say: lsSayV(it.q, it.pv) }; });
               if (/:fix$/.test(b)) fixed = true;
               path.push(b.split(':').slice(0, 2).join(':'));
-              await step4(pg, b.startsWith('pre:ask') && path.length == 1);
+              await step4(pg, b.startsWith('pre:ask') && path.length == 1, sB);
             }
             const order = [...new Set(path.map(x => x.split(':')[0]))].join();
-            if (order !== 'pre,rem,exp,name,tog,chk,show' && order !== 'pre,rem,exp,name,tog,chk,show,win') bad.push(at + id + ' beats ' + order);
-            if (!pet || pet.petOk || !/Check me/.test(pet.bub) || !pet.bub.includes(pet.say) || !pet.turn) bad.push(at + id + ' the pet\'s turn: ' + JSON.stringify(pet));
-            if (!fixed) bad.push(at + id + ': no fix after the pet\'s mistake');
+            // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K lesson is Watch, Together, Your turn (no warm-up, Explore, Check me or
+            // win-back); a K lesson drops an Explore that is a sort or an order (pic1's sound sort)
+            const want4 = gr < 0 ? ['name,tog,show'] : gr == 0 ? ['pre,rem,name,tog,chk,show', 'pre,rem,name,tog,chk,show,win'] : ['pre,rem,exp,name,tog,chk,show', 'pre,rem,exp,name,tog,chk,show,win'];
+            if (!want4.includes(order)) bad.push(at + id + ' beats ' + order);
+            if (gr >= 0 && (!pet || pet.petOk || !/Check me/.test(pet.bub) || !pet.bub.includes(pet.say) || !pet.turn)) bad.push(at + id + ' the pet\'s turn: ' + JSON.stringify(pet));
+            if (gr >= 0 && !fixed) bad.push(at + id + ': no fix after the pet\'s mistake');
+            if (gr < 0 && pet) bad.push(at + id + ' a Pre-K lesson has a Check me');
             await pg.waitForSelector('#lsend', { timeout: 10000 });
             await pg.screenshot({ path: require('path').join(shots, `teach4-${id}-end-${w}x${h}.png`) });
             const end = await pg.evaluate(id => ({ k: S.know[id] && S.know[id].s, lm: S.lm[S.lm.length - 1], idea: document.querySelector('.ls-idea').textContent, tq: S.tq, top: document.querySelector('.ls-top').className }), id);
@@ -14574,14 +14629,14 @@ async function main() {
       require('fs').mkdirSync(shots, { recursive: true });
       const shot = (pg, n) => pg.screenshot({ path: require('path').join(shots, n + '.png') });
       const wake5 = pg => pg.waitForFunction(() => !LS.st || (document.querySelector('#lsinp') && !document.querySelector('#lsinp.ls-wait') && !LS.u.lock), null, { timeout: 15000 });
-      const act5 = async (pg, wrong) => {
+      const act5 = async (pg, wrong, s0) => {
         await wake5(pg);
-        const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
+        const it = await pg.evaluate(s0 => { const it = LS.st && LS.cur(LS.st); if (!it || s0 != null && LS.seq !== s0) return null; const q = it.q || {}; // PREK-LESSON: s0, not a screen that went on by itself
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, word: q.word, tiles: q.tiles, m5: q.m || null,
             items: q.items && q.items.map(c => [c.v, c.b]), opts: q.opts && q.opts.map(c => c.v), bins: q.bins && q.bins.map(b => b.v), order: q.kind == 'order' ? q.ans : null,
-            choices: q.choices && q.choices.map(c => c.v) }; });
+            choices: q.choices && q.choices.map(c => c.v) }; }, s0);
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
         else if (it.kind == 'build') {
@@ -14589,23 +14644,24 @@ async function main() {
           for (const ch of want) { const i = it.tiles.findIndex((t, j) => t == ch && !used.includes(j)); used.push(i); await pg.click(`.lt[data-i="${i}"]`); }
         } else if (it.kind == 'sort') {
           for (let i = 0; i < it.items.length; i++) { await pg.click(`.schip[data-i="${i}"]`); await pg.click(`.sbt[data-b="${it.bins.indexOf(it.items[i][1])}"]`, { position: { x: 16, y: 12 } }); }
-          await pg.click('#mcheck');
+          await ckGo(pg); // PREK-LESSON: no Check for K
         } else if (it.kind == 'order') {
           const used = []; for (const v of it.order) { const i = it.items.findIndex((c, j) => c[0] == v && !used.includes(j)); used.push(i); await pg.click(`.ot[data-i="${i}"]`); }
         } else if (it.kind == 'match') {
           for (let i = 0; i < it.items.length; i++) { await pg.click(`.mb[data-s="L"][data-i="${i}"]`); await pg.click(`.mb[data-s="R"][data-i="${it.opts.indexOf(it.items[i][0])}"]`); }
         } else if (it.kind == 'make' && it.model == 'flash') {
-          await pg.click(`.ls5-card[data-d="${wrong ? (it.m5.t + 1) % 4 : it.m5.t}"]`); await pg.click('#mcheck');
+          await pg.click(`.ls5-card[data-d="${wrong ? (it.m5.t + 1) % 4 : it.m5.t}"]`); await ckGo(pg); // PREK-LESSON: no Check for K
         } else if (it.kind == 'make' && it.model == 'clap') {
-          for (let j = 0; j < it.m5.n + (wrong ? 1 : 0); j++) await pg.click('.ls5-clapb'); await pg.click('#mcheck');
+          for (let j = 0; j < it.m5.n + (wrong ? 1 : 0); j++) await pg.click('.ls5-clapb'); await ckGo(pg); // PREK-LESSON: no Check for K
         } else if (it.kind == 'make' && it.model == 'sfix') {
           const cur = await pg.evaluate(() => LS.u.mm.slice());
           if (!cur[0]) await pg.click('.ls5-fb[data-i="0"]');
-          await pg.click(`.ls5-fb[data-i="1"][data-d="${wrong ? 3 - (it.m5.ask ? 2 : 1) : it.m5.ask ? 2 : 1}"]`); await pg.click('#mcheck');
+          await pg.click(`.ls5-fb[data-i="1"][data-d="${wrong ? 3 - (it.m5.ask ? 2 : 1) : it.m5.ask ? 2 : 1}"]`); await ckGo(pg); // PREK-LESSON: no Check for K
         } else throw new Error('lesson item ' + JSON.stringify(it));
         return it;
       };
-      const step5 = async (pg, wrong) => { const s0 = await pg.evaluate(() => LS.seq), it = await act5(pg, wrong); await pg.waitForFunction(x => !LS.st || LS.seq > x, s0, { timeout: 15000 }); return it; };
+      const step5 = async (pg, wrong, sB) => { const s0 = sB == null ? await pg.evaluate(() => LS.seq) : sB; if (await pg.evaluate(x => !LS.st || LS.seq > x, s0)) return null; // PREK-LESSON: as step4
+        const it = await act5(pg, wrong, s0); await pg.waitForFunction(x => !LS.st || LS.seq > x, s0, { timeout: 15000 }); return it; };
       const fit5 = (pg, at) => pg.evaluate(() => {
         const o = [], vw = document.documentElement.clientWidth, qa = document.querySelector('.qarea');
         if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
@@ -14637,6 +14693,7 @@ async function main() {
             const path = [], seen = [];
             let pet = null, fixed = false;
             for (let n = 0; n < 50; n++) {
+              const sB = await pg.evaluate(() => LS.seq); // PREK-LESSON: the screen looked at (step4/step5)
               const b = await pg.evaluate(() => LS.st ? LSB[LS.st.b] + ':' + LS.cur(LS.st).m + ':' + (LS.cur(LS.st).q && (LS.cur(LS.st).q.model || LS.cur(LS.st).q.kind)) + (LS.cur(LS.st).fix ? ':fix' : '') : null);
               if (!b) break;
               await wake5(pg);
@@ -14670,7 +14727,7 @@ async function main() {
                 if (!gone || !back) bad.push(at + 'the flash card: hidden ' + gone + ', shown again ' + back);
               }
               path.push(b.split(':').slice(0, 2).join(':'));
-              await step5(pg, b.startsWith('pre:ask') && path.length == 1);
+              await step5(pg, b.startsWith('pre:ask') && path.length == 1, sB);
             }
             const order = [...new Set(path.map(x => x.split(':')[0]))].join();
             if (order !== 'pre,rem,exp,name,tog,chk,show' && order !== 'pre,rem,exp,name,tog,chk,show,win') bad.push(at + id + ' beats ' + order);
@@ -14729,7 +14786,7 @@ async function main() {
         const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
           return { m: it.m, petOk: it.petOk, kind: q.kind, ans: q.ans, items: q.items && q.items.map(c => [c.v, c.b]), bins: q.bins && q.bins.map(b => b.v), choices: q.choices && q.choices.map(c => c.v) }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
         else if (it.kind == 'sort') {
@@ -14787,7 +14844,7 @@ async function main() {
               if (!seen.includes(b)) { seen.push(b); await fit6(pg, at + id + ' ' + b + ': '); await shot(pg, `teach5s-${id}-${String(seen.length).padStart(2, '0')}-${b.replace(/:/g, '-')}-${w}x${h}`); }
               if (b.startsWith('chk:judge') && !pet) pet = await pg.evaluate(() => { const it = LS.cur(LS.st); return { bub: document.querySelector('#lsbub').textContent, pv: it.pv, petOk: it.petOk, code: it.code, say: lsSayV(it.q, it.pv).replace(/[«»]/g, ''),
                 es: !LS.voice() || window.__said.some(([t, l]) => l == 'es' && t == String(it.pv)), voice: LS.voice() }; }); // an older child with the voice off hears nothing
-              if (/:with$/.test(b)) sayW = await pg.evaluate(() => { const e = document.querySelector('#prompt .ls6-es'); return { btn: document.querySelector('#lsnext').textContent.trim(), ear: !!e && e.offsetWidth >= 47.5, es: !LS.voice() || window.__said.some(([t, l]) => l == 'es' && /^(el|la) /.test(t)) }; });
+              if (/:with$/.test(b)) sayW = await pg.evaluate(() => { const e = document.querySelector('#prompt .ls6-es'); return { btn: document.querySelector('#lsnext') ? document.querySelector('#lsnext').textContent.trim() : null, pk: LS.st.pk, ear: !!e && e.offsetWidth >= 47.5, es: !LS.voice() || window.__said.some(([t, l]) => l == 'es' && /^(el|la) /.test(t)) }; });
               if (/:fix$/.test(b)) fixed = true;
               path.push(b.split(':').slice(0, 2).join(':'));
               const isTog = /^tog:ask/.test(b);
@@ -14795,11 +14852,15 @@ async function main() {
               if (isTog && id.startsWith('sci_')) look += await pg.evaluate(() => window.__said.some(([t]) => /Look!/.test(t)) ? 1 : 0);
             }
             const order = [...new Set(path.map(x => x.split(':')[0]))].join();
-            if (order !== 'pre,rem,exp,name,tog,chk,show' && order !== 'pre,rem,exp,name,tog,chk,show,win' && order !== 'pre,exp,name,tog,chk,show' && order !== 'pre,exp,name,tog,chk,show,win') bad.push(at + id + ' beats ' + order);
+            // PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Kindergartner's lesson has no sorting opener (Explore)
+            const okOrders = ['pre,rem,exp,name,tog,chk,show', 'pre,rem,exp,name,tog,chk,show,win', 'pre,exp,name,tog,chk,show', 'pre,exp,name,tog,chk,show,win'];
+            if (!(gr < 1 ? okOrders.map(o => o.replace(',exp', '')) : okOrders).includes(order)) bad.push(at + id + ' beats ' + order);
             if (!pet || pet.petOk || !/Check/.test(pet.bub) || !pet.bub.includes(pet.say)) bad.push(at + id + ' the pet\'s turn: ' + JSON.stringify(pet));
             if (id.startsWith('es_') && (!pet || !pet.es || !['esArt', 'esEnd'].includes(pet.code))) bad.push(at + id + ' the pet\'s el or la slip is not said in Spanish: ' + JSON.stringify(pet));
             if (id == 'es_art1' && pet && !/Check my work/.test(pet.bub)) bad.push(at + 'a 5th grader does not hear the teen-like pet: ' + pet.bub);
-            if (id.startsWith('es_') && (!sayW || sayW.btn !== 'I said it!' || !sayW.ear || !sayW.es)) bad.push(at + id + ' say it with me: ' + JSON.stringify(sayW));
+            // PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Kindergartner has no "I said it!" (no Next for Pre-K and K):
+            // the lesson goes on by itself after the line; from 1st grade the button as before
+            if (id.startsWith('es_') && (!sayW || sayW.btn !== (gr < 1 ? null : 'I said it!') || sayW.pk !== (gr < 1 ? gr : null) || !sayW.ear || !sayW.es)) bad.push(at + id + ' say it with me: ' + JSON.stringify(sayW));
             if (id.startsWith('sci_') && !look) bad.push(at + id + ': no "Look!" after a Together answer');
             if (!fixed) bad.push(at + id + ': no fix after the pet\'s mistake');
             await pg.waitForSelector('#lsend', { timeout: 10000 });
@@ -14848,7 +14909,7 @@ async function main() {
           return { m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, s0: q.s0, total: q.m && q.m.total, target: q.m && q.m.target,
             goal: q.goal, tgt: q.target, start: q.start, min: q.line && q.line.min, choices: q.choices && q.choices.map(c => c.v) }; });
         if (!it) return null;
-        if (it.m == 'say') await pg.click('#lsnext');
+        if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
         else if (it.kind == 'num') { for (const d of wrong ? String(+it.ans + 1) : it.ans) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
@@ -14861,8 +14922,8 @@ async function main() {
           else if (it.model == 'b10') { const n = it.goal == 'gt' ? it.tgt + 2 : it.goal == 'any' ? 34 : +it.ans + (wrong ? 1 : 0); want = [Math.floor(n / 10), n % 10]; }
           else want = [it.goal == 'less' ? it.s0[0] - 2 : it.goal == 'any' ? 4 : +it.ans + (wrong ? (+it.ans > 1 ? -1 : 1) : 0)];
           const cur = await pg.evaluate(() => LS.u.mm.slice());
-          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await pg.click(`.mmb[data-i="${i}"][data-d="${d > 0 ? 1 : -1}"]`); }
-          await pg.click('#mcheck');
+          for (let i = 0; i < want.length; i++) { const d = want[i] - cur[i]; for (let j = 0; j < Math.abs(d); j++) await mmTap(pg, i, d > 0 ? 1 : -1); }
+          await ckGo(pg); // PREK-LESSON
         } else throw new Error('lesson item ' + JSON.stringify(it));
         return it;
       };
@@ -16115,7 +16176,7 @@ async function main() {
           for (const p of ['math', 'read', 'es', 'disc']) {
             await pg.evaluate(() => home());
             await pg.click(`.game[data-p="${p}"]`);
-            await pg.waitForSelector('#map .node');
+            await pg.waitForSelector('#map .node', { state: 'attached' }); // owner decision 2026-12-05: Pre-K/K for non-readers (Pre-K map: one stop shown)
             // the lesson parts load in the background (teachWarm), then LS.mapAdd marks the planner's pick: wait for both
             await pg.waitForFunction(() => typeof LS != 'undefined' || TEACH.off, null, { timeout: 20000 }).catch(() => {});
             await pg.waitForTimeout(400);
@@ -17478,9 +17539,10 @@ async function answerK2(page) {
     for (let i = 0; i < 80; i++) {
       const sel = await page.evaluate(`(${KSM.makeStep.toString()})(false)`);
       if (!sel) break;
-      await page.click(sel);
+      const m = /^\.mmb\[data-i="(\d+)"\]\[data-d="(-?\d+)"\]$/.exec(sel);
+      if (m && await page.evaluate(() => G.q.model == 'frame')) await mmTap(page, +m[1], +m[2]); else await page.click(sel); // PREK-LESSON: the cells on a Pre-K or K screen
     }
   }
-  await page.click('#mcheck');
+  await ckGo(page);
 }
 main();

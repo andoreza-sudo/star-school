@@ -22,14 +22,14 @@ const UI = {
     const cls = ['btn', o.kind || 'soft', o.size && o.size != 'md' ? o.size : '', o.wide ? 'wide' : '', o.p ? 's-' + o.p : '', o.cls || '']
       .filter(Boolean).join(' ');
     const icon = o.icon ? ico(o.icon) : '';
-    return `<button class="${cls}"${UI._id(o.id)}${o.off ? ' disabled' : ''}${o.attrs ? ' ' + o.attrs : ''}>${icon}<span>${UI.t(label)}</span></button>`;
+    return `<button class="${cls}"${UI._id(o.id)}${o.off ? ' disabled' : ''}${o.attrs ? ' ' + o.attrs : ''}${o.kid ? UI.kid(label) : ''}>${icon}<span>${UI.t(label)}</span></button>`;
   },
 
   // Round icon-only button; aria is the spoken name (required). o: kind (soft default, or primary | subject | risk), size, p, id, cls, attrs.
   ibtn(icon, aria, o = {}) {
     const kind = o.kind && o.kind != 'soft' ? ' ' + o.kind : '';
     const cls = 'btn icon' + kind + (o.size && o.size != 'md' ? ' ' + o.size : '') + (o.p ? ' s-' + o.p : '') + (o.cls ? ' ' + o.cls : '');
-    return `<button class="${cls}"${UI._id(o.id)} aria-label="${esc(aria)}"${o.off ? ' disabled' : ''}${o.attrs ? ' ' + o.attrs : ''}>${ico(icon)}</button>`;
+    return `<button class="${cls}"${UI._id(o.id)} aria-label="${esc(aria)}"${o.off ? ' disabled' : ''}${o.attrs ? ' ' + o.attrs : ''}${o.kid ? UI.kid(aria) : ''}>${ico(icon)}</button>`;
   },
 
   // Stat chip: kind star | coin | ticket | flame | timer. o: id, tap (render as a button), aria, off (greyed flame).
@@ -345,6 +345,20 @@ UI.hear = (root = document) => {
     b.setAttribute('aria-label', 'Hear it again');
   }
 };
+
+// PREK-HOME kid buttons: for a Pre-K or K child with "Read questions out loud" on, a touched control matching UI.KID says its name:
+// data-kid, else its UI.KIDN child's words, else aria-label, else its words (data-kidl="es": in Spanish). One name per 700 ms.
+// Adopt: UI.btn(label, {kid: 1}), UI.ibtn(icon, aria, {kid: 1}) or `<button${UI.kid('Next')}>` ('' from 1st grade). Docs: PROGRESS PREK-HOME
+UI.kidOn = () => typeof S != 'undefined' && !!S && !!S.voice && gradeOf() < 1;
+UI.kid = n => UI.kidOn() ? ` data-kid="${esc(n)}"` : '';
+UI.KID = '[data-kid]';
+UI.KIDN = '.kn';
+UI.kidT = 0;
+UI.kidName = b => { const c = b.querySelector(UI.KIDN); return (b.dataset.kid || c && c.textContent || b.getAttribute('aria-label') || b.textContent).trim(); };
+if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {
+  const b = UI.kidOn() && e.target.closest && e.target.closest(UI.KID), n = b && !b.disabled && UI.kidName(b), t = Date.now();
+  if (n && t - UI.kidT > 700) { UI.kidT = t; say(n, null, b.dataset.kidl); }
+}, true);
 
 // The screen's one h1 (called by view()): the top bar's title (.ttl) is the heading; a screen without one, or whose title is not
 // shown at this size (a game's title over the canvas on a phone), gets an h1 only screen readers see, with the title's words.

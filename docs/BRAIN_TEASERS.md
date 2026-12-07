@@ -440,3 +440,67 @@ Teaser-earned game time is capped at half of the grown-up's daily cap, so puzzle
 3. Smoke bot: opens the type, plays the `solve()` moves through the real UI for one puzzle per band, sees the win screen.
 4. Screenshots: one per band at 600x960, plus band D at 380x780 and 1024x600.
 5. Performance: `make()` under 50 ms at 6x CPU throttle; no runtime call into dev-time solvers.
+
+## 12. Framework reference (src/js/74-teasers.js)
+
+Moved here from the header of `src/js/74-teasers.js` (PREK-HOME, 2026-12-05: start-up size). Unchanged text:
+
+```
+Every puzzle type lives in its own file 75-bt-<id>.js and plugs in with BT.reg(). This file owns everything a puzzle must not redo:
+the hub, the level strip, the play frame (top bar, timer, hint button with tiers and a cooldown, restart), the win card, stars,
+game time, saving, level unlocking and the seeded random numbers.
+
+P6-03: the puzzle types' code is in bt.<VER>.js, which index.html does NOT load at start (LAZY in tools/build.py): Home, the hub,
+the level strip, badges and the Puzzle of the Day only need each type's name, icon, bands, allow and rules, so those live here in
+BT.CAT and every catalog type is in BT.types from the start, without its make/mount/solve. BT.start() loads bt.<VER>.js the first
+time a puzzle opens ("Getting the puzzles ready...", partsThen in 90-app.js); the hub and the level strip start loading it as soon
+as they are drawn (BT.warm), so a tap on a level is usually instant. A file of another release is refused (BT.loaded).
+REGISTER A TYPE (in 75-bt-<id>.js, at load time; BT is defined before any 75- file runs):
+  a new type gets its line in BT.CAT (below) with these fields; its file then registers only the code:
+  BT.reg({
+    id: 'maze',                 // lowercase letters and digits, unique; never 'cur', 'daily', 'badges', 'earn', 'rnd'
+                                // in BT.CAT, or in BT.reg for a type that is not in the catalog (tests):
+    name: 'Mazes',              // shown on the hub card and in the top bar
+    icon: 'maze',               // a name from ICONS (15-icons.js); an unknown name shows the 'puzzle' icon
+    bands: 'ABCD',              // the bands the type is offered in (A PK-K, B grades 1-2, C 3-4, D 5-6)
+    levels: band => 12,         // optional: levels in a band (default 12); after the last one, "Endless" opens
+    allow: 2,                   // optional: mistakes that still earn 3 stars (default 2)
+    rules: 'Find the way out.', // optional: one line on the level strip, with a speak button
+    make(band, level, rnd) {},  // -> JSON-safe puzzle that includes or implies its solution. rnd() is seeded: use it (the globals
+                                //    rnd, R, pick, shuffle and coin are seeded too while make runs, so old helpers work)
+    mount(el, puzzle, api) {},  // draw the puzzle into el; return {hint(tier), destroy()}
+    solve(puzzle) {},           // -> the moves that win (used by tests and the smoke bot only)
+  });
+mount():
+  api.win({mistakes, hints, sec})  the child solved it (call once; hints and sec are filled in by the frame when left out)
+                                   note: optional lines of plain text for the win card (P3-07: the answer in words)
+  api.sfx                          the SFX object      api.say(text)   speak a line (ignored when the voice is off)
+  api.saveState(obj)               store this puzzle's unfinished state (JSON-safe); call after every move
+  api.loadState()                  the stored state to resume from, or null     api.band, api.level  read-only
+hint(tier) is called with 1, 2, 3 (a 4th press repeats 3); return false when no hint could be given (nothing is counted).
+destroy() must stop every timer the puzzle started (the frame also calls it when the screen changes, see view() in 40-view.js).
+make() runs again for a new play, so level N of a type is the same puzzle for the day (seed = type|band|level|day) and a different
+one tomorrow. An unfinished puzzle is saved whole in S.bt.cur (puzzle, state, hints, seconds) and resumes exactly.
+
+SAVE (S.bt, read with defaults, no migration; ROADMAP 9):
+  S.bt[type][band] = {lvl, stars: [0..3 per level], endless}   lvl = highest unlocked level (12 solved -> 13 = Endless open)
+  S.bt.cur    = {id, band, level (number or 'E'), puzzle, state, hints, sec, day}  one unfinished puzzle at a time
+  S.bt[type][band].quit = {lv, n}   unsolved attempts left on level lv (P3-17: the third one offers the band below; section 7)
+  S.bt.daily  = {day, done: [type ids], pick: {id, band, level}}                   Puzzle of the Day (Home card and hub, P3-17)
+  S.bt.badges = {got: {badge id: day}, n: puzzles solved, dd: {day, n, best}}       badges (P3-17), see BADGES below
+  S.bt.earn = {day, sec} game time earned today.   S.bt.rnd = {day, n} solves today.
+STARS: 3 = no hint and mistakes <= allow, 2 = at most one hint, 1 = finished.
+REWARDS (section 9): first solve of a level: its stars, and game time 45/60/90/120 s (band A/B/C/D) x stars/3, least a half,
+where the stars for game time leave hints out (R-01b: a hint costs a star, not game time; BT.rate(0, mistakes));
+replay or Endless: 15 s, and only stars that improve the level's best are paid. The Puzzle of the Day adds 5 coins and 60 s once
+a day. Game time from puzzles stops at half of the grown-up's daily cap. Three solves in a day make one round (day().r, streak,
+activity log, the daily mission). Nothing here is sent anywhere.
+PUZZLE OF THE DAY (P3-17): one of the types offered in the child's band, chosen by the date alone (pickFor), at the child's next
+level in it; stored in S.bt.daily.pick so it stays all day (picked again only if the grade changes before it is done). Paid once a
+day: 5 coins and 60 s on top of the level's own stars and game time. Shown on Home (hmDaily in 46-home.js) and on the hub.
+BADGES (P3-17, section 9): 'first.<type>' first solve of a type; 'n10' 'n25' 'n50' 'n100' puzzles solved; 'day7' the Puzzle of the
+Day 7 days in a row; 'all.<type>.<band>' every level of a type in a band. badgeCheck() stores each one once, with the day it was
+earned; nothing ever takes one away. A save from before badges counts its solved levels, so old work still earns them.
+LEAVING A LEVEL (P3-17, section 7): each time an unsolved puzzle is left (Back, another screen, Start again) counts; the
+third time on the same level offers that level in the band below, without penalty (noteQuit, offerLower).
+```
