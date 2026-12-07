@@ -3116,7 +3116,7 @@ const SWD = {
     [5, '[when:After weeks of practice,] the band played the song [how:without a single mistake].'],
     [5, 'The [adj:anxious] puppy paced [where:by the front window].'],
     [5, 'Grandpa repaired the old clock [how:with tiny tools] [why:so it would chime again].'],
-    [5, '[when:During the eclipse,] the [adj:curious] students watched the sky [how:through special glasses].'],
+    [5, '[when:During the eclipse,] the [adj:curious] students watched the sky [how:with special glasses].'],
     [5, 'The river flowed [how:swiftly] [where:through the narrow canyon].'],
     [5, 'The [adj:thoughtful] student wrote a letter [why:to thank the bus driver].'],
     [5, '[when:Every autumn,] the geese fly [where:over our town].'],
