@@ -1,0 +1,17 @@
+/* MATH-GAPS (part mgap, 58m-mgap.js): the balance, bar, area model, hundred grid and double number line pictures. Tokens only. */
+.viz .mgbt{font-size:16px}
+.viz text.mgnt{pointer-events:none}
+.viz .vp.mgc1{fill:var(--math-tint)}
+.viz .vp.mgc2{fill:var(--play-tint)}
+.viz .vp.mgc1.right,.viz .vp.mgc2.right{fill:var(--good);stroke:var(--good-ink)}
+.viz .vp.mgc1.wrong,.viz .vp.mgc2.wrong{fill:var(--try);stroke:var(--try-ink)}
+.viz-mgarea .vt{cursor:pointer}
+.choices.mgpics{grid-template-columns:repeat(3,1fr)}
+.choices.mgpics .ch{padding:6px}
+.choices.mgpics .ch .viz{--k:1;width:100%;max-height:120px}
+.mgpair{display:flex;justify-content:center;align-items:flex-start;gap:var(--s-4);flex-wrap:wrap}
+.mgpair>div{display:flex;flex-direction:column;align-items:center}
+.mm-mgbal .mmv .viz{max-height:170px}
+.mm-mggrid .mmv .viz{max-height:170px}
+.mm-mgtape .mmv .viz{max-height:110px}
+@media (min-width:600px) and (min-height:700px){.mm-mgbal .mmv .viz,.mm-mggrid .mmv .viz{max-height:220px}}
