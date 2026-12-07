@@ -28867,6 +28867,88 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
   return{problems:[...new Set(p)].slice(0,60),note:o.note.join('; ')};
 });
 
+// ---- PREK-NEW (owner approved building them 2026-12-07): two Pre-K stops for non-readers, Feelings (feel, ABC Beach) and Little
+// Scientist (lsci, Tiny Town); every word waits behind PKX_W1 (42-paths.js), the play is in the lazy part hints (39z-pkx.js, 39z-pkxw.js)
+run('PREK-NEW: Feelings and Little Scientist, the gate, every item answerable in pictures with one right answer, lazy, deterministic',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),pj=rd('js/42-paths.js'),x=rd('js/39z-pkx.js'),w=rd('js/39z-pkxw.js'),css=rd('css/39z-pkx.css');
+  // 1. the gate: off until the owner approves; the preview on localhost, 127.0.0.1 and *.vercel.app (learnW1Preview); the stops and
+  //    their SK entries only with it; the play and its words in the lazy part hints
+  if(!/^var PKX_W1=false;/m.test(pj))p.push('PKX_W1 should be false in 42-paths.js until the owner approves the words');
+  if(!/if\(learnW1Preview\(location,PLAY\.on,'pkxwords'\)\)PKX_W1=true/.test(pj))p.push('the preview ?pkxwords=1 (learnW1Preview) is missing');
+  if(!/^if\(PKX_W1\)for\(/m.test(pj))p.push('the two stops should be added only with PKX_W1');
+  for(const f of ['39z-pkx.js','39z-pkxw.js','39z-pkx.css'])if(partOf(f)!=='hints')p.push(f+' should be in the lazy part hints, is in '+(partOf(f)||'index.html'));
+  for(const dir of ['js','data'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&!/^39z-pkx/.test(n)))
+    if(/\bPKXW\b|\bpkxQ\b/.test(rd(dir+'/'+f))&&f!=='42-paths.js')p.push(f+' uses the PREK-NEW words or questions');
+  // 2. house rules: no emoji, no raw colours (roles only), motion on transform and opacity only, 96 px choices, no magic
+  for(const [f,t] of [['39z-pkx.js',x],['39z-pkxw.js',w],['39z-pkx.css',css]]){
+    if(/\p{Extended_Pictographic}/u.test(t))p.push(f+': an emoji');
+    if(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(t.replace(/\/\*[\s\S]*?\*\//g,'')))p.push(f+': a raw colour');
+    if(/magic|spell|evolution|millions of years/i.test(t.replace(/\/\*[\s\S]*?\*\//g,'')))p.push(f+': a banned word');}
+  for(const m of css.matchAll(/transition:([^;}]*)/g))for(const part of m[1].split(/,(?![^(]*\))/))if(!/^\s*(transform|opacity)\b/.test(part))p.push('39z-pkx.css: a transition of '+part.trim());
+  if(!/\.choices\.pkx-ch \.choice\.ch\{min-width:120px;min-height:96px\}/.test(css))p.push('39z-pkx.css: picture choices at least 96 px');
+  const T=function(){
+    const bad=[],note={},L=(h,q)=>({hostname:h,search:q});
+    if(!learnW1Preview(L('localhost','?pkxwords=1'),false,'pkxwords')||!learnW1Preview(L('a-b.vercel.app','?pkxwords=1'),false,'pkxwords'))bad.push('?pkxwords=1 should preview on localhost and *.vercel.app');
+    if(learnW1Preview(L('app.whistlestoplearning.com','?pkxwords=1'),false,'pkxwords')||learnW1Preview(L('localhost','?pkxwords=1'),true,'pkxwords'))bad.push('?pkxwords=1 must not work on the live app or in the Play app');
+    if(!PKX_W1)return{bad:['the test page should have PKX_W1 on'],note:''};
+    // the stops: last in Tiny Town and ABC Beach (before the boss), Pre-K worlds only
+    const at=(pp,k)=>NODES[pp].findIndex(n=>n.sk==k),tt=WR.math[0],ab=WR.read[0];
+    if(at('math','lsci')!==tt[1]-1||NODES.math[tt[1]].sk!=='boss')bad.push('Little Scientist should be the last stop of Tiny Town');
+    if(at('read','feel')!==ab[1]-1||NODES.read[ab[1]].sk!=='boss')bad.push('Feelings should be the last stop of ABC Beach');
+    if(PATHS.math.worlds[0].g!==-1||PATHS.read.worlds[0].g!==-1)bad.push('the stops should be in Pre-K worlds');
+    if(NODES.math[at('math','lsci')].t!==PKXW.stop.lsci||NODES.read[at('read','feel')].t!==PKXW.stop.feel)bad.push('the stop names should be PKXW.stop');
+    if(icoSk('lsci')!=='drop'||icoSk('feel')!=='heart')bad.push('the stops\' pictures');
+    // every item of the data: its art drawn, its name, one right answer
+    const art=n=>!!pkxArt(n),nm=n=>!!PKXW.thing[n];
+    for(const it of PKX_FEEL){const [id,f,bg,props]=it;if(!PKN.FEEL.includes(f))bad.push('feel '+id+': '+f);if(!PKXW.sit[id])bad.push('feel '+id+': no words');if(!PKX_BG[bg])bad.push('feel '+id+': bg');
+      for(const q of props)if(!art(q[0]))bad.push('feel '+id+': no art '+q[0]);
+      if(PKN.NOT[f].includes(f)||!PKN.NOT[f].length)bad.push('feel '+id+': the other face could be right');}
+    for(const [id,act,bg,th] of PKX_KIND){if(!PKXW.kind[id]||!PKXW.act[act]||!PKXW.actName[act])bad.push('kind '+id+': words');if(!art(th))bad.push('kind '+id+': no art '+th);}
+    for(const [n,s] of PKX_SINK){if(!art(n)||!nm(n))bad.push('sink '+n+': art or name');if(s!==0&&s!==1)bad.push('sink '+n);}
+    for(const [n,h] of PKX_HOT){if(!art(n)||!nm(n))bad.push('hot '+n+': art or name');if(h!==0&&h!==1)bad.push('hot '+n);}
+    for(const n of PKX_LIVE.concat(PKX_THING))if(!art(n)||!nm(n))bad.push('alive '+n+': art or name');
+    for(const n of PKX_LIVE)if(PKX_THING.includes(n))bad.push(n+' is both alive and not');
+    for(const [h,l] of PKX_HEAVY)if(h===l||!art(h)||!art(l)||!nm(h)||!nm(l))bad.push('heavy '+h+' '+l);
+    for(const n of ['rock','coin','key','nail','marble','egg','shell','bell','spoon'])if(!PKX_SINK.some(a=>a[0]==n&&a[1]))bad.push(n+' should sink');
+    for(const n of ['duck','leaf','apple','ball','cork','ice','feather','sponge'])if(!PKX_SINK.some(a=>a[0]==n&&!a[1]))bad.push(n+' should float');
+    const nf={feel:PKX_FEEL.length,kind:PKX_KIND.length,sink:PKX_SINK.length,hot:PKX_HOT.length,alive:PKX_LIVE.length,heavy:PKX_HEAVY.length};
+    for(const k in nf)if(nf[k]<(k=='kind'?12:16))bad.push('only '+nf[k]+' '+k+' items');
+    // every question: by seed for every pet and growth stage; a choice of 2 pictures, one right, no words needed, spoken prompt and kind line
+    const seen={},txt=h=>String(h).replace(/<div class="sub pktxt">[\s\S]*?<\/div>/g,'').replace(/<[^>]*>/g,'').trim(),S0={pet:S.pet,stars:S.stars,grade:S.grade};
+    let n=0;S.grade=-1;
+    for(const pet of ['dragon','dino','bird','ocean'])for(const st of [0,30,100,400]){S.pet=pet;S.stars=st;
+      for(const sk of ['feel','lsci'])for(let seed=1;seed<=(pet=='dragon'&&st==100?4000:150);seed++){let q;
+        try{q=genQ(sk,1,seed)}catch(e){bad.push(sk+' seed '+seed+' '+pet+': '+e.message);continue}n++;
+        const tag=q.label.split(' ')[0];(seen[tag]=seen[tag]||new Set()).add(q.pkxi);
+        const pr=kindProblems(q);if(pr.length)bad.push(q.label+': '+pr.join());
+        if(q.kind!=='choice'||q.choices.length!==2)bad.push(q.label+': not two pictures');
+        if(q.choices.filter(c=>String(c.v)===String(q.ans)).length!==1)bad.push(q.label+': not one right answer');
+        for(const c of q.choices){if(!c.h||!/<svg/.test(c.l)||txt(c.l))bad.push(q.label+': a choice is not a picture');if(!c.al)bad.push(q.label+': a choice has no spoken name');}
+        if(!/<svg class="art pkx-sc/.test(q.html)||txt(q.html))bad.push(q.label+': the scene has words or no picture');
+        if(!q.say||!q.after||!q.pk||!q.auto||!q.hint||q.hint.k!=='html'||!/<svg/.test(q.hint.html))bad.push(q.label+': say, after, auto or the picture hint');
+        if(/undefined|NaN|null/.test(q.html+q.say+q.after+JSON.stringify(q.choices)))bad.push(q.label+': undefined in it');
+        if(sk=='feel'&&tag=='feel'){const f=q.ans;if(!q.choices.every(c=>c.v==f||PKN.NOT[f].includes(c.v)))bad.push(q.label+': two faces could fit');
+          if(q.after!==PKXW.feels(petN(),PKXW.fn[f]))bad.push(q.label+': after');}
+        if(pkRQ(q,-1)!==q||q.choices.length!==2)bad.push(q.label+': changed for Pre-K');
+        if(seed<=3&&JSON.stringify(genQ(sk,1,seed))!==JSON.stringify(Object.assign({},genQ(sk,1,seed))))bad.push(sk+' seed '+seed+': not the same twice');}}
+    // determinism: the same seed, the same question
+    S.pet='dino';S.stars=30;for(let s=1;s<=50;s++){const a=JSON.stringify(genQ('lsci',1,s)),b=JSON.stringify(genQ('lsci',1,s));if(a!==b)bad.push('lsci seed '+s+' differs');}
+    for(const k in nf)if(!seen[k]||seen[k].size!==nf[k])bad.push(k+': '+(seen[k]?seen[k].size:0)+' of '+nf[k]+' items drawn in the seeds');
+    // the faces: each feeling its own face on every pet
+    for(const pet of ['dragon','dino','bird','ocean']){S.pet=pet;S.stars=100;const fs=PKN.FEEL.map(pkxFace);if(new Set(fs).size!==fs.length)bad.push(pet+': two feelings share a face');}
+    // the fallback before the part is in: a plain question, never an error
+    S.grade=S0.grade;S.pet=S0.pet;S.stars=S0.stars;
+    note.q=n+' questions; items '+Object.entries(nf).map(([k,v])=>k+' '+v).join(', ');
+    return{bad,note:Object.values(note).join('; ')};
+  };
+  const o=(()=>eval(js.replace('var PKX_W1=false;','var PKX_W1=true;')+';('+T.toString()+')()'))();
+  p.push(...o.bad);
+  // off: no stop, no SK entry, the maps as before
+  const off=(()=>eval(js+';({f:typeof SK.feel,l:typeof SK.lsci,n:NODES.math.concat(NODES.read).filter(n=>n.sk=="feel"||n.sk=="lsci").length})'))();
+  if(off.f!=='undefined'||off.l!=='undefined'||off.n)p.push('PKX_W1 off: the stops show: '+JSON.stringify(off));
+  return{problems:[...new Set(p)].slice(0,60),note:o.note};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

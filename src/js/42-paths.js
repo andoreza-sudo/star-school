@@ -58,6 +58,9 @@ function esYoung(ws){if(!ES_FIT||!S||!(S.grade===-1||S.grade===0)||S.unlockAll)r
   for(const c of S.grade<0?[esCut(ws,1),esCut(ws)]:[esCut(ws)]){const ok=new Set(ids(c));if(ids(ws).every(x=>ok.has(x)||!(m[x]>0))&&ws.every(w=>!k[w.id]||ok.has('boss_'+w.id)))return c}return null}
 function esRefit(){const w=PATHS.es.worlds[MAPW.es],g=G&&G.path=='es'&&NODES.es[G.node];buildNodes('es');
   if(w)MAPW.es=Math.max(0,PATHS.es.worlds.findIndex(x=>x.id==w.id));if(g)G.node=NODES.es.findIndex(n=>nid(n)==nid(g))}
+var PKX_W1=false; // PREK-NEW, 39z-pkx.js
+try{if(learnW1Preview(location,PLAY.on,'pkxwords'))PKX_W1=true}catch(e){}
+if(PKX_W1)for(const[p,k,t,c]of[['math','lsci','Little Scientist','drop'],['read','feel','Feelings','heart']]){ICO_SK[k]=c;SK[k]={t,area:p,gen:l=>typeof pkxQ>'g'?genSortK(1):pkxQ(k,l)};PATHS[p].worlds[0].nodes.push([k,1,t])}
 /* (Re)builds NODES[p] and WR[p] from PATHS[p]. Runs once per path at load; tests call it after adding fake worlds. */
 function buildNodes(p){
   if(p=='es'){const P=PATHS.es;if(P.worlds===P.cut)P.worlds=P.full;P.full=P.worlds;P.cut=esYoung(P.full);if(P.cut)P.worlds=P.cut}
