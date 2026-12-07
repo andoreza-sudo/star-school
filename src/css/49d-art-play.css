@@ -1,7 +1,5 @@
-/* HERO-ART-PLAY: the Art Studio's Challenge (src/js/73c-art-play.js): the fourth mode button, the path of levels, the board of
-   squares, the stamps, the look's ring, the why of a fail. Ships in artart.<VER>.js after games2's 49-game-art.css, whose .aa-*
-   rules it builds on. Tokens only; motion on transform and opacity (the look's ring runs for the level's own time, --d, set by the
-   game), none in calm mode or with reduced motion. */
+/* HERO-ART-PLAY: the Art Challenge (src/js/73c-art-play.js), in artart after games2's 49-game-art.css. Tokens only; motion on
+   transform and opacity (the look's ring runs for --d, set by the game), none in calm mode or with reduced motion. */
 /* the modes: four picture buttons and My gallery (a phone: the three ways to colour on top, Challenge and My gallery below) */
 .aa-modes{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
 .aa-modes .aa-m-play .ach-mi{width:44px;height:44px;flex:none;display:block}

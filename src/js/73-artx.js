@@ -346,8 +346,10 @@ const AART = (() => {
      number pictures, mandalas, windows, animals, then the packs still shut: one page of shelves), Pixel Art (pixel pictures and
      Block Paint), Neon; My gallery beside them. Every word is one the old tabs and headings already had (artMenuHTML and
      classicHTML in 70-art.js, which stay as they were: AART.m3 = false brings the old menu back). ---- */
-  A.TABS = [['packs', 'Pictures'], ['pixel', 'Pixel Art'], ['neon', 'Neon'], ['gallery', 'My gallery']];
-  A.tab = t => (t == 'pixel' || t == 'paint' ? 'pixel' : t == 'neon' || t == 'gallery' ? t : 'packs');
+  // HERO-ART-PLAY: Challenge (73c-art-play.js, ACH), the fourth mode, when that file is in the part
+  A.TABS = [['packs', 'Pictures'], ['pixel', 'Pixel Art'], ['neon', 'Neon'], ['play', 'Challenge'], ['gallery', 'My gallery']];
+  const hasPlay = () => typeof ACH != 'undefined';
+  A.tab = t => (t == 'pixel' || t == 'paint' ? 'pixel' : t == 'neon' || t == 'gallery' ? t : t == 'play' && hasPlay() ? 'play' : 'packs');
   // the big picture on a mode's button
   const modeArt = k => {
     const P = (d, f, o) => `<path d="${d}" fill="${f}" stroke="${A.INK}" stroke-width="${o || 2.2}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -356,6 +358,7 @@ const AART = (() => {
     if (k == 'pixel') { const c = ['#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#f9a8d4', '#ef4444', '#7dd3fc', '#facc15']; return `<svg class="aa-mi" viewBox="0 0 48 48" aria-hidden="true" focusable="false">` + c.map((f, i) => `<rect x="${6 + (i % 3) * 12.5}" y="${6 + (i / 3 | 0) * 12.5}" width="11" height="11" rx="3" fill="${f}" stroke="${A.INK}" stroke-width="1.6"/>`).join('') + '</svg>'; }
     if (k == 'neon') return `<svg class="aa-mi" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="4" y="4" width="40" height="40" rx="10" fill="#05010f"/>` +
       ['#f0abfc', '#67e8f9', '#fde047'].map((c, i) => `<path d="M10 ${30 - i * 7}c6-12 10 8 14-2s8-10 14-2" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join('') + '</svg>';
+    if (k == 'play') return typeof achKindPic == 'function' ? achKindPic('play', 'ach-mi') : '';
     return typeof artIco == 'function' ? artIco('frame', 34) : '';
   };
   A.menuHTML = tab => {
@@ -382,8 +385,9 @@ const AART = (() => {
         (shut ? `<p class="small art-more">${ico('lock', 18)} ${shut} more pixel pictures open with the picture packs.</p>` : '')) +
         sec('paint', artIco('paint', 30), 'Block Paint', neu('paint', 'New Drawing', 'Paint anything you want, block by block', 'free') +
           (cs.art.length ? `<h3 class="cbdh">My Drawings</h3><div class="cbgrid">${cs.art.map((a, i) => `<button class="btn cbitem" data-art="${i}"><img src="${cbThumb(a.split(',').map(k => k || 'blanco'), true)}" alt=""><b>Drawing ${i + 1}</b></button>`).join('')}</div>` : '<p class="small" style="text-align:center">Your saved drawings show up here.</p>'));
+    } else if (m == 'play') body = ACH.pathHTML();
     } else body = inner(m);
-    return `<div class="tabs sttabs aa-modes" role="tablist">${A.TABS.map(([k, l]) => `<button class="btn tab aa-mode aa-m-${k} ${k == m ? 'on' : ''}" data-t="${k}" role="tab" aria-selected="${k == m}">${modeArt(k)}<span>${l}</span></button>`).join('')}</div><div class="scroll art-menu aa-menu">${body}</div>`;
+    return `<div class="tabs sttabs aa-modes" role="tablist">${A.TABS.filter(([k]) => k != 'play' || hasPlay()).map(([k, l]) => `<button class="btn tab aa-mode aa-m-${k} ${k == m ? 'on' : ''}" data-t="${k}" role="tab" aria-selected="${k == m}">${modeArt(k)}<span>${l}</span></button>`).join('')}</div><div class="scroll art-menu aa-menu">${body}</div>`;
   };
 
   return A;

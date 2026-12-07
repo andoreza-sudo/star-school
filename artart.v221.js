@@ -1,5 +1,6 @@
-/* Whistlestop artart v221. BUILT by tools/build.py from 73-artx.js, 73b-artx-pics.js, 73c-art-play.js: never edit by hand.
+/* Whistlestop artart v221. BUILT by tools/build.py from 49d-art-play.css, 73-artx.js, 73b-artx-pics.js, 73c-art-play.js: never edit by hand.
    index.html v221 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v221.js. */
+(function(){var s=document.createElement('style');s.id='css-artart';s.textContent="/* HERO-ART-PLAY: the Art Challenge (src/js/73c-art-play.js), in artart after games2's 49-game-art.css. Tokens only; motion on\n   transform and opacity (the look's ring runs for --d, set by the game), none in calm mode or with reduced motion. */\n/* the modes: four picture buttons and My gallery (a phone: the three ways to colour on top, Challenge and My gallery below) */\n.aa-modes{grid-template-columns:repeat(4,minmax(0,1fr)) auto}\n.aa-modes .aa-m-play .ach-mi{width:44px;height:44px;flex:none;display:block}\n@media (max-width:560px){\n  .aa-modes{grid-template-columns:repeat(6,minmax(0,1fr))}\n  .aa-modes .btn.tab.aa-mode{grid-column:span 2}\n  .aa-modes .btn.tab.aa-m-play,.aa-modes .btn.tab.aa-m-gallery{grid-column:span 3;flex-direction:row;gap:var(--s-2);min-height:52px}\n  .aa-modes .aa-m-play .ach-mi{width:34px;height:34px}\n}\n/* the path */\n.ach-menu{padding:0 0 var(--s-6)}\n.ach-top{display:flex;align-items:center;justify-content:center;gap:var(--s-4);flex-wrap:wrap;margin:0 0 var(--s-4)}\n.ach-how{display:flex;align-items:center;justify-content:center;gap:var(--s-2);color:var(--ink-2)}\n.ach-how .ach-kp{width:40px;height:40px}.ach-hc{display:flex;gap:var(--s-1)}.ach-hs{width:28px;height:28px;display:block}\n.ach-tot{display:inline-flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-3);border-radius:var(--r-pill);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line);font-size:var(--fs-4);font-weight:800}\n.ach-tot span{font-size:var(--fs-3);color:var(--ink-2)}\n.ach-path{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--s-3);max-width:820px;margin:0 auto}\n.btn.ach-lv{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);min-height:120px;padding:var(--s-2);background:var(--surface)}\n.btn.ach-lv.nx{box-shadow:0 0 0 4px var(--read-tint),var(--ledge) var(--read-shade)}\n.btn.ach-lv.lock{background:var(--surface-2);color:var(--ink-3)}\n.ach-ln{position:absolute;left:var(--s-2);top:var(--s-1);font-size:var(--fs-3);font-weight:800;color:var(--ink-2)}\n.ach-lv .ach-kp{width:48px;height:48px}.ach-lb{font-size:var(--fs-2);color:var(--ink-2)}\n.g0 .btn.ach-lv{min-height:128px}\n/* the play screen: the task and the board side by side (a phone: one under the other) */\n.ach-wrap{--cs:64px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:'board task' 'board side';gap:var(--s-3) var(--s-5);align-items:start;justify-content:center;padding:var(--s-3) var(--s-4);overflow:auto;flex:1;min-height:0}\n.ach-task{grid-area:task;display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2);max-width:440px}\n.ach-task>.ach-kp{width:44px;height:44px;flex:none}\n.ach-tt{margin:0;flex:1;min-width:160px;font-size:var(--fs-3);font-weight:700}\n.ach-ring{width:44px;height:44px;flex:none;transform:rotate(-90deg)}\n.ach-ring circle{fill:none;stroke:var(--line);stroke-width:6}\n.ach-ring .ach-rf{stroke:var(--read-shade);stroke-dasharray:100.6;stroke-dashoffset:0;animation:ach-ring var(--d) linear forwards}\n.ach-wrap.hid .ach-ring{opacity:0}\n@keyframes ach-ring{to{stroke-dashoffset:100.6}}\n.ach-bw{grid-area:board;position:relative;display:grid;grid-template-columns:auto auto;grid-template-areas:'. x' 'y b';align-self:center}\n.ach-board{grid-area:b;position:relative;display:grid;grid-template-columns:repeat(var(--w),var(--cs));grid-auto-rows:var(--cs);gap:3px;padding:6px;border-radius:var(--r-btn);background:var(--ill-cream-2);box-shadow:var(--ledge) var(--ledge-soft)}\n.ach-board.show{box-shadow:0 0 0 4px var(--read-shade)}\n.ach-board.locked{pointer-events:none}\n.ach-c{position:relative;display:grid;place-items:center;width:var(--cs);height:var(--cs);padding:0;border:0;border-radius:var(--r-chip);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;touch-action:manipulation;color:var(--ink)}\n.ach-c svg{width:84%;height:84%;display:block;grid-area:1/1}\n.ach-c.giv{background:var(--surface-2)}\n.ach-c.out{background:transparent;box-shadow:none}\n.k-frac .ach-c:not(.out),.k-count .ach-c:not(.out){box-shadow:inset 0 0 0 3px var(--ink)}\n.ach-c:disabled{cursor:default;opacity:1}\n.ach-cl{grid-area:1/1;z-index:1;font-size:var(--fs-2);font-weight:800;padding:0 4px;border-radius:var(--r-chip);background:var(--surface);box-shadow:0 0 0 2px var(--ink)}\n.ach-c.pop svg{animation:ach-pop var(--t-slow) var(--ease)}\n@keyframes ach-pop{from{transform:scale(.6)}to{transform:none}}\n.k-mirror .ach-board::after,.k-mirror2 .ach-board::after{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:3px dashed var(--ink);pointer-events:none}\n.k-mirror.axh .ach-board::after{top:50%;bottom:auto;left:0;right:0;border-left:0;border-top:3px dashed var(--ink)}\n.k-mirror2 .ach-board::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:3px dashed var(--ink);pointer-events:none}\n.ach-ax{display:grid;gap:3px;font-size:var(--fs-2);font-weight:800;color:var(--ink-2);text-align:center}\n.ach-ax i{font-style:normal;display:grid;place-items:center}\n.ach-axx{grid-area:x;grid-template-columns:repeat(var(--w),var(--cs));padding:0 6px;height:28px}\n.ach-axy{grid-area:y;grid-auto-rows:var(--cs);padding:6px 0;width:28px}\n.xy .ach-bw{grid-template-areas:'y b' '. x'}\n.ach-side{grid-area:side;display:flex;flex-direction:column;gap:var(--s-3)}\n.ach-pal{display:flex;flex-wrap:wrap;gap:var(--s-2)}\n.btn.ach-st{width:64px;height:64px;min-width:0;padding:6px;background:var(--surface)}\n.btn.ach-st svg{width:100%;height:100%}\n.btn.ach-st.on{box-shadow:0 0 0 4px var(--ink),var(--ledge) var(--ledge-soft);transform:translateY(-2px)}\n.ach-acts{display:flex;gap:var(--s-2);flex-wrap:wrap}\n.btn.ach-pk{position:relative;min-width:64px;height:64px;padding:0 var(--s-3);gap:var(--s-1)}\n.ach-pkn{display:flex;flex-direction:column;gap:3px}.ach-pkn i{width:9px;height:9px;border-radius:50%;background:var(--read-shade)}.ach-pkn i.used{background:var(--line)}\n.btn.ach-done{min-height:64px;flex:1;min-width:120px;font-size:var(--fs-4)}\n/* the list, the parts, the counts: hidden once the look ends (a list or counts to remember), back for a peek */\n.ach-chips{display:flex;flex-wrap:wrap;gap:var(--s-1);width:100%}\n.btn.ach-chip{min-height:48px;padding:var(--s-1) var(--s-2);gap:var(--s-1);font-size:var(--fs-3);background:var(--surface)}\n.btn.ach-chip .ach-hs{width:24px;height:24px}\n.ach-fr{display:flex;flex-wrap:wrap;gap:var(--s-3);width:100%}\n.ach-frc{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2);border-radius:var(--r-btn);background:var(--surface);box-shadow:var(--ledge) var(--ledge-soft)}\n.ach-frc .ach-hs{width:32px;height:32px}\n.ach-frn{display:flex;flex-direction:column;align-items:center;font-size:var(--fs-4);line-height:1.05}\n.ach-frn b+b{border-top:3px solid var(--ink);padding-top:2px}\n.ach-pie{width:44px;height:44px}\n.ach-dots{display:flex;flex-wrap:wrap;gap:2px;max-width:180px}\n.ach-ct .ach-hs{width:30px;height:30px}\n.ach-cn{font-size:var(--fs-5);min-width:28px;text-align:center}\n.mem.hid .ach-chips,.mem.hid .ach-fr{visibility:hidden}\n.mem.hid.peek .ach-chips,.mem.hid.peek .ach-fr{visibility:visible}\n/* Pre-K and K: every square and every button 96 px or more, taps only */\n.ach-wrap.g0{--cs:96px}\n.g0 .btn.ach-st,.g0 .btn.ach-pk{width:96px;height:96px}\n.g0 .btn.ach-done{min-height:96px}\n.g0 .ach-c svg{width:78%;height:78%}\n/* the end card */\n.ach-mine{display:grid;place-items:center;padding:6px;height:100%}\n.ach-mine .ach-bsv{width:auto;height:100%;max-width:100%}\n.ach-why{display:flex;align-items:center;justify-content:center;gap:var(--s-3);flex-wrap:wrap}\n.ach-tgt{display:flex;align-items:flex-start;gap:var(--s-1)}\n.ach-tgt .ach-bsv{width:88px;height:auto}\n.ach-legs{display:flex;flex-direction:column;gap:var(--s-1);align-items:flex-start}\n.ach-lg{display:flex;align-items:center;gap:var(--s-2);font-size:var(--fs-3)}\n.ach-lgt{font-size:var(--fs-2);color:var(--ink-2)}\n.ach-mki{width:28px;height:28px;flex:none}\n.ach-meter{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-4);max-width:360px;margin-left:auto;margin-right:auto}\n.ach-mt{position:relative;flex:1;height:16px;border-radius:var(--r-pill);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}\n.ach-mt i{position:absolute;inset:0;border-radius:inherit;background:var(--read-shade);transform-origin:left}\n.ach-mt b{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1px;background:var(--ink)}\n.ach-mt b .ic{position:absolute;left:-8px;top:-20px}\n.ach-mp{font-size:var(--fs-3);font-weight:800;min-width:48px}\n.ach-wp{gap:var(--s-4)}\n.ach-fw{display:flex;align-items:center;gap:var(--s-1);font-size:var(--fs-4)}\n.ach-fw .ach-hs{width:32px;height:32px}.ach-fw b.no{color:var(--danger-shade)}.ach-fw b.ok{color:var(--good-ink)}\n.ach-srow{display:flex;justify-content:center;gap:var(--s-2);flex-wrap:wrap}\n.ach-sr{display:flex;align-items:center;gap:var(--s-1);padding:var(--s-1) var(--s-2);border-radius:var(--r-pill);background:var(--surface-2);color:var(--ink-3);font-size:var(--fs-2)}\n.ach-sr.on{background:var(--good-tint);color:var(--good-ink)}\n/* a phone held upright: the task, the board, then the stamps and Done */\n@media (max-aspect-ratio:1/1){\n  .ach-wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:'task' 'board' 'side';justify-items:center;padding:var(--s-2) var(--s-3);gap:var(--s-2)}\n  .ach-task,.ach-side{max-width:none;width:100%}\n  .ach-task{justify-content:center}\n  .ach-pal,.ach-acts{justify-content:center}\n  .ach-pal .btn.ach-st{width:56px;height:56px}\n  .g0 .ach-pal .btn.ach-st{width:96px;height:96px}\n}\nhtml.calm .ach-c.pop svg,html.calm .ach-ring .ach-rf{animation:none}\n@media (prefers-reduced-motion:reduce){.ach-c.pop svg{animation:none}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- AART: the Art Studio's art and feel (HERO-ART) ----------
    Its own Game Room part (artart.<VER>.js, tools/build.py PARTS; GAME_PARTS loads it with the games, after games). The Art Studio
    (66-colornum.js, 68-lowpoly.js, 70-art.js, 72-shapes.js) asks AART at run time and works as before without it (AART.on = false,
@@ -348,8 +349,10 @@ const AART = (() => {
      number pictures, mandalas, windows, animals, then the packs still shut: one page of shelves), Pixel Art (pixel pictures and
      Block Paint), Neon; My gallery beside them. Every word is one the old tabs and headings already had (artMenuHTML and
      classicHTML in 70-art.js, which stay as they were: AART.m3 = false brings the old menu back). ---- */
-  A.TABS = [['packs', 'Pictures'], ['pixel', 'Pixel Art'], ['neon', 'Neon'], ['gallery', 'My gallery']];
-  A.tab = t => (t == 'pixel' || t == 'paint' ? 'pixel' : t == 'neon' || t == 'gallery' ? t : 'packs');
+  // HERO-ART-PLAY: Challenge (73c-art-play.js, ACH), the fourth mode, when that file is in the part
+  A.TABS = [['packs', 'Pictures'], ['pixel', 'Pixel Art'], ['neon', 'Neon'], ['play', 'Challenge'], ['gallery', 'My gallery']];
+  const hasPlay = () => typeof ACH != 'undefined';
+  A.tab = t => (t == 'pixel' || t == 'paint' ? 'pixel' : t == 'neon' || t == 'gallery' ? t : t == 'play' && hasPlay() ? 'play' : 'packs');
   // the big picture on a mode's button
   const modeArt = k => {
     const P = (d, f, o) => `<path d="${d}" fill="${f}" stroke="${A.INK}" stroke-width="${o || 2.2}" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -358,6 +361,7 @@ const AART = (() => {
     if (k == 'pixel') { const c = ['#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7', '#f9a8d4', '#ef4444', '#7dd3fc', '#facc15']; return `<svg class="aa-mi" viewBox="0 0 48 48" aria-hidden="true" focusable="false">` + c.map((f, i) => `<rect x="${6 + (i % 3) * 12.5}" y="${6 + (i / 3 | 0) * 12.5}" width="11" height="11" rx="3" fill="${f}" stroke="${A.INK}" stroke-width="1.6"/>`).join('') + '</svg>'; }
     if (k == 'neon') return `<svg class="aa-mi" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="4" y="4" width="40" height="40" rx="10" fill="#05010f"/>` +
       ['#f0abfc', '#67e8f9', '#fde047'].map((c, i) => `<path d="M10 ${30 - i * 7}c6-12 10 8 14-2s8-10 14-2" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`).join('') + '</svg>';
+    if (k == 'play') return typeof achKindPic == 'function' ? achKindPic('play', 'ach-mi') : '';
     return typeof artIco == 'function' ? artIco('frame', 34) : '';
   };
   A.menuHTML = tab => {
@@ -384,8 +388,9 @@ const AART = (() => {
         (shut ? `<p class="small art-more">${ico('lock', 18)} ${shut} more pixel pictures open with the picture packs.</p>` : '')) +
         sec('paint', artIco('paint', 30), 'Block Paint', neu('paint', 'New Drawing', 'Paint anything you want, block by block', 'free') +
           (cs.art.length ? `<h3 class="cbdh">My Drawings</h3><div class="cbgrid">${cs.art.map((a, i) => `<button class="btn cbitem" data-art="${i}"><img src="${cbThumb(a.split(',').map(k => k || 'blanco'), true)}" alt=""><b>Drawing ${i + 1}</b></button>`).join('')}</div>` : '<p class="small" style="text-align:center">Your saved drawings show up here.</p>'));
+    } else if (m == 'play') body = ACH.pathHTML();
     } else body = inner(m);
-    return `<div class="tabs sttabs aa-modes" role="tablist">${A.TABS.map(([k, l]) => `<button class="btn tab aa-mode aa-m-${k} ${k == m ? 'on' : ''}" data-t="${k}" role="tab" aria-selected="${k == m}">${modeArt(k)}<span>${l}</span></button>`).join('')}</div><div class="scroll art-menu aa-menu">${body}</div>`;
+    return `<div class="tabs sttabs aa-modes" role="tablist">${A.TABS.filter(([k]) => k != 'play' || hasPlay()).map(([k, l]) => `<button class="btn tab aa-mode aa-m-${k} ${k == m ? 'on' : ''}" data-t="${k}" role="tab" aria-selected="${k == m}">${modeArt(k)}<span>${l}</span></button>`).join('')}</div><div class="scroll art-menu aa-menu">${body}</div>`;
   };
 
   return A;
@@ -692,41 +697,35 @@ const AART = (() => {
     }).join('') + (opts.labels || '') + '</svg>';
   };
 })();
-/* ---------- Art Studio Challenge, HERO-ART-PLAY (owner decision 2026-12-07: Art gameplay: "All I got to do is hold down the gas…
-   hop… copy in blocks. Where's the gameplay? Why do I want to come back and play this again?") ----------
-   In the artart part (tools/build.py PARTS), beside AART. Free drawing and colouring stay as they were (no fail, no score); the
-   Challenge card at the top of the Pictures page (AART.menuHTML) opens a path of 12 levels per grade band. Each level is a little
-   mosaic on a grid of squares, painted with stamps (a colour, and for Pre-K to 2nd a shape: square, circle, triangle, star):
-   - copy: the picture shows for a few seconds (the ring runs down), then hides; paint it from memory.
-   - mirror: one half is painted; paint the other half as its mirror (4th to 6th: one corner, paint the other three).
-   - coord: paint the squares on the list (3rd: B3, rows from the top; 4th to 6th: (x, y), counted from the bottom left).
-   - frac: an outlined shape; paint exactly the part shown (3/4, or 1/2 and 1/4 in two colours).
-   Score: the share of right squares among the squares painted in the picture or by the child (a blank picture scores 0; painting
-   every square one colour scores at most ACH_MAX); frac needs the counts exact. Pass at the help level's bar (ACH_AS bar).
-   The why of a fail in pictures: the child's painting with every wrong square marked (wrong stamp, missed, extra), the picture,
-   counts of each mark, and a meter with the pass line. Stars (S.artc.g[gv].s, bits): 1 pass, 2 every square right, 4 no peek.
-   Harder through the path (more squares, more colours and blobs, twin shapes, shorter looks, wider mirrors) and by grade band
-   (gv 0 Pre-K/K: pictures only, a 3-wide board of squares at least 96 px, taps only; 1 1st-2nd; 2 3rd; 3 4th-6th).
-   Help (Auto, from the grade: Most Pre-K to 2nd, Little 3rd, none from 4th; S.artc.asu steps it up after 2 fails in a row on a
-   level, down after a 3-star level): a longer look, peeks (the picture again for a moment), a lower pass bar.
-   tools/art-bots.js plays every level with bots (nothing, masher, random, a young child, a skilled player). */
+/* ---------- Art Challenge, HERO-ART-PLAY (owner decision 2026-12-07: Art gameplay: "Where's the gameplay? Why do I want to come
+   back and play this again?") ----------
+   artart part; CSS src/css/49d-art-play.css. Free colouring stays as it was. Challenge, the Art menu's fourth mode (AART.menuHTML),
+   is a path of 12 levels per grade band: little mosaics painted with stamps (a colour; Pre-K to 2nd also a shape). Kinds: copy
+   (shown, then hidden: paint it from memory); mirror (paint the mirror half; mirror2 the other three corners; with a look the given
+   half hides too); count (paint this many of each in an outlined shape); frac (paint each fraction of a shape); coord (paint the
+   squares on the list, B3 or (x, y); edge labels thin out; with a look the list hides). Score: copy, mirror, coord the share of
+   right squares among those painted in the picture or by the child, passed at the help level's bar (no stamp covers more than
+   ACH_MAX, so one stamp everywhere never passes); count and frac need every count exact. A fail shows in pictures what was wrong.
+   Stars (S.artc.g[gv].s bits): 1 passed, 2 every square right, 4 no peek; best % per level (.b). Help (No help .. Most, from the
+   grade; S.artc.asu up after 2 fails in a row on a level, down after 3 stars): the look (ACH_VT), the bar, peeks, labels.
+   Grade bands gv: 0 Pre-K/K (pictures only, squares 96 px or more, taps only), 1 1st-2nd, 2 3rd, 3 4th-6th.
+   tools/art-bots.js plays every level with five bots and sets ACH_VT (--calib). */
 
-/* ---- words: the new sentences wait for the owner (ART_W2 off: only existing words show; the pictures carry the why) ----
-   Preview: ?artwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play app
-   or on app.whistlestoplearning.com (artW2Preview, as rlW2Preview in 63d-rally-play.js). */
+/* ---- words: the new sentences wait for the owner (ART_W2 off: only existing words; the pictures carry the why). ?artwords=1
+   previews them on localhost, 127.0.0.1 or *.vercel.app only, never in the Play app (artW2Preview, as rlW2Preview). */
 var ART_W2 = false;
 const ART_W2T = {
-  cardSub: 'Look, remember, paint!',
-  copy: 'Remember it', mirror: 'Mirror it', coord: 'Find the spots', frac: 'Paint a part',
   look: 'Look closely!', now: 'Now paint it!',
   doMirror: 'Paint the other half like a mirror.', doMirror2: 'Paint the other corners like a mirror.',
-  doCoord: 'Paint each square on the list.', doFrac: 'Paint this part of the shape.',
+  doCoord: 'Paint each square on the list.', doCoordM: 'Remember the list, then paint the squares.',
+  doCount: 'Paint this many of each.', doFrac: 'Paint each part of the shape.',
   peek: 'Peek',
   failTitle: 'Not quite this time',
   wrong: 'Wrong color or shape', miss: 'Missed', extra: 'Not in the picture',
   bar: 'Get to the flag to pass.',
-  fracWhy: 'Count the squares again.',
+  countWhy: 'Count the squares again.',
   starPass: 'Passed', starAll: 'Every square right', starPeek: 'No peeking',
+  sRight: 'right', sBest: 'best', sStars: 'stars',
 };
 function artW2Preview(loc, play) {
   try {
@@ -738,57 +737,69 @@ function artW2Preview(loc, play) {
 try { if (typeof location != 'undefined' && artW2Preview(location, typeof PLAY != 'undefined' && PLAY.on)) ART_W2 = true; } catch (e) {}
 const achW = k => (ART_W2 ? ART_W2T[k] : '');
 
-/* ---- help levels (0 No help ... 3 Most help): vt the look's length (times), pk peeks, bar the pass line (share) ---- */
-const ACH_AS = [{ vt: 1, pk: 0, bar: .85 }, { vt: 1.2, pk: 1, bar: .85 }, { vt: 1.45, pk: 1, bar: .8 }, { vt: 1.8, pk: 2, bar: .75 }];
-const ACH_MAX = .6; // in a scored area no stamp covers more than this share (so painting all one stamp never passes)
+/* ---- help levels (0 No help ... 3 Most help): pk peeks, bar the pass line (share; count and frac need it exact), lab the steps of
+   edge labels given back ---- */
+const ACH_AS = [{ pk: 0, bar: .85, lab: 0 }, { pk: 1, bar: .85, lab: 0 }, { pk: 1, bar: .8, lab: 1 }, { pk: 2, bar: .75, lab: 2 }];
+const ACH_MAX = .7; // in a scored picture no stamp covers more than this share, under every pass bar (so painting all one stamp never passes)
+const ACH_PEEK = 1500; // a peek shows the help for this long (ms)
 const achGvOf = g => { g = g == null ? 0 : +g; return g <= 0 ? 0 : g <= 2 ? 1 : g == 3 ? 2 : 3; };
 const achAsBase = g => { g = g == null ? 0 : +g; return g <= 2 ? 3 : g == 3 ? 1 : 0; };
 
-/* ---- the levels: per grade band, 12 rows. k kind; w, h the board; n squares painted (copy, coord: the picture; mirror: the
-   given half or corner; frac: the shape); ch blobs; nc stamps; v the look (s, copy); tw twin stamps (the same colour, another
-   shape); fr the parts of the shape (frac: [num, den]); sh shapes on the stamps (Pre-K to 2nd) ---- */
+/* ---- the levels, 12 per grade band: k kind; w, h the board; n squares (the picture, the squares to paint, or the shape); ch blobs;
+   nc stamps; tw twins (a colour again, another shape); ax 'h' a mirror top to bottom; m a look (ACH_VT); ct counts, fr fractions
+   (the last part is the rest of the shape); lab edge labels (2 every other line, 3 the ends); xy (x, y) names. Levels without a
+   look first (fixed difficulty); the looks after them are set harder still. ---- */
 const ACH_LV = [
-  [ // gv 0: Pre-K and K (3 wide, every square 96 px or more, pictures only)
-    { k: 'mirror', w: 3, h: 3, n: 2, ch: 2, nc: 2 }, { k: 'copy', w: 3, h: 3, n: 3, ch: 2, nc: 2, v: 4 },
-    { k: 'copy', w: 3, h: 3, n: 4, ch: 2, nc: 2, v: 3.5 }, { k: 'copy', w: 3, h: 3, n: 4, ch: 3, nc: 3, v: 3 },
-    { k: 'copy', w: 3, h: 3, n: 5, ch: 3, nc: 3, v: 3.5, tw: 1 }, { k: 'copy', w: 3, h: 4, n: 5, ch: 3, nc: 3, v: 3.5, tw: 1 },
-    { k: 'copy', w: 3, h: 4, n: 6, ch: 3, nc: 3, v: 3.5, tw: 1 }, { k: 'copy', w: 3, h: 4, n: 6, ch: 4, nc: 3, v: 4.5, tw: 1 },
-    { k: 'copy', w: 3, h: 4, n: 6, ch: 4, nc: 4, v: 4, tw: 1 }, { k: 'copy', w: 3, h: 4, n: 7, ch: 4, nc: 4, v: 4, tw: 1 },
-    { k: 'copy', w: 3, h: 4, n: 7, ch: 5, nc: 4, v: 4, tw: 1 }, { k: 'copy', w: 3, h: 4, n: 7, ch: 5, nc: 4, v: 5, tw: 2 },
+  [ // gv 0: Pre-K and K (3 wide, every square 96 px or more, pictures only, taps only; mirrors top to bottom, like a pond)
+    { k: 'count', w: 3, h: 3, n: 5, ct: [2] }, { k: 'mirror', ax: 'h', w: 3, h: 4, n: 4, ch: 3, nc: 3 },
+    { k: 'copy', w: 3, h: 3, n: 3, ch: 2, nc: 2, m: 1 }, { k: 'count', w: 3, h: 3, n: 8, ct: [3, 2], m: 1 },
+    { k: 'mirror', ax: 'h', w: 3, h: 4, n: 4, ch: 2, nc: 2, m: 1 }, { k: 'copy', w: 3, h: 3, n: 4, ch: 3, nc: 3, m: 1 },
+    { k: 'copy', w: 3, h: 4, n: 5, ch: 3, nc: 3, tw: 1, m: 1 }, { k: 'count', w: 3, h: 4, n: 11, ct: [4, 3, 2], m: 1 },
+    { k: 'mirror', ax: 'h', w: 3, h: 4, n: 5, ch: 3, nc: 3, m: 1 }, { k: 'copy', w: 3, h: 4, n: 6, ch: 4, nc: 4, tw: 1, m: 1 },
+    { k: 'copy', w: 3, h: 4, n: 7, ch: 4, nc: 4, tw: 1, m: 1 }, { k: 'copy', w: 3, h: 4, n: 7, ch: 5, nc: 4, tw: 2, m: 1 },
   ],
   [ // gv 1: 1st and 2nd
-    { k: 'mirror', w: 4, h: 4, n: 4, ch: 2, nc: 2 }, { k: 'copy', w: 4, h: 4, n: 5, ch: 4, nc: 3, v: 5 },
-    { k: 'mirror', w: 4, h: 5, n: 6, ch: 4, nc: 4, v: 4.5, tw: 2 }, { k: 'copy', w: 4, h: 4, n: 6, ch: 4, nc: 3, v: 4.5, tw: 1 },
-    { k: 'copy', w: 4, h: 5, n: 7, ch: 4, nc: 4, v: 4.5, tw: 2 }, { k: 'mirror', w: 6, h: 4, n: 6, ch: 5, nc: 4, v: 4.5, tw: 2 },
-    { k: 'copy', w: 5, h: 5, n: 10, ch: 4, nc: 4, v: 4.5, tw: 2 }, { k: 'mirror', w: 6, h: 4, n: 8, ch: 6, nc: 4, v: 4.5, tw: 2 },
-    { k: 'mirror', w: 6, h: 4, n: 8, ch: 6, nc: 4, v: 4, tw: 2 }, { k: 'copy', w: 6, h: 6, n: 10, ch: 4, nc: 4, v: 4, tw: 2 },
-    { k: 'copy', w: 6, h: 6, n: 11, ch: 4, nc: 4, v: 4, tw: 2 }, { k: 'mirror', w: 6, h: 4, n: 8, ch: 6, nc: 4, v: 3.5, tw: 2 },
+    { k: 'count', w: 4, h: 4, n: 8, ct: [3, 2] }, { k: 'mirror', w: 4, h: 4, n: 4, ch: 2, nc: 2 },
+    { k: 'copy', w: 4, h: 4, n: 5, ch: 3, nc: 3, m: 1 }, { k: 'count', w: 4, h: 4, n: 12, ct: [5, 4], m: 1 },
+    { k: 'mirror', w: 4, h: 4, n: 5, ch: 3, nc: 3, m: 1 }, { k: 'copy', w: 4, h: 4, n: 6, ch: 4, nc: 3, tw: 1, m: 1 },
+    { k: 'copy', w: 4, h: 5, n: 7, ch: 4, nc: 4, tw: 2, m: 1 }, { k: 'mirror', w: 6, h: 4, n: 6, ch: 4, nc: 4, tw: 2, m: 1 },
+    { k: 'count', w: 4, h: 4, n: 15, ct: [6, 4, 3], m: 1 }, { k: 'copy', w: 5, h: 5, n: 8, ch: 4, nc: 4, tw: 2, m: 1 },
+    { k: 'mirror', w: 6, h: 4, n: 8, ch: 5, nc: 4, tw: 2, m: 1 }, { k: 'copy', w: 6, h: 5, n: 11, ch: 5, nc: 4, tw: 2, m: 1 },
   ],
-  [ // gv 2: 3rd (squares only; B3 coordinates, labels thinning out; a fraction of a shape)
-    { k: 'frac', w: 5, h: 5, n: 8, fr: [[1, 2]] }, { k: 'coord', w: 5, h: 5, n: 5, ch: 2, nc: 2, lab: 2 },
-    { k: 'frac', w: 5, h: 5, n: 12, fr: [[2, 3], [1, 4]] }, { k: 'coord', w: 5, h: 5, n: 7, ch: 2, nc: 2, lab: 3 },
-    { k: 'copy', w: 6, h: 5, n: 8, ch: 5, nc: 2, v: 4.5 }, { k: 'copy', w: 6, h: 5, n: 9, ch: 5, nc: 3, v: 4.5 },
-    { k: 'coord', w: 5, h: 5, n: 9, ch: 5, nc: 5, lab: 3 }, { k: 'mirror', w: 6, h: 6, n: 8, ch: 5, nc: 5, v: 4 },
-    { k: 'copy', w: 6, h: 5, n: 9, ch: 5, nc: 4, v: 4 }, { k: 'copy', w: 6, h: 5, n: 10, ch: 5, nc: 4, v: 4 },
-    { k: 'mirror', w: 6, h: 6, n: 8, ch: 5, nc: 5, v: 3.5 }, { k: 'mirror', w: 6, h: 6, n: 8, ch: 5, nc: 5, v: 3 },
+  [ // gv 2: 3rd (squares only; B3 names, labels thinning out; fractions of a shape)
+    { k: 'frac', w: 5, h: 5, n: 8, fr: [[1, 2]] }, { k: 'frac', w: 5, h: 5, n: 12, fr: [[1, 4], [1, 2]] },
+    { k: 'coord', w: 5, h: 5, n: 6, ch: 3, nc: 3, lab: 3 }, { k: 'coord', w: 5, h: 5, n: 4, ch: 3, nc: 3, lab: 2, m: 1 },
+    { k: 'mirror', w: 6, h: 6, n: 8, ch: 4, nc: 4, m: 1 }, { k: 'copy', w: 6, h: 5, n: 9, ch: 5, nc: 4, m: 1 },
+    { k: 'coord', w: 5, h: 5, n: 5, ch: 3, nc: 3, lab: 3, m: 1 }, { k: 'mirror', w: 6, h: 6, n: 9, ch: 5, nc: 5, m: 1 },
+    { k: 'copy', w: 6, h: 6, n: 11, ch: 6, nc: 5, m: 1 }, { k: 'coord', w: 6, h: 6, n: 6, ch: 3, nc: 3, lab: 3, m: 1 },
+    { k: 'mirror', w: 6, h: 6, n: 12, ch: 6, nc: 5, m: 1 }, { k: 'copy', w: 6, h: 6, n: 12, ch: 7, nc: 6, m: 1 },
   ],
-  [ // gv 3: 4th to 6th ((x, y) coordinates, labels thinning out; fractions in two colours; corners mirrored both ways)
-    { k: 'coord', w: 6, h: 6, n: 5, ch: 2, nc: 2, xy: 1 }, { k: 'frac', w: 6, h: 6, n: 12, fr: [[2, 3]] },
-    { k: 'frac', w: 6, h: 6, n: 12, fr: [[1, 4], [1, 2]] }, { k: 'mirror2', w: 6, h: 6, n: 4, ch: 2, nc: 2 },
-    { k: 'coord', w: 6, h: 6, n: 8, ch: 2, nc: 2, xy: 1 }, { k: 'frac', w: 6, h: 6, n: 15, fr: [[2, 5], [1, 3]] },
-    { k: 'mirror2', w: 6, h: 6, n: 7, ch: 4, nc: 3, v: 3.5 }, { k: 'copy', w: 6, h: 6, n: 9, ch: 3, nc: 3, v: 3.5 },
-    { k: 'coord', w: 6, h: 6, n: 10, ch: 5, nc: 5, xy: 1, lab: 2 }, { k: 'mirror2', w: 6, h: 6, n: 7, ch: 4, nc: 3, v: 3 },
-    { k: 'mirror2', w: 6, h: 6, n: 7, ch: 5, nc: 3, v: 3 }, { k: 'copy', w: 6, h: 6, n: 9, ch: 3, nc: 3, v: 3 },
+  [ // gv 3: 4th to 6th ((x, y) names from the bottom left, labels thinning out; fractions in two parts and three; both mirrors)
+    { k: 'frac', w: 6, h: 6, n: 12, fr: [[2, 3]] }, { k: 'frac', w: 6, h: 6, n: 12, fr: [[1, 3], [1, 2]] },
+    { k: 'coord', w: 6, h: 6, n: 5, ch: 3, nc: 3, xy: 1, lab: 2 }, { k: 'coord', w: 6, h: 6, n: 5, ch: 3, nc: 3, xy: 1, lab: 3 },
+    { k: 'mirror2', w: 6, h: 6, n: 7, ch: 5, nc: 4, m: 1 }, { k: 'copy', w: 6, h: 6, n: 12, ch: 6, nc: 5, m: 1 },
+    { k: 'coord', w: 6, h: 6, n: 5, ch: 3, nc: 3, xy: 1, lab: 2, m: 1 }, { k: 'mirror2', w: 6, h: 6, n: 8, ch: 7, nc: 5, m: 1 },
+    { k: 'coord', w: 6, h: 6, n: 6, ch: 3, nc: 3, xy: 1, lab: 3, m: 1 }, { k: 'mirror2', w: 6, h: 6, n: 9, ch: 8, nc: 6, m: 1 },
+    { k: 'copy', w: 6, h: 6, n: 14, ch: 7, nc: 6, m: 1 }, { k: 'copy', w: 6, h: 6, n: 15, ch: 8, nc: 6, m: 1 },
   ],
 ];
 const ACH_N = 12;
+/* the look (s): [grade band][help level][level], 0 without one. tools/art-bots.js --calib (young-child bot, 2000 seeds a level):
+   near a line from about 95% to 55% for Pre-K to 2nd at Most help (3rd Little 88 to 48, 4th-6th none 85 to 42), each level at
+   least 2 points under the one before where a look allows. */
+const ACH_VT = [[[0,0,2.2,2.8,2.1,3.8,6,5.6,3.3,8.5,7.6,11.8],[0,0,2.5,3.1,2.4,4.1,6,5.6,3.3,8.5,7.6,12.2],[0,0,2.5,3.2,2.4,4.1,6,6.9,3.3,8.5,9.6,15],[0,0,2.8,3.5,2.5,4.1,7.4,8.8,3.9,9.9,9.9,15.2]],[[0,0,3.4,3,2.9,7.4,8.6,7.5,4.7,7.7,7.8,10.6],[0,0,3.4,3,2.9,7.4,8.6,7.5,4.7,7.7,8,10.6],[0,0,3.4,3.5,2.9,7.4,10,7.5,6.1,8.2,8.6,10.6],[0,0,4,3.9,3.3,8.4,10,8.5,7.1,8.2,8.8,12.7]],[[0,0,0,3,2.6,3.6,4.3,3.4,5,5.7,4.6,6.3],[0,0,0,4.6,4,5.4,6.4,5.2,7.5,8.8,7.1,8.9],[0,0,0,5.6,4.6,5.5,6.1,5.4,7,8.1,6.6,8.2],[0,0,0,4.7,3.7,5.1,6.1,4.9,7,8.5,6.1,7.9]],[[0,0,0,0,2.1,4.8,3.5,3.2,5,4.1,4.8,6.1],[0,0,0,0,2.8,6.3,5.6,4.3,7.2,5.2,6.3,7.7],[0,0,0,0,3,5.8,5.7,4.5,7,5.5,6.7,7.8],[0,0,0,0,2.9,5.2,5.4,4,7.1,5,6.3,7.6]]];
 const ACH_COL = ['r', 'b', 'y', 'g', 'v', 'o']; // art roles (--a-r ...)
+const ACH_CN = ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'];
 const ACH_SH = ['sq', 'ci', 'tr', 'st'];
+const ACH_SN = { sq: 'square', ci: 'circle', tr: 'triangle', st: 'star' };
 
 // the rules of a level for a help level: the row, the look, peeks and the bar
 function achLevel(gv, lv, as) {
   const R = ACH_LV[gv][lv], A = ACH_AS[as];
-  return Object.assign({}, R, { gv, lv, as, view: (R.v || 0) * A.vt, pk: A.pk, bar: R.k == 'frac' ? 1 : A.bar });
+  // peeks: one on a level with a look at every help level (it costs a star); the help level's on count, frac, coord without one
+  // (the squares numbered or named); none on a mirror without one. A list to remember gets labels back with help.
+  return Object.assign({}, R, { gv, lv, as, view: R.m ? ACH_VT[gv][as][lv] : 0, pk: R.m ? 1 : /^mirror/.test(R.k) ? 0 : A.pk, bar: R.k == 'frac' || R.k == 'count' ? 1 : A.bar,
+    lab: R.lab ? Math.max(1, R.lab - (R.m ? A.lab : 0)) : 0 });
 }
 
 // blobs of the given sizes grown on the allowed squares (4-neighbours); null when they do not fit
@@ -810,17 +821,18 @@ function achBlobs(w, h, ok, sizes, r) {
 }
 // n split into k sizes (each at least 1, as even as the dice allow)
 function achSizes(n, k, r) { const s = Array(k).fill(1); for (let i = k; i < n; i++) s[Math.floor(r() * k)]++; return s; }
+const achGcd = (a, b) => (b ? achGcd(b, a % b) : a);
 
-// a level's board for a seed: T the answer (0 blank, else a stamp 1..), giv the squares shown and fixed, scope the scored squares,
-// pal the stamps [{c, s}], chips (coord: [i, v]), parts (frac: [{v, c}]), reg (frac: the shape)
+// a level's board for a seed: T the answer (stamps 1..), giv given squares, scope scored squares, pal [{c, s}], chips (coord [i, v]),
+// parts (count, frac [{v, c, a, d}], the last the rest), reg (the shape)
 function achGen(gv, lv, seed, as) {
   const L = achLevel(gv, lv, as == null ? 3 : as), { w, h } = L, N = w * h;
   const r = rng(((seed | 0) * 7919 + gv * 1009 + lv * 131 + 17) % 2147483646 + 1);
-  const young = gv <= 1, tw = L.tw || 0;
+  const young = gv <= 1, tw = L.tw || 0, shape = L.k == 'frac' || L.k == 'count';
   for (let tries = 0; tries < 400; tries++) {
     // the stamps: distinct colours; the young get shapes, and twins share a colour with an earlier stamp
     const cols = ACH_COL.slice().sort(() => r() - .5), shs = ACH_SH.slice().sort(() => r() - .5), pal = [];
-    const nc = L.k == 'frac' ? L.fr.length : L.nc;
+    const nc = shape ? (L.fr || L.ct).length + 1 : L.nc;
     for (let i = 0; i < nc - tw; i++) pal.push({ c: cols[i], s: young ? shs[i % shs.length] : 'sq' });
     for (let i = 0; i < tw; i++) { const b = pal[i]; pal.push({ c: b.c, s: ACH_SH.find(s => s != b.s && !pal.some(p => p.c == b.c && p.s == s)) }); }
     const T = new Int8Array(N), giv = new Int8Array(N);
@@ -830,6 +842,11 @@ function achGen(gv, lv, seed, as) {
       const g = achBlobs(w, h, () => true, achSizes(L.n, L.ch, r), r); if (!g) continue;
       T.set(colour(g, L.ch)); for (let i = 0; i < N; i++) scope.push(i);
       if (L.k == 'coord') { chips = []; for (let i = 0; i < N; i++) if (T[i]) chips.push([i, T[i]]); chips.sort((a, b) => a[1] - b[1] || a[0] - b[0]); }
+    } else if (L.k == 'mirror' && L.ax == 'h') { // Pre-K and K: the top half given, the bottom half its mirror (like a pond)
+      const hh = h / 2; axis = 'h';
+      const g = achBlobs(w, h, i => i < hh * w, achSizes(L.n, L.ch, r), r); if (!g) continue;
+      const c = colour(g, L.ch);
+      for (let i = 0; i < N; i++) { const x = i % w, y = (i / w) | 0; if (y < hh) { T[i] = c[i]; giv[i] = 1; } else { T[i] = c[(h - 1 - y) * w + x]; scope.push(i); } }
     } else if (L.k == 'mirror') {
       const hw = Math.floor(w / 2), odd = w % 2, inL = i => i % w < hw + odd; axis = 'v';
       const g = achBlobs(w, h, inL, achSizes(L.n + (odd ? Math.ceil(h / 3) : 0), L.ch, r), r); if (!g) continue;
@@ -841,30 +858,35 @@ function achGen(gv, lv, seed, as) {
       const g = achBlobs(w, h, i => i % w < hw && i < hh * w, achSizes(L.n, L.ch, r), r); if (!g) continue;
       const c = colour(g, L.ch);
       for (let i = 0; i < N; i++) { let x = i % w, y = (i / w) | 0; const q = x < hw && y < hh; if (x >= hw) x = w - 1 - x; if (y >= hh) y = h - 1 - y; T[i] = c[y * w + x]; if (q) giv[i] = 1; else scope.push(i); }
-    } else { // frac: a shape of n squares in one piece, parts of it
+    } else { // count, frac: a shape of n squares in one piece; parts of it, the last the rest
       const g = achBlobs(w, h, () => true, [L.n], r); if (!g) continue;
       reg = []; for (let i = 0; i < N; i++) if (g[i]) reg.push(i);
-      // a shape that is not a plain line: at least 2 rows and 2 columns, and no square hanging by a corner alone
+      // a shape, not a line: at least 3 rows and 3 columns
       const xs = new Set(reg.map(i => i % w)), ys = new Set(reg.map(i => (i / w) | 0)); if (xs.size < 3 || ys.size < 3) continue;
-      parts = L.fr.map(([a, d], j) => ({ v: j + 1, a, d, c: L.n * a / d }));
-      if (parts.some(p => p.c % 1)) return null; // (a table error: the test catches it)
+      if (L.k == 'frac') {
+        parts = L.fr.map(([a, d], j) => ({ v: j + 1, a, d, c: L.n * a / d }));
+        // the rest as a fraction in its lowest terms
+        let ra = 1, rd = 1; for (const p of parts) { ra = ra * p.d - p.a * rd; rd *= p.d; const q = achGcd(ra, rd); ra /= q; rd /= q; }
+        parts.push({ v: parts.length + 1, a: ra, d: rd, c: L.n * ra / rd, rest: 1 });
+      } else { parts = L.ct.map((c, j) => ({ v: j + 1, c })); parts.push({ v: parts.length + 1, c: L.n - L.ct.reduce((a, b) => a + b, 0), rest: 1 }); }
+      if (parts.some(p => p.c % 1 || p.c < 1)) return null; // (a table error: the test catches it)
       let k = 0; for (const p of parts) for (let m = 0; m < p.c; m++) T[reg[k++]] = p.v;
       scope = reg.slice();
     }
     // nobody passes by painting every square one stamp
-    if (L.k != 'frac' && pal.some((p, j) => scope.filter(i => T[i] == j + 1).length > scope.length * ACH_MAX)) continue;
-    if (L.k != 'frac' && new Set(scope.map(i => T[i]).filter(Boolean)).size < Math.min(2, nc)) continue;
+    if (!shape && pal.some((p, j) => scope.filter(i => T[i] == j + 1).length > scope.length * ACH_MAX)) continue;
+    if (!shape && new Set(scope.map(i => T[i]).filter(Boolean)).size < Math.min(2, nc)) continue;
     return Object.assign(L, { seed, T, giv, scope, pal, chips, parts, reg, axis });
   }
   return null;
 }
 
-// a painting P (Int8Array, stamps as T) scored: s the share right, e (frac) the count off, m {square: 'wrong' | 'miss' | 'extra'}
+// a painting P scored: s the share right, pass, m {square: 'wrong' | 'miss' | 'extra'} and n their counts; cnt, e (count, frac)
 function achScore(L, P) {
-  if (L.k == 'frac') {
+  if (L.parts) {
     const cnt = {}; for (const i of L.scope) if (P[i]) cnt[P[i]] = (cnt[P[i]] || 0) + 1;
     let e = 0; for (const p of L.parts) e += Math.abs((cnt[p.v] || 0) - p.c);
-    return { s: Math.max(0, 1 - e / L.n), e, cnt, m: {}, pass: e == 0 };
+    return { s: Math.max(0, 1 - e / L.n), e, cnt, m: {}, n: {}, pass: e == 0 };
   }
   let u = 0, ok = 0; const m = {}, n = { wrong: 0, miss: 0, extra: 0 };
   for (const i of L.scope) { const t = L.T[i], p = P[i] || 0; if (!t && !p) continue; u++; if (t == p) ok++; else { const k = !p ? 'miss' : !t ? 'extra' : 'wrong'; m[i] = k; n[k]++; } }
@@ -912,7 +934,8 @@ function achStampSvg(p, x = 0, y = 0, o = {}) {
     p.s == 'st' ? `<path d="${achStar(5, 5.4, 4.6, 2)}" ${f}/>` : `<rect x=".7" y=".7" width="8.6" height="8.6" rx="1.4" ${f}/>`;
   return `<g${t}>${body}<ellipse cx="3.6" cy="3.3" rx="1.3" ry=".8" fill="var(--a-w)" opacity=".45"/></g>`;
 }
-// a board as one picture: P the stamps to draw, marks {i: kind}, giv drawn faded, reg outlined (frac)
+const achStampSvgBox = p => `<svg class="art ach-hs" viewBox="0 0 10 10" aria-hidden="true" focusable="false">${achStampSvg(p)}</svg>`;
+// a board as one picture: P the stamps to draw, marks {i: kind}, giv drawn faded, reg outlined (count, frac)
 function achBoardSvg(L, P, o = {}) {
   const { w, h } = L; let s = `<rect x="0" y="0" width="${w * 10}" height="${h * 10}" rx="1.5" fill="var(--a-m1)"/>`;
   for (let i = 0; i < w * h; i++) { const x = (i % w) * 10, y = ((i / w) | 0) * 10, inR = !L.reg || L.reg.includes(i);
@@ -924,7 +947,7 @@ function achBoardSvg(L, P, o = {}) {
   for (const i in (o.marks || {})) s += achMark(o.marks[i], (i % w) * 10, ((i / w) | 0) * 10, L.pal[L.T[i] - 1]);
   return `<svg class="art ach-bsv" viewBox="-1.5 -1.5 ${w * 10 + 3} ${h * 10 + 3}" aria-hidden="true" focusable="false">${s}</svg>`;
 }
-// the outline of the frac shape: the edges between a square in it and one outside
+// the outline of a shape: the edges between a square in it and one outside
 function achRegPath(L) {
   const { w, h } = L, inR = (x, y) => x >= 0 && y >= 0 && x < w && y < h && L.reg.includes(y * w + x); let d = '';
   for (const i of L.reg) { const x = i % w, y = (i / w) | 0, X = x * 10, Y = y * 10;
@@ -939,12 +962,14 @@ function achMark(k, x, y, p) {
   return `<g ${t}><circle cx="5" cy="5" r="4.2" fill="none" stroke="var(--a-w)" stroke-width="2.2"/><circle cx="5" cy="5" r="4.2" fill="none" stroke="var(--a-k)" stroke-width="1"/><path d="M2 8L8 2" stroke="var(--a-k)" stroke-width="1"/></g>`;
 }
 const achMarkIco = k => `<svg class="art ach-mki" viewBox="-.5 -.5 11 11" aria-hidden="true" focusable="false"><rect x=".3" y=".3" width="9.4" height="9.4" rx="1" fill="var(--a-w)" stroke="var(--a-e)" stroke-width=".3"/>${k == 'wrong' ? achStampSvg({ c: 'e', s: 'sq' }) : ''}${achMark(k, 0, 0, { c: 'e', s: 'sq' })}</svg>`;
-// a level's kind as a picture (the path's tiles, the task bar)
-function achKindPic(k) {
-  const a = '<svg class="art ach-kp" viewBox="0 0 40 40" aria-hidden="true" focusable="false">', R = (x, y, c) => `<rect x="${x}" y="${y}" width="9" height="9" rx="2" fill="var(--a-${c})" stroke="var(--a-${c}2)" stroke-width="1"/>`;
+// a level's kind as a picture (the path's tiles, the task bar, the mode button)
+function achKindPic(k, cls = 'ach-kp') {
+  const a = `<svg class="art ${cls}" viewBox="0 0 40 40" aria-hidden="true" focusable="false">`, R = (x, y, c) => `<rect x="${x}" y="${y}" width="9" height="9" rx="2" fill="var(--a-${c})" stroke="var(--a-${c}2)" stroke-width="1"/>`;
   if (k == 'copy') return a + '<path d="M3 20Q20 4 37 20Q20 36 3 20Z" fill="var(--a-w)" stroke="var(--a-k)" stroke-width="2"/><circle cx="20" cy="20" r="7" fill="var(--a-b)"/><circle cx="20" cy="20" r="3.2" fill="var(--a-k)"/><circle cx="17.6" cy="17.4" r="1.8" fill="var(--a-w)"/></svg>';
   if (k == 'mirror' || k == 'mirror2') return a + R(6, 8, 'r') + R(6, 21, 'y') + R(25, 8, 'r') + R(25, 21, 'y') + '<path d="M20 2V38" stroke="var(--a-k)" stroke-width="2" stroke-dasharray="4 3"/>' + (k == 'mirror2' ? '<path d="M2 20H38" stroke="var(--a-k)" stroke-width="2" stroke-dasharray="4 3"/>' : '') + '</svg>';
   if (k == 'coord') return a + '<path d="M6 4V34H36" fill="none" stroke="var(--a-k)" stroke-width="2.4" stroke-linecap="round"/><path d="M6 20H24V34M6 12H32" fill="none" stroke="var(--a-e)" stroke-width="1.4" stroke-dasharray="2 2"/>' + R(19.5, 15.5, 'g') + '</svg>';
+  if (k == 'count') return a + R(4, 6, 'o') + R(15.5, 6, 'o') + R(27, 6, 'o') + R(4, 25, 'b') + R(15.5, 25, 'b') + '</svg>';
+  if (k == 'play') return a + '<rect x="3" y="3" width="34" height="34" rx="5" fill="var(--a-w)" stroke="var(--a-k)" stroke-width="2"/>' + R(7, 7, 'r') + R(19, 7, 'b') + R(7, 19, 'y') + '<path d="M22 22h12v12H22Z" fill="none" stroke="var(--a-k)" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M26 28.5l2.3 2.3L33 25" fill="none" stroke="var(--a-g2)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   return a + '<circle cx="20" cy="20" r="15" fill="var(--a-w)" stroke="var(--a-k)" stroke-width="2"/><path d="M20 20V5A15 15 0 1 1 5 20Z" fill="var(--a-v)" stroke="var(--a-k)" stroke-width="2" stroke-linejoin="round"/></svg>';
 }
 // a pie of a/d (the frac task and its why)
@@ -954,6 +979,9 @@ const achPie = (a, d, c, cls = 'ach-pie') => { let s = `<svg class="art ${cls}" 
   return s + '</svg>'; };
 // a square's name: B3 (3rd: rows from the top) or (x, y) (4th to 6th: from the bottom left); the board's edges show the same
 const achName = (L, i) => { const x = i % L.w, y = (i / L.w) | 0; return L.xy ? `(${x + 1}, ${L.h - y})` : String.fromCharCode(65 + x) + (y + 1); };
+// an edge label shown (lab 2: every other line, the first and last always; lab 3: the first and last only)
+const achLabOn = (L, j, n) => !(L.lab > 1) || j == 0 || j == n - 1 || (L.lab == 2 && j % 2 == 0);
+const achStampName = p => (ACH_CN[ACH_COL.indexOf(p.c)] || 'Paint') + (p.s != 'sq' || p.tw ? ' ' + ACH_SN[p.s] : '');
 
 /* ---- the screens ---- */
 const ACH = { st: null, tm: [] };
@@ -961,28 +989,25 @@ ACH.gv = () => achGvOf(S.grade);
 ACH.clear = () => { for (const t of ACH.tm) clearTimeout(t); ACH.tm = []; };
 ACH.later = (f, ms) => ACH.tm.push(setTimeout(f, ms));
 ACH.say = k => { const t = achW(k); if (t && S.voice && typeof say == 'function') say(t); };
-// the Challenge card at the top of the Pictures page ("Challenge" is Block Builder's word already)
-ACH.card = () => {
-  const gv = ACH.gv(), n = achStars(gv);
-  return `<button class="btn game art-new aa-new ach-card" id="achgo" aria-label="Challenge, ${n} of ${ACH_N * 3} stars">${achKindPic('copy')}<span class="gi"><span class="gt">Challenge</span>` +
-    `<span class="small ach-cs">${ico('star', 18, 'ic-star')}<b>${n}</b>/${ACH_N * 3}${achW('cardSub') ? ' ' + esc(achW('cardSub')) : ''}</span></span>${ico('play', 28)}</button>`;
-};
-ACH.wire = () => { const b = $('#achgo'); if (b) b.onclick = () => { if (ptLeft() <= 0) { SFX.wrong(); fbSay(ptWhyNot(), 'warn long', 3000); return; } SFX.whoosh(); ACH.menu(); }; };
-// the path of 12 levels
-ACH.menu = () => {
-  ACH.clear(); gtStop();
-  const gv = ACH.gv(), rec = achRec(gv);
-  const tile = lv => { const R = ACH_LV[gv][lv], ok = achOpen(gv, lv), b = rec.s[lv], n = achBitsN(b), nx = ok && !b;
-    return `<button class="btn ach-lv${ok ? '' : ' lock'}${nx ? ' nx' : ''}" data-lv="${lv}" aria-label="Level ${lv + 1}${ok ? ', ' + n + ' of 3 stars' : ', locked'}">` +
+const achTaskK = L => (L.k == 'mirror2' ? 'doMirror2' : L.k == 'mirror' ? 'doMirror' : L.k == 'coord' ? (L.view > 0 ? 'doCoordM' : 'doCoord') : L.k == 'count' ? 'doCount' : L.k == 'frac' ? 'doFrac' : 'now');
+// the Challenge mode's page in the Art menu (AART.menuHTML 'play'): how it goes in pictures, then the path of 12 levels
+ACH.pathHTML = () => {
+  const gv = ACH.gv(), rec = achRec(gv), n = achStars(gv);
+  const tile = lv => { const R = ACH_LV[gv][lv], ok = achOpen(gv, lv), b = rec.s[lv], k = achBitsN(b), nx = ok && !b;
+    return `<button class="btn ach-lv${ok ? '' : ' lock'}${nx ? ' nx' : ''}" data-lv="${lv}" aria-label="Level ${lv + 1}${ok ? ', ' + k + ' of 3 stars' : ', locked'}">` +
       `<span class="ach-ln">${lv + 1}</span>${ok ? achKindPic(R.k) : ico('lock', 30)}` +
-      (ok ? `<span class="ach-ls">${UI.stars(n, 3, 18)}</span>` + (rec.b[lv] ? `<span class="ach-lb">${rec.b[lv]}%</span>` : '') : '') + '</button>'; };
-  const how = `<div class="ach-how" aria-hidden="true">${achKindPic('copy')}${ico('arrow-right', 22)}<span class="ach-hc">${achStampSvgBox({ c: 'r', s: 'ci' })}${achStampSvgBox({ c: 'b', s: 'sq' })}</span>${ico('arrow-right', 22)}${ico('check-circle', 30)}${ico('arrow-right', 22)}${ico('star', 30, 'ic-star')}</div>`;
-  view(`${GH.top('art', { sub: 'Challenge' })}<div class="scroll ach-menu g${gv}">${how}<div class="ach-path">${Array.from({ length: ACH_N }, (_, i) => tile(i)).join('')}</div></div>`);
-  $('#back').onclick = () => colorMenu('packs');
+      (ok ? `<span class="ach-ls">${UI.stars(k, 3, 18)}</span>` + (rec.b[lv] ? `<span class="ach-lb">${rec.b[lv]}%</span>` : '') : '') + '</button>'; };
+  const how = `<div class="ach-how" aria-hidden="true">${achKindPic('copy')}${ico('arrow-right', 22)}<span class="ach-hc">${achStampSvgBox({ c: 'r', s: gv <= 1 ? 'ci' : 'sq' })}${achStampSvgBox({ c: 'b', s: 'sq' })}</span>${ico('arrow-right', 22)}${ico('check-circle', 30)}${ico('arrow-right', 22)}${ico('star', 30, 'ic-star')}</div>`;
+  return `<section class="aa-sec ach-menu g${gv}" id="aa-play"><div class="ach-top">${how}<span class="ach-tot" role="img" aria-label="${n} of ${ACH_N * 3} stars">${ico('star', 26, 'ic-star')}<b>${n}</b><span>/${ACH_N * 3}</span></span></div>` +
+    `<div class="ach-path">${Array.from({ length: ACH_N }, (_, i) => tile(i)).join('')}</div></section>`;
+};
+// after colorMenu draws the Challenge page (70-art.js): the level buttons
+ACH.wire = () => {
+  const gv = ACH.gv();
   for (const b of $$('.ach-lv')) b.onclick = () => { const lv = +b.dataset.lv; if (!achOpen(gv, lv)) { SFX.wrong(); anim(b, 'sad'); return; } if (ptLeft() <= 0) { SFX.wrong(); fbSay(ptWhyNot(), 'warn long', 3000); return; } SFX.whoosh(); ACH.start(lv); };
   const nx = $('.ach-lv.nx'); if (nx && nx.scrollIntoView && nx.dataset.lv > 5) nx.scrollIntoView({ block: 'center' });
 };
-const achStampSvgBox = p => `<svg class="art ach-hs" viewBox="0 0 10 10" aria-hidden="true" focusable="false">${achStampSvg(p)}</svg>`;
+ACH.menu = () => { ACH.clear(); gtStop(); ACH.st = null; colorMenu('play'); };
 // a level: o.seed (tests and screenshots), o.as (a help level, else Auto's)
 ACH.start = (lv, o = {}) => {
   ACH.clear(); document.querySelectorAll('.gh-ovl').forEach(e => e.remove());
@@ -990,20 +1015,21 @@ ACH.start = (lv, o = {}) => {
   const L = achGen(gv, lv, seed, as); if (!L) { ACH.menu(); return; }
   const st = ACH.st = { L, P: new Int8Array(L.w * L.h), cur: 1, peeks: 0, phase: L.view > 0 ? 'show' : 'paint', t0: Date.now() };
   if (!(L.view > 0)) for (let i = 0; i < st.P.length; i++) if (L.giv[i]) st.P[i] = L.T[i];
-  const task = achW(L.view > 0 ? 'look' : L.k == 'mirror2' ? 'doMirror2' : L.k == 'mirror' ? 'doMirror' : L.k == 'coord' ? 'doCoord' : 'doFrac');
+  const task = achW(L.view > 0 ? 'look' : achTaskK(L)), young = gv == 0;
   let side = '';
-  if (L.k == 'coord') side = `<div class="ach-chips">${L.chips.map(([i, v]) => `<button class="btn ach-chip" data-v="${v}" aria-label="${achName(L, i)}">${achStampSvgBox(L.pal[v - 1])}<b>${achName(L, i)}</b></button>`).join('')}</div>`;
-  if (L.k == 'frac') side = `<div class="ach-fr">${L.parts.map(p => `<span class="ach-frc" role="img" aria-label="${p.a} of ${p.d}">${achStampSvgBox(L.pal[p.v - 1])}<span class="ach-frn" aria-hidden="true"><b>${p.a}</b><b>${p.d}</b></span>${achPie(p.a, p.d, L.pal[p.v - 1].c)}</span>`).join('')}</div>`;
-  const cells = Array.from({ length: L.w * L.h }, (_, i) => { const off = L.giv[i] || (L.reg && !L.reg.includes(i));
-    return `<button class="ach-c${L.giv[i] ? ' giv' : ''}${L.reg && !L.reg.includes(i) ? ' out' : ''}" data-i="${i}" aria-label="${achName(L, i)}"${off ? ' disabled' : ''}></button>`; }).join('');
-  const axes = L.k == 'coord' ? `<div class="ach-ax ach-axx" aria-hidden="true">${Array.from({ length: L.w }, (_, x) => `<i>${L.xy ? x + 1 : String.fromCharCode(65 + x)}</i>`).join('')}</div>` +
-    `<div class="ach-ax ach-axy" aria-hidden="true">${Array.from({ length: L.h }, (_, y) => `<i>${L.xy ? L.h - y : y + 1}</i>`).join('')}</div>` : '';
-  const pal = L.pal.map((p, j) => `<button class="btn ach-st${j == 0 ? ' on' : ''}" data-s="${j + 1}" aria-pressed="${j == 0}" aria-label="${esc(['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'][ACH_COL.indexOf(p.c)] || 'Paint')} ${j + 1}">${achStampSvgBox(p)}</button>`).join('');
+  if (L.k == 'coord') side = `<div class="ach-chips${L.view > 0 ? ' mem' : ''}">${L.chips.map(([i, v]) => `<button class="btn ach-chip" data-v="${v}" aria-label="${esc(achStampName(L.pal[v - 1]))} ${achName(L, i)}">${achStampSvgBox(L.pal[v - 1])}<b>${achName(L, i)}</b></button>`).join('')}</div>`;
+  if (L.k == 'frac') side = `<div class="ach-fr">${L.parts.map(p => `<span class="ach-frc" role="img" aria-label="${p.a} / ${p.d}">${achStampSvgBox(L.pal[p.v - 1])}<span class="ach-frn" aria-hidden="true"><b>${p.a}</b><b>${p.d}</b></span>${achPie(p.a, p.d, L.pal[p.v - 1].c)}</span>`).join('')}</div>`;
+  if (L.k == 'count') side = `<div class="ach-fr ach-ct">${L.parts.map(p => `<span class="ach-frc" role="img" aria-label="${p.c} ${esc(achStampName(L.pal[p.v - 1]))}"><span class="ach-dots">${achStampSvgBox(L.pal[p.v - 1]).repeat(p.c)}</span>${young ? '' : `<b class="ach-cn" aria-hidden="true">${p.c}</b>`}</span>`).join('')}</div>`;
+  const cells = Array.from({ length: L.w * L.h }, (_, i) => { const out = L.reg && !L.reg.includes(i), off = L.giv[i] || out;
+    return `<button class="ach-c${L.giv[i] ? ' giv' : ''}${out ? ' out' : ''}" data-i="${i}" aria-label="${achName(L, i)}"${off ? ' disabled' : ''}></button>`; }).join('');
+  const axes = L.k == 'coord' ? `<div class="ach-ax ach-axx" aria-hidden="true">${Array.from({ length: L.w }, (_, x) => `<i>${achLabOn(L, x, L.w) ? (L.xy ? x + 1 : String.fromCharCode(65 + x)) : ''}</i>`).join('')}</div>` +
+    `<div class="ach-ax ach-axy" aria-hidden="true">${Array.from({ length: L.h }, (_, y) => `<i>${achLabOn(L, L.xy ? L.h - 1 - y : y, L.h) ? (L.xy ? L.h - y : y + 1) : ''}</i>`).join('')}</div>` : '';
+  const pal = L.pal.map((p, j) => `<button class="btn ach-st${j == 0 ? ' on' : ''}" data-s="${j + 1}" aria-pressed="${j == 0}" aria-label="${esc(achStampName(p))}">${achStampSvgBox(p)}</button>`).join('');
   const pk = L.pk ? `<button class="btn ach-pk" id="achpk" aria-label="${esc(achW('peek') || 'Hint')}">${ico('eye', 30)}<span class="ach-pkn" aria-hidden="true">${'<i></i>'.repeat(L.pk)}</span></button>` : '';
   view(`${GH.top('art', { play: true, sub: 'Challenge ' + (lv + 1) })}
-    <div class="ach-wrap g${gv} k-${L.k}${L.xy ? ' xy' : ''}" style="--w:${L.w};--h:${L.h}">
+    <div class="ach-wrap g${gv} k-${L.k}${L.xy ? ' xy' : ''}${L.view > 0 ? ' mem' : ''}" style="--w:${L.w};--h:${L.h}">
       <div class="ach-task">${achKindPic(L.k)}${task && gv ? `<p class="ach-tt" id="achtt">${esc(task)}</p>` : ''}${L.view > 0 ? `<svg class="ach-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle class="ach-rf" cx="20" cy="20" r="16" style="--d:${L.view.toFixed(2)}s"/></svg>` : ''}${side}</div>
-      <div class="ach-bw"><div class="ach-board${L.view > 0 ? ' show' : ''}" id="achb" role="group" aria-label="${esc(achW(L.k == 'mirror2' ? 'mirror' : L.k) || 'Challenge')}">${cells}</div>${axes}</div>
+      <div class="ach-bw"><div class="ach-board${L.view > 0 ? ' show' : ''}" id="achb" role="group" aria-label="${esc(achW(achTaskK(L)) || 'Challenge')}">${cells}</div>${axes}</div>
       <div class="ach-side"><div class="ach-pal" role="group" aria-label="Colors">${pal}</div><div class="ach-acts">${pk}<button class="btn primary ach-done" id="achdone" aria-label="Done">${ico('check', 36)}<span>Done</span></button></div></div>
     </div>`);
   ACH.draw();
@@ -1013,35 +1039,39 @@ ACH.start = (lv, o = {}) => {
   for (const b of $$('.ach-chip')) b.onclick = () => ACH.pick(+b.dataset.v);
   if ($('#achpk')) $('#achpk').onclick = () => ACH.peek();
   $('#achdone').onclick = () => ACH.check();
-  GH.wire({ quit: () => { ACH.clear(); gtStop(); ACH.st = null; colorMenu('packs'); } });
+  GH.wire({ quit: () => { ACH.clear(); gtStop(); ACH.st = null; } });
   gtStart('#gtm', () => { ACH.clear(); timeUpOverlay(); });
   if (!ACH.rs) { ACH.rs = 1; addEventListener('resize', () => { if (ACH.st && $('#achb')) ACH.size(); }); }
   if (L.view > 0) { ACH.lock(true); ACH.say('look'); ACH.later(() => ACH.hide(), L.view * 1000); }
-  else ACH.say(L.k == 'mirror2' ? 'doMirror2' : L.k == 'mirror' ? 'doMirror' : L.k == 'coord' ? 'doCoord' : 'doFrac');
+  else ACH.say(achTaskK(L));
 };
 // the board's squares as big as the screen allows (Pre-K and K: 96 px or more)
 ACH.size = () => {
   const st = ACH.st, b = $('#achb'), wr = $('.ach-wrap'); if (!st || !b || !wr) return;
   const L = st.L, land = innerWidth > innerHeight, r = wr.getBoundingClientRect(), side = $('.ach-side'), task = $('.ach-task');
-  const ax = L.k == 'coord' ? 30 : 0;
+  const ax = L.k == 'coord' ? 32 : 0, gap = 3;
   let aw, ah;
-  if (land) { aw = r.width - Math.max(side.offsetWidth, task.offsetWidth) - 40 - ax; ah = innerHeight - r.top - 20 - ax; }
-  else { aw = r.width - 8 - ax; ah = innerHeight - r.top - task.offsetHeight - side.offsetHeight - 40 - ax; }
-  const c = Math.max(L.gv == 0 ? 96 : 44, Math.min(130, Math.floor(Math.min(aw / L.w, ah / L.h))));
+  if (land) { aw = r.width - Math.max(side.offsetWidth, task.offsetWidth) - 56 - ax; ah = innerHeight - r.top - 28 - ax; }
+  else { aw = r.width - 24 - ax; ah = innerHeight - r.top - task.offsetHeight - side.offsetHeight - 48 - ax; }
+  const c = Math.max(L.gv == 0 ? 96 : 44, Math.min(130, Math.floor(Math.min((aw - 12) / L.w - gap, (ah - 12) / L.h - gap))));
   wr.style.setProperty('--cs', c + 'px');
 };
+// the squares: the picture while it shows or in a peek, else the child's painting; numbers or names in a peek (count, frac, coord)
 ACH.draw = () => {
-  const st = ACH.st; if (!st) return; const L = st.L, show = st.phase == 'show' || st.peekOn;
-  for (const c of $$('.ach-c')) { const i = +c.dataset.i, v = st.peekOn || (show && (L.k == 'copy' || L.giv[i])) ? L.T[i] : st.P[i];
-    const k = v ? v + (show ? 't' : '') : ''; if (c.dataset.k === k) continue; c.dataset.k = k;
-    c.innerHTML = v ? `<svg class="art" viewBox="0 0 10 10" aria-hidden="true" focusable="false">${achStampSvg(L.pal[v - 1])}</svg>` : ''; }
+  const st = ACH.st; if (!st) return; const L = st.L, show = st.phase == 'show', pic = st.peekOn && !L.parts && !(L.k == 'coord');
+  const num = st.peekOn && L.parts && !(L.view > 0), nm = st.peekOn && L.k == 'coord' && !(L.view > 0);
+  for (const c of $$('.ach-c')) { const i = +c.dataset.i, v = pic || (show && (L.k == 'copy' || L.giv[i])) ? L.T[i] : st.P[i];
+    const lab = num && L.reg.includes(i) ? String(L.reg.indexOf(i) + 1) : nm ? achName(L, i) : '';
+    const k = (v ? v + (show || pic ? 't' : '') : '') + (lab ? '#' + lab : ''); if (c.dataset.k === k) continue; c.dataset.k = k;
+    c.innerHTML = (v ? `<svg class="art" viewBox="0 0 10 10" aria-hidden="true" focusable="false">${achStampSvg(L.pal[v - 1])}</svg>` : '') + (lab ? `<span class="ach-cl" aria-hidden="true">${lab}</span>` : ''); }
 };
 ACH.lock = on => { for (const b of $$('.ach-st, .ach-chip, #achdone, #achpk')) b.disabled = !!on; const bd = $('#achb'); if (bd) bd.classList.toggle('locked', !!on); };
 ACH.hide = () => {
   const st = ACH.st; if (!st || st.phase != 'show') return;
   st.phase = 'paint'; const L = st.L, b = $('#achb'); if (b) b.classList.remove('show');
+  const wr = $('.ach-wrap'); if (wr) wr.classList.add('hid');
   ACH.draw(); ACH.lock(false); SFX.whoosh();
-  const k = L.k == 'copy' ? 'now' : L.k == 'mirror2' ? 'doMirror2' : 'doMirror', t = $('#achtt'); if (t && achW(k)) t.textContent = achW(k); ACH.say(k);
+  const k = L.k == 'copy' ? 'now' : achTaskK(L), t = $('#achtt'); if (t && achW(k)) t.textContent = achW(k); ACH.say(k);
 };
 ACH.pick = v => {
   const st = ACH.st; if (!st || st.phase != 'paint') return; st.cur = v;
@@ -1055,13 +1085,13 @@ ACH.tap = i => {
   const c = $(`.ach-c[data-i="${i}"]`); if (c) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
   if (typeof tone == 'function') tone(st.P[i] ? 420 + st.cur * 60 : 300, .07, 0, 'sine', .1);
 };
-// a peek: the picture again for a moment (it costs the no-peek star)
+// a peek (it costs the no-peek star): the picture, list or counts again for a moment, or the squares named or numbered
 ACH.peek = () => {
   const st = ACH.st; if (!st || st.phase != 'paint' || st.peekOn || st.peeks >= st.L.pk) return;
-  st.peeks++; st.peekOn = 1; ACH.draw(); const b = $('#achb'); if (b) b.classList.add('show'); SFX.whoosh();
+  st.peeks++; st.peekOn = 1; ACH.draw(); const b = $('#achb'), wr = $('.ach-wrap'); if (b) b.classList.add('show'); if (wr) wr.classList.add('peek'); SFX.whoosh();
   const dots = $$('.ach-pkn i'); if (dots[st.L.pk - st.peeks]) dots[st.L.pk - st.peeks].classList.add('used');
   ACH.lock(true);
-  ACH.later(() => { st.peekOn = 0; if (b) b.classList.remove('show'); ACH.draw(); ACH.lock(false); if (st.peeks >= st.L.pk && $('#achpk')) $('#achpk').disabled = true; }, 1500);
+  ACH.later(() => { st.peekOn = 0; if (b) b.classList.remove('show'); if (wr) wr.classList.remove('peek'); ACH.draw(); ACH.lock(false); if (st.peeks >= st.L.pk && $('#achpk')) $('#achpk').disabled = true; }, ACH_PEEK);
 };
 // Done: score, keep the best, Auto's help, then the card
 ACH.check = () => {
@@ -1081,41 +1111,40 @@ ACH.endWire = (o, again, next) => {
   if (o.querySelector('#achagain')) o.querySelector('#achagain').onclick = () => go(() => (ptLeft() > 0 ? ACH.start(again) : ACH.menu()));
   if (o.querySelector('#achnext')) o.querySelector('#achnext').onclick = () => go(() => (ptLeft() > 0 ? ACH.start(next) : ACH.menu()));
   if (o.querySelector('#achmenu')) o.querySelector('#achmenu').onclick = () => go(() => ACH.menu());
-  if (o.querySelector('#achhome')) o.querySelector('#achhome').onclick = () => go(() => home());
 };
 // the meter: the score, the pass line with its flag
 const achMeter = (L, s) => `<div class="ach-meter" role="img" aria-label="${Math.round(s * 100)}%"><span class="ach-mt"><i style="transform:scaleX(${Math.max(0, Math.min(1, s)).toFixed(3)})"></i><b style="left:${(L.bar * 100).toFixed(1)}%">${ico('target', 18)}</b></span><span class="ach-mp">${Math.round(s * 100)}%</span></div>`;
-ACH.failCard = (st, pct) => {
-  const L = st.L, sc = st.sc, lines = [];
-  let extra;
-  if (L.k == 'frac') {
-    const row = p => { const n = sc.cnt[p.v] || 0; return `<span class="ach-fw" aria-label="${n} / ${p.c}">${achStampSvgBox(L.pal[p.v - 1])}<b class="${n == p.c ? 'ok' : 'no'}">${n}</b><span>/</span><b>${p.c}</b>${ico(n == p.c ? 'check' : n < p.c ? 'arrow-up' : 'arrow-down', 22)}</span>`; };
-    extra = `<div class="ach-why">${L.parts.map(row).join('')}</div>`;
-    if (achW('fracWhy')) lines.push(['hint', esc(achW('fracWhy'))]);
-  } else {
-    const leg = ['wrong', 'miss', 'extra'].filter(k => sc.n[k]).map(k => `<span class="ach-lg" role="img" aria-label="${esc(achW(k) || k)} ${sc.n[k]}">${achMarkIco(k)}<b>${sc.n[k]}</b>${achW(k) ? `<span class="ach-lgt">${esc(achW(k))}</span>` : ''}</span>`).join('');
-    extra = `<div class="ach-why"><span class="ach-tgt">${ico('eye', 22)}${achBoardSvg(L, L.T)}</span><span class="ach-legs">${leg}</span></div>${achMeter(L, sc.s)}`;
-    if (achW('bar')) lines.push(['target', esc(achW('bar'))]);
+// the why of a fail, in pictures (and the legend's words with ART_W2, from 1st grade)
+function achWhy(st) {
+  const L = st.L, sc = st.sc, W = ART_W2 && L.gv > 0;
+  if (L.parts) {
+    const row = p => { const n = sc.cnt[p.v] || 0; return `<span class="ach-fw" role="img" aria-label="${n} / ${p.c}">${achStampSvgBox(L.pal[p.v - 1])}<b class="${n == p.c ? 'ok' : 'no'}">${n}</b><span aria-hidden="true">/</span><b>${p.c}</b>${ico(n == p.c ? 'check' : n < p.c ? 'arrow-up' : 'arrow-down', 22)}</span>`; };
+    return `<div class="ach-why ach-wp">${L.parts.map(row).join('')}</div>`;
   }
+  const leg = ['wrong', 'miss', 'extra'].filter(k => sc.n[k]).map(k => `<span class="ach-lg" role="img" aria-label="${esc(achW(k) || k)} ${sc.n[k]}">${achMarkIco(k)}<b>${sc.n[k]}</b>${W ? `<span class="ach-lgt">${esc(achW(k))}</span>` : ''}</span>`).join('');
+  return `<div class="ach-why"><span class="ach-tgt">${ico('eye', 22)}${achBoardSvg(L, L.T)}</span><span class="ach-legs">${leg}</span></div>${achMeter(L, sc.s)}`;
+}
+ACH.failCard = (st, pct) => {
+  const L = st.L, lines = [], W = ART_W2 && L.gv > 0;
+  if (W) lines.push(L.parts ? ['hash', esc(achW('countWhy'))] : ['target', esc(achW('bar'))]);
   lines.push(['star', 'Your stars are saved.']);
-  const marks = L.k == 'frac' ? {} : sc.m;
   const time = ptLeft() > 0;
-  const o = GH.end('art', { win: false, made: true, title: ART_W2 ? achW('failTitle') : 'Oops! Try again!', pic: `<div class="ach-mine">${achBoardSvg(L, st.P, { marks, giv: 1 })}</div>`, extra, lines,
+  const o = GH.end('art', { win: false, made: true, title: ART_W2 ? achW('failTitle') : 'Oops! Try again!', pic: `<div class="ach-mine">${achBoardSvg(L, st.P, { marks: L.parts ? {} : st.sc.m, giv: 1 })}</div>`, extra: achWhy(st), lines,
     btns: NAV.end3({ again: time ? 'achagain' : '', home: 'achmenu' }) });
   o.querySelector('.gh-end').classList.add('ach-end', 'ach-fail');
   ACH.endWire(o, L.lv);
-  if (S.voice) say(ART_W2 ? achW('failTitle') : 'So close! Try again!');
+  if (S.voice && typeof say == 'function') say(ART_W2 ? achW('failTitle') : 'So close! Try again!');
 };
 ACH.winCard = (st, first, newBest, pct) => {
   const L = st.L, b = st.bits, rec = achRec(L.gv), next = L.lv + 1 < ACH_N ? L.lv + 1 : null;
   const sr = [[1, 'check', 'starPass'], [2, 'target', 'starAll'], [4, 'eye', 'starPeek']].map(([k, ic, w]) => `<span class="ach-sr${b & k ? ' on' : ''}">${ico(ic, 22)}${achW(w) ? `<span>${esc(achW(w))}</span>` : ''}</span>`).join('');
-  const o = GH.end('art', { win: true, made: true, title: first ? 'Level ' + (L.lv + 1) + '!' : 'Well done!', stars: achBitsN(b), tag: newBest && rec.b[L.lv] > 0 && !first ? 'New record!' : '',
-    pic: `<div class="ach-mine">${achBoardSvg(L, st.P, { giv: 1 })}</div>`, stats: [[pct + '%', 'score', 'target'], [rec.b[L.lv] + '%', 'best', 'trophy'], [achStars(L.gv) + ' / ' + ACH_N * 3, 'stars', 'star']],
-    extra: `<div class="ach-srow" aria-hidden="${ART_W2 ? 'false' : 'true'}">${sr}</div>`, lines: [],
+  const o = GH.end('art', { win: true, made: true, title: first ? 'Level ' + (L.lv + 1) + '!' : 'Well done!', stars: achBitsN(b), tag: newBest && !first ? 'New record!' : '',
+    pic: `<div class="ach-mine">${achBoardSvg(L, st.P, { giv: 1 })}</div>`, stats: [[pct + '%', achW('sRight'), 'target'], [rec.b[L.lv] + '%', achW('sBest'), 'trophy'], [achStars(L.gv) + ' / ' + ACH_N * 3, achW('sStars'), 'star']],
+    extra: `<div class="ach-srow"${ART_W2 ? '' : ' aria-hidden="true"'}>${sr}</div>`, lines: [],
     btns: NAV.end3({ again: 'achagain', next: next != null && ptLeft() > 0 ? 'achnext' : '', home: 'achmenu' }) });
   o.querySelector('.gh-end').classList.add('ach-end');
   ACH.endWire(o, L.lv, next);
-  if (S.voice) say('Beautiful!');
+  if (S.voice && typeof say == 'function') say('Beautiful!');
 };
 
 var ARTART_VER='v221'; // last line: the whole file ran (checked by dataReady() before the app starts)

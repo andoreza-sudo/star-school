@@ -1,33 +1,19 @@
-/* ---------- Art Studio Challenge, HERO-ART-PLAY (owner decision 2026-12-07: Art gameplay: "All I got to do is hold down the gas…
-   hop… copy in blocks. Where's the gameplay? Why do I want to come back and play this again?") ----------
-   In the artart part (tools/build.py PARTS), beside AART; its CSS is src/css/49d-art-play.css (artart too). Free drawing and
-   colouring stay as they were (no fail, no score). Challenge, the fourth mode of the Art menu (AART.menuHTML), is a path of 12
-   levels per grade band. Each level is a little mosaic on a grid of squares, painted with stamps (a colour, and for Pre-K to 2nd a
-   shape: square, circle, triangle, star):
-   - copy: the picture shows for a few seconds (the ring runs down), then hides; paint it from memory.
-   - mirror: one half is painted; paint the other half as its mirror (mirror2, 4th to 6th: one corner, paint the other three). With
-     a look, the given half hides too: remember it, then mirror it.
-   - count: an outlined shape; paint this many squares of each stamp (pictures of the stamps; numerals from 1st), the whole shape.
-   - frac: an outlined shape; paint each part as its fraction shows (1/2 and 1/2, 1/4 and 3/4 ...), the whole shape.
-   - coord: paint the squares on the list (3rd: B3, rows from the top; 4th to 6th: (x, y) from the bottom left); the labels on the
-     edges thin out (lab 2 every other line, lab 3 the ends only). With a look, the list hides: remember it.
-   Score: copy, mirror and coord, the share of right squares among the squares painted in the picture or by the child (a blank
-   picture scores 0; no stamp covers more than ACH_MAX of a picture, under every bar, so painting every square one stamp never passes), passed at the
-   help level's bar; count and frac need every count exact (blank squares count against the parts).
-   The why of a fail in pictures: the child's painting with every wrong square marked (wrong stamp, missed, extra), the picture,
-   counts of each mark and a meter with the pass line; for count and frac the count of each part against what it should be.
-   Stars (S.artc.g[gv].s, bits): 1 passed, 2 every square right, 4 no peek. The best score per level (S.artc.g[gv].b).
-   Harder through the path (more squares, colours, blobs, twin stamps, thinner labels, shorter looks) and by grade band
-   (gv 0 Pre-K/K: pictures only, a 3-wide board of squares at least 96 px, taps only; 1 1st-2nd; 2 3rd; 3 4th-6th).
-   Help (No help, Little, Some, Most; from the grade: Most Pre-K to 2nd, Little 3rd, none from 4th; S.artc.asu steps it up after 2
-   fails in a row on a level, down after a 3-star level): a longer look (ACH_VT), a lower pass bar, and on a count, fraction or
-   list without a look peeks that number or name the squares. A level with a look has one peek at every help level.
-   ACH_VT, the look of every level for every grade band and help level, is set with the young-child bot (tools/art-bots.js
-   --calib) so no level is easier than the one before; tools/art-bots.js plays every level with five bots. */
+/* ---------- Art Challenge, HERO-ART-PLAY (owner decision 2026-12-07: Art gameplay: "Where's the gameplay? Why do I want to come
+   back and play this again?") ----------
+   artart part; CSS src/css/49d-art-play.css. Free colouring stays as it was. Challenge, the Art menu's fourth mode (AART.menuHTML),
+   is a path of 12 levels per grade band: little mosaics painted with stamps (a colour; Pre-K to 2nd also a shape). Kinds: copy
+   (shown, then hidden: paint it from memory); mirror (paint the mirror half; mirror2 the other three corners; with a look the given
+   half hides too); count (paint this many of each in an outlined shape); frac (paint each fraction of a shape); coord (paint the
+   squares on the list, B3 or (x, y); edge labels thin out; with a look the list hides). Score: copy, mirror, coord the share of
+   right squares among those painted in the picture or by the child, passed at the help level's bar (no stamp covers more than
+   ACH_MAX, so one stamp everywhere never passes); count and frac need every count exact. A fail shows in pictures what was wrong.
+   Stars (S.artc.g[gv].s bits): 1 passed, 2 every square right, 4 no peek; best % per level (.b). Help (No help .. Most, from the
+   grade; S.artc.asu up after 2 fails in a row on a level, down after 3 stars): the look (ACH_VT), the bar, peeks, labels.
+   Grade bands gv: 0 Pre-K/K (pictures only, squares 96 px or more, taps only), 1 1st-2nd, 2 3rd, 3 4th-6th.
+   tools/art-bots.js plays every level with five bots and sets ACH_VT (--calib). */
 
-/* ---- words: the new sentences wait for the owner (ART_W2 off: only existing words show; the pictures carry the why) ----
-   Preview: ?artwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play app
-   or on app.whistlestoplearning.com (artW2Preview, as rlW2Preview in 63d-rally-play.js). */
+/* ---- words: the new sentences wait for the owner (ART_W2 off: only existing words; the pictures carry the why). ?artwords=1
+   previews them on localhost, 127.0.0.1 or *.vercel.app only, never in the Play app (artW2Preview, as rlW2Preview). */
 var ART_W2 = false;
 const ART_W2T = {
   look: 'Look closely!', now: 'Now paint it!',
@@ -60,11 +46,10 @@ const ACH_PEEK = 1500; // a peek shows the help for this long (ms)
 const achGvOf = g => { g = g == null ? 0 : +g; return g <= 0 ? 0 : g <= 2 ? 1 : g == 3 ? 2 : 3; };
 const achAsBase = g => { g = g == null ? 0 : +g; return g <= 2 ? 3 : g == 3 ? 1 : 0; };
 
-/* ---- the levels: per grade band, 12 rows. k kind; w, h the board; n squares (copy, coord: the picture; mirror: the squares to
-   paint; count, frac: the shape); ch blobs; nc stamps; tw twin stamps (the same colour, another shape); ax 'h' a mirror top to
-   bottom; m a look (the picture, the half, the counts or the list shows, then hides; its length is ACH_VT); ct the counts (count; the last part is the rest of the shape); fr the
-   fractions (frac; the last part is the rest); lab the labels on the edges (coord: 2 every other line, 3 the ends); xy (x, y)
-   names. The levels without a look come first: their difficulty is fixed, so the looks after them are set no easier. ---- */
+/* ---- the levels, 12 per grade band: k kind; w, h the board; n squares (the picture, the squares to paint, or the shape); ch blobs;
+   nc stamps; tw twins (a colour again, another shape); ax 'h' a mirror top to bottom; m a look (ACH_VT); ct counts, fr fractions
+   (the last part is the rest of the shape); lab edge labels (2 every other line, 3 the ends); xy (x, y) names. Levels without a
+   look first (fixed difficulty); the looks after them are set harder still. ---- */
 const ACH_LV = [
   [ // gv 0: Pre-K and K (3 wide, every square 96 px or more, pictures only, taps only; mirrors top to bottom, like a pond)
     { k: 'count', w: 3, h: 3, n: 5, ct: [2] }, { k: 'mirror', ax: 'h', w: 3, h: 4, n: 4, ch: 3, nc: 3 },
@@ -100,25 +85,20 @@ const ACH_LV = [
   ],
 ];
 const ACH_N = 12;
-/* the look (s) of every level: [grade band][help level][level], 0 for a level without one. Set by tools/art-bots.js --calib with
-   the young-child bot (2000 seeds a level): each level's pass rate near a line from about 95% (the first level) down to about 55%
-   (the last) for Pre-K to 2nd with the most help (3rd with Little help 88 to 48, 4th to 6th with none 85 to 42; lower lines with
-   less help), and at least 2 points under the level before where a look allows. Less help than the grade's own never a longer look. */
+/* the look (s): [grade band][help level][level], 0 without one. tools/art-bots.js --calib (young-child bot, 2000 seeds a level):
+   near a line from about 95% to 55% for Pre-K to 2nd at Most help (3rd Little 88 to 48, 4th-6th none 85 to 42), each level at
+   least 2 points under the one before where a look allows. */
 const ACH_VT = [[[0,0,2.2,2.8,2.1,3.8,6,5.6,3.3,8.5,7.6,11.8],[0,0,2.5,3.1,2.4,4.1,6,5.6,3.3,8.5,7.6,12.2],[0,0,2.5,3.2,2.4,4.1,6,6.9,3.3,8.5,9.6,15],[0,0,2.8,3.5,2.5,4.1,7.4,8.8,3.9,9.9,9.9,15.2]],[[0,0,3.4,3,2.9,7.4,8.6,7.5,4.7,7.7,7.8,10.6],[0,0,3.4,3,2.9,7.4,8.6,7.5,4.7,7.7,8,10.6],[0,0,3.4,3.5,2.9,7.4,10,7.5,6.1,8.2,8.6,10.6],[0,0,4,3.9,3.3,8.4,10,8.5,7.1,8.2,8.8,12.7]],[[0,0,0,3,2.6,3.6,4.3,3.4,5,5.7,4.6,6.3],[0,0,0,4.6,4,5.4,6.4,5.2,7.5,8.8,7.1,8.9],[0,0,0,5.6,4.6,5.5,6.1,5.4,7,8.1,6.6,8.2],[0,0,0,4.7,3.7,5.1,6.1,4.9,7,8.5,6.1,7.9]],[[0,0,0,0,2.1,4.8,3.5,3.2,5,4.1,4.8,6.1],[0,0,0,0,2.8,6.3,5.6,4.3,7.2,5.2,6.3,7.7],[0,0,0,0,3,5.8,5.7,4.5,7,5.5,6.7,7.8],[0,0,0,0,2.9,5.2,5.4,4,7.1,5,6.3,7.6]]];
 const ACH_COL = ['r', 'b', 'y', 'g', 'v', 'o']; // art roles (--a-r ...)
 const ACH_CN = ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'];
 const ACH_SH = ['sq', 'ci', 'tr', 'st'];
 const ACH_SN = { sq: 'square', ci: 'circle', tr: 'triangle', st: 'star' };
-const achKind = R => R.k == 'mirror2' ? 'mirror' : R.k;
 
 // the rules of a level for a help level: the row, the look, peeks and the bar
 function achLevel(gv, lv, as) {
   const R = ACH_LV[gv][lv], A = ACH_AS[as];
-  // peeks: a level with a look has one at every help level (the picture, the counts or the list again; it costs the no-peek star,
-  // so help there is the look and the bar alone); a count, fraction or list without a look has the help level's (the squares
-  // numbered or named); a mirror without a look has none (it would show the answer)
-  // the edge labels of a list to remember: Some help brings back one step (every other line), Most help all of them (a list
-  // without a look gets peeks that name the squares instead)
+  // peeks: one on a level with a look at every help level (it costs a star); the help level's on count, frac, coord without one
+  // (the squares numbered or named); none on a mirror without one. A list to remember gets labels back with help.
   return Object.assign({}, R, { gv, lv, as, view: R.m ? ACH_VT[gv][as][lv] : 0, pk: R.m ? 1 : /^mirror/.test(R.k) ? 0 : A.pk, bar: R.k == 'frac' || R.k == 'count' ? 1 : A.bar,
     lab: R.lab ? Math.max(1, R.lab - (R.m ? A.lab : 0)) : 0 });
 }
@@ -144,8 +124,8 @@ function achBlobs(w, h, ok, sizes, r) {
 function achSizes(n, k, r) { const s = Array(k).fill(1); for (let i = k; i < n; i++) s[Math.floor(r() * k)]++; return s; }
 const achGcd = (a, b) => (b ? achGcd(b, a % b) : a);
 
-// a level's board for a seed: T the answer (0 blank, else a stamp 1..), giv the squares shown and fixed, scope the scored squares,
-// pal the stamps [{c, s}], chips (coord: [i, v]), parts (count, frac: [{v, c, a, d}], the last the rest), reg (count, frac: the shape)
+// a level's board for a seed: T the answer (stamps 1..), giv given squares, scope scored squares, pal [{c, s}], chips (coord [i, v]),
+// parts (count, frac [{v, c, a, d}], the last the rest), reg (the shape)
 function achGen(gv, lv, seed, as) {
   const L = achLevel(gv, lv, as == null ? 3 : as), { w, h } = L, N = w * h;
   const r = rng(((seed | 0) * 7919 + gv * 1009 + lv * 131 + 17) % 2147483646 + 1);
@@ -202,8 +182,7 @@ function achGen(gv, lv, seed, as) {
   return null;
 }
 
-// a painting P (Int8Array, stamps as T) scored: s the share right, pass, m {square: 'wrong' | 'miss' | 'extra'} and n the counts
-// of each (copy, mirror, coord); cnt the count of each stamp in the shape and e the squares off (count, frac)
+// a painting P scored: s the share right, pass, m {square: 'wrong' | 'miss' | 'extra'} and n their counts; cnt, e (count, frac)
 function achScore(L, P) {
   if (L.parts) {
     const cnt = {}; for (const i of L.scope) if (P[i]) cnt[P[i]] = (cnt[P[i]] || 0) + 1;
@@ -378,8 +357,7 @@ ACH.size = () => {
   const c = Math.max(L.gv == 0 ? 96 : 44, Math.min(130, Math.floor(Math.min((aw - 12) / L.w - gap, (ah - 12) / L.h - gap))));
   wr.style.setProperty('--cs', c + 'px');
 };
-// what the squares show: the picture while it shows (copy, a mirror's given half) or in a peek; else the child's painting;
-// a peek at a shape numbers its squares, at a coordinate list without a look names every square
+// the squares: the picture while it shows or in a peek, else the child's painting; numbers or names in a peek (count, frac, coord)
 ACH.draw = () => {
   const st = ACH.st; if (!st) return; const L = st.L, show = st.phase == 'show', pic = st.peekOn && !L.parts && !(L.k == 'coord');
   const num = st.peekOn && L.parts && !(L.view > 0), nm = st.peekOn && L.k == 'coord' && !(L.view > 0);
@@ -408,8 +386,7 @@ ACH.tap = i => {
   const c = $(`.ach-c[data-i="${i}"]`); if (c) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
   if (typeof tone == 'function') tone(st.P[i] ? 420 + st.cur * 60 : 300, .07, 0, 'sine', .1);
 };
-// a peek (it costs the no-peek star): the picture again for a moment (copy, mirror), the list (a coordinate list from memory),
-// every square's name (coordinates), the squares numbered (count, frac)
+// a peek (it costs the no-peek star): the picture, list or counts again for a moment, or the squares named or numbered
 ACH.peek = () => {
   const st = ACH.st; if (!st || st.phase != 'paint' || st.peekOn || st.peeks >= st.L.pk) return;
   st.peeks++; st.peekOn = 1; ACH.draw(); const b = $('#achb'), wr = $('.ach-wrap'); if (b) b.classList.add('show'); if (wr) wr.classList.add('peek'); SFX.whoosh();
