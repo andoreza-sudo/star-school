@@ -540,6 +540,13 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### SYLLABLES-WORDS: the syllable lessons say "syllable", not "part"; syl1 is "Clap the Syllables" again (v222, no version bump, 2026-12-07, Claude; branch syllables on edc5876, not pushed)
+- **Why** (owner, 2026-12-07): "clap the syllables. That's how they're going to learn it the rest of their life. And instead of parts, it should say syllables in the other part of it."
+- **Words** (every other word kept): drafts docs/drafts/syl1.md and syl2.md (still reviewed, note "owner 2026-12-07: part -> syllable"), rebuilt into 52k-words4.js; the clap hint docs/drafts/hints/clap.md (rebuilt into 39n-hintw.js; HINTS-READ.md regenerated); code lines in 52m-lessons4.js (syl1 hints, say, idea, tonight's fallback), 52r-lessons5r.js (syl2 fallback idea and Name it), 52q-bench5r.js (the clap model's miss line, the Count the Claps hints, say and nudge, the warm-up hint), 52l-bench4.js (BUGS.clap.say). PKW.clap is "Clap the Syllables" (39x-prekw.js), the same as the map stop. "{word} has {n} syllables." is said only with n 2 or 3 (Explore picks words of 2 or more claps; the default is banana, 3).
+- **Recordings**: node tools/en-audio.js --teach recorded the 8 changed sentences (luna, speed 0.95, the TEACH-4 recipe; 35,571 bytes; speech to text check failed 0) and removed the 8 old clips. EN_TEACH0 6,927 -> 6,931 bytes (limit 7,000); all audio 31,706,532 -> 31,710,522 bytes (AUDIO_FAIL 33,000,000).
+- **Tests changed** (owner decision 2026-12-07: syllables not parts): TEACH-4's syl1 title exception (pkTitle) removed, since the title and the stop match again. No hash, budget or fixture changed.
+- **Not changed**: docs/drafts/BATCH4-READ.md and BATCH5R-READ.md (the records of what was approved); tools/briefs4.js (the drafting briefs still say "parts (syllables)"); no Spanish lesson uses "partes" for syllables.
+
 ### GAME-WORDS-ON v222: Snack Stand and Art Challenge words on (2026-12-07, Claude; branch claude/beautiful-rubin-1urk3d)
 - **Why** (owner, 2026-12-07): "Go" on both games after playing the preview: HERO-SNACK-PLAY and HERO-ART-PLAY ship, with their words.
 - **Flags**: `var SNACK_W2 = true; // owner approved 2026-12-07 (all 15 Snack Stand words)` (65f-snack-play.js) and `var ART_W2 = true; // owner approved 2026-12-07 (all 22 Art Challenge words)` (73c-art-play.js). The words are spoken with the tablet's voice, as the other games' words; no recordings.
