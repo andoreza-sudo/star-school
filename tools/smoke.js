@@ -17649,6 +17649,71 @@ async function main() {
       else step('DISC-46 (REC-WHY): Hear it on a Canyon Trail stop (4th grade) and a Volcano Ridge stop (6th grade) plays the question\'s recording from audio/disc/ (' + notes.join('; ') + '); no console errors, no network requests');
     }
 
+    if (seg('PREK-NEW')) {
+      // PREK-NEW: the two new Pre-K stops, played by touch. With the words previewed (?pkxwords=1 on 127.0.0.1, PKX_W1 on) a Pre-K child
+      // with the rest of Tiny Town (or ABC Beach) done sees Little Scientist (Feelings) as the one big stop of the Pre-K map, taps it,
+      // and plays the round by tapping pictures: every tap shows the result (the scene's class go) and a kind line, the first a wrong
+      // one (the right picture is shown, no second try), until the end card; the stop is passed. Without the preview there is no stop.
+      const bad = [], notes = [], off = await openApp(browser, { fixture: 'midway', width: 1024, height: 600, http: true });
+      try {
+        const n = await off.page.evaluate(() => NODES.math.concat(NODES.read).filter(x => x.sk == 'feel' || x.sk == 'lsci').length + (typeof SK.feel) + PKX_W1);
+        if (n !== '0undefinedfalse') bad.push('words off: the stops show (' + n + ')');
+      } catch (e) { bad.push('off: ' + e.message.split('\n')[0]); }
+      for (const e of off.errors) bad.push(e);
+      const ta = off, pg = ta.page;
+      try {
+        await pg.goto(pg.url().split('?')[0] + '?pkxwords=1');
+        await pg.waitForSelector('#app *');
+        for (const [p, sk] of [['math', 'lsci'], ['read', 'feel']]) {
+          await pg.evaluate(async ([p, sk]) => {
+            document.querySelectorAll('.ovl').forEach(e => e.remove());
+            setGrade(-1); await partLoad('prekh'); S.unlockAll = false; S.voice = true; window.__said = []; window.say = t => { __said.push(String(t)); };
+            NODES[p].forEach(x => { if (x.wi == 0 && x.sk != sk && x.sk != 'boss') S.maps[p][nid(x)] = 3; });
+            delete S.maps[p][sk + '1']; if (S.know) for (const k in S.know) if (k.startsWith(sk)) delete S.know[k];
+            save(); pathMap(p, 0);
+          }, [p, sk]);
+          await pg.waitForSelector('.pkh-next', { timeout: 15000 });
+          const nx = await pg.evaluate(() => { const c = document.querySelector('.pkh-next'); return NODES[MAPP][+c.dataset.n].sk; });
+          if (nx !== sk) { bad.push(sk + ': the Pre-K map shows ' + nx); continue; }
+          await pg.click('.pkh-next');
+          let k = 0, wrong = 0, go = 0, kind = 0;
+          for (; k < 16; k++) {
+            const live = await pg.waitForFunction(() => (G && G.q && !G.lock && document.querySelector('.play.qs') && (!G.q.pkxa || document.querySelector('.play.qs .ch'))) ? 'q' : (G && G.done >= G.n && !document.querySelector('.play.qs')) ? 'end' : null, null, { timeout: 20000 }).then(h => h.jsonValue(), () => null);
+            if (live == 'end') break;
+            if (!live) { bad.push(sk + ' tap ' + (k + 1) + ': stuck: ' + await pg.evaluate(() => JSON.stringify([G.done, G.n, G.lock, G.q && G.q.label, [...document.querySelectorAll('#app > *, .ovl')].map(e => e.className)]))); break; }
+            const q = await pg.evaluate(() => ({ pkx: !!G.q.pkxa, ans: String(G.q.ans), vals: (G.q.choices || []).map(c => String(c.v)), after: G.q.after, pk: document.querySelector('.play.qs.pkm') != null, sc: !!document.querySelector('#prompt .pkx-sc') }));
+            if (!q.pkx) { // a review question of an older skill the round mixes in (MIX-8; the fixture's history): not this feature, answered directly
+              await pg.evaluate(() => check(G.q.ans)); await vwait(pg, 400); continue;
+            }
+            if (q.vals.length !== 2 || !q.pk || !q.sc) bad.push(sk + ': question ' + JSON.stringify(q).slice(0, 120));
+            const i = !wrong ? q.vals.findIndex(v => v !== q.ans) : q.vals.indexOf(q.ans);
+            await pg.evaluate(() => { __said = []; });
+            await pg.click(`.ch[data-i="${i}"]`);
+            await pg.waitForTimeout(250);
+            const r = await pg.evaluate(() => ({ go: !!document.querySelector('#prompt .pkx-sc.go'), right: !!document.querySelector('.ch.right'), tries: G.tries, said: __said.slice() }));
+            if (r.go) go++; else bad.push(sk + ' question ' + (k + 1) + ': no result shown after the tap');
+            if (!r.right) bad.push(sk + ' question ' + (k + 1) + ': the right picture is not shown');
+            await vwait(pg, 400);
+            const said = await pg.evaluate(() => __said.slice());
+            if (said.includes(q.after)) kind++; else bad.push(sk + ' question ' + (k + 1) + ': the kind line was not said: ' + JSON.stringify(said));
+            if (!wrong) { wrong++; if (r.tries < 2) bad.push(sk + ': a wrong tap should get no second try'); }
+          }
+          await pg.waitForFunction(() => !document.querySelector('.play.qs') && G && G.done >= G.n, null, { timeout: 20000 }).catch(() => bad.push(sk + ': no end card'));
+          await vwait(pg, 1500);
+          const st = await pg.evaluate(sk => { const p = sk == 'feel' ? 'read' : 'math'; return S.maps[p][sk + '1'] || 0; }, sk);
+          if (!(st > 0)) bad.push(sk + ': the stop is not passed after the round');
+          if (go < 4) bad.push(sk + ': only ' + go + ' picture questions');
+          notes.push(`${sk}: ${k} taps, ${go} results shown, ${kind} kind lines, ${wrong} wrong first, ${st} stars`);
+          await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(e => e.remove()); });
+        }
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of ta.errors) bad.push(e);
+      for (const u of ta.network) bad.push('network request: ' + u);
+      await ta.ctx.close();
+      if (bad.length) fail('PREK-NEW:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('PREK-NEW: words off, no new stop; with ?pkxwords=1 a Pre-K child taps Little Scientist and Feelings on the Pre-K map and plays each round by touch, every tap shows the result and says its kind line (' + notes.join('; ') + '); no console errors, no network requests');
+    }
+
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');
   } catch (e) {
