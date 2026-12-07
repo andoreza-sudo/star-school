@@ -24,7 +24,7 @@
 /* ---- words: the new sentences wait for the owner (SNACK_W2 off: only existing words show; the pictures carry the why) ----
    Preview: ?snackwords=1 turns them on, only on this computer (localhost, 127.0.0.1) or a *.vercel.app preview, never in the Play app
    or on app.whistlestoplearning.com (snW2Preview, as rlW2Preview in 63d-rally-play.js). */
-var SNACK_W2 = false;
+var SNACK_W2 = true; // owner approved 2026-12-07 (all 15 Snack Stand words)
 const SNACK_W2T = {
   failTitle: 'The stand closed early',
   wrong: 'Wrong snack', slow: 'Waited too long', change: 'Wrong change',

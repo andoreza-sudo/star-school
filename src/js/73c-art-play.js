@@ -14,7 +14,7 @@
 
 /* ---- words: the new sentences wait for the owner (ART_W2 off: only existing words; the pictures carry the why). ?artwords=1
    previews them on localhost, 127.0.0.1 or *.vercel.app only, never in the Play app (artW2Preview, as rlW2Preview). */
-var ART_W2 = false;
+var ART_W2 = true; // owner approved 2026-12-07 (all 22 Art Challenge words)
 const ART_W2T = {
   mode: 'Challenge',
   look: 'Look closely!', now: 'Now paint it!',

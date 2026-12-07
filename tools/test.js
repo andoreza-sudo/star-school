@@ -21585,7 +21585,8 @@ run('Snack Stand gameplay HERO-SNACK-PLAY',()=>{
   const cs=css.replace(/\/\*[\s\S]*?\*\//g,'').split('.sn-smiles{')[1]||'';
   if(!cs||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b|gradient|blur|filter/.test(cs))p.push('49c-snack-art.css: the HERO-SNACK-PLAY rules should use tokens only, no gradients, blur or filters');
   // the new words wait for the owner: SNACK_W2 off; every use of them stays behind it (snW)
-  if(!/^var SNACK_W2 = false;/m.test(d))p.push('SNACK_W2 should be off until the owner approves the words');
+  // owner decision 2026-12-07 (Snack Stand words approved): SNACK_W2 is on; every use of the new words stays behind it (snW)
+  if(!/^var SNACK_W2 = true; \/\/ owner approved 2026-12-07/m.test(d))p.push('SNACK_W2 should be on (owner approved the words 2026-12-07)');
   for(const [f,s] of [['65-game-snack.js',sn],['65f-snack-play.js',d]])for(const l of s.split('\n'))if(/SNACK_W2T\.\w|SNACK_W2T\[/.test(l)&&!/SNACK_W2 \?/.test(l))p.push(f+': new words not behind SNACK_W2: '+l.trim().slice(0,90));
   // the day screen's hooks: a help level for every day from the menu (not the chef's taste test); the old rules without one
   for(const [re,what] of [[/as: !chef && typeof snAsLevel == 'function' \? snAsLevel\(r\) : null/,'snDay gives the help level'],[/if \(o\.as != null && typeof snPlayNew == 'function'\) snPlayNew\(st, o\);/,'snNew calls snPlayNew for a help level'],
@@ -21675,7 +21676,8 @@ run('Art Challenge gameplay HERO-ART-PLAY',()=>{
   const cs=css.replace(/\/\*[\s\S]*?\*\//g,'');
   if(!/\.ach-board\{/.test(cs)||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b|gradient|blur|filter/.test(cs))p.push('49d-art-play.css: tokens only, no gradients, blur or filters');
   // the new words wait for the owner: ART_W2 off; every use of them stays behind it (achW)
-  if(!/^var ART_W2 = false;/m.test(d))p.push('ART_W2 should be off until the owner approves the words');
+  // owner decision 2026-12-07 (Art Challenge words approved): ART_W2 is on; every use of the new words stays behind it (achW)
+  if(!/^var ART_W2 = true; \/\/ owner approved 2026-12-07/m.test(d))p.push('ART_W2 should be on (owner approved the words 2026-12-07)');
   for(const [f,s] of [['73-artx.js',ax],['70-art.js',art],['73c-art-play.js',d]])for(const l of s.split('\n'))if(/ART_W2T\.\w|ART_W2T\[/.test(l)&&!/ART_W2 \?/.test(l))p.push(f+': new words not behind ART_W2: '+l.trim().slice(0,90));
   // the hooks: the Challenge mode in the three-mode menu, its levels wired after colorMenu draws them
   if(!/\[\['play', achW\('mode'\)\]\]/.test(ax)||!/\} else if \(m == 'play'\) body = ACH\.pathHTML\(\);/.test(ax))p.push('73-artx.js: the Challenge mode (play) in AART.TABS and menuHTML');
