@@ -10303,6 +10303,39 @@ async function main() {
           if (ne.k != 'n' || ne.n != 1 || !(ne.pts > 5) || !ne.saved) bad.push(at + 'Neon Done: ' + JSON.stringify(ne));
           await tapSel('#amore');
           await pg.waitForSelector('.sttabs');
+          // HERO-ART-PLAY: the Challenge by touch: level 1 painted right (stamp, then squares) passes with stars saved; Play again with
+          // nothing painted fails (the why card), the stars kept
+          stage = 'challenge';
+          await tapSel('[data-t="play"]');
+          await pg.waitForSelector('.ach-lv[data-lv="0"]');
+          bad.push(...await look(at + 'challenge path'));
+          await tapSel('.ach-lv[data-lv="0"]');
+          await pg.waitForSelector('#achb .ach-c');
+          await pg.waitForFunction(() => ACH.st && ACH.st.phase == 'paint', null, { timeout: 15000 });
+          await pg.waitForTimeout(300);
+          bad.push(...await look(at + 'challenge level', '#achdone'));
+          const todo = await pg.evaluate(() => { const L = ACH.st.L; return Array.from(L.T).map((v, i) => [i, v]).filter(([i, v]) => v && !L.giv[i]); });
+          for (const v of [...new Set(todo.map(t => t[1]))]) {
+            await tapSel('.ach-st[data-s="' + v + '"]');
+            for (const [i, tv] of todo) if (tv == v) await tapSel('.ach-c[data-i="' + i + '"]');
+          }
+          const painted = await pg.evaluate(() => { const st = ACH.st; return Array.from(st.L.T).every((v, i) => st.L.giv[i] || st.P[i] == v); });
+          await tapSel('#achdone');
+          await pg.waitForSelector('.gh-end.ach-end', { timeout: 8000 });
+          const cw = await pg.evaluate(() => ({ fail: !!document.querySelector('.ach-fail'), s: achS().g[ACH.gv()].s[0], b: achS().g[ACH.gv()].b[0], saved: !!JSON.parse(localStorage.getItem(SKEY)).artc }));
+          if (!painted || cw.fail || !(cw.s & 1) || cw.b != 100 || !cw.saved) bad.push(at + 'challenge painted right by touch: ' + JSON.stringify(cw) + ' painted ' + painted);
+          bad.push(...await look(at + 'challenge end card'));
+          await tapSel('#achagain');
+          await pg.waitForFunction(() => ACH.st && ACH.st.phase == 'paint', null, { timeout: 15000 });
+          await pg.waitForTimeout(300);
+          await tapSel('#achdone');
+          await pg.waitForSelector('.gh-end.ach-fail', { timeout: 8000 });
+          const cf = await pg.evaluate(() => ({ why: !!document.querySelector('.ach-why svg'), s: achS().g[ACH.gv()].s[0] }));
+          if (!cf.why || !(cf.s & 1)) bad.push(at + 'challenge left blank: ' + JSON.stringify(cf));
+          bad.push(...await look(at + 'challenge why card'));
+          await tapSel('#achmenu');
+          await pg.waitForSelector('.ach-lv[data-lv="1"]:not(.lock)');
+          notes.push(at + 'challenge ' + todo.length + ' squares painted');
           notes.push(at + 'gallery ' + (await pg.evaluate(() => stS().gal.length)) + ' pictures, mandala ' + col + ' pieces');
         } catch (e) { bad.push(at + stage + ': ' + e.message.split('\n')[0]); }
         network.push(...ga.network);
@@ -10312,7 +10345,8 @@ async function main() {
       if (bad.length) fail('G-ART2 Art Studio:\n  ' + [...new Set(bad)].slice(0, 40).join('\n  '));
       else step('G-ART2 Art Studio by real touch at 380x780 and 1024x600 (' + notes.join(', ') + '): packs menu with the next goal and today\'s picture, ' +
         'old Neon pictures moved into the gallery (old store untouched); pixel art with 40 px+ squares coloured by a tap; a mandala coloured by taps, Done -> framed end card -> ' +
-        'My gallery shows it first and its big view; a Neon drawing kept as strokes; 48 px targets (Done 64), no emoji, no sideways scroll');
+        'My gallery shows it first and its big view; a Neon drawing kept as strokes; Challenge level 1 painted right by touch passes (stars saved), left blank fails ' +
+        'with the why card; 48 px targets (Done 64), no emoji, no sideways scroll');
     }
 
     // G-04a Snack Stand (src/js/65-game-snack.js, games2 part). Midway save with 20 min of game time, real touch (CDP touch events,
