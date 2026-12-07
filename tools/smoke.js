@@ -10479,12 +10479,12 @@ async function main() {
           const used0 = await pg.evaluate(() => pt().used);
           await touch('#snopen');
           await pg.waitForSelector('.sn-ing', { timeout: 8000 });
-          await pg.evaluate(() => { SN_DEV.fast = 3; });
+          await pg.evaluate(() => { SN_DEV.fast = 3; if (SN.st.np) for (const c of SN.st.list.concat(SN.st.at)) { c.pat = c.patMax = 999; c.hideAt = 0; } }); // owner decision 2026-12-05: Snack Stand gameplay (every customer patient: G-04a tests the touch, not the hearts)
           const d1 = await playDay({ drag: true, undo: true });
           const e = await pg.evaluate(() => ({ title: (document.querySelector('.gh-end h1') || {}).textContent, pic: !!document.querySelector('.gh-end .gh-epic svg'),
             stars: !!document.querySelector('.gh-end .rate'), stats: document.querySelectorAll('.gh-end .gh-stat').length, used: pt().used, gt: !!GT, day: !!SN,
             days: S.snack.days, served: S.snack.served, coins: S.snack.coins, star: S.snack.stars.park }));
-          if (e.title !== 'Closed for today!' || !e.pic || !e.stars || e.stats !== 3) bad.push(at + 'end card ' + JSON.stringify(e));
+          if (e.title !== 'Closed for today!' || !e.pic || !e.stars || e.stats !== 2) bad.push(at + 'end card ' + JSON.stringify(e)); // owner decision 2026-12-05: Snack Stand gameplay (a day by the new rules: customers and coins; the stars' reasons below)
           if (!(e.used > used0) || e.gt || e.day) bad.push(at + 'game time: used ' + used0 + ' -> ' + e.used + ', clock still running ' + e.gt + ', day ' + e.day);
           if (e.days !== 1 || e.served !== d1.served || d1.served < 8 || d1.served > 12 || !(e.coins > 0) || e.star !== 3) bad.push(at + 'saved after the day ' + JSON.stringify(e) + ' served ' + d1.served);
           for (const o of await pg.evaluate(look)) bad.push(at + 'end card: ' + o);
@@ -10513,7 +10513,7 @@ async function main() {
           await pg.waitForSelector('.sn-kind[data-k="party"][aria-pressed="true"]', { timeout: 5000 });
           await touch('#snopen');
           await pg.waitForSelector('.sn-ing', { timeout: 8000 });
-          await pg.evaluate(() => { SN_DEV.fast = 3; });
+          await pg.evaluate(() => { SN_DEV.fast = 3; if (SN.st.np) for (const c of SN.st.list.concat(SN.st.at)) { c.pat = c.patMax = 999; c.hideAt = 0; } }); // owner decision 2026-12-05: Snack Stand gameplay (every customer patient: G-04a tests the touch, not the hearts)
           const kind1 = await pg.evaluate(() => SN.st.how);
           const d2 = await playDay();
           if (kind1 !== 'party' || d2.groups !== 2) bad.push(at + 'party day: kind ' + kind1 + ', ' + d2.groups + ' party orders served by touch');
@@ -10529,7 +10529,7 @@ async function main() {
           await pg.waitForSelector('.sn-kind[data-k="recipe"][aria-pressed="true"]', { timeout: 5000 });
           await touch('#snopen');
           await pg.waitForSelector('.sn-ing', { timeout: 8000 });
-          await pg.evaluate(() => { SN_DEV.fast = 3; });
+          await pg.evaluate(() => { SN_DEV.fast = 3; if (SN.st.np) for (const c of SN.st.list.concat(SN.st.at)) { c.pat = c.patMax = 999; c.hideAt = 0; } }); // owner decision 2026-12-05: Snack Stand gameplay (every customer patient: G-04a tests the touch, not the hearts)
           const d3 = await playDay({ step: true });
           const e3 = await pg.evaluate(() => ({ book: SN_DISHES.filter(d => d.steps && S.snack.book[d.id]).length, kd: S.snack.kd.recipe }));
           if (d3.recipes < 3 || e3.book < 1 || e3.kd !== 3) bad.push(at + 'recipe day: ' + d3.recipes + ' recipes, ' + JSON.stringify(e3));

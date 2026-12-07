@@ -254,7 +254,7 @@
         } else {
           if (Math.abs(a.x - a.tx) > 1) { const d = Math.sign(a.tx - a.x); a.x += d * Math.min(Math.abs(a.tx - a.x), sp * .7 * dt); r.set('walk', d); busy = true; }
           else if (c.state == 'happy' || c.state == 'pay') { r.set(a.t < .75 || c.state == 'pay' ? 'happy' : a.sip ? 'drink' : 'eat'); if (a.t >= .75 && !a.ate && c.state == 'happy') { a.ate = 1; (a.sip ? SND.sip : SND.munch)(); } }
-          else if (a.huh > 0) { a.huh -= dt; r.set('huh'); }
+          else if (a.huh > 0 || c.state == 'sad') { a.huh -= dt; r.set('huh'); } // HERO-SNACK-PLAY: a customer who waited too long
           else if (a.t < .9 && a.fresh !== false) r.set('think');
           else r.set(a.low ? 'tap' : 'idle');
         }

@@ -662,6 +662,15 @@ const SCREENS = {
   'snack-menu': { run: ev(() => { snSave(); snMenu(); }) },
   'snack-day': { run: async p => { await p.evaluate(() => snSave()); await p.evaluate(() => snDay()); await p.waitForTimeout(2500); }, main: '.sn-fb, .sn-serve, .sn-undo', sheet: pauseSheet },
   'snack-shop': { run: ev(() => { snSave(); snShop('lettuce'); }) },
+  // HERO-SNACK-PLAY: a day that closed early (the mistakes in pictures: a wrong plate, a customer who waited too long, wrong change) and
+  // a day passed with the three stars' reasons; SNACKWORDS=1 shows them with the new words (SNACK_W2), as the owner would review them
+  'snack-fail': { run: async p => { await p.evaluate(w => { snSave(); SNACK_W2 = w; S.snack.mode = 'calm'; snDay(); }, process.env.SNACKWORDS == '1'); await p.waitForTimeout(1500);
+    await p.evaluate(() => { const st = SN.st, N = st.np; N.mk = [{ k: 'wrong', who: 'cat', order: ['van', 'van', 'van', 'apple'], mx: { van: '2+1' }, plate: ['van', 'van', 'straw', 'apple'], missing: ['van'], extra: ['straw'] },
+      { k: 'slow', who: 'dog', order: ['bread', 'cheese', 'bread', 'orange'], mx: null }, { k: 'change', who: 'fox', order: ['cookie', 'apple'], mx: null, sum: 4, change: 3, price: 7, paid: 10 }];
+      N.miss = N.lives; N.fail = 1; st.done = true; st.served = 4; snClose(); }); await p.waitForTimeout(3500); } },
+  'snack-end': { run: async p => { await p.evaluate(w => { snSave(); SNACK_W2 = w; S.snack.mode = 'calm'; S.snack.bd = { park: 10 }; snDay(); }, process.env.SNACKWORDS == '1'); await p.waitForTimeout(1500);
+    await p.evaluate(() => { const st = SN.st, N = st.np; N.miss = 1; N.mk = [{ k: 'wrong', who: 'cat', order: ['van', 'van', 'choc'], mx: null, plate: ['van', 'choc'], missing: ['van'], extra: [] }];
+      st.served = st.n; N.fast = st.n - 1; st.coins = 31; st.done = true; snClose(); }); await p.waitForTimeout(3500); } },
   // G-04a2: the recipe book and the café journey in the shop (8 days played opens it)
   'snack-book': { run: ev(() => { snSave(); S.snack.book = { cheesy: 2, jamtoast: 1 }; snBook(); }) },
   'snack-cafe': { run: ev(() => { snSave(); S.snack.days = 8; S.snack.coins = 400; S.snack.cafe = { cart: 1 }; snShop('c:lights'); }) },

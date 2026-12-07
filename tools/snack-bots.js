@@ -1,7 +1,9 @@
 // HERO-SNACK-PLAY: Snack Stand's bots, outside the test suite (like tools/rally-bots.js and tools/bb-bots.js). Run:
 //   node tools/snack-bots.js [--before] [--mode calm|busy] [--seeds 100] [--as 3] [--grade 0] [--bots kid,skill,...] [--L 0,1,...]
-//   node tools/snack-bots.js --table          the young-child table for every grade band and help level (Calm and Busy)
-//   node tools/snack-bots.js --calib          sets SN_PF (patience) per grade band, help level and place to the target curves
+//   node tools/snack-bots.js --table [--slots 2]   the young-child table for every grade band and help level (Calm and Busy; Busy
+//                                             with 3 customers at once as on a tablet, or 2 as on a phone)
+//   node tools/snack-bots.js --calib [--seeds 200] [--mode calm,busy] [--band 0,...]   prints SN_PF (patience) per mode, grade band, help
+//                                             level and place, set to the target curves (65f-snack-play.js)
 // Plays whole days with the game's own simulation (src/js/65-game-snack.js: snNew, snStep, snAdd, snPan, snUndo, snServe, snChange;
 // src/js/65f-snack-play.js: the new rules, when there) with these players, each acting through those calls only, with its own
 // timing (seconds of game time for each look and tap):
@@ -22,7 +24,7 @@ const BEFORE = flag('before');
 const files = ['65-game-snack.js'].concat(BEFORE ? [] : ['65f-snack-play.js']).map(f => path.join(__dirname, '..', 'src', 'js', f)).filter(f => fs.existsSync(f));
 const src = files.map(f => fs.readFileSync(f, 'utf8')).join('\n');
 const S = { grade: 0, snack: {} }, GH = { reg() {}, bossRec: b => (b && typeof b == 'object' ? b : {}) };
-const NAMES = ['SN_PLACES', 'SN_ING', 'SN_SHOP', 'SN_STATIONS', 'SN_PL', 'SN_PFC', 'SN_BZ', 'SN_AS', 'SN_HIDE', 'snNew', 'snStep', 'snAdd', 'snServe', 'snChange', 'snUndo', 'snPan',
+const NAMES = ['SN_PLACES', 'SN_ING', 'SN_SHOP', 'SN_STATIONS', 'SN_PF', 'SN_AS', 'SN_HIDE', 'snNew', 'snStep', 'snAdd', 'snServe', 'snChange', 'snUndo', 'snPan',
   'snAvail', 'snFits', 'snCells', 'snStepNext', 'snPlayPeek', 'snPlayHid', 'snRate', 'snBits', 'snGv', 'snMathOf', 'snStarsFor'];
 const A = new Function('S', 'GH', 'today', src + ';return{' + NAMES.map(n => `${n}:typeof ${n}=='undefined'?null:${n}`).join(',') + '}')(S, GH, () => '2026-12-05');
 const AFTER = !!A.snPlayPeek;
@@ -222,80 +224,48 @@ const ASN = ['No help', 'Little', 'Some', 'Most'];
 
 if (require.main === module) {
   const seeds = +arg('seeds', 100), mode = arg('mode', 'calm'), Ls = arg('L', '0,1,2,3,4,5,6,7').split(',').map(Number);
-  if (flag('calib') && flag('busy')) {
-    const BANDS = [[-1, 3, 85, 40], [0, 3, 85, 40], [1, 3, 85, 40], [2, 3, 85, 40], [3, 1, 80, 35], [5, 0, 78, 32]];
-    for (let b = 0; b < 6; b++) {
-      const [g, as, a, z] = BANDS[b], run = L => rate('kid', { L, as, grade: g, mode: 'busy' }, seeds).pass;
-      let prev = 1;
-      const row = [];
-      for (const L of Ls) {
-        const want = Math.min(prev, (a + (z - a) * L / 7) / 100);
-        let lo = .3, hi = 6;
-        for (let it = 0; it < 14; it++) { const m = (lo + hi) / 2; A.SN_BZ[b][L] = m; if (run(L) <= want + 1e-9) lo = m; else hi = m; }
-        A.SN_BZ[b][L] = Math.floor(lo * 1000) / 1000;
-        prev = run(L);
-        row.push(pct(prev));
-      }
-      process.stderr.write(`busy band ${b} (grade ${g}, as${as}): ${row.join(' ')}  bz ${A.SN_BZ[b].join(', ')}\n`);
-    }
-    console.log('const SN_BZ = [' + A.SN_BZ.map(r => '[' + r.join(', ') + ']').join(', ') + '];');
-  } else if (flag('calib')) {
-    // 1. SN_PL: per place, K (band 1) at Most help in Calm falls from 95% to 55% (never above the place before, never more patience)
-    // 2. SN_PFC[band][its own help level]: each grade band's row to its own curve (Pre-K to 2nd Most help 95-55, 3rd Little 88-45,
-    //    4th-6th No help 85-40; never above the place before)
-    // 3. SN_PFC[band][other help]: the band's own row, lowered only where a place would be easier than the one before
-    const BANDS = [[-1, 3, 95, 55], [0, 3, 95, 55], [1, 3, 95, 55], [2, 3, 95, 55], [3, 1, 88, 45], [5, 0, 85, 40]], md = arg('mode', 'calm');
-    const run = (b, as, L) => rate('kid', { L, as, grade: BANDS[b][0], mode: md }, seeds).pass;
-    const want = (b, L, prev) => Math.min(prev, (BANDS[b][2] + (BANDS[b][3] - BANDS[b][2]) * L / 7) / 100);
-    const P = A.SN_PFC;
-    if (!flag('pfc')) {
-      let prev = 1;
-      for (const L of Ls) {
-        let lo = .3, hi = 8;
-        for (let it = 0; it < 14; it++) { const m = (lo + hi) / 2; A.SN_PL[L] = m; if (run(1, 3, L) >= want(1, L, prev)) hi = m; else lo = m; }
-        A.SN_PL[L] = Math.min(L ? A.SN_PL[L - 1] : 99, Math.ceil(hi * 1000) / 1000);
-        prev = run(1, 3, L);
-        process.stderr.write(`SN_PL[${L}] ${A.SN_PL[L]} -> ${pct(prev)}%\n`);
-      }
-      console.log('const SN_PL = [' + A.SN_PL.join(', ') + '];');
-    }
-    for (let b = 0; b < 6; b++) {
-      const own = BANDS[b][1];
-      for (const as of [0, 1, 2, 3]) P[b][as].fill(0);
-      if (b != 1) {
+  if (flag('calib')) {
+    // SN_PF[mode][band][as][L] (65f-snack-play.js), with the young child on --seeds days a cell (seeds --from on):
+    // 1. each grade band's own help level (Pre-K to 2nd Most help, 3rd Little, 4th-6th No help) to its curve, place by place: the most
+    //    patience at which the place is passed no more often than the curve and than the place before (less --margin, 0.02)
+    // 2. every other help level: the own row, lowered only where a place would be passed more often than the place before
+    const BANDS = [[-1, 3], [0, 3], [1, 3], [2, 3], [3, 1], [5, 0]];
+    const CURVE = { calm: [[95, 55], [95, 55], [95, 55], [95, 55], [88, 45], [85, 40]], busy: [[85, 40], [85, 40], [85, 40], [85, 40], [80, 35], [78, 32]] };
+    CURVE.busy2 = CURVE.busy; // Busy with two at the counter (a phone): the same curve
+    const MG = +arg('margin', .02); // a place passed at least this much less often than the one before (room for other days)
+    const modes = arg('mode', 'calm,busy,busy2').split(','), bands = arg('band', '0,1,2,3,4,5').split(',').map(Number);
+    for (const md of modes) {
+      const T = A.SN_PF[{ calm: 0, busy: 1, busy2: 2 }[md]];
+      for (const b of bands) {
+        const [g, own] = BANDS[b], [c0, c1] = CURVE[md][b];
+        const run = (as, L) => rate('kid', { L, as, grade: g, mode: md == 'calm' ? 'calm' : 'busy', slots: md == 'busy2' ? 2 : 3 }, seeds).pass;
+        // the largest value in [lo, hi] at which place L is passed at most `want` (14 halvings)
+        const fit = (as, L, want, lo, hi) => {
+          for (let it = 0; it < 14; it++) { const m = (lo + hi) / 2; T[b][as][L] = m; if (run(as, L) <= want + 1e-9) lo = m; else hi = m; }
+          T[b][as][L] = Math.floor(lo * 1000) / 1000;
+          return run(as, L);
+        };
         let prev = 1;
-        for (const L of Ls) {
-          // the largest patience (share) at which this place still is no easier than the curve: the pass rate at or under it
-          let lo = -.75, hi = 2.5;
-          for (let it = 0; it < 15; it++) { const m = (lo + hi) / 2; P[b][own][L] = m; if (run(b, own, L) <= want(b, L, prev) + 1e-9) lo = m; else hi = m; }
-          P[b][own][L] = Math.floor(lo * 1000) / 1000;
-          if (L && P[b][own][L] * 0 + A.SN_PL[L] * (1 + P[b][own][L]) > A.SN_PL[L - 1] * (1 + P[b][own][L - 1])) P[b][own][L] = Math.floor((A.SN_PL[L - 1] * (1 + P[b][own][L - 1]) / A.SN_PL[L] - 1) * 1000) / 1000;
-          prev = run(b, own, L);
-        }
-      }
-      for (const as of [0, 1, 2, 3]) {
-        if (as != own) for (const L of Ls) P[b][as][L] = P[b][own][L];
-        let prev = 1;
-        const row = [];
-        for (const L of Ls) {
-          let v = run(b, as, L);
-          if (v > prev) {
-            let lo = P[b][as][L] - .7, hi = P[b][as][L];
-            for (let it = 0; it < 14; it++) { const m = (lo + hi) / 2; P[b][as][L] = m; if (run(b, as, L) <= prev) lo = m; else hi = m; }
-            P[b][as][L] = Math.floor(lo * 1000) / 1000;
-            v = run(b, as, L);
+        for (const L of [0, 1, 2, 3, 4, 5, 6, 7]) prev = fit(own, L, Math.min(prev - MG, (c0 + (c1 - c0) * L / 7) / 100), .1, 6);
+        for (const as of [0, 1, 2, 3]) {
+          if (as != own) T[b][as] = T[b][own].slice();
+          let pv = 1;
+          const row = [];
+          for (const L of [0, 1, 2, 3, 4, 5, 6, 7]) {
+            let v = run(as, L);
+            if (v > pv - MG) v = fit(as, L, Math.max(0, pv - MG), .05, T[b][as][L]);
+            row.push(pct(v));
+            pv = v;
           }
-          row.push(pct(v));
-          prev = v;
+          process.stderr.write(`${md} band ${b} (grade ${g}) ${ASN[as].padEnd(7)}${as == own ? '*' : ' '} ${row.join(' ')}\n`);
         }
-        process.stderr.write(`band ${b} (grade ${BANDS[b][0]}) as${as}${as == own ? '*' : ' '}: ${row.join(' ')}  pfc ${P[b][as].join(', ')}\n`);
       }
     }
-    console.log('const SN_PFC = [\n' + P.map(g => '  [' + g.map(r => '[' + r.join(', ') + ']').join(', ') + ']').join(',\n') + ',\n];');
+    console.log('const SN_PF = [\n' + A.SN_PF.map((M, k) => '  [ // ' + ['calm', 'busy', 'busy2'][k] + '\n' + M.map(B => '    [' + B.map(r => '[' + r.join(', ') + ']').join(', ') + '],').join('\n') + '\n  ],').join('\n') + '\n];');
   } else if (flag('table')) {
     const modes = arg('mode', 'calm,busy').split(','), gs = arg('grade', '0,2,3,5').split(',').map(Number), ass = arg('as', '0,1,2,3').split(',').map(Number);
     for (const md of modes) for (const g of gs) for (const as of ass) {
-      const row = Ls.map(L => rate(arg('bot', 'kid'), { L, as, grade: g, mode: md }, seeds).pass);
+      const row = Ls.map(L => rate(arg('bot', 'kid'), { L, as, grade: g, mode: md, slots: +arg('slots', 3) }, seeds).pass);
       const mono = row.every((v, i) => !i || v <= row[i - 1] + 1e-9);
       console.log(`${md.padEnd(4)} grade ${String(g).padStart(2)} ${ASN[as].padEnd(7)} ${row.map(pct).join(' ')}${mono ? '' : '  (rises)'}`);
     }

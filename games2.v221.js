@@ -402,6 +402,7 @@ function snS() {
   // G-MOVES fields, by id with defaults: mv (1 once the Star serve card was seen), bs (the chef's taste tests: {placeId: {n, w}})
   if (r.mv !== 1) delete r.mv;
   r.bs = GH.bossRec(r.bs, k => SN_PLACES.some(p => p.id === k));
+  if (typeof snPlayS == 'function') snPlayS(r); // HERO-SNACK-PLAY: sk, bd, asu, asf (65f-snack-play.js)
   return r;
 }
 // the hub and the tests read without creating S.snack
@@ -780,7 +781,7 @@ function snNew(o) {
   }
   const g = snGoal(snRng(seed * 7 + 3), mode, !!o.till, o.own || {}, how, list);
   const sp = list.find(c => c.special);
-  return {
+  const st = {
     seed, mode, place, kind, how, till: !!o.till, list, n: list.length, next: 0, at: [], sel: 0,
     slots: mode == 'busy' ? Math.max(2, Math.min(3, o.slots || 2)) : 1, clock: 0, nextAt: .6,
     plate: [], pq: [], pans: [null, null], served: 0, right: 0, combo: 0, best: 0, coins: 0, hearts: 0, golds: 0, changes: 0,
@@ -788,6 +789,9 @@ function snNew(o) {
     special: sp ? sp.dish : '', made: {}, tasted: {}, guest: 0,
     star: o.star ? 0 : null, armed: false, starServes: 0, // G-MOVES: Star serve (null: not open yet)
   };
+  // HERO-SNACK-PLAY: a help level (o.as) plays the day by the new rules (patience, smiles, counting, change: 65f-snack-play.js)
+  if (o.as != null && typeof snPlayNew == 'function') snPlayNew(st, o);
+  return st;
 }
 const snKey = a => a.slice().sort().join(',');
 function snGoalAdd(st, id, n = 1) {
@@ -803,8 +807,12 @@ function snGoalAdd(st, id, n = 1) {
 function snStep(st, dt) {
   if (st.done) return;
   st.clock += dt;
+  if (st.np) {
+    snPlayStep(st, dt);
+    if (st.done) return;
+  }
   // patience (Busy) drains only while nobody is paying at the till
-  if (st.mode == 'busy' && !st.pay) for (const c of st.at) if (c.state == 'wait' && c.pat > 0) {
+  if (st.mode == 'busy' && !st.pay && !st.np) for (const c of st.at) if (c.state == 'wait' && c.pat > 0) {
     c.pat = Math.max(0, c.pat - dt);
     if (!c.pat) st.ev.push(['tired', c]);
   }
@@ -816,7 +824,7 @@ function snStep(st, dt) {
     if (t0 < SN_COOK[0] && p.t >= SN_COOK[0]) st.ev.push(['gold', k]);
   }
   // happy customers walk off
-  for (const c of st.at.slice()) if (c.state == 'happy' && st.clock >= c.leave) {
+  for (const c of st.at.slice()) if ((c.state == 'happy' || c.state == 'sad') && st.clock >= c.leave) {
     st.at.splice(st.at.indexOf(c), 1);
     st.ev.push(['leave', c]);
     if (st.sel >= st.at.length) st.sel = 0;
@@ -903,13 +911,16 @@ function snServe(st) {
     const t = chosen || wait[0];
     t.tries++;
     st.combo = 0;
-    return Object.assign({ ok: false, c: t }, t.any ? { missing: [], extra: st.plate.slice() } : snDiff(t.order, st.plate));
+    const d = t.any ? { missing: [], extra: st.plate.slice() } : snDiff(t.order, st.plate);
+    if (st.np) snPlayWrong(st, t, d);
+    return Object.assign({ ok: false, c: t }, d);
   }
   if (c.any) {
     c.order = st.plate.slice();
     c.price = snPrice(c.order);
     c.paid = snPaid(c.price);
   }
+  if (st.np) snPlayOk(st, c);
   const first = !c.tries, heart = st.mode == 'calm' || c.pat > 0;
   const gold = st.pq.every(q => q == 'gold');
   const perfect = first && heart && gold;
@@ -959,7 +970,7 @@ function snServe(st) {
   st.served++;
   c.state = 'happy';
   c.leave = st.clock + (c.group ? 2 : 1.4);
-  if (st.till) {
+  if (st.till && !c.noch) {
     c.state = 'pay';
     st.pay = { c, price: c.price, paid: c.paid, change: c.paid - c.price, tries: 0 };
   }
@@ -978,6 +989,7 @@ function snChange(st, coins) {
   const sum = coins.reduce((a, b) => a + b, 0), ok = sum === p.change;
   if (!ok) {
     p.tries++;
+    if (st.np && p.tries == 1) snPlayMiss(st, 'change', p.c, { sum, change: p.change, price: p.price, paid: p.paid });
     return { ok: false, sum, tries: p.tries, change: p.change };
   }
   const bonus = p.tries ? 0 : 1;
@@ -1844,7 +1856,7 @@ function snDay(o = {}) {
   const cands = snDishesFor(snAvail(r.own, pl.id, mode, kind), pl.id, mode, false).filter(d => d.items.length >= 2);
   const st = snNew({ seed: chef ? snChefSeed(pl.id, tries) : ((Date.now() & 0xffffff) ^ (r.days * 7919)) >>> 0 || 1, mode, place: pl.id, own: r.own, till,
     slots: innerWidth >= 560 ? 3 : 2, kind, special: !chef && cands.length ? cands[snHash(day + pl.id) % cands.length].id : '',
-    guest: chef || r.tw === tw.key ? null : tw, tries, star: snStarOpen(r) });
+    guest: chef || r.tw === tw.key ? null : tw, tries, star: snStarOpen(r), as: !chef && typeof snAsLevel == 'function' ? snAsLevel(r) : null }); // HERO-SNACK-PLAY
   const stations = SN_STATIONS.filter(([k]) => snAvail(r.own, pl.id, mode, kind).some(id => SN_ING[id][1] == k));
   const deco = Object.keys(SN_DECO_SPOT).filter(k => r.own[k]), stage = snStage(r);
   const cdeco = stage ? Object.keys(SN_CDECO_SCENE).filter(k => r.cafe[k]) : [];
@@ -1898,6 +1910,7 @@ function snDay(o = {}) {
   snLine();
   snPlate();
   snGoalChip();
+  if (st.np) snPlayHud();
   // the day's first message sits just under the sign (GFX-1: never over its served count), never over the customers (R-03 N4)
   snMsg(chef ? `${snChefName(pl.id)}: Make me ${st.n} snacks. Get ${SN_CHEF_WIN} right the first time!` :
     st.how == 'plain' ? (r.days ? `Today's goal: ${st.goal.text}.` : 'Look at the order, then tap the food!') :
@@ -2031,6 +2044,7 @@ function snTakePan(k) {
 // a picky order shows the usual snack with the change (crossed out or plus); a recipe numbers its steps.
 // cell: {id, n (how many), no (crossed out: not counted), plus, step (1, 2, 3 ...), ask (the station's picture)}
 function snCells(c) {
+  if (c.mx && typeof snPlayCells == 'function') return snPlayCells(c);
   if (c.any) return [{ id: (SN_STATIONS.find(s => s[0] == c.ast) || [])[2] || c.any[0], n: 1, ask: 1 }];
   if (c.group) {
     const out = [];
@@ -2065,9 +2079,9 @@ function snCellTicks(c, cells, plate) {
     return t;
   });
 }
-const snCellHTML = (x, t) => `<span class="sn-oi${t >= x.n && !x.no ? ' ok' : ''}${x.no ? ' no' : ''}${x.ask ? ' ask' : ''}" data-oi="${x.id}">${snPic(x.id)}` +
-  (x.cnt ? `<em class="sn-n">${x.n > 1 ? `${t}/${x.n}` : ''}</em>` : x.step ? `<em class="sn-n">${x.step}</em>` : x.plus ? '<em class="sn-n">+1</em>' : x.ask ? '<em class="sn-n">?</em>' : '') +
-  (t >= x.n && !x.no ? `<i>${ico('check', 18)}</i>` : '') + '</span>';
+const snCellHTML = (x, t) => `<span class="sn-oi${t >= x.n && !x.no && !x.nt ? ' ok' : ''}${x.no ? ' no' : ''}${x.ask ? ' ask' : ''}" data-oi="${x.id}">${snPic(x.id)}` +
+  (x.mx ? `<em class="sn-n sn-mx">${esc(x.mx)}</em>` : x.cnt ? `<em class="sn-n">${x.n > 1 ? `${t}/${x.n}` : ''}</em>` : x.step ? `<em class="sn-n">${x.step}</em>` : x.plus ? '<em class="sn-n">+1</em>' : x.ask ? '<em class="sn-n">?</em>' : '') +
+  (t >= x.n && !x.no && !x.nt ? `<i>${ico('check', 18)}</i>` : '') + '</span>';
 // GFX-1: customers with bodies. Each animal's fur colour is read from its own head drawing (the role of its biggest round shape),
 // and each customer wears one of six outfits in a colour picked from the day's seed and their place in the line, so the same
 // animal comes back as a different character. The body is drawn behind the head (object-art style: shade, base, highlight),
@@ -2112,22 +2126,23 @@ function snLine() {
   line.innerHTML = st.at.map((c, i) => {
     const cells = snCells(c), ticks = snCellTicks(c, cells, i === st.sel ? st.plate : []);
     const icons = cells.map((x, j) => snCellHTML(x, ticks[j])).join('');
-    const heart = st.mode == 'busy' ? `<span class="sn-heart${c.pat > 0 ? '' : ' out'}" aria-hidden="true">${ico('heart', 20)}` +
+    const heart = st.mode == 'busy' || st.np ? `<span class="sn-heart${c.pat > 0 ? '' : ' out'}" aria-hidden="true">${ico('heart', 20)}` +
       `<span class="sn-hbar"><i style="transform:scaleX(${(c.pat / c.patMax).toFixed(3)})"></i></span></span>` : '';
     const think = c.state == 'wait' && (st.clock - c.came < 1 || c.think > st.clock) ? '<span class="sn-think" aria-hidden="true"><i></i><i></i><i></i></span>' : '';
     const hat = c.chef ? `<span class="sn-hat chef" aria-hidden="true">${ico('hat', 20)}</span>` : c.guest || c.group == 'feast' ? `<span class="sn-hat" aria-hidden="true">${ico('crown', 20)}</span>` : c.group == 'party' ? `<span class="sn-hat party" aria-hidden="true">${ico('party', 20)}</span>` : '';
     const friends = c.group && c.friends ? c.friends.map((f, k) => `<span class="sn-fr f${k}" aria-hidden="true">${picArt(f, '100%')}</span>`).join('') : '';
     const kindCls = c.special ? ' sp' : c.steps ? ' steps' : c.group ? ' grp' : c.req ? ' req' : c.any ? ' ask' : '';
     const yum = c.any && c.state != 'wait' ? `Mmm, ${SN_ING[c.order[0]][0].toLowerCase()}!` : c.group ? 'Hooray! Thank you!' : SN_YUM[(c.i + st.seed) % SN_YUM.length];
-    const low = st.mode == 'busy' && c.state == 'wait' && c.pat / c.patMax < .35 ? ' low' : ''; // GFX-1: a little slump while waiting long
-    return `<div class="sn-cu${c.state != 'wait' ? ' happy' : ''}${i === st.sel && st.at.length > 1 ? ' sel' : ''}${c.group ? ' grp' : ''}${low}${SN_NOBODY[c.who] || SN.art ? '' : ' body'}" data-ci="${i}" data-who="${c.who}">` +
-      (c.state == 'wait' ? `<div class="sn-bub n${cells.length}${kindCls}">${c.special ? `<span class="sn-bst" aria-hidden="true">${ico('star', 16)}</span>` : ''}${icons}</div>${heart}` :
+    const low = (st.mode == 'busy' || st.np) && c.state == 'wait' && c.pat / c.patMax < .35 ? ' low' : ''; // GFX-1: a little slump while waiting long
+    return `<div class="sn-cu${c.state == 'sad' ? ' sad' : c.state != 'wait' ? ' happy' : ''}${i === st.sel && st.at.length > 1 ? ' sel' : ''}${c.group ? ' grp' : ''}${low}${SN_NOBODY[c.who] || SN.art ? '' : ' body'}" data-ci="${i}" data-who="${c.who}">` +
+      (c.state == 'wait' && c.hid ? snPlayHidHTML(c) + heart : c.state == 'sad' ? snPlaySadHTML() : c.state == 'wait' ? `<div class="sn-bub n${cells.length}${kindCls}">${c.special ? `<span class="sn-bst" aria-hidden="true">${ico('star', 16)}</span>` : ''}${icons}</div>${heart}` :
         `<div class="sn-bub yum">${ico('heart', 26)}<span>${c.state == 'pay' ? 'Here you are!' : yum}</span><span class="sn-eat" aria-hidden="true">${snPic(c.order[0])}</span></div>`) +
       `<div class="sn-who">${SN.art ? '' : friends}${think}${hat}<button class="sn-an" data-ci="${i}" data-id="${c.i}" aria-label="${esc(c.name + ' the ' + c.who)}${c.state == 'wait' ? ': make my order' : ''}">` +
       `${snFig(c, ((c.i | 0) + (st.seed | 0)) >>> 0)}</button></div></div>`;
   }).join('');
   for (const b of $$('.sn-an')) b.onclick = () => {
     const i = +b.dataset.ci;
+    if (SN.st.np && snPlayTap(i)) return; // HERO-SNACK-PLAY: a hidden order shows again
     if (SN.st.at[i] && SN.st.at[i].state == 'wait' && SN.st.sel !== i) {
       SN.st.sel = i;
       SFX.pop(1);
@@ -2158,7 +2173,7 @@ function snPlate() {
     cu.querySelectorAll('.sn-oi').forEach((e, j) => {
       const x = cells[j];
       if (!x) return;
-      const ok = !x.no && t[j] >= x.n;
+      const ok = !x.no && !x.nt && t[j] >= x.n;
       e.classList.toggle('ok', ok);
       const has = e.querySelector('i'), n = e.querySelector('.sn-n');
       if (ok && !has) e.insertAdjacentHTML('beforeend', `<i>${ico('check', 18)}</i>`);
@@ -2444,6 +2459,7 @@ function snTill() {
     t.querySelector('#sngive').onclick = () => {
       const r = snChange(SN.st, SN.tray);
       if (!r) return;
+      if (SN.st.done) { t.hidden = true; return; } // HERO-SNACK-PLAY: the last smile went: the stand closes
       if (!r.ok) {
         SFX.wrong();
         snMsg(r.tries >= 2 ? `The change is ${r.change}. ${p.paid} take away ${p.price} is ${r.change}.` : `You gave ${r.sum}. Count again: ${p.paid} take away ${p.price}.`, 3200, 'try');
@@ -2494,6 +2510,7 @@ function snTick() {
     }
     if (k == 'leave') line = true;
     if (k == 'tired') line = true;
+    if (st.np && (k == 'sad' || k == 'miss' || k == 'hide')) { line = true; snPlayEv(k, c); }
     if (k == 'gold') {
       snTone(1320, .12, 0, 'sine', .06);
       if (SN.tab == 'grill' && !SN.art) snTabs();
@@ -2520,7 +2537,7 @@ function snTick() {
     if (st.sel >= st.at.length || (st.at[st.sel] && st.at[st.sel].state != 'wait')) st.sel = Math.max(0, st.at.findIndex(c => c.state == 'wait'));
     snLine();
     snPlate();
-  } else if (st.mode == 'busy') {
+  } else if (st.mode == 'busy' || st.np) {
     // the hearts drain smoothly without drawing the line again
     st.at.forEach((c, i) => {
       const bar = $(`.sn-cu[data-ci="${i}"] .sn-hbar i`);
@@ -2560,7 +2577,7 @@ function snClose() {
   gtStop();
   const s = $('#snsign');
   if (s) s.classList.add('shut');
-  SFX.fanfare();
+  if (SN.st.np && SN.st.np.fail) SFX.wrong(); else SFX.fanfare();
   SN.endT = setTimeout(() => snFinish(), S.calm ? 300 : 1400);
 }
 function snFinish() {
@@ -2569,7 +2586,8 @@ function snFinish() {
   const st = SN.st, r = snS(), pl = SN.pl, newBook = SN.newBook;
   const before = SN_PLACES.filter(p => snPlaceOpen(p, r)).map(p => p.id), kBefore = SN_KINDS.filter(k => snKindOpen(k.id, r, 'busy')).map(k => k.id);
   const cafeBefore = snCafeOpen(r);
-  const stars = snStarsFor(st.right, st.n), had = r.stars[pl.id] || 0;
+  const pe = st.np ? snPlayEnd(r, st) : null; // HERO-SNACK-PLAY: the stars by skill, the best day, Auto; the why of a day not passed
+  const stars = pe ? pe.stars : snStarsFor(st.right, st.n), had = r.stars[pl.id] || 0;
   r.stars[pl.id] = Math.max(had, stars);
   r.kd[st.kind] = Math.max(r.kd[st.kind] || 0, stars);
   let goal = 0;
@@ -2590,19 +2608,20 @@ function snFinish() {
   if (snCafeOpen(r) && !cafeBefore) lines.push(['sparkle', 'The café journey is open in the shop!']);
   if (newBook.length) lines.push(['sticker-book', `New in your recipe book: ${esc(newBook.map(d => SN_DISHES.find(x => x.id === d).name).join(', '))}`]);
   if (st.guest) lines.push(['crown', "Today's guest had a snack! +5 coins"]);
-  if (stars < 2) lines.push(['hint', 'Tip: look at every picture in the bubble before you tap Serve.']);
+  if (pe) { lines.shift(); if (pe.why && (pe.fail || !lines.length)) lines.unshift(['hint', esc(pe.why)]); lines.splice(1); } else if (stars < 2) lines.push(['hint', 'Tip: look at every picture in the bubble before you tap Serve.']);
   lines.splice(4);
-  lines.push(['target', 'Next goal: ' + esc(snNextGoal(r))]);
+  if (!pe || !pe.fail) lines.push(['target', 'Next goal: ' + esc(snNextGoal(r))]);
   const time = ptLeft() > 0;
-  const o = GH.end('snack', { win: true, title: 'Closed for today!', stars,
+  const o = GH.end('snack', { win: !(pe && pe.fail), title: pe ? pe.title : 'Closed for today!', stars: pe && pe.fail ? null : stars, extra: pe ? snPlayCard(st) : '',
     pic: `<svg class="art gh-art" viewBox="0 0 240 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">` +
       `${snStandArt({ r, closed: true, deco: true })}</svg>`,
-    tag: rec ? 'Best combo ever!' : '',
-    stats: [[String(st.served), 'customers', 'users'], ['+' + (st.coins + goal), 'coins', 'coin'], [String(st.best), 'best combo', 'flame']],
+    tag: pe && pe.tag ? pe.tag : rec ? 'Best combo ever!' : '',
+    stats: [[pe ? `${st.served}/${st.n}` : String(st.served), 'customers', 'users'], ['+' + (st.coins + goal), 'coins', 'coin'], pe ? null : [String(st.best), 'best combo', 'flame']],
     lines,
     // NAV-01: Play again (another day), Home; the shop is the smaller choice above; with no game time left, Next goes to Learn
     btns: NAV.end3({ again: time ? 'snagain' : '', next: time ? '' : 'snlearn', home: 'snmenu', extra: UI.btn('Shop', { icon: 'bag', id: 'snendshop' }) }) });
-  if (S.voice) say(`The ${['stand', 'cart', 'café', 'diner'][snStage(r)]} is closed! You served ${st.served} customers. Well done, ${S.name || 'friend'}!`);
+  if (pe) o.firstChild.classList.add('sn-pe', ...(pe.fail ? ['sn-pf'] : []));
+  if (S.voice) say(pe && pe.fail ? 'So close! Try again!' : `The ${['stand', 'cart', 'café', 'diner'][snStage(r)]} is closed! You served ${st.served} customers. Well done, ${S.name || 'friend'}!`);
   const go = f => { o.remove(); f(); };
   if (o.querySelector('#snagain')) o.querySelector('#snagain').onclick = () => go(() => {
     if (ptLeft() <= 0) return snMenu();

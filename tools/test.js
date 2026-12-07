@@ -21570,6 +21570,96 @@ run('Star Rally gameplay HERO-RALLY-PLAY',()=>{
   return{problems:[...new Set(p)].slice(0,40),note:note.join('; ')};
 });
 
+// ---- HERO-SNACK-PLAY (owner decision 2026-12-05: Snack Stand gameplay: "all I got to do is hold down the gas... hop... copy in blocks.
+// Where's the gameplay? Why do I want to come back and play this again?"): src/js/65f-snack-play.js in the snackart part. Every customer
+// has a patience heart; a wrong plate, a customer who leaves sad and wrong change each cost a smile, and with none left the stand closes
+// early (the day not passed, the why in pictures); counting, adding, times and change by grade; orders that hide (remember them);
+// stars by skill, the best day, help that steps up and down. The full bot tables: tools/snack-bots.js (too slow for the suite); this
+// check plays a few days with the same bots.
+run('Snack Stand gameplay HERO-SNACK-PLAY',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),d=rd('js/65f-snack-play.js'),sn=rd('js/65-game-snack.js'),css=rd('css/49c-snack-art.css');
+  if(partOf('65f-snack-play.js')!=='snackart')p.push('65f-snack-play.js should be in the lazy part snackart with the rest of Snack Stand\'s art');
+  if(/\p{Extended_Pictographic}/u.test(d)||/magic|spell|evolution/i.test(d))p.push('65f-snack-play.js: emoji or a banned word');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d|hsla?\(/.test(d.replace(/\/\*[\s\S]*?\*\//g,'')))p.push('65f-snack-play.js: a raw colour (use roles)');
+  const cs=css.replace(/\/\*[\s\S]*?\*\//g,'').split('.sn-smiles{')[1]||'';
+  if(!cs||/#[0-9a-fA-F]{3,8}\b|\b\d+ms\b|\b\d*\.?\d+s\b|gradient|blur|filter/.test(cs))p.push('49c-snack-art.css: the HERO-SNACK-PLAY rules should use tokens only, no gradients, blur or filters');
+  // the new words wait for the owner: SNACK_W2 off; every use of them stays behind it (snW)
+  if(!/^var SNACK_W2 = false;/m.test(d))p.push('SNACK_W2 should be off until the owner approves the words');
+  for(const [f,s] of [['65-game-snack.js',sn],['65f-snack-play.js',d]])for(const l of s.split('\n'))if(/SNACK_W2T\.\w|SNACK_W2T\[/.test(l)&&!/SNACK_W2 \?/.test(l))p.push(f+': new words not behind SNACK_W2: '+l.trim().slice(0,90));
+  // the day screen's hooks: a help level for every day from the menu (not the chef's taste test); the old rules without one
+  for(const [re,what] of [[/as: !chef && typeof snAsLevel == 'function' \? snAsLevel\(r\) : null/,'snDay gives the help level'],[/if \(o\.as != null && typeof snPlayNew == 'function'\) snPlayNew\(st, o\);/,'snNew calls snPlayNew for a help level'],
+    [/if \(st\.np\) \{\n    snPlayStep\(st, dt\);/,'snStep runs the hearts'],[/if \(st\.np\) snPlayWrong\(st, t, d\);/,'a wrong plate costs a smile'],[/if \(st\.np && p\.tries == 1\) snPlayMiss\(st, 'change'/,'wrong change costs a smile'],
+    [/snPlayS\(r\)/,'snS checks sk, bd, asu and asf'],[/const pe = st\.np \? snPlayEnd\(r, st\) : null;/,'snFinish keeps the stars, the best day and Auto'],[/extra: pe \? snPlayCard\(st\) : ''/,'the end card shows the stars and the why'],
+    [/if \(SN\.st\.np && snPlayTap\(i\)\) return;/,'a tap on a customer shows a hidden order'],[/if \(st\.np && \(k == 'sad' \|\| k == 'miss' \|\| k == 'hide'\)\) \{ line = true; snPlayEv\(k, c\); \}/,'snTick shows a mistake']])
+    if(!re.test(sn))p.push('65-game-snack.js: '+what);
+  // the bots of tools/snack-bots.js (the same source files): nobody passes without skill; a young child with the most help passes
+  // the first place and less of the last; older grades with no help find the last place harder still
+  const SB=require('./snack-bots.js'),note=[];
+  if(!SB.AFTER)p.push('tools/snack-bots.js should load 65f-snack-play.js');
+  else{
+    const rate=(bot,o,n)=>{let k=0;for(let s=1;s<=n;s++)k+=+SB.passed(SB.play(SB.newDay(Object.assign({seed:s},o)),SB.BOTS[bot](s*31+7,o.grade)));return k};
+    for(const bot of ['none','rand','mash'])for(const mode of ['calm','busy']){const k=rate(bot,{L:0,as:3,grade:0,mode},12)+rate(bot,{L:4,as:3,grade:2,mode},6);if(k)p.push(bot+' passed '+k+' of 18 '+mode+' days with the most help')}
+    const k0=rate('kid',{L:0,as:3,grade:0,mode:'calm'},30),k7=rate('kid',{L:7,as:3,grade:0,mode:'calm'},30),o7=rate('kid',{L:7,as:0,grade:5,mode:'calm'},30),sk=rate('skill',{L:7,as:0,grade:5,mode:'busy'},10);
+    if(k0<24)p.push('a young child (bot) with the most help should pass the first place: '+k0+'/30');
+    if(!(k7<k0))p.push('the last place should be harder than the first: '+k0+' then '+k7+' of 30');
+    if(!(o7<k0))p.push('4th-6th with no help should find the last place harder: '+o7+'/30');
+    if(sk<9)p.push('a skilled player should pass the last place in Busy at 4th-6th with no help: '+sk+'/10');
+    note.push('none, random, masher 0 of 18; young child first place '+k0+'/30, last '+k7+'/30; 4th-6th no help last '+o7+'/30; skilled '+sk+'/10');
+  }
+  const T=function(){
+    const bad=[];
+    const L0=(h,q)=>({hostname:h,search:q});
+    if(!snW2Preview(L0('localhost','?snackwords=1'))||!snW2Preview(L0('127.0.0.1','?snackwords=1'))||!snW2Preview(L0('x-y.vercel.app','?a=1&snackwords=1')))bad.push('?snackwords=1 should preview the words on localhost and *.vercel.app');
+    if(snW2Preview(L0('app.whistlestoplearning.com','?snackwords=1'))||snW2Preview(L0('localhost','?snackwords=1'),true)||snW2Preview(L0('example.com','?snackwords=1'))||snW2Preview(L0('localhost','')))bad.push('?snackwords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
+    {const w=SNACK_W2;SNACK_W2=false;try{if(snW('wrong')!=='')bad.push('snW should give no words while SNACK_W2 is off')}finally{SNACK_W2=w}}
+    {const w=SNACK_W2;SNACK_W2=true;try{if(snW('wrong')!==SNACK_W2T.wrong||snW('failTitle')!=='The stand closed early')bad.push('snW should give the words while SNACK_W2 is on')}finally{SNACK_W2=w}}
+    // the tables: patience for Calm, Busy (three at the counter) and Busy on a phone (two) x 6 grade bands x 4 help levels x 8 places
+    if(SN_PF.length!==3||SN_PF.some(M=>M.length!==6||M.some(B=>B.length!==4||B.some(r=>r.length!==SN_PLACES.length||r.some(v=>!(v>0&&v<8))))))bad.push('SN_PF: 3 x 6 x 4 x 8 patience shares');
+    if(SN_AS.some((a,i)=>i&&(a.lives<SN_AS[i-1].lives||a.pat<SN_AS[i-1].pat)))bad.push('SN_AS: more help never fewer smiles or less patience');
+    // the old rules without a help level; the new ones with it
+    S.grade=0;const o=snNew({seed:3,place:'park',mode:'calm'}),nw=snNew({seed:3,place:'park',mode:'calm',as:3});
+    if(o.np||!nw.np||nw.np.lives!==SN_AS[3].lives)bad.push('snNew: the old rules without as, the new ones with it');
+    // the math by grade: Pre-K and K pictures only (at most 5 in a counted order), sums from 1st, change from 2nd at the fifth place, times from 4th
+    const days=(g,L,n=40)=>{const out=[];for(let s=1;s<=n;s++)out.push(snNew({seed:s,place:SN_PLACES[L].id,mode:'calm',as:3,grade:g,own:{tomato:1,milk:1,straw:1,lettuce:1,grape:1,choc:1}}));return out};
+    const mxs=ds=>ds.flatMap(st=>st.list.map(c=>Object.values(c.mx||{}))).flat();
+    const pk=days(-1,6);if(mxs(pk).length)bad.push('Pre-K orders should be pictures only');
+    if(pk.some(st=>st.list.some(c=>!c.chef&&!c.group&&!c.steps&&!c.req&&new Set(c.order).size<c.order.length&&c.order.length>5)))bad.push('Pre-K counting orders should have at most 5 pictures');
+    if(!mxs(days(1,5)).some(x=>/\+/.test(x)))bad.push('1st grade should add (a+b) from the fifth place');
+    if(!mxs(days(5,5)).some(x=>/×/.test(x)))bad.push('4th-6th should multiply');
+    if(days(2,2).some(st=>st.till)||!days(2,5).some(st=>st.till&&st.list.some(c=>!c.noch)))bad.push('2nd grade gives change from the fifth place, not before');
+    // a day: an empty heart sends the customer away sad and costs a smile; the smiles run out: the stand closes, not passed
+    const st=snNew({seed:5,place:'park',mode:'calm',as:0,grade:0});let ev=[];for(let i=0;i<4000&&!st.done;i++){snStep(st,.1);ev.push(...st.ev.map(e=>e[0]));st.ev.length=0}
+    if(!ev.includes('sad')||!st.np.fail||st.np.miss!==SN_AS[0].lives||!st.np.mk.every(m=>m.k=='slow')||!ev.includes('closed'))bad.push('a day with nobody served should close early: '+JSON.stringify([st.np.miss,st.np.fail,[...new Set(ev)]]));
+    if(snRate(st)!==0)bad.push('a day not passed earns no star');
+    // a wrong plate: a smile, the plate kept for the card (the wrong food and the missing food)
+    const w=snNew({seed:7,place:'park',mode:'calm',as:3,grade:0});while(!w.at.length)snStep(w,.1);const c=w.at[0],other=Object.keys(SN_ING).find(k=>!c.order.includes(k)&&SN_ING[k][1]==SN_ING[c.order[0]][1]&&k!='icecube'&&k!='pancake');
+    w.plate=[other];const r1=snServe(w);if(r1.ok!==false||w.np.miss!==1||w.np.mk[0].k!=='wrong'||w.np.mk[0].extra[0]!==other||!w.np.mk[0].missing.length)bad.push('a wrong plate should cost a smile and keep the plate for the card');
+    // an order that hides (remember it), and a look again that costs a little patience
+    const h=snNew({seed:9,place:SN_PLACES[6].id,mode:'calm',as:0,grade:5});while(!h.at.length)snStep(h,.1);const hc=h.at[0];
+    if(!(hc.hideAt>0))bad.push('4th-6th with no help: orders should hide at the later places');
+    else{while(!snPlayHid(h,hc)&&!h.done)snStep(h,.1);const p0=hc.pat;if(!snPlayPeek(h,0)||snPlayHid(h,hc)||!(hc.pat<p0))bad.push('a look again should show the order and cost patience')}
+    // stars: 1 open to the end, 2 few mistakes, 4 fast service; nothing when not passed
+    const f=(miss,fast,fail)=>snRate({done:true,n:10,np:{miss,fast,fail,A:SN_AS[0]}});
+    if(f(0,10,0)!==7||f(1,10,0)!==5||f(0,7,0)!==3||f(0,10,1)!==0)bad.push('snRate: 1 open to the end, 2 few mistakes, 4 fast service');
+    // Auto: two failed days in a row at a place step the help up; a three-star day steps it down; never below the grade's own
+    S.grade=5;const r={},fl={place:'park',np:{fail:1}},win={place:'park',done:true,n:10,np:{miss:0,fast:10,fail:0,A:SN_AS[0]}};
+    snAsNote(r,fl);if(r.asu)bad.push('one failed day should not step the help up yet');
+    snAsNote(r,fl);if(r.asu!==1)bad.push('two failed days in a row should step the help up');
+    snAsNote(r,win);if(r.asu)bad.push('a three-star day should step the help back down');
+    snAsNote(r,win);if(r.asu)bad.push('the help never goes below the grade\'s own level');
+    S.grade=1;if(snAsBase()!==3)bad.push('Most help for Pre-K to 2nd');S.grade=3;if(snAsBase()!==1)bad.push('Little help for 3rd');S.grade=6;if(snAsBase()!==0)bad.push('No help from 4th');
+    // old saves: stars kept; the new fields checked (bad ones dropped)
+    S.snack={stars:{park:2,beach:1},sk:{zz:3,park:9,beach:'x'},bd:{park:40,nope:3},asu:7,asf:{c:'nope',n:1}};const s2=snS();
+    if(s2.stars.park!==2||JSON.stringify(s2.sk)!=='{"park":7}'||JSON.stringify(s2.bd)!=='{"park":40}'||s2.asu!==3||s2.asf)bad.push('snS: an old save keeps its stars; bad new fields dropped ('+JSON.stringify([s2.sk,s2.bd,s2.asu,s2.asf])+')');
+    // the end of a day: a better day than the best is a best; the stars kept as bits and as the best count
+    S.snack={};const s3=snS();s3.bd.park=10;const e=snPlayDone(s3,{place:'park',done:true,n:10,coins:20,np:{miss:0,fast:10,fail:0,A:SN_AS[0]}});
+    if(!e.best||e.stars!==3||s3.sk.park!==7||s3.stars.park!==3||s3.bd.park!==20)bad.push('snPlayDone: stars, bits and the best day');
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:[...new Set(p)].slice(0,40),note:note.join('; ')};
+});
+
 // HERO-BB: Block Builder's living world (src/js/61b-bb-hero.js, games3 part) without a screen: the sea, the shore and the far rocks
 // round the world (a sea of clouds for sky worlds), water at the world's edge with no side, the light of day and night, dust only
 // when motion is on, the landing sound's note climbing block by block, the picture-first tool bar, and the part
