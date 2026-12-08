@@ -2871,7 +2871,7 @@ const pick=a=>a[Math.floor(rnd()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='starschool-v2';
-const BUILD='v223'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v223 in index.html only; the Grown-ups screens are in gen)
+const BUILD='v224'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v224 in index.html only; the Grown-ups screens are in gen)
 const RELEASE='1.0.0'; // P6-05: the release number parents see (Home footer, Grown-ups > About). VER (tools/build.py) stays the build stamp and bumps every chunk.
 const LATEST=11; // newest save schema version = MIGRATIONS.length (ROADMAP section 9)
 let S,SAVE_RAW=null,SAVE_CORRUPT=false,SAVE_FAILED=false;
@@ -3100,7 +3100,7 @@ function save(){if(SAVE_HOLD||SAVE_OFF)return;try{localStorage.setItem(SKEY,JSON
 function logErr(msg){
   try{
     const a=Array.isArray(S.err)?S.err:(S.err=[]);
-    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v223'});
+    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v224'});
     if(a.length>20)a.splice(0,a.length-20);
     save();
   }catch(e){}
@@ -7380,6 +7380,9 @@ function esYoung(ws){if(!ES_FIT||!S||!(S.grade===-1||S.grade===0)||S.unlockAll)r
   for(const c of S.grade<0?[esCut(ws,1),esCut(ws)]:[esCut(ws)]){const ok=new Set(ids(c));if(ids(ws).every(x=>ok.has(x)||!(m[x]>0))&&ws.every(w=>!k[w.id]||ok.has('boss_'+w.id)))return c}return null}
 function esRefit(){const w=PATHS.es.worlds[MAPW.es],g=G&&G.path=='es'&&NODES.es[G.node];buildNodes('es');
   if(w)MAPW.es=Math.max(0,PATHS.es.worlds.findIndex(x=>x.id==w.id));if(g)G.node=NODES.es.findIndex(n=>nid(n)==nid(g))}
+var PKX_W1=true; // owner approved 2026-12-08
+try{if(learnW1Preview(location,PLAY.on,'pkxwords'))PKX_W1=true}catch(e){}
+if(PKX_W1)for(const[p,k,t,c]of[['math','lsci','Little Scientist','drop'],['read','feel','Feelings','heart']]){ICO_SK[k]=c;SK[k]={t,area:p,max:1,noPlace:true,gen:l=>typeof pkxQ>'g'?genSortK(1):pkxQ(k,l)};PATHS[p].worlds[0].nodes.push([k,1,t])}
 /* (Re)builds NODES[p] and WR[p] from PATHS[p]. Runs once per path at load; tests call it after adding fake worlds. */
 function buildNodes(p){
   if(p=='es'){const P=PATHS.es;if(P.worlds===P.cut)P.worlds=P.full;P.full=P.worlds;P.cut=esYoung(P.full);if(P.cut)P.worlds=P.cut}
@@ -7639,6 +7642,11 @@ function d46Open(p, i) {
   const id = nid(NODES[p][i]);
   d46Then(p, () => { const j = NODES[p].findIndex(n => nid(n) == id); if (j < 0) pathMap(p); else open(p, j); });
 }
+// MATH-GAPS (part mgap): words not approved yet
+var MG_W1=true; // owner approved 2026-12-08
+var SENT_W1 = true; // owner approved 2026-12-08
+try{if(learnW1Preview(location,PLAY.on,'sentwords'))SENT_W1=true}catch(e){}
+const swWarm=p=>SENT_W1&&p=='read'&&!SK.wsent&&partLoad('hints').then(k=>{if(k&&swApply()&&MAPP==p&&$('#map'))pathMap(p)});
 /* ---------- Map and world scenes (P4-09, DESIGN_SYSTEM 7; CSS 47-scenes.css; props, themes, world table: src/data/d-scenes.js) ----------
    A world band = a sky-to-ground CSS gradient (scene tokens) + one SVG: sun or moon, clouds, stars, rays, garland, horizon ridges,
    rolling ground, a landmark, props down the sides, ground marks. Props go only where the band's stops, labels, title, Test out
@@ -7665,8 +7673,9 @@ SCN.ell = (cx, cy, rx, ry, a) => {
 };
 SCN.rect = (x, y, w, h, r) => {
   if (!r) return `M${x} ${y}h${w}v${h}h${-w}Z`;
-  const A = `a${r} ${r} 0 0 1 `, iw = scR(w - 2 * r), ih = scR(h - 2 * r);
-  return `M${scR(x + r)} ${y}h${iw}${A}${r} ${r}v${ih}${A}${-r} ${r}h${-iw}${A}${-r} ${-r}v${-ih}${A}${r} ${-r}Z`;
+  // v224: the corners are quadratic curves (q), 8 characters shorter than arcs and the same at a scene's 1-3 px corners
+  const iw = scR(w - 2 * r), ih = scR(h - 2 * r);
+  return `M${scR(x + r)} ${y}h${iw}q${r} 0 ${r} ${r}v${ih}q0 ${r} ${-r} ${r}h${-iw}q${-r} 0 ${-r} ${-r}v${-ih}q0 ${-r} ${r} ${-r}Z`;
 };
 // path data ready to stamp: p = command letters, null for each number; kind of each number: 0 x, 1 y, 2 scale only, 3 keep
 SCN.CMD = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
@@ -7767,10 +7776,11 @@ SCN.ridge = (W, base, end, [k, u, hs, tone, top], off) => {
 SCN.mark = (k, x, y, r) => {
   x = scR(x);
   y = scR(y);
-  if (k == 'tuft') return `M${x - 3} ${y}l-1.2 -5M${x} ${y}v-6.5M${x + 3} ${y}l1.2 -5`;
-  if (k == 'dot') return `M${x - 1.8} ${y}a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0`;
-  if (k == 'spark') return `M${x} ${y - 5}Q${x} ${y} ${x + 4} ${y}Q${x} ${y} ${x} ${y + 5}Q${x} ${y} ${x - 4} ${y}Q${x} ${y} ${x} ${y - 5}Z`;
-  if (k == 'bub') return `M${x - 3.2} ${y}a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0`;
+  // v224: x - 1.8 and the like rounded again (703.3000000000001 is 17 characters where 5 do)
+  if (k == 'tuft') return `M${scR(x - 3)} ${y}l-1.2 -5M${x} ${y}v-6.5M${scR(x + 3)} ${y}l1.2 -5`;
+  if (k == 'dot') return `M${scR(x - 1.8)} ${y}a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0`;
+  if (k == 'spark') return `M${x} ${scR(y - 5)}Q${x} ${y} ${scR(x + 4)} ${y}Q${x} ${y} ${x} ${scR(y + 5)}Q${x} ${y} ${scR(x - 4)} ${y}Q${x} ${y} ${x} ${scR(y - 5)}Z`;
+  if (k == 'bub') return `M${scR(x - 3.2)} ${y}a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0`;
   return r < .5 ? `M${x} ${y}l3.4 -2` : `M${x} ${y}l3.4 2`;
 };
 
@@ -8371,7 +8381,7 @@ function home(first){
   <div class="scroll hm" id="hs">${hmSaveWarn()}${hmGift()}<div class="hm-cols">
    <div class="hm-col">${spkStarHTML()}${hmHero()}${hmPlace()}<h2 class="hm-h">${ico('target', 26)}<span>Today's missions</span></h2>${hmMissions()}<h2 class="hm-h">${ico('calendar', 26)}<span>Today</span></h2>${hmToday()}${hmDaily()}</div>
    <div class="hm-col"><h2 class="hm-h">${ico('map', 26)}<span>Pick a game!</span></h2>${hmPaths()}${hmActs()}</div></div>
-   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v223)</span></p></div>`);
+   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v224)</span></p></div>`);
   NAV.bar('home');NAV.mapFrom='home';music(true);petAgeWarm(); // NAV-01: the picture bar (Home lit); a map's Back comes back here. PET-AGE2: grade 3+ loads the grown-up pet drawings
   const pet=$('#pet');if(pet)pet.onclick=()=>{anim(pet,'jump');SFX.giggle();const r=pet.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'heart');
     if(S.voice)say(pick(stage()==0?['Crack crack! Earn stars to hatch me!','I am almost ready to hatch!']:[`Hi ${S.name}!`,`Let's go on an adventure!`,`I love stars!`,`You're my best friend!`,`Pick a game!`]))};
@@ -8420,7 +8430,7 @@ function pathMap(p,wi){MAPP=p;const P=PATHS[p];if(p=="es")warmVoices(); // wake 
   view(`<div class="top tbar mp-top s-${p}">${UI.ibtn('back','Back',{size:'sm',id:'back'})}<div class="ttl mp-ttl">${ico(UI.SUBJ_ICON[p]||'map',30)}<span>${esc(P.n)}</span></div>${UI.chip('star',S.stars,{aria:'Stars'})}</div>
   <div class="wstrip" id="wstrip" aria-label="Worlds"></div>
   <div class="scroll" id="ms"><div class="map" id="map"></div></div>`);
-  NAV.bar('learn');$('#back').onclick=()=>NAV.back();drawMap(p);music(true);if(p=='math')teachWarm();if(p=='read')teachWarm('read');if(p=='es'||p=='disc')teachWarm(p);d15Warm(p);if(ESMORE_ON&&p=="es")partsLoad(D15P);d46Warm(p);if(p=='disc')partLoad('discwhy'); // ES-MORE: 52z-esmore.js; DEEP-15: with DEEP15_ON, the drafted Discover and Spanish items (42e-deep15.js); NAV-01: Back goes one step back
+  NAV.bar('learn');$('#back').onclick=()=>NAV.back();drawMap(p);music(true);if(p=='math')teachWarm();if(p=='read')teachWarm('read');if(p=='es'||p=='disc')teachWarm(p);d15Warm(p);if(ESMORE_ON&&p=="es")partsLoad(D15P);d46Warm(p);swWarm(p);if(p=='disc')partLoad('discwhy');if(MG_W1&&p=='math')partsLoad(['mgap']).then(b=>b||mgApply()&&MAPP==p&&$('#map')&&pathMap(p)); // ES-MORE: 52z-esmore.js; DEEP-15: with DEEP15_ON, the drafted Discover and Spanish items (42e-deep15.js); NAV-01: Back goes one step back
   if($('.node.cur')||$('.lsn.cur'))if(nrSay('Tap the glowing stop to play!','#map',800))setTimeout(()=>{if($('#map'))fb('Tap the glowing stop to play!','info',2500)},800); // shown too: a spoken line is also on screen (a11y sound rule) // REC-12 (owner approved the words 2026-11-26): a non-reader hears what to do on arrival (12-speech.js)
   if(wi!=null)return mapTop(p);
   const c=$('.node.cur')||$('.lsn.cur')||$(`.node[data-n="${last>=0?last:curNode(p)}"]`);if(c)c.scrollIntoView({block:'center'})}
@@ -11405,7 +11415,7 @@ const BT = {
   },
   // P6-03: the type's code is in (BT.reg checked make/mount/solve), and no bt file of another release ran (that one is refused, see
   // partLoad). In tools/test.js the source runs without the built stamps, so there a type with its code counts as loaded.
-  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v223'); },
+  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v224'); },
   // P6-03: start reading bt.<VER>.js once the screen on show is painted (the hub, a level strip), so the tap that opens a puzzle
   // seldom waits. Nothing happens when it is in, or while it loads; a file that cannot be read is tried again by BT.start.
   warm() {
@@ -12052,17 +12062,18 @@ function appFiles() {
     ['sprint', typeof SPRINT_VER === 'undefined' ? null : SPRINT_VER],
     ['discwhy', typeof DISCWHY_VER === 'undefined' ? null : DISCWHY_VER],
     ['prekh', typeof PREKH_VER === 'undefined' ? null : PREKH_VER],
+    ['mgap', typeof MGAP_VER === 'undefined' ? null : MGAP_VER],
     ['data', typeof DATA_VER === 'undefined' ? null : DATA_VER],
   ];
 }
 // P6-02: the start-up files only; the parts in LAZY_PARTS load later (partsThen below)
 function dataReady() {
-  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v223');
+  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v224');
 }
 // the Try again screen and one line in the App log: for the start-up files, or (P6-02) for the parts in stems that did not load on demand
 function dataMissing(stems) {
-  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v223')
-    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v223)');
+  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v224')
+    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v224)');
   const again = UI.btn('Try again', { kind: 'primary', size: 'lg', icon: 'replay', id: 'dataretry' });
   view(`<div class="scroll" id="datamiss"><div class="wl-top">${UI.logo('', true, false)}</div>${UI.empty('download', 'Whistlestop needs to finish updating. Connect to the internet, then tap Try again.', again)}</div>`);
   $('#dataretry').onclick = () => location.reload();
@@ -12079,20 +12090,20 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
+const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
 const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  return !!f && f[1] === 'v223';
+  return !!f && f[1] === 'v224';
 }
 function partLoad(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  if (!f || f[1] === 'v223') return Promise.resolve(!!f);
+  if (!f || f[1] === 'v224') return Promise.resolve(!!f);
   if (f[1] !== null) return Promise.resolve(false); // a file of another release ran: refused
   return partsAsked[stem] || (partsAsked[stem] = new Promise(res => {
     const s = document.createElement('script');
-    s.src = stem + '.v223.js';
+    s.src = stem + '.v224.js';
     s.onload = () => { delete partsAsked[stem]; res(partReady(stem)); };
     s.onerror = () => { delete partsAsked[stem]; s.remove(); res(false); };
     document.body.appendChild(s);
@@ -12124,9 +12135,9 @@ function partThen(stem, go) {
   partLoad(stem).then(ok => { if (at && !at.isConnected) return; if (ok) go(); else dataMissing([stem]); });
 }
 </script>
-<script src="gen.v223.js"></script>
-<script src="gen2.v223.js"></script>
-<script src="data.v223.js"></script>
+<script src="gen.v224.js"></script>
+<script src="gen2.v224.js"></script>
+<script src="data.v224.js"></script>
 <script>
 if (dataReady()) {
   loadClips();

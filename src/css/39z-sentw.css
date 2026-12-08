@@ -1,0 +1,8 @@
+/* SENT-W (part hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */
+.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;
+  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}
+.sw-src p{margin:0}
+/* v224: a long joined part ("she gave a great speech to the whole school.") wraps inside a 380 px screen instead of running off both
+   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */
+.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}
+.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}

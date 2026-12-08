@@ -1,0 +1,26 @@
+/* MATH-GAPS (part mgap, 58m-mgap.js): the balance, bar, area model, hundred grid and double number line pictures. Tokens only. */
+.viz .mgbt{font-size:20px}
+.viz .mgnm{fill:var(--ink-2)}
+.viz text.mgnt{pointer-events:none}
+.viz .vp.mgc1{fill:var(--math-tint)}
+.viz .vp.mgc2{fill:var(--play-tint)}
+/* text drawn larger where a phone shrinks the picture beside the keypad (to 0.75): still 16 px on screen */
+.viz-mgdnl text,.viz-mgbal text,.viz-mgdnl .vqt,.viz-mgbal .vqt{font-size:22px}
+.viz-mgtape text{font-size:18px}
+.viz-mgarea text{font-size:18px}
+/* tap targets: real buttons over the picture (mgTapWrap); class tp gives the tick or cross badge */
+.mgtw{position:relative;width:fit-content;max-width:100%;margin:0 auto}
+.mgtw>.viz{display:block}
+.mgtw .tp.mgtb{position:absolute;padding:0;min-width:0;min-height:0;background:transparent;box-shadow:none;border-radius:var(--r-chip);cursor:pointer}
+.mgtw .tp.mgtb.right{box-shadow:inset 0 0 0 4px var(--good)}
+.mgtw .tp.mgtb.wrong{box-shadow:inset 0 0 0 4px var(--try-ink)}
+.choices.mgpics{grid-template-columns:1fr}
+@media (min-width:600px){.choices.mgpics{grid-template-columns:repeat(3,1fr)}}
+.choices.mgpics .ch{padding:6px}
+.choices.mgpics .ch .viz{--k:1;width:auto;height:110px;max-width:100%}
+.mgpair{display:flex;justify-content:center;align-items:flex-start;gap:var(--s-4);flex-wrap:wrap}
+.mgpair>div{display:flex;flex-direction:column;align-items:center}
+.mm-mgbal .mmv .viz{max-height:170px}
+.mm-mggrid .mmv .viz{max-height:170px}
+.mm-mgtape .mmv .viz{max-height:110px}
+@media (min-width:600px) and (min-height:700px){.mm-mgbal .mmv .viz,.mm-mggrid .mmv .viz{max-height:220px}}
