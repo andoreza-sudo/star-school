@@ -26516,15 +26516,19 @@ run('rename RENAME: no user-facing Star School in src, manifest and title say Wh
   // published by its own Vercel project (Root Directory site), so it has no app files and can never register the service worker.
   {const sd=path.join(ROOT,'site'),has=f=>fs.existsSync(path.join(sd,f));
     if(!has('landing.html'))p.push('site/landing.html (the page at whistlestoplearning.com/) is missing');
-    else{const ld=rd('site/landing.html');
-      if(/<script|\son\w+\s*=|javascript:|serviceWorker|rel="manifest"/i.test(ld))p.push('site/landing.html must have no scripts, service worker or manifest');
-      if(/\s(src|href)="(?!mailto:|privacy\.html"|icon-192\.png"|https:\/\/play\.google\.com\/store\/apps\/details\?id=)[^"]*"|url\(|@import/i.test(ld))p.push('site/landing.html loads or links something other than privacy.html, its icon, Google Play and the e-mail');
-      if(/app\.whistlestoplearning|index\.html/i.test(ld.replace(/<!--[\s\S]*?-->/g,'')))p.push('site/landing.html advertises the web app');
-      for(const need of ['Pre-K','6th grade','Math','Reading','Spanish','Discover','offline','No ads, no accounts','Get it on Google Play','href="privacy.html"','mailto:hello@whistlestoplearning.com','name="viewport"'])
+    // owner decision 2026-12-08: website. landing.html is now the home page of a small marketing site (learn, parents, games), generated
+    // by tools/site.py from its SETTINGS; the checks below hold every page to the same rules (no script but the structured data, nothing
+    // from another site, the web app linked only when TRY_WEB is on, "Coming soon to Google Play" with a Notify me e-mail while
+    // PRE_LAUNCH, the Play link otherwise). The "WEBSITE" check further down covers the rest.
+    else{const ld=rd('site/landing.html'),cfg=rd('tools/site.py'),pre=/'PRE_LAUNCH': True/.test(cfg),tryWeb=/'TRY_WEB': True/.test(cfg);
+      if(/<script(?! type="application\/ld\+json">)|\son\w+\s*=|javascript:|serviceWorker|rel="manifest"/i.test(ld))p.push('site/landing.html must have no scripts (but its structured data), service worker or manifest');
+      if(/\s(src|href|srcset)="(?!mailto:|#\w+"|privacy\.html"|icon-192\.png"|site\.css"|(learn|parents|games|landing)\.html(#\w+)?"|img\/[\w-]+\.(webp|svg|png)[" ]|https:\/\/whistlestoplearning\.com\/[\w.]*"|https:\/\/play\.google\.com\/store\/apps\/details\?id=|https:\/\/app\.whistlestoplearning\.com\/")[^"]*"|url\(|@import/i.test(ld))p.push('site/landing.html loads or links something other than its own pages and files, Google Play and the e-mail');
+      if(!tryWeb&&/app\.whistlestoplearning|index\.html/i.test(ld.replace(/<!--[\s\S]*?-->/g,'')))p.push('site/landing.html advertises the web app (TRY_WEB is off)');
+      for(const need of ['Pre-K','6th grade','Math','Reading','Spanish','Discover','offline','No ads','No accounts','No tracking',pre?'Coming soon to Google Play':'Get it on Google Play','href="privacy.html"','mailto:hello@whistlestoplearning.com','name="viewport"'])
         if(!ld.includes(need))p.push('site/landing.html does not say '+need);
-      const pid=(/details\?id=([\w.]+)/.exec(ld)||[])[1],pkg=(/PKG: '([^']*)'/.exec(fs.readFileSync(path.join(SRC,'js','03-play.js'),'utf8'))||[])[1];
+      const pid=(/details\?id=([\w.]+)/.exec(ld)||/details\?id=([\w.]+)/.exec(cfg)||[])[1],pkg=(/PKG: '([^']*)'/.exec(fs.readFileSync(path.join(SRC,'js','03-play.js'),'utf8'))||[])[1];
       if(pid!==pkg)p.push('site/landing.html: the Google Play link is for '+pid+', PLAY.PKG is '+pkg);
-      if(/PLACEHOLDER/.test(ld))notes.push('site/landing.html: the Google Play link is a marked placeholder until the listing is live')}
+      if(pre)notes.push('site/: PRE_LAUNCH is on (tools/site.py): "Coming soon to Google Play" and Notify me until the listing is live')}
     for(const f of ['privacy.html','icon-192.png'])
       if(!has(f)||!fs.readFileSync(path.join(sd,f)).equals(fs.readFileSync(path.join(ROOT,f))))p.push('site/'+f+' is not the same as /'+f+' (run python3 tools/build.py)');
     for(const f of ['index.html','sw.js','manifest.json'])if(has(f))p.push('site/'+f+' must not exist: the information page never serves the app');
@@ -26604,10 +26608,75 @@ run('logo BRAND: UI.logo on Home, setup, About and the Try again screen; one acc
   if(!/<h1 class="pf-t">\$\{UI\.LOGO\}<span>Who is playing\?<\/span><\/h1>/.test(rd('js/01-profiles.js').replace(/` \+\n\s*`/g,'')))p.push('the "Who is playing?" picker does not show the logo\'s icon');
   // the information page: static, the icon and the outlined wordmark at the top, named Whistlestop
   const ld=fs.readFileSync(path.join(ROOT,'site','landing.html'),'utf8');
-  if(/<script|\son\w+\s*=|javascript:|url\(|@import/i.test(ld))p.push('site/landing.html is not static');
-  if(!/<header>\n<img src="icon-192\.png" alt="" width="88" height="88">\n<div>\n<h1><svg class="word" viewBox="[^"]+" width="\d+" height="\d+" role="img" aria-label="Whistlestop">/.test(ld))p.push('site/landing.html does not start with the icon and the wordmark');
-  if(!ld.includes('fill="#1F2440"')||!ld.includes('fill="#3B5BDB"')||!ld.includes('fill="#FFC93C"'))p.push('site/landing.html: the wordmark is not --ink / --brand with the star');
+  // owner decision 2026-12-08: website: the header is a link home with the small icon and the wordmark (named Whistlestop); the h1 is
+  // the page's headline; the wordmark's colours (--ink, --brand) are in site.css, with lighter ones for dark mode; the star stays gold
+  if(/<script(?! type="application\/ld\+json">)|\son\w+\s*=|javascript:|url\(|@import/i.test(ld))p.push('site/landing.html is not static');
+  if(!/<header class="top">\n<div class="wrap top-in">\n<a class="logo" href="landing\.html" aria-label="Whistlestop home"><svg class="mk" viewBox="0 0 32 32"[^>]*aria-hidden="true">[\s\S]*?<\/svg><svg class="word" viewBox="[^"]+" width="\d+" height="\d+" role="img" aria-label="Whistlestop">/.test(ld))p.push('site/landing.html does not start with the icon and the wordmark');
+  const scss=fs.readFileSync(path.join(ROOT,'site','site.css'),'utf8');
+  if(!scss.includes('.word .w1{fill:#1F2440}.word .w2{fill:#3B5BDB}')||!ld.includes('fill="#FFC93C"'))p.push('site/landing.html: the wordmark is not --ink / --brand with the star');
   return{problems:p,note:'UI.logo '+Buffer.byteLength(lg)+' bytes'};
+});
+
+// WEBSITE (owner decision 2026-12-08: website): the marketing site at whistlestoplearning.com (site/, Vercel Project B) is generated by
+// tools/site.py. Every page: up to date with the generator, static (no script but the structured data), nothing loaded or linked from
+// another site but Google Play (and the web app only with TRY_WEB on), a title, description, canonical link and Open Graph image,
+// one h1, every image with alt text and a size, screenshots lazy below the hero, under 200 KB without the screenshots; while PRE_LAUNCH,
+// no Play link and a Notify me e-mail; structured data with an offer only once the listing is public; sitemap and robots.
+run('WEBSITE: the marketing pages in site/ are generated, static, self-contained, small, and say only what PRE_LAUNCH allows',()=>{
+  const p=[],notes=[],sd=path.join(ROOT,'site'),rdS=f=>fs.readFileSync(path.join(sd,f),'utf8'),cfg=fs.readFileSync(path.join(ROOT,'tools','site.py'),'utf8');
+  const pre=/'PRE_LAUNCH': True/.test(cfg),tryWeb=/'TRY_WEB': True/.test(cfg),buy=(/'BUY_URL': '([^']+)'/.exec(cfg)||[])[1];
+  const pkg=(/PKG: '([^']*)'/.exec(fs.readFileSync(path.join(SRC,'js','03-play.js'),'utf8'))||[])[1];
+  if(buy!=='https://play.google.com/store/apps/details?id='+pkg)notes.push('tools/site.py BUY_URL is '+buy+' (not the listing of PLAY.PKG '+pkg+')');
+  // generated: a fresh run of the generator gives the same files
+  const os=require('os'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));
+  try{require('child_process').execFileSync('python3',[path.join(ROOT,'tools','site.py')],{env:Object.assign({},process.env,{SITE_OUT:tmp}),stdio:'pipe'});
+    for(const f of ['landing.html','learn.html','parents.html','games.html','site.css','sitemap.xml','robots.txt','img/train.svg','fonts/andika-400.woff2','fonts/andika-700.woff2'])
+      if(!fs.existsSync(path.join(sd,f))||!fs.readFileSync(path.join(sd,f)).equals(fs.readFileSync(path.join(tmp,f))))p.push('site/'+f+' is not what tools/site.py makes (run python3 tools/build.py)');
+  }catch(e){p.push('tools/site.py failed: '+String(e.stderr||e.message).slice(0,200))}
+  finally{fs.rmSync(tmp,{recursive:true,force:true})}
+  const PAGES=['landing.html','learn.html','parents.html','games.html'],kb={};
+  for(const f of PAGES){
+    if(!fs.existsSync(path.join(sd,f))){p.push('site/'+f+' is missing');continue}
+    const h=rdS(f),body=h.replace(/<!--[\s\S]*?-->/g,'');
+    if(/<script(?! type="application\/ld\+json">)|\son\w+\s*=|javascript:|serviceWorker|rel="manifest"|<form|<iframe|document\.cookie/i.test(body))p.push(f+': a script, form, frame, cookie or manifest');
+    for(const m of body.matchAll(/\s(src|href|srcset|content)="([^"]*)"/g)){
+      const v=m[2];if(m[1]=='content'&&!/^https?:/.test(v))continue;
+      for(const u of m[1]=='srcset'?v.split(',').map(x=>x.trim().split(' ')[0]):[v]){
+        if(/^(mailto:|#)/.test(u)||/^[\w-]+\.html(#\w+)?$/.test(u)&&fs.existsSync(path.join(sd,u.split('#')[0]))||/^(site\.css|icon-192\.png)$/.test(u))continue;
+        if(/^img\/[\w-]+\.(webp|svg|png)$/.test(u)){if(!fs.existsSync(path.join(sd,u)))p.push(f+': '+u+' is missing');continue}
+        if(/^fonts\//.test(u)||u.startsWith('https://whistlestoplearning.com/')||u.startsWith('https://schema.org'))continue;
+        if(u===buy&&!pre)continue;
+        if(tryWeb&&u==='https://app.whistlestoplearning.com/')continue;
+        p.push(f+': links or loads '+u)}}
+    if(!tryWeb&&/app\.whistlestoplearning/.test(body))p.push(f+': mentions the web app while TRY_WEB is off');
+    if(pre&&(/play\.google\.com/.test(body)||/Get it on Google Play/.test(body)))p.push(f+': PRE_LAUNCH is on but the page links Google Play');
+    if(pre&&(!body.includes('Coming soon to Google Play')||!/href="mailto:hello@whistlestoplearning\.com\?subject=Notify[^"]*Google%20Play"/.test(body)))p.push(f+': PRE_LAUNCH: no "Coming soon to Google Play" with a Notify me e-mail');
+    if(!pre&&!body.includes('href="'+buy+'"'))p.push(f+': no link to Google Play');
+    for(const re of [/<title>[^<]{20,80}<\/title>/,/<meta name="description" content="[^"]{60,200}">/,/<link rel="canonical" href="https:\/\/whistlestoplearning\.com\//,/<meta property="og:image" content="https:\/\/whistlestoplearning\.com\/og\.jpg">/,/<html lang="en">/,/name="viewport"/,/href="privacy\.html"/,/href="mailto:hello@whistlestoplearning\.com"/,/href="site\.css"/])
+      if(!re.test(body))p.push(f+': missing '+re.source.slice(0,50));
+    if((body.match(/<h1[\s>]/g)||[]).length!==1)p.push(f+': not exactly one h1');
+    const imgs=[...body.matchAll(/<img\b[^>]*>/g)].map(m=>m[0]);
+    imgs.forEach((t,i)=>{if(!/\salt="/.test(t)||!/\swidth="\d+"/.test(t)||!/\sheight="\d+"/.test(t))p.push(f+': an image without alt or size: '+t.slice(0,80));
+      if(/-1280\.webp/.test(t)&&i>1&&!/loading="lazy"/.test(t))p.push(f+': a screenshot below the hero is not lazy: '+t.slice(0,80))});
+    const svgs=[...new Set([...body.matchAll(/img\/[\w-]+\.svg/g)].map(m=>m[0]))].reduce((a,u)=>a+(fs.existsSync(path.join(sd,u))?fs.statSync(path.join(sd,u)).size:0),0);
+    kb[f]=Math.round((Buffer.byteLength(h)+fs.statSync(path.join(sd,'site.css')).size+fs.statSync(path.join(sd,'fonts/andika-400.woff2')).size+fs.statSync(path.join(sd,'fonts/andika-700.woff2')).size+fs.statSync(path.join(sd,'icon-192.png')).size+svgs)/1024);
+    if(kb[f]>=200)p.push(f+': '+kb[f]+' KB without the screenshots (limit 200)');
+    const ldj=/<script type="application\/ld\+json">([^<]*)<\/script>/.exec(h);
+    if(ldj){let o=null;try{o=JSON.parse(ldj[1])}catch(e){p.push(f+': structured data is not JSON')}
+      if(o&&(o['@type']!=='SoftwareApplication'||o.aggregateRating||!!o.offers===pre))p.push(f+': structured data: an offer only once the listing is public, no ratings: '+ldj[1].slice(0,120))}
+  }
+  if(!/<script type="application\/ld\+json">/.test(rdS('landing.html')))p.push('landing.html: no structured data');
+  // screenshots: real app screens in WebP, compressed
+  for(const n of ['map','lesson','why','games','prek','read','report','pet','hill'])for(const w of [640,1280]){const f=path.join(sd,'img',n+'-'+w+'.webp');
+    if(!fs.existsSync(f))p.push('site/img/'+n+'-'+w+'.webp is missing (node tools/site-shots.js, python3 tools/site.py --img)');else if(fs.statSync(f).size>160000)p.push('site/img/'+n+'-'+w+'.webp is over 160 KB')}
+  if(!fs.existsSync(path.join(sd,'og.jpg'))||fs.statSync(path.join(sd,'og.jpg')).size>300000)p.push('site/og.jpg (1200x630) is missing or over 300 KB');
+  const sm=rdS('sitemap.xml'),rb=rdS('robots.txt');
+  for(const u of ['','learn.html','parents.html','games.html','privacy.html'])if(!sm.includes('<loc>https://whistlestoplearning.com/'+u+'</loc>'))p.push('sitemap.xml does not list /'+u);
+  if(!/Sitemap: https:\/\/whistlestoplearning\.com\/sitemap\.xml/.test(rb))p.push('robots.txt does not name the sitemap');
+  // the price shows only through tools/site.py PRICE
+  const price=(/'PRICE': '([^']*)'/.exec(cfg)||[])[1];
+  for(const f of PAGES)if(fs.existsSync(path.join(sd,f))){const t=rdS(f);for(const m of t.matchAll(/\$\d+(\.\d\d)?/g))if(m[0]!==price)p.push(f+': a price '+m[0]+' that is not PRICE ('+price+')')}
+  return{problems:p,note:notes.concat(['PRE_LAUNCH '+pre,'TRY_WEB '+tryWeb,Object.entries(kb).map(([k,v])=>k+' '+v+' KB').join(', ')]).join('; ')};
 });
 
 // RENAME-2 (coordinator, 2026-11-20): a child's name never goes to an online voice. ttsSay (12-speech.js) swaps every child's name for
@@ -29489,6 +29558,30 @@ run('Pre-K/K and hub polish POLISH',()=>{
     for(const m of pol.matchAll(/transition:([^;}]*)/g))for(const part of m[1].split(/,(?![^(]*\))/))if(!/^\s*(transform|opacity|none)\b/.test(part))p.push('49e-xgame.css POLISH: a transition of '+part.trim());
   }
   return{problems:[...new Set(p)].slice(0,60),note:'emoji before '+b.n+' ('+b.qs+' questions), after '+a.n+'; '+o.note};
+});
+// GRID-FIX (v225 regression, live in v225 and v226): POLISH made K's answers 96 px, so a K picture question with its hint open did not
+// fit a phone's card and the coordinate grid's top scrolled out of sight (smoke R-01d). pkBeside (39y-prek.js, part hints) puts Hear it
+// and Help beside the picture when that fits better; smoke GRID-FIX checks it in the browser at 360x740, 380x780 and 1024x600.
+run('K picture questions fit with the hint open GRID-FIX',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),pk=rd('js/39y-prek.js'),css=rd('css/39x-prek.css');
+  if(partOf('39y-prek.js')!=='hints'||partOf('39x-prek.css')!=='hints')p.push('39y-prek.js and 39x-prek.css should stay in the lazy part hints (no start-up bytes)');
+  if(!/function pkBeside\(\) \{/.test(pk))p.push('39y-prek.js: pkBeside is missing');
+  if(!/document\.querySelector\('\.qs:is\(\.pkm,\.kkm\):not\(\.ls-play\) \.qarea'\)/.test(pk))p.push('pkBeside should touch only a Pre-K/K question card (not a lesson)');
+  if(!/if \(typeof fit == 'function' && !fit\.pk\) \{\s*const f0 = fit;\s*fit = function \(\) \{ f0\.apply\(this, arguments\); if \(pkBeside\(\)/.test(pk))p.push('39y-prek.js: fit() should call pkBeside once (guarded hook)');
+  if(!/f\.focus\(\{preventScroll: true\}\)/.test(pk))p.push('pkBeside should give focus back after moving the buttons');
+  if(!/\.qs \.bpic\.pkbeside\{flex-direction:row/.test(css)||!/\.bpic\.pkbeside>\.tools\{flex:none/.test(css))p.push('39x-prek.css: the .bpic.pkbeside row rules are missing');
+  if(!/\.qs:is\(\.pkm,\.kkm\) \.prompt \.bpic \.dpic\{max-height:calc\(min\(40vh,17rem\)\*var\(--k,1\)\)\}/.test(css))p.push('39x-prek.css: a Discover drawing should shrink with --k for Pre-K/K');
+  if(!/@media \(orientation:portrait\) and \(max-height:900px\)\{\.qs:is\(\.pkm,\.kkm\) \.qarea:has\(\.bpic\) \.hint:not\(:empty\)\{font-size:var\(--fs-3\)\}\}/.test(css))p.push('39x-prek.css: on a phone the hint under a Pre-K/K picture should be 18 px (--fs-3)');
+  // GRID-FIX 2: K's one-per-row Discover answers on a phone are 96 px (two to a row); 3: a Pre-K/K question line never under 16 px, a picture word shrinks
+  if(!/@media \(orientation:portrait\) and \(max-height:900px\)\{\.qs\.s-disc:is\(\.pkm,\.kkm\) \.choices\.wide\{grid-template-columns:1fr 1fr\}\s*\.qs\.s-disc:is\(\.pkm,\.kkm\) \.choices\.wide \.choice\.ch\{min-height:96px;font-size:var\(--fs-3\)/.test(css))p.push('39x-prek.css: K Discover one-per-row answers on a phone should be 96 px, two to a row, 18 px text');
+  if(!/\.qs:is\(\.pkm,\.kkm\) \.prompt \.bq\{font-size:max\(\.55em,var\(--fs-2\)\)\}/.test(css))p.push('39x-prek.css: a Pre-K/K question line should never be under 16 px');
+  if(!/\.qs:is\(\.pkm,\.kkm\) \.prompt \.bpic\.bem\{font-size:calc\([^}]*\*var\(--k,1\)\)\}/.test(css))p.push('39x-prek.css: a Pre-K/K picture word should shrink with --k');
+  // the class must be new: .pkside (31-pk.css) strokes every svg under it, the icons of Hear it and Help went orange in a first try
+  const all=fs.readdirSync(path.join(SRC,'css')).filter(n=>n.endsWith('.css')&&n!=='39x-prek.css').map(n=>rd('css/'+n)).join('\n');
+  if(/\.pkbeside\b/.test(all))p.push('.pkbeside is used by another stylesheet');
+  if(/'pkside'|\.pkside\b/.test(pk+css))p.push('39y-prek.js/39x-prek.css use .pkside, the Pre-K side drawing of 31-pk.css');
+  if(/font-size:(1[0-5]|\d)px/.test(css.slice(css.indexOf('GRID-FIX'))))p.push('39x-prek.css GRID-FIX: text under 16 px');
+  return{problems:p,note:'pkBeside in part hints, fit() hook, .pkbeside rules, Discover drawings shrink with --k'};
 });
 
 // ---- GARDEN (owner approved building it 2026-12-08, learning-research review: "making progress visible through the pet"): the
