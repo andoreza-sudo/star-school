@@ -29394,6 +29394,130 @@ run('Pre-K/K and hub polish POLISH',()=>{
   return{problems:[...new Set(p)].slice(0,60),note:'emoji before '+b.n+' ('+b.qs+' questions), after '+a.n+'; '+o.note};
 });
 
+// ---- GARDEN (owner approved building it 2026-12-08, learning-research review: "making progress visible through the pet"): the
+// knowledge garden and Teach the pet, src/js/17c-garden.js in the lazy part petage; Pet Care loads it (care(), 56-petcare.js); every
+// word behind GARDEN_W1 (on: owner decision 2026-12-08, garden words on). Checks: the gate, the part, the house rules, the garden state from saves (old ones
+// included), the sanitizer, drooping and perking up, and every Teach the pet problem: the pet's step or answer really wrong, the fix right.
+run('GARDEN: the knowledge garden from saves, the sanitizer, drooping, Teach the pet problems (the mistake really wrong, the fix right), lazy',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),g=rd('js/17c-garden.js'),pc=rd('js/56-petcare.js');
+  // 1. the gate and the part: on (owner approved 2026-12-08), the off case tested below; the code only in part petage; start-up
+  //    carries only the call in care()
+  // owner decision 2026-12-08: garden words on (was: GARDEN_W1 false and the ?gardenwords=1 preview); the off case is still tested below
+  if(!/^var GARDEN_W1 = true; \/\/ owner approved 2026-12-08/m.test(g))p.push('17c-garden.js: GARDEN_W1 should be on (owner approved 2026-12-08)');
+  if(partOf('17c-garden.js')!=='petage'||!LAZY.includes('petage'))p.push('17c-garden.js should ship in the lazy part petage');
+  if(!pc.includes("partLoad('petage').then(b=>b&&gdPet(),e=>0);"))p.push('56-petcare.js: care() should load petage and call gdPet()');
+  if(!/^function gdPet\(\) \{\n  if \(!GARDEN_W1 \|\| /m.test(g))p.push('gdPet should draw nothing with GARDEN_W1 off');
+  for(const dir of ['js','css'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n!=='17c-garden.js'&&n!=='56-petcare.js'))
+    if(/\bgd(Pet|Open|Plants|Get)\b|\bgt(Open|Problem|Set)\b|\bGARDEN_W1\b|\bGDW\b/.test(rd(dir+'/'+f)))p.push(f+' uses the garden code');
+  // 2. house rules: no emoji, no raw colours (roles only), motion on transform and opacity only, text at least 16 px, no banned words
+  const code=g.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'');
+  if(/\p{Extended_Pictographic}/u.test(g))p.push('17c-garden.js: an emoji');
+  if(/#[0-9a-fA-F]{3,8}\b(?![-\w]*")|rgba?\(|hsla?\(/.test(code.replace(/href="#[^"]*"|#\$\{|#gd[\w-]*|#gt[\w-]*|#pet|#stage|#back/g,'')))p.push('17c-garden.js: a raw colour');
+  if(/magic|spell|evolution|millions of years/i.test(code))p.push('17c-garden.js: a banned word');
+  const css=(g.match(/const GD_CSS = `([\s\S]*?)`;/)||[])[1]||'';
+  if(!css)p.push('GD_CSS not found');
+  for(const m of css.matchAll(/transition:([^;}]*)/g))p.push('GD_CSS: a transition '+m[1]);
+  for(const m of css.matchAll(/@keyframes [\w-]+\{([\s\S]*?\})\}/g))for(const d of m[1].matchAll(/\{([^}]*)\}/g))for(const pr of d[1].split(';').filter(Boolean))
+    if(!/^\s*(transform|opacity)\s*:/.test(pr))p.push('GD_CSS: a keyframe animates '+pr);
+  for(const m of css.matchAll(/font-size:([^;}]*)/g))if(!/^var\(--fs-[2-7]\)$/.test(m[1].trim()))p.push('GD_CSS: font-size '+m[1]+' (16 px and up, tokens only)');
+  // 3. in the app's code with the words on: the sanitizer, the garden from every save fixture, drooping, Teach the pet
+  const FX={};for(const f of fs.readdirSync(path.join(__dirname,'fixtures')).filter(f=>f.endsWith('.json')))FX[f.replace('.json','')]=fs.readFileSync(path.join(__dirname,'fixtures',f),'utf8');
+  const T=function(FX){
+    const bad=[],note={},store={};
+    const load=raw=>{for(const k in store)delete store[k];loadSave(raw);migrate()};
+    if(!GARDEN_W1)return{bad:['the test page should have GARDEN_W1 on'],note:''};
+    // the sanitizer: a save with no garden, and damaged values
+    load(null);delete S.gdn;let o=gdGet();
+    if(JSON.stringify(o)!=='{"t":{},"dr":[],"n":0}')bad.push('gdGet on a save with none: '+JSON.stringify(o));
+    for(const v of [5,'x',[],null,{t:[],dr:{},n:'2'},{t:{add1:'3',sub1:-1,big2:2.7,x:1e9,y:'a'},dr:['add1',3,null],n:-4}]){S.gdn=v;o=gdGet();
+      if(typeof o.t!='object'||Array.isArray(o.t)||!Array.isArray(o.dr)||!Number.isInteger(o.n)||o.n<0||Object.values(o.t).some(x=>!Number.isInteger(x)||x<1||x>99)||o.dr.some(x=>typeof x!='string'))bad.push('gdGet did not repair '+JSON.stringify(v)+': '+JSON.stringify(o));}
+    S.gdn={t:{add1:'3',sub1:-1,big2:2.7},dr:['add1',3],n:2};o=gdGet();
+    if(JSON.stringify(o)!=='{"t":{"add1":3,"big2":2},"dr":["add1"],"n":2}')bad.push('gdGet repairs: '+JSON.stringify(o));
+    // the garden from every fixture (the old saves too): one plant per passed stop that is not a boss, stages 1..5, deterministic
+    const counts={};
+    for(const f in FX){
+      try{load(FX[f])}catch(e){bad.push(f+': load '+e.message);continue}
+      let ps;try{ps=gdPlants()}catch(e){bad.push(f+': gdPlants threw '+e.message);continue}
+      const want=new Set();for(const pp in NODES)NODES[pp].forEach((n,i)=>{if(n.sk!='boss'&&getSt(pp,i)>0)want.add(nid(n))});
+      if(ps.length!==want.size||ps.some(x=>!want.has(x.k))||new Set(ps.map(x=>x.k)).size!==ps.length)bad.push(f+': '+ps.length+' plants for '+want.size+' passed stops');
+      for(const x of ps){if(!(x.stage>=1&&x.stage<=5))bad.push(f+' '+x.k+': stage '+x.stage);if(!GDN.HUE[x.p].includes(x.hue)||GDN.KIND[x.p]!==x.kind)bad.push(f+' '+x.k+': kind or hue');
+        const svg=gdInline(x);if(/undefined|NaN/.test(svg)||!/^<svg [^>]*aria-hidden="true"/.test(svg))bad.push(f+' '+x.k+': art '+svg.slice(0,80));}
+      if(JSON.stringify(gdPlants())!==JSON.stringify(ps))bad.push(f+': not the same twice');
+      counts[f]=ps.length+(ps.length?' ('+ps.filter(x=>x.dr).length+' drooping)':'');
+    }
+    note.fx='plants by fixture: '+Object.entries(counts).map(([k,v])=>k+' '+v).join(', ');
+    // stages: stars, then mastered, then taught
+    load(FX.midway);S.gdn={};S.mast=S.mast||{};
+    const st=(k)=>(gdPlants().find(x=>x.k==k)||{}).stage;
+    S.maps.math.add1=1;S.mast.add1={n:5,p:.5,d:1,last:mastDay()};if(st('add1')!==1)bad.push('1 star should be stage 1: '+st('add1'));
+    S.maps.math.add1=3;if(st('add1')!==3)bad.push('3 stars should be stage 3');
+    S.mast.add1={n:30,p:.95,d:3,last:mastDay()};if(st('add1')!==4)bad.push('mastered should add 1');
+    S.gdn.t={add1:1};if(st('add1')!==5)bad.push('taught should add 1');
+    // drooping: a due check-in not practised since it fell due droops; practising it lifts it; the garden shows it perking up once
+    const d=mastDay();S.maps.math.add2=2;S.mast.add2={n:12,p:.8,d:2,last:d-9};SPC.get().s.add2={b:1,d:d-2};
+    const dr=()=>(gdPlants().find(x=>x.k=='add2')||{}).dr;
+    if(dr()!==true)bad.push('a due check-in not practised since should droop');
+    S.mast.add2.last=d;if(dr()!==false)bad.push('practised today should not droop');
+    S.mast.add2.last=d-9;SPC.get().s.add2={b:1,d:d+3};if(dr()!==false)bad.push('not due yet should not droop');
+    // a missed question due today droops its stop too
+    S.rev=[{sk:'add',lv:2,seed:5,label:'3 + 9 = ?',box:0,due:d-1,n:1}];if(dr()!==true)bad.push('a missed question due should droop its stop');
+    S.rev=[];
+    if(gdPlants().some(x=>x.stage<1))bad.push('a plant never dies');
+    // Teach the pet: every math stop with a find-the-mistake family or a fact sheet, many seeds
+    let steps=0,sheets=0,kinds={},none=0;
+    const tok=s=>String(s);
+    for(const n of NODES.math){if(n.sk=='boss')continue;const fam=gtFam(n.sk,n.lv);
+      let sheetable=false;for(let s=1;s<=8&&!sheetable;s++){try{sheetable=!!gtFact(genQ(n.sk,n.lv,s))}catch(e){}}
+      if(!fam&&!sheetable)continue;
+      let got=0;
+      for(let s=1;s<=40;s++){let pr;try{pr=gtProblem(n.sk,n.lv,s)}catch(e){bad.push(n.sk+n.lv+' seed '+s+': threw '+e.message);continue}
+        if(!pr)continue;got++;
+        if(JSON.stringify(gtProblem(n.sk,n.lv,s))!==JSON.stringify(pr))bad.push(n.sk+n.lv+' seed '+s+': not the same twice');
+        if(!pr.ch.includes(pr.right)||pr.ch.filter(v=>v===pr.right).length!==1||new Set(pr.ch).size!==pr.ch.length||pr.ch.length<2)bad.push(n.sk+n.lv+' seed '+s+': choices '+JSON.stringify(pr.ch));
+        if(pr.mode=='steps'){steps++;kinds[pr.kind]=(kinds[pr.kind]||0)+1;
+          const L=pr.lines,O=pr.ok,i=pr.i,last=O.length-1;
+          if(L.length!==O.length||L[i]===O[i]||pr.right!==O[i])bad.push(n.sk+n.lv+' seed '+s+': the wrong step');
+          if(!pr.ch.includes(L[i]))bad.push(n.sk+n.lv+' seed '+s+': the pet\'s step is not a choice');
+          if(L.some((t,j)=>j<i&&t!==O[j]))bad.push(n.sk+n.lv+' seed '+s+': a step before the mistake differs');
+          if(L[last]===O[last])bad.push(n.sk+n.lv+' seed '+s+': the pet\'s answer is right all the same');
+          if(O.some(t=>k2FixFace(t)===false))bad.push(n.sk+n.lv+' seed '+s+': a right step is false as written: '+O.join(' | '));
+          if(pr.slip&&k2FixFace(L[i])!==false)bad.push(n.sk+n.lv+' seed '+s+': a slip that looks right: '+L[i]);
+          for(const j of pr.alt)if(!(j>i&&k2FixFace(L[j])===false))bad.push(n.sk+n.lv+' seed '+s+': alt tap '+j);
+        }else{sheets++;
+          const rows=pr.rows;if(rows.length!==3||rows.filter(r=>!r.ok).length!==1||rows[pr.i].ok)bad.push(n.sk+n.lv+' seed '+s+': the sheet');
+          for(const r of rows)if(gtTrue(r.line)!==r.ok)bad.push(n.sk+n.lv+' seed '+s+': "'+r.line+'" should be '+(r.ok?'right':'wrong'));
+          if(gtTrue(rows[pr.i].fixed)!==true)bad.push(n.sk+n.lv+' seed '+s+': the fixed line is not right: '+rows[pr.i].fixed);
+          if(pr.wrong===pr.right||!pr.ch.includes(pr.wrong))bad.push(n.sk+n.lv+' seed '+s+': the pet\'s answer');
+          if(!HM[pr.code])bad.push(n.sk+n.lv+' seed '+s+': not a known mistake '+pr.code);
+          if(/undefined|NaN|\{/.test(pr.why))bad.push(n.sk+n.lv+' seed '+s+': why '+pr.why);
+        }
+      }
+      if(!got)none++;
+    }
+    if(steps<300||sheets<300)bad.push('too few problems: '+steps+' worked examples, '+sheets+' fact sheets');
+    for(const k of ['carry','flip','trade','zero'])if(!kinds[k])bad.push('no worked example with the mistake '+k);
+    note.t=steps+' worked examples ('+Object.entries(kinds).map(([k,v])=>k+' '+v).join(', ')+'), '+sheets+' fact sheets checked'+(none?', '+none+' stops gave none in 40 seeds':'');
+    // a session: three problems, deterministic, from passed math stops only; none for Pre-K and K
+    load(FX.midway);S.grade=3;Object.assign(S.maps.math,{big3:3,sub4:3,mbig2:2});
+    const a=gtSet(123),b=gtSet(123);
+    if(a.length!==GDN.N||JSON.stringify(a)!==JSON.stringify(b))bad.push('gtSet: '+a.length+' problems, deterministic '+(JSON.stringify(a)===JSON.stringify(b)));
+    if(a.some(x=>!(S.maps.math[x.k]>0)))bad.push('gtSet used a stop not passed');
+    if(a.filter(x=>!x.slip).length<1)bad.push('gtSet: no misconception, only slips');
+    const k1=gtSet(5,'sub4');if(!k1.length||k1[0].k!=='sub4')bad.push('gtSet with a stop should start with it');
+    S.grade=0;if(gtStops().length||gdTeachOk())bad.push('Teach the pet should not be offered to K');
+    S.grade=-1;if(gtStops().length)bad.push('Teach the pet should not be offered to Pre-K');
+    return{bad,note:Object.values(note).join('; ')};
+  };
+  let r;
+  try{r=(()=>eval(js+';('+T.toString()+')('+JSON.stringify(FX)+')'))()}catch(e){r={bad:['the test page threw: '+e.stack.split('\n').slice(0,3).join(' ')],note:''}}
+  p.push(...r.bad.filter(Boolean));
+  // off: gdPet adds nothing (the feature does not exist for the child)
+  // owner decision 2026-12-08: garden words on; the off case set here
+  const off=(()=>eval(js.replace('var GARDEN_W1 = true;','var GARDEN_W1 = false;')+';GARDEN_W1===false&&typeof gdPet=="function"&&gdTeachOk()===false'))();
+  if(!off)p.push('with GARDEN_W1 off gdPet should exist and the flag be off');
+  return{problems:[...new Set(p)].slice(0,60),note:r.note};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){
