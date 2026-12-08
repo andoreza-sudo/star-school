@@ -2,7 +2,7 @@ import base64, json, os, re, sys
 # Build: python3 tools/build.py   (run from anywhere; writes index.html, bt/games/data.<VER>.js, sw.js, manifest.json, icons to the repo root)
 # (BRAND, v193: the icons are copied from docs/brand/icons/, drawn by tools/brand-icons.js; the build no longer needs Pillow)
 # Bump VER on every release so tablets pick up the update.
-VER = 'v225'
+VER = 'v226'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = ROOT
 F = os.path.join(ROOT, 'tools', 'fonts', 'andika-latin-%s-normal.woff2')
@@ -268,12 +268,13 @@ PARTS = [
     ('teach6', r'(52u-bench6|52v-lessons6)\.js|52u-teach6\.css'),  # TEACH-6M (v188): the grade 6 math lessons (their models and scripts; their reviewed words are in teach35's 52h-words.js, as they are lsDraft3 lessons): after teach35, whose helpers they use; the math map loads it with teach, teach12 and teach35 for a 5th grader up
     ('petage', r'17b-pet-age\.js|17c-garden\.js'),  # GARDEN: and the knowledge garden and Teach the pet (17c-garden.js, words behind GARDEN_W1), which Pet Care loads (care(), 56-petcare.js). PET-AGE2: the older kid and grown-up pet drawings (grades 3-6); petAgeWarm loads it, the little one is drawn until then
     ('hints', r'(39m-mist|39n-hintw|39p-pers|39q-persw|39r-ask|39s-askw|39u-stage|39v-qpet|39w-learnw2|39x-prekw|39y-prek|39z-prekart|39z-pkxw|39z-pkx|d-learnw2|39z-sentw|d-sentw)\.js|(39p-pers|39r-ask|39u-stage|39v-qpet|39w-learnw2|39x-prek|39z-sentw|39z-pkx)\.css'),  # v182: the Practice mistake hints (HINT-01: the engine and its reviewed words), off the start-up path; a Practice round loads it (hintsWarm in 50-round.js), the generic hint shows until then. PERS-01 (v185): the interest themes' reviewed words (39q-persw.js) and their picker (39p-pers.js, .css) ride along: until the part is in, story problems are the default ones. ASK-01 (v186): the Ask the pet menu (39r-ask.js, .css) and its reviewed words (39s-askw.js); Home and the map load the part when the Ask button is tapped. RELB-PET (v200): the pet in the Practice card (39v-qpet.js, .css). LEARN-2: phase 2 of the learning review (39w-learnw2.js, .css, d-learnw2.js: heart words, passages, Discover items; added only with LEARN_W2; start() waits for the part then) PREK-LESSON: Pre-K and K practice and lessons for non-readers (39x-prekw.js: PREK_W1 and its words; 39y-prek.js, 39x-prek.css; start() and LS.start wait for the part for a Pre-K or K child). PREK-FIX: 39z-prekart.js, the K Discover pictures (lazy: start-up had about 2 KB left)
-    ('gate', r'(41b-pin|41c-kidpw|41d-parent)\.js|(36-report|36b-grown|41b-pin|41c-kidpw|41d-parent)\.css'),  # RC-1 (v188): the Grown-ups PIN pad and the children's picture passwords, loaded when asked for (NAV.quiz, the picker); PARENT-11: the report card's Parent corner and certificate (behind the PIN, so the part is in; report() loads it if not); ROOM-CSS (v204): the Grown-ups screens' CSS (36-report.css, 36b-grown.css; once in index.html), which the PIN loads before Grown-ups draws (gwCss in 80-grown.js for a grown() or report() that finds it missing)
+    ('gate', r'(41b-pin|41c-kidpw|41d-parent|41e-weblock)\.js|(36-report|36b-grown|41b-pin|41c-kidpw|41d-parent)\.css'),  # RC-1 (v188): the Grown-ups PIN pad and the children's picture passwords, loaded when asked for (NAV.quiz, the picker); PARENT-11: the report card's Parent corner and certificate (behind the PIN, so the part is in; report() loads it if not); ROOM-CSS (v204): the Grown-ups screens' CSS (36-report.css, 36b-grown.css; once in index.html), which the PIN loads before Grown-ups draws (gwCss in 80-grown.js for a grown() or report() that finds it missing)
     ('sprint', r'(45-placement|57-fluency)\.(js|css)'),  # RELA-SIZE (v200): the Find my level quiz (PLACE, placeApply, its screens) and the Fact Sprint screens, off the start-up path (start-up was over 2.5 MB after RELA-UI, RELA-YOUNG and RELA-PICS); a tap loads it first (partThen in 90-app.js: Home, the Learn hub, the daily mission, the Find my level card and Grown-ups row); their CSS stays in index.html, but for ROOM-CSS (v204): 45-placement.css and 57-fluency.css, the rules only those screens use (the Home card's and the Grown-ups row's stay in 39-place.css)
     ('discwhy', r'd-why\.js'),  # WHY-LAB, WHY-2, WHY-3: the approved Discover why lines of all six worlds (d-why.js: DWHY, which bankBuild calls; until the part loads, no line). SPLIT-WHY (v203): out of teaches (410 KB with them, over its 400 KB warning); the Discover map loads it beside teaches (drawMap in 46-home.js)
     ('prekh', r'46p-prekh\.(js|css)|46q-pkpic\.js'),  # PREK-HOME: the Pre-K Home of pictures, the K Home with fewer words, the Pre-K map of one big stop and the kid buttons' names (46p-prekh.js, .css); home() loads it for a Pre-K or K child first (the usual Home if it cannot load), 1st grade up never. POLISH: 46q-pkpic.js, the drawings for the emoji a Pre-K or K question still showed (pkPics; pkRQ asks for the part if it is not in)
     ('mgap', r'58m-mgap\.(js|css)'),  # MATH-GAPS: what = means, times as many, area models, hundred grids, double number lines (58m-mgap.js: their stops, generators and models; 58m-mgap.css); the math map loads it only with MG_W1 (42p-mgapon.js), and mgApply adds the stops
     ('comp', r'37d-compchk\.js|d-compz?\.js'),  # START-DIET (owner decision 2026-12-08: start-up diet): the reading passages (d-comp.js: COMP, PASS.comp, PASS.info, 103 KB, read only when a question is made) and their validator (37d-compchk.js: compProblems, which only the tests call) off the start-up path; every round waits for it (compWait in 50-round.js: start, startMix, startReview, the boss and test out, a check-in), every map loads it on open (pathMap, 46-home.js), and d-compz.js, last in the part, adds LEARN-2's passages after them (lw2On)
+    ('blend', r'58n-blend\.(js|css)|d-blend-audio\.js'),  # BLEND: blending and segmenting speech sounds (58n-blend.js: the stops, the questions, the sound player; d-blend-audio.js: the clips' manifest, EN_BLEND); the app loads it (the page's load event, 42u-blendon.js) only with BLEND_W1 (42u-blendon.js)
 ]
 # P6-02: parts that index.html does NOT load at start (no <script> tag): partsThen() in src/js/90-app.js (LAZY_PARTS, the same list,
 # checked by tools/test.js) loads them the first time they are needed (the Game Room). sw.js still precaches every part, so they work offline.
@@ -292,13 +293,14 @@ PARTS = [
 # PREK-HOME: prekh (the Pre-K and K Home and map, 46p-prekh.js), loaded by home() for a Pre-K or K child.
 # MATH-GAPS: mgap (the new math stops, 58m-mgap.js), loaded by the math map with MG_W1 on (46-home.js), never with it off.
 # START-DIET: comp (the reading passages, d-comp.js), loaded by every map on open (pathMap) and awaited by every round (compWait, 50-round.js).
+# BLEND: blend (the sound blending stops, 58n-blend.js), loaded once the app has started with BLEND_W1 on (42u-blendon.js), never with it off.
 # GFX-PET: petrig (the pet rig of the games, 59c-petrig.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HILL: hillart (Hill Climb's art, 62c-hill-art.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HOP: hopart (Sky Hop's art, 67c-hop-art.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-SNACK: snackart (Snack Stand's art, 65c-snack-art.js and 49c-snack-art.css), one of the Game Room's parts (GAME_PARTS).
 # HERO-XGAME: xgame (the prizes, daily challenges and collection book, 59x-xgame.js), the Game Room's last part (GAME_PARTS).
 # HERO-ART: artart (the Art Studio's art and feel, 73-artx.js; its CSS is 49-game-art.css in games2), one of the Game Room's parts (GAME_PARTS).
-LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp')
+LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend')
 def part_of(name):
     return next((stem for stem, rx in PARTS if re.fullmatch(rx, name)), None)
 def cat(sub, ext, part=None):
@@ -371,7 +373,8 @@ json.dump({"name": "Whistlestop", "short_name": "Whistlestop", "start_url": "./"
 # REC-198: and the recorded stories of STORIES-7, audio/story/*.ogg (tools/en-audio.js --story; src/data/d-story-audio.js), the same way and cache.
 # REC-WHY: and the recorded Discover lines, audio/disc/*.ogg (tools/en-audio.js --disc; src/data/d-disc-audio.js), the same way and cache.
 # LETTER-SOUNDS: and the 26 owner-approved letter sounds, audio/letters/*.ogg (tools/letter-audio.js; src/data/d-letter-audio.js), the same way and cache.
-AUDIO = [d + '/' + n for d in ('es', 'en', 'teach', 'story', 'disc', 'letters') if os.path.isdir(os.path.join(ROOT, 'audio', d))
+# BLEND: and the speech-sound clips, audio/blend/*.ogg (tools/blend-audio.js; src/data/d-blend-audio.js in the part blend), the same way and cache.
+AUDIO = [d + '/' + n for d in ('es', 'en', 'teach', 'story', 'disc', 'letters', 'blend') if os.path.isdir(os.path.join(ROOT, 'audio', d))
          for n in sorted(os.listdir(os.path.join(ROOT, 'audio', d))) if n.endswith('.ogg')]
 AUDIO_BYTES = sum(os.path.getsize(os.path.join(ROOT, 'audio', n)) for n in AUDIO)
 # Service worker. Cache name and precache list carry VER, so one release's index.html, part files and data file are cached and replaced together.
@@ -409,7 +412,7 @@ const fillAudio=()=>filling||(filling=caches.open(A).then(async c=>{const have=n
 self.addEventListener('message',e=>{if(e.data==='audio')e.waitUntil(fillAudio());if(e.data==='hush')hushT=Date.now()+HUSH_MS});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
  const rg=e.request.headers.get('range');
- if(rg&&/\\/audio\\/e[ns]\\/|\\/audio\\/teach\\/|\\/audio\\/story\\/|\\/audio\\/disc\\/|\\/audio\\/letters\\//.test(e.request.url)){e.respondWith(caches.match(e.request.url,{ignoreSearch:true}).then(r=>r?r.arrayBuffer().then(b=>{const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[],n=b.byteLength,s=m[1]?+m[1]:0,t=m[2]?Math.min(+m[2],n-1):n-1;
+ if(rg&&/\\/audio\\/e[ns]\\/|\\/audio\\/teach\\/|\\/audio\\/story\\/|\\/audio\\/disc\\/|\\/audio\\/letters\\/|\\/audio\\/blend\\//.test(e.request.url)){e.respondWith(caches.match(e.request.url,{ignoreSearch:true}).then(r=>r?r.arrayBuffer().then(b=>{const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[],n=b.byteLength,s=m[1]?+m[1]:0,t=m[2]?Math.min(+m[2],n-1):n-1;
   return new Response(b.slice(s,t+1),{status:206,headers:{'Content-Type':r.headers.get('Content-Type')||'audio/ogg','Content-Range':'bytes '+s+'-'+t+'/'+n,'Content-Length':String(t-s+1)}})}):onDemand(e.request)));return}
  if(e.request.mode==='navigate'&&!/\\/(index\\.html)?$/.test(new URL(e.request.url).pathname)){const net=fetch(e.request),own=()=>caches.match(e.request,{ignoreSearch:true});e.waitUntil(net.catch(()=>{}));
   e.respondWith(new Promise(ok=>{let done=0;const fin=r=>{if(!done&&r){done=1;ok(r)}},t=setTimeout(()=>own().then(fin),NAV_MS);

@@ -1,24 +1,16 @@
 /* ---------- PLAY-01: the Play app's screens and its one purchase (the core, the free sample and Play mode are in 03-play.js) ----------
-   Children never see a price or a way to pay. What a child sees on locked content is one calm line and an OK button (PLAY.kid):
-   "This world opens when a grown-up unlocks Whistlestop." No timer, no repeat, no "ask your parent". Next to locked content there
-   is one quiet button for grown-ups (PLAY.bandHTML on a locked world of the map, PLAY.rowHTML in Brain Teasers). It asks the grown-up
-   PIN first (NAV.quiz: the Grown-ups PIN, RC-1, as for the Grown-ups button); only then does the Unlock Whistlestop sheet ask
-   Google Play for the price and offer to buy or restore. Grown-ups has a card that says what the unlock includes, with no price and
-   no buttons but "Unlock or restore", which asks for the PIN again first (not when Grown-ups was opened by the PIN in the last
-   2 minutes: owner decision 2026-11-27, NAV.pinOk).
-
-   The purchase goes through Google Play billing in the Trusted Web Activity: the Digital Goods API (getDigitalGoodsService(BILLING),
-   getDetails([SKU]) for the price, listPurchases() to restore) and the Payment Request API (supportedMethods BILLING, data {sku}).
-   A one-time product, never consumed. Google Play refunds a purchase nobody acknowledges within 3 days, and nothing acknowledges it
-   by itself: android-browser-helper (the TWA's Play Billing) only acknowledges when the page asks (its "acknowledge" command, which
-   Digital Goods API v1 exposes as acknowledge() and v2 does not). So every unlock_all token is acknowledged by PLAY.ack, idempotently
-   and again at every restore and start until it is confirmed: the service's acknowledge() when it has one (v1), and the owner's
-   endpoint PLAY.ACK_URL (api/ack.js on the Play app's own site), which reads the purchase from the Play Developer API (purchased,
-   pending, cancelled) and acknowledges it there. v2 purchase details are only {itemId, purchaseToken}, so whether a purchase is
-   still pending comes from that endpoint; when it cannot be asked, a listed purchase counts as bought (a family that paid is never
-   locked out) and is asked again at the next start.
-   The sheet asks Google Play for the service and what this account owns as it opens (PLAY.prepare), so the Unlock tap calls
-   PaymentRequest.show() at once, inside the tap (show() needs the tap's user activation). Every outcome is a word for PLAY.MSG. */
+   Children never see a price or a way to pay: locked content shows one calm line and OK (PLAY.kid). One quiet button for grown-ups
+   (PLAY.bandHTML on a locked world, PLAY.rowHTML in Brain Teasers) asks the Grown-ups PIN first (NAV.quiz, RC-1); only then does the
+   Unlock Whistlestop sheet ask Google Play for the price and offer to buy or restore. The Grown-ups card says what the unlock includes,
+   with no price; its "Unlock or restore" asks the PIN again (not within 2 minutes of the PIN: owner decision 2026-11-27, NAV.pinOk).
+   The purchase: the Digital Goods API (getDigitalGoodsService(BILLING), getDetails([SKU]) for the price, listPurchases() to restore)
+   and the Payment Request API (supportedMethods BILLING, data {sku}). A one-time product, never consumed. Google Play refunds a purchase
+   nobody acknowledges within 3 days, and the TWA only acknowledges when the page asks (v1 acknowledge(); v2 has none). So every
+   unlock_all token is acknowledged by PLAY.ack, again at every restore and start until confirmed: acknowledge() when there is one, and
+   the owner's endpoint PLAY.ACK_URL (api/ack.js), which reads the purchase from the Play Developer API and acknowledges it there; it
+   also tells a v2 pending purchase. When it cannot be asked, a listed purchase counts as bought (a family that paid is never locked out).
+   The sheet asks Google Play as it opens (PLAY.prepare), so Unlock calls PaymentRequest.show() at once, inside the tap (user activation).
+   WEBLOCK: on the web (PLAY.web) the band, the card and About lead to the web's own sheet (41e-weblock.js) instead. */
 Object.assign(PLAY, {
   LINE: {
     world: 'This world opens when a grown-up unlocks Whistlestop.',
@@ -214,12 +206,12 @@ Object.assign(PLAY, {
   // the grown-up question first, then the Unlock Whistlestop sheet; back redraws the screen under it after an unlock
   grown(back) {
     SFX.click();
-    return NAV.quiz(() => PLAY.sheet(back));
+    return NAV.quiz(() => PLAY.web ? partThen('gate', () => WEBL.sheet(back)) : PLAY.sheet(back)); // WEBLOCK: the web's own sheet (41e-weblock.js)
   },
 
   /* ---- what grown-ups see ---- */
   edition() {
-    return !PLAY.on ? 'Everything is open (web version)' : PLAY.own ? 'Unlocked on Google Play' : 'Free sample (Google Play)';
+    return PLAY.web ? 'Free sample (web version)' : !PLAY.on ? 'Everything is open (web version)' : PLAY.own ? 'Unlocked on Google Play' : 'Free sample (Google Play)';
   },
   launchOn() { return !!PLAY.LAUNCH && Date.now() < new Date(PLAY.LAUNCH_END + 'T00:00:00').getTime(); }, // local midnight
   incHTML() {
@@ -231,12 +223,14 @@ Object.assign(PLAY, {
   },
   // Grown-ups: what the unlock is, no price and no way to pay here; "Unlock or restore" asks the grown-up question first
   card() {
+    if (PLAY.web) return typeof WEBL != 'undefined' ? WEBL.card() : ''; // WEBLOCK (41e-weblock.js, in the part gate)
     return GW.card('gw-play', 'star', 'Unlock Whistlestop',
       (PLAY.own ? `<p class="pl-price">Unlocked. Thank you!</p>` : '') + PLAY.incHTML() +
       (PLAY.own ? '' : `<div class="gw-bkrow pl-btns">${UI.btn('Unlock or restore', { kind: 'primary', icon: 'star', id: 'plgo' })}</div>`),
       { sub: PLAY.own ? 'Everything is open for every child on this tablet.' : 'A one-time purchase through Google Play opens everything for the whole family.' });
   },
   cardBind() {
+    if (PLAY.web) return typeof WEBL != 'undefined' && WEBL.bind();
     const b = $('#plgo');
     // OWNER-1127: no second PIN when Grown-ups was opened by the PIN in the last 2 minutes (NAV.pinOk)
     if (b) b.onclick = () => NAV.pinOk() ? (SFX.click(), PLAY.sheet(() => NAV.gwBack())) : PLAY.grown(() => NAV.gwBack());
