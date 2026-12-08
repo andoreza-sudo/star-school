@@ -29502,6 +29502,7 @@ run('K picture questions fit with the hint open GRID-FIX',()=>{
   if(!/f\.focus\(\{preventScroll: true\}\)/.test(pk))p.push('pkBeside should give focus back after moving the buttons');
   if(!/\.qs \.bpic\.pkbeside\{flex-direction:row/.test(css)||!/\.bpic\.pkbeside>\.tools\{flex:none/.test(css))p.push('39x-prek.css: the .bpic.pkbeside row rules are missing');
   if(!/\.qs:is\(\.pkm,\.kkm\) \.prompt \.bpic \.dpic\{max-height:calc\(min\(40vh,17rem\)\*var\(--k,1\)\)\}/.test(css))p.push('39x-prek.css: a Discover drawing should shrink with --k for Pre-K/K');
+  if(!/@media \(orientation:portrait\) and \(max-height:900px\)\{\.qs:is\(\.pkm,\.kkm\) \.qarea:has\(\.bpic\) \.hint:not\(:empty\)\{font-size:var\(--fs-3\)\}\}/.test(css))p.push('39x-prek.css: on a phone the hint under a Pre-K/K picture should be 18 px (--fs-3)');
   // the class must be new: .pkside (31-pk.css) strokes every svg under it, the icons of Hear it and Help went orange in a first try
   const all=fs.readdirSync(path.join(SRC,'css')).filter(n=>n.endsWith('.css')&&n!=='39x-prek.css').map(n=>rd('css/'+n)).join('\n');
   if(/\.pkbeside\b/.test(all))p.push('.pkbeside is used by another stylesheet');
