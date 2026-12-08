@@ -829,14 +829,14 @@ async function main() {
     if (seg('A11')) {
       const d = await openApp(browser, { fixture: 'midway', lazy: true });
       const g = await d.page.evaluate(() => {
-        const src = [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src'));
+        const src = [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).filter(f => !/^blend\./.test(f)); // owner decision 2026-12-08: blend words on: part blend loads once the app has started (the page's load event), not with index.html
         const vq = genQ('vocab', 1, 4242);
         const pz = typeof PUZ == 'undefined' ? null : PUZ.sudoku.A.easy[0].split('|'); // TRIM-START (v196): the puzzle banks come with bt
         const ix = NODES.read.findIndex(n => n.sk === 'info' && n.lv === 1);
         return { src, files: appFiles(), lazy: LAZY_PARTS, btIn: partReady('bt') || typeof MZ != 'undefined', dv: DATA_VER, ready: dataReady(), gram: BANK.gram.length, vocab: BANK.vocab.length, comp: PASS.comp.length,
           info: PASS.info.length, spell: typeof genSpell, vq: !!(vq.kind && vq.ans && vq.html && vq.sk === 'vocab'),
           pz: pz ? pz.length + ':' + pz[0].length + ':' + pz[1].length : 'later', ix, bt: BT.list().map(t => t.id).join(),
-          css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join() };
+          css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints' && x !== 'css-blend' /* owner decision 2026-12-08: blend words on */).join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join() };
       });
       const files = g.files.map(f => f[0] + '.' + g.dv + '.js'), want = 'data.' + g.dv + '.js';
       const startFiles = g.files.filter(f => !g.lazy.includes(f[0])).map(f => f[0] + '.' + g.dv + '.js'); // P6-02: the <script> tags at start
@@ -896,7 +896,7 @@ async function main() {
       const room = await d.page.evaluate(() => ['#g4x4', '#gcbn', '#gbb'].filter(s => document.querySelector(s)).length);
       if (room !== 3) fail('A11b: the Game Room did not open (' + room + ' of 3 games)');
       // MERGE-185: the hints part (with PERS-01's picker <style>) loads on its own when a round starts, so like its <script> tag its <style> is left out of these lists
-      const lz = await d.page.evaluate(() => ({ css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join(), // SPLIT-WHY: discwhy (the Discover why lines) is the Discover map's, left out like gate and sprint
+      const lz = await d.page.evaluate(() => ({ css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints' && x !== 'css-blend' /* owner decision 2026-12-08: blend words on: part blend loads after start */).join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join(), // SPLIT-WHY: discwhy (the Discover why lines) is the Discover map's, left out like gate and sprint
         ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' && x !== 'blend' /* owner decision 2026-12-07: BLEND: blend loads with the words on only, not the Game Room's */).map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy|prekh|mgap|blend)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
       if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart,css-xgame' /* owner decision 2026-12-07: cross-game features: xgame, the Game Room's last part (HERO-XGAME) */ /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag */ /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' && x !== 'blend' /* owner decision 2026-12-07: BLEND: blend loads with the words on only, not the Game Room's */).map(x => String(!/^teach/.test(x))).join() // PREK-HOME: prekh is the Pre-K/K Home's, not the Game Room's; TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
         || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' && x !== 'blend' /* owner decision 2026-12-07: BLEND */ /* owner decision 2026-12-07: MATH-GAPS: mgap loads with the math map, not the Game Room */).map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
@@ -4935,7 +4935,7 @@ async function main() {
       await pg.__cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
       const ti = await pg.evaluate(() => {
         S.name = 'Ava'; S.grade = -1;
-        for (const k of ['abc1', 'abc2', 'trace2', 'abc3', 'syl1']) S.maps.read[k] = 3;
+        for (const k of ['abc1', 'abc2', 'trace2', 'abc3', 'syl1', 'blend1' /* owner decision 2026-12-08: blend words on: Put Sounds Together (a side stop) sits before trace 3; done, so trace 3 is the Pre-K map's stop */]) S.maps.read[k] = 3;
         save();
         window.say = () => {};
         // the round: these five letters, made the way traceRound makes them (genQ by seed, reproducible)
@@ -4952,7 +4952,7 @@ async function main() {
       await pg.waitForSelector('#map');
       await pg.evaluate(() => { const c = document.querySelector('.wchip[data-w="0"]'); if (c) c.click(); });
       await pg.waitForSelector(`.node[data-n="${ti}"]`);
-      const map = await pg.evaluate(ti => [ti - 3, ti].map(i => document.querySelector(`.node[data-n="${i}"]`).className), ti);
+      const map = await pg.evaluate(ti => [NODES.read.findIndex(n => nid(n) == 'trace2') /* owner decision 2026-12-08: blend words on (was ti - 3) */, ti].map(i => document.querySelector(`.node[data-n="${i}"]`).className), ti);
       if (!map.every(c => / read\b/.test(c) && !/\bmath\b/.test(c))) bad.push('tracing stops on the map are not in the reading colour: ' + map.join(' | '));
       await lsLearnSel(pg, `.node[data-n="${ti}"]`); // LS-STOP: as above
       await pg.click(`.node[data-n="${ti}"]`);
@@ -11381,6 +11381,7 @@ async function main() {
         // more (one failing file would fail the install): after activation, when the page asks (a few seconds after the start, when idle),
         // 40 at a time; so this waits until the cache holds them all (SW-AUDIO: one file failing)
         const a1 = await p1.evaluate(async () => {
+          await partsLoad(['blend']); // owner decision 2026-12-08: blend words on: the speech-sound clips (audio/blend, EN_BLEND in part blend), which sw.js precaches too
           await partsLoad(['teach', 'teach12', 'teachrd', 'teaches']); // REC-ALL: the teacher manifest is in teach12 (on demand, with every lesson), not the data file; REC-198: the story manifest in teachrd; REC-WHY: the Discover manifest (EN_DISC, file names only) in teaches
           const want = [...new Set(Object.values(ES_AUDIO.lines).map(m => m[0] + ES_AUDIO.ext).concat(Object.values(EN_AUDIO.lines).flatMap(m => m[1].map(f => f + EN_AUDIO.ext)),
             Object.values(EN_TEACH.lines).map(f => f + EN_TEACH.ext),
@@ -11388,7 +11389,7 @@ async function main() {
             // ST7A and ST7S in d-story-audio.js), which sw.js caches with the others
             Object.values(ST7A).map(a => a.f), Object.values(ST7S.lines).concat(Object.values(ST7S.w)).map(f => f + ST7S.ext), EN_DISC.h.split(' ').map(f => f + EN_DISC.ext),
             // owner decision 2026-12-04: letter sounds (audio/letters, EN_LETTER in d-letter-audio.js), which sw.js precaches too
-            Object.values(EN_LETTER.f).map(f => f + EN_LETTER.ext)))]; // EN-PRAISE: the English recordings too; TEACH-4: the teacher lines
+            Object.values(EN_LETTER.f).map(f => f + EN_LETTER.ext), Object.values(EN_BLEND.f).map(f => f + EN_BLEND.ext)))]; // owner decision 2026-12-08: and the blend sounds // EN-PRAISE: the English recordings too; TEACH-4: the teacher lines
           const t0 = Date.now();let have = new Set();
           while (Date.now() - t0 < 90000) {
             const c = await caches.open('starschool-audio');have = new Set((await c.keys()).map(r => r.url.split('/').pop()));
@@ -11412,8 +11413,8 @@ async function main() {
         await p2.locator('#groom').waitFor({ timeout: 15000 });
         const s2 = await p2.evaluate(() => {
           S.pt = { bank: 900, day: today(), used: 0 }; save(); home();
-          return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
-            tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).join() };
+          return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh' && x !== 'blend' /* owner decision 2026-12-08: blend words on: part blend loads after start */).map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints' && x !== 'css-blend').join(),
+            tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).filter(f => !/^blend\./.test(f)).join() };
         });
         if (!s2.ready || s2.games !== 'undefined' || s2.parts !== 'false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false' || // owner decision 2026-12-07: cross-game features: twenty with xgame (a Game Room part, HERO-XGAME); HERO-ART, HERO-HOP, HERO-SNACK: nineteen with artart, hopart and snackart (Game Room parts); GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
           // GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
@@ -11430,7 +11431,7 @@ async function main() {
         await p2.click('#groom');
         await p2.locator('.gh-room .gh-card').first().waitFor({ timeout: 15000 });
         const wait = await p2.evaluate(() => window.__w);
-        const s3 = await p2.evaluate(() => ({ parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
+        const s3 = await p2.evaluate(() => ({ parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh' && x !== 'blend' /* owner decision 2026-12-08: blend words on */).map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints' && x !== 'css-blend').join(),
           cards: document.querySelectorAll('.gh-card').length, games: GH.games.map(g => g.id).join() }));
         if (!wait || wait.line !== 'Getting the games ready...' || !wait.back || wait.hub) bad.push('no "Getting the games ready..." screen first: ' + JSON.stringify(wait));
         // P6-03: the Game Room loads only the games parts, not bt
