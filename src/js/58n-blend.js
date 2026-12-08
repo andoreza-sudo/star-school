@@ -1,9 +1,9 @@
 /* ---------- BLEND: blending and segmenting speech sounds (phonemic awareness and decoding, Pre-K to 2nd grade; lazy part blend) ----------
    Owner approved building it 2026-12-08 (learning-research review) and recording the sounds ("yes record the sounds"). Every child-facing
    sentence here waits for the owner: the stops reach a child only with BLEND_W1 (42u-blendon.js; preview ?blendwords=1 on localhost,
-   127.0.0.1 and *.vercel.app). With it off the reading map never loads this part, so nothing here runs.
-   With it on, the reading map loads the part (pathMap, 46-home.js: blWarm) and blApply() adds the skill blend and five stops once (each
-   after the Play app's free sample of its world), then the map is drawn again (as mgApply, 58m-mgap.js).
+   127.0.0.1 and *.vercel.app). With it off the app never loads this part, and if it is loaded anyway (a test) nothing is added.
+   With it on, the app loads the part once it has started (42u-blendon.js, on the page's load event) and blApply() at the end of
+   this file adds the skill blend and five stops (each after the Play app's free sample of its world); an open reading map is drawn again.
    The sounds: EN_BLEND (src/data/d-blend-audio.js, made by tools/blend-audio.js): one short clip per speech sound in the teacher voice,
    played on the app's recording player (esaPlay, 12-speech.js) so hush() stops them and they wait for the line being said. Where
    recordings cannot play, the tablet's voice says a stand-in (EN_BLEND.t, never shown).
@@ -198,3 +198,5 @@ const BLW = {
   cHint: 'Say the word slowly. Count each sound you hear.',
   tHint: 'Say the word slowly. Which sound do you hear first?',
 };
+// with the words on: add the stops as soon as the part is in, and draw an open reading map again (as mgApply, 58m-mgap.js)
+if (BLEND_W1 && blApply() && typeof MAPP != 'undefined' && MAPP == 'read' && $('#map')) pathMap('read');

@@ -32,10 +32,9 @@ if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.se
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 /* ---------- A11, A11b, A11c: data banks and on-demand code live in more files ----------
-   tools/build.py writes the question generators (gen, gen2; gen also carries the Grown-ups screens, ROOM), the Brain Teaser puzzle types and the Game Room (PARTS in build.py)
-   to gen.<VER>.js, gen2.<VER>.js, bt.<VER>.js, games.<VER>.js, rally.<VER>.js (G-RALLY2: Star Rally), games2.<VER>.js (G-04a: the newer games)
-   and games3.<VER>.js (G-BB2: Block Builder), and src/data/*.js to data.<VER>.js. index.html loads them with their own script tags after this code and before src/boot.js:
-   gen, gen2, then data (bt on demand, P6-03; games, rally, games2, games3 on demand, P6-02). Each file's last line is `var <NAME>_VER='<VER>'`. src/boot.js starts the app only if dataReady():
+   tools/build.py writes the parts (PARTS there: question generators, Brain Teasers, games, lessons...) to <part>.<VER>.js and src/data/*.js
+   to data.<VER>.js. index.html loads the start-up parts with their own script tags after this code and before src/boot.js, then data;
+   the lazy parts load on demand (LAZY_PARTS below, P6-02, P6-03). Each file's last line is `var <NAME>_VER='<VER>'`. src/boot.js starts the app only if dataReady():
    every file ran to the end and comes from the same release as this page. If not (one could not be downloaded, or a cache kept
    one half of an update), the app does not start, because a round or a puzzle would break on missing code or a missing bank.
    It asks to go online and try again. Nothing in the save changes except one line in the App log (S.err).

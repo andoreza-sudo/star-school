@@ -17,5 +17,8 @@
 .choices.bl-ch .choice.ch{min-width:96px;min-height:96px}
 .choices.bl-cc{grid-template-columns:repeat(3,minmax(0,1fr))}
 .choices.bl-cc .ch{padding:var(--s-2)}
+.choices.bl-cc .bl-boxes{flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%}
+.choices.bl-cc .bl-box{width:20px;height:20px}
+@media (min-width:600px){.choices.bl-cc .bl-box{width:28px;height:28px}}
 .qs:has(.bl-t) .otiles .ot,.qs:has(.bl-t) .oslots .os{min-width:96px;min-height:96px;font-size:var(--fs-4)}
 .bl-g{pointer-events:none}
