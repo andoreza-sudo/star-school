@@ -68,6 +68,7 @@ function appFiles() {
     ['discwhy', typeof DISCWHY_VER === 'undefined' ? null : DISCWHY_VER],
     ['prekh', typeof PREKH_VER === 'undefined' ? null : PREKH_VER],
     ['mgap', typeof MGAP_VER === 'undefined' ? null : MGAP_VER],
+    ['blend', typeof BLEND_VER === 'undefined' ? null : BLEND_VER],
     ['data', typeof DATA_VER === 'undefined' ? null : DATA_VER],
   ];
 }
@@ -95,7 +96,7 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
+const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'blend']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
 const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {
