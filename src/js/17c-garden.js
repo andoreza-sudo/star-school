@@ -415,6 +415,8 @@ function gtSet(seed, k) {
 
 /* ---- Teach the pet: the screen ---- */
 let GTS = null;
+// the pet's hop on a right fix and at the end: not with reduced motion or Calm mode (the face and the words still show it)
+const gdJump = el => { if (document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; anim(el, 'jump'); };
 function gtOpen(from, k) {
   if (!GARDEN_W1 || gdYoung()) return gdOpen(from == 'garden' ? null : from);
   partThen('hints', () => {
@@ -479,7 +481,7 @@ function gtFixTap(v, b) {
   el.removeAttribute('aria-label');
   const pet = $('#pet');
   pet.innerHTML = petRigHTML(S.stars, 'cheer');
-  anim(pet, 'jump');
+  gdJump(pet);
   if (!g.taught.includes(pr.k)) g.taught.push(pr.k);
   const line = GDW.got(pn) + (pr.why ? ' ' + pr.why : '');
   $('#gtfix').innerHTML = `<div class="gt-got" role="status"><span>${esc(line)}</span>${UI.btn(GDW.next, { kind: 'primary', icon: 'arrow-right', id: 'gtnext', kid: 1 })}</div>`;
@@ -500,7 +502,7 @@ function gtEnd(top) {
     SFX.fanfare();
     if (S.voice || gradeOf() <= 1) say(GDW.done(pn));
     const pet = $('#pet');
-    anim(pet, 'jump');
+    gdJump(pet);
   }
   NAV.bar('pet');
   $('#back').onclick = () => gdBack(g.from == 'garden' ? GD_FROM : g.from);

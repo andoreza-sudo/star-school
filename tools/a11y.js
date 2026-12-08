@@ -279,6 +279,27 @@ const SCREENS = {
     sheet: async p => { await p.click('.ps-card:not(.own)'); await p.waitForTimeout(300); await p.click('#psact'); await p.waitForTimeout(500); return { close: 'escape' }; },
   },
   care: { run: ev(() => { S.care = { food: 40, clean: 40, fun: 40, t: Date.now(), gift: '' }; care(); }) },
+  // GARDEN (part petage, words behind GARDEN_W1, turned on here as ?gardenwords=1 would): Pet Care's garden card and patch, the garden
+  // with a drooping plant and its sheet, the Pre-K garden (pictures, 96 px plants), Teach the pet (the spot, the fix, the end)
+  ...(() => {
+    const gd = async (p, grade, go) => { await p.evaluate(async ([grade, go]) => { await partLoad('petage'); await partLoad('hints'); GARDEN_W1 = true; S.grade = grade;
+      Object.assign(S.maps.math, { big3: 3, sub4: 3, mbig2: 2 }); S.gdn = { t: { big3: 1 } }; S.mast = S.mast || {}; S.mast.add2 = { n: 12, p: .8, d: 2, last: mastDay() - 9 }; S.maps.math.add2 = 2; SPC.get().s.add2 = { b: 1, d: mastDay() - 2 };
+      (0, eval)(go); }, [grade, go]); await p.waitForTimeout(900); };
+    const teach = async (p, n) => { await gd(p, 3, "care();setTimeout(()=>gtOpen('care'),300)"); await p.waitForSelector('#gtl .gt-l');
+      if (n) { await p.evaluate(() => { const i = GTS.set[GTS.n].i; document.querySelector(`.gt-l[data-j="${i}"]`).click(); }); await p.waitForTimeout(500); }
+      if (n > 1) { await p.evaluate(() => { const pr = GTS.set[GTS.n]; document.querySelector(`#gtfix [data-c="${pr.ch.indexOf(pr.right)}"]`).click(); }); await p.waitForTimeout(500); } };
+    return {
+      'garden-care': { run: p => gd(p, 3, 'care()') },
+      'garden': { run: p => gd(p, 3, "care();setTimeout(()=>gdOpen('care'),300)"),
+        sheet: async p => { await p.click('.gd-p.dr'); await p.waitForTimeout(500); return { close: 'escape' }; } },
+      'garden-prek': { run: p => gd(p, -1, "care();setTimeout(()=>gdOpen('care'),300)"),
+        sheet: async p => { await p.click('.gd-p'); await p.waitForTimeout(500); return { close: 'escape' }; } },
+      'teach-spot': { run: p => teach(p, 0) },
+      'teach-fix': { run: p => teach(p, 1) },
+      'teach-got': { run: p => teach(p, 2) },
+      'teach-end': { run: async p => { await teach(p, 0); await p.evaluate(() => { GTS.n = GTS.set.length; gtDraw(); }); await p.waitForTimeout(1200); } },
+    };
+  })(),
   gameroom: { run: ev(() => { gtime(); gameRoom(); }) },
   'bt-sudoku': {
     run: async p => {
