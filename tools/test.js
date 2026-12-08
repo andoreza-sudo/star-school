@@ -25968,7 +25968,8 @@ run('grown-ups PIN: the hash, a wrong PIN, lockout timing, the first time under 
   const p=[],src=f=>fs.readFileSync(path.join(SRC,'js',f),'utf8'),all=fs.readdirSync(path.join(SRC,'js')).map(f=>[f,src(f)]);
   // every way into Grown-ups and what it guards goes through NAV.quiz -> PIN.gate; the old question only for the first entry
   if(!/g\.onclick = \(\) => NAV\.quiz\(\);/.test(src('41-nav.js')))p.push('the Grown-ups button does not ask for the PIN');
-  if(!/NAV\.quiz\(\(\) => PLAY\.sheet\(back\)\)/.test(src('89-play.js')))p.push('the Unlock sheet is not behind the PIN');
+  // owner decision 2026-12-08: web lock: on the web (PLAY.web) the same PIN opens the web's own sheet instead (41e-weblock.js)
+  if(!/NAV\.quiz\(\(\) => PLAY\.web \? partThen\('gate', \(\) => WEBL\.sheet\(back\)\) : PLAY\.sheet\(back\)\)/.test(src('89-play.js')))p.push('the Unlock sheet is not behind the PIN');
   if(!/NAV\.quiz\(eraseAll\)/.test(src('80-grown.js'))||!/NAV\.quiz\(async \(\) =>/.test(src('01-profiles.js')))p.push('Erase or Delete is not behind the PIN');
   for(const [f,t] of all){const c=t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'');
     const nq=(c.match(/NAV\.askQ\(/g)||[]).length; // 41-nav.js: only NAV.quiz's fallback when the gate part cannot load
@@ -26929,7 +26930,8 @@ run('FEEDBACK-4: Tell us what you think in Grown-ups only, a mailto with no chil
       calls=(c.slice(c.indexOf('function grown(){')).match(/feedbackCard\(\)/g)||[]).length;
       if(a<0||b<0){p.push('80-grown.js: the card\'s code is not where the check expects it');continue}
       c=c.slice(0,a)+c.slice(b)} // the card itself; its one call in grown() is counted above
-    c.split('\n').forEach((l,i)=>{if(RATE.test(l)&&!(n==='js/80-grown.js'&&/^  \$\{feedbackCard\(\)\}$/.test(l)))p.push(n+':'+(i+1)+' asks for a rating or links the e-mail or the store outside Grown-ups: '+l.trim().slice(0,100))});
+    // owner decision 2026-12-08: web lock: the web version's grown-ups' sheet (41e-weblock.js, behind the PIN) links to the Play listing (WEBL.STORE)
+    c.split('\n').forEach((l,i)=>{if(RATE.test(l)&&!(n==='js/80-grown.js'&&/^  \$\{feedbackCard\(\)\}$/.test(l))&&!(n==='js/41e-weblock.js'&&/^  STORE: 'https:\/\/play\.google\.com\/store\/apps\/details\?id=[\w.]+',\s*$/.test(l)))p.push(n+':'+(i+1)+' asks for a rating or links the e-mail or the store outside Grown-ups: '+l.trim().slice(0,100))});
   }
   if(calls!==1)p.push('feedbackCard() is called '+calls+' times in grown(), want 1');
   // 2. and 3. drawn as a grown-up sees it, from a save full of a child's details
