@@ -29033,6 +29033,15 @@ run('MATH-GAPS: equals, times as many, area models, hundred grids, double number
           else if((m=/^hgrid not (\d+)$/.exec(L))){if(+a!==100-m[1]||!gr(+m[1]))B(w+'wrong')}
           else if((m=/^hgrid frac (\d+)\/(\d+)$/.exec(L))){if(+a!==100*m[1]/m[2]||!gr(+a))B(w+'wrong');if(q.choices.some(c=>+c.v<1||+c.v>99))B(w+'a choice outside 1 to 99%')}
           else if((m=/^hgrid dec (\d+)$/.exec(L))){if(Math.abs(+a-m[1]/100)>1e-9||!gr(+m[1]))B(w+'wrong')}
+          // MORE-ITEMS (2026-12-08): the new forms, each worked out again from its label
+          else if((m=/^hgrid less (\S+) (\S+)$/.exec(L))){if(+a!==Math.min(+m[1],+m[2]))B(w+'wrong');if(!gr(Math.round(m[1]*100))||!gr(Math.round(m[2]*100)))B(w+'the grids do not show them')}
+          else if((m=/^hgrid parts (\d) (\d)$/.exec(L))){if(Math.abs(+a-(10*m[1]+ +m[2])/100)>1e-9||q.m.pct)B(w+'wrong');const st=K2MM.mggrid.ans(q);if(st[0]!==+m[1]||st[1]!==+m[2])B(w+'the grid at its answer is not '+m[1]+' rows and '+m[2])}
+          else if((m=/^hgrid hunds (0\.\d\d)$/.exec(L))){if(+a!==Math.round(m[1]*100)||!gr(+a))B(w+'wrong')}
+          else if((m=/^hgrid name (\d+)$/.exec(L))){if(Math.abs(+a-m[1]/100)>1e-9||!gr(+m[1]))B(w+'wrong')}
+          else if((m=/^hgrid tnh (\d) (\d)$/.exec(L))){const n=10*m[1]+ +m[2];if(Math.abs(+a-n/100)>1e-9||!gr(n))B(w+'wrong')}
+          else if((m=/^hgrid shadef (\d+)\/(\d+)$/.exec(L))){if(+a!==100*m[1]/m[2]||!q.m.pct||100%m[2])B(w+'wrong');const st=K2MM.mggrid.ans(q);if(10*st[0]+st[1]!==+a)B(w+'the grid at its answer is not '+a)}
+          else if((m=/^hgrid pct (0\.\d+)$/.exec(L))){if(+a!==Math.round(m[1]*100)||!gr(+a))B(w+'wrong')}
+          else if((m=/^hgrid cmp (more|less) (\d+)% (0\.\d+)$/.exec(L))){const x=m[2]/100,y=+m[3],big=x>y?m[2]+'%':m[3],sm=x>y?m[3]:m[2]+'%';if(x===y||a!==(m[1]=='more'?big:sm))B(w+'wrong');if(!gr(+m[2])||!gr(Math.round(y*100)))B(w+'the grids do not show them')}
           else B(w+'unknown label');
           for(const x of nums(L))if(x>100)B(w+'over 100');
         }else if(sk==='dnl'){

@@ -17683,7 +17683,9 @@ async function main() {
       const CASES = [['eqs', 1, 'choice', /^eqs tf /], ['eqs', 1, 'sort', /^eqs sort/], ['eqs', 2, 'num', /^\d+ = \? /], ['eqs', 1, 'make', /bal /],
         ['eqs', 3, 'num', /bal3/], ['tmul', 1, 'make', /build/], ['tmul', 1, 'choice', /pick/], ['tmul', 2, 'num', /times/], ['tmul', 2, 'choice', /tmul eq/],
         ['amod', 1, 'tap', /tap/], ['amod', 2, 'num', /total/], ['amod', 2, 'choice', /expr/], ['hgrid', 1, 'make', /shade/], ['hgrid', 2, 'make', /shade/],
-        ['hgrid', 2, 'num', /hgrid dec/], ['hgrid', 2, 'choice', /frac/], ['dnl', 1, 'tap', /tap/], ['dnl', 1, 'num', /miss/], ['dnl', 2, 'tap', /tapp/], ['dnl', 2, 'num', /pct/]];
+        ['hgrid', 2, 'num', /hgrid dec/], ['hgrid', 2, 'choice', /frac/],
+        // MORE-ITEMS (2026-12-08): the new hundred grid forms
+        ['hgrid', 1, 'num', /hgrid name/], ['hgrid', 1, 'choice', /hgrid less/], ['hgrid', 1, 'make', /hgrid parts/], ['hgrid', 2, 'make', /shadef/], ['hgrid', 2, 'choice', /hgrid cmp/], ['hgrid', 2, 'num', /hgrid pct/], ['dnl', 1, 'tap', /tap/], ['dnl', 1, 'num', /miss/], ['dnl', 2, 'tap', /tapp/], ['dnl', 2, 'num', /pct/]];
       for (const [w, h] of [[1024, 600], [380, 780]]) {
         const ma = await openApp(browser, { fixture: 'midway', width: w, height: h }), pg = ma.page, at = 'MATH-GAPS ' + w + 'x' + h + ' ';
         try {

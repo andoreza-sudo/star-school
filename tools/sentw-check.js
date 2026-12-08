@@ -3,7 +3,7 @@
 // check() runs INSIDE the app's code (tools/test.js evals every src file, then this function). What it checks:
 //   flag off: swApply adds nothing (no skill, no stop); on: the 12 stops once, in their worlds after their stops, every other stop in
 //     its old order, a round in play keeps its stop;
-//   every bank item: grade 2 to 6, at least 40 per type for 2nd grade and 20 per type for each of grades 3 to 6, no repeats, no banned
+//   every bank item: grade 2 to 6, at least 40 per type for every grade 2 to 6 (MORE-ITEMS raised 3rd to 6th from 20), no repeats, no banned
 //     or unkind word; combine: the tiles make the joined sentence, only one order of them fits the capital and end mark, one joining
 //     word, a wrong joining word that changes the meaning (SW_JBAD), the same words as the two sentences (plus the joining word and a
 //     pronoun); expand: two or more details of different kinds, each one looks like its kind, every version a sentence; fix: one
@@ -155,7 +155,7 @@ function check() {
       ban(it[1], w);
     }
   });
-  for (const t of 'cefo') for (const g of [2, 3, 4, 5, 6]) if ((cnt[t + g] || 0) < (g == 2 ? 40 : 20)) b('type ' + t + ' grade ' + g + ': ' + (cnt[t + g] || 0) + ' items');
+  for (const t of 'cefo') for (const g of [2, 3, 4, 5, 6]) if ((cnt[t + g] || 0) < 40) b('type ' + t + ' grade ' + g + ': ' + (cnt[t + g] || 0) + ' items');
   // the words of the screens
   const sww = [];
   (function walk(v) { if (typeof v == 'string') sww.push(v); else if (typeof v == 'function') sww.push(String(v(...['where', 'when'].slice(0, v.length)))); else if (v && typeof v == 'object') for (const k in v) walk(v[k]); })(SWW);
