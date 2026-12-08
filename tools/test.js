@@ -28927,14 +28927,14 @@ run('MATH-GAPS: equals, times as many, area models, hundred grids, double number
   const p=[],bad=m=>{if(p.length<80&&!p.includes(m))p.push(m)},rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),note=[];
   if(partOf('58m-mgap.js')!=='mgap'||partOf('58m-mgap.css')!=='mgap'||!LAZY.includes('mgap'))bad('58m-mgap.js/.css are not the lazy part mgap');
   if(partOf('42p-mgapon.js'))bad('42p-mgapon.js (MG_W1) is not in index.html');
-  if(!/^var MG_W1=false;/m.test(rd('src/js/42p-mgapon.js')))bad('MG_W1 is not off (the words wait for the owner)');
+  if(!/^var MG_W1=true; \/\/ owner approved 2026-12-08/m.test(rd('src/js/42p-mgapon.js')))bad('MG_W1 should be on (owner approved the words 2026-12-08)');
   if(!rd('src/js/46-home.js').includes("if(MG_W1&&p=='math')partsLoad(['mgap']).then(b=>b||mgApply()&&MAPP==p&&$('#map')&&pathMap(p));"))bad('46-home.js: the map hook');
   const body=function(){
     const r={bad:[],note:[]},B=m=>{if(r.bad.length<80&&!r.bad.includes(m))r.bad.push(m)};
     // 1. gate off
     const snap=()=>JSON.stringify({P:PATHS.math,N:NODES.math,SK:Object.keys(SK),ST:REP.STRANDS,I:ICO_SK});
     const s0=snap();
-    if(MG_W1!==false)B('MG_W1 is on in the app');
+    if(MG_W1!==true)B('MG_W1 should be on in the app');MG_W1=false; // owner decision 2026-12-08: the words are on; the off case is set here
     if(mgApply()!==false||snap()!==s0||MGF)B('gate off: mgApply changed something');
     // 2. gate on, with a 4th grader part way through and a round running at Decimal Desert dec 2
     loadSave(JSON.stringify({v:LATEST,mapv:2,name:'Kid',grade:4,maps:{math:{add2:3,sub2:2,story2:1,dec1:3,dec2:1}}}));migrate();
@@ -29086,7 +29086,7 @@ run('MATH-GAPS: equals, times as many, area models, hundred grids, double number
 run('Sentence Workshop SENT-W',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),f=rd('js/42s-sentw.js');
   // 1. the flag: off, in index.html; the content in the lazy part hints, never in a start-up file
-  if(!/^var SENT_W1 = false;$/m.test(f))p.push('SENT_W1 should be false until the owner approves the words');
+  if(!/^var SENT_W1 = true; \/\/ owner approved 2026-12-08$/m.test(f))p.push('SENT_W1 should be on (owner approved the words 2026-12-08)');
   if(partOf('42s-sentw.js'))p.push('42s-sentw.js should be in index.html');
   for(const x of ['39z-sentw.js','d-sentw.js','39z-sentw.css'])if(partOf(x)!=='hints')p.push(x+' should be in the lazy part hints, is in '+(partOf(x)||'index.html'));
   if(!LAZY.includes('hints'))p.push('hints is not lazy');
@@ -29106,7 +29106,8 @@ run('Sentence Workshop SENT-W',()=>{
     if(learnW1Preview(L('app.whistlestoplearning.com','?sentwords=1'),false,'sentwords')||learnW1Preview(L('localhost','?sentwords=1'),true,'sentwords')||learnW1Preview(L('localhost','?learnwords=1'),false,'sentwords'))bad.push('?sentwords=1 must not turn the words on there');
     // 4. with the flag off the map does not ask for anything
     let asked=0;const pl=partLoad;partLoad=()=>{asked++;return Promise.resolve(true)};
-    try{swWarm('read');swWarm('math')}finally{partLoad=pl}
+    const sw0=SENT_W1;SENT_W1=false; // owner decision 2026-12-08: the words are on; the off case is set here
+    try{swWarm('read');swWarm('math')}finally{partLoad=pl;SENT_W1=sw0}
     if(asked)bad.push('swWarm asked for the part with SENT_W1 off');
     // 5. the bank and the questions (tools/sentw-check.js)
     const o=SWCHECK();
@@ -29123,7 +29124,7 @@ run('PREK-NEW: Feelings and Little Scientist, the gate, every item answerable in
   const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),pj=rd('js/42-paths.js'),x=rd('js/39z-pkx.js'),w=rd('js/39z-pkxw.js'),css=rd('css/39z-pkx.css');
   // 1. the gate: off until the owner approves; the preview on localhost, 127.0.0.1 and *.vercel.app (learnW1Preview); the stops and
   //    their SK entries only with it; the play and its words in the lazy part hints
-  if(!/^var PKX_W1=false;/m.test(pj))p.push('PKX_W1 should be false in 42-paths.js until the owner approves the words');
+  if(!/^var PKX_W1=true; \/\/ owner approved 2026-12-08/m.test(pj))p.push('PKX_W1 should be on in 42-paths.js (owner approved the words 2026-12-08)');
   if(!/if\(learnW1Preview\(location,PLAY\.on,'pkxwords'\)\)PKX_W1=true/.test(pj))p.push('the preview ?pkxwords=1 (learnW1Preview) is missing');
   if(!/^if\(PKX_W1\)for\(/m.test(pj))p.push('the two stops should be added only with PKX_W1');
   for(const f of ['39z-pkx.js','39z-pkxw.js','39z-pkx.css'])if(partOf(f)!=='hints')p.push(f+' should be in the lazy part hints, is in '+(partOf(f)||'index.html'));
@@ -29194,7 +29195,7 @@ run('PREK-NEW: Feelings and Little Scientist, the gate, every item answerable in
   const o=(()=>eval(js.replace('var PKX_W1=false;','var PKX_W1=true;')+';('+T.toString()+')()'))();
   p.push(...o.bad);
   // off: no stop, no SK entry, the maps as before
-  const off=(()=>eval(js+';({f:typeof SK.feel,l:typeof SK.lsci,n:NODES.math.concat(NODES.read).filter(n=>n.sk=="feel"||n.sk=="lsci").length})'))();
+  const off=(()=>eval(js.replace('var PKX_W1=true;','var PKX_W1=false;')+';({f:typeof SK.feel,l:typeof SK.lsci,n:NODES.math.concat(NODES.read).filter(n=>n.sk=="feel"||n.sk=="lsci").length})'))();
   if(off.f!=='undefined'||off.l!=='undefined'||off.n)p.push('PKX_W1 off: the stops show: '+JSON.stringify(off));
   return{problems:[...new Set(p)].slice(0,60),note:o.note};
 });

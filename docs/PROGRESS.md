@@ -540,6 +540,12 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### LEARN-BATCH-ON v224: math gaps, Sentence Workshop, Pre-K Feelings and Little Scientist live; Pre-K/K fixes (2026-12-08, Claude; branch claude/beautiful-rubin-1urk3d)
+- **Why** (owner, 2026-12-08): "You can ship all the stuff. The word list is fine."
+- **Flags**: `var MG_W1=true;` (42p-mgapon.js; its preview line dropped, no longer needed), `var SENT_W1 = true;` (42s-sentw.js), `var PKX_W1=true;` (42-paths.js), each "// owner approved 2026-12-08".
+- **Tests changed** (owner decision 2026-12-08): MATH-GAPS, SENT-W and PREK-NEW expect the flags on and set the off case themselves where they still test it; smoke PREK-NEW expects both stops without the preview; smoke A11 P6-02 leaves mgap out of the Game Room's parts (MATH-GAPS loads it with the math map).
+- **EN_TEACH0**: its generated header shortened (tools/en-audio.js) so the file fits its 7,000-byte limit (6,725) with the clap and capital lines.
+
 ### PREK-NEW: two new Pre-K stops, Feelings (with the child's own pet) and Little Scientist, pictures and voice only (v223, no version bump, 2026-12-07, Claude; branch prek-new on 3f2428c, not pushed)
 - **Why** (owner, 2026-12-07, from the learning-research review): feelings and kindness with the child's pet, and simple true science (predict, then see), for children who cannot read yet; the Pre-K non-reader rules of 2026-12-05 (picture prompts, spoken lines, 96 px taps, 5-question rounds).
 - **Where**: stops `lsci` (Little Scientist, last stop of Tiny Town before the boss, icon drop) and `feel` (Feelings, last of ABC Beach, icon heart), pushed by 42-paths.js only when `PKX_W1` is on. Play and art in the lazy part `hints` (loaded before every Pre-K/K round): `src/js/39z-pkx.js`, words `src/js/39z-pkxw.js` (PKXW), `src/css/39z-pkx.css`. A stop's question before the part loads (boss, mix) falls back to genSortK(1).
