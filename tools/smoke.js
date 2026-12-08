@@ -10947,12 +10947,37 @@ async function main() {
           bad.push(w + 'x' + h + ': ' + JSON.stringify(s));
         if (!said.some(t => /Go 3 across and 2 up/.test(t))) bad.push(w + 'x' + h + ': Hear it beside the grid did not read the question: ' + JSON.stringify(said));
         notes.push(w + 'x' + h + ' grid ' + s.grid[2] + ' px wide at ' + s.grid[0] + '-' + s.grid[1] + ' in the card ' + s.card.join('-'));
+        // GRID-FIX 2 and 3: a K Discover question with one answer per row (sci_earth item 135: Earth's layers), hint open: on a phone two
+        // to a row, every answer 96 px, text 16 px or more and not cut; a 1st grader's answers are as before (one per row, the compact rule).
+        // A K picture word (vocab item 108: rainbow), hint open: the question line 16 px or more (the picture shrinks instead).
+        const item = (sk, bi, g) => dp.evaluate(([sk, bi, g]) => { S.grade = g; const it = BANK[sk][bi]; G.q = genBank(sk, it.lv, { bi, s: 3 }); G.q.sk = sk; G.q.lv = it.lv;
+          G.lock = false; G.tries = 0; renderQ(); document.querySelector('#hb').click(); }, [sk, bi, g]);
+        const chk = () => dp.evaluate(() => { const cs = [...document.querySelectorAll('.choices .ch')], g = document.querySelector('.choices');
+          return { cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, minH: Math.min(...cs.map(c => c.offsetHeight)), wide: g.classList.contains('wide'),
+            fs: Math.min(...cs.map(c => parseFloat(getComputedStyle(c).fontSize))), cut: cs.some(c => c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1),
+            bq: parseFloat(getComputedStyle(document.querySelector('#prompt .bq')).fontSize), pic: Math.round(document.querySelector('#prompt .bpic').firstElementChild.getBoundingClientRect().height),
+            sideways: document.documentElement.scrollWidth > innerWidth }; });
+        await item('sci_earth', 135, 0);
+        await dp.waitForTimeout(500);
+        const kd = await chk();
+        await dp.screenshot({ path: require('path').join(process.env.GRIDFIX_SHOTS || require('path').join(__dirname, 'out'), 'gridfix-kwide-' + w + 'x' + h + '.png') }).catch(() => {});
+        if (!kd.wide || kd.minH < 96 || kd.fs < 16 || kd.cut || kd.sideways || kd.bq < 16 || (w < 500 && kd.cols !== 2)) bad.push(w + 'x' + h + ' K Discover answers one per row: ' + JSON.stringify(kd));
+        await item('sci_earth', 135, 1);
+        await dp.waitForTimeout(500);
+        const g1 = await chk();
+        if (g1.cols !== 1 || g1.minH >= 96 || g1.cut) bad.push(w + 'x' + h + ' 1st grade answers changed: ' + JSON.stringify(g1));
+        await item('vocab', 108, 0);
+        await dp.waitForTimeout(500);
+        const kv = await chk();
+        await dp.screenshot({ path: require('path').join(process.env.GRIDFIX_SHOTS || require('path').join(__dirname, 'out'), 'gridfix-kvocab-' + w + 'x' + h + '.png') }).catch(() => {});
+        if (kv.bq < 16 || kv.minH < 96 || kv.sideways) bad.push(w + 'x' + h + ' K picture word: ' + JSON.stringify(kv));
+        notes.push(w + 'x' + h + ' K Discover answers ' + kd.cols + ' to a row, ' + kd.minH + ' px, ' + kd.fs + ' px text; 1st grade ' + g1.minH + ' px one per row; picture word question ' + kv.bq + ' px (picture ' + kv.pic + ' px)');
         network.push(...dx.network);
         for (const e of dx.errors) fail(e);
         await dx.ctx.close();
       }
       if (bad.length) fail('GRID-FIX K grid with the hint open:\n  ' + bad.join('\n  '));
-      else step('GRID-FIX: K coordinate grid with the hint open, Hear it and Help (96 px) beside it: ' + notes.join('; ') + '; question 18 px or more, answers 96 px, no sideways scroll, Hear it reads the question');
+      else step('GRID-FIX: K coordinate grid, Discover one-per-row answers and a picture word with the hint open: ' + notes.join('; ') + '; question 18 px or more, answers 96 px, no sideways scroll, Hear it reads the question');
     }
 
     // P5-10 children at 380x780 and 1024x600, real taps (midway save = Ava): hold the gear, Children card, Add a child runs the first-run
