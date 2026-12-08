@@ -25173,6 +25173,94 @@ run('play sample fix: no Find my level in the free sample (Home card, Grown-ups 
   const bad=eval(js+';('+body.toString()+')()');
   return{problems:bad,note:'grades K, 1, 3, 5: free sample none; unlocked and web: the Home card and the Grown-ups row'};
 });
+// ---- WEBLOCK (owner decision 2026-12-08, "Lock it like Play"): the web version gets the Play app's free sample (PLAY.web, 03-play.js;
+// the grown-ups' sheet and notice in src/js/41e-weblock.js, part gate). Only on the production web (app.whistlestoplearning.com, the
+// old github.io address) with WEBLOCK_ON and WEBLOCK_W1 both on; previews and localhost only with ?weblock=1; never in the Play app.
+// The lock is the Play app's lock exactly (the same stops of every fixture), never changes a save, and the Play app is unchanged.
+run('WEBLOCK: the web version\'s free sample (switches off, hosts, the Play app unchanged, the same stops as the Play sample, saves kept, the grown-ups\' sheet behind the PIN)',()=>{
+  const fx=n=>fs.readFileSync(path.join(__dirname,'fixtures',n+'.json'),'utf8'),p0=[];
+  const s03=fs.readFileSync(path.join(SRC,'js','03-play.js'),'utf8'),swl=fs.readFileSync(path.join(SRC,'js','41e-weblock.js'),'utf8');
+  if(!/var WEBLOCK_ON = false, WEBLOCK_W1 = false;/.test(s03))p0.push('WEBLOCK_ON and WEBLOCK_W1 must ship off until the owner approves');
+  if(partOf('41e-weblock.js')!=='gate')p0.push('41e-weblock.js is not in the lazy part gate');
+  if(!swl.includes("STORE: 'https://play.google.com/store/apps/details?id=com.whistlestoplearning.app'"))p0.push('WEBL.STORE is not the Google Play listing');
+  if((swl.match(/https?:\/\//g)||[]).length!==1)p0.push('41e-weblock.js links to more than the one listing');
+  if(/fetch\(|XMLHttpRequest|sendBeacon|PaymentRequest|getDigitalGoodsService|\bsave\(/.test(swl.replace(/\/\*[\s\S]*?\*\//g,'')))p0.push('41e-weblock.js calls out, pays or writes the save');
+  const r=eval('const __store={},localStorage={getItem:k=>k in __store?__store[k]:null,setItem:(k,v)=>{__store[k]=String(v)},removeItem:k=>{delete __store[k]}};'+js+`
+  (async()=>{
+  const store=__store,bad=${JSON.stringify(p0)},notes=[];RELOAD_WAIT=0;
+  const G0=globalThis,keep={location:G0.location,document:G0.document,gds:G0.getDigitalGoodsService};
+  const setG=(k,v)=>Object.defineProperty(G0,k,{value:v,configurable:true,writable:true});
+  const restoreG=()=>{setG('location',keep.location);setG('document',keep.document);setG('getDigitalGoodsService',keep.gds)};
+  const load=raw=>{for(const k of Object.keys(store))if(k!==PLAY.KEY)delete store[k];if(raw!=null)store[KEY]=raw;loadSave(raw);migrate();for(const p in PATHS)S.maps[p]=S.maps[p]||{}};
+  // det: a fresh start on a host (on, w1: the two switches; play: a kept Play mode; ref, gds as the Play app's detection)
+  const det=async(host,search,o={})=>{WEBLOCK_ON=!!o.on;WEBLOCK_W1=!!o.w1;delete store[PLAY.KEY];if(o.play)store[PLAY.KEY]=JSON.stringify({v:1,on:1,own:o.own?1:0});
+    setG('location',{hostname:host,search:search||''});setG('document',{referrer:o.ref||''});setG('getDigitalGoodsService',o.gds);
+    const pr=PLAY.detect(),now=PLAY.web;restoreG();await pr;return {now,web:PLAY.web,on:PLAY.on,locked:PLAY.locked()}};
+  let rd=0;const rd0=PLAY.redraw;PLAY.redraw=()=>{rd++};
+  try{
+  load(fx('midway'));
+  // 1. off by default: nothing changes anywhere (the shipped switches)
+  for(const h of ['app.whistlestoplearning.com','andoreza-sudo.github.io','localhost'])if((await det(h,'')).web)bad.push('switches off: locked on '+h);
+  if((await det('app.whistlestoplearning.com','',{on:1})).web)bad.push('WEBLOCK_ON without the approved words locks');
+  if((await det('app.whistlestoplearning.com','?weblock=1')).web)bad.push('?weblock=1 locks the production web with the switches off');
+  // 2. on: the production web and the old address; previews and the test suite only with ?weblock=1; other hosts never
+  for(const h of ['app.whistlestoplearning.com','andoreza-sudo.github.io']){const x=await det(h,'',{on:1,w1:1});if(!x.web||!x.locked||x.on)bad.push('on: not locked on '+h+' '+JSON.stringify(x))}
+  for(const h of ['localhost','127.0.0.1','pr-1.vercel.app','example.com','whistlestoplearning.com','other.github.io',''])if((await det(h,'',{on:1,w1:1})).web)bad.push('on: locked on '+(h||'file://'));
+  for(const h of ['localhost','127.0.0.1','pr-1.vercel.app']){const x=await det(h,'?a=1&weblock=1');if(!x.web||!WEBLOCK_W1)bad.push('?weblock=1 does not lock the preview '+h)}
+  if((await det('example.com','?weblock=1')).web)bad.push('?weblock=1 locks another host');
+  {const x=await det('localhost','?weblockwords=1');if(x.web||!WEBLOCK_W1)bad.push('?weblockwords=1: the words alone, no lock '+JSON.stringify(x))}
+  // 3. the Play app is unchanged: a kept Play mode, its launch with a real service, its referrer with no billing; a browser with ?src=play
+  const real=async()=>({listPurchases:async()=>[],getDetails:async()=>[]}),PRD='app.whistlestoplearning.com',ON={on:1,w1:1};
+  {const x=await det(PRD,'',Object.assign({play:1},ON));if(x.web||!x.on||!x.locked)bad.push('Play mode (sample): '+JSON.stringify(x))}
+  {const x=await det(PRD,'',Object.assign({play:1,own:1},ON));if(x.web||x.locked)bad.push('Play mode (bought): '+JSON.stringify(x))}
+  {const x=await det(PRD,'?src=play',Object.assign({gds:real},ON));if(x.now||x.web||!x.on)bad.push('the Play app\\'s first start: '+JSON.stringify(x))}
+  {const x=await det(PRD,'',Object.assign({ref:'android-app://'+PLAY.PKG+'/'},ON));if(x.now||x.web||x.on)bad.push('the Play app with no billing: '+JSON.stringify(x))}
+  {const x=await det(PRD,'',Object.assign({ref:'android-app://'+PLAY.PKG+'/',gds:async()=>null},ON));if(x.web||x.on)bad.push('the Play app whose billing gives nothing: '+JSON.stringify(x))}
+  rd=0;{const x=await det(PRD,'?src=play',Object.assign({gds:async()=>{throw new Error('not a TWA')}},ON));if(x.now||!x.web||x.on||rd!==1)bad.push('a browser with ?src=play: not locked once Google Play said no, or not redrawn: '+JSON.stringify(x)+' '+rd)}
+  rd=0;{const x=await det(PRD,'?src=play',Object.assign({gds:async()=>null},ON));if(!x.web||x.on||rd!==1)bad.push('a browser with ?src=play (no service): '+JSON.stringify(x))}
+  if(store[PLAY.KEY])bad.push('the web lock kept something in the Play store: '+store[PLAY.KEY]);
+  // 4. exactly the Play app's free sample, at every grade, for every fixture; neither changes the save; one child; Brain Teasers
+  let n=0;
+  for(const name of ['fresh','midway','maxed','tricky','legacy-single-map','legacy-index-maps']){const raw=fx(name);
+    for(const g of [null,-1,0,3,6]){
+      WEBLOCK_ON=false;WEBLOCK_W1=false;delete store[PLAY.KEY];PLAY.read();PLAY.web=false;load(raw);if(g!=null)S.grade=g;const web=JSON.stringify(S),open={};
+      for(const p in PATHS)open[p]=NODES[p].map((x,i)=>unlocked(p,i));
+      store[PLAY.KEY]=JSON.stringify({v:1,on:1,own:0});PLAY.read();load(raw);if(g!=null)S.grade=g;const play={};for(const p in PATHS)play[p]=NODES[p].map((x,i)=>unlocked(p,i));
+      delete store[PLAY.KEY];PLAY.read();PLAY.web=true;load(raw);if(g!=null)S.grade=g;
+      if(JSON.stringify(S)!==web)bad.push(name+' grade '+g+': the save after loading differs with the web lock');
+      for(const p in PATHS){NODES[p].forEach((x,i)=>{n++;const u=unlocked(p,i);if(u!==play[p][i])bad.push(name+' grade '+g+': '+p+' '+nid(x)+' differs from the Play sample');
+          if(u&&!open[p][i])bad.push(name+' grade '+g+': '+p+' '+nid(x)+' opens with the lock but not without')});
+        const c=curNode(p);if(!PLAY.freeStop(p,c)||!unlocked(p,c))bad.push(name+' grade '+g+': '+p+' the map opens on a locked stop '+c);startWorld(p)}
+      if(JSON.stringify(S)!==web)bad.push(name+' grade '+g+': the web lock changed the save');
+      if(!PLAY.kidLocked('p2')||PLAY.kidLocked(PRF.ids[0])||!PLAY.btLocked('maze',1,5)&&!(BT.dailyInfo()&&BT.dailyInfo().id==='maze'))bad.push(name+': one child, the Puzzle of the Day only');
+      PLAY.web=false;if(PLAY.locked())bad.push('unlocked again: still locked')}}
+  notes.push(n+' stops checked against the Play sample (6 fixtures, 5 grades)');
+  // 5. what a grown-up sees: the card (no price, one button), the sheet only after the PIN, the store link, iPhone later, the notice once
+  PLAY.web=true;WEBLOCK_W1=true;load(fx('maxed'));PRF.ids=['p1'];
+  const kidT=[PLAY.LINE.world,PLAY.LINE.stop,PLAY.LINE.puzzle,PLAY.LINE.kid,PLAY.bandHTML(10),PLAY.rowHTML()].join(' ').replace(/<[^>]*>/g,' ');
+  if(/[$€£¥]|\\d+[.,]\\d\\d|price|buy|pay|hurry|today|ask your|google/i.test(kidT))bad.push('a child sees a price, a store or pressure: '+kidT);
+  const card=PLAY.card(),allW=Object.values(WEBL.W).map(w=>typeof w=='function'?w(5):w).join(' ');
+  if(!/id="wlgo"/.test(card)||/wlstore|play\\.google|[$€£]|\\d[.,]\\d\\d/.test(card))bad.push('the Grown-ups card has a link out or a price: '+card.replace(/<[^>]*>/g,' ').slice(0,200));
+  if(/[$€£]|\\d[.,]\\d\\d/.test(allW))bad.push('the web words name a price');
+  if(!/id="wlnote"/.test(card))bad.push('the notice is not shown to a family with progress outside the sample');
+  WEBL.read();if(/id="wlnote"/.test(PLAY.card())||store[WEBL.SEEN]!=='1'||JSON.stringify(S).includes('weblock'))bad.push('the notice is not kept read on the device (or it went into the save)');
+  delete store[WEBL.SEEN];WEBL.shut=false;load(fx('fresh'));S.grade=1;PRF.ids=['p1'];if(/id="wlnote"/.test(PLAY.card()))bad.push('a new family sees the notice of a change');
+  if(PLAY.edition()!=='Free sample (web version)')bad.push('About: '+PLAY.edition());
+  const q0=keep.document.querySelector,btn={},quiz0=NAV.quiz,sh0=WEBL.sheet,pk0=NAV.pinOk;let asked=null,opened=0;
+  keep.document.querySelector=s=>s==='#wlgo'?btn:null;NAV.quiz=then=>{asked=then;return{}};WEBL.sheet=()=>{opened++;return{}};const pt0=globalThis.partThen;
+  try{NAV.pinOk=()=>false;PLAY.cardBind();if(typeof btn.onclick!=='function')bad.push('the card button is not wired');else btn.onclick();
+    if(typeof asked!=='function'||opened)bad.push('the card button does not ask the PIN first');
+    else{partThen=(s,go)=>go();asked();if(opened!==1)bad.push('the PIN does not open the web sheet')}
+    asked=null;opened=0;PLAY.grown(()=>{});if(typeof asked!=='function'||opened)bad.push('the map band does not ask the PIN first');
+    NAV.pinOk=()=>true;asked=null;opened=0;btn.onclick();if(asked||opened!==1)bad.push('the PIN in the last 2 minutes: the sheet opens without a second PIN (as the Play app)')}
+  finally{keep.document.querySelector=q0;NAV.quiz=quiz0;WEBL.sheet=sh0;NAV.pinOk=pk0;partThen=pt0}
+  if(!/iPhone and iPad/.test(allW)||!/Google Play/.test(WEBL.W.play))bad.push('the sheet does not say Google Play and iPhone and iPad later');
+  }catch(e){bad.push('crashed: '+(e.stack||e).toString().split('\\n').slice(0,3).join(' '))}
+  finally{PLAY.redraw=rd0;restoreG();WEBLOCK_ON=false;WEBLOCK_W1=false;delete store[PLAY.KEY];PLAY.read();PLAY.web=false;PRF.ids=['p1'];PRF.cur='p1'}
+  return{bad,notes};
+  })()`);
+  return r.then(x=>({problems:uniq(x.bad),note:x.notes.join('; ')}));
+});
 // ---- HINT-01: a hint for each common mistake in every Practice question (src/js/39m-mist.js, words in src/js/39n-hintw.js) ----
 // The app works out what each known mistake would answer for a Practice question (hmPredict) and, when a child's wrong first try is
 // one of those, shows that mistake's approved line above the generic hint (hmHint, called by check() in 50-round.js). Simulated

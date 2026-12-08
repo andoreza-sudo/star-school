@@ -15556,6 +15556,122 @@ async function main() {
         'reinstall is restored as the sheet opens; every Game Room game opens; normal Chrome with ?src=play and the web version lock nothing; no console errors, no network requests');
     }
     // end PLAY-01
+    // WEBLOCK (owner decision 2026-12-08, "Lock it like Play"): the web version with the Play app's free sample, as on the production web.
+    // A preview only locks with ?weblock=1 (which also shows its words), so this opens the app over http (127.0.0.1) with it. A child:
+    // the 6th stop and a locked world say the calm line and OK, no price; the map opens on an open stop; Home's buttons lead nowhere
+    // locked. A grown-up: the map's band asks the PIN, then the web sheet (Google Play, iPhone and iPad later, one link, no price, no
+    // Google Play billing call); Grown-ups shows the one-time notice (Got it keeps it read) and its card; About says the free sample.
+    // Without ?weblock=1 the same preview locks nothing. WEBLOCK_SHOTS=<dir> saves the screens.
+    if (seg('WEBLOCK')) {
+      const bad = [], notes = [], path = require('path'), shots = process.env.WEBLOCK_SHOTS || path.join(__dirname, 'out', 'weblock');
+      require('fs').mkdirSync(shots, { recursive: true });
+      const PRICE = /[$€£]|\d[.,]\d\d/;
+      const fit = (pg, at, sel) => pg.evaluate(sel => {
+        const o = [], vw = document.documentElement.clientWidth;
+        if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
+        for (const b of document.querySelectorAll(sel)) { const r = b.getBoundingClientRect(); if (!r.width) continue;
+          if (r.width < 47.5 || r.height < 47.5) o.push('small target ' + (b.id || b.className));
+          if (r.right > vw + 1 || r.left < -1) o.push('off screen ' + (b.id || b.className)); }
+        return o;
+      }, sel).then(o => o.forEach(x => bad.push(at + x)));
+      const spy = () => { window.__gds = 0; window.getDigitalGoodsService = async () => { window.__gds++; return null; }; };
+      for (const [w, h] of [[1024, 600], [380, 780]]) {
+        const ta = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true, init: [spy, null], scale: process.env.WEBLOCK_SHOTS ? 2 : 1 });
+        const pg = ta.page, at = 'WEBLOCK ' + w + 'x' + h + ' ', sz = w + 'x' + h;
+        try {
+          const base = pg.url().split('?')[0];
+          const open0 = await pg.evaluate(() => ({ web: PLAY.web, locked: PLAY.locked() }));
+          if (open0.web || open0.locked) bad.push(at + 'a preview without ?weblock=1 is locked: ' + JSON.stringify(open0));
+          await pg.goto(base + '?weblock=1');
+          await pg.waitForSelector('#app *', { timeout: 10000 });
+          await vwait(pg, 400);
+          const m0 = await pg.evaluate(() => ({ web: PLAY.web, on: PLAY.on, locked: PLAY.locked(), w1: WEBLOCK_W1 }));
+          if (!m0.web || m0.on || !m0.locked || !m0.w1) bad.push(at + 'not locked with ?weblock=1: ' + JSON.stringify(m0));
+          // 1. a child in 1st grade with progress outside the sample: the map opens on an open stop of the sample; the 6th stop and a
+          //    locked world say the line and OK
+          const mp = await pg.evaluate(() => { S.grade = 1; save(); const wi = PLAY.freeW('math'), a = WR.math[wi][0]; pathMap('math', wi);
+            const c = curNode('math'); return { wi, a, c, free: PLAY.freeStop('math', c), un: unlocked('math', c), six: unlocked('math', a + 5),
+              out: NODES.math.some((n, i) => passed('math', i) && !PLAY.freeStop('math', i)) }; });
+          if (!mp.free || !mp.un || mp.six || !mp.out) bad.push(at + 'the map: ' + JSON.stringify(mp));
+          const kid = async (sel, re, what) => {
+            await pg.evaluate(sel => document.querySelector(sel).scrollIntoView({ block: 'center' }), sel);
+            await pg.click(sel);
+            await pg.waitForSelector('#plkid', { timeout: 5000 });
+            await vwait(pg, 400);
+            const t = await pg.evaluate(() => document.querySelector('#plkid').textContent);
+            if (!re.test(t) || PRICE.test(t) || /buy|pay|price|google/i.test(t)) bad.push(at + what + ': the child sees ' + t);
+            if (what == 'a 6th stop') await pg.screenshot({ path: path.join(shots, `weblock-kid-${sz}.png`) });
+            await pg.click('#plok');
+            await pg.waitForFunction(() => !document.querySelector('#plkid') && document.querySelector('#map'), null, { timeout: 5000 }).catch(() => bad.push(at + what + ': OK did not go back to the map'));
+          };
+          await kid(`.node[data-n="${mp.a + 5}"]`, /This stop opens when a grown-up unlocks Whistlestop\./, 'a 6th stop');
+          const lw = await pg.evaluate(wi => { const j = PATHS.math.worlds.findIndex((x, k) => k > wi); mapGo('math', j); return WR.math[j][0]; }, mp.wi);
+          await vwait(pg, 400);
+          await kid(`.node[data-n="${lw}"]`, /This world opens when a grown-up unlocks Whistlestop\./, 'a locked world');
+          // 2. the grown-ups' band: the PIN first (no sheet, no billing call before it), then the web sheet
+          await pg.evaluate(wi => mapGo('math', wi + 1), mp.wi);
+          await vwait(pg, 400);
+          await pg.evaluate(() => document.querySelector('.plgu').scrollIntoView({ block: 'center' }));
+          await pg.click('.plgu');
+          await pg.waitForSelector('.sheet-bg.on #gwans, .sheet-bg.on #pnpad', { timeout: 10000 });
+          if (await pg.$('#wlsheet')) bad.push(at + 'the web sheet opened before the PIN');
+          await pinIn(pg, '2580');
+          await pg.waitForSelector('#wlsheet', { timeout: 8000 });
+          await vwait(pg, 500);
+          const sh = await pg.evaluate(() => { const s = document.querySelector('#wlsheet'), a = s.querySelector('#wlstore');
+            return { t: s.textContent, href: a && a.href, tgt: a && a.target, links: s.querySelectorAll('a').length, note: !!s.querySelector('#wlnote'), plbuy: !!document.querySelector('#plbuy,#plrest'), gds: window.__gds }; });
+          if (sh.href !== 'https://play.google.com/store/apps/details?id=com.whistlestoplearning.app' || sh.tgt !== '_blank' || sh.links !== 1) bad.push(at + 'the sheet\'s link: ' + JSON.stringify(sh).slice(0, 200));
+          if (PRICE.test(sh.t) || sh.plbuy || sh.gds || !/Google Play/.test(sh.t) || !/iPhone and iPad/.test(sh.t) || !sh.note) bad.push(at + 'the web sheet: ' + JSON.stringify(sh).slice(0, 300));
+          await fit(pg, at + 'web sheet: ', '#wlsheet .btn');
+          await pg.screenshot({ path: path.join(shots, `weblock-sheet-${sz}.png`) });
+          await pg.click('#wlno');
+          await pg.waitForFunction(() => !document.querySelector('#wlsheet'), null, { timeout: 5000 });
+          if (await pg.evaluate(() => localStorage.getItem(WEBL.SEEN)) !== '1') bad.push(at + 'the notice shown on the sheet was not kept read');
+          // 3. Grown-ups: the card first, the notice once (shown again here after clearing the mark), Got it keeps it read; About
+          await pg.evaluate(() => { localStorage.removeItem(WEBL.SEEN); WEBL.shut = false; home(); });
+          await pg.click('#gear');
+          await pinIn(pg, '2580');
+          await pg.waitForSelector('#gw-play', { timeout: 10000 });
+          await vwait(pg, 400);
+          const cd = await pg.evaluate(() => ({ first: document.querySelector('.gw-cols > *').id, t: document.querySelector('#gw-play').textContent, note: !!document.querySelector('#wlnote'),
+            go: !!document.querySelector('#wlgo'), a: document.querySelectorAll('#gw-play a').length, ab: document.querySelector('#ab-ed').textContent }));
+          if (cd.first !== 'gw-play' || PRICE.test(cd.t) || !cd.note || !cd.go || cd.a || cd.ab !== 'Free sample (web version)') bad.push(at + 'the Grown-ups card: ' + JSON.stringify(cd).slice(0, 300));
+          await fit(pg, at + 'Grown-ups card: ', '#gw-play .btn');
+          await pg.screenshot({ path: path.join(shots, `weblock-grown-${sz}.png`) });
+          await pg.click('#wlok');
+          await vwait(pg, 300);
+          if (await pg.$('#wlnote') || await pg.evaluate(() => localStorage.getItem(WEBL.SEEN)) !== '1') bad.push(at + 'Got it did not keep the notice read');
+          await pg.evaluate(() => grown());
+          if (await pg.$('#wlnote')) bad.push(at + 'the notice came back');
+          await pg.click('#wlgo');
+          await pg.waitForSelector('#wlsheet', { timeout: 5000 }).catch(() => bad.push(at + 'See the full version, just after the PIN, did not open the sheet'));
+          if (await pg.$('.sheet-bg.on #pnpad')) bad.push(at + 'See the full version asked the PIN again within 2 minutes');
+          await pg.click('#wlno');
+          // 4. Home's buttons (a child's ways in): none starts a round of a locked stop
+          await pg.evaluate(() => home());
+          await vwait(pg, 500);
+          const hb = await pg.evaluate(() => [...document.querySelectorAll('#hs button')].map(b => b.id).filter(x => x && !/^(gear|snd|who|pet|groom|btcard|stkb)$/.test(x)));
+          for (const id of hb) {
+            await pg.evaluate(() => { document.querySelectorAll('.sheet-bg,.ovl').forEach(e => e.remove()); home(); });
+            await vwait(pg, 300);
+            if (!await pg.$('#' + id)) continue;
+            await pg.click('#' + id).catch(() => {});
+            await vwait(pg, 1500);
+            const r = await pg.evaluate(() => ({ lk: typeof G != 'undefined' && G && G.path && G.node >= 0 && !G.mix && !G.chk && !!document.querySelector('.qs, .play') ? PLAY.lockedS(G.path, G.node) : false }));
+            if (r.lk) bad.push(at + 'Home ' + id + ' started a round of a locked stop');
+          }
+          notes.push(sz + ' (' + hb.length + ' Home buttons)');
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        for (const e of ta.errors) bad.push(at + e);
+        for (const u of ta.network) bad.push(at + 'network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('WEBLOCK the web version\'s free sample:\n  ' + [...new Set(bad)].slice(0, 30).join('\n  '));
+      else step('WEBLOCK: the web version with ?weblock=1 at ' + notes.join(' and ') + ': unlocked without it; the 6th stop and a locked world tell a child the calm line ' +
+        'and OK goes back to the map, which opens on an open stop; the band asks the PIN, then the web sheet (one Google Play link, iPhone and iPad later, no price, ' +
+        'no billing call); Grown-ups has the card first and the notice once; Home\'s buttons start no locked stop; no console errors, no network requests');
+    }
+    // end WEBLOCK
     // PLAY-02 (sample fix, Fable's cheap-tablet, new-family rehearsal of the Play app's free sample): a new family's first Home has no
     // "Find my level" (its result was a locked world); the map has no Test out in the free sample (it spent the sample in two minutes);
     // the grown-ups' unlock (its own words, behind the grown-up question, no price) stands right after the 5th stop and the 6th stop's
