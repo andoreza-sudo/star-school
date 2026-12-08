@@ -29200,6 +29200,52 @@ run('PREK-NEW: Feelings and Little Scientist, the gate, every item answerable in
   return{problems:[...new Set(p)].slice(0,60),note:o.note};
 });
 
+// ---- START-DIET (owner decision 2026-12-08: start-up diet): the reading passages (d-comp.js) and their validator (37d-compchk.js) are the
+// lazy part comp, off the start-up path. Every way into a round loads it first (compWait in 50-round.js: open() in 46-home.js, startMix,
+// startReview, testOut, CHK.start, a lesson's Practice); start() still builds the round at once; every map loads it on open; LEARN-2's
+// passages still come after the 50 when hints lands first (d-compz.js) ----
+run('START-DIET: the reading passages are the lazy part comp, every way into a round waits for them',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),stemF=s=>PART_FILES[PARTS.findIndex(x=>x.stem===s)],CF=stemF('comp'),HF=stemF('hints');
+  if(!CF||!LAZY.includes('comp'))return{problems:['comp is not a LAZY part (tools/build.py)']};
+  for(const f of ['index.html',...START_FILES,CF,HF,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))return{problems:[f+' not built; run python3 tools/build.py first']};
+  for(const f of ['d-comp.js','d-compz.js','37d-compchk.js'])if(partOf(f)!=='comp')p.push(f+' is not in the part comp');
+  if(partOf('37-comp.js')!=='gen2')p.push('37-comp.js (COMP, compAdd, compRound) should stay in gen2');
+  if(!rd('sw.js').includes("'./"+CF+"'"))p.push('sw.js does not precache '+CF);
+  const src=f=>fs.readFileSync(path.join(SRC,'js',f),'utf8');
+  for(const [f,t] of [['46-home.js',"function open(p,i){if(compWait(()=>open(p,i)))return;"],['46-home.js',"partLoad('comp');"],['50-round.js','function startMix(){if(compWait(startMix))return;'],
+    ['50-round.js','function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;'],['59-review.js','if(compWait(startReview))return;'],['51b-checkin.js','if (compWait(() => CHK.start(p, i))) return;'],
+    ['52-lesson.js','if (!compWait(() => start(p, rec.ni))) start(p, rec.ni);']])if(!src(f).includes(t))p.push(f+' does not wait for the part comp: '+t);
+  const html=rd('index.html'),files=Object.fromEntries([...START_FILES,CF,HF].map(f=>[f,rd(f)])),code=(html.match(/<script>([\s\S]*?)<\/script>/)||[])[1];
+  for(const f of ['index.html',...START_FILES])if(/compAdd\(\[\{id:'g2f01'|function compProblems/.test(f==='index.html'?html:files[f]))p.push(f+' carries the passages or their validator (they belong in part comp)');
+  try{
+    const pg=lazyPage(code,files);
+    const at=pg.run('JSON.stringify([COMP.length,(PASS.comp||[]).length,typeof compProblems,partReady("comp"),dataReady()])');
+    if(at!=='[0,0,"undefined",false,true]')p.push('at start: '+at+' (want no passages, no validator, the app ready)');
+    pg.run('S.grade=2;home()');pg.flush();pg.scripts.length=0;
+    pg.run('var window=globalThis'); // a round's question may ask canSpeak (12-speech.js)
+    pg.run('G=null;startMix()');
+    if(pg.scripts.map(s=>s.src).join()!==CF||pg.run('!!G'))p.push('Mixed Practice did not wait for the part comp: asked '+pg.scripts.map(s=>s.src)+', G '+pg.run('!!G'));
+    pg.serve();
+    if(!pg.run('!!(G&&G.mix&&G.q)')||pg.run('COMP.length')<50)p.push('after '+CF+' loaded Mixed Practice did not start: '+pg.run('JSON.stringify([!!G,COMP.length])'));
+    pg.run('G.dead=true;home();G=null;startMix()');if(pg.scripts.length||!pg.run('!!(G&&G.q)'))p.push('the second Mixed Practice did not start at once');
+    const ni=pg.run("NODES.read.findIndex(n=>n.sk=='info'&&n.lv==1)");pg.run('G.dead=true;home();G=null;start("read",'+ni+')');
+    if(!pg.run('!!(G&&G.pool&&G.pool.length&&G.q&&G.q.ctx)'))p.push('a passage stop did not open from start() once comp was in');
+    // a child who left while comp loaded stays where they went
+    const q=lazyPage(code,files);
+    Object.defineProperty(q.app,'firstElementChild',{get(){const h=q.app.innerHTML;return{get isConnected(){return q.app.innerHTML===h}}}});
+    q.run('S.grade=2;home()');q.flush();q.scripts.length=0;q.run('G=null;startReview()');q.run('view("<div id=\\"elsewhere\\"></div>")');q.serve();
+    if(!q.app.innerHTML.includes('elsewhere')||q.run('!!G')||!q.run('partReady("comp")'))p.push('a child who left while comp loaded was pulled into a round');
+    // LEARN-2: hints first, then comp: the 50 passages first, then the new ones (saved review items keep a passage by its position)
+    const h=lazyPage(code,files);h.run('partLoad("hints")');h.serve();
+    const h1=h.run('JSON.stringify([COMP.length,!!lw2On.done])');h.run('partLoad("comp")');h.serve();
+    const ids=JSON.parse(h.run('JSON.stringify(COMP.map(x=>x.id))'));
+    if(h1!=='[0,false]'||ids.length!==50+h.run('LW2P.length')||ids.slice(0,50).some(x=>/0[6-9]$|10$/.test(x))||ids.slice(50).some(x=>!/(0[6-9]|10)$/.test(x)))
+      p.push('hints then comp: LEARN-2 passages not after the 50: '+h1+' '+ids.length+' '+ids.slice(48,52));
+  }catch(e){p.push('the on-demand load of comp could not be run: '+String(e.stack||e).split('\n').slice(0,6).join(' | '))}
+  const start=Buffer.byteLength(html)+START_FILES.reduce((a,f)=>a+Buffer.byteLength(files[f]),0);
+  return{problems:p,note:'loaded at start '+start+' bytes, '+CF+' '+Buffer.byteLength(files[CF])+' bytes on demand'};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){
