@@ -2,7 +2,9 @@
 
 The app side is built (PLAY-01 v180, renamed v191): a free sample, a one-time unlock bought through Google Play billing, Restore
 purchase, an acknowledgement endpoint (`api/ack.js`), a privacy policy (`privacy.html`) and a Digital Asset Links template
-(`.well-known/assetlinks.json`). The web version stays fully open. The Play app is a Trusted Web Activity (TWA): an Android shell
+(`.well-known/assetlinks.json`). The web version stays fully open until the owner turns on WEBLOCK (owner decision 2026-12-08:
+`WEBLOCK_ON` and `WEBLOCK_W1` in `src/js/03-play.js`): then app.whistlestoplearning.com gets the same free sample, with no way to
+buy on the web; its grown-ups' sheet links to the Play listing (`WEBL.STORE` in `src/js/41e-weblock.js`). The Play app is a Trusted Web Activity (TWA): an Android shell
 that shows https://app.whistlestoplearning.com/ full screen.
 
 **Two addresses (owner decision 2026-11-20, "App on a subdomain").** https://whistlestoplearning.com/ (the bare domain, the
