@@ -118,8 +118,8 @@ function gdHead(kind, stage) {
   return `<g transform="translate(0 -9)">${h}</g>`;
 }
 function gdArt(kind, stage, dr) {
-  const H = [0, 16, 28, 40, 48, 54][stage] || 16, top = 80 - H;
-  const hx = dr ? 30 + H * .36 : 30, hy = dr ? 80 - H * .7 : top, rot = dr ? (stage >= 3 ? 112 : 40) : 0;
+  const H = [0, 16, 28, 40, 46, 50][stage] || 16, top = 80 - H;
+  const hx = dr ? 30 + H * (stage >= 3 ? .12 : .36) : 30, hy = dr ? 80 - H * (stage >= 3 ? .66 : .7) : top, rot = dr ? (stage >= 3 ? 120 : 40) : 0;
   let s = `<ellipse cx="30" cy="80.5" rx="17" ry="3.6" fill="var(--ill-brown-1)"/><ellipse cx="30" cy="79.6" rx="12" ry="2.2" fill="var(--ill-brown)"/>`;
   s += `<path d="M30 80Q${dr ? 29 : 30} ${gdR(80 - H * .62)} ${gdR(hx)} ${gdR(hy)}" stroke="var(--ill-green-2)" stroke-width="${stage > 2 ? 3 : 2.4}" fill="none" stroke-linecap="round"/>`;
   const leaf = (y, sz, sd) => { const t = dr ? sd * 28 : 0; return `<g transform="rotate(${t} 30 ${gdR(y)})"><path d="M30 ${gdR(y)}c${-sd * sz} ${-sz * .7} ${-sd * sz * 1.6} ${-sz * .1} ${-sd * sz * 1.7} ${sz * .2}c${sd * sz * .6} ${sz * .6} ${sd * sz * 1.4} ${sz * .5} ${sd * sz * 1.7} ${-sz * .2}Z" fill="${sd < 0 ? 'var(--ill-green-1)' : 'var(--ill-green)'}"/></g>`; };
@@ -131,8 +131,8 @@ function gdArt(kind, stage, dr) {
     if (!dr) s += `<g class="gd-fly" transform="translate(48 18)"><ellipse cx="-3" cy="0" rx="3.4" ry="4.4" fill="var(--ill-purple-1)" transform="rotate(-20 -3 0)"/>` +
       `<ellipse cx="3" cy="0" rx="3.4" ry="4.4" fill="var(--ill-purple-1)" transform="rotate(20 3 0)"/><ellipse cx="0" cy="0" rx=".9" ry="3.6" fill="var(--ill-ink-2)"/></g>`;
   }
-  s += `<g transform="translate(${gdR(hx)} ${gdR(hy)}) rotate(${rot}) scale(${stage >= 5 ? 1.45 : stage >= 3 ? 1.3 : 1.15})">${gdHead(kind, stage)}</g>`;
-  if (dr) s += `<g transform="translate(47 62)"><path d="M0 -7C3 -3 4.4 -.6 4.4 1.4A4.4 4.4 0 0 1 -4.4 1.4C-4.4 -.6 -3 -3 0 -7Z" fill="var(--ill-blue)" stroke="var(--ill-blue-2)" stroke-width="1"/>` +
+  s += `<g transform="translate(${gdR(hx)} ${gdR(hy)}) rotate(${rot}) scale(${dr && stage >= 3 ? 1.05 : stage >= 5 ? 1.45 : stage >= 3 ? 1.3 : 1.15})">${gdHead(kind, stage)}</g>`;
+  if (dr) s += `<g transform="translate(12 60)"><path d="M0 -7C3 -3 4.4 -.6 4.4 1.4A4.4 4.4 0 0 1 -4.4 1.4C-4.4 -.6 -3 -3 0 -7Z" fill="var(--ill-blue)" stroke="var(--ill-blue-2)" stroke-width="1"/>` +
     `<ellipse cx="-1.4" cy="0" rx="1" ry="1.6" fill="var(--ill-white)"/></g>`; // a drop: it wants a drink (shape as well as the bend)
   return s;
 }
@@ -216,7 +216,13 @@ const GD_CSS = `
 .gt-got{display:flex;flex-direction:column;gap:var(--s-2);margin:var(--s-3) 0 0;padding:var(--s-3);border-radius:var(--r-card);background:var(--good-tint);font-size:var(--fs-3);color:var(--ink)}
 .gt-got .btn{align-self:flex-end}
 .gt-end{display:flex;flex-direction:column;align-items:center;gap:var(--s-3);text-align:center;font-size:var(--fs-4);color:var(--ink)}
-.gt-end .gd-row{justify-content:center;background:none}
+.gt-end .gd-row{justify-content:center}
+.gt-end .gd-pl{width:72px;height:100px;transform-origin:50% 96%}
+.gt-end .gt-grow{animation:gd-grow 900ms var(--spring) both}
+.gt-end .gt-grow:nth-child(2){animation-delay:150ms}.gt-end .gt-grow:nth-child(3){animation-delay:300ms}
+@keyframes gd-grow{0%{transform:scale(.6);opacity:.4}100%{transform:none;opacity:1}}
+.gd-note svg{width:26px;height:26px;flex:none}
+@media (min-width:760px){.scroll.gt{display:grid;grid-template-columns:220px minmax(0,1fr);gap:var(--s-4);align-items:start;max-width:1100px}.gt-top{flex-direction:column;align-items:center;text-align:center;position:sticky;top:0}.gt-end{grid-column:1/-1}}
 .gt-end .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2)}
 @media (max-width:420px){.gt-top .gd-pet,.gt-top .gd-pet .petwrap,.gt-top .gd-pet svg{width:84px;height:84px}.gt-l{font-size:var(--fs-3)}}
 `;
@@ -284,7 +290,7 @@ function gdSheet(x) {
   const young = gdYoung(), w = PATHS[x.p].worlds[x.wi], teach = !young && x.p == 'math' && gdTeachOk() && gtStops().some(s => s.k == x.k);
   SFX.click();
   const sh = UI.sheet(`<div class="gd-sh">${gdInline(x)}<h2>${esc(x.t)}</h2>${young ? '' : `<p>${esc(w ? w.n : '')}</p>`}${UI.stars(Math.min(3, x.st), 3, 30)}` +
-    (x.dr && !young ? `<p class="gd-note">${gdDrop().replace('<svg', '<svg width="26" height="26"')}<span>${esc(GDW.thirstyLine)}</span></p>` : '') +
+    (x.dr && !young ? `<p class="gd-note">${gdDrop()}<span>${esc(GDW.thirstyLine)}</span></p>` : '') +
     `<div class="acts">${young ? UI.ibtn('play', GDW.practice, { kind: 'primary', id: 'gdplay', cls: 'gd-big' }) : UI.btn(GDW.practice, { kind: 'primary', icon: 'play', id: 'gdplay', kid: 1 })}` +
     (teach ? UI.btn(GDW.teach(petN()), { id: 'gdteach', kid: 1 }) : '') + '</div></div>');
   if (young || S.voice) say(x.t);
@@ -390,7 +396,7 @@ function gtSet(seed, k) {
   const st = gtStops();
   if (!st.length) return [];
   if (k) { const j = st.findIndex(x => x.k == k); if (j > 0) st.unshift(st.splice(j, 1)[0]); }
-  const out = [], off = k ? 0 : seed % st.length;
+  const out = [], slips = [], off = k ? 0 : seed % st.length;
   for (let r = 0; r < st.length * 2 && out.length < GDN.N; r++) {
     const x = st[(off + r) % st.length], n = NODES.math[x.i];
     let slip = null; // a worked example whose mistake is only a slip (one more, one less) is kept only when no real misconception turns up
@@ -401,8 +407,9 @@ function gtSet(seed, k) {
       slip = pr;
       break;
     }
-    if (slip) out.push(slip);
+    if (slip && slip.slip) slips.push(slip); else if (slip) out.push(slip);
   }
+  while (out.length < GDN.N && slips.length) out.push(slips.shift()); // a stop with only slips (no carry or trade in its facts) comes last
   return out;
 }
 
