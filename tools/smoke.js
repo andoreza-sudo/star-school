@@ -17888,6 +17888,114 @@ async function main() {
       else step('PREK-NEW: words off, no new stop; with ?pkxwords=1 a Pre-K child taps Little Scientist and Feelings on the Pre-K map and plays each round by touch, every tap shows the result and says its kind line (' + notes.join('; ') + '); no console errors, no network requests');
     }
 
+    if (seg('GARDEN')) {
+      // GARDEN: the knowledge garden and Teach the pet, by touch. Words off (GARDEN_W1 false): Pet Care is as before (no card, no patch,
+      // no garden rules). With ?gardenwords=1 on 127.0.0.1 a 3rd grader taps My garden on Pet Care: one plant per passed stop, the
+      // drooping ones marked; a tap on a plant opens its sheet and Practice starts that stop's round; a practised plant perks up. Teach
+      // the pet: three problems, each a wrong tap first (the line shakes, nothing moves on), the pet's mistake, a wrong fix (that choice
+      // is put out), the right fix, Next; the end card, and the taught stops grow (S.gdn.t). A Pre-K child sees pictures and no Teach.
+      // At 1024x600 and 380x780: 48 px targets (96 px plants for Pre-K), no sideways scroll, nothing under 16 px.
+      const bad = [], notes = [];
+      for (const [w, h] of [[1024, 600], [380, 780]]) {
+        const ta = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true });
+        const pg = ta.page;
+        const lay = () => pg.evaluate(() => {
+          const out = [], W = innerWidth;
+          if (document.documentElement.scrollWidth > W + 1) out.push('sideways scroll ' + document.documentElement.scrollWidth);
+          for (const e of document.querySelectorAll('#app button, .sheet button')) {
+            const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+            if (!r.width || cs.visibility == 'hidden') continue;
+            if (r.right > W + 1 || r.left < -1) out.push('off screen: ' + (e.id || e.className));
+            if ((r.width < 47.5 || r.height < 47.5) && !e.closest('.nav, .navbar, #nav')) out.push('small target ' + (e.id || e.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+          }
+          for (const e of document.querySelectorAll('#gd *, #gt *, .gd-card *, .gd-sh *')) {
+            if (e.closest('svg') || ![...e.childNodes].some(n => n.nodeType == 3 && n.textContent.trim())) continue;
+            const fs = parseFloat(getComputedStyle(e).fontSize);
+            if (fs < 16) out.push('text ' + fs + ' px: ' + e.textContent.trim().slice(0, 30));
+          }
+          return out;
+        });
+        try {
+          await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(e => e.remove()); care(); });
+          await vwait(pg, 1500);
+          const off = await pg.evaluate(() => ({ card: !!document.querySelector('#gdcard, #gdpatch'), css: !!document.getElementById('gd-css'), w: typeof GARDEN_W1 == 'undefined' ? 'no part' : GARDEN_W1 }));
+          if (off.card || off.css || off.w !== false) bad.push(w + ': words off, the garden shows: ' + JSON.stringify(off));
+          await pg.goto(pg.url().split('?')[0] + '?gardenwords=1');
+          await pg.waitForSelector('#app *');
+          await pg.evaluate(() => {
+            document.querySelectorAll('.ovl').forEach(e => e.remove());
+            S.grade = 3; Object.assign(S.maps.math, { big3: 3, sub4: 3, mbig2: 2 }); S.gdn = {}; S.voice = false; save(); care();
+          });
+          await pg.waitForSelector('#gdcard #gdgo', { timeout: 15000 });
+          bad.push(...(await lay()).map(x => w + ' care: ' + x));
+          await pg.click('#gdgo');
+          await pg.waitForSelector('#gd .gd-p', { timeout: 10000 });
+          const g1 = await pg.evaluate(() => ({ n: document.querySelectorAll('.gd-p').length, dr: document.querySelectorAll('.gd-p.dr').length, want: gdPlants().length, wdr: gdPlants().filter(x => x.dr).length, t: !!document.querySelector('#gtgo') }));
+          if (g1.n !== g1.want || g1.dr !== g1.wdr || !g1.n || !g1.t) bad.push(w + ' garden: ' + JSON.stringify(g1));
+          bad.push(...(await lay()).map(x => w + ' garden: ' + x));
+          // a drooping plant: its sheet, Practice starts its round
+          const k = await pg.evaluate(() => (document.querySelector('.gd-p.dr') || document.querySelector('.gd-p')).dataset.k);
+          await pg.click(`.gd-p[data-k="${k}"]`);
+          await pg.waitForSelector('.sheet #gdplay', { timeout: 5000 });
+          await pg.waitForTimeout(400);
+          bad.push(...(await lay()).map(x => w + ' sheet: ' + x));
+          await pg.click('.sheet #gdplay');
+          await pg.waitForFunction(() => G && G.q && document.querySelector('.play'), null, { timeout: 15000 }).catch(() => bad.push(w + ': Practice did not start a round'));
+          const gk = await pg.evaluate(() => G && G.path && nid(NODES[G.path][G.node]));
+          if (gk !== k) bad.push(w + ': Practice started ' + gk + ', not ' + k);
+          // practised today: the plant perks up the next time the garden opens
+          await pg.evaluate(k => { S.mast = S.mast || {}; S.mast[k] = Object.assign(S.mast[k] || { n: 1, p: 1, d: 1 }, { last: mastDay() }); save(); home(); care(); }, k);
+          await pg.waitForSelector('#gdgo', { timeout: 10000 });
+          await pg.click('#gdgo');
+          await pg.waitForSelector('#gd .gd-p', { timeout: 10000 });
+          const perk = await pg.evaluate(k => { const e = document.querySelector(`.gd-p[data-k="${k}"]`); return e && [e.classList.contains('perk'), e.classList.contains('dr')]; }, k);
+          if (g1.dr && (!perk || !perk[0] || perk[1])) bad.push(w + ': the practised plant did not perk up: ' + JSON.stringify(perk));
+          // Teach the pet, three problems by touch
+          await pg.click('#gtgo');
+          await pg.waitForSelector('#gtl .gt-l', { timeout: 15000 });
+          let n = 0;
+          for (; n < 3; n++) {
+            const pr = await pg.evaluate(() => { const p = GTS.set[GTS.n]; return { i: p.i, alt: p.alt || [], n: p.mode == 'steps' ? p.lines.length : 3, ch: p.ch, right: p.right, mode: p.mode }; });
+            const wj = [...Array(pr.n).keys()].find(j => j != pr.i && !pr.alt.includes(j));
+            await pg.click(`.gt-l[data-j="${wj}"]`);
+            await pg.waitForTimeout(200);
+            if (await pg.evaluate(() => GTS.ph) !== 'spot' || await pg.$('#gtfix .gt-fix')) bad.push(w + ' problem ' + (n + 1) + ': a wrong tap moved on');
+            await pg.click(`.gt-l[data-j="${pr.i}"]`);
+            await pg.waitForSelector('#gtfix [data-c]', { timeout: 5000 });
+            if (!(await pg.evaluate(i => document.querySelector(`.gt-l[data-j="${i}"]`).classList.contains('bad'), pr.i))) bad.push(w + ': the mistake is not marked');
+            if (n == 0) bad.push(...(await lay()).map(x => w + ' teach: ' + x));
+            const wc = pr.ch.findIndex(v => v !== pr.right), rc = pr.ch.indexOf(pr.right);
+            await pg.click(`#gtfix [data-c="${wc}"]`);
+            await pg.waitForTimeout(200);
+            if (!(await pg.evaluate(c => document.querySelector(`#gtfix [data-c="${c}"]`).disabled, wc)) || await pg.$('.gt-got')) bad.push(w + ': a wrong fix was taken');
+            await pg.click(`#gtfix [data-c="${rc}"]`);
+            await pg.waitForSelector('.gt-got #gtnext', { timeout: 5000 });
+            const fixed = await pg.evaluate(i => document.querySelector(`.gt-l[data-j="${i}"]`).classList.contains('ok'), pr.i);
+            if (!fixed) bad.push(w + ': the fixed line is not marked right');
+            await pg.click('#gtnext');
+            await pg.waitForTimeout(300);
+          }
+          await pg.waitForSelector('.gt-end #gtsee', { timeout: 5000 });
+          const end = await pg.evaluate(() => ({ t: Object.keys(S.gdn.t).length, n: S.gdn.n, grow: document.querySelectorAll('.gt-end .gd-pl').length }));
+          if (!end.t || end.n !== 1 || end.grow !== end.t) bad.push(w + ': the end: ' + JSON.stringify(end));
+          bad.push(...(await lay()).map(x => w + ' end: ' + x));
+          await pg.click('#gtsee');
+          await pg.waitForSelector('#gd .gd-p', { timeout: 5000 });
+          // Pre-K: pictures, 96 px plants, no Teach
+          await pg.evaluate(() => { setGrade(-1); gdOpen('care'); });
+          await pg.waitForSelector('#gd.gd-young .gd-p', { timeout: 5000 });
+          const pk = await pg.evaluate(() => ({ t: !!document.querySelector('#gtgo'), small: [...document.querySelectorAll('.gd-p')].filter(e => { const r = e.getBoundingClientRect(); return r.width < 96 || r.height < 96; }).length, words: [...document.querySelectorAll('.gd-bed h2 span, .gd-bn, .gd-empty p')].length }));
+          if (pk.t || pk.small || pk.words) bad.push(w + ' Pre-K: ' + JSON.stringify(pk));
+          notes.push(`${w}x${h}: ${g1.n} plants (${g1.dr} drooping), ${n} problems taught, ${end.t} plants grew`);
+        } catch (e) { bad.push(w + ': ' + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of ta.errors) bad.push(e);
+        for (const u of ta.network) bad.push('network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('GARDEN:\n  ' + [...new Set(bad)].slice(0, 25).join('\n  '));
+      else step('GARDEN: words off, Pet Care as before; with ?gardenwords=1 the garden by touch (a plant per passed stop, drooping ones marked, a sheet, Practice starts the stop, a practised plant perks up), Teach the pet by touch (a wrong tap stays, the mistake, a wrong fix put out, the right fix, Next, the end and the plants grew), Pre-K pictures with 96 px plants and no Teach (' + notes.join('; ') + '); 48 px targets, no sideways scroll, 16 px text; no console errors, no network requests');
+    }
+
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');
   } catch (e) {
