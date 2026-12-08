@@ -308,6 +308,15 @@ const SCREENS = {
     adult: true,
     run: async p => { await p.evaluate(() => { playMock(); grown(); document.querySelector('#gw-play').scrollIntoView(); }); await p.waitForTimeout(300); },
   },
+  // WEBLOCK (owner decision 2026-12-08): the web version's free sample: Grown-ups with its card and the one-time notice, and the web
+  // sheet (Google Play, iPhone and iPad later), with the words on as ?weblock=1 shows them
+  'weblock-grown': { adult: true, run: async p => { await p.evaluate(async () => { await partLoad('gate'); WEBLOCK_W1 = true; PLAY.web = true; WEBL.shut = false;
+    localStorage.removeItem(WEBL.SEEN); grown(); }); await p.waitForTimeout(400); } },
+  'weblock-sheet': {
+    adult: true,
+    run: async p => { await p.evaluate(async () => { await partLoad('gate'); WEBLOCK_W1 = true; PLAY.web = true; S.grade = 0; pathMap('math', 1); }); await p.waitForTimeout(400); },
+    sheet: async p => { await p.evaluate(() => WEBL.sheet()); await p.waitForTimeout(500); return { close: 'escape' }; },
+  },
   // PARENT-11: the Parent corner on the report card (its words as if the owner had approved them: PARENT_ON = 1) with a week of play,
   // and the certificate it opens
   'parent-corner': { adult: true, run: async p => { await p.evaluate(async () => { await partLoad('gate'); parentWeek(); PARENT_ON = 1; report();
