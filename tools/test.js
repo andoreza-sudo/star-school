@@ -8052,7 +8052,7 @@ run('code split A11b (and data file split A11)',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   if(!BUILD_VER)return{problems:['no VER in tools/build.py']};
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
-  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,comp' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */)p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   const FILES=[...PART_FILES,DATA_FILE];
   for(const f of ['index.html',...FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))p.push(f+' not built; run python3 tools/build.py first');
   if(p.length)return{problems:p};
@@ -8063,7 +8063,7 @@ run('code split A11b (and data file split A11)',()=>{
   const srcs=tags.filter(t=>t.src!==undefined).map(t=>t.src),n=START_FILES.length+2;
   // P6-03: bt joined the LAZY parts (the puzzle code loads when a puzzle opens; "performance P6-03")
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap"]')p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */)p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   if(JSON.stringify(srcs)!==JSON.stringify(START_FILES))p.push('index.html loads '+JSON.stringify(srcs)+', expected exactly '+JSON.stringify(START_FILES));
   if(tags.length!==n||tags[0].src!==undefined||tags[n-1].src!==undefined||START_FILES.some((f,i)=>tags[i+1].src!==f))p.push('index.html scripts are not code, '+START_FILES.join(', ')+', boot');
   else if(!/dataReady\(\)/.test(tags[n-1].body)||!/home\(true\)/.test(tags[n-1].body))p.push('boot script does not check dataReady() before home(true)');
@@ -8241,7 +8241,7 @@ run('parts split A11c',()=>{
       for(const [k,sk,lv] of [['math','add',1],['math','mult',1],['math','frac',3],['read','abc',1],['read','sound',1],['es','es_color',1],['disc','sci_life',1]]){
         try{const q=genQ(sk,lv,7);qs[k+':'+sk]=!!(q&&q.html&&q.sk===sk)}catch(e){qs[k+':'+sk]=String(e)}}
       return{ready:dataReady(),files,qs}})()`,ctx);
-    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','xgame','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','data']; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','xgame','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp','data']; // owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
     if(JSON.stringify(r.files.map(f=>f[0]))!==JSON.stringify(stems))p.push('appFiles() lists '+JSON.stringify(r.files.map(f=>f[0]))+', expected '+stems.join());
     if(!r.ready||r.files.some(f=>f[1]!==BUILD_VER))p.push('a part is not '+BUILD_VER+': '+JSON.stringify(r.files));
     for(const [k,v] of Object.entries(r.qs))if(v!==true)p.push('question '+k+' did not build from the loaded files: '+v);
@@ -8680,8 +8680,8 @@ run('performance P6-02',()=>{
   // 1. what loads at start: index.html names only the start-up files; the games parts are LAZY, in build.py and in 90-app.js alike
   // P6-03: so is bt (the puzzle code, BT.start loads it: the check "performance P6-03"); the Game Room asks only for GAME_PARTS
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap"]')p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY)); // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
-  const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap']; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */)p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY)); // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp']; /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   const GAME_FILES=LAZY_FILES.filter((f,i)=>!NOT_GAME.includes(LAZY[i])),parts_=on=>LAZY.map(x=>String(!NOT_GAME.includes(x)&&on)).join(); // parts_(true): the games in, bt, teach and teach12 (TEACH-1/2b, the math map's) and petage not
   const gp=(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8').match(/const GAME_PARTS = (\[[^\]]*\]);/)||[])[1];
   if(!gp||gp.replace(/'/g,'"').replace(/\s/g,'')!==JSON.stringify(LAZY.filter(x=>!NOT_GAME.includes(x))))p.push('GAME_PARTS in 90-app.js ('+gp+') is not LAZY without bt, teach, teach12, teach35, teachrd, teaches, teach6, petage and hints');
@@ -19341,7 +19341,7 @@ run('snack stand G-04a',()=>{
   // 12. plumbing: the games2 part, stopped by view(), the test hook off, the game-time rules, the shared chrome
   if(partOf('65-game-snack.js')!=='games2'||partOf('49-game-snack.css')!=='games2')p.push('Snack Stand must ship in games2.'+BUILD_VER+'.js');
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
-  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,comp,data' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */)p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   if(!/if\(typeof snStop=='function'\)snStop\(\)/.test(rd('js/40-view.js')))p.push('view() must stop the day (snStop)');
   if(o.dev!=='{"fast":1}')p.push('SN_DEV test hook must be off: '+o.dev);
   // AUDIO-12: the no-game-time toast is fbSay (fb, and said for non-readers); the "AUDIO-12" check forbids a bare fb(ptWhyNot())
@@ -29262,6 +29262,52 @@ run('v224 words on: free sample, levels, strands and the screens that walk every
   const p=[];let n=0;
   for(const f of ['midway','maxed','tricky']){const o=eval(js+';('+T.toString()+')('+JSON.stringify(fx(f))+')');n++;for(const m of o.bad)p.push(f+': '+m)}
   return{problems:[...new Set(p)].slice(0,60),note:n+' saves x 5 grades, before and with the parts'};
+});
+
+// ---- START-DIET (owner decision 2026-12-08: start-up diet): the reading passages (d-comp.js) and their validator (37d-compchk.js) are the
+// lazy part comp, off the start-up path. Every way into a round loads it first (compWait in 50-round.js: open() in 46-home.js, startMix,
+// startReview, testOut, CHK.start, a lesson's Practice); start() still builds the round at once; every map loads it on open; LEARN-2's
+// passages still come after the 50 when hints lands first (d-compz.js) ----
+run('START-DIET: the reading passages are the lazy part comp, every way into a round waits for them',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),stemF=s=>PART_FILES[PARTS.findIndex(x=>x.stem===s)],CF=stemF('comp'),HF=stemF('hints');
+  if(!CF||!LAZY.includes('comp'))return{problems:['comp is not a LAZY part (tools/build.py)']};
+  for(const f of ['index.html',...START_FILES,CF,HF,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))return{problems:[f+' not built; run python3 tools/build.py first']};
+  for(const f of ['d-comp.js','d-compz.js','37d-compchk.js'])if(partOf(f)!=='comp')p.push(f+' is not in the part comp');
+  if(partOf('37-comp.js')!=='gen2')p.push('37-comp.js (COMP, compAdd, compRound) should stay in gen2');
+  if(!rd('sw.js').includes("'./"+CF+"'"))p.push('sw.js does not precache '+CF);
+  const src=f=>fs.readFileSync(path.join(SRC,'js',f),'utf8');
+  for(const [f,t] of [['46-home.js',"return d46Open(p,i);if(compWait(()=>open(p,i)))return;"],['46-home.js',"partLoad('comp');"],['50-round.js','function startMix(){if(compWait(startMix))return;'],
+    ['50-round.js','function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;'],['59-review.js','if(compWait(startReview))return;'],['51b-checkin.js','if (compWait(() => CHK.start(p, i))) return;'],
+    ['52-lesson.js','if (!compWait(() => start(p, rec.ni))) start(p, rec.ni);']])if(!src(f).includes(t))p.push(f+' does not wait for the part comp: '+t);
+  const html=rd('index.html'),files=Object.fromEntries([...START_FILES,CF,HF].map(f=>[f,rd(f)])),code=(html.match(/<script>([\s\S]*?)<\/script>/)||[])[1];
+  for(const f of ['index.html',...START_FILES])if(/compAdd\(\[\{id:'g2f01'|function compProblems/.test(f==='index.html'?html:files[f]))p.push(f+' carries the passages or their validator (they belong in part comp)');
+  try{
+    const pg=lazyPage(code,files);
+    const at=pg.run('JSON.stringify([COMP.length,(PASS.comp||[]).length,typeof compProblems,partReady("comp"),dataReady()])');
+    if(at!=='[0,0,"undefined",false,true]')p.push('at start: '+at+' (want no passages, no validator, the app ready)');
+    pg.run('S.grade=2;home()');pg.flush();pg.scripts.length=0;
+    pg.run('var window=globalThis'); // a round's question may ask canSpeak (12-speech.js)
+    pg.run('G=null;startMix()');
+    if(pg.scripts.map(s=>s.src).join()!==CF||pg.run('!!G'))p.push('Mixed Practice did not wait for the part comp: asked '+pg.scripts.map(s=>s.src)+', G '+pg.run('!!G'));
+    pg.serve();
+    if(!pg.run('!!(G&&G.mix&&G.q)')||pg.run('COMP.length')<50)p.push('after '+CF+' loaded Mixed Practice did not start: '+pg.run('JSON.stringify([!!G,COMP.length])'));
+    pg.run('G.dead=true;home();G=null;startMix()');if(pg.scripts.length||!pg.run('!!(G&&G.q)'))p.push('the second Mixed Practice did not start at once');
+    const ni=pg.run("NODES.read.findIndex(n=>n.sk=='info'&&n.lv==1)");pg.run('G.dead=true;home();G=null;start("read",'+ni+')');
+    if(!pg.run('!!(G&&G.pool&&G.pool.length&&G.q&&G.q.ctx)'))p.push('a passage stop did not open from start() once comp was in');
+    // a child who left while comp loaded stays where they went
+    const q=lazyPage(code,files);
+    Object.defineProperty(q.app,'firstElementChild',{get(){return{className:q.app.innerHTML.slice(0,60)}}}); // the kind of screen (compWait reads its class)
+    q.run('S.grade=2;home()');q.flush();q.scripts.length=0;q.run('G=null;startReview()');q.run('view("<div id=\\"elsewhere\\"></div>")');q.serve();
+    if(!q.app.innerHTML.includes('elsewhere')||q.run('!!G')||!q.run('partReady("comp")'))p.push('a child who left while comp loaded was pulled into a round');
+    // LEARN-2: hints first, then comp: the 50 passages first, then the new ones (saved review items keep a passage by its position)
+    const h=lazyPage(code,files);h.run('partLoad("hints")');h.serve();
+    const h1=h.run('JSON.stringify([COMP.length,!!lw2On.done])');h.run('partLoad("comp")');h.serve();
+    const ids=JSON.parse(h.run('JSON.stringify(COMP.map(x=>x.id))'));
+    if(h1!=='[0,false]'||ids.length!==50+h.run('LW2P.length')||ids.slice(0,50).some(x=>/0[6-9]$|10$/.test(x))||ids.slice(50).some(x=>!/(0[6-9]|10)$/.test(x)))
+      p.push('hints then comp: LEARN-2 passages not after the 50: '+h1+' '+ids.length+' '+ids.slice(48,52));
+  }catch(e){p.push('the on-demand load of comp could not be run: '+String(e.stack||e).split('\n').slice(0,6).join(' | '))}
+  const start=Buffer.byteLength(html)+START_FILES.reduce((a,f)=>a+Buffer.byteLength(files[f]),0);
+  return{problems:p,note:'loaded at start '+start+' bytes, '+CF+' '+Buffer.byteLength(files[CF])+' bytes on demand'};
 });
 
 Promise.all(PENDING).then(()=>{

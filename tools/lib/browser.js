@@ -136,7 +136,9 @@ async function openApp(browser, opts = {}) {
   // opts.lazy: true keeps the cold start (steps that check what loads at start, and the on-demand load itself).
   // v182: and the Practice mistake hints (hints.<VER>.js, HINT-01), which a round loads as it starts (hintsWarm): steps that set HINTW
   // or call hmHint straight from page.evaluate expect them in.
-  if (!opts.lazy) await page.evaluate(() => (typeof partLoad == 'function' && dataReady() ? partLoad('bt').then(() => partLoad('hints')) : null)).catch(() => {});
+  // owner decision 2026-12-08: start-up diet: and the reading passages (comp.<VER>.js), which every way into a round loads first (compWait,
+  // 50-round.js): steps that call start(), genQ or genPassage straight from page.evaluate expect them in.
+  if (!opts.lazy) await page.evaluate(() => (typeof partLoad == 'function' && dataReady() ? partLoad('bt').then(() => partLoad('hints')).then(() => partLoad('comp')) : null)).catch(() => {});
   return { ctx, page, errors, network };
 }
 

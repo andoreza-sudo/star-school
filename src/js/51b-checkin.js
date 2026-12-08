@@ -77,6 +77,7 @@ const CHK = {
     return out;
   },
   start(p, i) {
+    if (compWait(() => CHK.start(p, i))) return; // START-DIET: the reading passages first (part comp, 50-round.js)
     const nd = NODES[p][i];
     if (!CHK.can(nd)) return start(p, i);
     G = newG({ path: p, node: i, sk: nd.sk, lv: nd.lv, chk: true, spk: 1, kh: [] }); // spk: no "Say it!" step in a check-in
