@@ -26631,11 +26631,11 @@ run('WEBSITE: the marketing pages in site/ are generated, static, self-contained
   const os=require('os'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));
   try{require('child_process').execFileSync('python3',[path.join(ROOT,'tools','site.py')],{env:Object.assign({},process.env,{SITE_OUT:tmp}),stdio:'pipe'});
     // owner decision 2026-12-08: website looks: the three home-page directions (landing-a/b/c.html, SITE DESIGN) are previews held to the same rules
-    for(const f of ['landing.html','landing-a.html','landing-b.html','landing-c.html','learn.html','parents.html','games.html','site.css','sitemap.xml','robots.txt','img/train.svg','fonts/andika-400.woff2','fonts/andika-700.woff2'])
+    for(const f of ['landing.html','landing-a.html','landing-b.html','landing-c.html','landing-wordmark-red.html','learn.html','parents.html','games.html','site.css','sitemap.xml','robots.txt','img/train.svg','fonts/andika-400.woff2','fonts/andika-700.woff2'])
       if(!fs.existsSync(path.join(sd,f))||!fs.readFileSync(path.join(sd,f)).equals(fs.readFileSync(path.join(tmp,f))))p.push('site/'+f+' is not what tools/site.py makes (run python3 tools/build.py)');
   }catch(e){p.push('tools/site.py failed: '+String(e.stderr||e.message).slice(0,200))}
   finally{fs.rmSync(tmp,{recursive:true,force:true})}
-  const PAGES=['landing.html','landing-a.html','landing-b.html','landing-c.html','learn.html','parents.html','games.html'],kb={};
+  const PAGES=['landing.html','landing-a.html','landing-b.html','landing-c.html','landing-wordmark-red.html','learn.html','parents.html','games.html'],kb={};
   for(const f of PAGES){
     if(!fs.existsSync(path.join(sd,f))){p.push('site/'+f+' is missing');continue}
     const h=rdS(f),body=h.replace(/<!--[\s\S]*?-->/g,'');

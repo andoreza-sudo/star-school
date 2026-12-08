@@ -41,38 +41,41 @@
 .rt-m{--c:var(--math)}.rt-r{--c:var(--read)}.rt-e{--c:var(--es)}.rt-d{--c:var(--disc)}
 
 .hA{padding:0;background:var(--paper)}
-.hA-sky{position:relative;color:#FFF9EF;padding:48px 0 20px;background:linear-gradient(#141831,#1F2440 30%,#233A86 78%,#2B4FA8)}
-.hA-sky::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;background:
-radial-gradient(1.6px 1.6px at 8% 22%,#FFF 98%,transparent),radial-gradient(1.4px 1.4px at 19% 60%,#FFF 98%,transparent),
-radial-gradient(2px 2px at 31% 14%,#FFF3A3 98%,transparent),radial-gradient(1.4px 1.4px at 47% 8%,#FFF 98%,transparent),
-radial-gradient(1.8px 1.8px at 66% 20%,#FFF 98%,transparent),radial-gradient(1.4px 1.4px at 78% 52%,#FFF 98%,transparent),
-radial-gradient(2px 2px at 89% 12%,#FFF3A3 98%,transparent),radial-gradient(1.4px 1.4px at 95% 40%,#FFF 98%,transparent)}
-.hA-copy{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hA-stage{position:relative;display:flex;flex-direction:column;color:#FFF9EF;background:linear-gradient(#11142A,#1A1E3D)}
+.hA-copy{order:1;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px}
+.hA-art{order:2;position:relative;overflow:hidden;height:clamp(420px,56vw,620px)}
+/* narrower windows: the picture is drawn taller than its box and cut from the bottom, so the engine is big and the empty sky is not */
+.hA-l{position:absolute;left:0;right:0;bottom:0;width:100%;height:140%;max-width:none;object-fit:cover;object-position:90% 100%}
 .hA .eyebrow{color:#FFD23F}
-.hA h1{color:#FFF9EF;max-width:20em}
-.hA .cta{margin:14px 0 6px}
-.hA .lead{color:#E4E7F5;max-width:36em;margin-left:auto;margin-right:auto}
-.hA .cta{justify-content:center}
+.hA h1{color:#FFF9EF;max-width:13em}
+.hA .lead{color:#E4E7F5;max-width:36em}
+.hA .cta{justify-content:center;margin:14px 0 6px}
 .hA .soon{color:#FFF9EF;justify-content:center}
 .hA .fine{color:#E4E7F5;margin:0}
 .hA .try{color:#FFF9EF}
-.hA .btn,.hB .btn{background:#FFC93C;color:#1F2440;box-shadow:0 4px 0 #C27A00}
-.hA .btn:focus-visible,.hB .btn:focus-visible{outline-color:#FFF9EF}
-.hA-scene{position:relative;overflow:hidden;padding-top:28px;background:linear-gradient(#2B4FA8,#B8645E 36%,#FFB66E 62%,#FFE3B3 86%,var(--paper))}
-.hA-scene::before{content:"";position:absolute;left:0;right:0;bottom:64px;height:110px;opacity:.55;background:
-radial-gradient(55% 100% at 12% 100%,#C98A55 99%,transparent),radial-gradient(45% 80% at 82% 100%,#D99A62 99%,transparent)}
-.hA-track{position:relative}
-.hA-train{display:block;position:relative;width:min(800px,100%);margin:0 auto -3px;animation:glide 2.6s cubic-bezier(.16,.8,.24,1) .15s both}
-@keyframes glide{from{transform:translateX(-115%)}to{transform:none}}
-.hA .rail{position:relative;margin:0 -50vw}
-.stations{position:relative;list-style:none;margin:12px 0 0;padding:0 0 18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
-.stations li{position:relative;background:#1F2440;color:#FFF9EF;font-weight:700;font-size:16px;line-height:1.3;padding:4px 10px;border-radius:8px;border-bottom:3px solid #C93030}
-.stations li::before{content:"";position:absolute;left:50%;top:-12px;width:3px;height:12px;margin-left:-1.5px;background:#1F2440}
+.hA .btn{background:#FFC93C;color:#1F2440;box-shadow:0 4px 0 #C27A00}
+.hA .btn:focus-visible{outline-color:#FFF9EF}
+/* a wide, tall enough window: the picture fills the hero and the words sit in the sky on the left, over a soft shade */
+@media (min-width:1200px) and (min-height:760px){
+.hA-stage{display:block;height:clamp(700px,calc(100vh - 136px),900px)}
+.hA-art{position:absolute;inset:0;height:auto}
+.hA-l{height:100%;object-position:60% 100%}
+.hA-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,20,42,.9),rgba(17,20,42,.88) calc(50% - 10px),rgba(17,20,42,.5) calc(50% + 70px),rgba(17,20,42,0) calc(50% + 210px))}
+.hA-copy{align-items:flex-start;text-align:left;padding-top:52px}
+.hA .hA-copy>*{max-width:540px}
+.hA h1{font-size:52px}
+.hA .cta,.hA .soon{justify-content:flex-start}}
+.hA-train{transform-origin:40% 72%;animation:approach 2.2s cubic-bezier(.15,.75,.25,1) both}
+@keyframes approach{from{transform:scale(.84);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+.hA-steam{transform-origin:60% 40%;animation:drift 3s ease-out .3s both}
+@keyframes drift{from{transform:translate(4%,5%) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hA-train,.hA-steam{animation:none}}
+.hA-platform{background:#1F2440;border-top:5px solid #F5A800;padding:12px 0}
+.stations{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.stations li{background:#FFF9EF;color:#1F2440;font-weight:700;font-size:16px;line-height:1.3;padding:4px 12px;border-radius:7px;border-bottom:3px solid #C93030}
 @media (max-width:560px){.stations{gap:4px}.stations li{padding:3px 6px}}
-.hA-foot{display:flex;justify-content:center;padding-top:4px;padding-bottom:40px}
+.hA-foot{display:flex;justify-content:center;padding-top:20px;padding-bottom:40px}
 .hA .pills{justify-content:center;margin:0}
-@media (prefers-color-scheme:dark){.hA-scene{background:linear-gradient(#2B4FA8,#A0545A 40%,#5C3A52 72%,var(--paper))}.hA-scene::before{opacity:.25}.stations li,.stations li::before{background:#3A3F5C}}
-@media (prefers-reduced-motion:reduce){.hA-train{animation:none}}
 .story{background:var(--surface)}
 </style>
 <!-- Generated by tools/site.py from its SETTINGS (PRE_LAUNCH True, TRY_WEB False): edit there, then run
@@ -91,20 +94,21 @@ radial-gradient(55% 100% at 12% 100%,#C98A55 99%,transparent),radial-gradient(45
 <main id="main">
 
 <section class="hero hA">
-<div class="hA-sky"><div class="wrap hA-copy">
+<div class="hA-stage">
+<div class="hA-art">
+<img class="hA-l" src="img/a-scene.svg" width="1440" height="830" alt="" fetchpriority="high">
+<img class="hA-l hA-train" src="img/a-train.svg" width="1440" height="830" alt="The red Whistlestop engine charging toward you down a track into the sunset, its headlamp blazing and steam streaming back, pulling cars for Math, Reading, Spanish and Discover" fetchpriority="high">
+<img class="hA-l hA-steam" src="img/a-steam.svg" width="1440" height="830" alt="">
+</div>
+<div class="wrap hA-copy">
 <p class="eyebrow">Math · Reading · Spanish · Science</p>
 <h1>Your child learns first. Then they play.</h1>
 <p class="lead">Whistlestop teaches math, reading, Spanish, science and geography with short spoken lessons and hints that show why an answer was wrong. Then your child plays real games with the game time they earn by learning.</p>
 <div class="cta"><p class="soon"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg> Coming soon to Google Play</p><a class="btn btn-lg" href="mailto:hello@whistlestoplearning.com?subject=Notify%20me%20when%20Whistlestop%20is%20on%20Google%20Play"><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>Notify me</a></div>
 <p class="fine">Free to try. One-time purchase of $9.99. No subscription.</p>
-</div></div>
-<div class="hA-scene">
-<div class="wrap hA-track">
-<img class="hA-train" src="img/train.svg" width="1000" height="226" alt="The Whistlestop train: a red engine pulling a car for each subject, Math, Reading, Spanish and Discover" fetchpriority="high">
-<div class="rail" aria-hidden="true"></div>
-<ol class="stations" aria-label="Its stations are the grades, Pre-K to 6th"><li>Pre-K</li><li>K</li><li>1st</li><li>2nd</li><li>3rd</li><li>4th</li><li>5th</li><li>6th</li></ol>
 </div>
 </div>
+<div class="hA-platform"><div class="wrap"><ol class="stations" aria-label="The stations along the line are the grades, Pre-K to 6th"><li>Pre-K</li><li>K</li><li>1st</li><li>2nd</li><li>3rd</li><li>4th</li><li>5th</li><li>6th</li></ol></div></div>
 <div class="wrap hA-foot"><ul class="pills" aria-label="Safe by design"><li><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 20L20 4"/></svg>No ads</li><li><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/></svg>No accounts</li><li><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></svg>No tracking</li><li><svg class="i" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9a14 14 0 0119 0M6 12.5a9 9 0 0112 0M9.5 16a4 4 0 015 0"/><circle cx="12" cy="19.5" r="1"/></svg>Works offline</li></ul></div>
 </section>
 <section class="story" aria-labelledby="story-h">

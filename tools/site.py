@@ -324,6 +324,293 @@ FAQ = [
 
 
 
+# Direction A's hero picture (owner 2026-12-08: "more dynamic ... something you want to get on and ride if you're 10 or 12 ... coming at
+# you"): the Whistlestop engine (the logo's head-on engine: navy smokebox, gold star door, crimson tanks and buffer beam, the lamp)
+# charging toward the viewer down a track that runs to a sunset, its subject cars trailing behind. An original drawing in one-point
+# perspective: everything is placed in metres (X right, Y up from the rail, Z away from the viewer) and projected, so the fronts keep
+# their true shape and every side runs to the vanishing point. Three layers that share one frame (1440x830) so the page can move them:
+# a-scene.svg (sky, sun, hills, ground, track; still), a-train.svg (train, shadow, lamp light, dust, speed lines; grows toward you once)
+# and a-steam.svg (the plume; drifts back once).
+import math as _m
+
+JW, JH = 1440, 830
+_F, _H, _CX, _CY = 900.0, 1.6, 570.0, 600.0   # focal length (px), eye height (m), vanishing point
+_XC = 5.0                                       # the track's centre line, right of the eye
+INK, RED, RED2, GOLD, YEL, STEEL, NAVY = '#1F2440', '#C93030', '#8F1D27', '#F5A800', '#FFD23F', '#B4BBD0', '#3A3F5C'
+
+
+def _n(v):
+    s = f'{v:.1f}'
+    return s[:-2] if s.endswith('.0') else s
+
+
+_DZ = [0.0]  # how far back the train layers stand (the train and its steam are drawn from Z = 0 at the front of their own model)
+
+
+def _p(X, Y, Z):
+    Z += _DZ[0]
+    return (_CX + _F * X / Z, _CY + _F * (_H - Y) / Z)
+
+
+def _path(pts, attrs):
+    d = 'M' + 'L'.join(_n(x) + ' ' + _n(y) for x, y in pts) + 'Z'
+    return f'<path d="{d}" {attrs}/>'
+
+
+def _quad_side(X, y0, y1, z0, z1, attrs):
+    """A face in the plane X (a side of the train), from height y0 to y1 and depth z0 to z1."""
+    return _path([_p(X, y0, z0), _p(X, y1, z0), _p(X, y1, z1), _p(X, y0, z1)], attrs)
+
+
+def _quad_ground(x0, x1, z0, z1, attrs, y=0.0):
+    return _path([_p(x0, y, z0), _p(x1, y, z0), _p(x1, y, z1), _p(x0, y, z1)], attrs)
+
+
+def _rect_front(x0, x1, y0, y1, z, attrs, rx=0):
+    (a, b), (c, d) = _p(x0, y1, z), _p(x1, y0, z)
+    r = f' rx="{_n(rx * _F / z)}"' if rx else ''
+    return f'<rect x="{_n(a)}" y="{_n(b)}" width="{_n(c - a)}" height="{_n(d - b)}"{r} {attrs}/>'
+
+
+def _circ_front(x, y, z, r, attrs):
+    cx, cy = _p(x, y, z)
+    return f'<circle cx="{_n(cx)}" cy="{_n(cy)}" r="{_n(_F * r / z)}" {attrs}/>'
+
+
+def _wheel(X, yc, zc, r, attrs, n=20):
+    """A circle standing in the plane X (a wheel seen from the side), projected point by point."""
+    return _path([_p(X, yc + r * _m.sin(t), zc + r * _m.cos(t)) for t in (2 * _m.pi * i / n for i in range(n))], attrs)
+
+
+def _hull(pts):
+    pts = sorted(set((round(x, 1), round(y, 1)) for x, y in pts))
+    def half(ps):
+        h = []
+        for q in ps:
+            while len(h) > 1 and (h[-1][0] - h[-2][0]) * (q[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (q[0] - h[-2][0]) <= 0:
+                h.pop()
+            h.append(q)
+        return h
+    lo, up = half(pts), half(pts[::-1])
+    return lo[:-1] + up[:-1]
+
+
+def _side_matrix(X, ytop, ybot, z0, z1, w, h):
+    """An affine map from a w x h box onto a side panel (for the car labels): near top corner, far top, near bottom."""
+    # seen from the left, a side's far end is on the left of the picture, so the words run from the far end to the near end
+    (ax, ay), (bx, by), (cx, cy) = _p(X, ytop, z1), _p(X, ytop, z0), _p(X, ybot, z1)
+    return f'matrix({(bx - ax) / w:.4f} {(by - ay) / w:.4f} {(cx - ax) / h:.4f} {(cy - ay) / h:.4f} {_n(ax)} {_n(ay)})'
+
+
+def _svg(body, defs=''):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {JW} {JH}" width="{JW}" height="{JH}">'
+            + (f'<defs>{defs}</defs>' if defs else '') + body + '</svg>')
+
+
+def journey_scene():
+    defs = ('<linearGradient id="sk" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#11142A"/>'
+            '<stop offset=".38" stop-color="#1D2142"/><stop offset=".66" stop-color="#2B3F8C"/><stop offset=".84" stop-color="#A65C68"/>'
+            '<stop offset=".94" stop-color="#F28C58"/><stop offset="1" stop-color="#FFC98A"/></linearGradient>'
+            '<radialGradient id="sun" cx="570" cy="600" r="420" gradientTransform="matrix(1 0 0 .42 0 348)" gradientUnits="userSpaceOnUse">'
+            '<stop offset="0" stop-color="#FFF4DC"/><stop offset=".18" stop-color="#FFD9A0" stop-opacity=".85"/><stop offset="1" stop-color="#FF9A5C" stop-opacity="0"/></radialGradient>'
+            '<linearGradient id="gr" x1="0" y1="600" x2="0" y2="830" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C98458"/>'
+            '<stop offset=".25" stop-color="#8A5548"/><stop offset="1" stop-color="#3A2533"/></linearGradient>'
+            '<linearGradient id="bd" x1="0" y1="600" x2="0" y2="830" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B58F78"/>'
+            '<stop offset="1" stop-color="#5E4646"/></linearGradient>'
+            '<filter id="bl" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="1.6 4"/></filter>')
+    s = [f'<rect width="{JW}" height="601" fill="url(#sk)"/>']
+    for x, y, r in ((90, 60, 1.6), (240, 140, 1.2), (380, 40, 1.8), (610, 90, 1.3), (760, 30, 1.6), (980, 70, 1.2), (1180, 40, 1.8),
+                    (1330, 120, 1.3), (1400, 30, 1.2), (60, 250, 1.1), (300, 300, 1.2), (690, 230, 1.0), (1250, 260, 1.1)):
+        s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFF3D6" opacity=".8"/>')
+    s.append('<ellipse cx="570" cy="600" rx="820" ry="260" fill="url(#sun)"/>')
+    s.append('<circle cx="570" cy="600" r="38" fill="#FFF6E0"/>')
+    # far hills, two layers
+    s.append('<path d="M0 600V560C80 540 150 548 230 566C300 552 360 560 420 590H520C600 570 700 540 800 552C900 562 980 530 1090 540'
+             'C1200 548 1300 520 1440 536V600Z" fill="#6A4A6E" opacity=".8"/>')
+    s.append('<path d="M0 600V582C120 570 220 580 330 596H600C720 584 860 570 1000 580C1150 590 1300 574 1440 580V600Z" fill="#4C3A5E"/>')
+    s.append(f'<rect y="600" width="{JW}" height="{JH - 600}" fill="url(#gr)"/>')
+    # a light path from the sun along the track's bed
+    s.append(_quad_ground(_XC - 2.4, _XC + 2.4, 3.2, 900, 'fill="url(#bd)"'))
+    # sleepers: near ones blurred by speed
+    near, far = [], []
+    z = 3.4
+    while z < 90:
+        a = max(.35, min(1, 9 / z))
+        q = _quad_ground(_XC - 1.4, _XC + 1.4, z, z + .26, f'fill="#4A2E26" opacity="{a:.2f}"')
+        (near if z < 9 else far).append(q)
+        z += .8 if z < 30 else 1.4
+    s += far
+    s.append('<g filter="url(#bl)" opacity=".85">' + ''.join(near) + '</g>')
+    # rails: the steel, then a bright top edge catching the sunset
+    for side in (-1, 1):
+        x = _XC + side * .75
+        s.append(_quad_ground(x - .06, x + .06, 3.2, 900, 'fill="#5F6683"', y=.12))
+        s.append(_quad_ground(x - .035, x + .035, 3.2, 900, 'fill="#F3D6B8"', y=.16))
+    # speed streaks on the ground beside the track
+    for x, z0, z1 in ((_XC - 2.6, 3.4, 7.5), (_XC - 3.6, 3.3, 6.2), (_XC + 2.7, 3.4, 8.5), (_XC - 2.1, 9, 14), (_XC + 3.8, 3.3, 5.8)):
+        s.append(_quad_ground(x - .03, x + .03, z0, z1, 'fill="#FFE3B3" opacity=".35"'))
+    return _svg(''.join(s), defs)
+
+
+CARS = [('#2D6BE4', '#1F4FB8', '1+2'), ('#CD3168', '#A61E4D', 'abc'), ('#17804F', '#0F5F3A', '¡Hola!'), ('#0E7C86', '#0A5A62', '')]
+
+
+TRAIN_DZ = 1.8
+
+
+def journey_train():
+    _DZ[0] = TRAIN_DZ
+    defs = ('<radialGradient id="glow"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#FFF3A3" stop-opacity=".9"/>'
+            '<stop offset=".6" stop-color="#FFD23F" stop-opacity=".25"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient>'
+            '<linearGradient id="beam" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFF3A3" stop-opacity=".3"/>'
+            '<stop offset="1" stop-color="#FFF3A3" stop-opacity="0"/></linearGradient>'
+            '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>'
+            '<filter id="dust" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>')
+    s = []
+    st = f'stroke="{INK}" stroke-linejoin="round"'
+    X0 = _XC - 1.5
+    # the train's shadow, thrown toward you by the low sun behind it
+    s.append(_path([_p(_XC - 1.3, 0, 5.2), _p(_XC + 2.6, 0, 4.6), _p(_XC + 2.4, 0, 22), _p(_XC - 1.4, 0, 22)], 'fill="#1A0F1E" opacity=".45" filter="url(#soft)"'))
+    # the subject cars, far to near
+    for k in (3, 2, 1, 0):
+        c, d, label = CARS[k]
+        z0 = 21 + k * 7
+        z1 = z0 + 6
+        s.append(_rect_front(X0, X0 + 2.9, .75, 2.9, z0, f'fill="{d}" {st} stroke-width="2"'))
+        s.append(_quad_side(X0, .75, 2.9, z0, z1, f'fill="{c}" {st} stroke-width="2"'))
+        s.append(_quad_side(X0, 2.78, 2.9, z0, z1, 'fill="#FFB66E" opacity=".7"'))  # sunset rim light
+        s.append(_quad_side(X0 - .02, .95, 1.05, z0 + .2, z1 - .2, f'fill="{GOLD}"'))
+        s.append(_quad_side(X0 - .1, 2.9, 3.12, z0 - .15, z1 + .15, f'fill="{d}" {st} stroke-width="1.5"'))
+        m = _side_matrix(X0 - .01, 2.5, 1.3, z0 + .9, z1 - .9, 100, 40)
+        s.append(f'<g transform="{m}"><rect width="100" height="40" rx="7" fill="#FFF9EF" stroke="{INK}" stroke-width="2.5"/>')
+        if label:
+            s.append(f'<text x="50" y="29" text-anchor="middle" font-family="Andika,system-ui,sans-serif" font-size="24" font-weight="700" fill="{d}">{label}</text>')
+        else:
+            s.append(f'<circle cx="50" cy="20" r="12" fill="#45C6DE" stroke="{d}" stroke-width="3"/><path d="M40 16q10 5 20 0M41 25q9 4 18 0M50 8v24" stroke="{d}" stroke-width="2.5" fill="none"/>')
+        s.append('</g>')
+        for zc in (z0 + 1.2, z1 - 1.2):
+            s.append(_wheel(X0 - .05, .48, zc, .46, f'fill="#2A2F4A" {st} stroke-width="1.5"', 14))
+    # the tender
+    s.append(_rect_front(X0, X0 + 3, .75, 2.7, 15, f'fill="{RED2}" {st} stroke-width="2.5"'))
+    s.append(_quad_side(X0, .75, 2.7, 15, 20, f'fill="{RED}" {st} stroke-width="2.5"'))
+    s.append(_quad_side(X0, 2.56, 2.7, 15, 20, 'fill="#FFB66E" opacity=".75"'))
+    s.append(_quad_side(X0 - .02, 2.3, 2.38, 15.3, 19.7, f'fill="{GOLD}"'))
+    s.append(_quad_side(X0 - .02, .75, 1.05, 15, 20, f'fill="{NAVY}"'))
+    for zc in (15.9, 17.5, 19.1):
+        s.append(_wheel(X0 - .05, .48, zc, .46, f'fill="#2A2F4A" {st} stroke-width="1.5"', 14))
+    # the engine. Cab at the back
+    s.append(_rect_front(_XC - 1.6, _XC + 1.6, .9, 3.7, 11.3, f'fill="{RED2}" {st} stroke-width="3"'))
+    for x in (_XC - 1.35, _XC + .85):
+        s.append(_rect_front(x, x + .5, 2.9, 3.4, 11.29, f'fill="#FFD98A" {st} stroke-width="2"', rx=.08))
+    s.append(_quad_side(_XC - 1.6, .9, 3.7, 11.3, 14.4, f'fill="{RED}" {st} stroke-width="3"'))
+    s.append(_quad_side(_XC - 1.61, 2.35, 3.3, 11.9, 13.7, f'fill="#FFD98A" {st} stroke-width="2.5"'))
+    s.append(_quad_side(_XC - 1.62, 3.15, 3.3, 11.9, 13.7, 'fill="#FFFFFF" opacity=".45"'))
+    s.append(_quad_side(_XC - 1.72, 3.7, 3.98, 11.1, 14.6, f'fill="{RED2}" {st} stroke-width="3"'))
+    # dome and whistle on top (the whistle gives a little toot)
+    s.append(_rect_front(_XC - .42, _XC + .42, 2.85, 3.5, 8.6, f'fill="{RED}" {st} stroke-width="3"', rx=.38))
+    s.append(_rect_front(_XC - .08, _XC + .08, 2.85, 3.55, 9.9, f'fill="{GOLD}" {st} stroke-width="2"'))
+    s.append(_circ_front(_XC, 3.62, 9.9, .13, f'fill="{YEL}" {st} stroke-width="2"'))
+    for i, (dy, dz, r) in enumerate(((.25, .5, .16), (.5, 1.1, .22), (.8, 1.8, .26))):
+        s.append(_circ_front(_XC + .1 * i, 3.75 + dy, 9.9 + dz, r, 'fill="#FFFFFF" opacity=".9"'))
+    # the chimney (behind the lamp)
+    s.append(_rect_front(_XC - .34, _XC + .34, 2.9, 3.68, 7.0, f'fill="{NAVY}" {st} stroke-width="3"'))
+    s.append(_quad_side(_XC - .34, 2.9, 3.68, 7.0, 7.5, f'fill="#2A2F4A" {st} stroke-width="2"'))
+    s.append(_rect_front(_XC - .5, _XC + .5, 3.66, 3.9, 6.95, f'fill="{GOLD}" {st} stroke-width="3"', rx=.08))
+    s.append(_quad_side(_XC - .5, 3.66, 3.9, 6.95, 7.55, f'fill="#C27A00" {st} stroke-width="2"'))
+    # running board and the side tanks, crimson with brass rails
+    s.append(_quad_side(_XC - 1.62, .55, 1.05, 6.3, 14.4, f'fill="#A8262A" {st} stroke-width="3"'))
+    s.append(_quad_side(_XC - 1.63, .92, 1.0, 6.5, 14.2, f'fill="{GOLD}"'))
+    s.append(_quad_side(_XC - 1.5, 1.05, 2.9, 6.5, 11.3, f'fill="{RED}" {st} stroke-width="3"'))
+    s.append(_quad_side(_XC - 1.5, 2.72, 2.9, 6.5, 11.3, 'fill="#FFB66E" opacity=".8"'))
+    s.append(_quad_side(_XC - 1.51, 2.42, 2.5, 6.8, 11.0, f'fill="{GOLD}"'))
+    s.append(_quad_side(_XC - 1.51, 1.22, 1.3, 6.8, 11.0, f'fill="{GOLD}"'))
+    # wheels: three red drivers with brass hubs, a rod between them, a trailing wheel
+    for zc in (7.9, 9.6, 11.3):
+        s.append(_wheel(_XC - 1.66, .75, zc, .75, f'fill="#2A2F4A" {st} stroke-width="3"'))
+        s.append(_wheel(_XC - 1.67, .75, zc, .58, f'fill="{RED}"'))
+        for t in range(0, 360, 45):
+            a = _m.radians(t)
+            p1, p2 = _p(_XC - 1.68, .75, zc), _p(_XC - 1.68, .75 + .58 * _m.sin(a), zc + .58 * _m.cos(a))
+            s.append(f'<path d="M{_n(p1[0])} {_n(p1[1])}L{_n(p2[0])} {_n(p2[1])}" stroke="{RED2}" stroke-width="3"/>')
+        s.append(_wheel(_XC - 1.68, .75, zc, .2, f'fill="{YEL}" {st} stroke-width="2"', 12))
+    s.append(_path([_p(_XC - 1.72, .56, 7.9), _p(_XC - 1.72, .7, 7.9), _p(_XC - 1.72, .7, 11.3), _p(_XC - 1.72, .56, 11.3)], f'fill="#E7EAF3" {st} stroke-width="2"'))
+    s.append(_wheel(_XC - 1.66, .5, 13.2, .5, f'fill="#2A2F4A" {st} stroke-width="2"', 16))
+    s.append(_wheel(_XC - 1.67, .5, 13.2, .18, f'fill="{YEL}"', 10))
+    # the front: tanks' faces (crimson, the right edge in shade), the lamps at the corners
+    s.append(_rect_front(_XC - 1.5, _XC + 1.5, 1.05, 2.9, 6.5, f'fill="{RED}" {st} stroke-width="3.5"', rx=.08))
+    s.append(_rect_front(_XC + 1.12, _XC + 1.5, 1.05, 2.9, 6.49, f'fill="{RED2}"'))
+    s.append(_rect_front(_XC - 1.32, _XC - .98, 2.42, 2.76, 6.48, f'fill="{YEL}" {st} stroke-width="2.5"', rx=.06))
+    s.append(_rect_front(_XC + .98, _XC + 1.32, 2.42, 2.76, 6.48, f'fill="{GOLD}" {st} stroke-width="2.5"', rx=.06))
+    # the smokebox: navy, with depth, a ring of brass rivets, the gold door and its crimson star
+    cs = [_p(_XC + 1.0 * _m.cos(t), 2.0 + 1.0 * _m.sin(t), z) for z in (6.25, 6.6) for t in (2 * _m.pi * i / 40 for i in range(40))]
+    s.append(_path(_hull(cs), f'fill="{INK}" {st} stroke-width="3"'))
+    s.append(_circ_front(_XC, 2.0, 6.25, 1.0, f'fill="{INK}"'))
+    s.append(_circ_front(_XC, 2.0, 6.25, .82, f'fill="{NAVY}"'))
+    s.append(_path([_p(_XC + .82 * _m.cos(t), 2.0 + .82 * _m.sin(t), 6.25) for t in (_m.pi * (.55 + .4 * i / 12) for i in range(13))] +
+                   [_p(_XC + .6 * _m.cos(t), 2.0 + .6 * _m.sin(t), 6.25) for t in (_m.pi * (.95 - .4 * i / 12) for i in range(13))], 'fill="#5F6683" opacity=".8"'))
+    for i in range(14):
+        t = 2 * _m.pi * i / 14
+        s.append(_circ_front(_XC + .91 * _m.cos(t), 2.0 + .91 * _m.sin(t), 6.24, .045, f'fill="{GOLD}"'))
+    s.append(_circ_front(_XC, 2.0, 6.24, .38, f'fill="#C27A00"'))
+    s.append(_circ_front(_XC - .02, 2.02, 6.23, .32, f'fill="{YEL}"'))
+    cx, cy = _p(_XC - .02, 2.02, 6.23)
+    k = _F / 6.23 * .22
+    star = ' '.join(f'{_n(cx + k * (1 if i % 2 == 0 else .45) * _m.sin(_m.pi * i / 5))} {_n(cy - k * (1 if i % 2 == 0 else .45) * _m.cos(_m.pi * i / 5))}' for i in range(10))
+    s.append(f'<path d="M{star}Z" fill="{RED}"/>')
+    # buffer beam with its brass buffers, and the steel pilot below
+    s.append(_quad_side(_XC - 1.65, .55, 1.05, 6.2, 6.5, f'fill="{RED2}" {st} stroke-width="2.5"'))
+    s.append(_rect_front(_XC - 1.65, _XC + 1.65, .55, 1.05, 6.2, f'fill="{RED}" {st} stroke-width="3.5"', rx=.05))
+    s.append(_rect_front(_XC - 1.6, _XC + 1.6, .92, 1.0, 6.19, f'fill="{GOLD}"'))
+    for x in (-1.25, 1.25):
+        s.append(_rect_front(_XC + x - .07, _XC + x + .07, .72, .88, 6.0, f'fill="{STEEL}"'))
+        s.append(_circ_front(_XC + x, .8, 5.95, .2, f'fill="{YEL}" {st} stroke-width="3"'))
+    a, b = _p(_XC - 1.3, .55, 6.1), _p(_XC + 1.3, .55, 6.1)
+    c, d = _p(_XC + .75, .06, 5.8), _p(_XC - .75, .06, 5.8)
+    s.append(_path([a, b, c, d], f'fill="{STEEL}" {st} stroke-width="3"'))
+    for i in range(1, 6):
+        u = i / 6
+        top, bot = (a[0] + (b[0] - a[0]) * u, a[1]), (d[0] + (c[0] - d[0]) * u, d[1])
+        s.append(f'<path d="M{_n(top[0])} {_n(top[1])}L{_n(bot[0])} {_n(bot[1])}" stroke="{INK}" stroke-width="3"/>')
+    # the headlamp on top, its light thrown toward you
+    lx, ly = _p(_XC, 3.18, 6.35)
+    s.append(_path([_p(_XC - .3, 3.18, 6.35), _p(_XC + .3, 3.4, 6.35), _p(_XC + 1.7, 4.2, 3.0), _p(_XC + .7, 2.6, 3.0)], 'fill="url(#beam)"'))
+    s.append(_rect_front(_XC - .36, _XC + .36, 2.86, 3.5, 6.4, f'fill="{NAVY}" {st} stroke-width="3"', rx=.12))
+    s.append(_circ_front(_XC, 3.18, 6.35, .27, f'fill="{GOLD}" {st} stroke-width="3"'))
+    s.append(_circ_front(_XC, 3.18, 6.34, .2, 'fill="#FFF3A3"'))
+    s.append(f'<circle cx="{_n(lx)}" cy="{_n(ly)}" r="190" fill="url(#glow)"/>')
+    # dust kicked up at the wheels
+    for x, y, z, r, o in ((_XC - 2.0, .3, 6.6, .55, .45), (_XC - 2.3, .45, 8.2, .7, .35), (_XC - 2.4, .55, 10.5, .85, .25), (_XC + 1.9, .25, 5.9, .5, .4), (_XC - .2, .2, 5.6, .6, .35)):
+        s.append(_circ_front(x, y, z, r, f'fill="#F2CFA0" opacity="{o}" filter="url(#dust)"'))
+    # speed lines streaming back past the train
+    for X, Y, z0, z1 in ((_XC - 2.3, 1.6, 6.4, 13), (_XC - 2.7, 2.6, 6.0, 11), (_XC - 2.1, 3.5, 7.2, 15), (_XC - 3.0, .9, 5.8, 10), (_XC + 2.2, 3.0, 5.6, 9)):
+        s.append(_path([_p(X, Y - .03, z0), _p(X, Y + .03, z0), _p(X, Y, z1)], 'fill="#FFF9EF" opacity=".55"'))
+    _DZ[0] = 0.0
+    return _svg(''.join(s), defs)
+
+
+def journey_steam():
+    """The plume from the chimney, streaming back and up over the train: lit puffs over their own shade."""
+    _DZ[0] = TRAIN_DZ
+    s = []
+    pts = []
+    for i in range(12):  # a curling column: it rises, swings out and back, and grows as it streams behind the train
+        X = _XC + .55 * _m.sin(i * .75) + .1 * i
+        Y = 4.1 + .5 * i
+        Z = 7.0 + .8 * i
+        r = .38 + .16 * i
+        pts.append((X, Y, Z, r))
+        for j, (dx, dy, f) in enumerate(((.7, .2, .55), (-.6, .45, .5))):
+            if i > 2 and (i + j) % 2:
+                pts.append((X + dx * r, Y + dy * r, Z + .2, r * f))
+    pts.sort(key=lambda q: -q[2])
+    for X, Y, Z, r in pts:
+        s.append(_circ_front(X + r * .22, Y - r * .28, Z, r, 'fill="#AEB5CF"'))
+    for X, Y, Z, r in pts:
+        s.append(_circ_front(X - r * .06, Y + r * .06, Z, r * .86, 'fill="#FFFFFF"'))
+    _DZ[0] = 0.0
+    return _svg(f'<g opacity=".96">{"".join(s)}</g>')
+
+
 # ---------------------------------------------------------------- the three home-page directions (SITE['DESIGN'])
 PILLS = (('noads', 'No ads'), ('lock', 'No accounts'), ('eye', 'No tracking'), ('offline', 'Works offline'))
 EYEBROW = 'Math · Reading · Spanish · Science'
@@ -349,19 +636,21 @@ def engine_head(cls='eng'):
 
 
 def hero_a():
-    """A, The Journey: the copy in the evening sky; at the horizon the train glides in along a rail past the grade stations."""
+    """A, The Journey (owner's pick, 2026-12-08): the copy in the calm evening sky; the Whistlestop engine charges toward you down a
+    track into the sunset (three picture layers: a-scene, a-train, a-steam); the grades stand as signs along the platform below."""
     st = ''.join(f'<li>{g}</li>' for g in STATIONS)
     return f'''<section class="hero hA">
-<div class="hA-sky"><div class="wrap hA-copy">
+<div class="hA-stage">
+<div class="hA-art">
+<img class="hA-l" src="img/a-scene.svg" width="1440" height="830" alt="" fetchpriority="high">
+<img class="hA-l hA-train" src="img/a-train.svg" width="1440" height="830" alt="The red Whistlestop engine charging toward you down a track into the sunset, its headlamp blazing and steam streaming back, pulling cars for Math, Reading, Spanish and Discover" fetchpriority="high">
+<img class="hA-l hA-steam" src="img/a-steam.svg" width="1440" height="830" alt="">
+</div>
+<div class="wrap hA-copy">
 {copy_block()}
-</div></div>
-<div class="hA-scene">
-<div class="wrap hA-track">
-<img class="hA-train" src="img/train.svg" width="1000" height="226" alt="The Whistlestop train: a red engine pulling a car for each subject, Math, Reading, Spanish and Discover" fetchpriority="high">
-<div class="rail" aria-hidden="true"></div>
-<ol class="stations" aria-label="Its stations are the grades, Pre-K to 6th">{st}</ol>
 </div>
 </div>
+<div class="hA-platform"><div class="wrap"><ol class="stations" aria-label="The stations along the line are the grades, Pre-K to 6th">{st}</ol></div></div>
 <div class="wrap hA-foot">{pills()}</div>
 </section>'''
 
@@ -443,7 +732,7 @@ def story():
 </section>'''
 
 
-def home(design, fn):
+def home(design, fn, extra_css=''):
     grades = ''.join(f'<li class="g"><b class="gr">{g}</b><p><span class="m">Math</span> {e(m)}</p><p><span class="r">Reading</span> {e(r)}</p></li>' for g, m, r in GRADES)
     faq = ''.join(f'<details><summary>{e(q)}{ico("down", "i dn")}</summary><p>{a}</p></details>' for q, a in FAQ)
     note = f'<p class="note">{e(SITE["PRICE_NOTE"])}</p>' if SITE['PRICE'] and SITE['PRICE_NOTE'] else ''
@@ -598,7 +887,7 @@ def home(design, fn):
         ld['downloadUrl'] = SITE['BUY_URL']
     return page(fn, 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
                 'A math, reading, Spanish, science and geography app for Pre-K to 6th grade. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
-                body, ld=ld, style='\n<style>' + DESIGN_CSS[design] + '</style>', preview=fn != 'landing.html')
+                body, ld=ld, style='\n<style>' + DESIGN_CSS[design] + extra_css + '</style>', preview=fn != 'landing.html')
 
 
 def learn():
@@ -854,38 +1143,41 @@ STORY_CSS = '''
 DESIGN_CSS = {
     'A': STORY_CSS + '''
 .hA{padding:0;background:var(--paper)}
-.hA-sky{position:relative;color:#FFF9EF;padding:48px 0 20px;background:linear-gradient(#141831,#1F2440 30%,#233A86 78%,#2B4FA8)}
-.hA-sky::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;background:
-radial-gradient(1.6px 1.6px at 8% 22%,#FFF 98%,transparent),radial-gradient(1.4px 1.4px at 19% 60%,#FFF 98%,transparent),
-radial-gradient(2px 2px at 31% 14%,#FFF3A3 98%,transparent),radial-gradient(1.4px 1.4px at 47% 8%,#FFF 98%,transparent),
-radial-gradient(1.8px 1.8px at 66% 20%,#FFF 98%,transparent),radial-gradient(1.4px 1.4px at 78% 52%,#FFF 98%,transparent),
-radial-gradient(2px 2px at 89% 12%,#FFF3A3 98%,transparent),radial-gradient(1.4px 1.4px at 95% 40%,#FFF 98%,transparent)}
-.hA-copy{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hA-stage{position:relative;display:flex;flex-direction:column;color:#FFF9EF;background:linear-gradient(#11142A,#1A1E3D)}
+.hA-copy{order:1;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px}
+.hA-art{order:2;position:relative;overflow:hidden;height:clamp(420px,56vw,620px)}
+/* narrower windows: the picture is drawn taller than its box and cut from the bottom, so the engine is big and the empty sky is not */
+.hA-l{position:absolute;left:0;right:0;bottom:0;width:100%;height:140%;max-width:none;object-fit:cover;object-position:90% 100%}
 .hA .eyebrow{color:#FFD23F}
-.hA h1{color:#FFF9EF;max-width:20em}
-.hA .cta{margin:14px 0 6px}
-.hA .lead{color:#E4E7F5;max-width:36em;margin-left:auto;margin-right:auto}
-.hA .cta{justify-content:center}
+.hA h1{color:#FFF9EF;max-width:13em}
+.hA .lead{color:#E4E7F5;max-width:36em}
+.hA .cta{justify-content:center;margin:14px 0 6px}
 .hA .soon{color:#FFF9EF;justify-content:center}
 .hA .fine{color:#E4E7F5;margin:0}
 .hA .try{color:#FFF9EF}
-.hA .btn,.hB .btn{background:#FFC93C;color:#1F2440;box-shadow:0 4px 0 #C27A00}
-.hA .btn:focus-visible,.hB .btn:focus-visible{outline-color:#FFF9EF}
-.hA-scene{position:relative;overflow:hidden;padding-top:28px;background:linear-gradient(#2B4FA8,#B8645E 36%,#FFB66E 62%,#FFE3B3 86%,var(--paper))}
-.hA-scene::before{content:"";position:absolute;left:0;right:0;bottom:64px;height:110px;opacity:.55;background:
-radial-gradient(55% 100% at 12% 100%,#C98A55 99%,transparent),radial-gradient(45% 80% at 82% 100%,#D99A62 99%,transparent)}
-.hA-track{position:relative}
-.hA-train{display:block;position:relative;width:min(800px,100%);margin:0 auto -3px;animation:glide 2.6s cubic-bezier(.16,.8,.24,1) .15s both}
-@keyframes glide{from{transform:translateX(-115%)}to{transform:none}}
-.hA .rail{position:relative;margin:0 -50vw}
-.stations{position:relative;list-style:none;margin:12px 0 0;padding:0 0 18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
-.stations li{position:relative;background:#1F2440;color:#FFF9EF;font-weight:700;font-size:16px;line-height:1.3;padding:4px 10px;border-radius:8px;border-bottom:3px solid #C93030}
-.stations li::before{content:"";position:absolute;left:50%;top:-12px;width:3px;height:12px;margin-left:-1.5px;background:#1F2440}
+.hA .btn{background:#FFC93C;color:#1F2440;box-shadow:0 4px 0 #C27A00}
+.hA .btn:focus-visible{outline-color:#FFF9EF}
+/* a wide, tall enough window: the picture fills the hero and the words sit in the sky on the left, over a soft shade */
+@media (min-width:1200px) and (min-height:760px){
+.hA-stage{display:block;height:clamp(700px,calc(100vh - 136px),900px)}
+.hA-art{position:absolute;inset:0;height:auto}
+.hA-l{height:100%;object-position:60% 100%}
+.hA-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,20,42,.9),rgba(17,20,42,.88) calc(50% - 10px),rgba(17,20,42,.5) calc(50% + 70px),rgba(17,20,42,0) calc(50% + 210px))}
+.hA-copy{align-items:flex-start;text-align:left;padding-top:52px}
+.hA .hA-copy>*{max-width:540px}
+.hA h1{font-size:52px}
+.hA .cta,.hA .soon{justify-content:flex-start}}
+.hA-train{transform-origin:40% 72%;animation:approach 2.2s cubic-bezier(.15,.75,.25,1) both}
+@keyframes approach{from{transform:scale(.84);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+.hA-steam{transform-origin:60% 40%;animation:drift 3s ease-out .3s both}
+@keyframes drift{from{transform:translate(4%,5%) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hA-train,.hA-steam{animation:none}}
+.hA-platform{background:#1F2440;border-top:5px solid #F5A800;padding:12px 0}
+.stations{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.stations li{background:#FFF9EF;color:#1F2440;font-weight:700;font-size:16px;line-height:1.3;padding:4px 12px;border-radius:7px;border-bottom:3px solid #C93030}
 @media (max-width:560px){.stations{gap:4px}.stations li{padding:3px 6px}}
-.hA-foot{display:flex;justify-content:center;padding-top:4px;padding-bottom:40px}
+.hA-foot{display:flex;justify-content:center;padding-top:20px;padding-bottom:40px}
 .hA .pills{justify-content:center;margin:0}
-@media (prefers-color-scheme:dark){.hA-scene{background:linear-gradient(#2B4FA8,#A0545A 40%,#5C3A52 72%,var(--paper))}.hA-scene::before{opacity:.25}.stations li,.stations li::before{background:#3A3F5C}}
-@media (prefers-reduced-motion:reduce){.hA-train{animation:none}}
 .story{background:var(--surface)}
 ''',
     'B': STORY_CSS + '''
@@ -1135,10 +1427,16 @@ def build():
     shutil.copyfile(os.path.join(ROOT, 'LICENSES', 'OFL-Andika.txt'), os.path.join(OUT, 'fonts', 'OFL-Andika.txt'))
     with open(os.path.join(OUT, 'img', 'train.svg'), 'w', encoding='utf-8') as f:
         f.write(train_svg())
+    for n, fn in (('a-scene', journey_scene), ('a-train', journey_train), ('a-steam', journey_steam)):
+        with open(os.path.join(OUT, 'img', n + '.svg'), 'w', encoding='utf-8') as f:
+            f.write(fn())
     write('site.css', CSS)
     write('landing.html', home(SITE['DESIGN'], 'landing.html'))
     for d in 'ABC':  # the three directions, as previews for the owner (noindex, not in the sitemap)
         write('landing-' + d.lower() + '.html', home(d, 'landing-' + d.lower() + '.html'))
+    # owner 2026-12-08: a preview of the wordmark with "stop" in the brand's crimson instead of blue (not chosen yet: the logo stays)
+    write('landing-wordmark-red.html', home(SITE['DESIGN'], 'landing-wordmark-red.html',
+                                            '.word .w2{fill:#C93030}@media (prefers-color-scheme:dark){.word .w2{fill:#FF7A6E}}'))
     write('learn.html', learn())
     write('parents.html', parents())
     write('games.html', games())
