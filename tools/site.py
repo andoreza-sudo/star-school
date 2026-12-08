@@ -59,10 +59,9 @@ NOTIFY_IOS = mailto('Notify me when Whistlestop is on iPhone and iPad')
 
 # ---------------------------------------------------------------- pieces
 # the logo: the small icon (docs/brand/icon-small.svg) and the wordmark (docs/brand/whistlestop-icon.svg g#word, outlined), as on the
-# old information page
+# old information page; the icon's dusk sky is the CSS background of .mk (as UI.logo in the app), so the page has no url()
 ICON = ('<svg class="mk" viewBox="0 0 32 32" width="44" height="44" aria-hidden="true">'
-        '<defs><linearGradient id="ws-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F449E"/><stop offset=".35" stop-color="#FFB66E"/><stop offset="1" stop-color="#FFE3B3"/></linearGradient></defs>'
-        '<rect width="32" height="32" rx="7" fill="url(#ws-sky)"/><rect x="13.2" y="3.6" width="5.6" height="5" fill="#3A3F5C"/>'
+        '<rect x="13.2" y="3.6" width="5.6" height="5" fill="#3A3F5C"/>'
         '<rect x="12" y="2.2" width="8" height="2.6" rx="1" fill="#F5A800" stroke="#1F2440" stroke-width=".7"/>'
         '<rect x="3.6" y="8.2" width="24.8" height="15" rx="2" fill="#C93030" stroke="#1F2440" stroke-width=".9"/><rect x="24.4" y="9" width="3.6" height="13.8" fill="#8F1D27"/>'
         '<rect x="5.4" y="10" width="3.4" height="3" rx=".8" fill="#FFD23F"/><rect x="23.2" y="10" width="3.4" height="3" rx=".8" fill="#F5A800"/>'
@@ -743,7 +742,7 @@ p{margin:0 0 14px}
 .top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
-.logo .mk{width:44px;height:44px;border-radius:10px}
+.logo .mk{width:44px;height:44px;border-radius:10px;background:linear-gradient(#1F449E,#FFB66E 35%,#FFE3B3)}
 .logo .word{width:150px;height:auto}
 .top nav{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto}
 .top nav a{color:var(--ink);text-decoration:none;font-weight:700;padding:10px 2px;font-size:17px}

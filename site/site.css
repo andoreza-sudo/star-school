@@ -37,7 +37,7 @@ p{margin:0 0 14px}
 .top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
 .top-in{display:flex;align-items:center;gap:16px;min-height:72px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;min-height:44px}
-.logo .mk{width:44px;height:44px;border-radius:10px}
+.logo .mk{width:44px;height:44px;border-radius:10px;background:linear-gradient(#1F449E,#FFB66E 35%,#FFE3B3)}
 .logo .word{width:150px;height:auto}
 .top nav{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto}
 .top nav a{color:var(--ink);text-decoration:none;font-weight:700;padding:10px 2px;font-size:17px}

@@ -11154,30 +11154,37 @@ async function main() {
       // Owner decision 2026-11-20 (app on the subdomain): the information page whistlestoplearning.com/ (site/landing.html, the second
       // Vercel project) at phone and tablet sizes: no horizontal scroll, no script and no service worker, the privacy policy next to it,
       // the Play link and the contact e-mail, and no link to the web app.
-      for (const [w, h] of [[360, 740], [1024, 600]]) {
+      // owner decision 2026-12-08: website: now every page of the marketing site (tools/site.py); the only <script> is the structured data
+      // (type application/ld+json, never run); the logo (not the h1) is the wordmark; while PRE_LAUNCH (tools/site.py) a Notify me e-mail
+      // stands in for the Play link; the web app is linked only with TRY_WEB on; images that are not lazy have loaded.
+      const siteCfg = fs.readFileSync(path.join(ROOT, 'tools', 'site.py'), 'utf8'), preLaunch = /'PRE_LAUNCH': True/.test(siteCfg), tryWeb = /'TRY_WEB': True/.test(siteCfg);
+      for (const pgName of ['landing', 'learn', 'parents', 'games']) for (const [w, h] of [[360, 740], [1024, 600]]) {
         const ctx = await browser.newContext({ viewport: { width: w, height: h } }), pg = await ctx.newPage(), errs = [];
+        await ctx.route(/^(https?|wss?):/, r => { errs.push('network ' + r.request().url()); r.abort(); });
         pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() == 'error') errs.push(m.text()); });
         try {
-          await pg.goto('file://' + path.join(ROOT, 'site', 'landing.html'));
+          await pg.goto('file://' + path.join(ROOT, 'site', pgName + '.html'));
+          await pg.waitForFunction(() => [...document.images].filter(i => i.loading != 'lazy').every(i => i.complete), null, { timeout: 8000 }).catch(() => {});
           const ld = await pg.evaluate(async () => ({ sw: navigator.serviceWorker && /^http/.test(location.protocol) ? (await navigator.serviceWorker.getRegistrations()).length : 0, // file://: no script means no registration
-            scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, scripts: document.scripts.length,
-            links: [...document.querySelectorAll('a')].map(a => a.getAttribute('href')), h1: (document.querySelector('h1 svg[role="img"]') || { getAttribute: () => '' }).getAttribute('aria-label'),
-            img: [...document.images].every(i => i.complete && i.naturalWidth > 0) }));
-          const t = 'landing ' + w + 'x' + h;
+            scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth, scripts: [...document.scripts].filter(s => s.type != 'application/ld+json').length,
+            links: [...document.querySelectorAll('a')].map(a => a.getAttribute('href')), h1: (document.querySelector('header .logo svg[role="img"]') || { getAttribute: () => '' }).getAttribute('aria-label'),
+            img: [...document.images].filter(i => i.loading != 'lazy').every(i => i.complete && i.naturalWidth > 0), h1n: document.querySelectorAll('h1').length }));
+          const t = pgName + ' ' + w + 'x' + h;
           if (ld.scroll > 0) bad.push(t + ': scrolls sideways by ' + ld.scroll + ' px');
           if (ld.scripts || ld.sw) bad.push(t + ': has a script or a service worker');
-          if (ld.h1 !== 'Whistlestop' || !ld.img) bad.push(t + ': the title or the icon: ' + ld.h1 + ' ' + ld.img); // BRAND: the h1 is the wordmark, an svg named Whistlestop
+          if (ld.h1 !== 'Whistlestop' || !ld.img || ld.h1n !== 1) bad.push(t + ': the logo, the headline or an image: ' + ld.h1 + ' ' + ld.img + ' ' + ld.h1n); // BRAND: the logo's wordmark, an svg named Whistlestop
           if (!ld.links.includes('privacy.html') || !fs.existsSync(path.join(ROOT, 'site', 'privacy.html'))) bad.push(t + ': the privacy policy link: ' + ld.links.join(' '));
-          if (!ld.links.some(l => /^https:\/\/play\.google\.com\//.test(l)) || !ld.links.includes('mailto:hello@whistlestoplearning.com')) bad.push(t + ': the Play link or the e-mail: ' + ld.links.join(' '));
-          if (ld.links.some(l => /app\.whistlestoplearning|index\.html/.test(l))) bad.push(t + ': links the web app: ' + ld.links.join(' '));
+          const buy = preLaunch ? ld.links.some(l => /^mailto:hello@whistlestoplearning\.com\?subject=Notify/.test(l)) && !ld.links.some(l => /play\.google\.com/.test(l)) : ld.links.some(l => /^https:\/\/play\.google\.com\//.test(l));
+          if (!buy || !ld.links.includes('mailto:hello@whistlestoplearning.com')) bad.push(t + ': the Play link (or Notify me while PRE_LAUNCH) or the e-mail: ' + ld.links.join(' '));
+          if (ld.links.some(l => /index\.html/.test(l) || !tryWeb && /app\.whistlestoplearning/.test(l))) bad.push(t + ': links the web app: ' + ld.links.join(' '));
           if (errs.length) bad.push(t + ': errors ' + errs.join(' | '));
-        } catch (e) { bad.push('landing ' + w + 'x' + h + ' ' + e.message.split('\n')[0]); }
+        } catch (e) { bad.push(pgName + ' ' + w + 'x' + h + ' ' + e.message.split('\n')[0]); }
         await ctx.close();
       }
       if (bad.length) fail('P6-05 release:\n  ' + bad.slice(0, 40).join('\n  '));
       else step('BRAND: Home and setup at 360x740 and 1024x600 show the logo (one image named Whistlestop; the icon alone on Home under 480 px), nothing runs off the side (tools/out/brand/app-*.png); ' +
         'P6-05 release 1.0 at 380x780 and 1024x600: a fresh install (setup to Home) and an upgrade from the legacy and midway saves (' + notes.join(', ') +
-        ') opened Home with the same stars and name, the title, the footer and Grown-ups > About Whistlestop say Whistlestop 1.0.0 and build ' + build + ', the privacy policy is linked, the Andika licence is listed and opens; the information page (site/landing.html) at 360x740 and 1024x600: no sideways scroll, no script or service worker, privacy, Play and e-mail links, no link to the web app');
+        ') opened Home with the same stars and name, the title, the footer and Grown-ups > About Whistlestop say Whistlestop 1.0.0 and build ' + build + ', the privacy policy is linked, the Andika licence is listed and opens; the website (site/: landing, learn, parents, games) at 360x740 and 1024x600: no sideways scroll, no script or service worker, privacy, Play (or Notify me) and e-mail links, no link to the web app');
     }
 
     // ES-AUDIO recorded Spanish at 380x780 (midway save), on a tablet with NO Spanish voice (English only): play() of the <audio> element is
