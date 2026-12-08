@@ -548,7 +548,7 @@ Things noticed while working that are outside the current chunk. One line each, 
 - **Pre-K/K** get no Teach: spotting a mistake in someone else's working needs reading and checking that they are not asked for elsewhere; the garden alone shows their progress.
 - **Save**: `S.gdn = {t:{stop:count}, dr:[stops drooping when last seen], n:sessions}`, sanitized by `gdGet()` (old saves have none; bad values dropped).
 - **Words**: about 20 lines in `GDW`, behind `var GARDEN_W1 = false;`, preview `?gardenwords=1` (learnW1Preview). Off: no card, patch, screen or CSS. List: the helper's scratch words.md. No recordings (say()/nrSay).
-- **Sizes**: start-up 2,498,657 -> 2,498,696 (+39, the care() hook); petage 23,528 -> 61,097.
+- **Sizes**: start-up 2,498,657 -> 2,498,702 (+45, the care() hook); petage 23,528 -> 61,097.
 - **Tests**: test.js `GARDEN` (flag, part, hook, no emoji/raw colour/banned words, motion props; sanitizer; every fixture through loadSave+migrate gives one plant per passed stop; droop and perk; every math stop over 40 seeds: the pet's step really wrong, the fix right, earlier steps unchanged, final answer wrong; fact sheets true/false as marked; at least 300 of each; 3 per set, none for K/Pre-K); smoke segment `GARDEN` (touch, both sizes, words off and on, Pre-K); a11y screens garden-care, garden, garden-prek, teach-spot, teach-fix, teach-got, teach-end.
 - **Gaps**: Teach is math only; Pre-K/K top bar still shows the word "Garden"; HINTW reasons are written to "you"; stops with no misconception use a slip; plants are small in a full bed; no recordings.
 - **Expectations changed**: none.

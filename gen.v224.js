@@ -3886,7 +3886,7 @@ function care(){const c=careTick();save();const pn=esc(petN()),sc=sceneOf(),arri
   <div class="pc-card gx-care">${bar('Food','food',c.food,'k-food')}${bar('Clean','bath',c.clean,'k-clean')}${bar('Fun','ball',c.fun,'k-fun')}</div>
   <h2 class="gx-h">${ico('food',26)}<span>Snacks</span></h2><div class="shopgrid gx-snacks">${SNACKS.map(([e,cost,v],i)=>`<button class="btn item gx-snack" data-f="${i}" aria-label="${SNACK_W[i]}, ${cost} coins"><span class="gx-sp">${picFor(SNACK_W[i],e)}</span><div class="gx-price">${ico('coin',22,'ic-coin')}<b>${cost}</b></div></button>`).join('')}</div>
   <div class="actions gx-acts2"><button class="btn act gx-act" id="bath"><span class="gx-ai">${ico('bath',34)}</span>Bath time (free)</button><button class="btn act gx-act" id="play"><span class="gx-ai">${ico('ball',34)}</span>Play (free)</button></div></div></div>`);
-  NAV.bar('pet');$('#back').onclick=()=>home();partLoad('petage').then(b=>b&&gdPet());
+  NAV.bar('pet');$('#back').onclick=()=>home();partLoad('petage').then(b=>b&&gdPet(),e=>0);
   if(arrive)nrSay(pcMood(c,petN()),'.pc',600); // AUDIO-12: the line over the pet, for a non-reader (12-speech.js)
   const pet=$('#pet');
   const done=()=>{c.t=Date.now();if(Math.min(c.food,c.clean,c.fun)>=80&&c.gift!==today()){c.gift=today();S.coins+=5;

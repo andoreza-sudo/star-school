@@ -29211,7 +29211,7 @@ run('GARDEN: the knowledge garden from saves, the sanitizer, drooping, Teach the
   if(!/^var GARDEN_W1 = false;$/m.test(g))p.push('17c-garden.js: GARDEN_W1 should be false until the owner approves the words');
   if(!g.includes("learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on, 'gardenwords')) GARDEN_W1 = true;"))p.push('the ?gardenwords=1 preview (learnW1Preview) is missing');
   if(partOf('17c-garden.js')!=='petage'||!LAZY.includes('petage'))p.push('17c-garden.js should ship in the lazy part petage');
-  if(!pc.includes("partLoad('petage').then(b=>b&&gdPet());"))p.push('56-petcare.js: care() should load petage and call gdPet()');
+  if(!pc.includes("partLoad('petage').then(b=>b&&gdPet(),e=>0);"))p.push('56-petcare.js: care() should load petage and call gdPet()');
   if(!/^function gdPet\(\) \{\n  if \(!GARDEN_W1 \|\| /m.test(g))p.push('gdPet should draw nothing with GARDEN_W1 off');
   for(const dir of ['js','css'])for(const f of fs.readdirSync(path.join(SRC,dir)).filter(n=>n!=='17c-garden.js'&&n!=='56-petcare.js'))
     if(/\bgd(Pet|Open|Plants|Get)\b|\bgt(Open|Problem|Set)\b|\bGARDEN_W1\b|\bGDW\b/.test(rd(dir+'/'+f)))p.push(f+' uses the garden code');
