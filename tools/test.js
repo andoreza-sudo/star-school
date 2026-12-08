@@ -29212,7 +29212,7 @@ run('START-DIET: the reading passages are the lazy part comp, every way into a r
   if(partOf('37-comp.js')!=='gen2')p.push('37-comp.js (COMP, compAdd, compRound) should stay in gen2');
   if(!rd('sw.js').includes("'./"+CF+"'"))p.push('sw.js does not precache '+CF);
   const src=f=>fs.readFileSync(path.join(SRC,'js',f),'utf8');
-  for(const [f,t] of [['46-home.js',"function open(p,i){if(compWait(()=>open(p,i)))return;"],['46-home.js',"partLoad('comp');"],['50-round.js','function startMix(){if(compWait(startMix))return;'],
+  for(const [f,t] of [['46-home.js',"return d46Open(p,i);if(compWait(()=>open(p,i)))return;"],['46-home.js',"partLoad('comp');"],['50-round.js','function startMix(){if(compWait(startMix))return;'],
     ['50-round.js','function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;'],['59-review.js','if(compWait(startReview))return;'],['51b-checkin.js','if (compWait(() => CHK.start(p, i))) return;'],
     ['52-lesson.js','if (!compWait(() => start(p, rec.ni))) start(p, rec.ni);']])if(!src(f).includes(t))p.push(f+' does not wait for the part comp: '+t);
   const html=rd('index.html'),files=Object.fromEntries([...START_FILES,CF,HF].map(f=>[f,rd(f)])),code=(html.match(/<script>([\s\S]*?)<\/script>/)||[])[1];
