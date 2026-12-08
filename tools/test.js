@@ -29490,6 +29490,25 @@ run('Pre-K/K and hub polish POLISH',()=>{
   }
   return{problems:[...new Set(p)].slice(0,60),note:'emoji before '+b.n+' ('+b.qs+' questions), after '+a.n+'; '+o.note};
 });
+// GRID-FIX (v225 regression, live in v225 and v226): POLISH made K's answers 96 px, so a K picture question with its hint open did not
+// fit a phone's card and the coordinate grid's top scrolled out of sight (smoke R-01d). pkBeside (39y-prek.js, part hints) puts Hear it
+// and Help beside the picture when that fits better; smoke GRID-FIX checks it in the browser at 360x740, 380x780 and 1024x600.
+run('K picture questions fit with the hint open GRID-FIX',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),pk=rd('js/39y-prek.js'),css=rd('css/39x-prek.css');
+  if(partOf('39y-prek.js')!=='hints'||partOf('39x-prek.css')!=='hints')p.push('39y-prek.js and 39x-prek.css should stay in the lazy part hints (no start-up bytes)');
+  if(!/function pkBeside\(\) \{/.test(pk))p.push('39y-prek.js: pkBeside is missing');
+  if(!/document\.querySelector\('\.qs:is\(\.pkm,\.kkm\):not\(\.ls-play\) \.qarea'\)/.test(pk))p.push('pkBeside should touch only a Pre-K/K question card (not a lesson)');
+  if(!/if \(typeof fit == 'function' && !fit\.pk\) \{\s*const f0 = fit;\s*fit = function \(\) \{ f0\.apply\(this, arguments\); if \(pkBeside\(\)/.test(pk))p.push('39y-prek.js: fit() should call pkBeside once (guarded hook)');
+  if(!/f\.focus\(\{preventScroll: true\}\)/.test(pk))p.push('pkBeside should give focus back after moving the buttons');
+  if(!/\.qs \.bpic\.pkbeside\{flex-direction:row/.test(css)||!/\.bpic\.pkbeside>\.tools\{flex:none/.test(css))p.push('39x-prek.css: the .bpic.pkbeside row rules are missing');
+  if(!/\.qs:is\(\.pkm,\.kkm\) \.prompt \.bpic \.dpic\{max-height:calc\(min\(40vh,17rem\)\*var\(--k,1\)\)\}/.test(css))p.push('39x-prek.css: a Discover drawing should shrink with --k for Pre-K/K');
+  // the class must be new: .pkside (31-pk.css) strokes every svg under it, the icons of Hear it and Help went orange in a first try
+  const all=fs.readdirSync(path.join(SRC,'css')).filter(n=>n.endsWith('.css')&&n!=='39x-prek.css').map(n=>rd('css/'+n)).join('\n');
+  if(/\.pkbeside\b/.test(all))p.push('.pkbeside is used by another stylesheet');
+  if(/'pkside'|\.pkside\b/.test(pk+css))p.push('39y-prek.js/39x-prek.css use .pkside, the Pre-K side drawing of 31-pk.css');
+  if(/font-size:(1[0-5]|\d)px/.test(css.slice(css.indexOf('GRID-FIX'))))p.push('39x-prek.css GRID-FIX: text under 16 px');
+  return{problems:p,note:'pkBeside in part hints, fit() hook, .pkbeside rules, Discover drawings shrink with --k'};
+});
 
 // ---- GARDEN (owner approved building it 2026-12-08, learning-research review: "making progress visible through the pet"): the
 // knowledge garden and Teach the pet, src/js/17c-garden.js in the lazy part petage; Pet Care loads it (care(), 56-petcare.js); every

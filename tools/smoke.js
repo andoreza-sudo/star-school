@@ -10909,6 +10909,52 @@ async function main() {
       await dx.ctx.close();
     }
 
+    // GRID-FIX (v225 regression): a Kindergartner's coordinate grid question (geo_world 2 seed 66, as R-01d) after a wrong tap, hint
+    //    open, at 360x740, 380x780 and 1024x600: the whole grid and the hint inside the card, Hear it and Help 96 px beside the picture
+    //    (pkBeside, 39y-prek.js) with their icons unstroked, the question 18 px or more, the answers 96 px, no sideways scroll; Hear it
+    //    still reads the question. Screenshots: tools/out/gridfix-hint-<size>.png (or the folder in GRIDFIX_SHOTS).
+    if (seg('GRID-FIX')) {
+      const bad = [], notes = [];
+      for (const [w, h] of [[360, 740], [380, 780], [1024, 600]]) {
+        const dx = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
+        const dp = dx.page;
+        await k2Old(dp);
+        await dp.evaluate(() => { S.grade = 0; S.unlockAll = true; save(); window.__said = []; const o = say; say = (t, ...a) => { window.__said.push(String(t)); return o(t, ...a); }; });
+        await dp.click('.game[data-p="disc"]');
+        await dp.waitForSelector('.wchip.on');
+        await dp.click('.wchip[data-w="1"]');
+        await dp.waitForSelector('.wchip.on[data-w="1"]');
+        await dp.click(`.node[data-n="${await dp.evaluate(() => NODES.disc.findIndex(n => nid(n) === 'geo_world2'))}"]`);
+        await dp.waitForSelector('#prompt');
+        await dp.evaluate(() => { const was = BANKLIVE; BANKLIVE = false; G.q = genQ('geo_world', 2, 66); BANKLIVE = was; renderQ(); });
+        await dp.waitForTimeout(400);
+        await dp.click(`.ch[data-i="${await dp.evaluate(() => G.q.choices.findIndex(c => c.v !== G.q.ans))}"]`);
+        await dp.waitForTimeout(700);
+        const s = await dp.evaluate(() => {
+          const qa = document.querySelector('.qarea').getBoundingClientRect(), g = document.querySelector('.bgrid svg').getBoundingClientRect();
+          const hi = document.querySelector('#hint').getBoundingClientRect(), bs = ['#spk', '#hb'].map(q => document.querySelector(q));
+          return { grid: [Math.round(g.top), Math.round(g.bottom), Math.round(g.width)], card: [Math.round(qa.top), Math.round(qa.bottom)],
+            in: g.top >= qa.top - 1 && g.bottom <= qa.bottom + 1, hint: hi.top >= qa.top - 1 && hi.bottom <= qa.bottom + 1 && hi.bottom <= innerHeight,
+            beside: !!document.querySelector('.bpic.pkbeside>.tools #spk'), btn: bs.map(b => b ? Math.min(b.offsetWidth, b.offsetHeight) : 0),
+            stroke: bs.map(b => b ? getComputedStyle(b.querySelector('svg')).stroke : '?'), bq: parseFloat(getComputedStyle(document.querySelector('.bq')).fontSize),
+            minCh: Math.min(...[...document.querySelectorAll('.ch')].map(c => c.offsetHeight)), wide: document.documentElement.scrollWidth > innerWidth };
+        });
+        await dp.screenshot({ path: require('path').join(process.env.GRIDFIX_SHOTS || require('path').join(__dirname, 'out'), 'gridfix-hint-' + w + 'x' + h + '.png') }).catch(() => {});
+        await dp.evaluate(() => { window.__said = []; });
+        await dp.click('#spk');
+        const said = await dp.evaluate(() => window.__said.slice());
+        if (!s.in || !s.hint || !s.beside || s.btn[0] < 96 || s.btn[1] < 64 || s.stroke.some(x => x !== 'none') || s.bq < 18 || s.minCh < 96 || s.wide || s.grid[2] < 100)
+          bad.push(w + 'x' + h + ': ' + JSON.stringify(s));
+        if (!said.some(t => /Go 3 across and 2 up/.test(t))) bad.push(w + 'x' + h + ': Hear it beside the grid did not read the question: ' + JSON.stringify(said));
+        notes.push(w + 'x' + h + ' grid ' + s.grid[2] + ' px wide at ' + s.grid[0] + '-' + s.grid[1] + ' in the card ' + s.card.join('-'));
+        network.push(...dx.network);
+        for (const e of dx.errors) fail(e);
+        await dx.ctx.close();
+      }
+      if (bad.length) fail('GRID-FIX K grid with the hint open:\n  ' + bad.join('\n  '));
+      else step('GRID-FIX: K coordinate grid with the hint open, Hear it and Help (96 px) beside it: ' + notes.join('; ') + '; question 18 px or more, answers 96 px, no sideways scroll, Hear it reads the question');
+    }
+
     // P5-10 children at 380x780 and 1024x600, real taps (midway save = Ava): hold the gear, Children card, Add a child runs the first-run
     //    setup (Back is offered), Ben is set up with another pet and plays a round; hold the Home switch button, the "Who is playing?"
     //    picker, Ava plays a round; each child's stars, coins and pet stay their own (Ben's stored save does not move while Ava plays);

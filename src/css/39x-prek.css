@@ -17,3 +17,8 @@
 .pkbig .mmc .mmb .ic{width:44px;height:44px}
 .pkbig .mmv.mm-notap{cursor:default}
 .mmv.mm-notap [data-c]{pointer-events:none}
+/* GRID-FIX: a Pre-K/K picture question that does not fit a phone's card (hint open): Hear it and Help beside the picture (pkBeside, 39y-prek.js) */
+.qs .bpic.pkbeside{flex-direction:row;align-items:center;gap:var(--s-3)}
+.bpic.pkbeside>:first-child{min-width:0;flex:0 1 auto}
+.bpic.pkbeside>.tools{flex:none;flex-wrap:nowrap}
+.qs:is(.pkm,.kkm) .prompt .bpic .dpic{max-height:calc(min(40vh,17rem)*var(--k,1))} /* GRID-FIX: a Discover drawing shrinks with the question (fit()) as the grid does */

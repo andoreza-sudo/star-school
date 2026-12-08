@@ -145,6 +145,34 @@ if (typeof renderQ == 'function' && !renderQ.pk) {
   };
   renderQ.pk = 1;
 }
+// GRID-FIX (v225 regression: POLISH made K's answers 96 px, so a picture question with its hint open overflowed the card on a phone
+// and the coordinate grid's top scrolled out of sight): when a Pre-K or K card with a picture (.bpic) does not fit, its Hear it and Help
+// buttons (.tools, sizes unchanged) move up beside the picture (.bpic.pkbeside, 39x-prek.css), if that shows more of the picture or the
+// card fits better; else they stay under the question. Measured again on every fit() (the hint opening, a resize); focus is kept.
+function pkBeside() {
+  const qa = document.querySelector('.qs:is(.pkm,.kkm):not(.ls-play) .qarea'), pr = qa && qa.querySelector(':scope>#prompt');
+  const p = pr && pr.querySelector(':scope>.bpic'), t = p && (qa.querySelector(':scope>.tools') || p.querySelector(':scope>.tools'));
+  if (!t || !p.firstElementChild || p.firstElementChild === t) return false;
+  const was = t.parentNode === p, f = document.activeElement;
+  const put = side => { if (side) p.append(t); else pr.after(t); p.classList.toggle('pkbeside', side); fit0(); };
+  const m = () => [Math.max(0, qa.scrollHeight - qa.clientHeight - 1), p.firstElementChild.getBoundingClientRect().height];
+  if (was) put(false);
+  const [o0, h0] = m();
+  let side = false;
+  if (o0 || parseFloat(pr.style.getPropertyValue('--k') || 1) < 1) {
+    put(true);
+    const [o1, h1] = m();
+    side = o1 < o0 || !o1 && !o0 && h1 > h0 + 2;
+    if (!side) put(false);
+  }
+  if (f && f.isConnected && f !== document.activeElement) f.focus({preventScroll: true});
+  return side || was;
+}
+if (typeof fit == 'function' && !fit.pk) {
+  const f0 = fit;
+  fit = function () { f0.apply(this, arguments); if (pkBeside() && typeof qpFit == 'function') qpFit(); };
+  fit.pk = 1;
+}
 // a build on a model: judged PKX.IDLE ms after the last tap on a Pre-K or K screen (its Check, hidden, does it)
 if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pk) {
   const d0 = KIND.make.draw;
