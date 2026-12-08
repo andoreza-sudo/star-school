@@ -83,7 +83,7 @@ A chunk adds its own stops at the positions shown; stops from chunks not yet shi
 
 | # | World id | Name | g | Stops in order (`skill level`) | Chunk |
 |---|----------|------|---|-------------------------------|-------|
-| 1 | `m_tiny` | Tiny Town | PK | pk_count 1, shape 1, pk_num 1, sort 1, pk_more 1, pk_count 2, pat 1, pk_num 2, sort 2, trace 1 | P2-01 (trace 1 from P2-16) |
+| 1 | `m_tiny` | Tiny Town | PK | pk_count 1, shape 1, pk_num 1, sort 1, pk_more 1, pk_count 2, pat 1, pk_num 2, sort 2, trace 1, lsci 1 | P2-01 (trace 1 from P2-16; lsci 1 Little Scientist from PREK-NEW, v224) |
 | 2 | `m_shape` | Shape Garden | K | pk_count 3, pk_num 3, tenf 1, pk_more 2, shape 2, add 4, pat 2, tenf 2, cnt 4, shape 3, sort 3, pos 1, meas 1, tenf 3 | P2-02 |
 | 3 | `m_meadow` | Number Meadow | K | add 1, cnt 1, eo 1, miss 1, sub 1, story 1 (all x) | exists |
 | 4 | `m_candy` | Candy Canyon | 1 | add 2, big 1, cnt 2, cmp 1, miss 2, sub 2, story 2 (all x) | exists |
@@ -106,7 +106,7 @@ A chunk adds its own stops at the positions shown; stops from chunks not yet shi
 
 | # | World id | Name | g | Stops in order | Chunk |
 |---|----------|------|---|----------------|-------|
-| 1 | `r_abc` | ABC Beach | PK | abc 1, abc 2, trace 2, abc 3, syl 1, trace 3, abc 4 | P2-15 (trace from P2-17) |
+| 1 | `r_abc` | ABC Beach | PK | abc 1, abc 2, trace 2, abc 3, syl 1, trace 3, abc 4, feel 1 | P2-15 (trace from P2-17; feel 1 Feelings from PREK-NEW, v224) |
 | 2 | `r_meadow` | Letter Meadow | K | sound 1, sight 1, rhyme 1, pic 1, sound 2, build 1, sent 1 (all x), then sound 3 | exists + P2-15 |
 | 3 | `r_candy` | Candy Canyon | 1 | sight 2, rhyme 2, pic 2, build 2, sent 2, comp 1 (all x), then sound 4, syl 2, spell 1 | exists + P2-15, P2-19 |
 | 4 | `r_reef` | Ocean Reef | 1 | sight 3, pic 3, build 3, comp 2 (all x), then spell 2, vocab 1, gram 1 | exists + P2-19, P2-22, P2-20 |
