@@ -26,7 +26,7 @@ const DIR = 'audio/blend/', EXT = '.ogg', VOICE = 'luna', SPEED = 0.95;
 const MANIFEST = path.join(ROOT, 'src', 'data', 'd-blend-audio.js');
 // id: [IPA, as in, recipe (the recorded text and the cut), stand-in for the tablet's voice]
 const SOUNDS = {
-  p: ['p', 'pig', 'pit pre', 'puh'], t: ['t', 'top', 'tip pre', 'tuh'], k: ['k', 'cat, duck', 'kit pre', 'kuh'], ch: ['tʃ', 'chick', 'chip pre', 'chuh'],
+  p: ['p', 'pig', 'pen pre, then tools/blend-ptone.py 2500 0 (the high band rolled off: the owner heard the first p, cut from "pit", as t)', 'puh'], t: ['t', 'top', 'tip pre', 'tuh'], k: ['k', 'cat, duck', 'kit pre', 'kuh'], ch: ['tʃ', 'chick', 'chip pre', 'chuh'],
   th: ['θ', 'moth', 'think pre', 'thh'], f: ['f', 'fish', 'fish pre', 'fff'], s: ['s', 'sun', 'sss head 300', 'sss'], sh: ['ʃ', 'ship', 'shh head 300', 'shh'],
   h: ['h', 'hat', 'hat pre', 'hhh'], m: ['m', 'map', 'letter M head 320', 'mmm'], n: ['n', 'nose', 'Nnn. head 320', 'nnn'], ng: ['ŋ', 'swing', 'ring coda', 'ng'],
   l: ['l', 'leaf', 'lip cons 0, held to 260 ms', 'lll'], r: ['r', 'red', 'rrrrat, the r', 'rrr'], v: ['v', 'van', 'vet cons 0', 'vvv'],
