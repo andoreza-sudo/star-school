@@ -844,15 +844,15 @@ async function main() {
         const vq = genQ('vocab', 1, 4242);
         const pz = typeof PUZ == 'undefined' ? null : PUZ.sudoku.A.easy[0].split('|'); // TRIM-START (v196): the puzzle banks come with bt
         const ix = NODES.read.findIndex(n => n.sk === 'info' && n.lv === 1);
-        return { src, files: appFiles(), lazy: LAZY_PARTS, btIn: partReady('bt') || typeof MZ != 'undefined', dv: DATA_VER, ready: dataReady(), gram: BANK.gram.length, vocab: BANK.vocab.length, comp: PASS.comp.length,
-          info: PASS.info.length, spell: typeof genSpell, vq: !!(vq.kind && vq.ans && vq.html && vq.sk === 'vocab'),
+        return { src, files: appFiles(), lazy: LAZY_PARTS, btIn: partReady('bt') || typeof MZ != 'undefined', dv: DATA_VER, ready: dataReady(), gram: BANK.gram.length, vocab: BANK.vocab.length, comp: (PASS.comp || []).length,
+          info: (PASS.info || []).length, /* owner decision 2026-12-08: start-up diet: no passages until part comp */ spell: typeof genSpell, vq: !!(vq.kind && vq.ans && vq.html && vq.sk === 'vocab'),
           pz: pz ? pz.length + ':' + pz[0].length + ':' + pz[1].length : 'later', ix, bt: BT.list().map(t => t.id).join(),
           css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join() };
       });
       const files = g.files.map(f => f[0] + '.' + g.dv + '.js'), want = 'data.' + g.dv + '.js';
       const startFiles = g.files.filter(f => !g.lazy.includes(f[0])).map(f => f[0] + '.' + g.dv + '.js'); // P6-02: the <script> tags at start
       const btF = 'bt.' + g.dv + '.js', gamesF = 'games.' + g.dv + '.js'; // A11c: the order of the parts is build.py's, so name them
-      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap"]' /* owner decision 2026-12-07: cross-game features (the xgame part); MATH-GAPS (the mgap part).  PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
+      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part */ /* owner decision 2026-12-07: cross-game features (the xgame part); MATH-GAPS (the mgap part).  PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0) /* owner decision 2026-12-08: start-up diet: the passages (g.comp, g.info) come with part comp, checked below */
         || g.spell !== 'function' || !g.vq || g.pz !== 'later' || g.ix < 0) {
         fail('A11 data globals: ' + JSON.stringify(g));
       }
@@ -861,11 +861,13 @@ async function main() {
       // puzzle types are listed from BT.CAT; their code comes with the first puzzle, below)
       if (!['maze', 'pattern', 'pyramid', 'balance', 'target'].every(id => g.bt.split(',').includes(id)) || g.css !== 'main,css-gen2'
         || g.games !== 'undefined,undefined,undefined') fail('A11b part files: ' + JSON.stringify(g));
-      await d.page.evaluate(ix => start('read', ix), g.ix);
+      // owner decision 2026-12-08: start-up diet: the passages are the lazy part comp, not in at start; the map and every way into a round load it
+      if (g.comp !== 0 || g.info !== 0 || g.files.some(f => f[0] === 'comp' && f[1])) fail('A11: the reading passages (part comp) are in at start: ' + JSON.stringify(g));
+      const pc = await d.page.evaluate(async ix => { const ok = await partLoad('comp'); start('read', ix); return ok && PASS.comp.length + '+' + PASS.info.length; }, g.ix);
       await d.page.waitForSelector('.bctx-p .w', { timeout: 8000 });
       const words = await d.page.evaluate(() => document.querySelectorAll('.bctx-p .w').length);
       if (words < 20) fail('A11: reading passage did not open (' + words + ' words)');
-      else step('A11: ' + files.join(', ') + ' loaded over file:// (' + g.vocab + ' vocabulary items, ' + g.comp + '+' + g.info + ' passages, '
+      else step('A11: ' + files.join(', ') + ' loaded over file:// (' + g.vocab + ' vocabulary items, ' + pc + ' passages once part comp loaded, '
         + 'no puzzle banks until bt), a vocabulary question built, a passage opened (' + words + ' words)');
 
       // A11c: the question generators are in gen/gen2 part files now: the first lesson of each subject opens a real question
@@ -908,9 +910,9 @@ async function main() {
       if (room !== 3) fail('A11b: the Game Room did not open (' + room + ' of 3 games)');
       // MERGE-185: the hints part (with PERS-01's picker <style>) loads on its own when a round starts, so like its <script> tag its <style> is left out of these lists
       const lz = await d.page.evaluate(() => ({ css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join(), // SPLIT-WHY: discwhy (the Discover why lines) is the Discover map's, left out like gate and sprint
-        ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap').map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy|prekh|mgap)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
-      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart,css-xgame' /* owner decision 2026-12-07: cross-game features: xgame, the Game Room's last part (HERO-XGAME) */ /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag */ /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap').map(x => String(!/^teach/.test(x))).join() // PREK-HOME: prekh is the Pre-K/K Home's, not the Game Room's; TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
-        || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' /* owner decision 2026-12-07: MATH-GAPS: mgap loads with the math map, not the Game Room */).map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
+        ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' && x !== 'comp' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part */).map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy|prekh|mgap|comp)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
+      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart,css-xgame' /* owner decision 2026-12-07: cross-game features: xgame, the Game Room's last part (HERO-XGAME) */ /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag */ /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' && x !== 'comp' /* owner decision 2026-12-08: start-up diet */).map(x => String(!/^teach/.test(x))).join() // PREK-HOME: prekh is the Pre-K/K Home's, not the Game Room's; TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
+        || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' /* owner decision 2026-12-07: MATH-GAPS: mgap loads with the math map, not the Game Room */ && x !== 'comp' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part */).map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
       if (opened.length === 3 && room === 3) step('A11b: puzzle types ' + g.bt + ' registered from ' + btF + ', its <style> in, opened from the hub: '
         + opened.join(', ') + '; Game Room from ' + gamesF + ' opened');
       await d.page.evaluate(() => home());
@@ -11392,7 +11394,7 @@ async function main() {
           const ver = DATA_VER, c = await caches.open('starschool-' + ver);
           return { ver, cached: (await c.keys()).map(r => r.url.split('/').pop()).sort(), tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')) };
         });
-        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh'].map(x => x + '.' + c1.ver + '.js'); // PREK-HOME: prekh; SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6 // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last)
+        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'comp' /* owner decision 2026-12-08: start-up diet */].map(x => x + '.' + c1.ver + '.js'); // PREK-HOME: prekh; SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6 // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last)
         if (!lazyF.every(f => c1.cached.includes(f)) || !c1.cached.includes('index.html')) bad.push('the service worker did not precache the on-demand parts: ' + c1.cached.join(' '));
         // PET-AGE2: Home itself loads petage for a grade 3+ child (petAgeWarm), so its tag may be there; the others may not
         if (lazyF.filter(f => !/^petage\./.test(f)).some(f => c1.tags.includes(f))) bad.push('index.html loaded an on-demand part at start: ' + c1.tags.join(' '));
@@ -11434,7 +11436,7 @@ async function main() {
           return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
             tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).join() };
         });
-        if (!s2.ready || s2.games !== 'undefined' || s2.parts !== 'false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false' || // owner decision 2026-12-08: words on (MATH-GAPS): twenty-one with mgap (the math map's, never at start) // owner decision 2026-12-07: cross-game features: twenty with xgame (a Game Room part, HERO-XGAME); HERO-ART, HERO-HOP, HERO-SNACK: nineteen with artart, hopart and snackart (Game Room parts); GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
+        if (!s2.ready || s2.games !== 'undefined' || s2.parts !== 'false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false' /* owner decision 2026-12-08: start-up diet: twenty-two with comp (and mgap, MATH-GAPS, which had not been counted here) */ || // owner decision 2026-12-07: cross-game features: twenty with xgame (a Game Room part, HERO-XGAME); HERO-ART, HERO-HOP, HERO-SNACK: nineteen with artart, hopart and snackart (Game Room parts); GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
           // GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
             s2.css !== 'main,css-gen2' || lazyF.some(f => s2.tags.includes(f))) bad.push('offline cold start: ' + JSON.stringify(s2));
         // 3. Home -> Game Room with real taps: the waiting screen, then the hub from the cached games parts
@@ -11453,7 +11455,7 @@ async function main() {
           cards: document.querySelectorAll('.gh-card').length, games: GH.games.map(g => g.id).join() }));
         if (!wait || wait.line !== 'Getting the games ready...' || !wait.back || wait.hub) bad.push('no "Getting the games ready..." screen first: ' + JSON.stringify(wait));
         // P6-03: the Game Room loads only the games parts, not bt
-        if (s3.parts !== 'false,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false' || // owner decision 2026-12-08: words on (MATH-GAPS): mgap last, not the Game Room's // owner decision 2026-12-07: cross-game features: xgame is the Game Room's too (GAME_PARTS, HERO-XGAME); HERO-ART, HERO-HOP, HERO-SNACK: artart, hopart and snackart are the Game Room's (GAME_PARTS); GFX-PET: petrig is the Game Room's (GAME_PARTS); SPLIT-WHY: discwhy is the Discover map's, not the Game Room's; RELA-SIZE: sprint is not the Game Room's; RC-1: gate is not the Game Room's; TEACH-6M: teach6 is the math map's, not the Game Room's; // TEACH-2b: teach and teach12 are the math map's (TEACH-3: and teach35; TEACH-4: teachrd, the reading map's; TEACH-5S: teaches, the Spanish and Discover maps')
+        if (s3.parts !== 'false,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false' /* owner decision 2026-12-08: start-up diet: comp and mgap are not the Game Room's */ || // owner decision 2026-12-07: cross-game features: xgame is the Game Room's too (GAME_PARTS, HERO-XGAME); HERO-ART, HERO-HOP, HERO-SNACK: artart, hopart and snackart are the Game Room's (GAME_PARTS); GFX-PET: petrig is the Game Room's (GAME_PARTS); SPLIT-WHY: discwhy is the Discover map's, not the Game Room's; RELA-SIZE: sprint is not the Game Room's; RC-1: gate is not the Game Room's; TEACH-6M: teach6 is the math map's, not the Game Room's; // TEACH-2b: teach and teach12 are the math map's (TEACH-3: and teach35; TEACH-4: teachrd, the reading map's; TEACH-5S: teaches, the Spanish and Discover maps')
             s3.css !== 'main,css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart,css-xgame' /* owner decision 2026-12-07: cross-game features: xgame, the Game Room's last part (HERO-XGAME) */ /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag */ /* HERO-HOP: hopart's style tag; HERO-HILL-GAUGES (owner decision 2026-12-02): hillart's */ || s3.cards < 5 || !/snack/.test(s3.games)) bad.push('Game Room offline: ' + JSON.stringify(s3));
         // 4. a game from games2 starts: Snack Stand's card, then its Open button, then the day is on screen with the shared Pause
         await p2.click('#gsnack');
@@ -17681,7 +17683,9 @@ async function main() {
       const CASES = [['eqs', 1, 'choice', /^eqs tf /], ['eqs', 1, 'sort', /^eqs sort/], ['eqs', 2, 'num', /^\d+ = \? /], ['eqs', 1, 'make', /bal /],
         ['eqs', 3, 'num', /bal3/], ['tmul', 1, 'make', /build/], ['tmul', 1, 'choice', /pick/], ['tmul', 2, 'num', /times/], ['tmul', 2, 'choice', /tmul eq/],
         ['amod', 1, 'tap', /tap/], ['amod', 2, 'num', /total/], ['amod', 2, 'choice', /expr/], ['hgrid', 1, 'make', /shade/], ['hgrid', 2, 'make', /shade/],
-        ['hgrid', 2, 'num', /hgrid dec/], ['hgrid', 2, 'choice', /frac/], ['dnl', 1, 'tap', /tap/], ['dnl', 1, 'num', /miss/], ['dnl', 2, 'tap', /tapp/], ['dnl', 2, 'num', /pct/]];
+        ['hgrid', 2, 'num', /hgrid dec/], ['hgrid', 2, 'choice', /frac/],
+        // MORE-ITEMS (2026-12-08): the new hundred grid forms
+        ['hgrid', 1, 'num', /hgrid name/], ['hgrid', 1, 'choice', /hgrid less/], ['hgrid', 1, 'make', /hgrid parts/], ['hgrid', 2, 'make', /shadef/], ['hgrid', 2, 'choice', /hgrid cmp/], ['hgrid', 2, 'num', /hgrid pct/], ['dnl', 1, 'tap', /tap/], ['dnl', 1, 'num', /miss/], ['dnl', 2, 'tap', /tapp/], ['dnl', 2, 'num', /pct/]];
       for (const [w, h] of [[1024, 600], [380, 780]]) {
         const ma = await openApp(browser, { fixture: 'midway', width: w, height: h }), pg = ma.page, at = 'MATH-GAPS ' + w + 'x' + h + ' ';
         try {
@@ -17926,6 +17930,182 @@ async function main() {
       await ta.ctx.close();
       if (bad.length) fail('PREK-NEW:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
       else step('PREK-NEW: words off, no new stop; with ?pkxwords=1 a Pre-K child taps Little Scientist and Feelings on the Pre-K map and plays each round by touch, every tap shows the result and says its kind line (' + notes.join('; ') + '); no console errors, no network requests');
+    }
+
+    if (seg('POLISH')) {
+      // POLISH (2026-12-08), measured in the browser: a K child's answer and picture buttons are at least 96 px at 380x780, 1024x600 and
+      // 1024x768 with no sideways scroll, and the Living Things, Sky and Earth and Spanish pictures are drawings (no emoji in the text);
+      // a Pre-K child's kind pictures on a phone fill their buttons (170 px or more); the balance's pans stay on the beam ends once it
+      // tips; the Game Room's ticket sits under the fair on a phone, and at 1024x600 the game cards start higher than before (471 px).
+      const bad = [], notes = [];
+      for (const [w, h] of [[380, 780], [1024, 600], [1024, 768]]) {
+        const ta = await openApp(browser, { fixture: 'midway', width: w, height: h });
+        try {
+          const r = await ta.page.evaluate(async () => {
+            setGrade(0); S.unlockAll = true; window.say = () => {}; await partLoad('hints'); await partLoad('prekh');
+            const o = { n: 0, min: 1e9, small: [], side: [], emo: [] }, emo = /\p{Extended_Pictographic}/u;
+            for (const [p, sk] of [['math', 'cnt'], ['read', 'sight'], ['read', 'pic'], ['disc', 'sci_life'], ['disc', 'sci_earth'], ['es', 'es_feel'], ['es', 'es_house'], ['es', 'es_family'], ['es', 'es_story']]) {
+              buildNodes(p); const i = NODES[p].findIndex(x => x.sk == sk); if (i < 0) { o.small.push(p + ':' + sk + ' missing'); continue; }
+              for (let s = 1; s <= 6; s++) {
+                start(p, i); G.q = genQ(NODES[p][i].sk, NODES[p][i].lv, s); renderQ(); await new Promise(r => setTimeout(r, 80));
+                const t = [...document.querySelectorAll('.play.qs')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('svg,.hear').forEach(x => x.remove()); return c.textContent; }).join(' ');
+                if (emo.test(t) && o.emo.length < 6) o.emo.push(sk + ' ' + s + ': ' + t.match(/\p{Extended_Pictographic}/gu).join(''));
+                for (const c of document.querySelectorAll('.play .choices .ch')) { const b = c.getBoundingClientRect(); o.n++; o.min = Math.min(o.min, b.height, b.width);
+                  if ((b.height < 95.5 || b.width < 95.5) && o.small.length < 8) o.small.push(sk + ' ' + s + ': ' + Math.round(b.width) + 'x' + Math.round(b.height)); }
+                if (document.documentElement.scrollWidth > innerWidth + 1 && o.side.length < 4) o.side.push(sk + ' ' + s);
+              } }
+            return o;
+          });
+          if (r.small.length) bad.push(w + 'x' + h + ' K choices under 96 px: ' + r.small.join(', '));
+          if (r.side.length) bad.push(w + 'x' + h + ' sideways scroll: ' + r.side.join(', '));
+          if (r.emo.length) bad.push(w + 'x' + h + ' emoji a K child sees: ' + r.emo.join('; '));
+          notes.push(`${w}x${h}: ${r.n} K choices, smallest ${Math.round(r.min)} px`);
+          if (w == 380) { // Pre-K: the kind pictures, the balance
+            const k = await ta.page.evaluate(async () => {
+              setGrade(-1); buildNodes('read'); const i = NODES.read.findIndex(x => x.sk == 'feel'); let wmin = 1e9, n = 0;
+              for (let s = 1; s <= 200 && n < 3; s++) { const q = genQ('feel', 1, s); if (!/^kind/.test(q.label)) continue; n++; start('read', i); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 80));
+                for (const m of document.querySelectorAll('.choices.pkx-ch .pkx-mini')) wmin = Math.min(wmin, m.getBoundingClientRect().width); }
+              buildNodes('math'); const j = NODES.math.findIndex(x => x.sk == 'lsci'); let off = 0;
+              for (let s = 1; s <= 200; s++) { const q = genQ('lsci', 1, s); if (!/^(heavy|light)/.test(q.label)) continue; start('math', j); G.q = q; renderQ();
+                document.querySelectorAll('.pkx-bm,.pkx-pl,.pkx-pr').forEach(e => { e.style.transition = 'none'; }); // the tipped balance where it rests
+                document.querySelector('.pkx-sc').classList.add('go'); await new Promise(r => setTimeout(r, 300));
+                const pt = (el, x) => new DOMPoint(x, 52).matrixTransform(el.getScreenCTM()), bm = document.querySelector('.pkx-bm rect'), u = bm.getBoundingClientRect().width / 152;
+                for (const [c, x] of [['.pkx-pl', 50], ['.pkx-pr', 190]]) { const a = pt(document.querySelector(c + ' path'), x), e = pt(bm, x); off = Math.max(off, Math.hypot(a.x - e.x, a.y - e.y) / u); }
+                break; }
+              return { wmin: Math.round(wmin), n, off: +off.toFixed(1) };
+            });
+            if (k.n < 3 || k.wmin < 170) bad.push('380x780 the kind pictures are ' + k.wmin + ' px wide (170 or more)');
+            if (k.off > 0.5) bad.push('the balance: a pan\'s strings start ' + k.off + ' units away from its beam end once it tips');
+            notes.push(`kind pictures ${k.wmin} px, pans ${k.off} units from the beam ends`);
+          }
+          const hub = await ta.page.evaluate(async () => {
+            await partsLoad(GAME_PARTS); S.pt = { bank: 1200, day: today(), used: 0 }; S.grade = 3; xgS().seen = Object.fromEntries(xgPrizes(xgAll()).map(q => [q.id, 1])); save(); gameRoom();
+            await new Promise(r => setTimeout(r, 800));
+            const R = s => document.querySelector(s).getBoundingClientRect(), sc = R('.gh-scene'), tk = R('.gh-tk'), card = R('.gh-card');
+            const small = [...document.querySelectorAll('.xg-strip button,.xg-ch')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.width < 47.5 || b.height < 47.5); }).length;
+            return { over: !(tk.bottom <= sc.top + 1 || tk.top >= sc.bottom - 1 || tk.right <= sc.left || tk.left >= sc.right), card: Math.round(card.top), small, side: document.documentElement.scrollWidth > innerWidth + 1 };
+          });
+          if (w == 380 && hub.over) bad.push('380x780 the game-time ticket covers the fair');
+          if (w == 1024 && h == 600 && hub.card > 440) bad.push('1024x600 the game cards start at ' + hub.card + ' px (were 471; 440 or higher)');
+          if (hub.small) bad.push(w + 'x' + h + ' hub: ' + hub.small + ' targets under 48 px');
+          if (hub.side) bad.push(w + 'x' + h + ' hub: sideways scroll');
+          notes.push(`hub cards at ${hub.card} px`);
+        } catch (e) { bad.push(w + 'x' + h + ': ' + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of ta.errors) bad.push(e);
+        for (const u of ta.network) bad.push('network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('POLISH:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('POLISH: K answer buttons 96 px or more, no emoji, no sideways scroll; Pre-K kind pictures big on phones, balance pans on the beam; hub ticket clear of the fair, cards higher at 1024x600 (' + notes.join('; ') + ')');
+    }
+
+    if (seg('GARDEN')) {
+      // GARDEN: the knowledge garden and Teach the pet, by touch. Words off (GARDEN_W1 false): Pet Care is as before (no card, no patch,
+      // no garden rules). Words on (owner approved 2026-12-08) a 3rd grader taps My garden on Pet Care: one plant per passed stop, the
+      // drooping ones marked; a tap on a plant opens its sheet and Practice starts that stop's round; a practised plant perks up. Teach
+      // the pet: three problems, each a wrong tap first (the line shakes, nothing moves on), the pet's mistake, a wrong fix (that choice
+      // is put out), the right fix, Next; the end card, and the taught stops grow (S.gdn.t). A Pre-K child sees pictures and no Teach.
+      // At 1024x600 and 380x780: 48 px targets (96 px plants for Pre-K), no sideways scroll, nothing under 16 px.
+      const bad = [], notes = [];
+      for (const [w, h] of [[1024, 600], [380, 780]]) {
+        const ta = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true });
+        const pg = ta.page;
+        const lay = () => pg.evaluate(() => {
+          const out = [], W = innerWidth;
+          if (document.documentElement.scrollWidth > W + 1) out.push('sideways scroll ' + document.documentElement.scrollWidth);
+          for (const e of document.querySelectorAll('#app button, .sheet button')) {
+            const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+            if (!r.width || cs.visibility == 'hidden') continue;
+            if (r.right > W + 1 || r.left < -1) out.push('off screen: ' + (e.id || e.className));
+            if ((r.width < 47.5 || r.height < 47.5) && !e.closest('.nav, .navbar, #nav')) out.push('small target ' + (e.id || e.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+          }
+          for (const e of document.querySelectorAll('#gd *, #gt *, .gd-card *, .gd-sh *')) {
+            if (e.closest('svg') || ![...e.childNodes].some(n => n.nodeType == 3 && n.textContent.trim())) continue;
+            const fs = parseFloat(getComputedStyle(e).fontSize);
+            if (fs < 16) out.push('text ' + fs + ' px: ' + e.textContent.trim().slice(0, 30));
+          }
+          return out;
+        });
+        try {
+          // owner decision 2026-12-08: garden words on (GARDEN_W1 true, no preview); the off case set here
+          const on = await pg.evaluate(async () => { await partLoad('petage'); const v = GARDEN_W1; GARDEN_W1 = false; document.querySelectorAll('.ovl').forEach(e => e.remove()); care(); return v; });
+          if (on !== true) bad.push(w + ': GARDEN_W1 should be on (owner approved 2026-12-08): ' + on);
+          await vwait(pg, 1500);
+          const off = await pg.evaluate(() => ({ card: !!document.querySelector('#gdcard, #gdpatch'), css: !!document.getElementById('gd-css'), w: GARDEN_W1 }));
+          if (off.card || off.css || off.w !== false) bad.push(w + ': words off, the garden shows: ' + JSON.stringify(off));
+          await pg.evaluate(() => {
+            GARDEN_W1 = true;
+            document.querySelectorAll('.ovl').forEach(e => e.remove());
+            S.grade = 3; Object.assign(S.maps.math, { big3: 3, sub4: 3, mbig2: 2 }); S.gdn = {}; S.voice = false; save(); care();
+          });
+          await pg.waitForSelector('#gdcard #gdgo', { timeout: 15000 });
+          bad.push(...(await lay()).map(x => w + ' care: ' + x));
+          await pg.click('#gdgo');
+          await pg.waitForSelector('#gd .gd-p', { timeout: 10000 });
+          const g1 = await pg.evaluate(() => ({ n: document.querySelectorAll('.gd-p').length, dr: document.querySelectorAll('.gd-p.dr').length, want: gdPlants().length, wdr: gdPlants().filter(x => x.dr).length, t: !!document.querySelector('#gtgo') }));
+          if (g1.n !== g1.want || g1.dr !== g1.wdr || !g1.n || !g1.t) bad.push(w + ' garden: ' + JSON.stringify(g1));
+          bad.push(...(await lay()).map(x => w + ' garden: ' + x));
+          // a drooping plant: its sheet, Practice starts its round
+          const k = await pg.evaluate(() => (document.querySelector('.gd-p.dr') || document.querySelector('.gd-p')).dataset.k);
+          await pg.click(`.gd-p[data-k="${k}"]`);
+          await pg.waitForSelector('.sheet #gdplay', { timeout: 5000 });
+          await pg.waitForTimeout(400);
+          bad.push(...(await lay()).map(x => w + ' sheet: ' + x));
+          await pg.click('.sheet #gdplay');
+          await pg.waitForFunction(() => G && G.q && document.querySelector('.play'), null, { timeout: 15000 }).catch(() => bad.push(w + ': Practice did not start a round'));
+          const gk = await pg.evaluate(() => G && G.path && nid(NODES[G.path][G.node]));
+          if (gk !== k) bad.push(w + ': Practice started ' + gk + ', not ' + k);
+          // practised today: the plant perks up the next time the garden opens
+          await pg.evaluate(k => { S.mast = S.mast || {}; S.mast[k] = Object.assign(S.mast[k] || { n: 1, p: 1, d: 1 }, { last: mastDay() }); save(); home(); care(); }, k);
+          await pg.waitForSelector('#gdgo', { timeout: 10000 });
+          await pg.click('#gdgo');
+          await pg.waitForSelector('#gd .gd-p', { timeout: 10000 });
+          const perk = await pg.evaluate(k => { const e = document.querySelector(`.gd-p[data-k="${k}"]`); return e && [e.classList.contains('perk'), e.classList.contains('dr')]; }, k);
+          if (g1.dr && (!perk || !perk[0] || perk[1])) bad.push(w + ': the practised plant did not perk up: ' + JSON.stringify(perk));
+          // Teach the pet, three problems by touch
+          await pg.click('#gtgo');
+          await pg.waitForSelector('#gtl .gt-l', { timeout: 15000 });
+          let n = 0;
+          for (; n < 3; n++) {
+            const pr = await pg.evaluate(() => { const p = GTS.set[GTS.n]; return { i: p.i, alt: p.alt || [], n: p.mode == 'steps' ? p.lines.length : 3, ch: p.ch, right: p.right, mode: p.mode }; });
+            const wj = [...Array(pr.n).keys()].find(j => j != pr.i && !pr.alt.includes(j));
+            await pg.click(`.gt-l[data-j="${wj}"]`);
+            await pg.waitForTimeout(200);
+            if (await pg.evaluate(() => GTS.ph) !== 'spot' || await pg.$('#gtfix .gt-fix')) bad.push(w + ' problem ' + (n + 1) + ': a wrong tap moved on');
+            await pg.click(`.gt-l[data-j="${pr.i}"]`);
+            await pg.waitForSelector('#gtfix [data-c]', { timeout: 5000 });
+            if (!(await pg.evaluate(i => document.querySelector(`.gt-l[data-j="${i}"]`).classList.contains('bad'), pr.i))) bad.push(w + ': the mistake is not marked');
+            if (n == 0) bad.push(...(await lay()).map(x => w + ' teach: ' + x));
+            const wc = pr.ch.findIndex(v => v !== pr.right), rc = pr.ch.indexOf(pr.right);
+            await pg.click(`#gtfix [data-c="${wc}"]`);
+            await pg.waitForTimeout(200);
+            if (!(await pg.evaluate(c => document.querySelector(`#gtfix [data-c="${c}"]`).disabled, wc)) || await pg.$('.gt-got')) bad.push(w + ': a wrong fix was taken');
+            await pg.click(`#gtfix [data-c="${rc}"]`);
+            await pg.waitForSelector('.gt-got #gtnext', { timeout: 5000 });
+            const fixed = await pg.evaluate(i => document.querySelector(`.gt-l[data-j="${i}"]`).classList.contains('ok'), pr.i);
+            if (!fixed) bad.push(w + ': the fixed line is not marked right');
+            await pg.click('#gtnext');
+            await pg.waitForTimeout(300);
+          }
+          await pg.waitForSelector('.gt-end #gtsee', { timeout: 5000 });
+          const end = await pg.evaluate(() => ({ t: Object.keys(S.gdn.t).length, n: S.gdn.n, grow: document.querySelectorAll('.gt-end .gd-pl').length }));
+          if (!end.t || end.n !== 1 || end.grow !== end.t) bad.push(w + ': the end: ' + JSON.stringify(end));
+          bad.push(...(await lay()).map(x => w + ' end: ' + x));
+          await pg.click('#gtsee');
+          await pg.waitForSelector('#gd .gd-p', { timeout: 5000 });
+          // Pre-K: pictures, 96 px plants, no Teach
+          await pg.evaluate(() => { setGrade(-1); gdOpen('care'); });
+          await pg.waitForSelector('#gd.gd-young .gd-p', { timeout: 5000 });
+          const pk = await pg.evaluate(() => ({ t: !!document.querySelector('#gtgo'), small: [...document.querySelectorAll('.gd-p')].filter(e => { const r = e.getBoundingClientRect(); return r.width < 96 || r.height < 96; }).length, words: [...document.querySelectorAll('.gd-bed h2 span, .gd-bn, .gd-empty p')].length }));
+          if (pk.t || pk.small || pk.words) bad.push(w + ' Pre-K: ' + JSON.stringify(pk));
+          notes.push(`${w}x${h}: ${g1.n} plants (${g1.dr} drooping), ${n} problems taught, ${end.t} plants grew`);
+        } catch (e) { bad.push(w + ': ' + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of ta.errors) bad.push(e);
+        for (const u of ta.network) bad.push('network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('GARDEN:\n  ' + [...new Set(bad)].slice(0, 25).join('\n  '));
+      else step('GARDEN: words on by default; set off, Pet Care as before; on, the garden by touch (a plant per passed stop, drooping ones marked, a sheet, Practice starts the stop, a practised plant perks up), Teach the pet by touch (a wrong tap stays, the mistake, a wrong fix put out, the right fix, Next, the end and the plants grew), Pre-K pictures with 96 px plants and no Teach (' + notes.join('; ') + '); 48 px targets, no sideways scroll, 16 px text; no console errors, no network requests');
     }
 
     for (const u of network) fail('network request: ' + u);

@@ -1,6 +1,6 @@
-/* Whistlestop hints v224. BUILT by tools/build.py from 39p-pers.css, 39r-ask.css, 39u-stage.css, 39v-qpet.css, 39w-learnw2.css, 39x-prek.css, 39z-pkx.css, 39z-sentw.css, 39m-mist.js, 39n-hintw.js, 39p-pers.js, 39q-persw.js, 39r-ask.js, 39s-askw.js, 39u-stage.js, 39v-qpet.js, 39w-learnw2.js, 39x-prekw.js, 39y-prek.js, 39z-pkx.js, 39z-pkxw.js, 39z-prekart.js, 39z-sentw.js, d-learnw2.js, d-sentw.js: never edit by hand.
-   index.html v224 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v224.js. */
-(function(){var s=document.createElement('style');s.id='css-hints';s.textContent="/* PERS-01: the Story themes picker (39p-pers.js, part hints). Tokens only. */\n.pp-card{background:var(--surface);border-radius:var(--r-card);border:2px solid var(--line);padding:var(--s-4);max-width:620px;margin:0 auto}\n.pp-h{font-family:var(--font-display);font-size:var(--fs-5);margin:0 0 var(--s-1);text-align:center}\n.pp-sub{margin:0 0 var(--s-3);text-align:center;color:var(--ink-2);font-size:var(--fs-3)}\n.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--s-2)}\n.btn.pp-c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);min-height:116px;\n  padding:var(--s-2);border-radius:var(--r-btn);background:var(--surface-2);border:3px solid var(--line);font-size:var(--fs-3);color:var(--ink)}\n.btn.pp-c.on{border-color:var(--brand);background:var(--brand-tint);box-shadow:0 4px 0 var(--brand-shade)}\n.pp-pic{display:flex;align-items:center;justify-content:center;width:56px;height:56px}\n.pp-emo{line-height:1}\n.pp-ok{position:absolute;top:6px;right:6px;color:var(--brand);opacity:0}\n.btn.pp-c.on .pp-ok{opacity:1}\n.pp-ex{margin:var(--s-3) 0 0;padding:var(--s-3);border-radius:var(--r-card);background:var(--paper);font-size:var(--fs-3);line-height:var(--lh-3);min-height:3em}\n.pp-exl{font-weight:700;color:var(--ink-2)}\n.pp-btns{display:flex;justify-content:center;margin-top:var(--s-3)}\n@media (max-width:420px){.pp-card{padding:var(--s-3)}.pp-grid{grid-template-columns:repeat(2,1fr)}.btn.pp-c{min-height:104px}}\n/* ASK-01: the \"Ask the pet\" sheet (askOpen, 39r-ask.js, part hints). Tokens only; every question a 48 px button with its words.\n   The pet and the title in a row with Close, \"Hear the questions again\" (48 px), the answer in a speech bubble under the pet, then the\n   questions (two columns when wide), each with its own 32 px icon on the left. ASK-READ: the question being read aloud is lit\n   (.ak-now: a thick ring, no movement, so reduced motion needs nothing more). */\n.ak-top{display:flex;align-items:center;gap:var(--s-3)}\n.ak-pet{flex:none;font-size:32px;line-height:1}\n.ak-pet .pet-svg{width:1.95em;height:1.95em}\n.sheet .ak-top h2{flex:1;min-width:0;margin:0;text-align:left;font-size:var(--fs-5);line-height:var(--lh-5)}\n.sheet .ak-bub{position:relative;margin:var(--s-3) 0 var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-card);background:var(--brand-tint);\n  color:var(--ink);text-align:left;font-size:var(--fs-3);line-height:var(--lh-3);min-height:2.9em}\n.ak-bub::before{content:'';position:absolute;left:var(--s-6);top:calc(-1 * var(--s-2));border:var(--s-2) solid transparent;border-top:0;border-bottom-color:var(--brand-tint)}\n.ak-qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--s-2)}\n.btn.ak-q{justify-content:flex-start;gap:var(--s-2);min-height:var(--tap);padding:var(--s-2) var(--s-3);text-align:left;font-size:var(--fs-3);line-height:var(--lh-3)}\n.btn.ak-q .ic{flex:none;width:32px;height:32px;color:var(--brand)}\n.ak-tools{margin-top:var(--s-3);text-align:left}\n.btn.ak-q.ak-now{background:var(--brand-tint);box-shadow:0 0 0 4px var(--brand)}\n.btn.ak-q[aria-pressed=\"true\"]{background:var(--brand-tint);box-shadow:0 0 0 3px var(--brand) inset}\n@media (max-height:640px){.sheet .ak-bub{margin:var(--s-2) 0 var(--s-3)}}\n/* LESSON-STAGE (owner, 2026-11-23): the boss round's stage (39u-stage.js, part hints): a window onto the stop's world at the top of\n   the prompt card, the boss big on its ground (the round's .bossE, its hit and knock-out animations as before), the pet facing it.\n   Calm mode and reduced motion stop the motion as everywhere (20-base.css). Tokens only. */\n.qs .qarea>.bstage{margin-top:0}\n.bstage{position:relative;flex:none;align-self:stretch;height:clamp(150px,30vh,210px);margin:calc(var(--s-3) * -1) calc(var(--s-3) * -1) 0;\n  border-radius:var(--r-card) var(--r-card) var(--r-chip) var(--r-chip);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:12%;\n  padding:0 var(--s-4) var(--s-2)}\n.bstage>.wband{border-radius:0;box-shadow:none;top:0}\n.bstage .bs-pet{position:relative;top:auto;z-index:1;font-size:clamp(64px,14vh,96px);transform:scaleX(1)}\n.bstage .bs-pet .petwrap,.bstage .bs-pet .pet-svg{display:block;width:1.2em;height:1.2em;margin:0}\n.bstage .bs-boss{position:relative;z-index:1;line-height:0}\n.bstage .bossE{font-size:clamp(84px,19vh,124px)}\n.bstage .bossE .bubble{top:auto;bottom:100%;left:50%!important;right:auto!important;transform:translateX(-50%);line-height:1.2;font-size:var(--fs-3)}\n/* a phone held upright: the number pad takes the bottom half, so the stage stays small enough for the question, Hear it and Help\n   (fix2 v194: phones only, max-width 480px: a 600x960 tablet held upright keeps the full stage) */\n@media (max-aspect-ratio:3/4) and (max-width:480px){.bstage{height:clamp(96px,16vh,150px)}.bstage>.wband{top:auto!important;bottom:0}.bstage .bs-pet{font-size:clamp(48px,8vh,72px)}.bstage .bossE{font-size:clamp(60px,10.5vh,96px)}}\n@media (max-height:520px){.bstage{height:140px}.bstage .bs-pet{font-size:64px}.bstage .bossE{font-size:80px}}\n/* RELB-PET (review fix 7): the pet in a Practice card's bottom corner (39v-qpet.js, part hints), on a small mound of the round's world.\n   No taps, no idle loop (the jump and wobble of a reaction only; calm mode and reduced motion stop those as everywhere). Tokens only. */\n.qs .qarea>.qpet{position:absolute;left:var(--s-3);bottom:var(--s-2);width:var(--qp,clamp(64px,19vh,116px));height:var(--qp,clamp(64px,19vh,116px));\n  margin:0;pointer-events:none;z-index:0}\n.qs .qarea>.qpet+*{margin-top:auto} /* first in the card (the centring's auto margins stay on the question) */\n.qs .qarea>.qpet.qp-r{left:auto;right:var(--s-3)}\n.qs .qarea>.qpet.qp-off{visibility:hidden}\n.qp-gr{position:absolute;left:4%;right:4%;bottom:0;height:22%;border-radius:50%;background:var(--qp-g,var(--surface-2));box-shadow:inset 0 -4px 0 var(--qp-g2,var(--line))}\n.qp-pet{position:absolute;left:0;right:0;bottom:7%;height:86%;display:block}\n.qp-pet .petwrap,.qp-pet .pet-svg{display:block;width:100%;height:100%;margin:0}\n.qpet .pg-fig,.qpet .pg-shadow,.qpet .pg-eyes,.qpet .pg-tail{animation:none}\n@media (orientation:portrait){.qs .qarea>.qpet{--qp:clamp(56px,10vh,96px)}}\n@media (max-width:480px){.qs .qarea>.qpet{--qp:64px;left:var(--s-2);bottom:var(--s-1)}.qs .qarea>.qpet.qp-r{left:auto;right:var(--s-2)}}\n/* LEARN-2 (part hints): heart words in sound boxes, one joined row of boxes; the heart over the part to learn by heart */\n.choices.hwb{display:flex;justify-content:center;align-items:stretch;gap:0;flex-wrap:nowrap;max-width:560px}\n.choices.hwb .ch{flex:0 1 auto;min-width:68px;min-height:96px;padding:26px 12px 10px;font-size:clamp(34px,6vh,48px);border-radius:0;margin-left:-3px}\n.choices.hwb .ch:first-child{margin-left:0;border-radius:var(--r-card) 0 0 var(--r-card)}\n.choices.hwb .ch:last-child{border-radius:0 var(--r-card) var(--r-card) 0}\n.choices.hwb .ch:only-child{border-radius:var(--r-card)}\n.hw-ht{position:absolute;top:4px;left:50%;transform:translateX(-50%);color:var(--danger);line-height:0}\n.hw-ht .ic{fill:currentColor}\n/* Discover: a small bar graph above the question (html, fixed sizes: the prompt fit does not shrink it) */\n.bpic.lw2c{display:flex;flex-direction:column;align-items:center}\n.bpic.lw2c .sub{margin:0 0 4px}\n.lw2g{display:flex;justify-content:center}\n.lw2b{display:flex;flex-direction:column;align-items:center;width:clamp(72px,20vw,88px)}\n.lw2p{height:clamp(60px,8vh,96px);width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-top:24px;\n  box-sizing:content-box;border-bottom:3px solid var(--ink-2)}\n.lw2p b{font-size:18px;line-height:22px;color:var(--ink)}\n.lw2p i{display:block;flex-shrink:0;width:60%;background:var(--math);border:2px solid var(--math-shade);border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box}\n.lw2b span{font-size:16px;font-weight:700;line-height:20px;color:var(--ink);padding-top:4px;white-space:nowrap}\n/* PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Pre-K (.pkm) or K (.kkm) round or lesson screen (39y-prek.js).\n   No Check (a build on a model is judged on its own), the ten frame's cells take the taps (no +/-), main targets 96 px. */\n.pkm #mcheck,.kkm #mcheck{display:none}\n.pkm .mm-frame .mmc,.kkm .mm-frame .mmc{display:none}\n.pkm .mm-frame .mmv .viz,.kkm .mm-frame .mmv .viz{width:min(100%,560px);max-width:100%;height:auto}\n.pkm .choices .ch{min-height:96px;min-width:96px}\n.pkm .tiles .lt{min-width:96px;min-height:96px;font-size:var(--fs-6,44px)}\n.pkm .ls5-clapb,.kkm .ls5-clapb{min-height:96px;min-width:160px}\n.pkm .ls5-cbs .mmb,.kkm .ls5-cbs .mmb{min-height:96px;min-width:96px}.pkm .mmb.ls5-clapb,.kkm .mmb.ls5-clapb{min-width:160px} /* PREK-FIX: over 52q-teach5r.css when teachrd loads after hints */\n.qs.pkm .btn.pkspk,.qs.kkm .btn.pkspk,.ls-play .btn.pkhear{width:96px;height:96px;min-width:96px;min-height:96px;padding:0;border-radius:50%}\n.qs.pkm .btn.pkspk .ic,.qs.kkm .btn.pkspk .ic,.ls-play .btn.pkhear .ic{width:52px;height:52px}\n/* PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): a ten frame whose squares are under 96 px (pkFrame, 39y-prek.js) is a picture;\n   its two buttons, 96 px, put in and take away */\n.pkm .mm-frame.pkbig .mmc,.kkm .mm-frame.pkbig .mmc{display:flex;justify-content:center;gap:var(--s-4)}\n.pkbig .mmc .mmb{min-width:96px;min-height:96px}\n.pkbig .mmc .mmb .ic{width:44px;height:44px}\n.pkbig .mmv.mm-notap{cursor:default}\n.mmv.mm-notap [data-c]{pointer-events:none}\n/* PREK-NEW (39z-pkx.js, part hints): the Feelings and Little Scientist scenes and picture choices. A tap adds .go to the scene and the\n   true result shows: transform and opacity only; reduced motion and html.calm end them at once (20-base.css). */\n.pkx-sc{display:block;width:min(100%,440px);height:auto;max-height:42vh;margin:0 auto;border-radius:var(--r-btn);overflow:hidden}\n.pkx-sc .pkx-b,.pkx-sc .pkx-h,.pkx-sc .pkx-st{opacity:0;transition:opacity .6s var(--ease)}\n.pkx-sc.go .pkx-b,.pkx-sc.go .pkx-h,.pkx-sc.go .pkx-st{opacity:1}\n.pkx-sc .pkx-a{transition:opacity .6s var(--ease)}\n.pkx-sc.go .pkx-a{opacity:0}\n.pkx-sc .pkx-st{transform:translateY(8px);transition:opacity .8s var(--ease) .3s,transform 1.2s var(--ease) .3s}\n.pkx-sc.go .pkx-st{transform:none}\n.pkx-sc .pkx-ob{transition:transform 1.1s var(--ease)}\n.pkx-sc.go .pkx-ob{transform:translateY(var(--dy))}\n.pkx-sc .pkx-th{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.2s var(--ease)}\n.pkx-sc.go .pkx-th{transform:scaleY(var(--th))}\n.pkx-sc .pkx-gr{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s var(--ease)}\n.pkx-sc.go .pkx-gr{transform:scale(1.16)}\n.pkx-sc .pkx-dim{transition:opacity .9s var(--ease)}\n.pkx-sc.go .pkx-dim{opacity:.45}\n.pkx-sc .pkx-bm{transform-box:view-box;transform-origin:120px 52px;transition:transform 1.1s var(--ease)}\n.pkx-sc.go .pkx-bm{transform:rotate(var(--rot))}\n.pkx-sc .pkx-pl,.pkx-sc .pkx-pr{transition:transform 1.1s var(--ease)}\n.pkx-sc.go .pkx-pl,.pkx-sc.go .pkx-pr{transform:translateY(var(--d))}\n.choices.pkx-ch .choice.ch{min-width:120px;min-height:96px}\n.choices.pkx-ch .pkx-pic{display:block;width:1.9em;height:auto;max-width:100%;max-height:19vh}\n.choices.pkx-ch .pkx-mini{width:2.7em}\n.pkx-hint .pkx-pic{display:block;width:96px;height:auto;margin:0 auto}\n.pkx-hint .pkx-mini{width:150px}\n.qs .choices.pics.pkx-ch{width:min(100%,600px)}\n.qs .choices.pics.pkx-ch{grid-template-columns:repeat(2,minmax(0,1fr))}\n/* SENT-W (part hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */\n.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;\n  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}\n.sw-src p{margin:0}\n/* v224: a long joined part (\"she gave a great speech to the whole school.\") wraps inside a 380 px screen instead of running off both\n   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */\n.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}\n.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+/* Whistlestop hints v225. BUILT by tools/build.py from 39p-pers.css, 39r-ask.css, 39u-stage.css, 39v-qpet.css, 39w-learnw2.css, 39x-prek.css, 39z-pkx.css, 39z-sentw.css, 39m-mist.js, 39n-hintw.js, 39p-pers.js, 39q-persw.js, 39r-ask.js, 39s-askw.js, 39u-stage.js, 39v-qpet.js, 39w-learnw2.js, 39x-prekw.js, 39y-prek.js, 39z-pkx.js, 39z-pkxw.js, 39z-prekart.js, 39z-sentw.js, d-learnw2.js, d-sentw.js: never edit by hand.
+   index.html v225 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v225.js. */
+(function(){var s=document.createElement('style');s.id='css-hints';s.textContent="/* PERS-01: the Story themes picker (39p-pers.js, part hints). Tokens only. */\n.pp-card{background:var(--surface);border-radius:var(--r-card);border:2px solid var(--line);padding:var(--s-4);max-width:620px;margin:0 auto}\n.pp-h{font-family:var(--font-display);font-size:var(--fs-5);margin:0 0 var(--s-1);text-align:center}\n.pp-sub{margin:0 0 var(--s-3);text-align:center;color:var(--ink-2);font-size:var(--fs-3)}\n.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--s-2)}\n.btn.pp-c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);min-height:116px;\n  padding:var(--s-2);border-radius:var(--r-btn);background:var(--surface-2);border:3px solid var(--line);font-size:var(--fs-3);color:var(--ink)}\n.btn.pp-c.on{border-color:var(--brand);background:var(--brand-tint);box-shadow:0 4px 0 var(--brand-shade)}\n.pp-pic{display:flex;align-items:center;justify-content:center;width:56px;height:56px}\n.pp-emo{line-height:1}\n.pp-ok{position:absolute;top:6px;right:6px;color:var(--brand);opacity:0}\n.btn.pp-c.on .pp-ok{opacity:1}\n.pp-ex{margin:var(--s-3) 0 0;padding:var(--s-3);border-radius:var(--r-card);background:var(--paper);font-size:var(--fs-3);line-height:var(--lh-3);min-height:3em}\n.pp-exl{font-weight:700;color:var(--ink-2)}\n.pp-btns{display:flex;justify-content:center;margin-top:var(--s-3)}\n@media (max-width:420px){.pp-card{padding:var(--s-3)}.pp-grid{grid-template-columns:repeat(2,1fr)}.btn.pp-c{min-height:104px}}\n/* ASK-01: the \"Ask the pet\" sheet (askOpen, 39r-ask.js, part hints). Tokens only; every question a 48 px button with its words.\n   The pet and the title in a row with Close, \"Hear the questions again\" (48 px), the answer in a speech bubble under the pet, then the\n   questions (two columns when wide), each with its own 32 px icon on the left. ASK-READ: the question being read aloud is lit\n   (.ak-now: a thick ring, no movement, so reduced motion needs nothing more). */\n.ak-top{display:flex;align-items:center;gap:var(--s-3)}\n.ak-pet{flex:none;font-size:32px;line-height:1}\n.ak-pet .pet-svg{width:1.95em;height:1.95em}\n.sheet .ak-top h2{flex:1;min-width:0;margin:0;text-align:left;font-size:var(--fs-5);line-height:var(--lh-5)}\n.sheet .ak-bub{position:relative;margin:var(--s-3) 0 var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-card);background:var(--brand-tint);\n  color:var(--ink);text-align:left;font-size:var(--fs-3);line-height:var(--lh-3);min-height:2.9em}\n.ak-bub::before{content:'';position:absolute;left:var(--s-6);top:calc(-1 * var(--s-2));border:var(--s-2) solid transparent;border-top:0;border-bottom-color:var(--brand-tint)}\n.ak-qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--s-2)}\n.btn.ak-q{justify-content:flex-start;gap:var(--s-2);min-height:var(--tap);padding:var(--s-2) var(--s-3);text-align:left;font-size:var(--fs-3);line-height:var(--lh-3)}\n.btn.ak-q .ic{flex:none;width:32px;height:32px;color:var(--brand)}\n.ak-tools{margin-top:var(--s-3);text-align:left}\n.btn.ak-q.ak-now{background:var(--brand-tint);box-shadow:0 0 0 4px var(--brand)}\n.btn.ak-q[aria-pressed=\"true\"]{background:var(--brand-tint);box-shadow:0 0 0 3px var(--brand) inset}\n@media (max-height:640px){.sheet .ak-bub{margin:var(--s-2) 0 var(--s-3)}}\n/* LESSON-STAGE (owner, 2026-11-23): the boss round's stage (39u-stage.js, part hints): a window onto the stop's world at the top of\n   the prompt card, the boss big on its ground (the round's .bossE, its hit and knock-out animations as before), the pet facing it.\n   Calm mode and reduced motion stop the motion as everywhere (20-base.css). Tokens only. */\n.qs .qarea>.bstage{margin-top:0}\n.bstage{position:relative;flex:none;align-self:stretch;height:clamp(150px,30vh,210px);margin:calc(var(--s-3) * -1) calc(var(--s-3) * -1) 0;\n  border-radius:var(--r-card) var(--r-card) var(--r-chip) var(--r-chip);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:12%;\n  padding:0 var(--s-4) var(--s-2)}\n.bstage>.wband{border-radius:0;box-shadow:none;top:0}\n.bstage .bs-pet{position:relative;top:auto;z-index:1;font-size:clamp(64px,14vh,96px);transform:scaleX(1)}\n.bstage .bs-pet .petwrap,.bstage .bs-pet .pet-svg{display:block;width:1.2em;height:1.2em;margin:0}\n.bstage .bs-boss{position:relative;z-index:1;line-height:0}\n.bstage .bossE{font-size:clamp(84px,19vh,124px)}\n.bstage .bossE .bubble{top:auto;bottom:100%;left:50%!important;right:auto!important;transform:translateX(-50%);line-height:1.2;font-size:var(--fs-3)}\n/* a phone held upright: the number pad takes the bottom half, so the stage stays small enough for the question, Hear it and Help\n   (fix2 v194: phones only, max-width 480px: a 600x960 tablet held upright keeps the full stage) */\n@media (max-aspect-ratio:3/4) and (max-width:480px){.bstage{height:clamp(96px,16vh,150px)}.bstage>.wband{top:auto!important;bottom:0}.bstage .bs-pet{font-size:clamp(48px,8vh,72px)}.bstage .bossE{font-size:clamp(60px,10.5vh,96px)}}\n@media (max-height:520px){.bstage{height:140px}.bstage .bs-pet{font-size:64px}.bstage .bossE{font-size:80px}}\n/* RELB-PET (review fix 7): the pet in a Practice card's bottom corner (39v-qpet.js, part hints), on a small mound of the round's world.\n   No taps, no idle loop (the jump and wobble of a reaction only; calm mode and reduced motion stop those as everywhere). Tokens only. */\n.qs .qarea>.qpet{position:absolute;left:var(--s-3);bottom:var(--s-2);width:var(--qp,clamp(64px,19vh,116px));height:var(--qp,clamp(64px,19vh,116px));\n  margin:0;pointer-events:none;z-index:0}\n.qs .qarea>.qpet+*{margin-top:auto} /* first in the card (the centring's auto margins stay on the question) */\n.qs .qarea>.qpet.qp-r{left:auto;right:var(--s-3)}\n.qs .qarea>.qpet.qp-off{visibility:hidden}\n.qp-gr{position:absolute;left:4%;right:4%;bottom:0;height:22%;border-radius:50%;background:var(--qp-g,var(--surface-2));box-shadow:inset 0 -4px 0 var(--qp-g2,var(--line))}\n.qp-pet{position:absolute;left:0;right:0;bottom:7%;height:86%;display:block}\n.qp-pet .petwrap,.qp-pet .pet-svg{display:block;width:100%;height:100%;margin:0}\n.qpet .pg-fig,.qpet .pg-shadow,.qpet .pg-eyes,.qpet .pg-tail{animation:none}\n@media (orientation:portrait){.qs .qarea>.qpet{--qp:clamp(56px,10vh,96px)}}\n@media (max-width:480px){.qs .qarea>.qpet{--qp:64px;left:var(--s-2);bottom:var(--s-1)}.qs .qarea>.qpet.qp-r{left:auto;right:var(--s-2)}}\n/* LEARN-2 (part hints): heart words in sound boxes, one joined row of boxes; the heart over the part to learn by heart */\n.choices.hwb{display:flex;justify-content:center;align-items:stretch;gap:0;flex-wrap:nowrap;max-width:560px}\n.choices.hwb .ch{flex:0 1 auto;min-width:68px;min-height:96px;padding:26px 12px 10px;font-size:clamp(34px,6vh,48px);border-radius:0;margin-left:-3px}\n.choices.hwb .ch:first-child{margin-left:0;border-radius:var(--r-card) 0 0 var(--r-card)}\n.choices.hwb .ch:last-child{border-radius:0 var(--r-card) var(--r-card) 0}\n.choices.hwb .ch:only-child{border-radius:var(--r-card)}\n.hw-ht{position:absolute;top:4px;left:50%;transform:translateX(-50%);color:var(--danger);line-height:0}\n.hw-ht .ic{fill:currentColor}\n/* Discover: a small bar graph above the question (html, fixed sizes: the prompt fit does not shrink it) */\n.bpic.lw2c{display:flex;flex-direction:column;align-items:center}\n.bpic.lw2c .sub{margin:0 0 4px}\n.lw2g{display:flex;justify-content:center}\n.lw2b{display:flex;flex-direction:column;align-items:center;width:clamp(72px,20vw,88px)}\n.lw2p{height:clamp(60px,8vh,96px);width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-top:24px;\n  box-sizing:content-box;border-bottom:3px solid var(--ink-2)}\n.lw2p b{font-size:18px;line-height:22px;color:var(--ink)}\n.lw2p i{display:block;flex-shrink:0;width:60%;background:var(--math);border:2px solid var(--math-shade);border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box}\n.lw2b span{font-size:16px;font-weight:700;line-height:20px;color:var(--ink);padding-top:4px;white-space:nowrap}\n/* PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Pre-K (.pkm) or K (.kkm) round or lesson screen (39y-prek.js).\n   No Check (a build on a model is judged on its own), the ten frame's cells take the taps (no +/-), main targets 96 px. */\n.pkm #mcheck,.kkm #mcheck{display:none}\n.pkm .mm-frame .mmc,.kkm .mm-frame .mmc{display:none}\n.pkm .mm-frame .mmv .viz,.kkm .mm-frame .mmv .viz{width:min(100%,560px);max-width:100%;height:auto}\n.pkm .choices .ch{min-height:96px;min-width:96px}\n.kkm .choices .ch,:is(.pkm,.kkm) .choices.bpass .choice.ch,:is(.pkm,.kkm) .choices.pics.dlg .choice.ch{min-height:96px;min-width:96px} /* POLISH: K's answer buttons too (were 48-79 px high), and the story answers */\n.pkm .tiles .lt{min-width:96px;min-height:96px;font-size:var(--fs-6,44px)}\n.pkm .ls5-clapb,.kkm .ls5-clapb{min-height:96px;min-width:160px}\n.pkm .ls5-cbs .mmb,.kkm .ls5-cbs .mmb{min-height:96px;min-width:96px}.pkm .mmb.ls5-clapb,.kkm .mmb.ls5-clapb{min-width:160px} /* PREK-FIX: over 52q-teach5r.css when teachrd loads after hints */\n.qs.pkm .btn.pkspk,.qs.kkm .btn.pkspk,.ls-play .btn.pkhear{width:96px;height:96px;min-width:96px;min-height:96px;padding:0;border-radius:50%}\n.qs.pkm .btn.pkspk .ic,.qs.kkm .btn.pkspk .ic,.ls-play .btn.pkhear .ic{width:52px;height:52px}\n/* PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): a ten frame whose squares are under 96 px (pkFrame, 39y-prek.js) is a picture;\n   its two buttons, 96 px, put in and take away */\n.pkm .mm-frame.pkbig .mmc,.kkm .mm-frame.pkbig .mmc{display:flex;justify-content:center;gap:var(--s-4)}\n.pkbig .mmc .mmb{min-width:96px;min-height:96px}\n.pkbig .mmc .mmb .ic{width:44px;height:44px}\n.pkbig .mmv.mm-notap{cursor:default}\n.mmv.mm-notap [data-c]{pointer-events:none}\n/* PREK-NEW (39z-pkx.js, part hints): the Feelings and Little Scientist scenes and picture choices. A tap adds .go to the scene and the\n   true result shows: transform and opacity only; reduced motion and html.calm end them at once (20-base.css). */\n.pkx-sc{display:block;width:min(100%,440px);height:auto;max-height:42vh;margin:0 auto;border-radius:var(--r-btn);overflow:hidden}\n.pkx-sc .pkx-b,.pkx-sc .pkx-h,.pkx-sc .pkx-st{opacity:0;transition:opacity .6s var(--ease)}\n.pkx-sc.go .pkx-b,.pkx-sc.go .pkx-h,.pkx-sc.go .pkx-st{opacity:1}\n.pkx-sc .pkx-a{transition:opacity .6s var(--ease)}\n.pkx-sc.go .pkx-a{opacity:0}\n.pkx-sc .pkx-st{transform:translateY(8px);transition:opacity .8s var(--ease) .3s,transform 1.2s var(--ease) .3s}\n.pkx-sc.go .pkx-st{transform:none}\n.pkx-sc .pkx-ob{transition:transform 1.1s var(--ease)}\n.pkx-sc.go .pkx-ob{transform:translateY(var(--dy))}\n.pkx-sc .pkx-th{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.2s var(--ease)}\n.pkx-sc.go .pkx-th{transform:scaleY(var(--th))}\n.pkx-sc .pkx-gr{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s var(--ease)}\n.pkx-sc.go .pkx-gr{transform:scale(1.16)}\n.pkx-sc .pkx-dim{transition:opacity .9s var(--ease)}\n.pkx-sc.go .pkx-dim{opacity:.45}\n.pkx-sc .pkx-bm{transform-box:view-box;transform-origin:120px 52px;transition:transform 1.1s var(--ease)}\n.pkx-sc.go .pkx-bm{transform:rotate(var(--rot))}\n.pkx-sc .pkx-pl,.pkx-sc .pkx-pr{transition:transform 1.1s var(--ease)}\n.pkx-sc.go .pkx-pl,.pkx-sc.go .pkx-pr{transform:translate(var(--dx,0px),var(--d))}\n.choices.pkx-ch .choice.ch{min-width:120px;min-height:96px}\n.choices.pkx-ch .pkx-pic{display:block;width:1.9em;height:auto;max-width:100%;max-height:19vh}\n.choices.pkx-ch .pkx-mini{width:2.7em}\n.pkx-hint .pkx-pic{display:block;width:96px;height:auto;margin:0 auto}\n.pkx-hint .pkx-mini{width:150px}\n.qs .choices.pics.pkx-ch{width:min(100%,600px)}\n.qs .choices.pics.pkx-ch{grid-template-columns:repeat(2,minmax(0,1fr))}\n/* POLISH (owner decision 2026-12-08: PREK-NEW on phones): the two kind-or-fair pictures were 152 px wide at 380 x 780; on a phone they\n   take the row's whole width (into the gutters), with a thin edge, rounded like their buttons: 177 px */\n@media (max-width:480px){\n  .qs .choices.pics.pkx-ch:has(.pkx-mini){gap:6px;width:calc(100% + 20px);max-width:none;margin-inline:-10px}\n  .qs .choices.pics.pkx-ch .choice.ch:has(.pkx-mini){padding:2px}\n  .choices.pkx-ch .pkx-mini{width:100%;max-height:none;border-radius:calc(var(--r-btn) - 2px)}\n}\n/* SENT-W (part hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */\n.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;\n  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}\n.sw-src p{margin:0}\n/* v224: a long joined part (\"she gave a great speech to the whole school.\") wraps inside a 380 px screen instead of running off both\n   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */\n.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}\n.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- HINT-01: a hint for each common mistake, in every Practice question (part hints since v182: loaded when a Practice round starts) ----------
    docs/ROADMAP.md 10d (owner decisions 2026-11-18). For a Practice question the app works out what each known mistake would answer
    (forgot to carry, wrote 15 in the ones place, added instead of took away, read "cat" as "cap", la for el ...). When the child's
@@ -1572,6 +1572,8 @@ function pkRQ(q, gr) {
     for (const k in keep) if (keep[k] != null) q[k] = keep[k];
   }
   if (gr < 0) pkCap(q);
+  // POLISH: emoji pictures as drawings (46q-pkpic.js, part prekh)
+  if (typeof pkPics == 'function') pkPics(q); else if (typeof partLoad == 'function') partLoad('prekh').catch(() => {});
   q.pkx = 1;
   return q;
 }
@@ -1584,7 +1586,7 @@ function pkWire(el, gr, again) {
   // a picture choice with no name gets its value's word when it is one ("circle"); a screen reader had nothing to read
   const q = typeof G != 'undefined' && G && G.q;
   if (q && q.choices && el.matches('.qs:not(.ls-play)')) el.querySelectorAll('.ch').forEach(b => { const c = q.choices[+b.dataset.i];
-    if (c && !b.getAttribute('aria-label') && !b.textContent.trim() && /^\p{L}[\p{L} ]+$/u.test(c.al || c.v)) b.setAttribute('aria-label', c.al || c.v); });
+    if (c && !b.getAttribute('aria-label') && !b.textContent.trim() && /^\p{L}[\p{L} /]+$/u.test(c.al || c.v)) b.setAttribute('aria-label', c.al || c.v); }); // POLISH: "enfermo / enferma" too (its emoji was its name)
   // Undo and the take-back buttons say their names on touch: the kid buttons of 14-ui.js (PREK-FIX: was a local helper here)
   for (const b of el.querySelectorAll('#undo,.mmb[data-d="-1"]')) if (UI.kidOn()) b.dataset.kid = b.getAttribute('aria-label') || b.textContent.trim();
   pkIdle(el, again);
@@ -1657,6 +1659,8 @@ function pkItemQ(q, gr) {
   if (!q || q.pkx) return q;
   if (q.kind == 'num' && pkOk(q)) Object.assign(q, pkNum(q));
   if (gr < 0) pkCap(q);
+  // POLISH: emoji pictures as drawings (46q-pkpic.js, part prekh)
+  if (typeof pkPics == 'function') pkPics(q); else if (typeof partLoad == 'function') partLoad('prekh').catch(() => {});
   q.pkx = 1;
   return q;
 }
@@ -1962,10 +1966,12 @@ function pkxAliveQ() {
 // heavier or lighter: a balance with one thing on each pan; go: the heavy side goes down
 function pkxHeavyQ() {
   const [h, l] = pick(PKX_HEAVY), hv = coin(), L = coin(), lt = L ? h : l, rt = L ? l : h, down = L ? 1 : -1;
-  const pan = (n, x, c) => `<g class="${c}" style="--d:${(c == 'pkx-pl' ? down : -down) * 16}px"><path fill="none" stroke="var(--a-e2)" stroke-width="2" d="M${x} 52L${x - 30} 96M${x} 52L${x + 30} 96"/>` +
+  // POLISH (owner decision 2026-12-08: PREK-NEW balance): a pan hangs from its point on the beam and goes where that point goes when the
+  // beam turns about (120, 52) (it moved straight down 16 px, so its strings left the beam a little); the beam turns by a, in degrees
+  const a = down * -12, pan = (n, x, c) => `<g class="${c}" style="--dx:${((x - 120) * (Math.cos(a * Math.PI / 180) - 1)).toFixed(2)}px;--d:${((x - 120) * Math.sin(a * Math.PI / 180)).toFixed(2)}px"><path fill="none" stroke="var(--a-e2)" stroke-width="2" d="M${x} 52L${x - 30} 96M${x} 52L${x + 30} 96"/>` +
     `<path fill="var(--a-e)" d="M${x - 36} 96H${x + 36}Q${x + 30} 108 ${x} 108Q${x - 30} 108 ${x - 36} 96Z"/>${pkxP(n, x, 72, 48)}</g>`;
   const body = '<path fill="var(--a-n2)" d="M112 134L120 60L128 134Z"/><rect x="88" y="130" width="64" height="8" rx="4" fill="var(--a-n)"/>' +
-    `<g class="pkx-bm" style="--rot:${down * -12}deg"><rect x="44" y="48" width="152" height="8" rx="4" fill="var(--a-n)"/></g><circle cx="120" cy="52" r="6" fill="var(--a-y2)"/>` +
+    `<g class="pkx-bm" style="--rot:${a}deg"><rect x="44" y="48" width="152" height="8" rx="4" fill="var(--a-n)"/></g><circle cx="120" cy="52" r="6" fill="var(--a-y2)"/>` +
     pan(lt, 50, 'pkx-pl') + pan(rt, 190, 'pkx-pr');
   const want = hv ? h : l, ask = hv ? PKXW.heavyAsk : PKXW.lightAsk, after = hv ? PKXW.heavier(pkxTh(h)) : PKXW.lighter(pkxTh(l));
   const ch = shuffle([{v: h, l: pkxPic(h), h: true, al: pkxTh(h)}, {v: l, l: pkxPic(l), h: true, al: pkxTh(l)}]);
@@ -2477,10 +2483,27 @@ function swDiff(a, b) {
   return d.length == 1 ? d[0] : -1;
 }
 const swMarkable = it => SW_MARK.includes(it[3]) && swDiff(it[1], it[2]) >= 0 && it[1].split(' ').length <= 14 && it[1].length <= 90;
-// a third choice that is wrong for an easy reason: no end mark, or a small first letter (never the same as the wrong one)
+// a third choice that is wrong for an easy reason: no end mark, or a small first letter (never the same as the wrong one).
+// POLISH (owner decision 2026-12-08: SENT-W why lines): [sentence, its why, its hint]: the why and the hint shown under it tell this
+// sentence's own mistake (was the item's hint under it: "he has a red kite." said "starts with a small letter" over the hint about
+// who does the action; "i have a dog." said "a small letter" where the mistake is the word I). Only words SWW already has.
 function swFixThird(it) {
-  const [, wrong, right] = it, c = [[right.replace(/[.?!]$/, ''), SWW.noEnd], [swLow(right), SWW.noCap]].filter(x => x[0] !== wrong && x[0] !== right);
+  const [, wrong, right, kd] = it, I = /^I\b/.test(right), end = /^end/.test(kd);
+  const c = [[right.replace(/[.?!]$/, ''), SWW.noEnd, SWW.fHint[end ? kd : 'endp']], [swLow(right), I ? SWW.fWhy.I : SWW.noCap, SWW.fHint[I ? 'I' : 'cap']]]
+    .filter(x => x[0] !== wrong && x[0] !== right);
   return c.length ? pick(c) : null;
+}
+// the hint under a why line: a third choice's own (q.swHint {value: hint}), for the round's first miss on that choice (G.why, 49b-kinds2.js)
+if (typeof hintHTML == 'function' && !hintHTML.sw) {
+  const h0 = hintHTML;
+  hintHTML = q => {
+    const w = typeof G != 'undefined' && G && G.why, k = q && q.swHint && w && w.q === q && q.why && Object.keys(q.why).find(x => q.why[x] === w.s);
+    if (!k || !q.swHint[k]) return h0(q);
+    const keep = q.hint;
+    q.hint = {k: 'text', s: q.swHint[k]};
+    try { return h0(q); } finally { q.hint = keep; }
+  };
+  hintHTML.sw = 1;
 }
 function swF(it, g) {
   const [, wrong, right, kd] = it, r = rnd(), lab = wrong.replace(/[.?!]$/, ''), hint = {k: 'text', s: SWW.fHint[kd]};
@@ -2498,6 +2521,7 @@ function swF(it, g) {
   if (third) why[third[0]] = third[1];
   const q = {kind: 'choice', cls: 'wide', html: swSub(SWW.fPick), say: SWW.fPick, choices: shuffle([right, wrong, ...(third ? [third[0]] : [])]).map(x => ({v: x, l: x})),
     ans: right, hint, after: `${right} ${SWW.fWhy[kd]}`, label: swLab('fix pick', lab)};
+  if (third && third[2] !== hint.s) q.swHint = {[third[0]]: third[2]};
   return swWhy(q, why);
 }
 
@@ -3566,7 +3590,7 @@ lw2On(); // last line: adds the passages and items when LEARN_W2 is on (in tools
 // are not there yet and this does nothing; a check calls lw2On)
 /* SENT-W: the Sentence Workshop bank (part hints; read only by 39z-sentw.js, and only with SENT_W1 on). Original sentences, grades 2 to 6.
    Field notes are at the top of 39z-sentw.js; tools/sentw-check.js checks every item (one accepted answer, the tiles make it, no
-   repeats, grades, counts: at least 40 per type for 2nd grade and 20 per type for each of grades 3 to 6, so 40 per band). */
+   repeats, grades, counts: at least 40 per type for each grade 2 to 6). */
 const SWD = {
   // combine: [grade, sentence 1, sentence 2, 'tile|tile|tile' (the joined sentence; one tile is the joining word), wrong joining word]
   c: [
@@ -3691,6 +3715,87 @@ const SWD = {
     [6, 'The book was long.', 'I could not stop reading it.', 'Although|the book was long,|I could not stop reading it.', 'Because'],
     [6, 'The store ran out of paper.', 'We used the backs of old posters.', 'Since|the store ran out of paper,|we used the backs of old posters.', 'Although'],
     [6, 'The volunteers cleaned the beach.', 'They sorted the trash for recycling.', 'The volunteers cleaned the beach|and|sorted the trash for recycling.', 'because'],
+    // MORE-ITEMS (2026-12-08): 20 more per grade for grades 3 to 6 (appended, so the old items keep their places)
+    [3, 'The sky got dark.', 'We hurried home.', 'The sky got dark,|so|we hurried home.', 'but'],
+    [3, 'Nora wanted to play outside.', 'Her homework was not done.', 'Nora wanted to play outside,|but|her homework was not done.', 'so'],
+    [3, 'Frogs can swim.', 'Frogs can hop on land.', 'Frogs can swim|and|hop on land.', 'because'],
+    [3, 'The class cheered.', 'Our teacher brought a pet rabbit.', 'The class cheered|because|our teacher brought a pet rabbit.', 'so'],
+    [3, 'You can read a book.', 'You can work on a puzzle.', 'You can read a book|or|work on a puzzle.', 'because'],
+    [3, 'The batter swung hard.', 'She missed the ball.', 'The batter swung hard,|but|she missed the ball.', 'so'],
+    [3, 'The milk smelled sour.', 'We poured it out.', 'The milk smelled sour,|so|we poured it out.', 'but'],
+    [3, 'Diego wore sunscreen.', 'The sun was very strong.', 'Diego wore sunscreen|because|the sun was very strong.', 'so'],
+    [3, 'We brushed our teeth.', 'Then we went to bed.', 'We brushed our teeth|before|we went to bed.', 'after'],
+    [3, 'The whistle blew.', 'The players ran onto the field.', 'When|the whistle blew,|the players ran onto the field.', 'Unless'],
+    [3, 'Grandpa fixed the fence.', 'Grandpa painted the shed.', 'Grandpa fixed the fence|and|painted the shed.', 'because'],
+    [3, 'The ice was thin.', 'Nobody skated on the pond.', 'The ice was thin,|so|nobody skated on the pond.', 'but'],
+    [3, 'Spiders have eight legs.', 'Insects have six legs.', 'Spiders have eight legs,|but|insects have six legs.', 'so'],
+    [3, 'The cat hid under the porch.', 'It was afraid of the thunder.', 'The cat hid under the porch|because|it was afraid of the thunder.', 'so'],
+    [3, 'Should we walk to school?', 'Should we ride the bus?', 'Should we walk to school|or|ride the bus?', 'because'],
+    [3, 'We ate our snack.', 'Then we read a story.', 'After|we ate our snack,|we read a story.', 'Before'],
+    [3, 'Hana lost her front tooth.', 'She smiled in every picture.', 'Hana lost her front tooth,|but|she smiled in every picture.', 'so'],
+    [3, 'The garden needed water.', 'We turned on the hose.', 'The garden needed water,|so|we turned on the hose.', 'but'],
+    [3, 'Our team ran fast.', 'Our team passed well.', 'Our team ran fast|and|passed well.', 'because'],
+    [3, 'The bus was late.', 'It had a flat tire.', 'The bus was late|because|it had a flat tire.', 'so'],
+    [4, 'The music started.', 'Everyone began to dance.', 'When|the music started,|everyone began to dance.', 'Unless'],
+    [4, 'The goalie was tall.', 'She could not stop the last shot.', 'Although|the goalie was tall,|she could not stop the last shot.', 'Because'],
+    [4, 'Mom read the newspaper.', 'I fed the fish.', 'While|Mom read the newspaper,|I fed the fish.', 'Unless'],
+    [4, 'We stayed at the beach.', 'The sun went down.', 'We stayed at the beach|until|the sun went down.', 'because'],
+    [4, 'Owen loves animals.', 'He wants to be a vet.', 'Owen loves animals,|so|he wants to be a vet.', 'but'],
+    [4, 'The pool was crowded.', 'We found a spot in the shade.', 'The pool was crowded,|but|we found a spot in the shade.', 'so'],
+    [4, 'It was the last day of school.', 'The class had a picnic.', 'Since|it was the last day of school,|the class had a picnic.', 'Although'],
+    [4, 'Cactus plants store water.', 'They can live in dry places.', 'Cactus plants store water,|so|they can live in dry places.', 'but'],
+    [4, 'The fans waved flags.', 'The players walked onto the court.', 'The fans waved flags|while|the players walked onto the court.', 'unless'],
+    [4, 'We can take the stairs.', 'We can wait for the elevator.', 'We can take the stairs|or|wait for the elevator.', 'because'],
+    [4, 'The moon looks bright.', 'It reflects light from the sun.', 'The moon looks bright|because|it reflects light from the sun.', 'so'],
+    [4, 'Zara finished her book report.', 'Then she helped her brother.', 'After|Zara finished her book report,|she helped her brother.', 'Before'],
+    [4, 'The rain was heavy.', 'The soccer game went on.', 'Although|the rain was heavy,|the soccer game went on.', 'Because'],
+    [4, 'Keep the lid on the pot.', 'The water boils.', 'Keep the lid on the pot|until|the water boils.', 'because'],
+    [4, 'The dog dug a hole.', 'It buried its bone.', 'The dog dug a hole|and|buried its bone.', 'because'],
+    [4, 'The bakery smelled wonderful.', 'We stopped to buy muffins.', 'The bakery smelled wonderful,|so|we stopped to buy muffins.', 'but'],
+    [4, 'Ruby was tired.', 'She finished the long hike.', 'Although|Ruby was tired,|she finished the long hike.', 'Because'],
+    [4, 'My little sister napped.', 'I built a tower of blocks.', 'While|my little sister napped,|I built a tower of blocks.', 'Unless'],
+    [4, 'The roads were covered in snow.', 'School started two hours late.', 'Since|the roads were covered in snow,|school started two hours late.', 'Although'],
+    [4, 'The lifeguard blew her whistle.', 'A swimmer went too far out.', 'The lifeguard blew her whistle|because|a swimmer went too far out.', 'so'],
+    [5, 'The storm knocked out the power.', 'We played board games by candlelight.', 'After|the storm knocked out the power,|we played board games by candlelight.', 'Before'],
+    [5, 'The trail was marked clearly.', 'The hikers never got lost.', 'Because|the trail was marked clearly,|the hikers never got lost.', 'Although'],
+    [5, 'Felix had a cold.', 'He still sang in the concert.', 'Although|Felix had a cold,|he still sang in the concert.', 'Because'],
+    [5, 'The tide comes in.', 'The beach gets much smaller.', 'When|the tide comes in,|the beach gets much smaller.', 'Unless'],
+    [5, 'The students worked quietly.', 'The principal visited the room.', 'The students worked quietly|while|the principal visited the room.', 'unless'],
+    [5, 'Everyone is in a seat.', 'The bus cannot leave.', 'The bus cannot leave|unless|everyone is in a seat.', 'because'],
+    [5, 'Whales are mammals.', 'They must come up for air.', 'Whales are mammals,|so|they must come up for air.', 'but'],
+    [5, 'The bread had cooled.', 'Dad sliced it for sandwiches.', 'After|the bread had cooled,|Dad sliced it for sandwiches.', 'Before'],
+    [5, 'The penguin cannot fly.', 'It is an excellent swimmer.', 'Although|the penguin cannot fly,|it is an excellent swimmer.', 'Because'],
+    [5, 'Our class wrote to the mayor.', 'The city fixed the crosswalk.', 'After|our class wrote to the mayor,|the city fixed the crosswalk.', 'Before'],
+    [5, 'The soil was dry.', 'The seeds did not sprout.', 'Since|the soil was dry,|the seeds did not sprout.', 'Although'],
+    [5, 'Wait by the gate.', 'Your group leader arrives.', 'Wait by the gate|until|your group leader arrives.', 'because'],
+    [5, 'Carla studied the map.', 'Her brother packed the snacks.', 'Carla studied the map|while|her brother packed the snacks.', 'unless'],
+    [5, 'The puppy was small.', 'It pulled hard on the leash.', 'Although|the puppy was small,|it pulled hard on the leash.', 'Because'],
+    [5, 'The lights dimmed.', 'The audience grew quiet.', 'When|the lights dimmed,|the audience grew quiet.', 'Unless'],
+    [5, 'Earth spins on its axis.', 'We have day and night.', 'Earth spins on its axis,|so|we have day and night.', 'but'],
+    [5, 'We could paint the fence.', 'We could plant a hedge.', 'We could paint the fence|or|plant a hedge.', 'because'],
+    [5, 'The test was long.', 'Lucas finished it on time.', 'The test was long,|but|Lucas finished it on time.', 'so'],
+    [5, 'The volcano is quiet now.', 'Scientists still watch it closely.', 'Although|the volcano is quiet now,|scientists still watch it closely.', 'Because'],
+    [5, 'The baby birds chirped.', 'Their mother brought worms.', 'The baby birds chirped|when|their mother brought worms.', 'unless'],
+    [6, 'The rover landed safely.', 'Scientists cheered in the control room.', 'When|the rover landed safely,|scientists cheered in the control room.', 'Unless'],
+    [6, 'The novel had a slow start.', 'Its ending was thrilling.', 'Although|the novel had a slow start,|its ending was thrilling.', 'Because'],
+    [6, 'Plants release oxygen.', 'Forests are important for clean air.', 'Plants release oxygen,|so|forests are important for clean air.', 'but'],
+    [6, 'The architect sketched the design.', 'Her partner built a model.', 'While|the architect sketched the design,|her partner built a model.', 'Unless'],
+    [6, 'Bake the bread.', 'The crust turns golden brown.', 'Bake the bread|until|the crust turns golden brown.', 'because'],
+    [6, 'We leave by noon.', 'We will reach the coast before dark.', 'If|we leave by noon,|we will reach the coast before dark.', 'Although'],
+    [6, 'The bridge was being repaired.', 'Drivers used the ferry.', 'Since|the bridge was being repaired,|drivers used the ferry.', 'Although'],
+    [6, 'The moon has no wind.', 'Footprints there can last a very long time.', 'The moon has no wind,|so|footprints there can last a very long time.', 'but'],
+    [6, 'The chess match lasted three hours.', 'Neither player looked tired.', 'Although|the chess match lasted three hours,|neither player looked tired.', 'Because'],
+    [6, 'The mayor finished her speech.', 'Then the crowd asked questions.', 'After|the mayor finished her speech,|the crowd asked questions.', 'Before'],
+    [6, 'The class compared two articles.', 'They wrote about the differences.', 'The class compared two articles|and|wrote about the differences.', 'because'],
+    [6, 'Salt lowers the freezing point of water.', 'Trucks spread it on icy roads.', 'Trucks spread salt on icy roads|because|it lowers the freezing point of water.', 'so'],
+    [6, 'The power returned.', 'The refrigerator hummed again.', 'When|the power returned,|the refrigerator hummed again.', 'Unless'],
+    [6, 'The team trailed at halftime.', 'It rallied to win the game.', 'Although|the team trailed at halftime,|it rallied to win the game.', 'Because'],
+    [6, 'You can present your project alone.', 'You can work with a partner.', 'You can present your project alone|or|work with a partner.', 'because'],
+    [6, 'The scientist repeated the test.', 'She wanted to be sure of the results.', 'The scientist repeated the test|because|she wanted to be sure of the results.', 'so'],
+    [6, 'The coastline is rocky.', 'Ships need a lighthouse to guide them.', 'Because|the coastline is rocky,|ships need a lighthouse to guide them.', 'Although'],
+    [6, 'Keep practicing the scales.', 'Your fingers move smoothly.', 'Keep practicing the scales|until|your fingers move smoothly.', 'because'],
+    [6, 'The students finished their survey.', 'Then they made a graph of the results.', 'After|the students finished their survey,|they made a graph of the results.', 'Before'],
+    [6, 'The storm passed.', 'The sky turned a deep orange.', 'After|the storm passed,|the sky turned a deep orange.', 'Before'],
   ],
   // expand: [grade, template]; [kind:words] is a detail (adj what kind, where, when, how, why); the sentence without them is the bare one
   e: [
@@ -3817,6 +3922,87 @@ const SWD = {
     [6, '[when:Each spring,] [adj:migrating] butterflies rest [where:in our school garden].'],
     [6, 'The scientists sealed the samples [where:in airtight jars] [why:so they would not spoil].'],
     [6, 'The [adj:patient] tutor explained the problem [how:in three simple steps].'],
+    // MORE-ITEMS (2026-12-08): 20 more per grade for grades 3 to 6
+    [3, '[when:On Monday,] the [adj:excited] class visited the farm.'],
+    [3, 'The [adj:playful] otters slid [where:down the muddy bank].'],
+    [3, 'Mom read us a story [when:before bed] [how:in a soft voice].'],
+    [3, 'The [adj:shiny] beetle crawled [where:along the log].'],
+    [3, 'Our dog wags its tail [how:happily] [when:after school].'],
+    [3, '[when:In the spring,] [adj:tiny] buds grow [where:on the branches].'],
+    [3, 'Carlos kicked the ball [how:hard] [where:into the net].'],
+    [3, 'The [adj:sleepy] bear crawled [where:into its den] [when:in the fall].'],
+    [3, 'We ate [adj:juicy] watermelon [where:on the porch].'],
+    [3, 'The kids laughed [how:loudly] [why:because the puppy did a flip].'],
+    [3, 'Grandma waters her plants [when:every morning] [why:so they stay healthy].'],
+    [3, 'The [adj:brave] lifeguard swam [how:quickly] [where:toward the swimmer].'],
+    [3, '[when:After the game,] our team shared [adj:cold] oranges.'],
+    [3, 'The chipmunk stored seeds [where:under the leaves] [why:to eat in the winter].'],
+    [3, 'The [adj:fuzzy] bumblebees hummed [where:around the flowers].'],
+    [3, 'Ella painted a picture [how:carefully] [when:on a rainy day].'],
+    [3, 'The [adj:noisy] geese flew [where:over the lake].'],
+    [3, 'Dad fixed my bike [how:with a wrench] [when:on Sunday].'],
+    [3, 'The children whispered [how:softly] [where:in the library].'],
+    [3, 'A [adj:gentle] breeze blew [when:all day].'],
+    [4, '[when:Every Saturday,] my [adj:older] sister volunteers [where:at the animal shelter].'],
+    [4, 'The [adj:curious] students examined the leaves [how:with hand lenses].'],
+    [4, 'The [adj:speedy] cheetah chased the gazelle [where:across the plain].'],
+    [4, 'Our class wrote letters [why:to thank the firefighters] [when:after their visit].'],
+    [4, 'The [adj:tired] puppy curled up [where:beside the fireplace].'],
+    [4, 'Ava decorated the cake [how:with tiny flowers] [why:to surprise her mom].'],
+    [4, '[when:During recess,] we played tag [where:on the blacktop].'],
+    [4, 'The river rushed [how:loudly] [where:over the rocks] [when:after the storm].'],
+    [4, 'The [adj:wise] owl watched the field [when:all night].'],
+    [4, 'Jordan practiced his lines [how:again and again] [why:so he would remember them].'],
+    [4, 'The [adj:thirsty] elephants drank [where:at the water hole].'],
+    [4, 'The workers repaired the road [when:in one week] [how:with big machines].'],
+    [4, '[when:Each morning,] the [adj:hungry] birds searched [where:in the grass].'],
+    [4, 'The [adj:patient] teacher explained fractions [how:with paper strips].'],
+    [4, 'Maya walked her dog [where:around the block] [when:before dinner].'],
+    [4, 'The [adj:gigantic] waves splashed [where:onto the beach].'],
+    [4, 'Our family watched the fireworks [where:from the hill] [when:after sunset].'],
+    [4, 'The scientist measured the plant [how:carefully] [why:to see how much it grew].'],
+    [4, 'The [adj:cheerful] mail carrier whistled [where:down the sidewalk].'],
+    [4, 'The kittens napped [where:in a sunny window] [when:after lunch].'],
+    [5, '[when:As the storm approached,] the [adj:cautious] sailors lowered the sails.'],
+    [5, 'The [adj:skilled] potter shaped the clay [how:with steady hands].'],
+    [5, 'The volunteers planted seedlings [where:along the riverbank] [why:to prevent erosion].'],
+    [5, 'The [adj:exhausted] marathon runners rested [where:under a shady tree].'],
+    [5, '[when:Throughout the summer,] the [adj:diligent] ants gathered food.'],
+    [5, 'The librarian sorted the returned books [how:quickly and neatly] [when:before the library opened].'],
+    [5, 'The [adj:majestic] eagle perched [where:on a high branch] [when:at sunrise].'],
+    [5, 'Our neighbor shoveled our sidewalk [why:because we were away] [when:after the blizzard].'],
+    [5, 'The [adj:nervous] student read her poem [how:in a clear voice].'],
+    [5, 'The scientists studied the coral [where:below the waves] [how:with underwater cameras].'],
+    [5, '[when:After a long winter,] the [adj:hungry] deer searched for grass.'],
+    [5, 'The orchestra rehearsed [where:in the auditorium] [why:to prepare for the concert].'],
+    [5, 'The [adj:observant] hiker spotted a deer [where:between the trees].'],
+    [5, 'The class tested the water [how:using test strips] [why:to see if it was clean].'],
+    [5, 'The [adj:steady] rain fell [where:across the valley] [when:for three days].'],
+    [5, 'The chef tasted the sauce [how:thoughtfully] [when:before serving it].'],
+    [5, 'The [adj:dedicated] coach helped each player [how:patiently] [when:after practice].'],
+    [5, '[when:Every winter,] [adj:hungry] birds visit the feeder [where:outside our kitchen].'],
+    [5, 'The students designed a garden [where:behind the gym] [why:so the school could grow vegetables].'],
+    [5, 'The [adj:tiny] hummingbird hovered [where:near the feeder] [how:with rapid wingbeats].'],
+    [6, '[when:After weeks of research,] the [adj:determined] students presented their solution.'],
+    [6, 'The [adj:experienced] pilot landed the plane [how:smoothly] [where:on the narrow runway].'],
+    [6, 'The engineers reinforced the bridge [how:with steel cables] [why:so it could hold heavier trucks].'],
+    [6, 'The [adj:persistent] woodpecker tapped [where:on the old oak] [when:every morning].'],
+    [6, '[when:During the drought,] the [adj:thirsty] crops wilted [where:in the fields].'],
+    [6, 'The historian examined the letters [how:with gloved hands] [why:to protect the fragile paper].'],
+    [6, 'The [adj:vibrant] mural covered the wall [where:beside the library].'],
+    [6, 'The council debated the proposal [how:respectfully] [when:throughout the evening].'],
+    [6, 'The [adj:diligent] student revised her essay [how:carefully] [when:before the deadline].'],
+    [6, 'The researchers released the tagged turtles [where:into the ocean] [why:to study their migration].'],
+    [6, '[when:Before dawn broke,] the [adj:eager] photographers set up their cameras.'],
+    [6, 'The [adj:gusty] wind scattered the leaves [where:across the courtyard].'],
+    [6, 'The volunteers restored the trail [how:by hand] [why:so hikers could use it safely].'],
+    [6, 'The [adj:reluctant] cat stepped [where:into the carrier] [how:slowly].'],
+    [6, 'The astronomers observed the comet [how:with a powerful telescope] [when:last night].'],
+    [6, 'The [adj:weathered] sailor told stories [where:on the dock] [when:each evening].'],
+    [6, 'The town installed solar panels [where:on the library roof] [why:to save energy].'],
+    [6, '[when:During the spelling bee,] the [adj:calm] speller answered [how:without hesitation].'],
+    [6, 'The [adj:winding] creek trickled [where:through the valley].'],
+    [6, 'The [adj:tireless] beavers stacked branches [where:in the stream] [when:all week].'],
   ],
   // fix: [grade, sentence with one mistake, the same sentence fixed, mistake]
   f: [
@@ -3943,6 +4129,87 @@ const SWD = {
     [6, 'If you heat ice it melts into water.', 'If you heat ice, it melts into water.', 'comma'],
     [6, 'The class reads the novel last month and wrote reports.', 'The class read the novel last month and wrote reports.', 'tense'],
     [6, 'I visited Chicago Illinois and Denver Colorado.', 'I visited Chicago, Illinois, and Denver, Colorado.', 'comma'],
+    // MORE-ITEMS (2026-12-08): 20 more per grade for grades 3 to 6
+    [3, 'I wanted pizza but we had soup.', 'I wanted pizza, but we had soup.', 'comma'],
+    [3, 'The mail came, the dog barked.', 'The mail came, so the dog barked.', 'splice'],
+    [3, 'Because the bus was late.', 'We missed the start of the show because the bus was late.', 'frag'],
+    [3, 'My friends and i rode bikes.', 'My friends and I rode bikes.', 'I'],
+    [3, 'Yesterday Pablo plants a sunflower.', 'Yesterday Pablo planted a sunflower.', 'tense'],
+    [3, 'The birds in the tree sings every morning.', 'The birds in the tree sing every morning.', 'sva'],
+    [3, 'My birthday is in october.', 'My birthday is in October.', 'name'],
+    [3, 'What time does the game start.', 'What time does the game start?', 'endq'],
+    [3, 'The sun was hot we sat in the shade.', 'The sun was hot, so we sat in the shade.', 'runon'],
+    [3, 'Hooray, we won the game.', 'Hooray, we won the game!', 'endx'],
+    [3, 'I packed a sandwich an apple and a drink.', 'I packed a sandwich, an apple, and a drink.', 'comma'],
+    [3, 'The kitten was tired, it took a nap.', 'The kitten was tired, so it took a nap.', 'splice'],
+    [3, 'Every morning.', 'Every morning, my dad makes oatmeal.', 'frag'],
+    [3, 'Last week we bake cookies for our neighbors.', 'Last week we baked cookies for our neighbors.', 'tense'],
+    [3, 'My sister play soccer on Saturdays.', 'My sister plays soccer on Saturdays.', 'sva'],
+    [3, 'We swam in lake Erie last summer.', 'We swam in Lake Erie last summer.', 'name'],
+    [3, 'Do you like apples or bananas.', 'Do you like apples or bananas?', 'endq'],
+    [3, 'It started to snow we built a snowman.', 'It started to snow, so we built a snowman.', 'runon'],
+    [3, 'The cookies is still warm.', 'The cookies are still warm.', 'sva'],
+    [3, 'Mom and i made a card for Grandpa.', 'Mom and I made a card for Grandpa.', 'I'],
+    [4, 'We saw lions tigers and bears at the zoo.', 'We saw lions, tigers, and bears at the zoo.', 'comma'],
+    [4, 'I like to swim but my brother likes to run.', 'I like to swim, but my brother likes to run.', 'comma'],
+    [4, 'The girl who won the race are my cousin.', 'The girl who won the race is my cousin.', 'sva'],
+    [4, 'The book, which I borrowed from the library.', 'The book, which I borrowed from the library, is about whales.', 'frag'],
+    [4, 'The wind blew hard, the tent shook.', 'The wind blew hard, and the tent shook.', 'splice'],
+    [4, 'Mia can you hold the door?', 'Mia, can you hold the door?', 'comma'],
+    [4, 'The players who scored a goal gets a sticker.', 'The players who scored a goal get a sticker.', 'sva'],
+    [4, 'I finished my chores and I go to the park.', 'I finished my chores and I went to the park.', 'tense'],
+    [4, 'The snow was deep we wore our tall boots.', 'The snow was deep, so we wore our tall boots.', 'runon'],
+    [4, 'My family drove across the mississippi River.', 'My family drove across the Mississippi River.', 'name'],
+    [4, 'Did you remember to feed the fish.', 'Did you remember to feed the fish?', 'endq'],
+    [4, 'What a beautiful sunset that was.', 'What a beautiful sunset that was!', 'endx'],
+    [4, 'Whenever it snows.', 'Whenever it snows, we build a fort in the yard.', 'frag'],
+    [4, 'The students packed pencils crayons markers and glue.', 'The students packed pencils, crayons, markers, and glue.', 'comma'],
+    [4, 'The movie ended, we clapped.', 'The movie ended, and we clapped.', 'splice'],
+    [4, 'The fox that lives in the woods hunt at night.', 'The fox that lives in the woods hunts at night.', 'sva'],
+    [4, 'Last night the owl hoots in the tree.', 'Last night the owl hooted in the tree.', 'tense'],
+    [4, 'The music was loud I covered my ears.', 'The music was loud, so I covered my ears.', 'runon'],
+    [4, 'The teacher who runs the chess club.', 'The teacher who runs the chess club is very kind.', 'frag'],
+    [4, 'We can have tacos or we can have pasta.', 'We can have tacos, or we can have pasta.', 'comma'],
+    [5, 'When the timer beeped we took the cake out.', 'When the timer beeped, we took the cake out.', 'comma'],
+    [5, 'Meanwhile the other team rested.', 'Meanwhile, the other team rested.', 'comma'],
+    [5, 'First we read the directions.', 'First, we read the directions.', 'comma'],
+    [5, 'The crowd cheers when the band walked onto the stage.', 'The crowd cheered when the band walked onto the stage.', 'tense'],
+    [5, 'Jenna opens the box and found a letter inside.', 'Jenna opened the box and found a letter inside.', 'tense'],
+    [5, 'Since the store was closed.', 'Since the store was closed, we went home.', 'frag'],
+    [5, 'The bag of apples are heavy.', 'The bag of apples is heavy.', 'sva'],
+    [5, 'The bell rang, the students lined up.', 'The bell rang, and the students lined up.', 'splice'],
+    [5, 'The hikers were thirsty they stopped at the spring.', 'The hikers were thirsty, so they stopped at the spring.', 'runon'],
+    [5, 'Unless it rains tomorrow.', 'Unless it rains tomorrow, we will have a picnic.', 'frag'],
+    [5, 'The members of the team is proud.', 'The members of the team are proud.', 'sva'],
+    [5, 'As a result the park stayed clean.', 'As a result, the park stayed clean.', 'comma'],
+    [5, 'The museum was closed for repairs, we visited the zoo.', 'The museum was closed for repairs, so we visited the zoo.', 'splice'],
+    [5, 'Last summer my family travels to the coast and stayed in a cabin.', 'Last summer my family traveled to the coast and stayed in a cabin.', 'tense'],
+    [5, 'Do you know where the atlas is.', 'Do you know where the atlas is?', 'endq'],
+    [5, 'The rain stopped we went outside to play.', 'The rain stopped. We went outside to play.', 'runon'],
+    [5, 'Although the puzzle had a thousand pieces.', 'Although the puzzle had a thousand pieces, we finished it in a day.', 'frag'],
+    [5, 'There is two eggs left in the carton.', 'There are two eggs left in the carton.', 'sva'],
+    [5, 'The test is on wednesday.', 'The test is on Wednesday.', 'name'],
+    [5, 'If the river rises the bridge will close.', 'If the river rises, the bridge will close.', 'comma'],
+    [6, 'Exhausted from the hike the campers fell asleep early.', 'Exhausted from the hike, the campers fell asleep early.', 'comma'],
+    [6, 'In the early morning fog covered the valley.', 'In the early morning, fog covered the valley.', 'comma'],
+    [6, 'To finish the project on time we divided the work.', 'To finish the project on time, we divided the work.', 'comma'],
+    [6, 'Surprisingly the smallest plant grew the fastest.', 'Surprisingly, the smallest plant grew the fastest.', 'comma'],
+    [6, 'The collection of rare stamps were displayed in the hall.', 'The collection of rare stamps was displayed in the hall.', 'sva'],
+    [6, 'Either the students or the teacher have the key.', 'Either the students or the teacher has the key.', 'sva'],
+    [6, 'Everyone on both teams want a rematch.', 'Everyone on both teams wants a rematch.', 'sva'],
+    [6, 'The narrator explains the problem and then revealed the solution.', 'The narrator explains the problem and then reveals the solution.', 'tense'],
+    [6, 'In 1903, the first airplane flight lasts only twelve seconds.', 'In 1903, the first airplane flight lasted only twelve seconds.', 'tense'],
+    [6, 'Although the forecast called for sun.', 'Although the forecast called for sun, a storm rolled in.', 'frag'],
+    [6, 'Hoping to see the eclipse.', 'Hoping to see the eclipse, we climbed the hill.', 'frag'],
+    [6, 'The glacier melted slowly, the lake grew larger each year.', 'The glacier melted slowly, so the lake grew larger each year.', 'splice'],
+    [6, 'The experiment worked, the class celebrated.', 'The experiment worked, and the class celebrated.', 'splice'],
+    [6, 'The orchestra finished the piece the audience rose to its feet.', 'The orchestra finished the piece. The audience rose to its feet.', 'runon'],
+    [6, 'How far is the nearest star from Earth.', 'How far is the nearest star from Earth?', 'endq'],
+    [6, 'On the other hand the second plan costs less.', 'On the other hand, the second plan costs less.', 'comma'],
+    [6, 'The volcano on the island have been quiet for years.', 'The volcano on the island has been quiet for years.', 'sva'],
+    [6, 'The thunderstorm ended we went back outside.', 'The thunderstorm ended, so we went back outside.', 'runon'],
+    [6, 'The ship crossed the atlantic Ocean.', 'The ship crossed the Atlantic Ocean.', 'name'],
+    [6, 'After the votes were counted the winner gave a short speech.', 'After the votes were counted, the winner gave a short speech.', 'comma'],
   ],
   // order: [grade, 'R:part|R:part|...'] a sentence's parts in order with their roles (F front part, S who, V action, O what, A where,
   // when or how), or [grade, 'p', 'sentence|sentence|...'] a paragraph in order (its order words go up in rank: SW_TR)
@@ -4069,7 +4336,88 @@ const SWD = {
     [6, 'p', 'Water expands when it freezes.|First, water fills a crack in a rock.|Then, the water freezes and pushes the crack wider.|As a result, the rock slowly breaks apart.'],
     [6, 'p', 'The class wanted a cleaner lunchroom.|First, they counted how much food was thrown away.|Next, they made a compost bin.|Finally, the food waste dropped by half.'],
     [6, 'p', 'Lin learned to play chess.|At first, she lost almost every game.|Then, she studied famous matches.|At last, she won the school tournament.'],
+    // MORE-ITEMS (2026-12-08): 20 more per grade for grades 3 to 6
+    [3, 'S:The hungry rabbit|V:nibbled|O:the carrots|A:in the garden.'],
+    [3, 'F:After school,|S:Gwen|V:walked|O:her dog.'],
+    [3, 'S:Our class|V:sang|O:a song|A:for the parents.'],
+    [3, 'S:The kite|V:floated|A:high|A:above the trees.'],
+    [3, 'F:On Saturday,|S:my family|V:visited|O:the aquarium.'],
+    [3, 'S:The frog|V:caught|O:a fly|A:with its tongue.'],
+    [3, 'S:Grandpa|V:told|O:a funny story|A:at dinner.'],
+    [3, 'F:In the winter,|S:the pond|V:freezes|A:solid.'],
+    [3, 'S:The students|V:cleaned|O:the playground|A:after lunch.'],
+    [3, 'S:A ladybug|V:landed|A:on my sleeve.'],
+    [3, 'p', 'Planting a seed is easy.|First, fill a pot with soil.|Next, push the seed into the soil.|Finally, water it and wait.'],
+    [3, 'p', 'We built a snowman together.|First, we rolled a big ball for the bottom.|Then, we added a smaller ball on top.|Last, we gave it a carrot nose.'],
+    [3, 'p', 'Getting ready for school takes a few steps.|First, I eat breakfast.|Next, I brush my teeth.|Finally, I pack my backpack.'],
+    [3, 'p', 'First, the caterpillar ate many leaves.|Next, it made a chrysalis.|Finally, it came out as a butterfly.'],
+    [3, 'p', 'We made a fruit salad.|First, we washed the fruit.|Then, we cut it into pieces.|Finally, we mixed it in a big bowl.'],
+    [3, 'p', 'Rosa took care of her new fish.|First, she filled the tank with clean water.|Next, she added the fish.|At last, she fed it a pinch of food.'],
+    [3, 'p', 'First, the coach blew the whistle.|Then, the runners took off.|In the end, Kai crossed the finish line first.'],
+    [3, 'p', 'Washing a dog can be messy.|First, get the dog wet.|Next, rub in the soap.|Last, rinse off all the bubbles.'],
+    [3, 'p', 'Our family went camping.|First, we set up the tent.|Then, we cooked dinner over the campfire.|Finally, we looked at the stars.'],
+    [3, 'p', 'Making a card is fun.|First, fold a sheet of paper.|Next, draw a picture on the front.|Finally, write a kind note inside.'],
+    [4, 'F:During the storm,|S:the lights|V:flickered|A:on and off.'],
+    [4, 'S:The mechanic|V:fixed|O:the flat tire|A:in ten minutes.'],
+    [4, 'F:Before the test,|S:Kayla|V:reviewed|O:her notes.'],
+    [4, 'S:The beavers|V:built|O:a lodge|A:in the pond.'],
+    [4, 'S:The pilot|V:landed|O:the plane|A:smoothly.'],
+    [4, 'F:At the science fair,|S:Devin|V:showed|O:his solar oven.'],
+    [4, 'S:The whole audience|V:clapped|A:after the play.'],
+    [4, 'S:The tour guide|V:led|O:our group|A:through the cave.'],
+    [4, 'F:Every autumn,|S:the maple trees|V:drop|O:their leaves.'],
+    [4, 'S:My grandmother|V:sews|O:quilts|A:for the hospital.'],
+    [4, 'p', 'Our class cleaned up the beach.|First, we picked up plastic and cans.|Next, we sorted what we found.|Finally, we made a chart of the trash.'],
+    [4, 'p', 'A spider builds a web in steps.|First, it lets out a long silk thread.|Next, it builds spokes like a wheel.|Finally, it adds a sticky spiral.'],
+    [4, 'p', 'Diego trained for the big race.|At first, he could only run one mile.|Then, he ran a little farther each week.|In the end, he finished the whole race.'],
+    [4, 'p', 'Our town had a spring festival.|First, a band played in the square.|After that, families shared food.|Finally, everyone watched the parade.'],
+    [4, 'p', 'Making a bird feeder is simple.|First, cut a hole in a clean milk carton.|Next, fill the bottom with birdseed.|Last, hang it from a branch.'],
+    [4, 'p', 'The snow day was full of fun.|First, we built a snow fort.|Then, we had a snowball contest.|At last, we drank warm cocoa inside.'],
+    [4, 'p', 'Heavy rain can cause a flood.|First, rain falls for many days.|Next, rivers fill up with water.|As a result, the water spills over the banks.'],
+    [4, 'p', 'Noor wanted to learn the guitar.|First, she learned how to hold it.|Next, she practiced three chords.|Finally, she played a whole song for her family.'],
+    [4, 'p', 'Our class tested paper towels.|First, we spilled the same amount of water on each one.|Then, we measured how much each towel soaked up.|Finally, we chose the strongest towel.'],
+    [4, 'p', 'Packing for a trip takes planning.|First, make a list of what you need.|Next, lay everything out on the bed.|Lastly, fold it all into the suitcase.'],
+    [5, 'F:Despite the cold wind,|S:the sailors|V:raised|O:the sails.'],
+    [5, 'S:The weather reporter|V:predicted|O:heavy snow|A:for Friday.'],
+    [5, 'F:Before sunrise,|S:the fishermen|V:loaded|O:their nets|A:onto the boat.'],
+    [5, 'S:The young chef|V:prepared|O:a three-course meal|A:for her family.'],
+    [5, 'F:After the fire drill,|S:the students|V:returned|A:to their classrooms.'],
+    [5, 'S:The volunteers|V:painted|O:a mural|A:on the community center.'],
+    [5, 'F:With great patience,|S:the trainer|V:taught|O:the dog|A:a new trick.'],
+    [5, 'S:Hummingbirds|V:beat|O:their wings|A:very quickly.'],
+    [5, 'F:During the field trip,|S:our guide|V:pointed out|O:a bald eagle.'],
+    [5, 'S:The swim team|V:practiced|A:in the pool|A:before school.'],
+    [5, 'p', 'Our school garden needed help.|First, students pulled the weeds.|Next, they added fresh compost.|As a result, the vegetables grew much bigger.'],
+    [5, 'p', 'Saving water at home is easy.|For example, you can take shorter showers.|Because of this, your family uses less water.|In conclusion, small changes make a big difference.'],
+    [5, 'p', 'Ezra wanted to build a robot.|To start, he read a book about simple machines.|Then, he collected old parts.|At last, his robot rolled across the floor.'],
+    [5, 'p', 'A thunderstorm forms in steps.|First, warm, wet air rises quickly.|Next, the air cools and forms tall clouds.|Finally, rain and lightning begin.'],
+    [5, 'p', 'Our class held a spelling bee.|First, each student studied a list of words.|Then, we took turns spelling on stage.|In the end, two friends tied for first place.'],
+    [5, 'p', 'Libraries offer more than books.|For example, many lend out tools and games.|Because of that, families can try new hobbies for free.|All in all, libraries help the whole community.'],
+    [5, 'p', 'Kiara planned a surprise party.|First, she sent secret invitations.|Next, she baked a lemon cake.|Finally, everyone cheered when her mom walked in.'],
+    [5, 'p', 'The town built a new library.|First, workers poured the foundation.|Then, they built the walls and roof.|Finally, the shelves were filled with books.'],
+    [5, 'p', 'Recess is important for students.|For example, playing outside helps them move their bodies.|As a result, they focus better in class.|In conclusion, schools should keep recess.'],
+    [5, 'p', 'Making pottery takes patience.|First, the potter shapes wet clay on a wheel.|Next, the pot dries for several days.|Finally, it is baked in a very hot oven called a kiln.'],
+    [6, 'F:After the class vote,|S:the students|V:chose|O:a class motto.'],
+    [6, 'S:The marine biologist|V:measured|O:the sea turtle|A:on the beach.'],
+    [6, 'F:To save energy,|S:the school|V:installed|O:new windows.'],
+    [6, 'F:Throughout the night,|S:the volunteers|V:watched|O:the rising river.'],
+    [6, 'S:The reporter|V:interviewed|O:the town librarian|A:about the new program.'],
+    [6, 'F:Unlike most birds,|S:the ostrich|V:cannot fly.'],
+    [6, 'S:The robotics team|V:programmed|O:their robot|A:in under an hour.'],
+    [6, 'F:During the eclipse,|S:the sky|V:darkened|A:for a few minutes.'],
+    [6, 'F:With steady hands,|S:the artist|V:carved|O:a small bird|A:from a block of wood.'],
+    [6, 'S:The student council|V:organized|O:a canned food drive|A:in November.'],
+    [6, 'p', 'Our school should plant a pollinator garden.|First, it would give bees and butterflies a place to feed.|In addition, students could study the plants up close.|In conclusion, the garden would help both nature and learning.'],
+    [6, 'p', 'Glaciers shape the land.|First, snow piles up and turns into thick ice.|Then, the heavy ice slowly slides downhill.|As a result, it carves deep valleys into the land.'],
+    [6, 'p', 'Inez wanted to start a dog-walking business.|To begin, she made flyers for her neighbors.|Next, she set a fair price.|In the end, she walked five dogs every week.'],
+    [6, 'p', 'Volunteering helps the volunteer too.|For example, it teaches new skills.|Because of this, volunteers often feel more confident.|All in all, helping others helps you grow.'],
+    [6, 'p', 'A bill becomes a law in steps.|First, a member of Congress writes the bill.|Next, both houses of Congress vote on it.|Finally, the president signs it into law.'],
+    [6, 'p', 'The class studied how sound travels.|First, they stretched a string between two cups.|Then, one student whispered into a cup.|As a result, the other student heard the whisper through the string.'],
+    [6, 'p', 'Our team improved over the season.|At first, we lost our first three games.|Then, we practiced passing every day.|Finally, we won the last game of the year.'],
+    [6, 'p', 'Composting turns scraps into soil.|First, collect fruit and vegetable scraps.|Next, mix them with dry leaves.|Lastly, turn the pile every week until it becomes rich soil.'],
+    [6, 'p', 'Students should have a longer lunch.|To start, many students do not have time to finish eating.|Also, a longer lunch would give friends time to talk.|In conclusion, a few more minutes would make a big difference.'],
+    [6, 'p', 'The town restored its old train station.|First, workers repaired the leaky roof.|After that, artists repainted the faded murals.|At last, the station reopened as a museum.'],
   ],
 };
 
-var HINTS_VER='v224'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var HINTS_VER='v225'; // last line: the whole file ran (checked by dataReady() before the app starts)
