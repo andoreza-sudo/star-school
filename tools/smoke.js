@@ -481,6 +481,17 @@ async function d15Wait(page, timeout = 30000) {
     && (typeof DISC46_ON == 'undefined' || !DISC46_ON || D46F === 1 || MAPP !== 'disc'), null, { timeout });
 }
 
+// v224 (owner decision 2026-12-08: words on): opening the reading map loads part hints and swApply adds the 12 Sentence Workshop stops;
+// opening the math map loads part mgap and mgApply adds the 11 MATH-GAPS stops; the stop indexes after them move (a stop is saved by its
+// id). A step that sets a save up from a map's stops, or looks up a stop's index, before that map has opened applies them first, as
+// opening the map would (with the words off, or the stops already in, it does nothing).
+async function v224Stops(page) {
+  await page.evaluate(async () => {
+    if (typeof SENT_W1 != 'undefined' && SENT_W1 && !SK.wsent && await partLoad('hints') && swApply() && MAPP == 'read' && $('#map')) pathMap('read');
+    if (typeof MG_W1 != 'undefined' && MG_W1 && (typeof MGF == 'undefined' || !MGF) && !(await partsLoad(['mgap'])) && mgApply() && MAPP == 'math' && $('#map')) pathMap('math');
+  });
+}
+
 // Plays the round that is on screen to the end and opens the chest (grades 4 to 6 with OLDER-14: the score card, nothing to open).
 async function playRound(page, label, total, onAsk) {
   if (total === undefined) total = await page.evaluate(() => G.n); // 6 at the default grade (K), 5 Pre-K (PREK-LESSON), 10 from 1st
@@ -1658,8 +1669,9 @@ async function main() {
         if (sz.n < 2 || sz.min < 48 || sz.wide > 380 || sz.tall || !hint.len || hint.letters) fail('Tiny Town stop ' + id + ': ' + JSON.stringify({ ...sz, ...hint }));
       }
       await k2Old(tp, false);
-      if (seen.length !== 9) fail('Tiny Town has ' + seen.length + ' stops, expected 9');
-      else step('Tiny Town: all 9 stops open and are answered by taps; touch targets 48 px or more, no sideways scroll, picture hints without letters');
+      const ttN = await tp.evaluate(() => PKX_W1 ? 10 : 9); // owner decision 2026-12-08: words on: PREK-NEW's Little Scientist (lsci1) is the 10th
+      if (seen.length !== ttN) fail('Tiny Town has ' + seen.length + ' stops, expected ' + ttN);
+      else step('Tiny Town: all ' + ttN + ' stops open and are answered by taps; touch targets 48 px or more, no sideways scroll, picture hints without letters');
       await tp.evaluate(() => { G.dead = true; home(); });
       network.push(...ta.network);
       for (const e of ta.errors) fail(e);
@@ -1690,10 +1702,11 @@ async function main() {
       await mp.waitForSelector('.wchip.on');
       await mp.click(`.wchip[data-w="${lastW}"]`);
       await mp.waitForSelector(`.wchip.on[data-w="${lastW}"]`);
+      await v224Stops(mp); // v224: the math map's MATH-GAPS stops in (eqs3 and tmul1 in Multiply Mountain) before it is counted
       const world = await mp.evaluate(() => ({ id: PATHS.math.worlds[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')].id, stops: WR.math[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')][1] - WR.math[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')][0] + 1,
         boss: !!document.querySelector(`.node[data-n="${WR.math[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')][1]}"]`),
         first: NODES.math[WR.math[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')][0]].sk }));
-      if (world.id !== 'm_mult' || world.stops !== 12 || !world.boss || world.first !== 'arr') fail('Multiply Mountain map: ' + JSON.stringify(world));
+      if (world.id !== 'm_mult' || world.stops !== 14 /* owner decision 2026-12-08: words on: MATH-GAPS adds eqs3 and tmul1 (was 12) */ || !world.boss || world.first !== 'arr') fail('Multiply Mountain map: ' + JSON.stringify(world));
       await mp.evaluate(() => { K2.off = true; }); // K2OLD (KINDS2-B/C): old tests check old, with K2.off
       await openMountain(0);
       await mp.waitForSelector('#prompt');
@@ -1721,7 +1734,7 @@ async function main() {
       await mp.waitForSelector('#frepeat', { timeout: 8000 });
       const fl = await mp.evaluate(() => ({ n: S.flu['mfact-20'] && S.flu['mfact-20'].hist.length }));
       if (fl.n !== 1) fail('times sprint not saved: ' + JSON.stringify(fl));
-      else step('P2-05: Multiply Mountain opens for a 3rd grader (12 stops), Arrays and Times facts rounds played, Fact Sprint lists Times facts and a sprint is saved');
+      else step('P2-05: Multiply Mountain opens for a 3rd grader (14 stops with MATH-GAPS), Arrays and Times facts rounds played, Fact Sprint lists Times facts and a sprint is saved');
       network.push(...ma5.network);
       for (const e of ma5.errors) fail(e);
       await ma5.ctx.close();
@@ -2751,6 +2764,7 @@ async function main() {
     if (seg('P2-25')) {
       const cp25 = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const pg = cp25.page;
+      await v224Stops(pg); // v224: the Sentence Workshop and MATH-GAPS stops in place before the save is set up by stop
       await pg.evaluate(() => {
         S.grade = 2;
         const ww = PATHS.read.worlds.findIndex(w => w.id === 'r_workshop'); // every world before Word Workshop (bosses too), and its old stops
@@ -3081,6 +3095,7 @@ async function main() {
     if (seg('P2-27')) {
       const cp27 = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const pg = cp27.page;
+      await v224Stops(pg); // v224: the Sentence Workshop and MATH-GAPS stops in place before the save is set up by stop
       await pg.evaluate(() => {
         S.grade = 4;
         // every world before Dragon Library, and every Dragon Library stop before the two new ones (spell, gram and vocab stops)
@@ -3127,6 +3142,7 @@ async function main() {
     if (seg('P2-29')) {
       const cp29 = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const pg = cp29.page;
+      await v224Stops(pg); // v224: the Sentence Workshop and MATH-GAPS stops in place before the save is set up by stop
       await pg.evaluate(() => {
         S.grade = 6;
         NODES.read.forEach(n => { if (!/^(comp7|info5)$/.test(nid(n))) S.maps.read[nid(n)] = S.maps.read[nid(n)] || 2; });
@@ -3179,6 +3195,7 @@ async function main() {
       const fa = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const fp = fa.page;
       await k2Old(fp); // KINDS2-D: mbig, dbig, sub and big mix in find the mistake; this checks each stop's pad layout and step hints
+      await v224Stops(fp); // v224: the MATH-GAPS stops of Factor Factory in place before its stops are listed
       await fp.evaluate(() => { setGrade(4); window.say = () => {}; save(); });
       const info = await fp.evaluate(() => {
         const wi = PATHS.math.worlds.findIndex(w => w.id === 'm_factory');
@@ -3186,7 +3203,7 @@ async function main() {
           next: (PATHS.math.worlds[wi + 1] || {}).id || '' };
       });
       const fwi = await fp.evaluate(() => PATHS.math.worlds.findIndex(w => w.id === 'm_frac'));
-      if (info.ids.length !== 14 || !info.open || info.wi !== fwi + 1) fail('Factor Factory: ' + JSON.stringify(info)); // right after Fraction Forest (Decimal Desert follows it)
+      if (info.ids.length !== 17 || !info.open || info.wi !== fwi + 1) fail('Factor Factory: ' + JSON.stringify(info)); // owner decision 2026-12-08: words on: MATH-GAPS adds tmul2, amod1, amod2 // right after Fraction Forest (Decimal Desert follows it)
       const openStop = async id => {
         await fp.evaluate(() => home());
         await fp.click('.game[data-p="math"]');
@@ -3252,6 +3269,7 @@ async function main() {
     if (seg('P2-26')) {
       const cp26 = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const pg = cp26.page;
+      await v224Stops(pg); // v224: the Sentence Workshop and MATH-GAPS stops in place before the save is set up by stop
       await pg.evaluate(() => {
         S.grade = 3;
         const sw = PATHS.read.worlds.findIndex(w => w.id === 'r_summit');

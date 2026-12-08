@@ -27,7 +27,8 @@ function check() {
 
   // 1. the flag off: nothing
   const ids0 = NODES.read.map(nid).join(), w0 = JSON.stringify(PATHS.read.worlds.map(w => w.nodes));
-  if (SENT_W1) b('SENT_W1 should be off until the owner approves the words');
+  const swOn = SENT_W1; SENT_W1 = false; // owner decision 2026-12-08: the words are on (v224); the off case is set here (MORE-ITEMS)
+  if (!swOn) b('SENT_W1 should be on (owner approved the words 2026-12-08)');
   if (swApply() !== false || SK.wsent || NODES.read.some(n => n.sk == 'wsent') || JSON.stringify(PATHS.read.worlds.map(w => w.nodes)) !== w0) b('swApply added something with SENT_W1 off');
   // 2. on: the stops once, where they belong; a round in play keeps its stop
   SENT_W1 = true;

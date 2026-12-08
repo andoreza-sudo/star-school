@@ -2154,7 +2154,7 @@ run('ABC Beach (P2-15): world position, stop ids, nobody is pushed back into it'
   // position and content (CURRICULUM 2.2)
   if(W[0].id!=='r_abc'||W[0].g!==-1||W[1].id!=='r_meadow')bad.push('ABC Beach must be the first reading world (Pre-K), then Letter Meadow');
   const ids=NODES.read.filter(n=>n.wid=='r_abc'&&n.sk!='boss').map(nid).join(' ');
-  if(ids!=='abc1 abc2 trace2 abc3 syl1 trace3 abc4')bad.push('ABC Beach stops: '+ids); // P2-17 adds trace2, trace3 (CURRICULUM 2.2)
+  if(ids!=='abc1 abc2 trace2 abc3 syl1 trace3 abc4'+(PKX_W1?' feel1':''))bad.push('ABC Beach stops: '+ids); // P2-17 adds trace2, trace3 (CURRICULUM 2.2); owner decision 2026-12-08: words on: PREK-NEW's feel1 at the end
   const tail=(id,k)=>NODES.read.filter(n=>n.wid==id&&n.sk!='boss'&&n.sk!='spell').map(nid).slice(-k).join(' '); // spelling stops (P2-19) sit after these
   // R-01r: Middle Sounds (sound3) moved from the end of Letter Meadow to just before Picture Words, so the vowel is heard before CVC reading
   const meadow=NODES.read.filter(n=>n.wid=='r_meadow'&&n.sk!='boss').map(nid);
@@ -2206,7 +2206,7 @@ run('Tiny Town (P2-01): CURRICULUM M-PK levels, audio-first, answers by rule, 3,
     const w0=PATHS.math.worlds[0];
     if(w0.id!=='m_tiny'||w0.g!==-1||w0.n!=='Tiny Town')b('Tiny Town is not the first math world: '+w0.id);
     const ids=w0.nodes.map(n=>n[0]+n[1]).join(' ');
-    if(ids!=='pk_count1 shape1 pk_num1 sort1 pk_more1 pk_count2 pat1 pk_num2 sort2 trace1')b('Tiny Town stops: '+ids);
+    if(ids!=='pk_count1 shape1 pk_num1 sort1 pk_more1 pk_count2 pat1 pk_num2 sort2 trace1'+(PKX_W1?' lsci1':''))b('Tiny Town stops: '+ids); // owner decision 2026-12-08: words on: PREK-NEW's lsci1 at the end
     for(const [sk,max] of LEVELS)if(!SK[sk]||SK[sk].max<max||SK[sk].area!=='math')b('skill '+sk+' max '+(SK[sk]&&SK[sk].max)); // later chunks add levels (P2-02: Shape Garden)
     const ltr=s=>s.replace(/<[^>]*>/g,'').replace(/[^A-Za-z]/g,''); // letters left once tags (and attributes) are gone
     const TXT=/<div class="sub pktxt">.*?<\/div>/g;
@@ -9526,7 +9526,11 @@ run('tracing P2-16',()=>{
     must('no glyph',{g:'x'});must('no set',{set:'nope'});must('ans',{ans:'3'});must('passes',{passes:[4]});must('tol',{tol:99});
     if(KIND.trace.spoken(q0)!==TRACE.sets.digit.glyphs[q0.g].say)b('spoken');
     // 4. the stop: Tiny Town ends with trace 1 (CURRICULUM 2.1), the quiz never asks it
-    const w0=PATHS.math.worlds.find(w=>w.id=='m_tiny'),last=w0.nodes[w0.nodes.length-1];
+    // owner decision 2026-12-08: words on: PREK-NEW's Little Scientist (lsci1, PKX_W1) is appended after it, so trace 1 ends the world P2-16 knew (and the
+    // save checks below use that world: a stop added at the end keeps every save, the same rule; PREK-NEW checks its own stop)
+    const w0=PATHS.math.worlds.find(w=>w.id=='m_tiny'),w0all=w0.nodes.slice();w0.nodes=w0all.filter(n=>n[0]!=='lsci');buildNodes('math');
+    const last=w0.nodes[w0.nodes.length-1];
+    if(PKX_W1&&w0all.map(n=>n[0]+n[1]).slice(-2).join()!=='trace1,lsci1')b('Tiny Town should end trace 1, Little Scientist');
     if(last[0]!=='trace'||last[1]!==1||w0.nodes.filter(n=>n[0]=='trace').length!==1)b('Tiny Town does not end with trace 1');
     if(ICO_SK.trace!=='edit')b('trace icon');
     const wi0=PATHS.math.worlds.indexOf(w0);
@@ -9565,7 +9569,7 @@ run('tracing P2-16',()=>{
       if(name.includes('finished')&&(!stopNew('math',ti)||!unlocked('math',ti)||!worldFinished('math',wi0)))b(name+': trace1 should be NEW and open in a finished Tiny Town');
       if(name.includes('4 stops')&&unlocked('math',ti)&&!S.unlockAll)b(name+': trace1 open too early');
     }
-    setNodes(full);
+    setNodes(w0all); // owner decision 2026-12-08: words on
     return{bad,stat,checked};
   };
   const r=eval(js+';('+body.toString()+')()');
@@ -10719,7 +10723,7 @@ run('tracing letters P2-17',()=>{
     }
     // 4. the stops: ABC Beach in CURRICULUM order; reading colour on the map, in the round and in the activity log; no quiz items
     const wA=PATHS.read.worlds.find(w=>w.id=='r_abc'),ids=wA.nodes.map(n=>n[0]+n[1]).join(' ');
-    if(ids!=='abc1 abc2 trace2 abc3 syl1 trace3 abc4')b('ABC Beach stops: '+ids);
+    if(ids!=='abc1 abc2 trace2 abc3 syl1 trace3 abc4'+(PKX_W1?' feel1':''))b('ABC Beach stops: '+ids); // owner decision 2026-12-08: words on: PREK-NEW's feel1 at the end
     const all=[];for(const p in PATHS)for(const w of PATHS[p].worlds)for(const n of w.nodes)if(n[0]=='trace')all.push(p+':'+w.id+':'+n[1]);
     if(all.join(' ')!=='math:m_tiny:1 read:r_abc:2 read:r_abc:3')b('trace stops: '+all.join(' '));
     if(SK.trace.max!==3||SK.trace.area!=='math'||skArea('trace',1)!=='math'||skArea('trace',2)!=='read'||skArea('trace',3)!=='read')b('trace areas per level');
@@ -10738,7 +10742,7 @@ run('tracing letters P2-17',()=>{
     // 5. save safety: the same saves with and without trace 2 and 3. Stars are keyed by stop id; nothing re-locks; in a finished
     //    ABC Beach both are NEW and the map does not open on them; otherwise the map opens where it did, or on a new tracing stop
     //    the child has not played that sits before that stop
-    const full=wA.nodes.slice(),OLD=full.filter(n=>n[0]!=='trace');
+    const wAall=wA.nodes.slice(),full=wAall.filter(n=>n[0]!=='feel'),OLD=full.filter(n=>n[0]!=='trace'); // owner decision 2026-12-08: words on: the world P2-17 knew (PREK-NEW checks its feel1)
     const setNodes=a=>{wA.nodes=a;buildNodes('read')};
     const idx=id=>NODES.read.findIndex(n=>nid(n)==id);
     const abcIds=OLD.map(n=>n[0]+n[1]);
@@ -10774,7 +10778,7 @@ run('tracing letters P2-17',()=>{
       }
       if(name.includes('2 stops')&&!S.unlockAll&&(!unlocked('read',idx('trace2'))||unlocked('read',idx('trace3'))))b(name+': trace2 open, trace3 not yet');
     }
-    setNodes(full);
+    setNodes(wAall);
     stat.curve=curvePts.length?Math.min(...curvePts).toFixed(1)+' to '+Math.max(...curvePts).toFixed(1):'';
     return{bad,stat};
   };
@@ -29200,6 +29204,64 @@ run('PREK-NEW: Feelings and Little Scientist, the gate, every item answerable in
   const off=(()=>eval(js.replace('var PKX_W1=true;','var PKX_W1=false;')+';({f:typeof SK.feel,l:typeof SK.lsci,n:NODES.math.concat(NODES.read).filter(n=>n.sk=="feel"||n.sk=="lsci").length})'))();
   if(off.f!=='undefined'||off.l!=='undefined'||off.n)p.push('PKX_W1 off: the stops show: '+JSON.stringify(off));
   return{problems:[...new Set(p)].slice(0,60),note:o.note};
+});
+
+// ---- v224 words on (owner approved 2026-12-08: MATH-GAPS MG_W1, SENT-W SENT_W1, PREK-NEW PKX_W1): the new stops and skills on every
+// screen that walks all skills or stops. 1. the Play app's free sample: the first PLAY.FREE_STOPS stops of each grade's start world are
+// the same stops with and without the new ones (the new stops go past it, the DISC-46 rule); 2. every new skill has its level range,
+// a strand and a dinner group; 3. a save with every stop passed (new ones too), mastery records and review items of the new skills: Mixed
+// Practice, Daily Review, the spaced check-ins, missions, check-in questions, placement, the report card and the Parent corner run
+// without an error and never ask a boss or a skill with no generator; 4. the same save before the parts are in (SK.wsent and the
+// MATH-GAPS skills not there yet): nothing throws, nothing of theirs is asked.
+run('v224 words on: free sample, levels, strands and the screens that walk every skill or stop, with and before the parts',()=>{
+  const fx=n=>fs.readFileSync(path.join(__dirname,'fixtures',n+'.json'),'utf8');
+  const T=function(raw){
+    const bad=[],B=m=>{if(bad.length<40&&!bad.includes(m))bad.push(m)},store={};
+    localStorage.getItem=k=>k in store?store[k]:null;localStorage.setItem=(k,v)=>{store[k]=String(v)};localStorage.removeItem=k=>{delete store[k]};
+    if(!MG_W1||!SENT_W1||!PKX_W1)B('the words should be on: MG_W1 '+MG_W1+', SENT_W1 '+SENT_W1+', PKX_W1 '+PKX_W1);
+    const free=()=>{const o={};for(const p of ['math','read'])for(let g=-1;g<=6;g++){const w=defStart(p,g);o[p+g]=NODES[p].slice(WR[p][w][0],WR[p][w][0]+PLAY.FREE_STOPS).map(nid).join()}return o};
+    // 1. the free sample: the PREK-NEW stops (in at start-up) are last in their worlds; the lazy ones go past it
+    const f0=free();
+    for(const [p,id] of [['math','lsci1'],['read','feel1']]){const i=NODES[p].findIndex(n=>nid(n)==id);if(i<0||i!==WR[p][NODES[p][i].wi][1]-1)B(id+' is not the last stop before the boss')}
+    loadSave(raw);migrate();
+    const pre=JSON.stringify(S);
+    // 4. before the parts: the save already holds the new stops' stars and review items (a child who played them yesterday)
+    const later=['eqs1','eqs2','eqs3','tmul1','tmul2','amod1','amod2','hgrid1','hgrid2','dnl1','dnl2'].concat([1,2,3,4,5,6,7,8,9,10,11,12].map(l=>'wsent'+l));
+    const today=REV.day();
+    const run=(tag)=>{
+      for(let i=0;i<60;i++){try{const qs=mixQs();if(qs.length!==10||qs.some(q=>!q||!q.sk||q.sk=='boss'||!q.html||!SK[q.sk]))B(tag+': a bad question in Mixed Practice')}catch(e){B(tag+': mixQs threw: '+e.message);break}}
+      try{for(const q of reviewQs())if(!q||!q.html||!SK[q.sk])B(tag+': a bad Daily Review question')}catch(e){B(tag+': reviewQs threw: '+e.message)}
+      try{for(const it of dueItems())if(!SK[it.sk])B(tag+': a due item of an unknown skill '+it.sk)}catch(e){B(tag+': dueItems threw: '+e.message)}
+      try{spcMix()}catch(e){B(tag+': spcMix threw: '+e.message)}
+      try{CHK.list();CHK.readyList()}catch(e){B(tag+': the check-in lists threw: '+e.message)}
+      for(let k=0;k<20;k++)try{const m=MIS.draw(today+k,'Kid',MIS.ctx());if(!MIS.valid(m))B(tag+': missions day '+k+' not valid');for(const x of m)MIS.title(x),MIS.sub(x)}catch(e){B(tag+': missions threw: '+e.message);break}
+      try{const h=REP.html(REP.data());if(/undefined|NaN/.test(h))B(tag+': the report card shows undefined or NaN')}catch(e){B(tag+': the report card threw: '+e.message)}
+      try{const d=PC.data();if(/undefined|NaN/.test(PC.html(d)))B(tag+': the Parent corner shows undefined or NaN')}catch(e){B(tag+': the Parent corner threw: '+e.message)}
+      for(const p of ['math','read'])for(let wi=0;wi<PATHS[p].worlds.length;wi++)for(let sd=1;sd<=3;sd++){try{const st=PLACE.begin(PATHS[p].worlds,-1,sd);st.wi=wi;for(let k=0;k<3;k++){st.k=k;for(const it of PLACE.items(PATHS[p].worlds,st))if(['lsci','feel','wsent'].includes(it.sk))B(tag+': placement asks '+it.sk)}}catch(e){B(tag+': placement threw on '+p+' '+wi+': '+e.message);break}}
+    };
+    const fill=()=>{
+      for(const p of ['math','read'])NODES[p].forEach((n,i)=>{if(n.sk!=='boss'){S.maps[p][nid(n)]=2;(S.mast=S.mast||{})[nid(n)]={n:12,p:.6,ms:5000,d:3,last:today-(i%5),md:-1}}});
+      for(const id of later){S.maps[/^wsent/.test(id)?'read':'math'][id]=2;S.mast[id]={n:12,p:.6,ms:5000,d:3,last:today-1,md:-1}}
+      S.rev=(S.rev||[]).concat(later.map((id,k)=>({sk:id.replace(/\d+$/,''),lv:+id.match(/\d+$/)[0],label:'x'+k,box:0,due:today,n:2})));
+      for(const [sk,k] of [['lsci',1],['feel',2]])for(let s=1;s<=4;s++)revMiss(genQ(sk,1,s*k),today);
+    };
+    for(const g of [-1,0,2,4,6]){S.grade=g;fill();run('before the parts, grade '+g)}
+    // 2.-3. the parts in, as opening the maps does
+    mgApply();swApply();
+    const f1=free();
+    for(const k in f0)if(f0[k]!==f1[k])B('free sample '+k+' changed: '+f0[k]+' -> '+f1[k]);
+    for(const sk of ['lsci','feel','wsent','eqs','tmul','amod','hgrid','dnl']){
+      const o=SK[sk];if(!o||!o.gen||!(o.max>=1))B(sk+': no generator or level range');
+      if(REP.strandOf(sk)==='Other skills')B(sk+': no report card strand');
+      for(const p of ['math','read'])if(NODES[p].some(n=>n.sk==sk)&&!PC.group(p,sk))B(p+':'+sk+': no dinner group');
+      for(const n of NODES.math.concat(NODES.read).filter(n=>n.sk==sk)){if(n.lv>o.max)B(nid(n)+' is above '+sk+' max '+o.max);try{const q=genQ(sk,n.lv,7);if(!q||!q.html)B(nid(n)+': no question')}catch(e){B(nid(n)+': genQ threw: '+e.message)}}
+    }
+    for(const g of [-1,0,2,4,6]){S.grade=g;fill();run('with the parts, grade '+g)}
+    return{bad,saved:pre.length};
+  };
+  const p=[];let n=0;
+  for(const f of ['midway','maxed','tricky']){const o=eval(js+';('+T.toString()+')('+JSON.stringify(fx(f))+')');n++;for(const m of o.bad)p.push(f+': '+m)}
+  return{problems:[...new Set(p)].slice(0,60),note:n+' saves x 5 grades, before and with the parts'};
 });
 
 Promise.all(PENDING).then(()=>{
