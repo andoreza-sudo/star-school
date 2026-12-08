@@ -17735,6 +17735,93 @@ async function main() {
       else step('MATH-GAPS: the flag off loads nothing; on, the math map loads part mgap with 11 stops; ' + CASES.length + ' new questions (choice, sort, num, make, tap) right by touch at 1024x600 and 380x780, fitting, 48 px targets; a "k more" answer gets its why line (' + notes.length + ' ok); no console errors, no network requests');
     }
 
+    // SENT-W: the Sentence Workshop (words behind SENT_W1, off). Words off: the reading map has no new stop and asks for nothing. With the
+    // preview ?sentwords=1 (127.0.0.1) a 2nd grader's reading map loads the stops (Word Workshop: wsent1 to wsent4), and one question of
+    // each type is played by TOUCH (CDP touch events): join (tiles, the wrong joining word left over), add details (tap the words that tell),
+    // fix (a wrong choice first: its why line shows above the hint; then the right one, and a tap on the word with the mistake), order (the
+    // sentences of a paragraph). Every control 48 px or more and on screen, no sideways scroll, at 380x780 and 1024x600.
+    if (seg('SENT-W')) {
+      const bad = [], notes = [];
+      for (const [w, h] of [[380, 780], [1024, 600]]) {
+        const sa = await openApp(browser, { fixture: 'fresh', width: w, height: h, http: true }), pg = sa.page, at = w + 'x' + h + ': ';
+        try {
+          await pg.fill('#nm', 'Sent');
+          await pg.click('.gr[data-g="2"]');
+          await setupGo(pg);
+          await pg.waitForSelector('.game[data-p="read"]');
+          await pg.click('.game[data-p="read"]');
+          await pg.waitForSelector('#map');
+          await vwait(pg, 600);
+          const off = await pg.evaluate(() => ({ on: SENT_W1, n: NODES.read.filter(n => n.sk == 'wsent').length, sk: typeof SK.wsent, lab: /Join Sentences|Sentence Workshop/.test(document.body.innerText) }));
+          if (off.on || off.n || off.sk !== 'undefined' || off.lab) bad.push(at + 'words off, yet: ' + JSON.stringify(off));
+          await pg.goto(pg.url().split('?')[0] + '?sentwords=1');
+          await pg.waitForSelector('.game[data-p="read"]');
+          await pg.click('.game[data-p="read"]');
+          await pg.waitForFunction(() => SENT_W1 && NODES.read.filter(n => n.sk == 'wsent').length == 12 && document.querySelector('#map'), null, { timeout: 15000 });
+          await vwait(pg, 400);
+          const map = await pg.evaluate(() => [1, 2, 3, 4].map(lv => { const i = NODES.read.findIndex(n => nid(n) == 'wsent' + lv), b = document.querySelector(`.node[data-n="${i}"]`);
+            return { wid: NODES.read[i].wid, lab: b && b.getAttribute('aria-label') }; }));
+          if (map.some(m => m.wid !== 'r_workshop' || !m.lab)) bad.push(at + 'the four 2nd grade stops on the map: ' + JSON.stringify(map));
+          const kit = await g5Kit(pg, '.ot, .os, .mkt, .ch, #mcheck');
+          // start the stop's round, then show the wanted kind of question (the round draws its formats by the seed)
+          const show = async (lv, want) => {
+            if (await pg.evaluate(lv => { document.querySelectorAll('.ovl').forEach(e => e.remove()); if (G && G.sk == 'wsent' && G.lv == lv && !G.dead) return 0;
+              if (G) G.dead = true; start('read', NODES.read.findIndex(n => nid(n) == 'wsent' + lv)); return 1; }, lv)) { // the round's own first question is on, and settled (its intro may draw it again)
+              await pg.waitForFunction(() => G && G.q && G.q.sk == 'wsent' && document.querySelector('.inp *'), null, { timeout: 8000 });
+              await pg.waitForTimeout(1200);
+            }
+            await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 });
+            return pg.evaluate(([lv, want]) => {
+            for (let s = 1; s < 800; s++) { const q = genQ('wsent', lv, s); if (new RegExp(want).test(q.label + ' | ' + q.kind)) { G.q = q; renderQ(); return { label: q.label, kind: q.kind, ans: q.ans, done: G.done, score: G.score }; } }
+            return null;
+          }, [lv, want]);
+          };
+          const looks = async name => { await vwait(pg, 300); const l = await kit.look(); const wide = await pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); if (l.length || wide) bad.push(at + name + ': ' + l.join(', ') + (wide ? ' sideways scroll' : '')); };
+          const rightNow = (q, first) => pg.waitForFunction(([d, s, f]) => G.done == d + 1 && (!f || G.score == s + 1), [q.done, q.score, first], { timeout: 4000 }).then(() => true, () => false);
+          // join: the tiles in order (the wrong joining word stays in the tray)
+          let q = await show(1, '^join: .* \\| order$');
+          await pg.waitForSelector('.ot');
+          await looks('join tiles');
+          for (let k = 0; k < q.ans.length; k++) await kit.touch(`.ot[data-i="${await pg.evaluate(k => G.q.items.findIndex((t, j) => t.v === G.q.ans[k] && !G.ord.includes(j)), k)}"]`);
+          if (!(await rightNow(q, true))) bad.push(at + 'join by touch was not taken as right: ' + q.label);
+          // add details: tap the words that tell (several words: then Check)
+          q = await show(2, '^detail tap \\w+: .* \\| mark$');
+          await pg.waitForSelector('.mkt');
+          await looks('detail words');
+          for (const i of q.ans) await kit.touch(`.mkt[data-i="${i}"]`);
+          if (q.ans.length > 1) await kit.touch('#mcheck');
+          if (!(await rightNow(q, true))) bad.push(at + 'add details by touch was not taken as right: ' + q.label);
+          // fix: a wrong choice first shows its why, then the right one
+          q = await show(3, '^fix pick: .* \\| choice$');
+          await pg.waitForSelector('.ch');
+          await looks('fix choices');
+          const wrong = await pg.evaluate(() => { const i = G.q.choices.findIndex(c => c.v !== G.q.ans && G.q.why && G.q.why[c.v]); return { i, why: G.q.why[G.q.choices[i].v] }; });
+          await kit.touch(`.ch[data-i="${wrong.i}"]`);
+          await pg.waitForFunction(() => document.querySelector('#hint .why'), null, { timeout: 4000 }).catch(() => {});
+          const shown = await pg.evaluate(() => { const e = document.querySelector('#hint .why'); return e ? e.textContent : ''; });
+          if (shown !== wrong.why) bad.push(at + 'fix: the why of a wrong choice should show: "' + shown + '", want "' + wrong.why + '"');
+          await kit.touch(`.ch[data-i="${await pg.evaluate(() => G.q.choices.findIndex(c => c.v === G.q.ans))}"]`);
+          if (!(await rightNow(q, false))) bad.push(at + 'fix: the right choice after a miss was not taken: ' + q.label);
+          q = await show(3, '^fix tap: .* \\| mark$');
+          await pg.waitForSelector('.mkt');
+          await kit.touch(`.mkt[data-i="${q.ans[0]}"]`);
+          if (!(await rightNow(q, true))) bad.push(at + 'fix: the word with the mistake by touch was not taken: ' + q.label);
+          // order: the sentences of a paragraph
+          q = await show(4, '^paragraph: .* \\| order$');
+          await pg.waitForSelector('.ot');
+          await looks('paragraph tiles');
+          for (let k = 0; k < q.ans.length; k++) await kit.touch(`.ot[data-i="${await pg.evaluate(k => G.q.items.findIndex((t, j) => t.v === G.q.ans[k] && !G.ord.includes(j)), k)}"]`);
+          if (!(await rightNow(q, true))) bad.push(at + 'order by touch was not taken as right: ' + q.label);
+          notes.push(w + 'x' + h + ' ok');
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of sa.errors) bad.push(at + e);
+        for (const u of sa.network) bad.push(at + 'network request: ' + u);
+        await sa.ctx.close();
+      }
+      if (bad.length) fail('SENT-W Sentence Workshop:\n  ' + bad.slice(0, 20).join('\n  '));
+      else step('SENT-W: words off, no Sentence Workshop stop; ?sentwords=1 adds the stops; join, add details, fix (why line on a miss) and order played by touch at 380x780 and 1024x600 (' + notes.join(', ') + ')');
+    }
+
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');
   } catch (e) {

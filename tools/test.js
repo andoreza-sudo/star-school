@@ -29079,6 +29079,44 @@ run('MATH-GAPS: equals, times as many, area models, hundred grids, double number
   return{problems:p,note:note.join('; ')};
 });
 
+// ---- SENT-W: Sentence Workshop, grades 2-6 (owner approved the build 2026-12-07, learning-research review): join two sentences, add
+// details, fix the mistake, put words or sentences in order; 12 stops on the reading map. Words behind SENT_W1 (off): with it off nothing
+// is added. Code, bank and CSS in the lazy part hints; start-up holds the flag and swWarm (42s-sentw.js) and one hook in pathMap.
+// The bank and the questions: tools/sentw-check.js (also `node tools/sentw-check.js`).
+run('Sentence Workshop SENT-W',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),f=rd('js/42s-sentw.js');
+  // 1. the flag: off, in index.html; the content in the lazy part hints, never in a start-up file
+  if(!/^var SENT_W1 = false;$/m.test(f))p.push('SENT_W1 should be false until the owner approves the words');
+  if(partOf('42s-sentw.js'))p.push('42s-sentw.js should be in index.html');
+  for(const x of ['39z-sentw.js','d-sentw.js','39z-sentw.css'])if(partOf(x)!=='hints')p.push(x+' should be in the lazy part hints, is in '+(partOf(x)||'index.html'));
+  if(!LAZY.includes('hints'))p.push('hints is not lazy');
+  for(const x of ['index.html',...START_FILES])if(fs.existsSync(path.join(ROOT,x))&&/\bSWD\b|\bSWW\b|Sentence Workshop|Join Sentences/.test(fs.readFileSync(path.join(ROOT,x),'utf8')))p.push(x+': the Sentence Workshop content is in a start-up file');
+  if(!/d46Warm\(p\);swWarm\(p\);/.test(rd('js/46-home.js')))p.push('pathMap should call swWarm (the reading map loads the part with SENT_W1 on)');
+  if(!/const swWarm=p=>SENT_W1&&p=='read'&&!SK\.wsent&&partLoad\('hints'\)/.test(f))p.push('swWarm should do nothing with SENT_W1 off');
+  // 2. every use of the new words outside its own files is behind SENT_W1 (they are only in 39z-sentw.js and d-sentw.js)
+  for(const dir of ['js','data'])for(const x of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&!['39z-sentw.js','d-sentw.js','42s-sentw.js'].includes(n)))
+    if(/\b(SWW|SWD|swApply|swGen)\b/.test(rd(dir+'/'+x)))p.push(x+' uses the Sentence Workshop outside its files');
+  const css=rd('css/39z-sentw.css');
+  if(/#[0-9a-f]{3,8}\b|rgba?\(/i.test(css))p.push('39z-sentw.css: a raw colour (tokens only)');
+  if(/font-size:(1[0-7]|\d)px/.test(css))p.push('39z-sentw.css: text under 18 px');
+  const T=function(){
+    const bad=[],L=(h,q)=>({hostname:h,search:q});
+    // 3. the preview ?sentwords=1: localhost, 127.0.0.1, *.vercel.app only, never in the Play app
+    if(!learnW1Preview(L('localhost','?sentwords=1'),false,'sentwords')||!learnW1Preview(L('127.0.0.1','?a=1&sentwords=1'),false,'sentwords')||!learnW1Preview(L('x.vercel.app','?sentwords=1'),false,'sentwords'))bad.push('?sentwords=1 should preview the words on localhost and *.vercel.app');
+    if(learnW1Preview(L('app.whistlestoplearning.com','?sentwords=1'),false,'sentwords')||learnW1Preview(L('localhost','?sentwords=1'),true,'sentwords')||learnW1Preview(L('localhost','?learnwords=1'),false,'sentwords'))bad.push('?sentwords=1 must not turn the words on there');
+    // 4. with the flag off the map does not ask for anything
+    let asked=0;const pl=partLoad;partLoad=()=>{asked++;return Promise.resolve(true)};
+    try{swWarm('read');swWarm('math')}finally{partLoad=pl}
+    if(asked)bad.push('swWarm asked for the part with SENT_W1 off');
+    // 5. the bank and the questions (tools/sentw-check.js)
+    const o=SWCHECK();
+    return{bad:bad.concat(o.bad),note:o.note};
+  };
+  const o=(()=>eval(js+';const SWCHECK='+require('./sentw-check.js').check.toString()+';('+T.toString()+')()'))();
+  p.push(...o.bad);
+  return{problems:[...new Set(p)].slice(0,60),note:(o.note||[]).join('; ')};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){
