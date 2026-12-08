@@ -424,7 +424,7 @@ const PCQ = [
     ['What is next to your cup? What is under your plate?', -1, 1],
     ['Can you find a square corner on the table? What else has one?', 2, 6],
     ['How could we measure the distance all the way around the table?', 3, 6]]},
-  {id: 'phon', p: 'read', sk: 'abc sound rhyme syl pic build blend read:trace', q: [
+  {id: 'phon', p: 'read', sk: 'abc sound rhyme syl pic build read:trace', q: [
     ['What sound does "cup" start with? Can you find something else on the table that starts with that sound?', -1, 1],
     ['Can you think of a word that rhymes with "spoon"?', -1, 2],
     ['How many claps are in "spaghetti"? Shall we clap it together?', -1, 2],

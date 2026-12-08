@@ -2152,15 +2152,15 @@ run('ABC Beach (P2-15): world position, stop ids, nobody is pushed back into it'
   const bad=[],W=PATHS.read.worlds;
   // position and content (CURRICULUM 2.2)
   if(W[0].id!=='r_abc'||W[0].g!==-1||W[1].id!=='r_meadow')bad.push('ABC Beach must be the first reading world (Pre-K), then Letter Meadow');
-  const ids=NODES.read.filter(n=>n.wid=='r_abc'&&n.sk!='boss').map(nid).join(' ');
+  const ids=NODES.read.filter(n=>n.wid=='r_abc'&&n.sk!='boss'&&n.sk!='blend').map(nid).join(' '); /* owner decision 2026-12-07: BLEND: its side stops (blend1-5) are left out of the old stop lists */
   if(ids!=='abc1 abc2 trace2 abc3 syl1 trace3 abc4')bad.push('ABC Beach stops: '+ids); // P2-17 adds trace2, trace3 (CURRICULUM 2.2)
-  const tail=(id,k)=>NODES.read.filter(n=>n.wid==id&&n.sk!='boss'&&n.sk!='spell').map(nid).slice(-k).join(' '); // spelling stops (P2-19) sit after these
+  const tail=(id,k)=>NODES.read.filter(n=>n.wid==id&&n.sk!='boss'&&n.sk!='spell'&&n.sk!='blend').map(nid).slice(-k).join(' '); // spelling stops (P2-19) sit after these /* owner decision 2026-12-07: BLEND: its side stops (blend1-5) are left out of the old stop lists */
   // R-01r: Middle Sounds (sound3) moved from the end of Letter Meadow to just before Picture Words, so the vowel is heard before CVC reading
-  const meadow=NODES.read.filter(n=>n.wid=='r_meadow'&&n.sk!='boss').map(nid);
+  const meadow=NODES.read.filter(n=>n.wid=='r_meadow'&&n.sk!='boss'&&n.sk!='blend').map(nid); /* owner decision 2026-12-07: BLEND: its side stops (blend1-5) are left out of the old stop lists */
   if(meadow[meadow.indexOf('sound3')+1]!=='pic1'||tail('r_candy',2)!=='sound4 syl2')bad.push('sound3 comes right before pic1 in Letter Meadow; sound4 syl2 end Candy Canyon');
   // existing stop ids keep their meaning and order inside their worlds
   const was={r_meadow:'sound1 sight1 rhyme1 pic1 sound2 build1 sent1',r_candy:'sight2 rhyme2 pic2 build2 sent2 comp1',r_reef:'sight3 pic3 build3 comp2',r_space:'pic4 build4'};
-  for(const id in was){const now=NODES.read.filter(n=>n.wid==id&&n.sk!='boss').map(nid).filter(x=>x!=='sound3').slice(0,was[id].split(' ').length).join(' ');if(now!==was[id])bad.push(id+' changed: '+now)} // R-01r: sound3 now sits inside r_meadow
+  for(const id in was){const now=NODES.read.filter(n=>n.wid==id&&n.sk!='boss'&&n.sk!='blend').map(nid).filter(x=>x!=='sound3').slice(0,was[id].split(' ').length).join(' ');if(now!==was[id])bad.push(id+' changed: '+now)} // R-01r: sound3 now sits inside r_meadow /* owner decision 2026-12-07: BLEND: its side stops (blend1-5) are left out of the old stop lists */
   // saves: every star survives on the same stop id, and nobody gets a star they did not have
   for(const name of ['midway','maxed','legacy-single-map','legacy-index-maps']){
     const raw=fx(name);loadSave(raw);const pre=JSON.parse(JSON.stringify(S));
@@ -4813,7 +4813,7 @@ run('vocabulary P2-22: bank validates, one right answer per item, 3000 questions
     // map: vocab 1 to 5 in the worlds CURRICULUM section 2.2 names, after the stops already there
     const rd=NODES.read.filter(n=>n.sk=='vocab'&&n.lv<=5).map(n=>n.lv+'@'+n.wid).join(' ');
     if(rd!=='1@r_reef 2@r_workshop 3@r_workshop 4@r_summit 5@r_summit')bad('vocab stops: '+rd);
-    const wst=id=>NODES.read.filter(n=>n.wid==id&&n.sk!='boss').map(nid);
+    const wst=id=>NODES.read.filter(n=>n.wid==id&&n.sk!='boss'&&n.sk!='blend').map(nid); /* owner decision 2026-12-07: BLEND: its side stops (blend1-5) are left out of the old stop lists */
     if(wst('r_reef').slice(0,6).join(' ')!=='sight3 pic3 build3 comp2 spell2 vocab1')bad('r_reef order: '+wst('r_reef'));
     if(wst('r_summit').filter(x=>!x.startsWith('gram')&&!x.startsWith('comp')&&!x.startsWith('info')).join(' ')!=='spell4 vocab4 vocab5')bad('r_summit order: '+wst('r_summit')); // gram stops (P2-20) sit between, per CURRICULUM 2
     // save safety: the reading path without the five stops against today's
@@ -5071,7 +5071,7 @@ run('comprehension P2-25: Word Workshop stops comp 3 and info 1, no star moves, 
       if(ww.nodes.some(n=>n[2].length>22))b('a Word Workshop stop title is too long');
     }
     const was={r_candy:'sight2 rhyme2 pic2 build2 sent2 comp1 sound4 syl2 spell1',r_reef:'sight3 pic3 build3 comp2 spell2'};
-    for(const id in was){const now=NODES.read.filter(n=>n.wid==id&&n.sk!='boss').map(nid).slice(0,was[id].split(' ').length).join(' ');if(now!==was[id])b(id+' changed: '+now)}
+    for(const id in was){const now=NODES.read.filter(n=>n.wid==id&&n.sk!='boss'&&n.sk!='blend').map(nid).slice(0,was[id].split(' ').length).join(' ');if(now!==was[id])b(id+' changed: '+now)} /* owner decision 2026-12-07: BLEND: its side stops (blend1-5) are left out of the old stop lists */
     // 2. saves: stars and locks of every old stop are untouched compared with a map without the two stops
     const snap=()=>{const o={};NODES.read.forEach((n,i)=>{o[nid(n)]={st:getSt('read',i),open:unlocked('read',i),pass:passed('read',i),prog:worldHasProgress('read',n.wi),
       g:PATHS.read.worlds[n.wi].g,nw:stopNew('read',i)}});return o};
@@ -8051,7 +8051,7 @@ run('code split A11b (and data file split A11)',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   if(!BUILD_VER)return{problems:['no VER in tools/build.py']};
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
-  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap')p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,blend' /* owner decision 2026-12-07: BLEND: the blend part, last */)p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   const FILES=[...PART_FILES,DATA_FILE];
   for(const f of ['index.html',...FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))p.push(f+' not built; run python3 tools/build.py first');
   if(p.length)return{problems:p};
@@ -10719,7 +10719,7 @@ run('tracing letters P2-17',()=>{
       }
     }
     // 4. the stops: ABC Beach in CURRICULUM order; reading colour on the map, in the round and in the activity log; no quiz items
-    const wA=PATHS.read.worlds.find(w=>w.id=='r_abc'),ids=wA.nodes.map(n=>n[0]+n[1]).join(' ');
+    const wA=PATHS.read.worlds.find(w=>w.id=='r_abc'),ids=wA.nodes.filter(n=>n[0]!='blend').map(n=>n[0]+n[1]).join(' '); /* owner decision 2026-12-07: BLEND: its side stops (blend1-5) are left out of the old stop lists */
     if(ids!=='abc1 abc2 trace2 abc3 syl1 trace3 abc4')b('ABC Beach stops: '+ids);
     const all=[];for(const p in PATHS)for(const w of PATHS[p].worlds)for(const n of w.nodes)if(n[0]=='trace')all.push(p+':'+w.id+':'+n[1]);
     if(all.join(' ')!=='math:m_tiny:1 read:r_abc:2 read:r_abc:3')b('trace stops: '+all.join(' '));
@@ -13451,7 +13451,7 @@ run('word search and unscramble P3-15',()=>{
   // CONTENT-01: the rude lists are kept in ROT13 in the source; harvest them decoded, as the words they were before
   const unrotH=x=>x.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-84)%26+97));
   const decRude=t=>t.replace(/unrot\('([^']*)'\)/g,(m,x)=>unrotH(x)).replace(/  rude: \(s =>[\s\S]*?\n  more:/,m=>m.replace(/'([^']*)'/g,(q,x)=>"'"+unrotH(x)+"'"));
-  const HARVEST=decRude(fs.readdirSync(path.join(SRC,'data')).filter(n=>n!=='d-es-audio.js'&&n!=='d-teach-audio.js'&&n!=='d-teach-start.js'&&n!=='d-story-audio.js'&&n!=='d-disc-audio.js').map(n=>fs.readFileSync(path.join(SRC,'data',n),'utf8')).join(' ')+fs.readFileSync(path.join(SRC,'js','20-words.js'),'utf8'));
+  const HARVEST=decRude(fs.readdirSync(path.join(SRC,'data')).filter(n=>n!=='d-es-audio.js'&&n!=='d-teach-audio.js'&&n!=='d-teach-start.js'&&n!=='d-story-audio.js'&&n!=='d-disc-audio.js'&&n!=='d-blend-audio.js' /* owner decision 2026-12-07: BLEND: an audio manifest (file hashes), as the others */).map(n=>fs.readFileSync(path.join(SRC,'data',n),'utf8')).join(' ')+fs.readFileSync(path.join(SRC,'js','20-words.js'),'utf8'));
   const body=function(HARVEST){
     const out=[],bad=m=>{if(out.length<40&&!out.includes(m))out.push(m)};
     const J=JSON.stringify,days=['2026-6-1','2026-6-2','2026-6-3','2026-6-4','2026-6-5'];
@@ -19338,7 +19338,7 @@ run('snack stand G-04a',()=>{
   // 12. plumbing: the games2 part, stopped by view(), the test hook off, the game-time rules, the shared chrome
   if(partOf('65-game-snack.js')!=='games2'||partOf('49-game-snack.css')!=='games2')p.push('Snack Stand must ship in games2.'+BUILD_VER+'.js');
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
-  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,data')p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,blend,data' /* owner decision 2026-12-07: BLEND: the blend part */)p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   if(!/if\(typeof snStop=='function'\)snStop\(\)/.test(rd('js/40-view.js')))p.push('view() must stop the day (snStop)');
   if(o.dev!=='{"fast":1}')p.push('SN_DEV test hook must be off: '+o.dev);
   // AUDIO-12: the no-game-time toast is fbSay (fb, and said for non-readers); the "AUDIO-12" check forbids a bare fb(ptWhyNot())
@@ -29259,7 +29259,7 @@ run('BLEND: sound blending and segmenting, the recordings, one right answer, dec
     if(now.length!==olds.length+5)B('not five new stops');
     if(JSON.stringify(S.maps.read)!==stars)B('stars moved');
     PATHS.read.worlds.forEach((w,i)=>{const [a]=WR.read[i];if(NODES.read.slice(a,a+PLAY.FREE_STOPS).map(nid).join()!==free[w.id])B(w.id+': the free sample changed')});
-    if(!SK.blend||SK.blend.area!=='read'||SK.blend.max!==5||REP.strandOf('blend')!=='Letters and phonics'||!ICONS[icoSk('blend')])B('the skill: area, levels, report strand or icon');
+    if(!SK.blend||SK.blend.area!=='read'||SK.blend.max!==5||SK.blend.side!==true||REP.strandOf('blend')!=='Letters and phonics'||!ICONS[icoSk('blend')])B('the skill: area, levels, report strand or icon');
     const WANT={1:['r_abc','syl1'],2:['r_meadow','pic1'],3:['r_candy','sound4'],4:['r_reef','spell2'],5:['r_workshop','vocab2']};
     for(let lv=1;lv<=5;lv++){
       const i=now.indexOf('blend'+lv),n=NODES.read[i],[wid,after]=WANT[lv],st=BL_LV[lv][0];

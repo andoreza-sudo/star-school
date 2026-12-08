@@ -4532,7 +4532,7 @@ const REP = {
     ['Measurement and data', 'time coins meas data'],
     ['Geometry', 'shape sort pos geo ang coord'],
     ['Problem solving', 'story'],
-    ['Letters and phonics', 'abc trace sound rhyme syl pic build blend'],
+    ['Letters and phonics', 'abc trace sound rhyme syl pic build'],
     ['Sight words and spelling', 'sight spell'],
     ['Grammar', 'gram sent'],
     ['Vocabulary', 'vocab'],

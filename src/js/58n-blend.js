@@ -71,11 +71,11 @@ const blOk = () => typeof esaOk == 'function' && esaOk() && !ENA.off && cheerMod
 // one sound; q: wait for what is being said. Returns the player item (null: the tablet's voice says the stand-in)
 function blSnd(id, btn, q) {
   if (!blHas(id)) return null;
-  const M = EN_BLEND, f = M.f[id], t = M.t[id];
+  const E = EN_BLEND, f = E.f[id], t = E.t[id]; // t: the stand-in, said by the tablet voice only, never shown
   if (!blOk() || ESA.bad[f]) { say(t, btn, null, q); return null; }
   if (!q && cheerBusy()) { q = 1; ESA.q = []; }
   if (!q) hush();
-  const it = {a: [[f, 0]], i: 0, t, ts: [t], btn, tch: 1, m: M};
+  const it = {a: [[f, 0]], i: 0, t, ts: [t], btn, tch: 1, m: E};
   if (q && speakBusy()) ESA.q.push(it); else esaPlay(it);
   return it;
 }
@@ -167,13 +167,19 @@ if (typeof document != 'undefined' && document.addEventListener && !BLP.on) {
 // ---- the skill and the stops (added by blApply only) ----
 const BL_STOPS = [ // [world, the stop it goes after, level]: each after the Play app's free sample (the first 5 stops of a world)
   ['r_abc', 'syl1', 1], ['r_meadow', 'pic1', 2], ['r_candy', 'sound4', 3], ['r_reef', 'spell2', 4], ['r_workshop', 'vocab2', 5]];
+const blPC = () => { try { const g = PCQ.find(x => x.id == 'phon'); if (!g.sk.split(' ').includes('blend')) g.sk += ' blend'; return 1; } catch (e) { return 0; } };
 function blApply() {
   if (!BLEND_W1 || BLF) return false;
   BLF = 1;
   const g = typeof G != 'undefined' && G && G.path == 'read' && G.node >= 0 && NODES.read[G.node] ? nid(NODES.read[G.node]) : null;
   const W = PATHS.read.worlds, mw = typeof MAPW != 'undefined' && MAPW.read != null && W[MAPW.read] ? W[MAPW.read].id : null;
-  SK.blend = {t: BLW.skill, e: '', area: 'read', max: 5, gen: lv => blQ(lv)};
+  // side (as tracing, 42-paths.js sideOpen): a blending stop never holds back the stop after it, so no saved stop locks again
+  SK.blend = {t: BLW.skill, e: '', area: 'read', max: 5, side: true, gen: lv => blQ(lv)};
   ICO_SK.blend = 'ear';
+  // the report card strand and the Parent corner's dinner group (PCQ, part gate: now if it is in, else once it loads)
+  const st = REP.STRANDS.find(x => x[0] == 'Letters and phonics');
+  if (st && !st[1].split(' ').includes('blend')) st[1] += ' blend';
+  if (!blPC()) { const pl = partLoad; partLoad = s => pl(s).then(r => (s == 'gate' && blPC(), r)); }
   for (const [wid, after, lv] of BL_STOPS) {
     const w = W.find(x => x.id == wid), i = w ? w.nodes.findIndex(n => n[0] + n[1] == after) : -1;
     if (w && i >= 0 && !w.nodes.some(n => n[0] == 'blend' && n[1] == lv)) w.nodes.splice(i + 1, 0, ['blend', lv, BLW.stops[lv - 1]]);
@@ -195,8 +201,8 @@ const BLW = {
   tiles: w => `Tap the sounds of ${w} in order.`,
   word: w => `${w}!`,
   bHint: 'Say the sounds faster and faster. What word do you hear?',
-  cHint: 'Say the word slowly. Count each sound you hear.',
-  tHint: 'Say the word slowly. Which sound do you hear first?',
+  cHint: 'Say the word very slowly. Count each sound you hear.',
+  tHint: 'Say the word very slowly. Which sound do you hear first?',
 };
 // with the words on: add the stops as soon as the part is in, and draw an open reading map again (as mgApply, 58m-mgap.js)
 if (BLEND_W1 && blApply() && typeof MAPP != 'undefined' && MAPP == 'read' && $('#map')) pathMap('read');
