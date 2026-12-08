@@ -29202,6 +29202,149 @@ run('PREK-NEW: Feelings and Little Scientist, the gate, every item answerable in
   return{problems:[...new Set(p)].slice(0,60),note:o.note};
 });
 
+// ---- BLEND (owner approved the build and the recordings 2026-12-08): blending and segmenting speech sounds, Pre-K to 2nd grade, five
+// stops on the reading map (lazy part blend, 58n-blend.js; the flag BLEND_W1 in 42u-blendon.js, off: the words wait for the owner).
+// 1. the flag and the files: off in index.html; the code, CSS and the clips' manifest only in part blend. 2. the recordings: every sound
+// of tools/blend-audio.js is in the manifest, was verified (VERIFIED: the listening table of the BLEND job, speech to text alone, the
+// analysis and carrier words), its file is named by its bytes, sw.js caches audio/blend (the list and the Range answer). 3. the stops
+// and every question: flag off changes nothing; on, five stops after the free sample and after the stop that teaches the stage; every
+// word decodes at its level (tools/decode.js), has a picture and a clip per sound; 2000 seeds a level: exactly one right answer, the
+// same question from the same seed. 4. the lazy load on a fresh page. 5. the style rules on the new files.
+run('BLEND: sound blending and segmenting, the recordings, one right answer, decodable words, lazy',()=>{
+  const p=[],bad=m=>{if(p.length<80&&!p.includes(m))p.push(m)},rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),note=[];
+  // 1. the flag and the files
+  const on=rd('src/js/42u-blendon.js');
+  if(on.trim()!=="var BLEND_W1=false;try{if(learnW1Preview(location,PLAY.on,'blendwords'))BLEND_W1=true;addEventListener('load',()=>BLEND_W1&&partLoad('blend'))}catch(e){}")
+    bad('42u-blendon.js: BLEND_W1 off, the ?blendwords=1 preview and the load after start (and nothing else at start)');
+  if(partOf('42u-blendon.js'))bad('42u-blendon.js (BLEND_W1) is not in index.html');
+  for(const f of ['58n-blend.js','58n-blend.css','d-blend-audio.js'])if(partOf(f)!=='blend')bad(f+' is not in part blend');
+  if(!LAZY.includes('blend'))bad('part blend is not lazy');
+  if(/blApply|blQ|BLW|EN_BLEND/.test(rd('src/js/46-home.js')+rd('src/js/90-app.js')))bad('a start-up file names the blend code (it is in part blend)');
+  // 2. the recordings
+  const BA=require('./blend-audio.js'),M=BA.manifest();
+  const VERIFIED='p t k ch th f s sh h m n ng l r v z dh b d g j w y a e i o u oo uu ae ee ie oe ue ar or er ow oi'.split(' '); // the listening table, 2026-12-08
+  if(!M)bad('no src/data/d-blend-audio.js');else{
+    const ids=Object.keys(M.f);
+    if(M.dir!==BA.DIR||M.ext!=='.ogg'||M.voice!=='luna')bad('the manifest: dir, ext or voice');
+    for(const id of ids){
+      if(!VERIFIED.includes(id))bad('the clip '+id+' was not verified (listening table)');
+      if(!BA.SOUNDS[id])bad('the clip '+id+' is not a sound of tools/blend-audio.js');
+      const f=path.join(ROOT,BA.DIR,M.f[id]+BA.EXT);
+      if(!fs.existsSync(f))bad('missing '+f);else if(BA.fileOf(id,fs.readFileSync(f))!==M.f[id])bad(id+': the file is not named by its bytes');
+      if(!M.t[id]||/[^a-z ]/.test(M.t[id]))bad(id+': no stand-in for the tablet voice');}
+    for(const id of VERIFIED)if(!M.f[id])bad('the verified sound '+id+' is not in the manifest');
+    const on_disk=fs.readdirSync(path.join(ROOT,BA.DIR));
+    if(on_disk.length!==ids.length)bad('audio/blend has '+on_disk.length+' files, the manifest '+ids.length);
+    const sw=rd('sw.js');
+    for(const id of ids)if(!sw.includes("'./"+BA.DIR+M.f[id]+".ogg'"))bad('sw.js does not cache the clip '+id);
+    if(!sw.includes('|\\/audio\\/blend\\/'))bad('sw.js does not answer Range requests for audio/blend');
+    const bytes=on_disk.reduce((a,f)=>a+fs.statSync(path.join(ROOT,BA.DIR,f)).size,0);
+    if(bytes>60000)bad('the clips are '+bytes+' bytes (about 35 KB expected: short Opus clips)');
+    note.push(ids.length+' clips, '+bytes+' bytes');}
+  // 3. the stops and the questions
+  const DEC=require('./decode.js');
+  const body=function(DEC){
+    const r={bad:[],note:[]},B=m=>{if(r.bad.length<80&&!r.bad.includes(m))r.bad.push(m)};
+    const snap=()=>JSON.stringify({P:PATHS.read,N:NODES.read,SK:Object.keys(SK),I:ICO_SK});
+    const s0=snap();
+    if(BLEND_W1!==false)B('BLEND_W1 should be off (the words wait for the owner)');
+    if(blApply()!==false||snap()!==s0||BLF)B('flag off: blApply changed something');
+    loadSave(JSON.stringify({v:LATEST,mapv:2,name:'Kid',grade:1,maps:{read:{syl1:3,pic1:2}}}));migrate();
+    const olds=NODES.read.map(nid),stars=JSON.stringify(S.maps.read);
+    const free={};PATHS.read.worlds.forEach((w,i)=>{const [a]=WR.read[i];free[w.id]=NODES.read.slice(a,a+PLAY.FREE_STOPS).map(nid).join()});
+    BLEND_W1=true;
+    if(blApply()!==true||blApply()!==false)B('flag on: blApply should apply once');
+    const now=NODES.read.map(nid);
+    if(now.filter(x=>olds.includes(x)).join()!==olds.join())B('an old stop is gone or out of order');
+    if(now.length!==olds.length+5)B('not five new stops');
+    if(JSON.stringify(S.maps.read)!==stars)B('stars moved');
+    PATHS.read.worlds.forEach((w,i)=>{const [a]=WR.read[i];if(NODES.read.slice(a,a+PLAY.FREE_STOPS).map(nid).join()!==free[w.id])B(w.id+': the free sample changed')});
+    if(!SK.blend||SK.blend.area!=='read'||SK.blend.max!==5||REP.strandOf('blend')!=='Letters and phonics'||!ICONS[icoSk('blend')])B('the skill: area, levels, report strand or icon');
+    const WANT={1:['r_abc','syl1'],2:['r_meadow','pic1'],3:['r_candy','sound4'],4:['r_reef','spell2'],5:['r_workshop','vocab2']};
+    for(let lv=1;lv<=5;lv++){
+      const i=now.indexOf('blend'+lv),n=NODES.read[i],[wid,after]=WANT[lv],st=BL_LV[lv][0];
+      if(i<0||now[i-1]!==after||n.wid!==wid)B('blend'+lv+' is not after '+after+' in '+wid);
+      if(!n||!n.t||n.t.length>24)B('blend'+lv+': no title or a long one');
+      const teach=DEC.STAGES[DEC.SI[st]].stop;
+      if(lv>1&&!(now.indexOf(teach)>=0&&now.indexOf(teach)<i))B('blend'+lv+' comes before '+teach+', the stop that teaches '+st);
+      // the words: decodable at the level, a picture, a clip for every sound, spellings that line up with the sounds
+      const L=BL_W[lv];
+      if(blWords(lv).length!==L.length)B('level '+lv+': a word is left out (a sound without a clip or no picture)');
+      for(const x of L){
+        const m=DEC.minStage(x.w);
+        if(m<0||m>DEC.SI[st])B('level '+lv+': '+x.w+' does not decode at '+st+' ('+(m<0?'never':DEC.STAGES[m].id)+')');
+        if(!blHasPic(x.w))B(x.w+': no picture');
+        if(x.g.join('')!==x.w)B(x.w+': the spellings do not make the word');
+        if(BL_LV[lv][1].includes('t')&&x.g.length!==x.p.length)B(x.w+': the spellings and the sounds do not line up (tiles)');
+        for(const id of x.p)if(!blHas(id))B(x.w+': no clip for '+id);
+        if(lv<=2&&(x.p.length<2||x.p.length>3))B(x.w+': Pre-K and K blend 2 or 3 sounds');}
+      if(new Set(L.map(x=>x.w)).size!==L.length)B('level '+lv+': a word twice');
+      // the questions
+      const seen=new Set(),modes={};
+      for(let s=1;s<=2000;s++){
+        const q=genQ('blend',lv,s),w='blend'+lv+' '+q.label+': ';
+        if(JSON.stringify(genQ('blend',lv,s))!==JSON.stringify(q))B(w+'not the same from the same seed');
+        for(const k of kindProblems(q))B(w+k);
+        const x=L.find(y=>y.w===q.blw);modes[q.blm]=(modes[q.blm]||0)+1;seen.add(q.label);
+        if(!x||JSON.stringify(q.bl)!==JSON.stringify(x.p))B(w+'the sounds are not the word\'s');
+        if(!BL_LV[lv][1].includes(q.blm))B(w+'a mode the level does not ask');
+        if(!q.say||!q.after||q.auto!=='must')B(w+'every line is spoken: say, after, auto');
+        if(/\bundefined\b|\bNaN\b|\[object /.test(q.html+q.say+JSON.stringify(q.choices||q.items)))B(w+'undefined');
+        if(q.blm==='b'){
+          if(q.choices.length!==3||q.choices.filter(c=>c.v===q.ans).length!==1)B(w+'not exactly one right picture');
+          const ws=q.choices.map(c=>c.v);
+          if(new Set(ws).size!==3)B(w+'a picture twice');
+          for(const v of ws){const y=L.find(z=>z.w===v);if(!y)B(w+v+' is not a word of the level');else if(v!==q.ans&&y.p.join()===x.p.join())B(w+v+' sounds the same as the answer')}
+          if(lv===1&&/bl-g|<b>|[A-Za-z]{2,}<\/span>/.test(q.html))B(w+'Pre-K shows letters');}
+        else if(q.blm==='c'){
+          const vs=q.choices.map(c=>+c.v);
+          if(new Set(vs).size!==vs.length||vs.filter(v=>v===x.p.length).length!==1||+q.ans!==x.p.length||vs.some(v=>v<1||v>6))B(w+'not exactly one right count');
+          if(q.choices.some(c=>(c.l.match(/class="bl-box"/g)||[]).length!==+c.v))B(w+'a choice does not show its number of boxes');}
+        else if(q.blm==='t'){
+          const ls=q.items.map(t=>t.l.replace(/<[^>]*>/g,''));
+          if(new Set(ls).size!==ls.length)B(w+'two tiles of one spelling (two right orders)');
+          if(q.items.length!==x.g.length+1||q.ans.length!==x.p.length)B(w+'tiles: the word\'s plus one');
+          const ex=q.items.find(t=>t.v==='x'),exp=ex&&/data-blp="(\w+)"/.exec(ex.l)[1];
+          if(!ex||x.p.includes(exp)||!blHas(exp))B(w+'the extra tile is a sound of the word or has no clip');
+          const byV=Object.fromEntries(q.items.map(t=>[t.v,t.l.replace(/<[^>]*>/g,'')]));
+          if(q.ans.map(v=>byV[v]).join('')!==x.w)B(w+'the tiles in order do not spell the word');
+          if(!KIND.order.same(q,q.ans)||KIND.order.same(q,[...q.ans].reverse()))B(w+'order: the answer');}
+      }
+      for(const m of BL_LV[lv][1])if(!(modes[m]>100))B('level '+lv+': mode '+m+' too rare ('+(modes[m]||0)+')');
+      r.note.push('level '+lv+' '+seen.size+' questions');
+    }
+    BLEND_W1=false;
+    return r;
+  };
+  const o=eval(js+';('+body.toString()+')(DEC)');
+  p.push(...o.bad);note.push(...o.note);
+  // 4. the lazy load on a fresh page
+  const need=['index.html',...START_FILES,...LAZY_FILES];
+  if(need.some(f=>!fs.existsSync(path.join(ROOT,f))))bad('not built: run python3 tools/build.py');
+  else try{
+    const html=rd('index.html'),files=Object.fromEntries([...START_FILES,...LAZY_FILES].map(f=>[f,rd(f)])),BF='blend.'+BUILD_VER+'.js';
+    for(const f of ['index.html',...START_FILES])if(/function blApply|const BL_D|EN_BLEND=/.test(f==='index.html'?html:files[f]))bad(f+' carries BLEND code (it belongs in part blend)');
+    if(!files[BF]||!files[BF].includes('function blApply()'))bad(BF+' does not carry the code');
+    const serveAll=pg=>{for(let k=0;k<20;k++){pg.flush();if(!pg.scripts.length)break;while(pg.scripts.length)pg.serve()}pg.flush()};
+    let pg=lazyPage((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1],files);pg.run('S.grade=1');pg.run('pathMap("read")');serveAll(pg);
+    if(pg.scripts.some(s=>s.src===BF)||pg.run('typeof blApply')!=='undefined'||pg.run('NODES.read.some(n=>n.sk=="blend")'))bad('flag off: part blend loaded or its stops are on the map');
+    pg=lazyPage((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1],files);pg.run('S.grade=1;BLEND_W1=true;pathMap("read");partLoad("blend")');serveAll(pg); // partLoad: what the load event does
+    const st=JSON.parse(pg.run('JSON.stringify({f:BLF,n:NODES.read.filter(n=>n.sk=="blend").length,map:!!document.querySelector("#map")&&document.querySelector("#map").innerHTML.includes("Blend and Count Sounds")})'));
+    if(st.f!==1||st.n!==5||!st.map)bad('flag on: after the part loaded the map is '+JSON.stringify(st));
+    pg.run('globalThis.window=globalThis;S.unlockAll=true;open("read",NODES.read.findIndex(n=>nid(n)=="blend3"))');pg.flush(); // window: the round speaks (say), which the vm page lacks
+    const g1=JSON.parse(pg.run('JSON.stringify({sk:G.sk,q:G.q&&G.q.blm})'));
+    if(g1.sk!=='blend'||!g1.q)bad('flag on: the stop did not start: '+JSON.stringify(g1));
+    note.push('lazy load ok');
+  }catch(e){bad('the lazy load could not be run: '+String(e.stack||e).split('\n').slice(0,12).join(' | '))}
+  // 5. style: no emoji, no raw colours, text 16 px or more, motion only on transform and opacity
+  const sj=fs.readFileSync(path.join(SRC,'js','58n-blend.js'),'utf8'),sc=fs.readFileSync(path.join(SRC,'css','58n-blend.css'),'utf8');
+  if(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(sj+sc))bad('an emoji in the BLEND code');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(sj.replace(/&#\d+;/g,'')+sc))bad('a raw colour in the BLEND code (role tokens only)');
+  for(const m of sc.matchAll(/font-size:(\d+)px/g))if(+m[1]<16)bad('text under 16 px');
+  for(const m of sc.matchAll(/transition:([^;}]*)/g))for(const t of m[1].split(','))if(!/^\s*(transform|opacity)\b/.test(t))bad('a transition not on transform or opacity: '+t);
+  return{problems:p,note:note.join('; ')};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

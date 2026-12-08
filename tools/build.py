@@ -273,7 +273,7 @@ PARTS = [
     ('discwhy', r'd-why\.js'),  # WHY-LAB, WHY-2, WHY-3: the approved Discover why lines of all six worlds (d-why.js: DWHY, which bankBuild calls; until the part loads, no line). SPLIT-WHY (v203): out of teaches (410 KB with them, over its 400 KB warning); the Discover map loads it beside teaches (drawMap in 46-home.js)
     ('prekh', r'46p-prekh\.(js|css)'),  # PREK-HOME: the Pre-K Home of pictures, the K Home with fewer words, the Pre-K map of one big stop and the kid buttons' names (46p-prekh.js, .css); home() loads it for a Pre-K or K child first (the usual Home if it cannot load), 1st grade up never
     ('mgap', r'58m-mgap\.(js|css)'),  # MATH-GAPS: what = means, times as many, area models, hundred grids, double number lines (58m-mgap.js: their stops, generators and models; 58m-mgap.css); the math map loads it only with MG_W1 (42p-mgapon.js), and mgApply adds the stops
-    ('blend', r'58n-blend\.(js|css)|d-blend-audio\.js'),  # BLEND: blending and segmenting speech sounds (58n-blend.js: the stops, the questions, the sound player; d-blend-audio.js: the clips' manifest, EN_BLEND); the reading map loads it only with BLEND_W1 (42u-blendon.js)
+    ('blend', r'58n-blend\.(js|css)|d-blend-audio\.js'),  # BLEND: blending and segmenting speech sounds (58n-blend.js: the stops, the questions, the sound player; d-blend-audio.js: the clips' manifest, EN_BLEND); the app loads it (the page's load event, 42u-blendon.js) only with BLEND_W1 (42u-blendon.js)
 ]
 # P6-02: parts that index.html does NOT load at start (no <script> tag): partsThen() in src/js/90-app.js (LAZY_PARTS, the same list,
 # checked by tools/test.js) loads them the first time they are needed (the Game Room). sw.js still precaches every part, so they work offline.
@@ -291,7 +291,7 @@ PARTS = [
 # SPLIT-WHY: discwhy (the Discover why lines, d-why.js), loaded by the Discover map beside teaches.
 # PREK-HOME: prekh (the Pre-K and K Home and map, 46p-prekh.js), loaded by home() for a Pre-K or K child.
 # MATH-GAPS: mgap (the new math stops, 58m-mgap.js), loaded by the math map with MG_W1 on (46-home.js), never with it off.
-# BLEND: blend (the sound blending stops, 58n-blend.js), loaded by the reading map with BLEND_W1 on (46-home.js), never with it off.
+# BLEND: blend (the sound blending stops, 58n-blend.js), loaded once the app has started with BLEND_W1 on (42u-blendon.js), never with it off.
 # GFX-PET: petrig (the pet rig of the games, 59c-petrig.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HILL: hillart (Hill Climb's art, 62c-hill-art.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HOP: hopart (Sky Hop's art, 67c-hop-art.js), one of the Game Room's parts (GAME_PARTS).
