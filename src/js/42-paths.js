@@ -60,7 +60,7 @@ function esRefit(){const w=PATHS.es.worlds[MAPW.es],g=G&&G.path=='es'&&NODES.es[
   if(w)MAPW.es=Math.max(0,PATHS.es.worlds.findIndex(x=>x.id==w.id));if(g)G.node=NODES.es.findIndex(n=>nid(n)==nid(g))}
 var PKX_W1=true; // owner approved 2026-12-08
 try{if(learnW1Preview(location,PLAY.on,'pkxwords'))PKX_W1=true}catch(e){}
-if(PKX_W1)for(const[p,k,t,c]of[['math','lsci','Little Scientist','drop'],['read','feel','Feelings','heart']]){ICO_SK[k]=c;SK[k]={t,area:p,gen:l=>typeof pkxQ>'g'?genSortK(1):pkxQ(k,l)};PATHS[p].worlds[0].nodes.push([k,1,t])}
+if(PKX_W1)for(const[p,k,t,c]of[['math','lsci','Little Scientist','drop'],['read','feel','Feelings','heart']]){ICO_SK[k]=c;SK[k]={t,area:p,max:1,noPlace:true,gen:l=>typeof pkxQ>'g'?genSortK(1):pkxQ(k,l)};PATHS[p].worlds[0].nodes.push([k,1,t])}
 /* (Re)builds NODES[p] and WR[p] from PATHS[p]. Runs once per path at load; tests call it after adding fake worlds. */
 function buildNodes(p){
   if(p=='es'){const P=PATHS.es;if(P.worlds===P.cut)P.worlds=P.full;P.full=P.worlds;P.cut=esYoung(P.full);if(P.cut)P.worlds=P.cut}
@@ -163,7 +163,7 @@ function curNode(p){
     if(stopNew(p,i)||below)continue; // skipped by placement: start above it
     return i;
   }
-  if(any<0&&PLAY.locked()){const w=PLAY.freeW(p);return Math.min(WR[p][w][0]+PLAY.FREE_STOPS-1,WR[p][w][1])} // PLAY-01: the free sample is all done here: open on its last stop, never a locked world
+  if(any<0&&PLAY.locked()){const w=PLAY.freeW(p),a=WR[p][w][0],e=Math.min(a+PLAY.FREE_STOPS-1,WR[p][w][1]);for(let i=a;i<e;i++)if(!passed(p,i)&&unlocked(p,i))return i;return e} // PLAY-01: the sample's first open stop, else its last, never a locked world
   return any>=0?any:N.length-1;
 }
 const curWorld=p=>NODES[p][curNode(p)].wi;

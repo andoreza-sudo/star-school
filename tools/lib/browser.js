@@ -131,12 +131,17 @@ async function openApp(browser, opts = {}) {
   await page.goto(opts.url || (base ? base + 'index.html' : INDEX_URL));
   await page.waitForSelector('#app *', { timeout: 10000 });
   await page.waitForTimeout(300);
+  // BLEND (owner decision 2026-12-08: blend words on): the app loads part blend once it has started (the page's load event) and it adds
+  // five reading stops; steps that read NODES.read indexes and then tap the map wait for it, as a child taps after it is in
+  await page.waitForFunction(() => typeof BLEND_W1 == 'undefined' || !BLEND_W1 || typeof dataReady != 'function' || !dataReady() || (typeof BLF != 'undefined' && BLF === 1), null, { timeout: 15000 }).catch(() => {});
   // P6-03: the app loads the Brain Teaser code (bt.<VER>.js) on demand (BT.start; the hub starts it early). Steps that drive BT.start,
   // BT.make or a puzzle's globals (MZ, RB ...) straight from page.evaluate expect it in, so it is loaded here, as the hub would.
   // opts.lazy: true keeps the cold start (steps that check what loads at start, and the on-demand load itself).
   // v182: and the Practice mistake hints (hints.<VER>.js, HINT-01), which a round loads as it starts (hintsWarm): steps that set HINTW
   // or call hmHint straight from page.evaluate expect them in.
-  if (!opts.lazy) await page.evaluate(() => (typeof partLoad == 'function' && dataReady() ? partLoad('bt').then(() => partLoad('hints')) : null)).catch(() => {});
+  // owner decision 2026-12-08: start-up diet: and the reading passages (comp.<VER>.js), which every way into a round loads first (compWait,
+  // 50-round.js): steps that call start(), genQ or genPassage straight from page.evaluate expect them in.
+  if (!opts.lazy) await page.evaluate(() => (typeof partLoad == 'function' && dataReady() ? partLoad('bt').then(() => partLoad('hints')).then(() => partLoad('comp')) : null)).catch(() => {});
   return { ctx, page, errors, network };
 }
 

@@ -4,10 +4,10 @@
    it off swApply never runs, so there is no stop, no skill and no new word anywhere (the bank SWD, d-sentw.js, only sits in the part).
    With it on, the reading map loads this part (swWarm) and swApply adds the skill wsent and its 12 stops (stop ids wsent1 ... wsent12):
      Word Workshop (2nd)      wsent1 join, wsent2 add details, wsent3 fix, wsent4 order        after sent 5
-     Story Summit (3rd)       wsent5 join + add details, wsent6 fix + order (grade 3 items)    after gram 5
+     Story Summit (3rd)       wsent5 join + add details, wsent6 fix + order (grade 3 items)    after vocab 5 (v224; was gram 5)
      Dragon Library (4th)     wsent7, wsent8 (grade 4 items)                                    after gram 7
-     Author Island (5th)      wsent9, wsent10 (grade 5 items)                                   after gram 8
-     Legend Lab (6th)         wsent11, wsent12 (grade 6 items)                                  after gram 9
+     Author Island (5th)      wsent9, wsent10 (grade 5 items)                                   at the end (v224; was after gram 8)
+     Legend Lab (6th)         wsent11, wsent12 (grade 6 items)                                  at the end (v224; was after gram 9)
    Four activity types, one list each in SWD (tools/sentw-check.js checks every item):
      c combine  [grade, sentence 1, sentence 2, 'tile|tile|tile', wrong joining word]: tap the tiles to join them (the wrong joining
                 word is an extra tile), or pick the joined sentence (the wrong word, and the two pushed together with no joining word)
@@ -22,7 +22,9 @@
    one says it right. The why of a wrong choice is q.why (KINDS2-D, shown above the hint); the hint teaches without the answer; the
    right answer is said with its reason (q.after). Deterministic: every draw uses the round's seeded RNG and bankChoose. */
 const SW_LV = [null, ['c', 2], ['e', 2], ['f', 2], ['o', 2], ['ce', 3], ['fo', 3], ['ce', 4], ['fo', 4], ['ce', 5], ['fo', 5], ['ce', 6], ['fo', 6]];
-const SW_AT = [['r_workshop', 'sent5', [1, 2, 3, 4]], ['r_summit', 'gram5', [5, 6]], ['r_library', 'gram7', [7, 8]], ['r_island', 'gram8', [9, 10]], ['r_legend', 'gram9', [11, 12]]];
+// v224: every stop goes past its world's free sample (PLAY.FREE_STOPS, the first 5 stops; the MATH-GAPS and DISC-46 rule), so the
+// Play app's free stops of a grade stay the same: Story Summit after vocab5 (not gram5), Author Island and Legend Lab at the end
+const SW_AT = [['r_workshop', 'sent5', [1, 2, 3, 4]], ['r_summit', 'vocab5', [5, 6]], ['r_library', 'gram7', [7, 8]], ['r_island', 'info4', [9, 10]], ['r_legend', 'info5', [11, 12]]];
 // the words (SENT_W1): stop titles, prompts, hints and the why lines; tools/sentw-check.js lists them all for the owner
 const SWW = {
   t: [null, 'Join Sentences', 'Add Details', 'Fix the Sentence', 'Put It in Order', 'Join and Add Details', 'Fix and Put in Order',
@@ -192,10 +194,27 @@ function swDiff(a, b) {
   return d.length == 1 ? d[0] : -1;
 }
 const swMarkable = it => SW_MARK.includes(it[3]) && swDiff(it[1], it[2]) >= 0 && it[1].split(' ').length <= 14 && it[1].length <= 90;
-// a third choice that is wrong for an easy reason: no end mark, or a small first letter (never the same as the wrong one)
+// a third choice that is wrong for an easy reason: no end mark, or a small first letter (never the same as the wrong one).
+// POLISH (owner decision 2026-12-08: SENT-W why lines): [sentence, its why, its hint]: the why and the hint shown under it tell this
+// sentence's own mistake (was the item's hint under it: "he has a red kite." said "starts with a small letter" over the hint about
+// who does the action; "i have a dog." said "a small letter" where the mistake is the word I). Only words SWW already has.
 function swFixThird(it) {
-  const [, wrong, right] = it, c = [[right.replace(/[.?!]$/, ''), SWW.noEnd], [swLow(right), SWW.noCap]].filter(x => x[0] !== wrong && x[0] !== right);
+  const [, wrong, right, kd] = it, I = /^I\b/.test(right), end = /^end/.test(kd);
+  const c = [[right.replace(/[.?!]$/, ''), SWW.noEnd, SWW.fHint[end ? kd : 'endp']], [swLow(right), I ? SWW.fWhy.I : SWW.noCap, SWW.fHint[I ? 'I' : 'cap']]]
+    .filter(x => x[0] !== wrong && x[0] !== right);
   return c.length ? pick(c) : null;
+}
+// the hint under a why line: a third choice's own (q.swHint {value: hint}), for the round's first miss on that choice (G.why, 49b-kinds2.js)
+if (typeof hintHTML == 'function' && !hintHTML.sw) {
+  const h0 = hintHTML;
+  hintHTML = q => {
+    const w = typeof G != 'undefined' && G && G.why, k = q && q.swHint && w && w.q === q && q.why && Object.keys(q.why).find(x => q.why[x] === w.s);
+    if (!k || !q.swHint[k]) return h0(q);
+    const keep = q.hint;
+    q.hint = {k: 'text', s: q.swHint[k]};
+    try { return h0(q); } finally { q.hint = keep; }
+  };
+  hintHTML.sw = 1;
 }
 function swF(it, g) {
   const [, wrong, right, kd] = it, r = rnd(), lab = wrong.replace(/[.?!]$/, ''), hint = {k: 'text', s: SWW.fHint[kd]};
@@ -213,6 +232,7 @@ function swF(it, g) {
   if (third) why[third[0]] = third[1];
   const q = {kind: 'choice', cls: 'wide', html: swSub(SWW.fPick), say: SWW.fPick, choices: shuffle([right, wrong, ...(third ? [third[0]] : [])]).map(x => ({v: x, l: x})),
     ans: right, hint, after: `${right} ${SWW.fWhy[kd]}`, label: swLab('fix pick', lab)};
+  if (third && third[2] !== hint.s) q.swHint = {[third[0]]: third[2]};
   return swWhy(q, why);
 }
 
@@ -262,6 +282,7 @@ function swApply() {
   if (!SENT_W1 || SK.wsent) return false;
   SK.wsent = {t: SWW.skill, area: 'read', max: 12, noPlace: true, gen: lv => swGen(lv)};
   ICO_SK.wsent = 'edit';
+  if (typeof REP != 'undefined') for (const st of REP.STRANDS) if (st[0] == 'Grammar') st[1] += ' wsent'; // v224: the report card's strand
   const g = typeof G != 'undefined' && G && G.path == 'read' && NODES.read[G.node];
   for (const [wid, after, lvs] of SW_AT) {
     const w = PATHS.read.worlds.find(x => x.id == wid);

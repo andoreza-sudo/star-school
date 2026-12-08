@@ -30,8 +30,9 @@ const REP = {
     ['Comprehension', 'comp info'],
     ['Spanish words', ''],
     ['Spanish sentences', 'es_phrase es_art es_ser es_gusta es_sent es_story'],
-    ['Science', 'sci_life sci_earth sci_phys'],
+    ['Science', 'sci_life sci_earth sci_phys lsci'],
     ['Geography and civics', 'geo_world geo_us civ'],
+    ['Feelings and kindness', 'feel'],
   ],
   strandOf(sk) {
     sk = String(sk);

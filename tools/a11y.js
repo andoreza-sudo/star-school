@@ -279,6 +279,27 @@ const SCREENS = {
     sheet: async p => { await p.click('.ps-card:not(.own)'); await p.waitForTimeout(300); await p.click('#psact'); await p.waitForTimeout(500); return { close: 'escape' }; },
   },
   care: { run: ev(() => { S.care = { food: 40, clean: 40, fun: 40, t: Date.now(), gift: '' }; care(); }) },
+  // GARDEN (part petage, words behind GARDEN_W1, on since 2026-12-08): Pet Care's garden card and patch, the garden
+  // with a drooping plant and its sheet, the Pre-K garden (pictures, 96 px plants), Teach the pet (the spot, the fix, the end)
+  ...(() => {
+    const gd = async (p, grade, go) => { await p.evaluate(async ([grade, go]) => { await partLoad('petage'); await partLoad('hints'); GARDEN_W1 = true; S.grade = grade;
+      Object.assign(S.maps.math, { big3: 3, sub4: 3, mbig2: 2 }); S.gdn = { t: { big3: 1 } }; S.mast = S.mast || {}; S.mast.add2 = { n: 12, p: .8, d: 2, last: mastDay() - 9 }; S.maps.math.add2 = 2; SPC.get().s.add2 = { b: 1, d: mastDay() - 2 };
+      (0, eval)(go); }, [grade, go]); await p.waitForTimeout(900); };
+    const teach = async (p, n) => { await gd(p, 3, "care();setTimeout(()=>gtOpen('care'),300)"); await p.waitForSelector('#gtl .gt-l');
+      if (n) { await p.evaluate(() => { const i = GTS.set[GTS.n].i; document.querySelector(`.gt-l[data-j="${i}"]`).click(); }); await p.waitForTimeout(500); }
+      if (n > 1) { await p.evaluate(() => { const pr = GTS.set[GTS.n]; document.querySelector(`#gtfix [data-c="${pr.ch.indexOf(pr.right)}"]`).click(); }); await p.waitForTimeout(500); } };
+    return {
+      'garden-care': { run: p => gd(p, 3, 'care()') },
+      'garden': { run: p => gd(p, 3, "care();setTimeout(()=>gdOpen('care'),300)"),
+        sheet: async p => { await p.click('.gd-p.dr'); await p.waitForTimeout(500); return { close: 'escape' }; } },
+      'garden-prek': { run: p => gd(p, -1, "care();setTimeout(()=>gdOpen('care'),300)"),
+        sheet: async p => { await p.click('.gd-p'); await p.waitForTimeout(500); return { close: 'escape' }; } },
+      'teach-spot': { run: p => teach(p, 0) },
+      'teach-fix': { run: p => teach(p, 1) },
+      'teach-got': { run: p => teach(p, 2) },
+      'teach-end': { run: async p => { await teach(p, 0); await p.evaluate(() => { GTS.n = GTS.set.length; gtDraw(); }); await p.waitForTimeout(1200); } },
+    };
+  })(),
   gameroom: { run: ev(() => { gtime(); gameRoom(); }) },
   'bt-sudoku': {
     run: async p => {
@@ -307,6 +328,15 @@ const SCREENS = {
   'grown-play': {
     adult: true,
     run: async p => { await p.evaluate(() => { playMock(); grown(); document.querySelector('#gw-play').scrollIntoView(); }); await p.waitForTimeout(300); },
+  },
+  // WEBLOCK (owner decision 2026-12-08): the web version's free sample: Grown-ups with its card and the one-time notice, and the web
+  // sheet (Google Play, iPhone and iPad later), with the words on as ?weblock=1 shows them
+  'weblock-grown': { adult: true, run: async p => { await p.evaluate(async () => { await partLoad('gate'); WEBLOCK_W1 = true; PLAY.web = true; WEBL.shut = false;
+    localStorage.removeItem(WEBL.SEEN); grown(); }); await p.waitForTimeout(400); } },
+  'weblock-sheet': {
+    adult: true,
+    run: async p => { await p.evaluate(async () => { await partLoad('gate'); WEBLOCK_W1 = true; PLAY.web = true; S.grade = 0; pathMap('math', 1); }); await p.waitForTimeout(400); },
+    sheet: async p => { await p.evaluate(() => WEBL.sheet()); await p.waitForTimeout(500); return { close: 'escape' }; },
   },
   // PARENT-11: the Parent corner on the report card (its words as if the owner had approved them: PARENT_ON = 1) with a week of play,
   // and the certificate it opens
@@ -342,13 +372,13 @@ const SCREENS = {
   // choice at 104 px, and the story end with its sticker and bookmark line
   // v218: the proof question is in its passage now; the screen checks its own parts (the prompt, the 4 sentence choices) without the passage
   // panel (q.ctx), whose tap-to-hear words every passage question has and no screen here checks (a closed panel still measures as shown)
-  'proof-question': qScreen(() => { LEARN_W1 = true; S.grade = 3; const q = compRound('comp', 4).find(x => /bproof/.test(x.cls || '')); delete q.ctx; G = newG({ sk: 'comp', lv: 4, mix: true, n: 1, pool: [q] }); next(); }),
+  'proof-question': qScreen(async () => { await partLoad('comp'); /* owner decision 2026-12-08: start-up diet: the passages are part comp */ LEARN_W1 = true; S.grade = 3; const q = compRound('comp', 4).find(x => /bproof/.test(x.cls || '')); delete q.ctx; G = newG({ sk: 'comp', lv: 4, mix: true, n: 1, pool: [q] }); next(); }),
   // LEARN-2 (LEARN_W2 as if approved; the part hints loaded, lw2On): the heart word step (sight 1, "said"), a new passage question (g4f06,
   // without its panel, as proof-question), a K-2 Discover predict item (read aloud) and a grade 3-4 chart item
   'learn2-heart': qScreen(async () => { LEARN_W2 = true; await partsLoad(['hints']); lw2On(); S.grade = 0; let q; for (let s = 1; s < 3000 && !q; s++) { const t = genQ('sight', 1, s); if (t.label == 'heart “said”') q = t; } G = newG({ sk: 'sight', lv: 1, mix: true, n: 1, pool: [q] }); next(); }),
-  'learn2-passage': qScreen(async () => { LEARN_W2 = true; await partsLoad(['hints']); lw2On(); S.grade = 4; const bp = PASS.comp.findIndex(x => x.id == 'g4f06'), q = genPassage('comp', 6, { bp, qi: 2, s: 5 }); delete q.ctx; G = newG({ sk: 'comp', lv: 6, mix: true, n: 1, pool: [q] }); next(); }),
-  'learn2-predict': qScreen(async () => { LEARN_W2 = true; await partsLoad(['hints']); lw2On(); S.grade = 1; const bi = BANK.sci_phys.findIndex(x => x.topic == 'predict' && x.lv == 1); G = newG({ sk: 'sci_phys', lv: 1, mix: true, n: 1, pool: [genBank('sci_phys', 1, { bi, s: 3 })] }); next(); }),
-  'learn2-chart': qScreen(async () => { LEARN_W2 = true; await partsLoad(['hints']); lw2On(); S.grade = 3; const bi = BANK.sci_earth.findIndex(x => x.topic == 'chart' && x.lv == 2); G = newG({ sk: 'sci_earth', lv: 2, mix: true, n: 1, pool: [genBank('sci_earth', 2, { bi, s: 3 })] }); next(); }),
+  'learn2-passage': qScreen(async () => { LEARN_W2 = true; await partsLoad(['hints', 'comp']); /* owner decision 2026-12-08: start-up diet: the passages are part comp */ lw2On(); S.grade = 4; const bp = PASS.comp.findIndex(x => x.id == 'g4f06'), q = genPassage('comp', 6, { bp, qi: 2, s: 5 }); delete q.ctx; G = newG({ sk: 'comp', lv: 6, mix: true, n: 1, pool: [q] }); next(); }),
+  'learn2-predict': qScreen(async () => { LEARN_W2 = true; await partsLoad(['hints', 'comp']); /* owner decision 2026-12-08: start-up diet: a round's passages are the lazy part comp; the app loads it before every round (compWait) */ lw2On(); S.grade = 1; const bi = BANK.sci_phys.findIndex(x => x.topic == 'predict' && x.lv == 1); G = newG({ sk: 'sci_phys', lv: 1, mix: true, n: 1, pool: [genBank('sci_phys', 1, { bi, s: 3 })] }); next(); }),
+  'learn2-chart': qScreen(async () => { LEARN_W2 = true; await partsLoad(['hints', 'comp']); /* owner decision 2026-12-08: start-up diet: a round's passages are the lazy part comp; the app loads it before every round (compWait) */ lw2On(); S.grade = 3; const bi = BANK.sci_earth.findIndex(x => x.topic == 'chart' && x.lv == 2); G = newG({ sk: 'sci_earth', lv: 2, mix: true, n: 1, pool: [genBank('sci_earth', 2, { bi, s: 3 })] }); next(); }),
   'sym-question': qScreen(() => { LEARN_W1 = true; S.grade = 3; S.symN = {}; let q; for (let s = 1; s < 200 && !q; s++) { const t = genQ('mfact', 2, s); if (t.kind == 'num' && /×/.test(t.html)) q = t; } G = newG({ sk: 'mfact', lv: 2, mix: true, n: 1, pool: [q] }); next(); }),
   // (a round of 3, so the screen is still a question after the act: with 1 the round end could come before the sound check on a busy
   // machine, and the end screen rightly does not repeat the question's spoken words)
@@ -761,10 +791,48 @@ const SCREENS = {
     }, [sk, lv, kind, re]);
     await p.waitForTimeout(600);
   } }])),
+  // BLEND (part blend, BLEND_W1 on, owner approved 2026-12-08): blending (hear the sounds, tap the picture; Pre-K), counting the sounds
+  // (K) and the sound tiles in order (1st), on the real generator; b and c answered wrong then right by answerAct
+  ...Object.fromEntries([['blend-b', 1, 'b'], ['blend-c', 2, 'c'], ['blend-t', 3, 't']].map(([id, lv, m]) => [id, { act: m == 't' ? undefined : answerAct, run: async p => {
+    await p.evaluate(async ([lv, m]) => {
+      BLEND_W1 = true; await partLoad('blend'); blApply(); S.grade = lv < 3 ? 0 : 1;
+      const qs = [];
+      for (let s = 1; s < 3000 && qs.length < 2; s++) { const q = genQ('blend', lv, s); if (q.blm == m && !qs.some(x => x.label == q.label)) qs.push(q); }
+      G = newG({ sk: 'blend', mix: true, n: 2, pool: qs });
+      next();
+    }, [lv, m]);
+    await p.waitForTimeout(600);
+  } }])),
   'game-timeup': {
     run: async p => { await p.evaluate(() => { gtime(); artPage('m:17'); }); await p.waitForTimeout(600); await p.evaluate(() => timeUpOverlay()); await p.waitForTimeout(900); },
     sheet: async () => ({ close: 'enter' }),
   },
+  // POLISH (2026-12-08): K questions whose emoji pictures are now drawings (Living Things, Sky and Earth, Spanish feelings and house) and
+  // whose answer buttons are 96 px, also at 1024x768; the Pre-K balance tipped (its pans on the beam ends); the Game Room for a K child and
+  // at 1024x768 (the ticket under the fair on phones, the compact challenge strip on short landscape screens)
+  ...Object.fromEntries([['k-life-pic', 'disc', 'sci_life', 'daisy|goldfish|snake|eyes'], ['k-sky-pic', 'disc', 'sci_earth', 'rain|wind'],
+    ['k-es-feel-pic', 'es', 'es_feel', 'pics'], ['k-es-house-pic', 'es', 'es_house', 'cocina'], ['k-count-768', 'math', 'cnt', '']].map(([id, p, sk, re]) => [id, {
+    ...(id == 'k-count-768' ? { sizes: [[1024, 768]] } : {}), act: answerAct,
+    run: async pg => {
+      await pg.evaluate(async ([p, sk, re]) => {
+        setGrade(0); window.say = window.__a11y.say; await partLoad('hints'); await partLoad('prekh'); buildNodes(p);
+        start(p, NODES[p].findIndex(n => n.sk == sk));
+        for (let s = 1; s < 400; s++) { const q = genQ(sk, NODES[p].find(n => n.sk == sk).lv, s); if (!re || new RegExp(re).test(q.label + ' ' + q.kind + ' ' + (q.cls || ''))) { G.q = q; break; } }
+        renderQ();
+      }, [p, sk, re]);
+      await pg.waitForTimeout(600);
+    } }])),
+  'pk-heavy-go': { run: async pg => {
+    await pg.evaluate(async () => {
+      setGrade(-1); window.say = window.__a11y.say; await partLoad('hints'); buildNodes('math');
+      start('math', NODES.math.findIndex(n => n.sk == 'lsci'));
+      let s = 1; G.q = genQ('lsci', 1, s); while (!/^(heavy|light)/.test(G.q.label)) G.q = genQ('lsci', 1, ++s); renderQ();
+      document.querySelector('.pkx-sc').classList.add('go');
+    });
+    await pg.waitForTimeout(1600);
+  } },
+  'game-xg-hub-k': { run: ev(() => { S.grade = 0; xgFill(1); xgSeen(); const d = xgToday(); xgRun(d.c[0][0], 7); gameRoom(); }) },
+  'game-xg-hub-768': { sizes: [[1024, 768]], run: ev(() => { S.grade = 3; xgFill(1); xgSeen(); const d = xgToday(); xgRun(d.c[0][0], 7); gameRoom(); }) },
 };
 // Game screens: the games' part files may load only when the Game Room opens (P6-02's lazy parts). Open the Game Room first when
 // the game code is not there yet and wait for it (and for the hub); with the parts already loaded this does nothing.

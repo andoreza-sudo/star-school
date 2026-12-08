@@ -735,7 +735,7 @@ These skills keep the generic hint: their wrong answers do not come from a mista
 (stories and facts to recall, word meanings, shapes by name, tracing, sorting by eye, pictures to match).
 
 es_greet, es_color, es_num, es_teen, es_animal, es_food, es_body, es_family, es_mix, pk_more, shape, trace,
-pos, comp, info, eo, es_phrase, es_sent, es_story, es_clothes, es_feel, es_days, es_months, es_weather, es_big,
-es_time, es_place, es_trans, es_verb, es_adj
+pos, comp, info, eo, lsci, feel, blend, es_phrase, es_sent, es_story, es_clothes, es_feel, es_days, es_months,
+es_weather, es_big, es_time, es_place, es_trans, es_verb, es_adj
 
 Discover (science, maps, citizens) has none either: its questions are facts to recall.

@@ -300,10 +300,12 @@ function pkxAliveQ() {
 // heavier or lighter: a balance with one thing on each pan; go: the heavy side goes down
 function pkxHeavyQ() {
   const [h, l] = pick(PKX_HEAVY), hv = coin(), L = coin(), lt = L ? h : l, rt = L ? l : h, down = L ? 1 : -1;
-  const pan = (n, x, c) => `<g class="${c}" style="--d:${(c == 'pkx-pl' ? down : -down) * 16}px"><path fill="none" stroke="var(--a-e2)" stroke-width="2" d="M${x} 52L${x - 30} 96M${x} 52L${x + 30} 96"/>` +
+  // POLISH (owner decision 2026-12-08: PREK-NEW balance): a pan hangs from its point on the beam and goes where that point goes when the
+  // beam turns about (120, 52) (it moved straight down 16 px, so its strings left the beam a little); the beam turns by a, in degrees
+  const a = down * -12, pan = (n, x, c) => `<g class="${c}" style="--dx:${((x - 120) * (Math.cos(a * Math.PI / 180) - 1)).toFixed(2)}px;--d:${((x - 120) * Math.sin(a * Math.PI / 180)).toFixed(2)}px"><path fill="none" stroke="var(--a-e2)" stroke-width="2" d="M${x} 52L${x - 30} 96M${x} 52L${x + 30} 96"/>` +
     `<path fill="var(--a-e)" d="M${x - 36} 96H${x + 36}Q${x + 30} 108 ${x} 108Q${x - 30} 108 ${x - 36} 96Z"/>${pkxP(n, x, 72, 48)}</g>`;
   const body = '<path fill="var(--a-n2)" d="M112 134L120 60L128 134Z"/><rect x="88" y="130" width="64" height="8" rx="4" fill="var(--a-n)"/>' +
-    `<g class="pkx-bm" style="--rot:${down * -12}deg"><rect x="44" y="48" width="152" height="8" rx="4" fill="var(--a-n)"/></g><circle cx="120" cy="52" r="6" fill="var(--a-y2)"/>` +
+    `<g class="pkx-bm" style="--rot:${a}deg"><rect x="44" y="48" width="152" height="8" rx="4" fill="var(--a-n)"/></g><circle cx="120" cy="52" r="6" fill="var(--a-y2)"/>` +
     pan(lt, 50, 'pkx-pl') + pan(rt, 190, 'pkx-pr');
   const want = hv ? h : l, ask = hv ? PKXW.heavyAsk : PKXW.lightAsk, after = hv ? PKXW.heavier(pkxTh(h)) : PKXW.lighter(pkxTh(l));
   const ch = shuffle([{v: h, l: pkxPic(h), h: true, al: pkxTh(h)}, {v: l, l: pkxPic(l), h: true, al: pkxTh(l)}]);

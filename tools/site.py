@@ -762,6 +762,7 @@ color:var(--on-brand);text-decoration:none;font-weight:700;font-size:19px;box-sh
 .badge img{display:block;width:220px;height:auto}
 .fine{color:var(--ink-2);font-size:16px}
 .eyebrow{font-weight:700;color:var(--link);text-transform:uppercase;letter-spacing:.06em;font-size:16px;margin-bottom:10px}
+@media (max-width:380px){.eyebrow{letter-spacing:.02em;font-size:15px}}
 .lead{font-size:clamp(19px,2vw,22px);color:var(--ink-2);max-width:40em}
 .sub{color:var(--ink-2);font-size:19px;max-width:44em}
 .more{margin-top:22px}.more a{display:inline-flex;align-items:center;gap:6px}

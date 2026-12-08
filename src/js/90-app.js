@@ -32,10 +32,9 @@ if('serviceWorker' in navigator&&navigator.serviceWorker.controller)navigator.se
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
 /* ---------- A11, A11b, A11c: data banks and on-demand code live in more files ----------
-   tools/build.py writes the question generators (gen, gen2; gen also carries the Grown-ups screens, ROOM), the Brain Teaser puzzle types and the Game Room (PARTS in build.py)
-   to gen.<VER>.js, gen2.<VER>.js, bt.<VER>.js, games.<VER>.js, rally.<VER>.js (G-RALLY2: Star Rally), games2.<VER>.js (G-04a: the newer games)
-   and games3.<VER>.js (G-BB2: Block Builder), and src/data/*.js to data.<VER>.js. index.html loads them with their own script tags after this code and before src/boot.js:
-   gen, gen2, then data (bt on demand, P6-03; games, rally, games2, games3 on demand, P6-02). Each file's last line is `var <NAME>_VER='<VER>'`. src/boot.js starts the app only if dataReady():
+   tools/build.py writes the parts (PARTS there: question generators, Brain Teasers, games, lessons...) to <part>.<VER>.js and src/data/*.js
+   to data.<VER>.js. index.html loads the start-up parts with their own script tags after this code and before src/boot.js, then data;
+   the lazy parts load on demand (LAZY_PARTS below, P6-02, P6-03). Each file's last line is `var <NAME>_VER='<VER>'`. src/boot.js starts the app only if dataReady():
    every file ran to the end and comes from the same release as this page. If not (one could not be downloaded, or a cache kept
    one half of an update), the app does not start, because a round or a puzzle would break on missing code or a missing bank.
    It asks to go online and try again. Nothing in the save changes except one line in the App log (S.err).
@@ -68,6 +67,8 @@ function appFiles() {
     ['discwhy', typeof DISCWHY_VER === 'undefined' ? null : DISCWHY_VER],
     ['prekh', typeof PREKH_VER === 'undefined' ? null : PREKH_VER],
     ['mgap', typeof MGAP_VER === 'undefined' ? null : MGAP_VER],
+    ['comp', typeof COMP_VER === 'undefined' ? null : COMP_VER], // START-DIET: the reading passages (d-comp.js)
+    ['blend', typeof BLEND_VER === 'undefined' ? null : BLEND_VER],
     ['data', typeof DATA_VER === 'undefined' ? null : DATA_VER],
   ];
 }
@@ -95,7 +96,7 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
+const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
 const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {

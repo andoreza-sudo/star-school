@@ -481,6 +481,17 @@ async function d15Wait(page, timeout = 30000) {
     && (typeof DISC46_ON == 'undefined' || !DISC46_ON || D46F === 1 || MAPP !== 'disc'), null, { timeout });
 }
 
+// v224 (owner decision 2026-12-08: words on): opening the reading map loads part hints and swApply adds the 12 Sentence Workshop stops;
+// opening the math map loads part mgap and mgApply adds the 11 MATH-GAPS stops; the stop indexes after them move (a stop is saved by its
+// id). A step that sets a save up from a map's stops, or looks up a stop's index, before that map has opened applies them first, as
+// opening the map would (with the words off, or the stops already in, it does nothing).
+async function v224Stops(page) {
+  await page.evaluate(async () => {
+    if (typeof SENT_W1 != 'undefined' && SENT_W1 && !SK.wsent && await partLoad('hints') && swApply() && MAPP == 'read' && $('#map')) pathMap('read');
+    if (typeof MG_W1 != 'undefined' && MG_W1 && (typeof MGF == 'undefined' || !MGF) && !(await partsLoad(['mgap'])) && mgApply() && MAPP == 'math' && $('#map')) pathMap('math');
+  });
+}
+
 // Plays the round that is on screen to the end and opens the chest (grades 4 to 6 with OLDER-14: the score card, nothing to open).
 async function playRound(page, label, total, onAsk) {
   if (total === undefined) total = await page.evaluate(() => G.n); // 6 at the default grade (K), 5 Pre-K (PREK-LESSON), 10 from 1st
@@ -829,19 +840,19 @@ async function main() {
     if (seg('A11')) {
       const d = await openApp(browser, { fixture: 'midway', lazy: true });
       const g = await d.page.evaluate(() => {
-        const src = [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src'));
+        const src = [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).filter(f => !/^blend\./.test(f)); // owner decision 2026-12-08: blend words on: part blend loads once the app has started (the page's load event), not with index.html
         const vq = genQ('vocab', 1, 4242);
         const pz = typeof PUZ == 'undefined' ? null : PUZ.sudoku.A.easy[0].split('|'); // TRIM-START (v196): the puzzle banks come with bt
         const ix = NODES.read.findIndex(n => n.sk === 'info' && n.lv === 1);
-        return { src, files: appFiles(), lazy: LAZY_PARTS, btIn: partReady('bt') || typeof MZ != 'undefined', dv: DATA_VER, ready: dataReady(), gram: BANK.gram.length, vocab: BANK.vocab.length, comp: PASS.comp.length,
-          info: PASS.info.length, spell: typeof genSpell, vq: !!(vq.kind && vq.ans && vq.html && vq.sk === 'vocab'),
+        return { src, files: appFiles(), lazy: LAZY_PARTS, btIn: partReady('bt') || typeof MZ != 'undefined', dv: DATA_VER, ready: dataReady(), gram: BANK.gram.length, vocab: BANK.vocab.length, comp: (PASS.comp || []).length,
+          info: (PASS.info || []).length, /* owner decision 2026-12-08: start-up diet: no passages until part comp */ spell: typeof genSpell, vq: !!(vq.kind && vq.ans && vq.html && vq.sk === 'vocab'),
           pz: pz ? pz.length + ':' + pz[0].length + ':' + pz[1].length : 'later', ix, bt: BT.list().map(t => t.id).join(),
-          css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join() };
+          css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints' && x !== 'css-blend' /* owner decision 2026-12-08: blend words on */).join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join() };
       });
       const files = g.files.map(f => f[0] + '.' + g.dv + '.js'), want = 'data.' + g.dv + '.js';
       const startFiles = g.files.filter(f => !g.lazy.includes(f[0])).map(f => f[0] + '.' + g.dv + '.js'); // P6-02: the <script> tags at start
       const btF = 'bt.' + g.dv + '.js', gamesF = 'games.' + g.dv + '.js'; // A11c: the order of the parts is build.py's, so name them
-      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap"]' /* owner decision 2026-12-07: cross-game features (the xgame part); MATH-GAPS (the mgap part).  PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0 && g.comp > 0 && g.info > 0)
+      if (JSON.stringify(g.lazy) !== '["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp","blend"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ /* owner decision 2026-12-07: cross-game features (the xgame part); MATH-GAPS (the mgap part).  PREK-HOME (owner decision 2026-12-05: Pre-K/K for non-readers): prekh, the Pre-K/K Home and map, a lazy part */ || g.btIn || JSON.stringify(g.src) !== JSON.stringify(startFiles) || files[files.length - 1] !== want || !g.ready || !(g.gram > 0 && g.vocab > 0) /* owner decision 2026-12-08: start-up diet: the passages (g.comp, g.info) come with part comp, checked below */
         || g.spell !== 'function' || !g.vq || g.pz !== 'later' || g.ix < 0) {
         fail('A11 data globals: ' + JSON.stringify(g));
       }
@@ -850,11 +861,13 @@ async function main() {
       // puzzle types are listed from BT.CAT; their code comes with the first puzzle, below)
       if (!['maze', 'pattern', 'pyramid', 'balance', 'target'].every(id => g.bt.split(',').includes(id)) || g.css !== 'main,css-gen2'
         || g.games !== 'undefined,undefined,undefined') fail('A11b part files: ' + JSON.stringify(g));
-      await d.page.evaluate(ix => start('read', ix), g.ix);
+      // owner decision 2026-12-08: start-up diet: the passages are the lazy part comp, not in at start; the map and every way into a round load it
+      if (g.comp !== 0 || g.info !== 0 || g.files.some(f => f[0] === 'comp' && f[1])) fail('A11: the reading passages (part comp) are in at start: ' + JSON.stringify(g));
+      const pc = await d.page.evaluate(async ix => { const ok = await partLoad('comp'); start('read', ix); return ok && PASS.comp.length + '+' + PASS.info.length; }, g.ix);
       await d.page.waitForSelector('.bctx-p .w', { timeout: 8000 });
       const words = await d.page.evaluate(() => document.querySelectorAll('.bctx-p .w').length);
       if (words < 20) fail('A11: reading passage did not open (' + words + ' words)');
-      else step('A11: ' + files.join(', ') + ' loaded over file:// (' + g.vocab + ' vocabulary items, ' + g.comp + '+' + g.info + ' passages, '
+      else step('A11: ' + files.join(', ') + ' loaded over file:// (' + g.vocab + ' vocabulary items, ' + pc + ' passages once part comp loaded, '
         + 'no puzzle banks until bt), a vocabulary question built, a passage opened (' + words + ' words)');
 
       // A11c: the question generators are in gen/gen2 part files now: the first lesson of each subject opens a real question
@@ -896,10 +909,10 @@ async function main() {
       const room = await d.page.evaluate(() => ['#g4x4', '#gcbn', '#gbb'].filter(s => document.querySelector(s)).length);
       if (room !== 3) fail('A11b: the Game Room did not open (' + room + ' of 3 games)');
       // MERGE-185: the hints part (with PERS-01's picker <style>) loads on its own when a round starts, so like its <script> tag its <style> is left out of these lists
-      const lz = await d.page.evaluate(() => ({ css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join(), // SPLIT-WHY: discwhy (the Discover why lines) is the Discover map's, left out like gate and sprint
-        ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap').map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy|prekh|mgap)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
-      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart,css-xgame' /* owner decision 2026-12-07: cross-game features: xgame, the Game Room's last part (HERO-XGAME) */ /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag */ /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap').map(x => String(!/^teach/.test(x))).join() // PREK-HOME: prekh is the Pre-K/K Home's, not the Game Room's; TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
-        || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' /* owner decision 2026-12-07: MATH-GAPS: mgap loads with the math map, not the Game Room */).map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
+      const lz = await d.page.evaluate(() => ({ css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints' && x !== 'css-blend' /* owner decision 2026-12-08: blend words on: part blend loads after start */).join(), games: [typeof garage, typeof blockBuilder, typeof colorMenu].join(), // SPLIT-WHY: discwhy (the Discover why lines) is the Discover map's, left out like gate and sprint
+        ready: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' && x !== 'comp' && x !== 'blend' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part */).map(partReady).join(), tags: [...document.scripts].filter(s => s.src && !/^(petage|hints|gate|sprint|discwhy|prekh|mgap|comp|blend)\./.test(s.getAttribute('src'))).map(s => s.getAttribute('src')).join() })); // RC-1: gate (the PIN pad) is not the Game Room's // PET-AGE2: petage is Home's (grade 3+), not the Game Room's; v182: hints is a Practice round's
+      if (lz.css !== 'main,css-gen2,css-bt,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart,css-xgame' /* owner decision 2026-12-07: cross-game features: xgame, the Game Room's last part (HERO-XGAME) */ /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag */ /* HERO-HOP: hopart has rules of its own (the Sky Hop menu), one more style tag; HERO-HILL-GAUGES (owner decision 2026-12-02, two gauges): hillart carries the gauge rules (src/css/61b-hill-gauges.css), one more */ || lz.games !== 'function,function,function' || lz.ready !== g.lazy.filter(x => x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' && x !== 'comp' && x !== 'blend' /* owner decision 2026-12-08: start-up diet */).map(x => String(!/^teach/.test(x))).join() // PREK-HOME: prekh is the Pre-K/K Home's, not the Game Room's; TEACH-1: the lessons are the math map's, not the Game Room's (TEACH-2b: both parts)
+        || lz.tags !== startFiles.concat(g.lazy.filter(x => !/^teach/.test(x) && x !== 'petage' && x !== 'hints' && x !== 'gate' && x !== 'sprint' && x !== 'discwhy' && x !== 'prekh' && x !== 'mgap' /* owner decision 2026-12-07: MATH-GAPS: mgap loads with the math map, not the Game Room */ && x !== 'comp' && x !== 'blend' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part */).map(x => x + '.' + g.dv + '.js')).join()) fail('P6-02: the Game Room did not load the games parts: ' + JSON.stringify(lz));
       if (opened.length === 3 && room === 3) step('A11b: puzzle types ' + g.bt + ' registered from ' + btF + ', its <style> in, opened from the hub: '
         + opened.join(', ') + '; Game Room from ' + gamesF + ' opened');
       await d.page.evaluate(() => home());
@@ -1658,8 +1671,9 @@ async function main() {
         if (sz.n < 2 || sz.min < 48 || sz.wide > 380 || sz.tall || !hint.len || hint.letters) fail('Tiny Town stop ' + id + ': ' + JSON.stringify({ ...sz, ...hint }));
       }
       await k2Old(tp, false);
-      if (seen.length !== 9) fail('Tiny Town has ' + seen.length + ' stops, expected 9');
-      else step('Tiny Town: all 9 stops open and are answered by taps; touch targets 48 px or more, no sideways scroll, picture hints without letters');
+      const ttN = await tp.evaluate(() => PKX_W1 ? 10 : 9); // owner decision 2026-12-08: words on: PREK-NEW's Little Scientist (lsci1) is the 10th
+      if (seen.length !== ttN) fail('Tiny Town has ' + seen.length + ' stops, expected ' + ttN);
+      else step('Tiny Town: all ' + ttN + ' stops open and are answered by taps; touch targets 48 px or more, no sideways scroll, picture hints without letters');
       await tp.evaluate(() => { G.dead = true; home(); });
       network.push(...ta.network);
       for (const e of ta.errors) fail(e);
@@ -1690,10 +1704,11 @@ async function main() {
       await mp.waitForSelector('.wchip.on');
       await mp.click(`.wchip[data-w="${lastW}"]`);
       await mp.waitForSelector(`.wchip.on[data-w="${lastW}"]`);
+      await v224Stops(mp); // v224: the math map's MATH-GAPS stops in (eqs3 and tmul1 in Multiply Mountain) before it is counted
       const world = await mp.evaluate(() => ({ id: PATHS.math.worlds[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')].id, stops: WR.math[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')][1] - WR.math[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')][0] + 1,
         boss: !!document.querySelector(`.node[data-n="${WR.math[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')][1]}"]`),
         first: NODES.math[WR.math[PATHS.math.worlds.findIndex(w => w.id === 'm_mult')][0]].sk }));
-      if (world.id !== 'm_mult' || world.stops !== 12 || !world.boss || world.first !== 'arr') fail('Multiply Mountain map: ' + JSON.stringify(world));
+      if (world.id !== 'm_mult' || world.stops !== 14 /* owner decision 2026-12-08: words on: MATH-GAPS adds eqs3 and tmul1 (was 12) */ || !world.boss || world.first !== 'arr') fail('Multiply Mountain map: ' + JSON.stringify(world));
       await mp.evaluate(() => { K2.off = true; }); // K2OLD (KINDS2-B/C): old tests check old, with K2.off
       await openMountain(0);
       await mp.waitForSelector('#prompt');
@@ -1721,7 +1736,7 @@ async function main() {
       await mp.waitForSelector('#frepeat', { timeout: 8000 });
       const fl = await mp.evaluate(() => ({ n: S.flu['mfact-20'] && S.flu['mfact-20'].hist.length }));
       if (fl.n !== 1) fail('times sprint not saved: ' + JSON.stringify(fl));
-      else step('P2-05: Multiply Mountain opens for a 3rd grader (12 stops), Arrays and Times facts rounds played, Fact Sprint lists Times facts and a sprint is saved');
+      else step('P2-05: Multiply Mountain opens for a 3rd grader (14 stops with MATH-GAPS), Arrays and Times facts rounds played, Fact Sprint lists Times facts and a sprint is saved');
       network.push(...ma5.network);
       for (const e of ma5.errors) fail(e);
       await ma5.ctx.close();
@@ -2751,6 +2766,7 @@ async function main() {
     if (seg('P2-25')) {
       const cp25 = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const pg = cp25.page;
+      await v224Stops(pg); // v224: the Sentence Workshop and MATH-GAPS stops in place before the save is set up by stop
       await pg.evaluate(() => {
         S.grade = 2;
         const ww = PATHS.read.worlds.findIndex(w => w.id === 'r_workshop'); // every world before Word Workshop (bosses too), and its old stops
@@ -3081,6 +3097,7 @@ async function main() {
     if (seg('P2-27')) {
       const cp27 = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const pg = cp27.page;
+      await v224Stops(pg); // v224: the Sentence Workshop and MATH-GAPS stops in place before the save is set up by stop
       await pg.evaluate(() => {
         S.grade = 4;
         // every world before Dragon Library, and every Dragon Library stop before the two new ones (spell, gram and vocab stops)
@@ -3127,6 +3144,7 @@ async function main() {
     if (seg('P2-29')) {
       const cp29 = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const pg = cp29.page;
+      await v224Stops(pg); // v224: the Sentence Workshop and MATH-GAPS stops in place before the save is set up by stop
       await pg.evaluate(() => {
         S.grade = 6;
         NODES.read.forEach(n => { if (!/^(comp7|info5)$/.test(nid(n))) S.maps.read[nid(n)] = S.maps.read[nid(n)] || 2; });
@@ -3179,6 +3197,7 @@ async function main() {
       const fa = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const fp = fa.page;
       await k2Old(fp); // KINDS2-D: mbig, dbig, sub and big mix in find the mistake; this checks each stop's pad layout and step hints
+      await v224Stops(fp); // v224: the MATH-GAPS stops of Factor Factory in place before its stops are listed
       await fp.evaluate(() => { setGrade(4); window.say = () => {}; save(); });
       const info = await fp.evaluate(() => {
         const wi = PATHS.math.worlds.findIndex(w => w.id === 'm_factory');
@@ -3186,7 +3205,7 @@ async function main() {
           next: (PATHS.math.worlds[wi + 1] || {}).id || '' };
       });
       const fwi = await fp.evaluate(() => PATHS.math.worlds.findIndex(w => w.id === 'm_frac'));
-      if (info.ids.length !== 14 || !info.open || info.wi !== fwi + 1) fail('Factor Factory: ' + JSON.stringify(info)); // right after Fraction Forest (Decimal Desert follows it)
+      if (info.ids.length !== 17 || !info.open || info.wi !== fwi + 1) fail('Factor Factory: ' + JSON.stringify(info)); // owner decision 2026-12-08: words on: MATH-GAPS adds tmul2, amod1, amod2 // right after Fraction Forest (Decimal Desert follows it)
       const openStop = async id => {
         await fp.evaluate(() => home());
         await fp.click('.game[data-p="math"]');
@@ -3252,6 +3271,7 @@ async function main() {
     if (seg('P2-26')) {
       const cp26 = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const pg = cp26.page;
+      await v224Stops(pg); // v224: the Sentence Workshop and MATH-GAPS stops in place before the save is set up by stop
       await pg.evaluate(() => {
         S.grade = 3;
         const sw = PATHS.read.worlds.findIndex(w => w.id === 'r_summit');
@@ -3315,6 +3335,7 @@ async function main() {
     if (seg('P2-28')) {
       const cp28 = await openApp(browser, { fixture: 'midway', width: 380, height: 780 });
       const pg = cp28.page;
+      await v224Stops(pg); // v224: the Sentence Workshop and MATH-GAPS stops in place before the save is set up by stop
       await pg.evaluate(() => {
         S.grade = 5;
         const wi = PATHS.read.worlds.findIndex(w => w.id === 'r_island'); // every other stop up to and including Author Island is done
@@ -4935,7 +4956,7 @@ async function main() {
       await pg.__cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
       const ti = await pg.evaluate(() => {
         S.name = 'Ava'; S.grade = -1;
-        for (const k of ['abc1', 'abc2', 'trace2', 'abc3', 'syl1']) S.maps.read[k] = 3;
+        for (const k of ['abc1', 'abc2', 'trace2', 'abc3', 'syl1', 'blend1' /* owner decision 2026-12-08: blend words on: Put Sounds Together (a side stop) sits before trace 3; done, so trace 3 is the Pre-K map's stop */]) S.maps.read[k] = 3;
         save();
         window.say = () => {};
         // the round: these five letters, made the way traceRound makes them (genQ by seed, reproducible)
@@ -4952,7 +4973,7 @@ async function main() {
       await pg.waitForSelector('#map');
       await pg.evaluate(() => { const c = document.querySelector('.wchip[data-w="0"]'); if (c) c.click(); });
       await pg.waitForSelector(`.node[data-n="${ti}"]`);
-      const map = await pg.evaluate(ti => [ti - 3, ti].map(i => document.querySelector(`.node[data-n="${i}"]`).className), ti);
+      const map = await pg.evaluate(ti => [NODES.read.findIndex(n => nid(n) == 'trace2') /* owner decision 2026-12-08: blend words on (was ti - 3) */, ti].map(i => document.querySelector(`.node[data-n="${i}"]`).className), ti);
       if (!map.every(c => / read\b/.test(c) && !/\bmath\b/.test(c))) bad.push('tracing stops on the map are not in the reading colour: ' + map.join(' | '));
       await lsLearnSel(pg, `.node[data-n="${ti}"]`); // LS-STOP: as above
       await pg.click(`.node[data-n="${ti}"]`);
@@ -11380,7 +11401,7 @@ async function main() {
           const ver = DATA_VER, c = await caches.open('starschool-' + ver);
           return { ver, cached: (await c.keys()).map(r => r.url.split('/').pop()).sort(), tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')) };
         });
-        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh'].map(x => x + '.' + c1.ver + '.js'); // PREK-HOME: prekh; SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6 // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last)
+        const lazyF = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'comp' /* owner decision 2026-12-08: start-up diet */].map(x => x + '.' + c1.ver + '.js'); // PREK-HOME: prekh; SPLIT-WHY: discwhy; RELA-SIZE: sprint; RC-1: gate; P6-03: bt is on demand too; TEACH-5S: teaches; TEACH-6M: teach6 // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last)
         if (!lazyF.every(f => c1.cached.includes(f)) || !c1.cached.includes('index.html')) bad.push('the service worker did not precache the on-demand parts: ' + c1.cached.join(' '));
         // PET-AGE2: Home itself loads petage for a grade 3+ child (petAgeWarm), so its tag may be there; the others may not
         if (lazyF.filter(f => !/^petage\./.test(f)).some(f => c1.tags.includes(f))) bad.push('index.html loaded an on-demand part at start: ' + c1.tags.join(' '));
@@ -11388,6 +11409,7 @@ async function main() {
         // more (one failing file would fail the install): after activation, when the page asks (a few seconds after the start, when idle),
         // 40 at a time; so this waits until the cache holds them all (SW-AUDIO: one file failing)
         const a1 = await p1.evaluate(async () => {
+          await partsLoad(['blend']); // owner decision 2026-12-08: blend words on: the speech-sound clips (audio/blend, EN_BLEND in part blend), which sw.js precaches too
           await partsLoad(['teach', 'teach12', 'teachrd', 'teaches']); // REC-ALL: the teacher manifest is in teach12 (on demand, with every lesson), not the data file; REC-198: the story manifest in teachrd; REC-WHY: the Discover manifest (EN_DISC, file names only) in teaches
           const want = [...new Set(Object.values(ES_AUDIO.lines).map(m => m[0] + ES_AUDIO.ext).concat(Object.values(EN_AUDIO.lines).flatMap(m => m[1].map(f => f + EN_AUDIO.ext)),
             Object.values(EN_TEACH.lines).map(f => f + EN_TEACH.ext),
@@ -11395,7 +11417,7 @@ async function main() {
             // ST7A and ST7S in d-story-audio.js), which sw.js caches with the others
             Object.values(ST7A).map(a => a.f), Object.values(ST7S.lines).concat(Object.values(ST7S.w)).map(f => f + ST7S.ext), EN_DISC.h.split(' ').map(f => f + EN_DISC.ext),
             // owner decision 2026-12-04: letter sounds (audio/letters, EN_LETTER in d-letter-audio.js), which sw.js precaches too
-            Object.values(EN_LETTER.f).map(f => f + EN_LETTER.ext)))]; // EN-PRAISE: the English recordings too; TEACH-4: the teacher lines
+            Object.values(EN_LETTER.f).map(f => f + EN_LETTER.ext), Object.values(EN_BLEND.f).map(f => f + EN_BLEND.ext)))]; // owner decision 2026-12-08: and the blend sounds // EN-PRAISE: the English recordings too; TEACH-4: the teacher lines
           const t0 = Date.now();let have = new Set();
           while (Date.now() - t0 < 90000) {
             const c = await caches.open('starschool-audio');have = new Set((await c.keys()).map(r => r.url.split('/').pop()));
@@ -11419,10 +11441,10 @@ async function main() {
         await p2.locator('#groom').waitFor({ timeout: 15000 });
         const s2 = await p2.evaluate(() => {
           S.pt = { bank: 900, day: today(), used: 0 }; save(); home();
-          return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
-            tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).join() };
+          return { ready: dataReady(), games: typeof GH, parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh' && x !== 'blend' /* owner decision 2026-12-08: blend words on: part blend loads after start */).map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints' && x !== 'css-blend').join(),
+            tags: [...document.scripts].filter(s => s.src).map(s => s.getAttribute('src')).filter(f => !/^blend\./.test(f)).join() };
         });
-        if (!s2.ready || s2.games !== 'undefined' || s2.parts !== 'false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false' || // owner decision 2026-12-07: cross-game features: twenty with xgame (a Game Room part, HERO-XGAME); HERO-ART, HERO-HOP, HERO-SNACK: nineteen with artart, hopart and snackart (Game Room parts); GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
+        if (!s2.ready || s2.games !== 'undefined' || s2.parts !== 'false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false' /* owner decision 2026-12-08: start-up diet: twenty-two with comp (and mgap, MATH-GAPS, which had not been counted here) */ || // owner decision 2026-12-07: cross-game features: twenty with xgame (a Game Room part, HERO-XGAME); HERO-ART, HERO-HOP, HERO-SNACK: nineteen with artart, hopart and snackart (Game Room parts); GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
           // GFX-PET: fifteen with petrig (the pet rig, a Game Room part); SPLIT-WHY: fourteen with discwhy (part layout); RELA-SIZE: thirteen with sprint; RC-1: twelve with gate (the PIN pad and picture passwords, not loaded at start); TEACH-6M: thirteen with teach6, eleven here; twelve lazy parts (TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; TEACH-5S: teaches; PET-AGE2: petage; hints), less petage and hints (filtered above): ten
             s2.css !== 'main,css-gen2' || lazyF.some(f => s2.tags.includes(f))) bad.push('offline cold start: ' + JSON.stringify(s2));
         // 3. Home -> Game Room with real taps: the waiting screen, then the hub from the cached games parts
@@ -11437,11 +11459,11 @@ async function main() {
         await p2.click('#groom');
         await p2.locator('.gh-room .gh-card').first().waitFor({ timeout: 15000 });
         const wait = await p2.evaluate(() => window.__w);
-        const s3 = await p2.evaluate(() => ({ parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh').map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints').join(),
+        const s3 = await p2.evaluate(() => ({ parts: LAZY_PARTS.filter(x => x !== 'petage' && x !== 'hints' && x !== 'prekh' && x !== 'blend' /* owner decision 2026-12-08: blend words on */).map(partReady).join(), css: [...document.querySelectorAll('head style')].map(s => s.id || 'main').filter(x => x !== 'css-hints' && x !== 'css-blend').join(),
           cards: document.querySelectorAll('.gh-card').length, games: GH.games.map(g => g.id).join() }));
         if (!wait || wait.line !== 'Getting the games ready...' || !wait.back || wait.hub) bad.push('no "Getting the games ready..." screen first: ' + JSON.stringify(wait));
         // P6-03: the Game Room loads only the games parts, not bt
-        if (s3.parts !== 'false,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false' || // owner decision 2026-12-07: cross-game features: xgame is the Game Room's too (GAME_PARTS, HERO-XGAME); HERO-ART, HERO-HOP, HERO-SNACK: artart, hopart and snackart are the Game Room's (GAME_PARTS); GFX-PET: petrig is the Game Room's (GAME_PARTS); SPLIT-WHY: discwhy is the Discover map's, not the Game Room's; RELA-SIZE: sprint is not the Game Room's; RC-1: gate is not the Game Room's; TEACH-6M: teach6 is the math map's, not the Game Room's; // TEACH-2b: teach and teach12 are the math map's (TEACH-3: and teach35; TEACH-4: teachrd, the reading map's; TEACH-5S: teaches, the Spanish and Discover maps')
+        if (s3.parts !== 'false,true,true,true,true,true,true,true,true,true,true,false,false,false,false,false,false,false,false,false,false,false' /* owner decision 2026-12-08: start-up diet: comp and mgap are not the Game Room's */ || // owner decision 2026-12-07: cross-game features: xgame is the Game Room's too (GAME_PARTS, HERO-XGAME); HERO-ART, HERO-HOP, HERO-SNACK: artart, hopart and snackart are the Game Room's (GAME_PARTS); GFX-PET: petrig is the Game Room's (GAME_PARTS); SPLIT-WHY: discwhy is the Discover map's, not the Game Room's; RELA-SIZE: sprint is not the Game Room's; RC-1: gate is not the Game Room's; TEACH-6M: teach6 is the math map's, not the Game Room's; // TEACH-2b: teach and teach12 are the math map's (TEACH-3: and teach35; TEACH-4: teachrd, the reading map's; TEACH-5S: teaches, the Spanish and Discover maps')
             s3.css !== 'main,css-gen2,css-games,css-rally,css-games2,css-games3,css-hillart,css-hopart,css-snackart,css-artart,css-xgame' /* owner decision 2026-12-07: cross-game features: xgame, the Game Room's last part (HERO-XGAME) */ /* owner decision 2026-12-07: Art gameplay: artart has rules of its own (HERO-ART-PLAY, 49d-art-play.css), one more style tag */ /* HERO-HOP: hopart's style tag; HERO-HILL-GAUGES (owner decision 2026-12-02): hillart's */ || s3.cards < 5 || !/snack/.test(s3.games)) bad.push('Game Room offline: ' + JSON.stringify(s3));
         // 4. a game from games2 starts: Snack Stand's card, then its Open button, then the day is on screen with the shared Pause
         await p2.click('#gsnack');
@@ -15563,6 +15585,125 @@ async function main() {
         'reinstall is restored as the sheet opens; every Game Room game opens; normal Chrome with ?src=play and the web version lock nothing; no console errors, no network requests');
     }
     // end PLAY-01
+    // WEBLOCK (owner decision 2026-12-08, "Lock it like Play"): the web version with the Play app's free sample, as on the production web.
+    // A preview only locks with ?weblock=1 (which also shows its words), so this opens the app over http (127.0.0.1) with it. A child:
+    // the 6th stop and a locked world say the calm line and OK, no price; the map opens on an open stop; Home's buttons lead nowhere
+    // locked. A grown-up: the map's band asks the PIN, then the web sheet (Google Play, iPhone and iPad later, one link, no price, no
+    // Google Play billing call); Grown-ups shows the one-time notice (Got it keeps it read) and its card; About says the free sample.
+    // Without ?weblock=1 the same preview locks nothing. WEBLOCK_SHOTS=<dir> saves the screens.
+    if (seg('WEBLOCK')) {
+      const bad = [], notes = [], path = require('path'), shots = process.env.WEBLOCK_SHOTS || path.join(__dirname, 'out', 'weblock');
+      require('fs').mkdirSync(shots, { recursive: true });
+      const PRICE = /[$€£]|\d[.,]\d\d/;
+      const fit = (pg, at, sel) => pg.evaluate(sel => {
+        const o = [], vw = document.documentElement.clientWidth;
+        if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
+        for (const b of document.querySelectorAll(sel)) { const r = b.getBoundingClientRect(); if (!r.width) continue;
+          if (r.width < 47.5 || r.height < 47.5) o.push('small target ' + (b.id || b.className));
+          if (r.right > vw + 1 || r.left < -1) o.push('off screen ' + (b.id || b.className)); }
+        return o;
+      }, sel).then(o => o.forEach(x => bad.push(at + x)));
+      const spy = () => { window.__gds = 0; window.getDigitalGoodsService = async () => { window.__gds++; return null; }; };
+      for (const [w, h] of [[1024, 600], [380, 780]]) {
+        const ta = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true, init: [spy, null], scale: process.env.WEBLOCK_SHOTS ? 2 : 1 });
+        const pg = ta.page, at = 'WEBLOCK ' + w + 'x' + h + ' ', sz = w + 'x' + h;
+        try {
+          const base = pg.url().split('?')[0];
+          const open0 = await pg.evaluate(() => ({ web: PLAY.web, locked: PLAY.locked() }));
+          if (open0.web || open0.locked) bad.push(at + 'a preview without ?weblock=1 is locked: ' + JSON.stringify(open0));
+          await pg.goto(base + '?weblock=1');
+          await pg.waitForSelector('#app *', { timeout: 10000 });
+          await vwait(pg, 400);
+          const m0 = await pg.evaluate(() => ({ web: PLAY.web, on: PLAY.on, locked: PLAY.locked(), w1: WEBLOCK_W1 }));
+          if (!m0.web || m0.on || !m0.locked || !m0.w1) bad.push(at + 'not locked with ?weblock=1: ' + JSON.stringify(m0));
+          // owner decision 2026-12-08: web lock words on (WEBLOCK_W1 ships true); the words-off case still locks nothing, even with ?weblock=1
+          const off = await pg.evaluate(async () => { WEBLOCK_W1 = false; await PLAY.detect(); const o = { web: PLAY.web, locked: PLAY.locked() }; WEBLOCK_W1 = true; await PLAY.detect(); return o; });
+          if (off.web || off.locked) bad.push(at + 'the words off, ?weblock=1 still locks: ' + JSON.stringify(off));
+          // 1. a child in 1st grade with progress outside the sample: the map opens on an open stop of the sample; the 6th stop and a
+          //    locked world say the line and OK
+          const mp = await pg.evaluate(() => { S.grade = 1; save(); const wi = PLAY.freeW('math'), a = WR.math[wi][0]; pathMap('math', wi);
+            const c = curNode('math'); return { wi, a, c, free: PLAY.freeStop('math', c), un: unlocked('math', c), six: unlocked('math', a + 5),
+              out: NODES.math.some((n, i) => passed('math', i) && !PLAY.freeStop('math', i)) }; });
+          if (!mp.free || !mp.un || mp.six || !mp.out) bad.push(at + 'the map: ' + JSON.stringify(mp));
+          const kid = async (sel, re, what) => {
+            await pg.evaluate(sel => document.querySelector(sel).scrollIntoView({ block: 'center' }), sel);
+            await pg.click(sel);
+            await pg.waitForSelector('#plkid', { timeout: 5000 });
+            await vwait(pg, 400);
+            const t = await pg.evaluate(() => document.querySelector('#plkid').textContent);
+            if (!re.test(t) || PRICE.test(t) || /buy|pay|price|google/i.test(t)) bad.push(at + what + ': the child sees ' + t);
+            if (what == 'a 6th stop') await pg.screenshot({ path: path.join(shots, `weblock-kid-${sz}.png`) });
+            await pg.click('#plok');
+            await pg.waitForFunction(() => !document.querySelector('#plkid') && document.querySelector('#map'), null, { timeout: 5000 }).catch(() => bad.push(at + what + ': OK did not go back to the map'));
+          };
+          await kid(`.node[data-n="${mp.a + 5}"]`, /This stop opens when a grown-up unlocks Whistlestop\./, 'a 6th stop');
+          const lw = await pg.evaluate(wi => { const j = PATHS.math.worlds.findIndex((x, k) => k > wi); mapGo('math', j); return WR.math[j][0]; }, mp.wi);
+          await vwait(pg, 400);
+          await kid(`.node[data-n="${lw}"]`, /This world opens when a grown-up unlocks Whistlestop\./, 'a locked world');
+          // 2. the grown-ups' band: the PIN first (no sheet, no billing call before it), then the web sheet
+          await pg.evaluate(wi => mapGo('math', wi + 1), mp.wi);
+          await vwait(pg, 400);
+          await pg.evaluate(() => document.querySelector('.plgu').scrollIntoView({ block: 'center' }));
+          await pg.click('.plgu');
+          await pg.waitForSelector('.sheet-bg.on #gwans, .sheet-bg.on #pnpad', { timeout: 10000 });
+          if (await pg.$('#wlsheet')) bad.push(at + 'the web sheet opened before the PIN');
+          await pinIn(pg, '2580');
+          await pg.waitForSelector('#wlsheet', { timeout: 8000 });
+          await vwait(pg, 500);
+          const sh = await pg.evaluate(() => { const s = document.querySelector('#wlsheet'), a = s.querySelector('#wlstore');
+            return { t: s.textContent, href: a && a.href, tgt: a && a.target, links: s.querySelectorAll('a').length, note: !!s.querySelector('#wlnote'), plbuy: !!document.querySelector('#plbuy,#plrest'), gds: window.__gds }; });
+          if (sh.href !== 'https://play.google.com/store/apps/details?id=com.whistlestoplearning.app' || sh.tgt !== '_blank' || sh.links !== 1) bad.push(at + 'the sheet\'s link: ' + JSON.stringify(sh).slice(0, 200));
+          if (PRICE.test(sh.t) || sh.plbuy || sh.gds || !/Google Play/.test(sh.t) || !/iPhone and iPad/.test(sh.t) || !sh.note) bad.push(at + 'the web sheet: ' + JSON.stringify(sh).slice(0, 300));
+          await fit(pg, at + 'web sheet: ', '#wlsheet .btn');
+          await pg.screenshot({ path: path.join(shots, `weblock-sheet-${sz}.png`) });
+          await pg.click('#wlno');
+          await pg.waitForFunction(() => !document.querySelector('#wlsheet'), null, { timeout: 5000 });
+          if (await pg.evaluate(() => localStorage.getItem(WEBL.SEEN)) !== '1') bad.push(at + 'the notice shown on the sheet was not kept read');
+          // 3. Grown-ups: the card first, the notice once (shown again here after clearing the mark), Got it keeps it read; About
+          await pg.evaluate(() => { localStorage.removeItem(WEBL.SEEN); WEBL.shut = false; home(); });
+          await pg.click('#gear');
+          await pinIn(pg, '2580');
+          await pg.waitForSelector('#gw-play', { timeout: 10000 });
+          await vwait(pg, 400);
+          const cd = await pg.evaluate(() => ({ first: document.querySelector('.gw-cols > *').id, t: document.querySelector('#gw-play').textContent, note: !!document.querySelector('#wlnote'),
+            go: !!document.querySelector('#wlgo'), a: document.querySelectorAll('#gw-play a').length, ab: document.querySelector('#ab-ed').textContent }));
+          if (cd.first !== 'gw-play' || PRICE.test(cd.t) || !cd.note || !cd.go || cd.a || cd.ab !== 'Free sample (web version)') bad.push(at + 'the Grown-ups card: ' + JSON.stringify(cd).slice(0, 300));
+          await fit(pg, at + 'Grown-ups card: ', '#gw-play .btn');
+          await pg.screenshot({ path: path.join(shots, `weblock-grown-${sz}.png`) });
+          await pg.click('#wlok');
+          await vwait(pg, 300);
+          if (await pg.$('#wlnote') || await pg.evaluate(() => localStorage.getItem(WEBL.SEEN)) !== '1') bad.push(at + 'Got it did not keep the notice read');
+          await pg.evaluate(() => grown());
+          if (await pg.$('#wlnote')) bad.push(at + 'the notice came back');
+          await pg.click('#wlgo');
+          await pg.waitForSelector('#wlsheet', { timeout: 5000 }).catch(() => bad.push(at + 'See the full version, just after the PIN, did not open the sheet'));
+          if (await pg.$('.sheet-bg.on #pnpad')) bad.push(at + 'See the full version asked the PIN again within 2 minutes');
+          await pg.click('#wlno');
+          // 4. Home's buttons (a child's ways in): none starts a round of a locked stop
+          await pg.evaluate(() => home());
+          await vwait(pg, 500);
+          const hb = await pg.evaluate(() => [...document.querySelectorAll('#hs button')].map(b => b.id).filter(x => x && !/^(gear|snd|who|pet|groom|btcard|stkb)$/.test(x)));
+          for (const id of hb) {
+            await pg.evaluate(() => { document.querySelectorAll('.sheet-bg,.ovl').forEach(e => e.remove()); home(); });
+            await vwait(pg, 300);
+            if (!await pg.$('#' + id)) continue;
+            await pg.click('#' + id).catch(() => {});
+            await vwait(pg, 1500);
+            const r = await pg.evaluate(() => ({ lk: typeof G != 'undefined' && G && G.path && G.node >= 0 && !G.mix && !G.chk && !!document.querySelector('.qs, .play') ? PLAY.lockedS(G.path, G.node) : false }));
+            if (r.lk) bad.push(at + 'Home ' + id + ' started a round of a locked stop');
+          }
+          notes.push(sz + ' (' + hb.length + ' Home buttons)');
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        for (const e of ta.errors) bad.push(at + e);
+        for (const u of ta.network) bad.push(at + 'network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('WEBLOCK the web version\'s free sample:\n  ' + [...new Set(bad)].slice(0, 30).join('\n  '));
+      else step('WEBLOCK: the web version with ?weblock=1 at ' + notes.join(' and ') + ': unlocked without it; the 6th stop and a locked world tell a child the calm line ' +
+        'and OK goes back to the map, which opens on an open stop; the band asks the PIN, then the web sheet (one Google Play link, iPhone and iPad later, no price, ' +
+        'no billing call); Grown-ups has the card first and the notice once; Home\'s buttons start no locked stop; no console errors, no network requests');
+    }
+    // end WEBLOCK
     // PLAY-02 (sample fix, Fable's cheap-tablet, new-family rehearsal of the Play app's free sample): a new family's first Home has no
     // "Find my level" (its result was a locked world); the map has no Test out in the free sample (it spent the sample in two minutes);
     // the grown-ups' unlock (its own words, behind the grown-up question, no price) stands right after the 5th stop and the 6th stop's
@@ -17336,6 +17477,7 @@ async function main() {
         const look = async (where, sel) => { const f = await fit(sel); if (f.small.length) bad.push(at + where + ': under 48 px: ' + f.small.join(', ')); if (f.wide > 0) bad.push(at + where + ': scrolls sideways by ' + f.wide + ' px'); };
         try {
           await pg.waitForSelector('#gear', { timeout: 10000 });
+          await v224Stops(pg); // v224: the MATH-GAPS stops in first, so the math map is not drawn again under the stop index
           // a 5th grader, the look approved, an earlier best of 6 of 10 on the stop
           const i = await pg.evaluate(async () => {
             await partLoad('gate'); PIN.set('2580');
@@ -17668,7 +17810,9 @@ async function main() {
       const CASES = [['eqs', 1, 'choice', /^eqs tf /], ['eqs', 1, 'sort', /^eqs sort/], ['eqs', 2, 'num', /^\d+ = \? /], ['eqs', 1, 'make', /bal /],
         ['eqs', 3, 'num', /bal3/], ['tmul', 1, 'make', /build/], ['tmul', 1, 'choice', /pick/], ['tmul', 2, 'num', /times/], ['tmul', 2, 'choice', /tmul eq/],
         ['amod', 1, 'tap', /tap/], ['amod', 2, 'num', /total/], ['amod', 2, 'choice', /expr/], ['hgrid', 1, 'make', /shade/], ['hgrid', 2, 'make', /shade/],
-        ['hgrid', 2, 'num', /hgrid dec/], ['hgrid', 2, 'choice', /frac/], ['dnl', 1, 'tap', /tap/], ['dnl', 1, 'num', /miss/], ['dnl', 2, 'tap', /tapp/], ['dnl', 2, 'num', /pct/]];
+        ['hgrid', 2, 'num', /hgrid dec/], ['hgrid', 2, 'choice', /frac/],
+        // MORE-ITEMS (2026-12-08): the new hundred grid forms
+        ['hgrid', 1, 'num', /hgrid name/], ['hgrid', 1, 'choice', /hgrid less/], ['hgrid', 1, 'make', /hgrid parts/], ['hgrid', 2, 'make', /shadef/], ['hgrid', 2, 'choice', /hgrid cmp/], ['hgrid', 2, 'num', /hgrid pct/], ['dnl', 1, 'tap', /tap/], ['dnl', 1, 'num', /miss/], ['dnl', 2, 'tap', /tapp/], ['dnl', 2, 'num', /pct/]];
       for (const [w, h] of [[1024, 600], [380, 780]]) {
         const ma = await openApp(browser, { fixture: 'midway', width: w, height: h }), pg = ma.page, at = 'MATH-GAPS ' + w + 'x' + h + ' ';
         try {
@@ -17792,6 +17936,26 @@ async function main() {
           await looks('join tiles');
           for (let k = 0; k < q.ans.length; k++) await kit.touch(`.ot[data-i="${await pg.evaluate(k => G.q.items.findIndex((t, j) => t.v === G.q.ans[k] && !G.ord.includes(j)), k)}"]`);
           if (!(await rightNow(q, true))) bad.push(at + 'join by touch was not taken as right: ' + q.label);
+          // v224 (another helper found it): the join with the longest tile of every join level, in the tray and placed (all but the
+          // last), wraps inside the screen: no tile or place wider than the screen or cutting its words, 16 px or more, no sideways scroll
+          for (const lv of [1, 5, 7, 9, 11]) {
+            await show(lv, '^join: .* \\| order$');
+            const long = await pg.evaluate(lv => { let best = null;
+              for (let s = 1; s < 3000; s++) { const q = genQ('wsent', lv, s); if (q.kind == 'order' && /^join: /.test(q.label)) { const m = Math.max(...q.items.map(t => t.l.length)); if (!best || m > best.m) best = { m, s }; } }
+              G.q = genQ('wsent', lv, best.s); renderQ(); return { m: best.m, ans: G.q.ans.length, tile: G.q.items.map(t => t.l).sort((x, y) => y.length - x.length)[0] }; }, lv);
+            await pg.waitForSelector('.ot');
+            const cut = () => pg.evaluate(() => { const W = innerWidth, out = [];
+              for (const e of document.querySelectorAll('.ot:not(.used), .os.full')) { const r = e.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize);
+                if (r.left < -0.5 || r.right > W + 0.5 || e.scrollWidth > e.clientWidth + 1 || fs < 16) out.push(e.textContent.trim().slice(0, 40) + ' ' + Math.round(r.left) + '-' + Math.round(r.right) + ' fs ' + fs); }
+              if (document.documentElement.scrollWidth > W + 1) out.push('sideways scroll ' + document.documentElement.scrollWidth);
+              return out; });
+            let c = await cut();
+            if (c.length) bad.push(at + 'join ' + lv + ' tray, longest tile "' + long.tile + '": ' + c.join('; '));
+            for (let k = 0; k < long.ans - 1; k++) await kit.touch(`.ot[data-i="${await pg.evaluate(k => G.q.items.findIndex((t, j) => t.v === G.q.ans[k] && !G.ord.includes(j)), k)}"]`);
+            c = await cut();
+            if (c.length) bad.push(at + 'join ' + lv + ' placed, longest tile "' + long.tile + '": ' + c.join('; '));
+            if (lv == 11) notes.push(w + 'x' + h + ' longest join tiles wrap');
+          }
           // add details: tap the words that tell (several words: then Check)
           q = await show(2, '^detail tap \\w+: .* \\| mark$');
           await pg.waitForSelector('.mkt');
@@ -17828,6 +17992,96 @@ async function main() {
       }
       if (bad.length) fail('SENT-W Sentence Workshop:\n  ' + bad.slice(0, 20).join('\n  '));
       else step('SENT-W: words off, no Sentence Workshop stop; ?sentwords=1 adds the stops; join, add details, fix (why line on a miss) and order played by touch at 380x780 and 1024x600 (' + notes.join(', ') + ')');
+    }
+
+    // BLEND: sound blending and segmenting (words on, owner decision 2026-12-08: blend words on). Words off (BLEND_W1 held false before the
+    // app's code runs): no stop, part blend never asked for. On: the app loads part blend after it starts and the reading map has the five
+    // stops; then by TOUCH (CDP touch events): Pre-K blending (hear the sounds, tap the picture; a wrong picture first), K counting the
+    // sounds (tap the boxes), 1st grade segmenting (tap the sound tiles in order into the boxes; a tile tap plays its sound), each taken
+    // as right. Targets 96 px or more, on screen, no sideways scroll, at 380x780 and 1024x600.
+    if (seg('BLEND')) {
+      const bad = [], notes = [];
+      for (const [w, h] of [[380, 780], [1024, 600]]) {
+        if (w == 1024) { // owner decision 2026-12-08: blend words on; the off case is set here
+          const oa = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true,
+            init: [() => { Object.defineProperty(window, 'BLEND_W1', { get: () => false, set() {}, configurable: true }); }, 0] }), op = oa.page;
+          try {
+            await op.waitForSelector('.game[data-p="read"]');
+            await op.click('.game[data-p="read"]');
+            await op.waitForSelector('#map');
+            await vwait(op, 600);
+          const off = await op.evaluate(() => ({ on: BLEND_W1, n: NODES.read.filter(n => n.sk == 'blend').length, f: typeof blApply, req: [...document.scripts].some(s => /blend\./.test(s.src)), lab: /Sound Blending|Put Sounds Together|Blend and Count Sounds|Blend Letter Teams|Blend Silent E|Blend Vowel Teams/.test(document.body.innerText) }));
+            if (off.on || off.n || off.f !== 'undefined' || off.req || off.lab) bad.push('words off, yet: ' + JSON.stringify(off));
+          } catch (e) { bad.push('words off: ' + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+          for (const e of oa.errors) bad.push('words off: ' + e);
+          for (const u of oa.network) bad.push('words off: network request: ' + u);
+          await oa.ctx.close();
+        }
+        const sa = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true }), pg = sa.page, at = w + 'x' + h + ': ';
+        try {
+          await pg.waitForFunction(() => typeof BLF != 'undefined' && BLF === 1, null, { timeout: 20000 });
+          await pg.waitForSelector('.game[data-p="read"]');
+          await pg.click('.game[data-p="read"]');
+          await pg.waitForSelector('#map');
+          await vwait(pg, 400);
+          const map = await pg.evaluate(() => [1, 2, 3, 4, 5].map(lv => { const i = NODES.read.findIndex(n => nid(n) == 'blend' + lv); return i < 0 ? null : NODES.read[i].wid; }));
+          if (map.join() !== 'r_abc,r_meadow,r_candy,r_reef,r_workshop') bad.push(at + 'the five stops: ' + map.join());
+          const kit = await g5Kit(pg, '.ch, .ot, .os, .bl-hear');
+          const show = async (lv, m) => {
+            await pg.evaluate(lv => { document.querySelectorAll('.ovl').forEach(e => e.remove()); S.grade = lv < 3 ? 0 : 1; S.unlockAll = true; if (G) G.dead = true; start('read', NODES.read.findIndex(n => nid(n) == 'blend' + lv)); }, lv);
+            await pg.waitForFunction(() => G && G.q && G.q.sk == 'blend' && document.querySelector('.inp *, .choices *'), null, { timeout: 8000 });
+            await pg.waitForTimeout(1200);
+            await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 });
+            return pg.evaluate(([lv, m]) => {
+              for (let s = 1; s < 800; s++) { const q = genQ('blend', lv, s); if (q.blm == m) { G.q = q; renderQ(); return { label: q.label, ans: q.ans, done: G.done, score: G.score }; } }
+              return null;
+            }, [lv, m]);
+          };
+          const looks = async name => {
+            await vwait(pg, 300);
+            const o = await pg.evaluate(() => { const o = [], vh = innerHeight;
+              if (document.documentElement.scrollWidth > document.documentElement.clientWidth) o.push('sideways scroll');
+              for (const e of document.querySelectorAll('.choices .ch, .otiles .ot, .oslots .os, .bl-hear')) { const r = e.getBoundingClientRect();
+                if (r.width < 95.5 || r.height < 95.5) o.push(e.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (under 96 px)');
+                if (r.left < 0 || r.right > innerWidth + 1) o.push(e.className + ' off the side'); }
+              for (const b of document.querySelectorAll('.ch .bl-box')) { const r = b.getBoundingClientRect(), c = b.closest('.ch').getBoundingClientRect(); if (r.left < c.left || r.right > c.right) o.push('a sound box outside its choice'); }
+              return o; });
+            if (o.length) bad.push(at + name + ': ' + o.join(', '));
+          };
+          const rightNow = (q, first) => pg.waitForFunction(([d, s, f]) => G.done == d + 1 && (!f || G.score == s + 1), [q.done, q.score, first], { timeout: 4000 }).then(() => true, () => false);
+          // Pre-K blending: the sounds play by themselves; a wrong picture first, then the right one
+          let q = await show(1, 'b');
+          await pg.waitForSelector('.choices.bl-ch .ch');
+          await looks('Pre-K blending');
+          if (await pg.evaluate(() => /[a-z]{2,}/i.test(document.querySelector('#prompt').innerText.replace(/\s/g, '')))) bad.push(at + 'Pre-K blending shows words');
+          await kit.touch('#prompt .bl-hear');
+          await kit.touch(`.ch[data-i="${await pg.evaluate(() => G.q.choices.findIndex(c => c.v !== G.q.ans))}"]`);
+          await vwait(pg, 1200);
+          await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 }).catch(() => {});
+          await kit.touch(`.ch[data-i="${await pg.evaluate(() => G.q.choices.findIndex(c => c.v === G.q.ans))}"]`);
+          if (!(await rightNow(q, false))) bad.push(at + 'blending: the right picture after a miss was not taken: ' + q.label);
+          // K: how many sounds (the boxes)
+          q = await show(2, 'c');
+          await pg.waitForSelector('.choices.bl-cc .ch');
+          await looks('K counting');
+          await kit.touch(`.ch[data-i="${await pg.evaluate(() => G.q.choices.findIndex(c => c.v === G.q.ans))}"]`);
+          if (!(await rightNow(q, true))) bad.push(at + 'counting by touch was not taken as right: ' + q.label);
+          const lit = await pg.evaluate(() => !!document.querySelector('#prompt .bl-row.go'));
+          if (!lit) bad.push(at + 'counting: the sound boxes did not show after the answer');
+          // 1st grade: the sound tiles in order (segmenting by touch)
+          q = await show(3, 't');
+          await pg.waitForSelector('.otiles .ot');
+          await looks('1st grade tiles');
+          for (let k = 0; k < q.ans.length; k++) await kit.touch(`.ot[data-i="${await pg.evaluate(k => G.q.items.findIndex(t => t.v === G.q.ans[k]), k)}"]`);
+          if (!(await rightNow(q, true))) bad.push(at + 'segmenting by touch was not taken as right: ' + q.label);
+          notes.push(w + 'x' + h + ' ok');
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of sa.errors) bad.push(at + e);
+        for (const u of sa.network) bad.push(at + 'network request: ' + u);
+        await sa.ctx.close();
+      }
+      if (bad.length) fail('BLEND sound blending:\n  ' + bad.slice(0, 20).join('\n  '));
+      else step('BLEND: words off, no stop and no part; words on (owner approved 2026-12-08): part blend and the five stops; Pre-K blending (a miss, then the picture), K counting the sounds and 1st grade sound tiles played by touch at 380x780 and 1024x600, 96 px targets (' + notes.join(', ') + ')');
     }
 
     if (seg('PREK-NEW')) {
@@ -17893,6 +18147,182 @@ async function main() {
       await ta.ctx.close();
       if (bad.length) fail('PREK-NEW:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
       else step('PREK-NEW: words off, no new stop; with ?pkxwords=1 a Pre-K child taps Little Scientist and Feelings on the Pre-K map and plays each round by touch, every tap shows the result and says its kind line (' + notes.join('; ') + '); no console errors, no network requests');
+    }
+
+    if (seg('POLISH')) {
+      // POLISH (2026-12-08), measured in the browser: a K child's answer and picture buttons are at least 96 px at 380x780, 1024x600 and
+      // 1024x768 with no sideways scroll, and the Living Things, Sky and Earth and Spanish pictures are drawings (no emoji in the text);
+      // a Pre-K child's kind pictures on a phone fill their buttons (170 px or more); the balance's pans stay on the beam ends once it
+      // tips; the Game Room's ticket sits under the fair on a phone, and at 1024x600 the game cards start higher than before (471 px).
+      const bad = [], notes = [];
+      for (const [w, h] of [[380, 780], [1024, 600], [1024, 768]]) {
+        const ta = await openApp(browser, { fixture: 'midway', width: w, height: h });
+        try {
+          const r = await ta.page.evaluate(async () => {
+            setGrade(0); S.unlockAll = true; window.say = () => {}; await partLoad('hints'); await partLoad('prekh');
+            const o = { n: 0, min: 1e9, small: [], side: [], emo: [] }, emo = /\p{Extended_Pictographic}/u;
+            for (const [p, sk] of [['math', 'cnt'], ['read', 'sight'], ['read', 'pic'], ['disc', 'sci_life'], ['disc', 'sci_earth'], ['es', 'es_feel'], ['es', 'es_house'], ['es', 'es_family'], ['es', 'es_story']]) {
+              buildNodes(p); const i = NODES[p].findIndex(x => x.sk == sk); if (i < 0) { o.small.push(p + ':' + sk + ' missing'); continue; }
+              for (let s = 1; s <= 6; s++) {
+                start(p, i); G.q = genQ(NODES[p][i].sk, NODES[p][i].lv, s); renderQ(); await new Promise(r => setTimeout(r, 80));
+                const t = [...document.querySelectorAll('.play.qs')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('svg,.hear').forEach(x => x.remove()); return c.textContent; }).join(' ');
+                if (emo.test(t) && o.emo.length < 6) o.emo.push(sk + ' ' + s + ': ' + t.match(/\p{Extended_Pictographic}/gu).join(''));
+                for (const c of document.querySelectorAll('.play .choices .ch')) { const b = c.getBoundingClientRect(); o.n++; o.min = Math.min(o.min, b.height, b.width);
+                  if ((b.height < 95.5 || b.width < 95.5) && o.small.length < 8) o.small.push(sk + ' ' + s + ': ' + Math.round(b.width) + 'x' + Math.round(b.height)); }
+                if (document.documentElement.scrollWidth > innerWidth + 1 && o.side.length < 4) o.side.push(sk + ' ' + s);
+              } }
+            return o;
+          });
+          if (r.small.length) bad.push(w + 'x' + h + ' K choices under 96 px: ' + r.small.join(', '));
+          if (r.side.length) bad.push(w + 'x' + h + ' sideways scroll: ' + r.side.join(', '));
+          if (r.emo.length) bad.push(w + 'x' + h + ' emoji a K child sees: ' + r.emo.join('; '));
+          notes.push(`${w}x${h}: ${r.n} K choices, smallest ${Math.round(r.min)} px`);
+          if (w == 380) { // Pre-K: the kind pictures, the balance
+            const k = await ta.page.evaluate(async () => {
+              setGrade(-1); buildNodes('read'); const i = NODES.read.findIndex(x => x.sk == 'feel'); let wmin = 1e9, n = 0;
+              for (let s = 1; s <= 200 && n < 3; s++) { const q = genQ('feel', 1, s); if (!/^kind/.test(q.label)) continue; n++; start('read', i); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 80));
+                for (const m of document.querySelectorAll('.choices.pkx-ch .pkx-mini')) wmin = Math.min(wmin, m.getBoundingClientRect().width); }
+              buildNodes('math'); const j = NODES.math.findIndex(x => x.sk == 'lsci'); let off = 0;
+              for (let s = 1; s <= 200; s++) { const q = genQ('lsci', 1, s); if (!/^(heavy|light)/.test(q.label)) continue; start('math', j); G.q = q; renderQ();
+                document.querySelectorAll('.pkx-bm,.pkx-pl,.pkx-pr').forEach(e => { e.style.transition = 'none'; }); // the tipped balance where it rests
+                document.querySelector('.pkx-sc').classList.add('go'); await new Promise(r => setTimeout(r, 300));
+                const pt = (el, x) => new DOMPoint(x, 52).matrixTransform(el.getScreenCTM()), bm = document.querySelector('.pkx-bm rect'), u = bm.getBoundingClientRect().width / 152;
+                for (const [c, x] of [['.pkx-pl', 50], ['.pkx-pr', 190]]) { const a = pt(document.querySelector(c + ' path'), x), e = pt(bm, x); off = Math.max(off, Math.hypot(a.x - e.x, a.y - e.y) / u); }
+                break; }
+              return { wmin: Math.round(wmin), n, off: +off.toFixed(1) };
+            });
+            if (k.n < 3 || k.wmin < 170) bad.push('380x780 the kind pictures are ' + k.wmin + ' px wide (170 or more)');
+            if (k.off > 0.5) bad.push('the balance: a pan\'s strings start ' + k.off + ' units away from its beam end once it tips');
+            notes.push(`kind pictures ${k.wmin} px, pans ${k.off} units from the beam ends`);
+          }
+          const hub = await ta.page.evaluate(async () => {
+            await partsLoad(GAME_PARTS); S.pt = { bank: 1200, day: today(), used: 0 }; S.grade = 3; xgS().seen = Object.fromEntries(xgPrizes(xgAll()).map(q => [q.id, 1])); save(); gameRoom();
+            await new Promise(r => setTimeout(r, 800));
+            const R = s => document.querySelector(s).getBoundingClientRect(), sc = R('.gh-scene'), tk = R('.gh-tk'), card = R('.gh-card');
+            const small = [...document.querySelectorAll('.xg-strip button,.xg-ch')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.width < 47.5 || b.height < 47.5); }).length;
+            return { over: !(tk.bottom <= sc.top + 1 || tk.top >= sc.bottom - 1 || tk.right <= sc.left || tk.left >= sc.right), card: Math.round(card.top), small, side: document.documentElement.scrollWidth > innerWidth + 1 };
+          });
+          if (w == 380 && hub.over) bad.push('380x780 the game-time ticket covers the fair');
+          if (w == 1024 && h == 600 && hub.card > 440) bad.push('1024x600 the game cards start at ' + hub.card + ' px (were 471; 440 or higher)');
+          if (hub.small) bad.push(w + 'x' + h + ' hub: ' + hub.small + ' targets under 48 px');
+          if (hub.side) bad.push(w + 'x' + h + ' hub: sideways scroll');
+          notes.push(`hub cards at ${hub.card} px`);
+        } catch (e) { bad.push(w + 'x' + h + ': ' + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of ta.errors) bad.push(e);
+        for (const u of ta.network) bad.push('network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('POLISH:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('POLISH: K answer buttons 96 px or more, no emoji, no sideways scroll; Pre-K kind pictures big on phones, balance pans on the beam; hub ticket clear of the fair, cards higher at 1024x600 (' + notes.join('; ') + ')');
+    }
+
+    if (seg('GARDEN')) {
+      // GARDEN: the knowledge garden and Teach the pet, by touch. Words off (GARDEN_W1 false): Pet Care is as before (no card, no patch,
+      // no garden rules). Words on (owner approved 2026-12-08) a 3rd grader taps My garden on Pet Care: one plant per passed stop, the
+      // drooping ones marked; a tap on a plant opens its sheet and Practice starts that stop's round; a practised plant perks up. Teach
+      // the pet: three problems, each a wrong tap first (the line shakes, nothing moves on), the pet's mistake, a wrong fix (that choice
+      // is put out), the right fix, Next; the end card, and the taught stops grow (S.gdn.t). A Pre-K child sees pictures and no Teach.
+      // At 1024x600 and 380x780: 48 px targets (96 px plants for Pre-K), no sideways scroll, nothing under 16 px.
+      const bad = [], notes = [];
+      for (const [w, h] of [[1024, 600], [380, 780]]) {
+        const ta = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true });
+        const pg = ta.page;
+        const lay = () => pg.evaluate(() => {
+          const out = [], W = innerWidth;
+          if (document.documentElement.scrollWidth > W + 1) out.push('sideways scroll ' + document.documentElement.scrollWidth);
+          for (const e of document.querySelectorAll('#app button, .sheet button')) {
+            const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+            if (!r.width || cs.visibility == 'hidden') continue;
+            if (r.right > W + 1 || r.left < -1) out.push('off screen: ' + (e.id || e.className));
+            if ((r.width < 47.5 || r.height < 47.5) && !e.closest('.nav, .navbar, #nav')) out.push('small target ' + (e.id || e.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+          }
+          for (const e of document.querySelectorAll('#gd *, #gt *, .gd-card *, .gd-sh *')) {
+            if (e.closest('svg') || ![...e.childNodes].some(n => n.nodeType == 3 && n.textContent.trim())) continue;
+            const fs = parseFloat(getComputedStyle(e).fontSize);
+            if (fs < 16) out.push('text ' + fs + ' px: ' + e.textContent.trim().slice(0, 30));
+          }
+          return out;
+        });
+        try {
+          // owner decision 2026-12-08: garden words on (GARDEN_W1 true, no preview); the off case set here
+          const on = await pg.evaluate(async () => { await partLoad('petage'); const v = GARDEN_W1; GARDEN_W1 = false; document.querySelectorAll('.ovl').forEach(e => e.remove()); care(); return v; });
+          if (on !== true) bad.push(w + ': GARDEN_W1 should be on (owner approved 2026-12-08): ' + on);
+          await vwait(pg, 1500);
+          const off = await pg.evaluate(() => ({ card: !!document.querySelector('#gdcard, #gdpatch'), css: !!document.getElementById('gd-css'), w: GARDEN_W1 }));
+          if (off.card || off.css || off.w !== false) bad.push(w + ': words off, the garden shows: ' + JSON.stringify(off));
+          await pg.evaluate(() => {
+            GARDEN_W1 = true;
+            document.querySelectorAll('.ovl').forEach(e => e.remove());
+            S.grade = 3; Object.assign(S.maps.math, { big3: 3, sub4: 3, mbig2: 2 }); S.gdn = {}; S.voice = false; save(); care();
+          });
+          await pg.waitForSelector('#gdcard #gdgo', { timeout: 15000 });
+          bad.push(...(await lay()).map(x => w + ' care: ' + x));
+          await pg.click('#gdgo');
+          await pg.waitForSelector('#gd .gd-p', { timeout: 10000 });
+          const g1 = await pg.evaluate(() => ({ n: document.querySelectorAll('.gd-p').length, dr: document.querySelectorAll('.gd-p.dr').length, want: gdPlants().length, wdr: gdPlants().filter(x => x.dr).length, t: !!document.querySelector('#gtgo') }));
+          if (g1.n !== g1.want || g1.dr !== g1.wdr || !g1.n || !g1.t) bad.push(w + ' garden: ' + JSON.stringify(g1));
+          bad.push(...(await lay()).map(x => w + ' garden: ' + x));
+          // a drooping plant: its sheet, Practice starts its round
+          const k = await pg.evaluate(() => (document.querySelector('.gd-p.dr') || document.querySelector('.gd-p')).dataset.k);
+          await pg.click(`.gd-p[data-k="${k}"]`);
+          await pg.waitForSelector('.sheet #gdplay', { timeout: 5000 });
+          await pg.waitForTimeout(400);
+          bad.push(...(await lay()).map(x => w + ' sheet: ' + x));
+          await pg.click('.sheet #gdplay');
+          await pg.waitForFunction(() => G && G.q && document.querySelector('.play'), null, { timeout: 15000 }).catch(() => bad.push(w + ': Practice did not start a round'));
+          const gk = await pg.evaluate(() => G && G.path && nid(NODES[G.path][G.node]));
+          if (gk !== k) bad.push(w + ': Practice started ' + gk + ', not ' + k);
+          // practised today: the plant perks up the next time the garden opens
+          await pg.evaluate(k => { S.mast = S.mast || {}; S.mast[k] = Object.assign(S.mast[k] || { n: 1, p: 1, d: 1 }, { last: mastDay() }); save(); home(); care(); }, k);
+          await pg.waitForSelector('#gdgo', { timeout: 10000 });
+          await pg.click('#gdgo');
+          await pg.waitForSelector('#gd .gd-p', { timeout: 10000 });
+          const perk = await pg.evaluate(k => { const e = document.querySelector(`.gd-p[data-k="${k}"]`); return e && [e.classList.contains('perk'), e.classList.contains('dr')]; }, k);
+          if (g1.dr && (!perk || !perk[0] || perk[1])) bad.push(w + ': the practised plant did not perk up: ' + JSON.stringify(perk));
+          // Teach the pet, three problems by touch
+          await pg.click('#gtgo');
+          await pg.waitForSelector('#gtl .gt-l', { timeout: 15000 });
+          let n = 0;
+          for (; n < 3; n++) {
+            const pr = await pg.evaluate(() => { const p = GTS.set[GTS.n]; return { i: p.i, alt: p.alt || [], n: p.mode == 'steps' ? p.lines.length : 3, ch: p.ch, right: p.right, mode: p.mode }; });
+            const wj = [...Array(pr.n).keys()].find(j => j != pr.i && !pr.alt.includes(j));
+            await pg.click(`.gt-l[data-j="${wj}"]`);
+            await pg.waitForTimeout(200);
+            if (await pg.evaluate(() => GTS.ph) !== 'spot' || await pg.$('#gtfix .gt-fix')) bad.push(w + ' problem ' + (n + 1) + ': a wrong tap moved on');
+            await pg.click(`.gt-l[data-j="${pr.i}"]`);
+            await pg.waitForSelector('#gtfix [data-c]', { timeout: 5000 });
+            if (!(await pg.evaluate(i => document.querySelector(`.gt-l[data-j="${i}"]`).classList.contains('bad'), pr.i))) bad.push(w + ': the mistake is not marked');
+            if (n == 0) bad.push(...(await lay()).map(x => w + ' teach: ' + x));
+            const wc = pr.ch.findIndex(v => v !== pr.right), rc = pr.ch.indexOf(pr.right);
+            await pg.click(`#gtfix [data-c="${wc}"]`);
+            await pg.waitForTimeout(200);
+            if (!(await pg.evaluate(c => document.querySelector(`#gtfix [data-c="${c}"]`).disabled, wc)) || await pg.$('.gt-got')) bad.push(w + ': a wrong fix was taken');
+            await pg.click(`#gtfix [data-c="${rc}"]`);
+            await pg.waitForSelector('.gt-got #gtnext', { timeout: 5000 });
+            const fixed = await pg.evaluate(i => document.querySelector(`.gt-l[data-j="${i}"]`).classList.contains('ok'), pr.i);
+            if (!fixed) bad.push(w + ': the fixed line is not marked right');
+            await pg.click('#gtnext');
+            await pg.waitForTimeout(300);
+          }
+          await pg.waitForSelector('.gt-end #gtsee', { timeout: 5000 });
+          const end = await pg.evaluate(() => ({ t: Object.keys(S.gdn.t).length, n: S.gdn.n, grow: document.querySelectorAll('.gt-end .gd-pl').length }));
+          if (!end.t || end.n !== 1 || end.grow !== end.t) bad.push(w + ': the end: ' + JSON.stringify(end));
+          bad.push(...(await lay()).map(x => w + ' end: ' + x));
+          await pg.click('#gtsee');
+          await pg.waitForSelector('#gd .gd-p', { timeout: 5000 });
+          // Pre-K: pictures, 96 px plants, no Teach
+          await pg.evaluate(() => { setGrade(-1); gdOpen('care'); });
+          await pg.waitForSelector('#gd.gd-young .gd-p', { timeout: 5000 });
+          const pk = await pg.evaluate(() => ({ t: !!document.querySelector('#gtgo'), small: [...document.querySelectorAll('.gd-p')].filter(e => { const r = e.getBoundingClientRect(); return r.width < 96 || r.height < 96; }).length, words: [...document.querySelectorAll('.gd-bed h2 span, .gd-bn, .gd-empty p')].length }));
+          if (pk.t || pk.small || pk.words) bad.push(w + ' Pre-K: ' + JSON.stringify(pk));
+          notes.push(`${w}x${h}: ${g1.n} plants (${g1.dr} drooping), ${n} problems taught, ${end.t} plants grew`);
+        } catch (e) { bad.push(w + ': ' + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of ta.errors) bad.push(e);
+        for (const u of ta.network) bad.push('network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('GARDEN:\n  ' + [...new Set(bad)].slice(0, 25).join('\n  '));
+      else step('GARDEN: words on by default; set off, Pet Care as before; on, the garden by touch (a plant per passed stop, drooping ones marked, a sheet, Practice starts the stop, a practised plant perks up), Teach the pet by touch (a wrong tap stays, the mistake, a wrong fix put out, the right fix, Next, the end and the plants grew), Pre-K pictures with 96 px plants and no Teach (' + notes.join('; ') + '); 48 px targets, no sideways scroll, 16 px text; no console errors, no network requests');
     }
 
     for (const u of network) fail('network request: ' + u);

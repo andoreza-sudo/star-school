@@ -8,6 +8,13 @@ function hintsWarm(){
 }
 var ASK_LM=null; // ASK-01: the first wrong try of the last Practice question missed: {q, v, k (the child's save key)}
 const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0, the round's start (the score card's time)
+// START-DIET (owner decision 2026-12-08: start-up diet): the reading passages (d-comp.js) are the lazy part comp. Any round may ask one (a
+// passage stop, or a due review item at a review slot), so every way into a round waits for it (open() in 46-home.js, startMix, startReview,
+// testOut, CHK.start, a lesson's Practice; start() itself still builds the round at once): compWait(go) is false when it is in (go now); else
+// it loads it (no waiting screen, as partThen in 90-app.js) and runs go once it is in if the same kind of screen still shows (a map that drew
+// itself again as another part landed counts: the tap is not lost); Try again if it cannot load. Every map loads it on open: a tap rarely waits
+const compWait=go=>{if(COMP.length||typeof partReady!='function'||partReady('comp'))return false;const k=()=>{const e=$('#app').firstElementChild;return e?e.className:''},at=k();
+  partLoad('comp').then(ok=>{if(k()!==at)return;if(ok)go();else dataMissing(['comp'])});return true};
 function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>start(p,i));const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
   const rd=SK[n.sk].round&&SK[n.sk].round(n.lv); // a skill's own list of questions (passages); null = the usual round
   if(rd){G.pool=rd;G.n=rd.length}
@@ -30,14 +37,14 @@ function mixQs(){const qs=allMiss().slice(0,7).map(revQ).filter(Boolean),gr=mixG
   qs.push(...spcMix()); // SPACED-9: then up to 2 stops' check-ins that are due, within the day's cap (59-review.js)
   while(qs.length<10){const n=mixPick(gr),q=qNew(n.sk,n.lv,qs);qs.push(q)}
   return qs}
-function startMix(){G=newG({mix:true,pool:runCap(shuffle(mixQs())),sk:'mix'});next()} // MIX-8 (b): the same 10, never three of one kind in a row where they allow it
+function startMix(){if(compWait(startMix))return;G=newG({mix:true,pool:runCap(shuffle(mixQs())),sk:'mix'});next()} // MIX-8 (b): the same 10, never three of one kind in a row where they allow it
 const back=()=>G&&G.path?pathMap(G.path):home();
 function worldPool(p,wi,k){const ns=NODES[p].filter(n=>n.wi==wi&&n.sk!='boss'),a=[];while(a.length<k){const n=pick(ns);a.push(qNew(n.sk,n.lv,a))}return a}
 function bossIntro(p,i){const n=NODES[p][i],[e,name]=n.boss;
   view(RW.bossIn(p,name,e,n.prize)); // P4-11 (18-reward-art.js)
   SFX.rattle();setTimeout(SFX.rattle,500);if(S.voice)say(`Oh no! ${name} appears! Answer questions to zap ${name}!`);
   $('#nope').onclick=()=>pathMap(p);$('#fight').onclick=()=>{SFX.whoosh();G=newG({path:p,node:i,sk:'boss',boss:{e:RW.boss(name,'idle')||e,name},hp:7,pool:worldPool(p,n.wi,10)});next()}}
-function testOut(p,wi){const w=PATHS[p].worlds[wi],o=document.createElement('div');o.className='ovl rw-ovl';
+function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;const w=PATHS[p].worlds[wi],o=document.createElement('div');o.className='ovl rw-ovl';
   o.innerHTML=`<div class="rw-card" role="dialog" aria-modal="true"><div class="rw-disc">${ico('bolt',52)}</div><h2>Test out of ${esc(w.n)}?</h2>
    <p>10 questions from this whole world. Get <b>9 right</b> and you skip all of its stops!</p><div class="rw-acts">${UI.btn("Let's do it!",{kind:'primary',size:'lg',wide:true,icon:'bolt',id:'tgo'})}${UI.btn('Not now',{kind:'ghost',wide:true,id:'tno'})}</div></div>`;
   document.body.appendChild(o);o.querySelector('#tno').onclick=()=>o.remove();
