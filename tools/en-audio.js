@@ -226,9 +226,8 @@ function teachStart(M) {
 }
 function teachStartText(M) {
   const L = teachStart(M), keys = Object.keys(L);
-  return '/* ---------- fix2 v194: the recorded teacher lines said outside a lesson (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach-start) ----------\n'
-    + '   The lines of src/data/d-teach-audio.js (EN_TEACH, in the teach12 part) that the code or data outside the lessons says word for word\n'
-    + '   (Practice prompts, hints), so they play the pet\'s recording before a lesson part loads and with lessons off. ' + keys.length + ' lines. */\n'
+  // the header is kept short: this file counts against its 7,000-byte limit (2026-12-07: shortened to fit the clap and capital lines)
+  return '/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. ' + keys.length + ' lines. */\n'
     + 'const EN_TEACH0={dir:' + JSON.stringify(TEACH_DIR) + ',ext:' + JSON.stringify(EXT) + ',voice:' + JSON.stringify(TEACH_VOICE) + ',lines:{\n'
     + keys.map(k => JSON.stringify(k) + ':' + JSON.stringify(L[k])).join(',\n') + '}};\n';
 }

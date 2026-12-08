@@ -386,6 +386,18 @@ const SCREENS = {
   'k-discover': qScreen(() => { window.say = window.__a11y.say; setGrade(0); start('disc', 0); }),
   'pk-spanish-map': { run: async p => { await p.evaluate(async () => { setGrade(-1); await partLoad('prekh'); pathMap('es'); }); await p.waitForTimeout(600); } },
   'pk-spanish-learn': { run: ev(() => { setGrade(-1); learn('es', 0); }) },
+  // PREK-NEW: a Little Scientist and a Feelings question in the real round (the stops wait behind PKX_W1, so the screen registers them
+  // as the preview does); then the scene after a tap (the result shown). run only: two choices give one try, so no wrong-then-right act
+  ...Object.fromEntries([['pk-sci', 'math', 'lsci', 3], ['pk-feel', 'read', 'feel', 2], ['pk-kind', 'read', 'feel', 7]].map(([id, p, sk, seed]) => [id, {
+    run: async pg => {
+      await pg.evaluate(async ([id, p, sk, seed]) => {
+        setGrade(-1); window.say = window.__a11y.say; await partLoad('hints');
+        if (!SK[sk]) SK[sk] = { t: sk, area: p, gen: l => pkxQ(sk, l) };
+        start(p, NODES[p].findIndex(n => n.wi == 0 && n.sk != 'boss'));
+        let s = seed; G.q = genQ(sk, 1, s); while (id == 'pk-kind' && !/^kind/.test(G.q.label)) G.q = genQ(sk, 1, ++s); renderQ();
+      }, [id, p, sk, seed]);
+      await pg.waitForSelector('#prompt .pkx-sc'); await pg.waitForTimeout(500);
+    } }])),
   'pk-bt-hub': { run: ev(() => { setGrade(-1); BT.hub(); }) },
   'pk-bt-maze-rules': { run: ev(() => { setGrade(-1); BT.levels('maze'); }) },
   'pk-bt-maze': { run: async p => { await p.evaluate(() => { setGrade(-1); S.bt = {}; BT.start('maze', BT.band(), 1); }); await p.waitForSelector('#btstage .mz'); await p.waitForTimeout(600); } },
@@ -503,6 +515,14 @@ const SCREENS = {
   'k-lesson-chk': { run: async p => prekLesson(p, 'tenf2', 0, 'chk', 0) },
   'prek-round': { run: async p => prekRound(p, -1, 'shape', 1), act: answerAct },
   'k-round': { run: async p => prekRound(p, 0, 'tenf', 2) },
+  // PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): K Discover's drawn picture answers (Our Community), a Pre-K Spanish sentence stop
+  // (tap the picture that matches), the practice claps on the Clap button, a K round's ten frame with its two 96 px buttons
+  'k-disc-civ': qScreen(() => { window.say = window.__a11y.say; setGrade(0); S.unlockAll = true; start('disc', NODES.disc.findIndex(n => n.sk == 'civ')); }),
+  'pk-es-sent': qScreen(() => { window.say = window.__a11y.say; setGrade(-1); S.unlockAll = true; buildNodes('es'); start('es', NODES.es.findIndex(n => n.sk == 'es_sent' && n.lv == 2)); }),
+  'pk-clap': { run: async p => { await p.evaluate(() => partsLoad(['teach', 'teach12', 'teachrd'])); await p.waitForFunction(() => typeof K2MM != 'undefined' && K2MM.clap, null, { timeout: 30000 });
+    await p.evaluate(() => { window.say = window.__a11y.say; S.grade = -1; S.unlockAll = true; start('read', NODES.read.findIndex(n => n.sk == 'syl' && n.lv == 1)); });
+    await p.waitForSelector('.play.qs.pkm .mm-clap', { timeout: 15000 }); await p.waitForTimeout(800); } },
+  'k-frame-btns': { run: async p => { await prekRound(p, 0, 'tenf', 2); await p.evaluate(() => { for (let i = 0; i < 60 && !(G.q.kind == 'make' && G.q.model == 'frame'); i++) { G.q = pickQ('tenf', 2); renderQ(); } }); await p.waitForTimeout(800); } },
   // READ-SHAPES: the K-2 reading lesson shapes (teachrd): word cards to turn over, the word that flashes, the rhyme sorter, clap-to-count,
   // dictation tiles, the story card with a speaker per sentence and the pet's pick on it, the pairs match, the sentence fixer, word tiles in
   // order, the naming and doing sorter, plurals built from tiles
@@ -725,6 +745,22 @@ const SCREENS = {
     await p.evaluate(() => { const st = HP.st; st.stars = 7; st.t = 30; st.done = true; hopFinish(); }); await p.waitForTimeout(1500); } },
   'blocks-boss': { run: ev(() => { gtime(); for (let i = 0; i < 6; i++) bbBP()[BBP[i].id] = 2; bbBossMenu(0); }), main: '#gbgo' },
   'blocks-mirror': { run: ev(() => { gtime(); for (let i = 0; i < 6; i++) bbBP()[BBP[i].id] = 2; blockBuilder('boss0'); }), main: '.bb-pal button', sheet: pauseSheet },
+  // MATH-GAPS (part mgap, MG_W1 on): a two-question round of each new kind on its real generator (the first two questions whose label
+  // matches), answered wrong then right by answerAct: true/false, sort, the balance and the tape (make), the bar pictures, the area model
+  // (a tap on a part, and the sum), the hundred grid (make), the percent choice, the double number line (a number, and a tap on a spot)
+  ...Object.fromEntries([['mg-tf', 'eqs', 1, 'choice', '^eqs tf'], ['mg-sort', 'eqs', 2, 'sort', ''], ['mg-bal', 'eqs', 1, 'make', ''], ['mg-bal3', 'eqs', 3, 'num', 'bal3'],
+    ['mg-tape', 'tmul', 1, 'make', ''], ['mg-pick', 'tmul', 1, 'choice', 'pick'], ['mg-times', 'tmul', 2, 'num', 'times'], ['mg-area-tap', 'amod', 1, 'tap', ''],
+    ['mg-area-sum', 'amod', 2, 'num', 'total'], ['mg-grid', 'hgrid', 1, 'make', ''], ['mg-pct', 'hgrid', 2, 'choice', 'frac'], ['mg-dnl', 'dnl', 1, 'num', 'miss'],
+    ['mg-dnl-tap', 'dnl', 2, 'tap', '']].map(([id, sk, lv, kind, re]) => [id, { act: id == 'mg-tf' ? undefined : answerAct, run: async p => { // mg-tf: two choices get one try (TEACH-1, twoWay), so no wrong-then-right act
+    await p.evaluate(async ([sk, lv, kind, re]) => {
+      MG_W1 = true; await partLoad('mgap'); mgApply();
+      const qs = [], R = new RegExp(re);
+      for (let s = 1; s < 3000 && qs.length < 2; s++) { const q = genQ(sk, lv, s); if (q.kind == kind && R.test(q.label) && !qs.some(x => x.label == q.label)) qs.push(q); }
+      G = newG({ sk, mix: true, n: 2, pool: qs });
+      next();
+    }, [sk, lv, kind, re]);
+    await p.waitForTimeout(600);
+  } }])),
   'game-timeup': {
     run: async p => { await p.evaluate(() => { gtime(); artPage('m:17'); }); await p.waitForTimeout(600); await p.evaluate(() => timeUpOverlay()); await p.waitForTimeout(900); },
     sheet: async () => ({ close: 'enter' }),
