@@ -399,47 +399,91 @@ function mgGrid(n, p = 12) {
 }
 const mgDec = n => (n == 100 ? '1' : '0.' + String(n).padStart(2, '0').replace(/0$/, '')); // hundredths -> '0.37', '0.4', '0.07'
 const mgDecSay = n => (n % 10 == 0 ? qN(n / 10, 'tenth') : qN(n, 'hundredth'));
+const mgDecRead = d => d.replace('.', ' point ').replace(/point (\d)(\d)/, 'point $1 $2');
+const mgCap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const mgNot10 = (lo, hi) => { let v; do v = R(lo, hi); while (v % 10 == 0); return v; };
+// MORE-ITEMS (2026-12-08): more values and forms at the same level (hgrid 1: compare both ways, any two hundredths, tenths and
+// hundredths by name, name the shaded decimal; hgrid 2: shade a fraction, more fractions, decimal to percent, compare a percent and a decimal)
 function mgHgrid1() {
   const r = rnd();
-  const pickN = () => { const x = rnd(); return x < .3 ? 10 * R(1, 9) : x < .5 ? R(1, 9) : (() => { let v; do v = R(11, 99); while (v % 10 == 0); return v; })(); };
-  if (r < .35) { // shade it
+  const pickN = () => { const x = rnd(); return x < .3 ? 10 * R(1, 9) : x < .5 ? R(1, 9) : mgNot10(11, 99); };
+  const rows = ['', 'Rows and squares:', 'Each row of 10 is one tenth. Each small square is one hundredth.'];
+  if (r < .2) { // shade it
     const n = pickN(), d = mgDec(n);
     const q = {kind: 'make', model: 'mggrid', m: {pct: 0}, ans: d, eq: 'value', ansSay: `${d}, ${mgDecSay(n)}`,
-      html: `<div class="sub">The whole grid is 1. Shade ${d}.</div>`, say: `The whole grid is 1. Shade ${d.replace('.', ' point ').replace(/point (\d)(\d)/, 'point $1 $2')}.`,
-      hint: mgHint([['', 'Rows and squares:', 'Each row of 10 is one tenth. Each small square is one hundredth.'], ['', 'Read the digits:', `In ${d}, the first digit after the point is tenths (rows), the next is hundredths (squares).`]]),
+      html: `<div class="sub">The whole grid is 1. Shade ${d}.</div>`, say: `The whole grid is 1. Shade ${mgDecRead(d)}.`,
+      hint: mgHint([rows, ['', 'Read the digits:', `In ${d}, the first digit after the point is tenths (rows), the next is hundredths (squares).`]]),
       label: `hgrid shade ${d}`};
     return q;
   }
-  if (r < .6) { // which is more? the longer decimal is not always bigger
-    const a = 10 * R(1, 9); let b; do b = R(11, 99); while (b % 10 == 0 || Math.abs(b - a) < 3);
-    const x = coin() ? [a, b] : [b, a], ds = x.map(mgDec), big = Math.max(...x);
-    const q = {kind: 'choice', cls: 'wide', choices: ds.map(d => ({v: d, l: d})), ans: mgDec(big),
-      html: `<div class="mgpair">${x.map(v => `<div>${mgGrid(v)}<div class="sub">${mgDec(v)}</div></div>`).join('')}</div><div class="sub">Which is more?</div>`,
-      say: `Which is more, ${ds[0]} or ${ds[1]}?`,
-      hint: mgHint([['', 'Same size:', `Write both as hundredths: ${mgDec(a)} = ${mgDec(a)}0.`], ['', 'Compare:', 'Which grid has more shaded?']]),
-      label: `hgrid more ${ds.join(' ')}`};
-    return mgWhy(q, {[mgDec(Math.min(...x))]: a > b ? `More digits does not mean more. ${mgDec(a)} is ${qN(a / 10, 'tenth')}, the same as ${a} hundredths.`
-      : `Write both with two digits: ${mgDec(a)} is ${mgDec(a)}0. Then compare ${a} and ${b} hundredths.`});
+  if (r < .32) { // shade tenths and hundredths named in words
+    const t = R(1, 9), h = R(1, 9), d = mgDec(10 * t + h), tx = `${qN(t, 'tenth')} and ${qN(h, 'hundredth')}`;
+    return {kind: 'make', model: 'mggrid', m: {pct: 0}, ans: d, eq: 'value', ansSay: `${d}, ${tx}`,
+      html: `<div class="sub">Shade ${tx}.</div>`, say: `Shade ${tx}.`,
+      hint: mgHint([rows, ['', 'Two parts:', 'Shade the tenths as whole rows, then the hundredths as single squares.']]),
+      label: `hgrid parts ${t} ${h}`};
   }
-  if (r < .8) { // tenths as hundredths
-    const t = R(1, 9);
-    const q = {kind: 'num', html: `${mgGrid(10 * t)}<div class="sub">${mgDec(10 * t)} is how many hundredths?</div><div class="eq">${SLOT} hundredths</div>`,
-      say: `${mgDec(10 * t)} is how many hundredths?`, ans: String(10 * t),
-      hint: mgHint([['', 'Rows:', `${mgDec(10 * t)} is ${qN(t, 'tenth')}: ${qN(t, 'row')} of the grid.`], ['', 'Squares:', 'Each row has 10 small squares. How many squares are shaded?']]),
-      label: `hgrid hund ${t}`};
-    return mgWhy(q, {[t]: `${t} is the number of rows, the tenths. Each row is 10 hundredths.`});
+  if (r < .55) { // which is more, or less? the longer decimal is not always bigger
+    const a = rnd() < .55 ? 10 * R(1, 9) : mgNot10(1, 99); let b; do b = mgNot10(1, 99); while (Math.abs(b - a) < 3);
+    const more = rnd() < .6, x = coin() ? [a, b] : [b, a], ds = x.map(mgDec), right = more ? Math.max(a, b) : Math.min(a, b), wrong = a + b - right;
+    const w = more ? 'more' : 'less', q = {kind: 'choice', cls: 'wide', choices: ds.map(d => ({v: d, l: d})), ans: mgDec(right),
+      html: `<div class="mgpair">${x.map(v => `<div>${mgGrid(v)}<div class="sub">${mgDec(v)}</div></div>`).join('')}</div><div class="sub">Which is ${w}?</div>`,
+      say: `Which is ${w}, ${ds[0]} or ${ds[1]}?`,
+      hint: mgHint([a % 10 == 0 ? ['', 'Same size:', `Write both as hundredths: ${mgDec(a)} = ${mgDec(a)}0.`] : ['', 'Same size:', 'Both are hundredths. Compare the tenths digits first.'],
+        ['', 'Compare:', `Which grid has ${w} shaded?`]]),
+      label: `hgrid ${w} ${ds.join(' ')}`};
+    const old = more && a % 10 == 0 && (a > b ? `More digits does not mean more. ${mgDec(a)} is ${qN(a / 10, 'tenth')}, the same as ${a} hundredths.`
+      : `Write both with two digits: ${mgDec(a)} is ${mgDec(a)}0. Then compare ${a} and ${b} hundredths.`);
+    return mgWhy(q, {[mgDec(wrong)]: old || `${mgDec(wrong)} is ${qN(wrong, 'hundredth')}. ${mgDec(right)} is ${qN(right, 'hundredth')}.`});
   }
-  // the same amount
-  const t = R(1, 9), d = mgDec(10 * t), same = d + '0', near = '0.0' + t, oh = 10 * t + (t == 9 ? 1 : t + 1), oth = mgDec(oh);
-  const q = {kind: 'choice', cls: 'wide', choices: shuffle([same, near, oth].map(v => ({v, l: v}))), ans: same,
-    html: `${mgGrid(10 * t)}<div class="sub">Which decimal is the same amount as ${d}?</div>`, say: `Which decimal is the same amount as ${d}?`,
-    hint: mgHint([['', 'Look at the grid:', `${d} is ${qN(t, 'row')} of 10 squares.`], ['', 'Count squares:', 'How many hundredths is that?']]),
-    label: `hgrid same ${d}`};
-  return mgWhy(q, {[near]: `${near} is only ${qN(t, 'small square')}. ${d} is ${qN(t, 'whole row')}.`, [oth]: `${oth} is ${oh} hundredths. ${d} is ${10 * t} hundredths.`});
+  if (r < .65) { // a decimal as hundredths
+    if (rnd() < .4) {
+      const t = R(1, 9);
+      const q = {kind: 'num', html: `${mgGrid(10 * t)}<div class="sub">${mgDec(10 * t)} is how many hundredths?</div><div class="eq">${SLOT} hundredths</div>`,
+        say: `${mgDec(10 * t)} is how many hundredths?`, ans: String(10 * t),
+        hint: mgHint([['', 'Rows:', `${mgDec(10 * t)} is ${qN(t, 'tenth')}: ${qN(t, 'row')} of the grid.`], ['', 'Squares:', 'Each row has 10 small squares. How many squares are shaded?']]),
+        label: `hgrid hund ${t}`};
+      return mgWhy(q, {[t]: `${t} is the number of rows, the tenths. Each row is 10 hundredths.`});
+    }
+    const n = mgNot10(11, 99), d = mgDec(n), t = Math.floor(n / 10);
+    const q = {kind: 'num', html: `${mgGrid(n)}<div class="sub">${d} is how many hundredths?</div><div class="eq">${SLOT} hundredths</div>`,
+      say: `${mgDecRead(d)} is how many hundredths?`, ans: String(n),
+      hint: mgHint([['', 'Rows:', 'Each full row is 10 hundredths.'], ['', 'Squares:', 'Count the full rows by tens, then add the extra squares.']]),
+      label: `hgrid hunds ${d}`};
+    return mgWhy(q, {[t]: `${t} is only the tenths digit. Count every shaded square.`});
+  }
+  if (r < .75) { // the same amount, both ways
+    const t = R(1, 9), d = mgDec(10 * t), same = d + '0', near = '0.0' + t, oh = 10 * t + (t == 9 ? 1 : t + 1), oth = mgDec(oh), back = coin();
+    const [ask, ans] = back ? [same, d] : [d, same];
+    const q = {kind: 'choice', cls: 'wide', choices: shuffle([ans, near, oth].map(v => ({v, l: v}))), ans,
+      html: `${mgGrid(10 * t)}<div class="sub">Which decimal is the same amount as ${ask}?</div>`, say: `Which decimal is the same amount as ${ask}?`,
+      hint: mgHint([['', 'Look at the grid:', `${ask} is ${qN(t, 'row')} of 10 squares.`], ['', 'Count squares:', back ? 'How many tenths is that?' : 'How many hundredths is that?']]),
+      label: `hgrid same ${ask}`};
+    return mgWhy(q, {[near]: `${near} is only ${qN(t, 'small square')}. ${ask} is ${qN(t, 'whole row')}.`, [oth]: `${oth} is ${oh} hundredths. ${ask} is ${10 * t} hundredths.`});
+  }
+  if (r < .88) { // name the shaded decimal
+    const n = pickN(), d = mgDec(n);
+    const q = {kind: 'num', pad: 'dec', eq: 'value', html: `${mgGrid(n)}<div class="sub">The whole grid is 1. What decimal is shaded?</div><div class="eq">${SLOT}</div>`,
+      say: 'The whole grid is 1. What decimal is shaded?', ans: d,
+      hint: mgHint([rows, ['', 'Count:', 'Count the full rows, then the extra squares. Write the rows first after the point.']]),
+      label: `hgrid name ${n}`};
+    const w = {[String(n)]: `${n} is the number of squares. A decimal has a point: ${n} squares are ${qN(n, 'hundredth')}.`};
+    if (n < 10) w['0.' + n] = `0.${n} is ${qN(n, 'tenth')}: ${qN(n, 'row')}. Here only ${qN(n, 'small square')} ${n == 1 ? 'is' : 'are'} shaded.`;
+    return mgWhy(q, w);
+  }
+  // tenths and hundredths as one decimal
+  const t = R(1, 9), h = R(1, 9), n = 10 * t + h, tx = `${qN(t, 'tenth')} and ${qN(h, 'hundredth')}`;
+  const q = {kind: 'num', pad: 'dec', eq: 'value', html: `${mgGrid(n)}<div class="sub">${mgCap(tx)}. What decimal is that?</div><div class="eq">${SLOT}</div>`,
+    say: `${tx}. What decimal is that?`, ans: mgDec(n),
+    hint: mgHint([rows, ['', 'Place value:', 'Tenths go in the first place after the point, hundredths in the second.']]),
+    label: `hgrid tnh ${t} ${h}`};
+  return mgWhy(q, h == t ? {} : {[mgDec(10 * h + t)]: 'The tenths come first after the point, then the hundredths.'});
 }
+// every fraction with a bottom number that makes 100 (2, 4, 5, 10, 20, 25, 50), in lowest terms
+const MG_PFR = [2, 4, 5, 10, 20, 25, 50].flatMap(d => Array.from({length: d - 1}, (x, i) => [i + 1, d]).filter(([n]) => { let a = n, b = d; while (b) [a, b] = [b, a % b]; return a == 1; }));
 function mgHgrid2() {
   const r = rnd();
-  if (r < .3) {
+  if (r < .14) {
     const p = rnd() < .3 ? pick([5, 10, 20, 25, 50, 75, 40, 60]) : R(1, 99);
     const q = {kind: 'make', model: 'mggrid', m: {pct: 1}, ans: String(p), eq: 'value', ansSay: `${p} percent`,
       html: `<div class="sub">Shade ${p}% of the grid.</div>`, say: `Shade ${p} percent of the grid.`,
@@ -447,38 +491,67 @@ function mgHgrid2() {
       label: `hgrid shade ${p}%`};
     return q;
   }
+  if (r < .24) { // shade a fraction of the grid
+    const [n, d] = pick(MG_PFR), pc = n * 100 / d;
+    return {kind: 'make', model: 'mggrid', m: {pct: 1}, ans: String(pc), eq: 'value', ansSay: `${pc} percent`,
+      html: `<div class="sub">Shade ${fcFr(n, d)} of the grid.</div>`, say: `Shade ${skyFcSay(n, d)} of the grid.`,
+      hint: mgHint([['', 'Out of 100:', 'The grid has 100 squares.'], ['', 'Make the bottom 100:', `${d} × ? = 100. Multiply the top by the same number.`]]),
+      label: `hgrid shadef ${n}/${d}`};
+  }
   const p = R(3, 97);
-  if (r < .5) {
+  if (r < .34) {
     const q = {kind: 'num', html: `${mgGrid(p)}<div class="sub">What percent of the grid is shaded?</div><div class="eq">${SLOT} %</div>`,
       say: 'What percent of the grid is shaded?', ans: String(p),
       hint: mgHint([['', 'Out of 100:', 'The grid has 100 squares. Count the shaded ones: full rows of 10 first.']]),
       label: `hgrid read ${p}`};
     return mgWhy(q, {[String(100 - p)]: 'That is the white part. Count the shaded squares.'});
   }
-  if (r < .65) {
+  if (r < .42) {
     const q = {kind: 'num', html: `${mgGrid(p)}<div class="sub">What percent of the grid is not shaded?</div><div class="eq">${SLOT} %</div>`,
       say: 'What percent of the grid is not shaded?', ans: String(100 - p),
       hint: mgHint([['', 'The whole:', 'The whole grid is 100%.'], ['', 'The white part:', `${p}% is shaded. What is left of 100%?`]]),
       label: `hgrid not ${p}`};
     return mgWhy(q, {[String(p)]: `${p}% is the shaded part. Count the white squares.`});
   }
-  if (r < .85) { // a fraction on the grid as a percent; "3/4 is 34%" is the mistake
-    const [n, d] = pick([[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 10], [3, 10], [7, 10], [9, 10], [1, 20], [3, 20], [1, 25], [2, 25]]);
+  if (r < .56) { // a fraction on the grid as a percent; "3/4 is 34%" is the mistake
+    const [n, d] = pick(MG_PFR);
     const pc = n * 100 / d, cat = +(String(n) + String(d)), rev = +(String(d) + String(n));
-    const opts = [...new Set([cat, rev, 100 - pc, d * 10, pc + 10, pc - 5].filter(v => v > 0 && v < 100 && v != pc))];
+    const opts = [...new Set([cat, rev, 100 - pc, d * 10, pc + 10, pc - 5, n, d].filter(v => v > 0 && v < 100 && v != pc))];
     const ch = shuffle([pc, ...opts.slice(0, 3)].map(v => ({v: String(v), l: v + '%'})));
     const q = {kind: 'choice', cls: 'wide', choices: ch, ans: String(pc), html: `${mgGrid(pc)}<div class="sub">${fcFr(n, d)} of the grid is shaded. What percent is that?</div>`,
       say: `${skyFcSay(n, d)} of the grid is shaded. What percent is that?`,
       hint: mgHint([['', 'Out of 100:', `Count the shaded squares, or make the bottom 100: ${d} × ? = 100.`]]),
       label: `hgrid frac ${n}/${d}`};
-    const w = {[String(cat)]: `${n}/${d} is not ${cat}%. Percent means out of 100: count the shaded squares.`, [String(100 - pc)]: 'That is the white part.'};
+    const w = {[String(d)]: `${d} is the bottom number. Percent means out of 100: count the shaded squares.`,
+      [String(n)]: `${n} is the top number. Percent means out of 100: count the shaded squares.`,
+      [String(cat)]: `${n}/${d} is not ${cat}%. Percent means out of 100: count the shaded squares.`, [String(100 - pc)]: 'That is the white part.'};
     return mgWhy(q, w);
   }
-  const q = {kind: 'num', pad: 'dec', eq: 'value', html: `${mgGrid(p)}<div class="sub">${p}% is shaded. Write it as a decimal.</div><div class="eq">${SLOT}</div>`,
-    say: `${p} percent is shaded. Write it as a decimal.`, ans: mgDec(p),
-    hint: mgHint([['', 'Out of 100:', `${p}% means ${p} out of 100: ${qN(p, 'hundredth')}.`], ['', 'Hundredths:', 'Hundredths have two digits after the point.']]),
-    label: `hgrid dec ${p}`};
-  return mgWhy(q, {[String(p)]: `${p}% is ${p} hundredths. A decimal has a point: two digits after it.`, [`${p / 10}`]: `${p}% is ${p} hundredths, not ${p} tenths.`});
+  if (r < .66) {
+    const q = {kind: 'num', pad: 'dec', eq: 'value', html: `${mgGrid(p)}<div class="sub">${p}% is shaded. Write it as a decimal.</div><div class="eq">${SLOT}</div>`,
+      say: `${p} percent is shaded. Write it as a decimal.`, ans: mgDec(p),
+      hint: mgHint([['', 'Out of 100:', `${p}% means ${p} out of 100: ${qN(p, 'hundredth')}.`], ['', 'Hundredths:', 'Hundredths have two digits after the point.']]),
+      label: `hgrid dec ${p}`};
+    return mgWhy(q, {[String(p)]: `${p}% is ${p} hundredths. A decimal has a point: two digits after it.`, [`${p / 10}`]: `${p}% is ${p} hundredths, not ${p} tenths.`});
+  }
+  if (r < .76) { // a decimal as a percent
+    const d = mgDec(p);
+    const q = {kind: 'num', html: `${mgGrid(p)}<div class="sub">${d} of the grid is shaded. What percent is that?</div><div class="eq">${SLOT} %</div>`,
+      say: `${mgDecRead(d)} of the grid is shaded. What percent is that?`, ans: String(p),
+      hint: mgHint([['', 'Out of 100:', 'Percent means out of 100. Write the decimal as hundredths.'], ['', 'Count:', 'Or count the shaded squares: the full rows first, then the extra squares.']]),
+      label: `hgrid pct ${d}`};
+    return mgWhy(q, p % 10 == 0 ? {[String(p / 10)]: `${d} is ${qN(p / 10, 'tenth')}: that is ${p / 10} rows of 10 squares.`} : {});
+  }
+  // a percent and a decimal: which is more, or less?
+  let b; do b = R(1, 99); while (Math.abs(b - p) < 3);
+  const more = rnd() < .6, w = more ? 'more' : 'less', pv = `${p}%`, bv = mgDec(b), big = p > b, right = big === more ? pv : bv, wrong = right == pv ? bv : pv;
+  const x = coin() ? [[p, pv], [b, bv]] : [[b, bv], [p, pv]];
+  const q = {kind: 'choice', cls: 'wide', choices: x.map(([, v]) => ({v, l: v})), ans: right,
+    html: `<div class="mgpair">${x.map(([n, v]) => `<div>${mgGrid(n)}<div class="sub">${v}</div></div>`).join('')}</div><div class="sub">Which is ${w}?</div>`,
+    say: `Which is ${w}, ${x[0][1].replace('%', ' percent')} or ${x[1][1].replace('%', ' percent')}?`,
+    hint: mgHint([['', 'Same kind:', 'Write both as hundredths. Percent means out of 100.'], ['', 'Compare:', `Which grid has ${w} shaded?`]]),
+    label: `hgrid cmp ${w} ${pv} ${bv}`};
+  return mgWhy(q, {[wrong]: wrong == pv ? `${pv} is ${p} hundredths, the same as ${mgDec(p)}.` : `${bv} is ${b} hundredths, the same as ${b}%.`});
 }
 
 /* ======== 3c. Double number lines: dnl 1 (ratios and rates), 2 (percents) ======== */
