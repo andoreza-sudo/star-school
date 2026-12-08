@@ -7367,9 +7367,7 @@ function genSpell(lv){
     hint:{k:'say',w,s:`It has ${w.length} letters and starts with “${w[0]}”.`},
     label:`spelling “${w}”`};
 }
-/* ---------- fix2 v194: the recorded teacher lines said outside a lesson (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach-start) ----------
-   The lines of src/data/d-teach-audio.js (EN_TEACH, in the teach12 part) that the code or data outside the lessons says word for word
-   (Practice prompts, hints), so they play the pet's recording before a lesson part loads and with lessons off. 156 lines. */
+/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 157 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "A sentence starts with a capital letter.":"ba23de65df4c",

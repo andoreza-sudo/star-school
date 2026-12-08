@@ -386,6 +386,18 @@ const SCREENS = {
   'k-discover': qScreen(() => { window.say = window.__a11y.say; setGrade(0); start('disc', 0); }),
   'pk-spanish-map': { run: async p => { await p.evaluate(async () => { setGrade(-1); await partLoad('prekh'); pathMap('es'); }); await p.waitForTimeout(600); } },
   'pk-spanish-learn': { run: ev(() => { setGrade(-1); learn('es', 0); }) },
+  // PREK-NEW: a Little Scientist and a Feelings question in the real round (the stops wait behind PKX_W1, so the screen registers them
+  // as the preview does); then the scene after a tap (the result shown). run only: two choices give one try, so no wrong-then-right act
+  ...Object.fromEntries([['pk-sci', 'math', 'lsci', 3], ['pk-feel', 'read', 'feel', 2], ['pk-kind', 'read', 'feel', 7]].map(([id, p, sk, seed]) => [id, {
+    run: async pg => {
+      await pg.evaluate(async ([id, p, sk, seed]) => {
+        setGrade(-1); window.say = window.__a11y.say; await partLoad('hints');
+        if (!SK[sk]) SK[sk] = { t: sk, area: p, gen: l => pkxQ(sk, l) };
+        start(p, NODES[p].findIndex(n => n.wi == 0 && n.sk != 'boss'));
+        let s = seed; G.q = genQ(sk, 1, s); while (id == 'pk-kind' && !/^kind/.test(G.q.label)) G.q = genQ(sk, 1, ++s); renderQ();
+      }, [id, p, sk, seed]);
+      await pg.waitForSelector('#prompt .pkx-sc'); await pg.waitForTimeout(500);
+    } }])),
   'pk-bt-hub': { run: ev(() => { setGrade(-1); BT.hub(); }) },
   'pk-bt-maze-rules': { run: ev(() => { setGrade(-1); BT.levels('maze'); }) },
   'pk-bt-maze': { run: async p => { await p.evaluate(() => { setGrade(-1); S.bt = {}; BT.start('maze', BT.band(), 1); }); await p.waitForSelector('#btstage .mz'); await p.waitForTimeout(600); } },
