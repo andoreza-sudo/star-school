@@ -28,6 +28,12 @@ SITE = {
     'EMAIL': 'hello@whistlestoplearning.com',
     # the site's own address (canonical links, Open Graph, sitemap)
     'BASE': 'https://whistlestoplearning.com/',
+    # owner feedback 2026-12-08 (the look): three home-page directions to choose from. The build always writes all three as previews
+    # (site/landing-a.html, landing-b.html, landing-c.html: not indexed, not in the sitemap); DESIGN picks the one shown at / (landing.html).
+    #   'A' The Journey: a sunset sky with the red engine pulling a car per subject past the grade stations
+    #   'B' Station board: a navy departure board in gold lettering beside the real app on a tablet
+    #   'C' Product first: the real app on a tablet and a phone, joined by a thin track
+    'DESIGN': 'A',
 }
 # The official "Get it on Google Play" badge: Google's badge image may only be used as Google provides it. When the listing is public,
 # download the English badge from Google's badge page (play.google.com/intl/en_us/badges) and save it as site/img/google-play-badge.png;
@@ -111,44 +117,57 @@ def ico(name, cls='i'):
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{I[name]}</svg>')
 
 
-# An original illustration for the site: the Whistlestop train (the logo's red engine, from the side) pulling one car per subject.
-# Colours are the app's tokens (src/css/00-tokens.css), written out because the file is an <img>.
+# An original illustration for the site: the Whistlestop train from the side (the logo's crimson engine with its brass trim and navy
+# boiler) pulling one car per subject: Math, Reading, Spanish and Discover. No track: the pages draw the rail (.rail) so it can run the
+# full width. Colours are the logo's and the app's subject tokens, written out because the file is an <img>.
 def train_svg():
+    ink, red, red2, gold, yel, steel, navy = '#1F2440', '#C93030', '#8F1D27', '#F5A800', '#FFD23F', '#B4BBD0', '#3A3F5C'
     cars = [('#2D6BE4', '#1F4FB8', '1+2'), ('#CD3168', '#A61E4D', 'abc'), ('#17804F', '#0F5F3A', '¡Hola!'), ('#0E7C86', '#0A5A62', '')]
-    s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" width="640" height="200">']
-    # track
-    s.append('<rect x="0" y="176" width="640" height="6" rx="3" fill="#8C94AE"/>')
-    for x in range(10, 640, 34):
-        s.append(f'<rect x="{x}" y="182" width="18" height="8" rx="2" fill="#B06E3A"/>')
-    # cars (right to left behind the engine)
+    s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -24 1000 226" width="1000" height="226">']
+    st = f'stroke="{ink}" stroke-linejoin="round"'
     for i, (c, d, label) in enumerate(cars):
-        x = 20 + i * 118
-        s.append(f'<rect x="{x}" y="96" width="104" height="66" rx="12" fill="{c}" stroke="#1F2440" stroke-width="4"/>')
-        s.append(f'<rect x="{x}" y="96" width="104" height="16" rx="8" fill="{d}"/>')
-        s.append(f'<rect x="{x + 14}" y="120" width="76" height="30" rx="8" fill="#FFF9EF" stroke="#1F2440" stroke-width="3"/>')
+        x = 10 + i * 164
+        s.append(f'<rect x="{x - 6}" y="86" width="162" height="18" rx="7" fill="{d}" {st} stroke-width="4"/>')
+        s.append(f'<rect x="{x}" y="100" width="150" height="72" rx="10" fill="{c}" {st} stroke-width="4"/>')
+        s.append(f'<rect x="{x + 4}" y="158" width="142" height="5" fill="{gold}"/>')
+        s.append(f'<rect x="{x + 20}" y="112" width="110" height="40" rx="9" fill="#FFF9EF" {st} stroke-width="3"/>')
         if label:
-            s.append(f'<text x="{x + 52}" y="142" text-anchor="middle" font-family="Andika,system-ui,sans-serif" font-size="20" font-weight="700" fill="{d}">{label}</text>')
+            s.append(f'<text x="{x + 75}" y="141" text-anchor="middle" font-family="Andika,system-ui,sans-serif" font-size="25" font-weight="700" fill="{d}">{label}</text>')
         else:  # Discover: a small globe
-            s.append(f'<circle cx="{x + 52}" cy="135" r="11" fill="#45C6DE" stroke="{d}" stroke-width="3"/><path d="M{x + 44} 131q8 4 16 0M{x + 46} 140q6 3 12 0" stroke="{d}" stroke-width="2.5" fill="none"/>')
-        for wx in (x + 24, x + 80):
-            s.append(f'<circle cx="{wx}" cy="166" r="12" fill="#3A3F5C" stroke="#1F2440" stroke-width="3"/><circle cx="{wx}" cy="166" r="4" fill="#FFD23F"/>')
-        s.append(f'<rect x="{x + 104}" y="146" width="14" height="6" fill="#1F2440"/>')
-    # engine
-    x = 492
-    s.append(f'<rect x="{x}" y="58" width="58" height="104" rx="8" fill="#C93030" stroke="#1F2440" stroke-width="4"/>')
-    s.append(f'<rect x="{x + 10}" y="70" width="38" height="30" rx="6" fill="#FFE3B3" stroke="#1F2440" stroke-width="3"/>')
-    s.append(f'<rect x="{x - 4}" y="48" width="66" height="14" rx="5" fill="#8F1D27" stroke="#1F2440" stroke-width="4"/>')
-    s.append(f'<rect x="{x + 50}" y="100" width="92" height="62" rx="26" fill="#C93030" stroke="#1F2440" stroke-width="4"/>')
-    s.append(f'<rect x="{x + 96}" y="66" width="20" height="36" rx="4" fill="#3A3F5C" stroke="#1F2440" stroke-width="4"/>')
-    s.append(f'<rect x="{x + 90}" y="58" width="32" height="12" rx="4" fill="#F5A800" stroke="#1F2440" stroke-width="3"/>')
-    s.append(f'<circle cx="{x + 130}" cy="118" r="9" fill="#FFF3A3" stroke="#1F2440" stroke-width="3"/>')
-    s.append(f'<path d="M{x + 70} 124l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFD23F" stroke="#1F2440" stroke-width="2" stroke-linejoin="round"/>')
-    s.append(f'<path d="M{x + 132} 162l14 10h-24z" fill="#B4BBD0" stroke="#1F2440" stroke-width="3" stroke-linejoin="round"/>')
-    for wx, r in ((x + 22, 15), (x + 74, 13), (x + 112, 13)):
-        s.append(f'<circle cx="{wx}" cy="164" r="{r}" fill="#3A3F5C" stroke="#1F2440" stroke-width="3"/><circle cx="{wx}" cy="164" r="5" fill="#FFD23F"/>')
-    # steam puffs
-    for cx, cy, r in ((x + 112, 40, 12), (x + 92, 24, 15), (x + 64, 14, 11)):
-        s.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#FFFFFF" stroke="#B9C0D4" stroke-width="3"/>')
+            s.append(f'<circle cx="{x + 75}" cy="132" r="13" fill="#45C6DE" stroke="{d}" stroke-width="3"/>'
+                     f'<path d="M{x + 65} 127q10 5 20 0M{x + 66} 138q9 4 18 0M{x + 75} 119v26" stroke="{d}" stroke-width="2.5" fill="none"/>')
+        for wx in (x + 35, x + 115):
+            s.append(f'<circle cx="{wx}" cy="186" r="14" fill="{navy}" {st} stroke-width="4"/><circle cx="{wx}" cy="186" r="5" fill="{yel}"/>')
+        s.append(f'<rect x="{x + 150}" y="164" width="14" height="7" fill="{ink}"/>')
+    x = 670
+    # steam from the stack, drifting back
+    for cx, cy, r in ((x + 250, 22, 13), (x + 222, 4, 17), (x + 186, -6, 13), (x + 156, -12, 9)):
+        s.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="#FFFFFF" stroke="#C9CEDD" stroke-width="3"/>')
+    # cab
+    s.append(f'<rect x="{x - 8}" y="48" width="118" height="18" rx="7" fill="{red2}" {st} stroke-width="4"/>')
+    s.append(f'<rect x="{x}" y="62" width="100" height="110" rx="8" fill="{red}" {st} stroke-width="4"/>')
+    s.append(f'<rect x="{x + 20}" y="76" width="60" height="42" rx="9" fill="#FFE3B3" {st} stroke-width="3"/>')
+    s.append(f'<rect x="{x + 6}" y="126" width="88" height="5" fill="{gold}"/>')
+    s.append(f'<circle cx="{x + 50}" cy="150" r="14" fill="{yel}" {st} stroke-width="3"/>'
+             f'<path d="M{x + 50} 141l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="{red}"/>')
+    # dome, whistle, stack, boiler with brass bands
+    s.append(f'<ellipse cx="{x + 190}" cy="100" rx="24" ry="17" fill="{red}" {st} stroke-width="4"/>')
+    s.append(f'<rect x="{x + 135}" y="78" width="9" height="22" rx="3" fill="{gold}" {st} stroke-width="3"/><circle cx="{x + 139.5}" cy="76" r="6" fill="{yel}" {st} stroke-width="3"/>')
+    s.append(f'<rect x="{x + 248}" y="50" width="26" height="50" fill="{ink}"/>')
+    s.append(f'<rect x="{x + 240}" y="40" width="42" height="15" rx="5" fill="{gold}" {st} stroke-width="3"/>')
+    s.append(f'<rect x="{x + 96}" y="98" width="196" height="70" rx="22" fill="{navy}" {st} stroke-width="4"/>')
+    s.append(f'<rect x="{x + 104}" y="104" width="170" height="8" rx="4" fill="#5F6683"/>')
+    for bx in (x + 150, x + 205, x + 252):
+        s.append(f'<rect x="{bx}" y="98" width="9" height="70" fill="{gold}" {st} stroke-width="2.5"/>')
+    s.append(f'<rect x="{x + 276}" y="72" width="26" height="22" rx="6" fill="{yel}" {st} stroke-width="3"/><rect x="{x + 296}" y="76" width="6" height="14" fill="#FFF3A3"/>')
+    s.append(f'<rect x="{x + 88}" y="164" width="222" height="12" rx="4" fill="{red}" {st} stroke-width="4"/>')
+    s.append(f'<path d="M{x + 300} 172L{x + 328} 200H{x + 296}Z" fill="{steel}" {st} stroke-width="3"/>')
+    # wheels: two big drivers joined by a rod, the cab wheel and the front wheel
+    for cx, cy, r in ((x + 140, 176, 24), (x + 215, 176, 24)):
+        s.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{navy}" {st} stroke-width="4"/><circle cx="{cx}" cy="{cy}" r="16" fill="none" stroke="#5F6683" stroke-width="3"/><circle cx="{cx}" cy="{cy}" r="7" fill="{yel}"/>')
+    s.append(f'<rect x="{x + 136}" y="181" width="84" height="7" rx="3.5" fill="{steel}" {st} stroke-width="2.5"/>')
+    for cx, r in ((x + 50, 14), (x + 278, 12)):
+        s.append(f'<circle cx="{cx}" cy="{200 - r}" r="{r}" fill="{navy}" {st} stroke-width="4"/><circle cx="{cx}" cy="{200 - r}" r="5" fill="{yel}"/>')
     s.append('</svg>')
     return ''.join(s)
 
@@ -197,8 +216,8 @@ def price_line():
 NAV = [('learn.html', 'Learning'), ('parents.html', 'Parents'), ('games.html', 'Games'), ('landing.html#faq', 'FAQ')]
 
 
-def page(fn, title, desc, body, cur=None, ld=None):
-    url = SITE['BASE'] + ('' if fn == 'landing.html' else fn)
+def page(fn, title, desc, body, cur=None, ld=None, style='', preview=False):
+    url = SITE['BASE'] + ('' if fn.startswith('landing') else fn)
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
     lds = ''
     if ld:
@@ -212,7 +231,7 @@ def page(fn, title, desc, body, cur=None, ld=None):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="{'noindex,follow' if preview else 'index,follow'}">
 <link rel="canonical" href="{url}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFF9EF" media="(prefers-color-scheme: light)">
@@ -229,7 +248,7 @@ def page(fn, title, desc, body, cur=None, ld=None):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css">{style}
 <!-- Generated by tools/site.py from its SETTINGS (PRE_LAUNCH {SITE['PRE_LAUNCH']}, TRY_WEB {SITE['TRY_WEB']}): edit there, then run
      python3 tools/build.py. Static: no script runs here, nothing loads from another site, no cookies, no analytics. -->{lds}
 </head>
@@ -304,30 +323,135 @@ FAQ = [
 ]
 
 
-def home():
-    pill = ''.join(f'<li>{ico(i)}{t}</li>' for i, t in (('noads', 'No ads'), ('lock', 'No accounts'), ('eye', 'No tracking'), ('offline', 'Works offline')))
+
+# ---------------------------------------------------------------- the three home-page directions (SITE['DESIGN'])
+PILLS = (('noads', 'No ads'), ('lock', 'No accounts'), ('eye', 'No tracking'), ('offline', 'Works offline'))
+EYEBROW = 'Math · Reading · Spanish · Science'
+H1 = 'Your child learns first. Then they play.'
+LEAD = ('Whistlestop teaches math, reading, Spanish, science and geography with short spoken lessons and hints that show why an answer '
+        'was wrong. Then your child plays real games with the game time they earn by learning.')
+STATIONS = ['Pre-K', 'K', '1st', '2nd', '3rd', '4th', '5th', '6th']
+MAP_ALT = 'The Whistlestop math map: a path of stops through Candy Canyon, with "Learn with Sparky" lessons that earn 5 minutes of game time'
+
+
+def pills(cls='pills'):
+    return f'<ul class="{cls}" aria-label="Safe by design">' + ''.join(f'<li>{ico(i)}{t}</li>' for i, t in PILLS) + '</ul>'
+
+
+def copy_block():
+    return (f'<p class="eyebrow">{EYEBROW}</p>\n<h1>{H1}</h1>\n<p class="lead">{LEAD}</p>\n{cta("hero")}\n'
+            f'<p class="fine">Free to try. {e(price_line())}</p>')
+
+
+def engine_head(cls='eng'):
+    """The logo's engine, head-on (the header icon's drawing, without its sky), for the departure board."""
+    return ICON.replace('class="mk"', f'class="{cls}"').replace('width="44" height="44"', 'width="56" height="56"')
+
+
+def hero_a():
+    """A, The Journey: the copy in the evening sky; at the horizon the train glides in along a rail past the grade stations."""
+    st = ''.join(f'<li>{g}</li>' for g in STATIONS)
+    return f'''<section class="hero hA">
+<div class="hA-sky"><div class="wrap hA-copy">
+{copy_block()}
+</div></div>
+<div class="hA-scene">
+<div class="wrap hA-track">
+<img class="hA-train" src="img/train.svg" width="1000" height="226" alt="The Whistlestop train: a red engine pulling a car for each subject, Math, Reading, Spanish and Discover" fetchpriority="high">
+<div class="rail" aria-hidden="true"></div>
+<ol class="stations" aria-label="Its stations are the grades, Pre-K to 6th">{st}</ol>
+</div>
+</div>
+<div class="wrap hA-foot">{pills()}</div>
+</section>'''
+
+
+# real stops and their grades (docs/CURRICULUM.md): sight words 1 in Letter Meadow (K), weather in El Tiempo (Spanish, 2nd grade
+# words), planets in order (sci_earth 2, Science Lab, 3rd), ratios (Sky City, 6th); fractions (Fraction Forest, 3rd)
+BOARD = [('Sight words', 'Reading', 'Kindergarten', 'On time'), ('Weather words', 'Spanish', '2nd grade', 'On time'),
+         ('Planets in order', 'Discover', '3rd grade', 'On time'), ('Ratios', 'Math', '6th grade', 'On time')]
+
+
+def hero_b():
+    """B, Station board: navy, a departure board in gold lettering (real stops and their grades), the real app on a tablet."""
+    rows = ''.join(f'<tr><th scope="row">{e(a)}</th><td class="bsub">{e(b)}</td><td>{e(c)}</td><td class="bst">{e(d)}</td></tr>' for a, b, c, d in BOARD)
+    return f'''<section class="hero hB">
+<div class="wrap hB-in">
+<div class="hB-copy">
+{copy_block()}
+{pills()}
+</div>
+<div class="hB-art">
+<div class="board">
+<div class="board-top">{engine_head()}<p><span class="bt1">Whistlestop Station</span><span class="bt2">Departures</span></p></div>
+<div class="board-next">
+<p><span class="lbl">Next stop</span><span class="big">Fractions</span></p>
+<p><span class="lbl">Platform</span><span class="big">3rd grade</span></p>
+<p class="now"><span class="lbl">Status</span><span class="big">Boarding</span></p>
+</div>
+<table class="board-t"><caption>Later departures</caption>
+<thead><tr><th scope="col">Stop</th><th scope="col" class="bsub">Subject</th><th scope="col">Platform</th><th scope="col" class="bst">Status</th></tr></thead>
+<tbody>{rows}</tbody></table>
+</div>
+{tablet('map', MAP_ALT, eager=True, sizes='(min-width: 960px) 560px, 92vw')}
+</div>
+</div>
+<div class="rail rail-b" aria-hidden="true"></div>
+</section>'''
+
+
+def hero_c():
+    """C, Product first: the real app on a tablet and a phone, a thin track weaving between them; light, with brand accents."""
+    track = ('<svg class="hC-track" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">'
+             '<path class="ties" d="M0 520C160 600 330 600 470 540S640 380 760 400 900 470 1000 430"/>'
+             '<path class="rl" d="M0 513C160 593 330 593 470 533S640 373 760 393 900 463 1000 423"/>'
+             '<path class="rl" d="M0 527C160 607 330 607 470 547S640 387 760 407 900 477 1000 437"/></svg>')
+    return f'''<section class="hero hC">
+<div class="wrap hC-in">
+<div class="hC-copy">
+{copy_block()}
+{pills()}
+</div>
+<div class="hC-art">
+{track}
+{tablet('map', MAP_ALT, eager=True, sizes='(min-width: 960px) 620px, 92vw')}
+<div class="phone"><img src="img/phone-why-780.webp" srcset="img/phone-why-390.webp 390w, img/phone-why-780.webp 780w" sizes="(min-width: 960px) 200px, 34vw" width="390" height="844" alt="Whistlestop on a phone: a wrong answer to 8 minus 2 and the hint, look at the sign, it says take away" decoding="async" fetchpriority="high"></div>
+</div>
+</div>
+</section>'''
+
+
+HEROES = {'A': hero_a, 'B': hero_b, 'C': hero_c}
+
+
+def story():
+    """Why Whistlestop (owner 2026-12-08: say why it is called that): the name, the short stops, a map of stops for every subject."""
+    rt = [('m', 'Math', 4), ('r', 'Reading', 6), ('e', 'Spanish', 3), ('d', 'Discover', 2)]
+    routes = ''.join(f'<li class="rt rt-{k}"><b>{n}</b><span class="stops" aria-hidden="true">' +
+                     ''.join('<i class="{}"></i>'.format('done' if j < done else 'here' if j == done else 'next') for j in range(9)) +
+                     '</span></li>' for k, n, done in rt)
+    return f'''<section class="story" aria-labelledby="story-h">
+<div class="wrap story-in">
+<div class="story-copy">
+<p class="eyebrow">Why Whistlestop</p>
+<h2 id="story-h">Short stops on a long journey</h2>
+<p>A whistle-stop is a small station where the train pauses for a moment, then rolls on. Every Whistlestop lesson is a stop like that: a few minutes, one skill, then on to the next.</p>
+<p>Each subject has its own map of stops, so your child always sees where they are and what comes next. Stop by stop, the journey runs from Pre-K to 6th grade.</p>
+</div>
+<div class="story-map"><p class="story-cap">A map of stops for every subject</p><ul class="routes">{routes}</ul></div>
+</div>
+</section>'''
+
+
+def home(design, fn):
     grades = ''.join(f'<li class="g"><b class="gr">{g}</b><p><span class="m">Math</span> {e(m)}</p><p><span class="r">Reading</span> {e(r)}</p></li>' for g, m, r in GRADES)
     faq = ''.join(f'<details><summary>{e(q)}{ico("down", "i dn")}</summary><p>{a}</p></details>' for q, a in FAQ)
     note = f'<p class="note">{e(SITE["PRICE_NOTE"])}</p>' if SITE['PRICE'] and SITE['PRICE_NOTE'] else ''
     pricebig = f'<p class="price">{e(SITE["PRICE"])}</p>' if SITE['PRICE'] else ''
     games = ''.join(f'<li>{e(g)}</li>' for g in ('Hill Climb', 'Sky Hop', 'Block Builder', 'Star Rally', 'Snack Stand', 'Art Studio'))
     body = f'''
-<section class="hero">
-<div class="wrap hero-in">
-<div class="hero-copy">
-<p class="eyebrow">Math · Reading · Spanish · Science</p>
-<h1>Your child learns first. Then they play.</h1>
-<p class="lead">Whistlestop teaches math, reading, Spanish, science and geography with short spoken lessons and hints that show why an answer was wrong. Then your child plays real games with the game time they earn by learning.</p>
-{cta('hero')}
-<p class="fine">Free to try. {e(price_line())}</p>
-<ul class="pills" aria-label="Safe by design">{pill}</ul>
-</div>
-<div class="hero-art">
-{tablet('map', 'The Whistlestop math map: a path of stops through Candy Canyon, with "Learn with Sparky" lessons that earn 5 minutes of game time', eager=True, sizes='(min-width: 960px) 600px, 92vw')}
-<img class="hero-pet" src="img/pet-dragon.svg" width="200" height="200" alt="">
-</div>
-</div>
-</section>
+{HEROES[design]()}
+{story()}
 
 <section class="band how" aria-labelledby="how-h">
 <div class="wrap">
@@ -454,7 +578,8 @@ def home():
 
 <section class="final" aria-labelledby="final-h">
 <div class="wrap final-in">
-<img class="train" src="img/train.svg" width="640" height="200" alt="">
+<img class="train" src="img/train.svg" width="1000" height="226" alt="">
+<div class="rail" aria-hidden="true"></div>
 <h2 id="final-h">All aboard for a little learning every day</h2>
 <p class="sub">Free to try. {e(price_line())}</p>
 {cta('final', light=True)}
@@ -471,9 +596,9 @@ def home():
         # true once the listing is public: the app is a free download (the unlock is an in-app purchase)
         ld['offers'] = {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}
         ld['downloadUrl'] = SITE['BUY_URL']
-    return page('landing.html', 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
+    return page(fn, 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
                 'A math, reading, Spanish, science and geography app for Pre-K to 6th grade. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
-                body, ld=ld)
+                body, ld=ld, style='\n<style>' + DESIGN_CSS[design] + '</style>', preview=fn != 'landing.html')
 
 
 def learn():
@@ -704,19 +829,148 @@ def games():
                 body, cur='games.html')
 
 
+
+# The hero and the "Why Whistlestop" band of each direction: inline in its page (only the chosen one ships at /), the rest is site.css.
+# Text on the fixed dark skies and the board: #FFF9EF / #E4E7F5 / #FFD23F on navy and blue, all at least 6:1; the gold button has
+# --ink text (9.9:1). Motion: the train glides in once, the board flips once; nothing moves with reduced motion.
+STORY_CSS = '''
+.story{padding:64px 0}
+.story-in{display:grid;gap:32px;align-items:center}
+@media (min-width:900px){.story-in{grid-template-columns:1fr 1fr;gap:56px}}
+.story-copy p:not(.eyebrow){font-size:19px;color:var(--ink-2)}
+.story-map{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;box-shadow:var(--shadow)}
+.story-cap{font-weight:700;margin:0 0 16px}
+.routes{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.rt{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:10px}
+.rt b{font-size:17px;color:var(--c)}
+.stops{display:flex;justify-content:space-between;align-items:center;position:relative}
+.stops::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:4px;margin-top:-2px;background:var(--line);border-radius:2px}
+.stops i{position:relative;width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--c)}
+.stops i.done{background:var(--c)}
+.stops i.here{width:26px;height:26px;background:var(--gold-2);border:4px solid var(--brand)}
+.rt-m{--c:var(--math)}.rt-r{--c:var(--read)}.rt-e{--c:var(--es)}.rt-d{--c:var(--disc)}
+'''
+
+DESIGN_CSS = {
+    'A': STORY_CSS + '''
+.hA{padding:0;background:var(--paper)}
+.hA-sky{position:relative;color:#FFF9EF;padding:48px 0 20px;background:linear-gradient(#141831,#1F2440 30%,#233A86 78%,#2B4FA8)}
+.hA-sky::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.75;background:
+radial-gradient(1.6px 1.6px at 8% 22%,#FFF 98%,transparent),radial-gradient(1.4px 1.4px at 19% 60%,#FFF 98%,transparent),
+radial-gradient(2px 2px at 31% 14%,#FFF3A3 98%,transparent),radial-gradient(1.4px 1.4px at 47% 8%,#FFF 98%,transparent),
+radial-gradient(1.8px 1.8px at 66% 20%,#FFF 98%,transparent),radial-gradient(1.4px 1.4px at 78% 52%,#FFF 98%,transparent),
+radial-gradient(2px 2px at 89% 12%,#FFF3A3 98%,transparent),radial-gradient(1.4px 1.4px at 95% 40%,#FFF 98%,transparent)}
+.hA-copy{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hA .eyebrow{color:#FFD23F}
+.hA h1{color:#FFF9EF;max-width:20em}
+.hA .cta{margin:14px 0 6px}
+.hA .lead{color:#E4E7F5;max-width:36em;margin-left:auto;margin-right:auto}
+.hA .cta{justify-content:center}
+.hA .soon{color:#FFF9EF;justify-content:center}
+.hA .fine{color:#E4E7F5;margin:0}
+.hA .try{color:#FFF9EF}
+.hA .btn,.hB .btn{background:#FFC93C;color:#1F2440;box-shadow:0 4px 0 #C27A00}
+.hA .btn:focus-visible,.hB .btn:focus-visible{outline-color:#FFF9EF}
+.hA-scene{position:relative;overflow:hidden;padding-top:28px;background:linear-gradient(#2B4FA8,#B8645E 36%,#FFB66E 62%,#FFE3B3 86%,var(--paper))}
+.hA-scene::before{content:"";position:absolute;left:0;right:0;bottom:64px;height:110px;opacity:.55;background:
+radial-gradient(55% 100% at 12% 100%,#C98A55 99%,transparent),radial-gradient(45% 80% at 82% 100%,#D99A62 99%,transparent)}
+.hA-track{position:relative}
+.hA-train{display:block;position:relative;width:min(800px,100%);margin:0 auto -3px;animation:glide 2.6s cubic-bezier(.16,.8,.24,1) .15s both}
+@keyframes glide{from{transform:translateX(-115%)}to{transform:none}}
+.hA .rail{position:relative;margin:0 -50vw}
+.stations{position:relative;list-style:none;margin:12px 0 0;padding:0 0 18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.stations li{position:relative;background:#1F2440;color:#FFF9EF;font-weight:700;font-size:16px;line-height:1.3;padding:4px 10px;border-radius:8px;border-bottom:3px solid #C93030}
+.stations li::before{content:"";position:absolute;left:50%;top:-12px;width:3px;height:12px;margin-left:-1.5px;background:#1F2440}
+@media (max-width:560px){.stations{gap:4px}.stations li{padding:3px 6px}}
+.hA-foot{display:flex;justify-content:center;padding-top:4px;padding-bottom:40px}
+.hA .pills{justify-content:center;margin:0}
+@media (prefers-color-scheme:dark){.hA-scene{background:linear-gradient(#2B4FA8,#A0545A 40%,#5C3A52 72%,var(--paper))}.hA-scene::before{opacity:.25}.stations li,.stations li::before{background:#3A3F5C}}
+@media (prefers-reduced-motion:reduce){.hA-train{animation:none}}
+.story{background:var(--surface)}
+''',
+    'B': STORY_CSS + '''
+.hB{position:relative;color:#FFF9EF;padding:56px 0 0;background:radial-gradient(90% 70% at 100% 0,#2A3270,transparent 70%),linear-gradient(#1F2440,#151830)}
+.hB-in{display:grid;gap:36px;align-items:center;padding-bottom:48px}
+@media (min-width:960px){.hB-in{grid-template-columns:1fr 1.02fr;gap:56px}}
+.hB .eyebrow{color:#FFD23F}
+.hB h1{color:#FFF9EF}
+.hB .lead,.hB .fine{color:#D9DCEB}
+.hB .soon{color:#FFF9EF}
+.hB .try{color:#FFF9EF}
+.hA .btn,.hB .btn{background:#FFC93C;color:#1F2440;box-shadow:0 4px 0 #C27A00}
+.hA .btn:focus-visible,.hB .btn:focus-visible{outline-color:#FFF9EF}
+.hB .pills li{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.25);color:#FFF9EF}
+.hB .pills .i{color:#FFD23F}
+.hB-art{display:grid;gap:22px}
+.hB-art .tab{width:86%;justify-self:end;background:#0B0D1A}
+.board{background:#0E1122;border:3px solid #3A3F5C;border-radius:18px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+.board-top{display:flex;align-items:center;gap:12px;background:#C93030;padding:10px 16px;border-bottom:3px solid #8F1D27}
+.board-top .eng{width:44px;height:44px;flex:none;border-radius:10px;background:linear-gradient(#1F449E,#FFB66E 35%,#FFE3B3)}
+.board-top p{margin:0;display:flex;flex-direction:column;line-height:1.2}
+.bt1{color:#FFF9EF;font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+.bt2{color:#FFFFFF;font-weight:700;font-size:22px}
+.board-next{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:4px 16px;padding:16px 18px 14px;border-bottom:2px dashed #3A3F5C}
+.board-next p{margin:0;display:flex;flex-direction:column;perspective:400px}
+.lbl{font-size:16px;color:#B9BED6;text-transform:uppercase;letter-spacing:.08em}
+.big{display:inline-block;white-space:nowrap;font-size:clamp(20px,2vw,27px);font-weight:700;line-height:1.2;color:#FFD23F;letter-spacing:.02em;transform-origin:50% 0;animation:flap .5s ease-out both}
+.board-next p:nth-child(2) .big{animation-delay:.25s}.board-next p:nth-child(3) .big{animation-delay:.5s}
+.now .big{color:#7BE0A0}
+@keyframes flap{0%{transform:rotateX(90deg);opacity:0}60%{transform:rotateX(-20deg);opacity:1}100%{transform:none}}
+.board-t{width:100%;border-collapse:collapse;font-size:17px}
+.board-t caption{text-align:left;padding:12px 18px 4px;color:#B9BED6;font-size:16px;text-transform:uppercase;letter-spacing:.08em}
+.board-t th,.board-t td{text-align:left;padding:7px 18px;border-top:1px solid #23284A;color:#FFE9A8;font-weight:700}
+.board-t tbody th{color:#FFD23F}
+.board-t thead th{color:#B9BED6;font-size:16px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;border-top:0;padding-top:4px}
+.board-t td.bst{color:#7BE0A0}
+.board-t tbody tr{animation:flap .45s ease-out both}
+.board-t tbody tr:nth-child(1){animation-delay:.7s}.board-t tbody tr:nth-child(2){animation-delay:.85s}.board-t tbody tr:nth-child(3){animation-delay:1s}.board-t tbody tr:nth-child(4){animation-delay:1.15s}
+@media (max-width:620px){.bst{display:none}.board-next{grid-template-columns:1fr 1fr}.board-next .now{display:none}}
+@media (max-width:480px){.bsub{display:none}.board-t th,.board-t td{padding:7px 12px}.board-next{padding:14px 12px}}
+.rail-b{opacity:.9}
+@media (prefers-reduced-motion:reduce){.big,.board-t tbody tr{animation:none}}
+.story{background:#1F2440;color:#FFF9EF}
+.story .eyebrow{color:#FFD23F}
+.story-copy p:not(.eyebrow){color:#D9DCEB}
+.story-map{background:#0E1122;border:3px solid #3A3F5C;box-shadow:none}
+.story-cap{color:#FFD23F}
+.stops::before{background:#3A3F5C}
+.stops i{background:#0E1122}
+.stops i.here{border-color:#FF7A6E}
+.rt-m{--c:#A9C4FF}.rt-r{--c:#FFB3CB}.rt-e{--c:#8FE0B4}.rt-d{--c:#8FDDE4}
+''',
+    'C': STORY_CSS + '''
+.hC{position:relative;overflow:hidden;padding:56px 0 72px;background:linear-gradient(var(--band),var(--paper) 85%)}
+.hC-track{position:absolute;left:-4%;top:8%;width:calc(104% + 30vw);height:104%;pointer-events:none;overflow:visible}
+.hC-art>.tab,.hC-art>.phone{z-index:1}.hC-art>.tab{position:relative}
+.hC-track .ties{fill:none;stroke:var(--tie);stroke-width:16;stroke-dasharray:3 12;vector-effect:non-scaling-stroke}
+.hC-track .rl{fill:none;stroke:var(--brand);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.hC-in{position:relative;display:grid;gap:40px;align-items:center}
+@media (min-width:960px){.hC-in{grid-template-columns:.92fr 1.08fr;gap:48px}}
+.hC h1{max-width:12em}
+.hC .pills li{border-color:var(--line)}
+.hC-art{position:relative;padding:0 10% 14% 0}
+.phone{position:absolute;right:0;bottom:0;width:27%;background:var(--bezel);padding:clamp(5px,.7vw,8px);border-radius:clamp(16px,2vw,28px);box-shadow:var(--shadow)}
+.phone img{display:block;width:100%;border-radius:clamp(12px,1.5vw,21px)}
+.story{position:relative}
+.story-in{position:relative}
+''',
+}
+
+
 CSS = r'''/* The marketing site (tools/site.py writes this file). Colours are the app's design tokens (src/css/00-tokens.css), with a dark
-   theme. Text is at least 16 px; contrast is WCAG AA in both themes. Motion only on hover, and none with reduced motion. */
+   theme; the accents are the logo's (owner 2026-12-08): crimson engine (--brand), brass (--gold) and navy (--ink). Text is at least
+   16 px; contrast is WCAG AA in both themes. Motion only on hover and once in the home hero, none with reduced motion. */
 @font-face{font-family:Andika;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/andika-400.woff2) format("woff2")}
 @font-face{font-family:Andika;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/andika-700.woff2) format("woff2")}
 :root{--ink:#1F2440;--ink-2:#3D4263;--paper:#FFF9EF;--surface:#FFFFFF;--surface-2:#F4F5FB;--line:#E3E5EF;
---brand:#3B5BDB;--brand-shade:#2F49B8;--brand-tint:#E3E9FF;--on-brand:#FFFFFF;--link:#2F49B8;
+--brand:#C93030;--brand-shade:#8F1D27;--brand-tint:#FCE4E1;--on-brand:#FFFFFF;--link:#A3242A;--gold:#F5A800;--gold-2:#FFD23F;--tie:#DCC7A4;
 --star:#FFC93C;--star-tint:#FFF1C7;--good:#147A3C;--warm:#FFE3B3;--band:#FFF1D6;
 --math:#1F4FB8;--read:#A61E4D;--es:#0F5F3A;--disc:#0A5A62;--bt:#5B21B6;
 --math-t:#E1EBFF;--read-t:#FFE3EC;--es-t:#DDF5E7;--disc-t:#D9F3F5;--bt-t:#EDE4FF;
 --bezel:#1F2440;--shadow:0 10px 30px rgba(31,36,64,.14);--r:22px;
 --font:Andika,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media (prefers-color-scheme:dark){:root{--ink:#F4F5FB;--ink-2:#C9CCE0;--paper:#14172B;--surface:#1E2240;--surface-2:#262B4D;--line:#363C63;
---brand:#8FA6FF;--brand-shade:#6F89F0;--brand-tint:#262E5C;--on-brand:#14172B;--link:#A9BBFF;--star-tint:#3A3220;--good:#7BD69E;--warm:#2A2440;--band:#1A1D35;
+--brand:#FF7A6E;--brand-shade:#B8463D;--brand-tint:#3A1F28;--on-brand:#14172B;--link:#FF9C8F;--tie:#4A3A2E;--star-tint:#3A3220;--good:#7BD69E;--warm:#2A2440;--band:#1A1D35;
 --math:#A9C4FF;--read:#FFB3CB;--es:#8FE0B4;--disc:#8FDDE4;--bt:#CDB6FF;
 --math-t:#20305C;--read-t:#4A2034;--es-t:#1C3E2E;--disc-t:#163F44;--bt-t:#30245A;
 --bezel:#0B0D1A;--shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -762,20 +1016,15 @@ color:var(--on-brand);text-decoration:none;font-weight:700;font-size:19px;box-sh
 .badge img{display:block;width:220px;height:auto}
 .fine{color:var(--ink-2);font-size:16px}
 .eyebrow{font-weight:700;color:var(--link);text-transform:uppercase;letter-spacing:.06em;font-size:16px;margin-bottom:10px}
-@media (max-width:380px){.eyebrow{letter-spacing:.02em;font-size:15px}}
+@media (max-width:380px){.eyebrow{letter-spacing:0}}
 .lead{font-size:clamp(19px,2vw,22px);color:var(--ink-2);max-width:40em}
 .sub{color:var(--ink-2);font-size:19px;max-width:44em}
 .more{margin-top:22px}.more a{display:inline-flex;align-items:center;gap:6px}
-/* hero */
-.hero{background:linear-gradient(var(--warm),var(--paper));padding:48px 0 40px;overflow:hidden}
-.hero-in{display:grid;grid-template-columns:1fr;gap:36px;align-items:center}
-@media (min-width:960px){.hero-in{grid-template-columns:1.02fr 1.1fr}.hero{padding:64px 0 72px}}
+/* hero (each home-page direction adds its own, inline) */
+.hero{overflow:hidden}
 .pills{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .pills li{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:16px}
 .pills .i{color:var(--good);width:20px;height:20px}
-.hero-art{position:relative}
-.hero-pet{position:absolute;width:30%;max-width:180px;left:-6%;bottom:-12%;filter:drop-shadow(0 6px 10px rgba(31,36,64,.2))}
-@media (max-width:959px){.hero-pet{left:auto;right:-2%;bottom:-14%;width:26%}}
 /* device frame */
 .tab{background:var(--bezel);padding:clamp(8px,1.4vw,16px);border-radius:clamp(18px,2.4vw,30px);box-shadow:var(--shadow)}
 .tab img{display:block;width:100%;border-radius:clamp(8px,1vw,14px);background:var(--surface-2)}
@@ -826,7 +1075,9 @@ section.wrap{padding-top:56px;padding-bottom:56px}
 .final .btn{background:var(--star);color:#1F2440;box-shadow:0 4px 0 #C27A00}
 .final .btn:focus-visible{outline-color:#FFF9EF}
 .final a{color:#FFF9EF}
-.train{width:min(560px,100%);margin-bottom:20px}
+.train{display:block;width:min(640px,100%);margin:0 auto -3px}
+.rail{height:14px;background:linear-gradient(#5F6683,#5F6683) 0 0/100% 5px no-repeat,repeating-linear-gradient(90deg,#8A5028 0 14px,transparent 14px 32px) 0 6px/100% 8px no-repeat}
+.final .rail{width:100%;margin-bottom:28px;background:linear-gradient(#8C94AE,#8C94AE) 0 0/100% 5px no-repeat,repeating-linear-gradient(90deg,#6B4A35 0 14px,transparent 14px 32px) 0 6px/100% 8px no-repeat}
 .phead{background:linear-gradient(var(--warm),var(--paper));padding:48px 0 24px}
 .subjects{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .subjects li{border-radius:var(--r);padding:22px;border:1px solid var(--line)}
@@ -865,6 +1116,10 @@ def images():
         im = Image.open(os.path.join(RAW, n + '.png')).convert('RGB')
         for w in (1280, 640):
             im.resize((w, w * 10 // 16), Image.LANCZOS).save(os.path.join(d, f'{n}-{w}.webp'), 'WEBP', quality=78, method=6)
+    for n in ('why',):  # phone screens (390x844), for the phone frame of home-page direction C
+        im = Image.open(os.path.join(RAW, 'phone-' + n + '.png')).convert('RGB')
+        for w in (780, 390):
+            im.resize((w, w * 844 // 390), Image.LANCZOS).save(os.path.join(d, f'phone-{n}-{w}.webp'), 'WEBP', quality=78, method=6)
     for k in ('dragon', 'dino', 'bird', 'ocean'):
         shutil.copyfile(os.path.join(RAW, 'pet-' + k + '.svg'), os.path.join(d, 'pet-' + k + '.svg'))
     og = os.path.join(RAW, 'og.png')
@@ -881,7 +1136,9 @@ def build():
     with open(os.path.join(OUT, 'img', 'train.svg'), 'w', encoding='utf-8') as f:
         f.write(train_svg())
     write('site.css', CSS)
-    write('landing.html', home())
+    write('landing.html', home(SITE['DESIGN'], 'landing.html'))
+    for d in 'ABC':  # the three directions, as previews for the owner (noindex, not in the sitemap)
+        write('landing-' + d.lower() + '.html', home(d, 'landing-' + d.lower() + '.html'))
     write('learn.html', learn())
     write('parents.html', parents())
     write('games.html', games())

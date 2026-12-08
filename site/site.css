@@ -1,16 +1,17 @@
 /* The marketing site (tools/site.py writes this file). Colours are the app's design tokens (src/css/00-tokens.css), with a dark
-   theme. Text is at least 16 px; contrast is WCAG AA in both themes. Motion only on hover, and none with reduced motion. */
+   theme; the accents are the logo's (owner 2026-12-08): crimson engine (--brand), brass (--gold) and navy (--ink). Text is at least
+   16 px; contrast is WCAG AA in both themes. Motion only on hover and once in the home hero, none with reduced motion. */
 @font-face{font-family:Andika;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/andika-400.woff2) format("woff2")}
 @font-face{font-family:Andika;font-style:normal;font-weight:700;font-display:swap;src:url(fonts/andika-700.woff2) format("woff2")}
 :root{--ink:#1F2440;--ink-2:#3D4263;--paper:#FFF9EF;--surface:#FFFFFF;--surface-2:#F4F5FB;--line:#E3E5EF;
---brand:#3B5BDB;--brand-shade:#2F49B8;--brand-tint:#E3E9FF;--on-brand:#FFFFFF;--link:#2F49B8;
+--brand:#C93030;--brand-shade:#8F1D27;--brand-tint:#FCE4E1;--on-brand:#FFFFFF;--link:#A3242A;--gold:#F5A800;--gold-2:#FFD23F;--tie:#DCC7A4;
 --star:#FFC93C;--star-tint:#FFF1C7;--good:#147A3C;--warm:#FFE3B3;--band:#FFF1D6;
 --math:#1F4FB8;--read:#A61E4D;--es:#0F5F3A;--disc:#0A5A62;--bt:#5B21B6;
 --math-t:#E1EBFF;--read-t:#FFE3EC;--es-t:#DDF5E7;--disc-t:#D9F3F5;--bt-t:#EDE4FF;
 --bezel:#1F2440;--shadow:0 10px 30px rgba(31,36,64,.14);--r:22px;
 --font:Andika,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 @media (prefers-color-scheme:dark){:root{--ink:#F4F5FB;--ink-2:#C9CCE0;--paper:#14172B;--surface:#1E2240;--surface-2:#262B4D;--line:#363C63;
---brand:#8FA6FF;--brand-shade:#6F89F0;--brand-tint:#262E5C;--on-brand:#14172B;--link:#A9BBFF;--star-tint:#3A3220;--good:#7BD69E;--warm:#2A2440;--band:#1A1D35;
+--brand:#FF7A6E;--brand-shade:#B8463D;--brand-tint:#3A1F28;--on-brand:#14172B;--link:#FF9C8F;--tie:#4A3A2E;--star-tint:#3A3220;--good:#7BD69E;--warm:#2A2440;--band:#1A1D35;
 --math:#A9C4FF;--read:#FFB3CB;--es:#8FE0B4;--disc:#8FDDE4;--bt:#CDB6FF;
 --math-t:#20305C;--read-t:#4A2034;--es-t:#1C3E2E;--disc-t:#163F44;--bt-t:#30245A;
 --bezel:#0B0D1A;--shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -56,20 +57,15 @@ color:var(--on-brand);text-decoration:none;font-weight:700;font-size:19px;box-sh
 .badge img{display:block;width:220px;height:auto}
 .fine{color:var(--ink-2);font-size:16px}
 .eyebrow{font-weight:700;color:var(--link);text-transform:uppercase;letter-spacing:.06em;font-size:16px;margin-bottom:10px}
-@media (max-width:380px){.eyebrow{letter-spacing:.02em;font-size:15px}}
+@media (max-width:380px){.eyebrow{letter-spacing:0}}
 .lead{font-size:clamp(19px,2vw,22px);color:var(--ink-2);max-width:40em}
 .sub{color:var(--ink-2);font-size:19px;max-width:44em}
 .more{margin-top:22px}.more a{display:inline-flex;align-items:center;gap:6px}
-/* hero */
-.hero{background:linear-gradient(var(--warm),var(--paper));padding:48px 0 40px;overflow:hidden}
-.hero-in{display:grid;grid-template-columns:1fr;gap:36px;align-items:center}
-@media (min-width:960px){.hero-in{grid-template-columns:1.02fr 1.1fr}.hero{padding:64px 0 72px}}
+/* hero (each home-page direction adds its own, inline) */
+.hero{overflow:hidden}
 .pills{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 .pills li{display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:16px}
 .pills .i{color:var(--good);width:20px;height:20px}
-.hero-art{position:relative}
-.hero-pet{position:absolute;width:30%;max-width:180px;left:-6%;bottom:-12%;filter:drop-shadow(0 6px 10px rgba(31,36,64,.2))}
-@media (max-width:959px){.hero-pet{left:auto;right:-2%;bottom:-14%;width:26%}}
 /* device frame */
 .tab{background:var(--bezel);padding:clamp(8px,1.4vw,16px);border-radius:clamp(18px,2.4vw,30px);box-shadow:var(--shadow)}
 .tab img{display:block;width:100%;border-radius:clamp(8px,1vw,14px);background:var(--surface-2)}
@@ -120,7 +116,9 @@ section.wrap{padding-top:56px;padding-bottom:56px}
 .final .btn{background:var(--star);color:#1F2440;box-shadow:0 4px 0 #C27A00}
 .final .btn:focus-visible{outline-color:#FFF9EF}
 .final a{color:#FFF9EF}
-.train{width:min(560px,100%);margin-bottom:20px}
+.train{display:block;width:min(640px,100%);margin:0 auto -3px}
+.rail{height:14px;background:linear-gradient(#5F6683,#5F6683) 0 0/100% 5px no-repeat,repeating-linear-gradient(90deg,#8A5028 0 14px,transparent 14px 32px) 0 6px/100% 8px no-repeat}
+.final .rail{width:100%;margin-bottom:28px;background:linear-gradient(#8C94AE,#8C94AE) 0 0/100% 5px no-repeat,repeating-linear-gradient(90deg,#6B4A35 0 14px,transparent 14px 32px) 0 6px/100% 8px no-repeat}
 .phead{background:linear-gradient(var(--warm),var(--paper));padding:48px 0 24px}
 .subjects{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
 .subjects li{border-radius:var(--r);padding:22px;border:1px solid var(--line)}

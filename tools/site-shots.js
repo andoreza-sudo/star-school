@@ -96,6 +96,8 @@ const SCREENS = [
   ['pet', 1, async p => { await p.evaluate(() => { S.care = { food: 70, clean: 80, fun: 75, t: Date.now(), gift: '' }; care(); }); }],
 ];
 
+const PHONE = ['why', 'lesson', 'map'];
+
 // the app's own pets (petSVG, 17-pets-svg.js) as standalone SVG files: every var(--...) colour resolved to its value, no classes,
 // no animation. tools/site.py inlines them into the pages.
 async function pets(browser) {
@@ -171,9 +173,11 @@ async function run() {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const W = +(process.env.SITE_W || 1280), H = +(process.env.SITE_H || 800);
-  for (const [name, grade, fn] of SCREENS) {
-    if (names.length && !names.includes(name)) continue;
-    const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
+  // the tablet screens (1280x800), then a few on a phone (390x844, saved as phone-<name>.png) for the home page's phone frame
+  const jobs = SCREENS.map(s => [s, s[0], W, H]).concat(SCREENS.filter(s => PHONE.includes(s[0])).map(s => [s, 'phone-' + s[0], 390, 844]));
+  for (const [[name, grade, fn], file0, vw, vh] of jobs) {
+    if (names.length && !names.includes(name) && !names.includes(file0)) continue;
+    const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 2 });
     const errors = [];
     await ctx.route(/^(https?|wss?|ftp):/, r => r.abort());
     await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }, [SAVE_KEY, JSON.stringify(seed(grade))]);
@@ -187,7 +191,7 @@ async function run() {
     await lived(p);
     await fn(p);
     await settle(p);
-    const file = path.join(OUT, name + '.png');
+    const file = path.join(OUT, file0 + '.png');
     await p.screenshot({ path: file });
     console.log(file, errors.length ? 'ERRORS ' + errors.join('; ') : '');
     await ctx.close();
