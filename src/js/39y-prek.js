@@ -93,6 +93,8 @@ function pkRQ(q, gr) {
     for (const k in keep) if (keep[k] != null) q[k] = keep[k];
   }
   if (gr < 0) pkCap(q);
+  // POLISH: emoji pictures as drawings (46q-pkpic.js, part prekh)
+  if (typeof pkPics == 'function') pkPics(q); else if (typeof partLoad == 'function') partLoad('prekh').catch(() => {});
   q.pkx = 1;
   return q;
 }
@@ -178,6 +180,8 @@ function pkItemQ(q, gr) {
   if (!q || q.pkx) return q;
   if (q.kind == 'num' && pkOk(q)) Object.assign(q, pkNum(q));
   if (gr < 0) pkCap(q);
+  // POLISH: emoji pictures as drawings (46q-pkpic.js, part prekh)
+  if (typeof pkPics == 'function') pkPics(q); else if (typeof partLoad == 'function') partLoad('prekh').catch(() => {});
   q.pkx = 1;
   return q;
 }
