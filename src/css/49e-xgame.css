@@ -96,3 +96,32 @@
 @media (max-height:620px){.xg-mfig svg{width:84px;height:84px}.xg-mpics.n1 .xg-mfig svg{width:140px;height:140px}.xg-mcard{padding:var(--s-4)}}
 html.calm .xg-ch.pop .xg-chk,html.calm .xg-mfig{animation:none}
 @media (prefers-reduced-motion:reduce){.xg-ch.pop .xg-chk,.xg-mfig{animation:none}.xg-ch,.xg-bookb{transition:none}}
+/* POLISH (owner decision 2026-12-08: HERO-XGAME layouts). Here, not in 48-game-hub.css: the games part is at its 400 KB warning, and
+   this part always loads with the Game Room.
+   Phones: the game-time ticket stood over the fair and hid some of it; the fair is now a strip of its own and the ticket sits under it. */
+@media (max-width:480px){
+  .gh-hero{height:auto;overflow:visible;background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:var(--s-2)}
+  .gh-hero .gh-scene{position:relative;inset:auto;height:108px;border-radius:var(--r-hero);overflow:hidden;
+    background:linear-gradient(var(--sc-sky-1),var(--sc-sky) 62%,var(--sc-green) 63%);box-shadow:inset 0 0 0 2px var(--wash),0 5px 0 var(--sc-green-2)}
+  .gh-hero .gh-tk{position:relative;left:auto;bottom:auto;transform:none;width:min(212px,64%)}
+}
+/* Short landscape (1024 x 600): the challenges took a tall row and pushed the game cards down a scroll; each challenge is now its
+   picture beside its stars and words, the book button smaller (still 64 px and up; Pre-K and K keep 96) */
+@media (max-height:620px) and (orientation:landscape){
+  .gh-why.on{margin-bottom:var(--s-2)}
+  .xg-strip{gap:var(--s-3);margin-bottom:var(--s-4)}
+  .xg-day{padding:var(--s-2) var(--s-3) var(--s-3)}
+  .xg-day h2{margin-bottom:var(--s-2);font-size:var(--fs-3)}
+  .xg-strip{grid-template-columns:minmax(0,1fr) minmax(240px,290px)}
+  .xg-ch{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-areas:"p t" "s t";align-content:center;align-items:center;column-gap:var(--s-2);
+    min-height:72px;padding:var(--s-2)}
+  .xg-chp{grid-area:p;height:44px}
+  .xg-chs{grid-area:s;min-height:24px}
+  .xg-cht{grid-area:t;text-align:left}
+  .xg-chk{top:2px;right:auto;left:2px;width:28px;height:28px}
+  .xg-gift{min-height:72px}.xg-gift svg{width:56px;height:56px}
+  .xg-bookb{grid-template-columns:64px minmax(0,1fr) auto;min-height:72px;padding:var(--s-2) var(--s-3)}
+  .xg-bkn{width:64px;height:64px}
+  .xg-bki{width:48px;height:48px}
+  .xg-y .xg-ch{min-height:96px;display:flex}.xg-y .xg-chp{height:56px}.xg-y .xg-chk{top:var(--s-1);right:var(--s-1);left:auto;width:32px;height:32px}.xg-y .xg-bookb{min-height:96px}
+}
