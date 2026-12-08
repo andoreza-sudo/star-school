@@ -17805,6 +17805,26 @@ async function main() {
           await looks('join tiles');
           for (let k = 0; k < q.ans.length; k++) await kit.touch(`.ot[data-i="${await pg.evaluate(k => G.q.items.findIndex((t, j) => t.v === G.q.ans[k] && !G.ord.includes(j)), k)}"]`);
           if (!(await rightNow(q, true))) bad.push(at + 'join by touch was not taken as right: ' + q.label);
+          // v224 (another helper found it): the join with the longest tile of every join level, in the tray and placed (all but the
+          // last), wraps inside the screen: no tile or place wider than the screen or cutting its words, 16 px or more, no sideways scroll
+          for (const lv of [1, 5, 7, 9, 11]) {
+            await show(lv, '^join: .* \\| order$');
+            const long = await pg.evaluate(lv => { let best = null;
+              for (let s = 1; s < 3000; s++) { const q = genQ('wsent', lv, s); if (q.kind == 'order' && /^join: /.test(q.label)) { const m = Math.max(...q.items.map(t => t.l.length)); if (!best || m > best.m) best = { m, s }; } }
+              G.q = genQ('wsent', lv, best.s); renderQ(); return { m: best.m, ans: G.q.ans.length, tile: G.q.items.map(t => t.l).sort((x, y) => y.length - x.length)[0] }; }, lv);
+            await pg.waitForSelector('.ot');
+            const cut = () => pg.evaluate(() => { const W = innerWidth, out = [];
+              for (const e of document.querySelectorAll('.ot:not(.used), .os.full')) { const r = e.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize);
+                if (r.left < -0.5 || r.right > W + 0.5 || e.scrollWidth > e.clientWidth + 1 || fs < 16) out.push(e.textContent.trim().slice(0, 40) + ' ' + Math.round(r.left) + '-' + Math.round(r.right) + ' fs ' + fs); }
+              if (document.documentElement.scrollWidth > W + 1) out.push('sideways scroll ' + document.documentElement.scrollWidth);
+              return out; });
+            let c = await cut();
+            if (c.length) bad.push(at + 'join ' + lv + ' tray, longest tile "' + long.tile + '": ' + c.join('; '));
+            for (let k = 0; k < long.ans - 1; k++) await kit.touch(`.ot[data-i="${await pg.evaluate(k => G.q.items.findIndex((t, j) => t.v === G.q.ans[k] && !G.ord.includes(j)), k)}"]`);
+            c = await cut();
+            if (c.length) bad.push(at + 'join ' + lv + ' placed, longest tile "' + long.tile + '": ' + c.join('; '));
+            if (lv == 11) notes.push(w + 'x' + h + ' longest join tiles wrap');
+          }
           // add details: tap the words that tell (several words: then Check)
           q = await show(2, '^detail tap \\w+: .* \\| mark$');
           await pg.waitForSelector('.mkt');
