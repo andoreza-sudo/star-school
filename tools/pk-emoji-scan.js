@@ -1,7 +1,7 @@
 // POLISH (2026-12-08): every emoji a Pre-K or K child can still see in a question. For grade -1 and 0, every stop of every map
 // in the first world or a world for that grade or below (buildNodes, as the child's maps draw them; a boss mixes these stops), SEEDS seeds each, the question as the round shows it to that
 // child (genQ, then pkRQ, the Pre-K/K change of 39y-prek.js), the prompt (q.html), each choice (choices[].l) and the hint card, with the drawings
-// (<svg>...</svg>) taken out: any emoji left is one the child sees. Prints counts by stop and by emoji; --json for tools/test.js.
+// (<svg>...</svg>) and the Listen buttons' speaker (14-ui.js draws its speak icon over it) taken out: any emoji left is one the child sees. Prints counts by stop and by emoji; --json for tools/test.js.
 // Run: node tools/pk-emoji-scan.js [--seeds=N] [--json]
 const E = require('./es-audio.js'), vm = require('vm');
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
@@ -12,7 +12,7 @@ function scan(seeds = SEEDS, before = BEFORE) {
   const ctx = E.loadApp(code);
   const out = vm.runInContext(`(()=>{
     const emo=/\\p{Extended_Pictographic}/u, all=/\\p{Extended_Pictographic}(\\uFE0F|\\u200D\\p{Extended_Pictographic})*/gu;
-    const strip=h=>String(h||'').replace(/<svg[\\s\\S]*?<\\/svg>/g,'').replace(/<[^>]+>/g,' ');
+    const strip=h=>String(h||'').replace(/<button[^>]*\\bhear\\b[^>]*>\\u{1F50A}<\\/button>/gu,'').replace(/<svg[\\s\\S]*?<\\/svg>/g,'').replace(/<[^>]+>/g,' ');
     const by={},stops={},seen={},ctx={},err=[],dup=[];let n=0,qs=0;
     for(const g of [-1,0]){S.grade=g;
       for(const p of Object.keys(PATHS)){buildNodes(p);

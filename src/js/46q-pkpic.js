@@ -1,7 +1,7 @@
 /* ---------- POLISH (owner decision 2026-12-08: Pre-K/K polish): no emoji pictures for a Pre-K or K child ----------
    Part prekh (home() loads it for a Pre-K or K child before any map; pkRQ asks for it if a round starts without it), so none of these
-   bytes load at start-up. tools/pk-emoji-scan.js found 48 emoji a Pre-K or K child could still see in a question (Living Things, Sky &
-   Earth, the Spanish word pictures, the reading picture words, the Listen button): each one here is drawn in code like 16-art-a.js and
+   bytes load at start-up. tools/pk-emoji-scan.js found 47 emoji a Pre-K or K child could still see in a question (Living Things, Sky &
+   Earth, the Spanish word pictures, the reading picture words, a shape hint): each one here is drawn in code like 16-art-a.js and
    39z-prekart.js (64 x 64, light from the top left, the --a-* roles of 21-art.css, no emoji), or is a drawing the app already has.
    pkPics(q) (called by pkRQ, 39y-prek.js, only for a Pre-K or K child) swaps each emoji in the question, its choices, items and hint card for its
    drawing; the words, answers and spoken lines stay as they were. ART is not changed, so 1st grade and up draw exactly as before. */
@@ -133,10 +133,9 @@ const PKPE = {'1f327': 'rain', '1f4a8': 'wind', '1f305': 'sunrise', '1f40d': 'sn
   '1f634': 'f-tired', '1f912': 'f-sick', '1f44b': 'hello', '1f44d': 'yes', '1f44e': 'no', '1f64f': 'thanks', '1f6b6': 'walk', '1f97a': 'f-please', '1f45c': 'purse', '1f9e6': 'sock', '1f366': 'icecream',
   '1f420': 'fish', '1f33c': 'flower'};
 const pkPicSvg = n => PKP[n] ? `<svg class="art" viewBox="0 0 64 64" width="1em" height="1em" aria-hidden="true" focusable="false">${PKP[n]}</svg>` : ART[n] ? picArt(n) : '';
-// the emoji in a piece of html (never inside a tag) as drawings; the Listen button's speaker as the app's sound icon, named "Hear it"
+// the emoji in a piece of html (never inside a tag) as drawings (a Listen button's speaker is drawn by 14-ui.js: its speak icon)
 function pkPicHTML(h) {
   if (typeof h != 'string' || !/\p{Extended_Pictographic}/u.test(h)) return h;
-  h = h.replace(/(<button\b[^>]*class="[^"]*\bhear\b[^"]*"[^>]*)>\u{1F50A}<\/button>/gu, (m, a) => `${/aria-label=/.test(a) ? a : a + ' aria-label="Hear it"'}>${ico('sound-on', 40)}</button>`);
   return h.split(/(<[^>]*>)/).map(t => t[0] == '<' ? t : t.replace(/\p{Extended_Pictographic}(\uFE0F|\u200D\p{Extended_Pictographic})*/gu, m => pkPicSvg(PKPE[m.codePointAt(0).toString(16)]) || m)).join('');
 }
 function pkPics(q) {
