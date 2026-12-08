@@ -1,7 +1,7 @@
 /* BLEND (58n-blend.js, part blend): the sound button with its dots, the sound boxes, big pictures and 96 px taps for Pre-K and K.
    Only transform and opacity move; reduced motion and html.calm end them at once (20-base.css). */
 .bl{display:flex;flex-direction:column;align-items:center;gap:var(--s-2)}
-.bl-hear{display:inline-flex;align-items:center;gap:var(--s-3);min-width:160px;min-height:96px;padding:var(--s-2) var(--s-4);border-radius:var(--r-btn);
+.bl-hear{display:inline-flex;align-items:center;gap:var(--s-3);min-width:168px;min-height:104px;padding:var(--s-2) var(--s-4);border-radius:var(--r-btn);
   border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
 .bl-hear .ico{width:44px;height:44px}
 .bl-dots,.bl-boxes{display:inline-flex;gap:var(--s-2);align-items:center}

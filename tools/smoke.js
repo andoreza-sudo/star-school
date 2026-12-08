@@ -17823,6 +17823,88 @@ async function main() {
       else step('SENT-W: words off, no Sentence Workshop stop; ?sentwords=1 adds the stops; join, add details, fix (why line on a miss) and order played by touch at 380x780 and 1024x600 (' + notes.join(', ') + ')');
     }
 
+    // BLEND: sound blending and segmenting (words behind BLEND_W1, off). Words off: no stop, part blend never asked for. With the preview
+    // ?blendwords=1 (127.0.0.1) the app loads part blend after it starts and the reading map has the five stops; then by TOUCH (CDP touch
+    // events): Pre-K blending (hear the sounds, tap the picture; a wrong picture first), K counting the sounds (tap the boxes), 1st grade
+    // segmenting (tap the sound tiles in order into the boxes; a tile tap plays its sound), each taken as right. Targets 96 px or more,
+    // on screen, no sideways scroll, at 380x780 and 1024x600.
+    if (seg('BLEND')) {
+      const bad = [], notes = [];
+      for (const [w, h] of [[380, 780], [1024, 600]]) {
+        const sa = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true }), pg = sa.page, at = w + 'x' + h + ': ';
+        try {
+          await pg.waitForSelector('.game[data-p="read"]');
+          await pg.click('.game[data-p="read"]');
+          await pg.waitForSelector('#map');
+          await vwait(pg, 600);
+          const off = await pg.evaluate(() => ({ on: BLEND_W1, n: NODES.read.filter(n => n.sk == 'blend').length, f: typeof blApply, req: [...document.scripts].some(s => /blend\./.test(s.src)), lab: /Sound Blending|Put Sounds Together|Blend and Count Sounds|Blend Letter Teams|Blend Silent E|Blend Vowel Teams/.test(document.body.innerText) }));
+          if (off.on || off.n || off.f !== 'undefined' || off.req || off.lab) bad.push(at + 'words off, yet: ' + JSON.stringify(off));
+          await pg.goto(pg.url().split('?')[0] + '?blendwords=1');
+          await pg.waitForFunction(() => typeof BLF != 'undefined' && BLF === 1, null, { timeout: 20000 });
+          await pg.waitForSelector('.game[data-p="read"]');
+          await pg.click('.game[data-p="read"]');
+          await pg.waitForSelector('#map');
+          await vwait(pg, 400);
+          const map = await pg.evaluate(() => [1, 2, 3, 4, 5].map(lv => { const i = NODES.read.findIndex(n => nid(n) == 'blend' + lv); return i < 0 ? null : NODES.read[i].wid; }));
+          if (map.join() !== 'r_abc,r_meadow,r_candy,r_reef,r_workshop') bad.push(at + 'the five stops: ' + map.join());
+          const kit = await g5Kit(pg, '.ch, .ot, .os, .bl-hear');
+          const show = async (lv, m) => {
+            await pg.evaluate(lv => { document.querySelectorAll('.ovl').forEach(e => e.remove()); S.grade = lv < 3 ? 0 : 1; S.unlockAll = true; if (G) G.dead = true; start('read', NODES.read.findIndex(n => nid(n) == 'blend' + lv)); }, lv);
+            await pg.waitForFunction(() => G && G.q && G.q.sk == 'blend' && document.querySelector('.inp *, .choices *'), null, { timeout: 8000 });
+            await pg.waitForTimeout(1200);
+            await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 });
+            return pg.evaluate(([lv, m]) => {
+              for (let s = 1; s < 800; s++) { const q = genQ('blend', lv, s); if (q.blm == m) { G.q = q; renderQ(); return { label: q.label, ans: q.ans, done: G.done, score: G.score }; } }
+              return null;
+            }, [lv, m]);
+          };
+          const looks = async name => {
+            await vwait(pg, 300);
+            const o = await pg.evaluate(() => { const o = [], vh = innerHeight;
+              if (document.documentElement.scrollWidth > document.documentElement.clientWidth) o.push('sideways scroll');
+              for (const e of document.querySelectorAll('.choices .ch, .otiles .ot, .oslots .os, .bl-hear')) { const r = e.getBoundingClientRect();
+                if (r.width < 95.5 || r.height < 95.5) o.push(e.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (under 96 px)');
+                if (r.left < 0 || r.right > innerWidth + 1) o.push(e.className + ' off the side'); }
+              for (const b of document.querySelectorAll('.ch .bl-box')) { const r = b.getBoundingClientRect(), c = b.closest('.ch').getBoundingClientRect(); if (r.left < c.left || r.right > c.right) o.push('a sound box outside its choice'); }
+              return o; });
+            if (o.length) bad.push(at + name + ': ' + o.join(', '));
+          };
+          const rightNow = (q, first) => pg.waitForFunction(([d, s, f]) => G.done == d + 1 && (!f || G.score == s + 1), [q.done, q.score, first], { timeout: 4000 }).then(() => true, () => false);
+          // Pre-K blending: the sounds play by themselves; a wrong picture first, then the right one
+          let q = await show(1, 'b');
+          await pg.waitForSelector('.choices.bl-ch .ch');
+          await looks('Pre-K blending');
+          if (await pg.evaluate(() => /[a-z]{2,}/i.test(document.querySelector('#prompt').innerText.replace(/\s/g, '')))) bad.push(at + 'Pre-K blending shows words');
+          await kit.touch('#prompt .bl-hear');
+          await kit.touch(`.ch[data-i="${await pg.evaluate(() => G.q.choices.findIndex(c => c.v !== G.q.ans))}"]`);
+          await vwait(pg, 1200);
+          await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 }).catch(() => {});
+          await kit.touch(`.ch[data-i="${await pg.evaluate(() => G.q.choices.findIndex(c => c.v === G.q.ans))}"]`);
+          if (!(await rightNow(q, false))) bad.push(at + 'blending: the right picture after a miss was not taken: ' + q.label);
+          // K: how many sounds (the boxes)
+          q = await show(2, 'c');
+          await pg.waitForSelector('.choices.bl-cc .ch');
+          await looks('K counting');
+          await kit.touch(`.ch[data-i="${await pg.evaluate(() => G.q.choices.findIndex(c => c.v === G.q.ans))}"]`);
+          if (!(await rightNow(q, true))) bad.push(at + 'counting by touch was not taken as right: ' + q.label);
+          const lit = await pg.evaluate(() => !!document.querySelector('#prompt .bl-row.go'));
+          if (!lit) bad.push(at + 'counting: the sound boxes did not show after the answer');
+          // 1st grade: the sound tiles in order (segmenting by touch)
+          q = await show(3, 't');
+          await pg.waitForSelector('.otiles .ot');
+          await looks('1st grade tiles');
+          for (let k = 0; k < q.ans.length; k++) await kit.touch(`.ot[data-i="${await pg.evaluate(k => G.q.items.findIndex(t => t.v === G.q.ans[k]), k)}"]`);
+          if (!(await rightNow(q, true))) bad.push(at + 'segmenting by touch was not taken as right: ' + q.label);
+          notes.push(w + 'x' + h + ' ok');
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of sa.errors) bad.push(at + e);
+        for (const u of sa.network) bad.push(at + 'network request: ' + u);
+        await sa.ctx.close();
+      }
+      if (bad.length) fail('BLEND sound blending:\n  ' + bad.slice(0, 20).join('\n  '));
+      else step('BLEND: words off, no stop and no part; ?blendwords=1 loads part blend and the five stops; Pre-K blending (a miss, then the picture), K counting the sounds and 1st grade sound tiles played by touch at 380x780 and 1024x600, 96 px targets (' + notes.join(', ') + ')');
+    }
+
     if (seg('PREK-NEW')) {
       // PREK-NEW: the two new Pre-K stops, played by touch. With the words previewed (?pkxwords=1 on 127.0.0.1, PKX_W1 on) a Pre-K child
       // with the rest of Tiny Town (or ABC Beach) done sees Little Scientist (Feelings) as the one big stop of the Pre-K map, taps it,
