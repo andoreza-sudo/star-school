@@ -262,6 +262,7 @@ function swApply() {
   if (!SENT_W1 || SK.wsent) return false;
   SK.wsent = {t: SWW.skill, area: 'read', max: 12, noPlace: true, gen: lv => swGen(lv)};
   ICO_SK.wsent = 'edit';
+  if (typeof REP != 'undefined') for (const st of REP.STRANDS) if (st[0] == 'Grammar') st[1] += ' wsent'; // v224: the report card's strand
   const g = typeof G != 'undefined' && G && G.path == 'read' && NODES.read[G.node];
   for (const [wid, after, lvs] of SW_AT) {
     const w = PATHS.read.worlds.find(x => x.id == wid);

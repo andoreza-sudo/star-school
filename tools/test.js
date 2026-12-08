@@ -1605,6 +1605,7 @@ run('report card (P5-06): read-only, empty and old saves, numbers, escaping, dam
     S.log=[null,{d:'junk'},{d:dk(1),sec:'x',by:[]}];S.mast=[];S.flu={add10:{best:'abc'}};S.streak={days:5,best:'x'};S.name=null;S.grade='x';
     render('damaged 2');
     // 6. every skill has a real strand (a new skill without one would land in "Other skills")
+    if(MG_W1)mgApply();if(SENT_W1)swApply(); // v224 (owner decision 2026-12-08: words on): and the skills the parts mgap and hints add
     const other=Object.keys(SK).filter(k=>REP.strandOf(k)==='Other skills');
     if(other.length)bad('skills without a strand: '+other.join(', '));
     // 7. the Grown-ups entry
@@ -27170,6 +27171,7 @@ run('PARENT-11: Parent corner: the week\'s summary from fixture saves, dinner qu
         if(picks.size>1)rot++;
       }
       // every skill on a map has a dinner group, and each group's skills are real
+      if(MG_W1)mgApply();if(SENT_W1)swApply(); // v224 (owner decision 2026-12-08: words on): with the stops the parts mgap and hints add
       for(const pp in NODES)for(const n of NODES[pp])if(n.sk!='boss'){const g=PC.group(pp,n.sk),wg=PATHS[pp].byLevel?null:PATHS[pp].worlds[n.wi].g;
         if(!g)bad.push('no dinner group for '+pp+':'+n.sk);else if(wg!==null&&!g.q.some(x=>wg>=x[1]&&wg<=x[2]))bad.push('dinner group '+g.id+' has no question for grade '+wg+' ('+n.t+')')}
       for(const g of PCQ)for(const s of g.sk.split(' ').filter(Boolean))if(!SK[s.split(':').pop()])bad.push(g.id+': '+s+' is not a skill');

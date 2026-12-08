@@ -387,7 +387,7 @@ const PCQ = [
   {id: 'pv', p: 'math', sk: 'pv round', q: [
     ['What is the biggest number you can say? What number comes right after it?', 1, 6],
     ['If dinner cost 47 dollars, is that closer to 40 dollars or 50 dollars?', 2, 6]]},
-  {id: 'add', p: 'math', sk: 'add miss sub big', q: [
+  {id: 'add', p: 'math', sk: 'add miss sub big eqs', q: [
     ['If 4 people sit down to eat and 2 friends join them, how many plates do we need?', -1, 2],
     ['If you have 7 grapes and eat 3, how many are left?', 0, 2],
     ['What is 9 + 6? How did you work it out in your head?', 1, 3],
@@ -395,17 +395,17 @@ const PCQ = [
   {id: 'story', p: 'math', sk: 'story', q: [
     ['Can you make up a story problem about our dinner for me to solve?', 0, 6],
     ['We have 3 bowls with 5 strawberries in each. How many strawberries is that?', 2, 6]]},
-  {id: 'mult', p: 'math', sk: 'mult arr mfact dfact mbig dbig fact', q: [
+  {id: 'mult', p: 'math', sk: 'mult arr mfact dfact mbig dbig fact tmul amod', q: [
     ['Everyone at the table has 2 hands. How many hands are at the table?', 2, 4],
     ['We have 12 cookies to share equally among 4 people. How many does each person get?', 2, 6],
     ['An egg box holds 6 eggs. How many eggs are in 3 boxes?', 2, 6],
     ['Can you find a number of cookies that 2, 3 or 4 people could share equally?', 3, 6]]},
-  {id: 'frac', p: 'math', sk: 'frac fop dec', q: [
+  {id: 'frac', p: 'math', sk: 'frac fop dec hgrid', q: [
     ['If we cut a pizza into 4 equal slices and you eat 1, what fraction did you eat?', 1, 6],
     ['Would you rather have half of a sandwich or a quarter of it? Why?', 1, 4],
     ['Is three quarters of a glass of water more or less than half a glass?', 3, 6],
     ['Milk costs 2 dollars and 50 cents. How would you write that with a decimal point?', 4, 6]]},
-  {id: 'alg', p: 'math', sk: 'pat ooo alg ratio int', q: [
+  {id: 'alg', p: 'math', sk: 'pat ooo alg ratio int dnl', q: [
     ['Can you make a pattern with things on the table, like fork, spoon, fork, spoon? What comes next?', -1, 2],
     ['I am thinking of a number. I add 5 and get 12. What is my number?', 2, 6],
     ['If 2 bottles of juice cost 6 dollars, how much do 4 bottles cost?', 4, 6],
@@ -424,6 +424,9 @@ const PCQ = [
     ['What is next to your cup? What is under your plate?', -1, 1],
     ['Can you find a square corner on the table? What else has one?', 2, 6],
     ['How could we measure the distance all the way around the table?', 3, 6]]},
+  {id: 'lsci', p: 'math', sk: 'lsci', q: [
+    ['Will a spoon sink or float in a cup of water? Shall we guess first, then try?', -1, 1],
+    ['Which is heavier, an apple or a grape? How could we find out?', -1, 1]]},
   {id: 'phon', p: 'read', sk: 'abc sound rhyme syl pic build read:trace', q: [
     ['What sound does "cup" start with? Can you find something else on the table that starts with that sound?', -1, 1],
     ['Can you think of a word that rhymes with "spoon"?', -1, 2],
@@ -433,7 +436,7 @@ const PCQ = [
     ['Can you find a word you know on a box or a jar in the kitchen?', 0, 2],
     ['Can you spell "plate" out loud?', 1, 3],
     ['Which word do you think is the hardest to spell? How do you remember it?', 2, 6]]},
-  {id: 'gram', p: 'read', sk: 'gram sent', q: [
+  {id: 'gram', p: 'read', sk: 'gram sent wsent', q: [
     ['Can you say a whole sentence about your dinner, like "I like the rice"?', 0, 1],
     ['Can you tell me one sentence about your day that uses the word "because"?', 1, 6],
     ['What is one action word for what we are doing right now?', 1, 4],
@@ -446,6 +449,9 @@ const PCQ = [
     ['Who was in a story you read this week, and what happened to them?', 1, 6],
     ['What was the best part of something you read this week? Why?', 1, 6],
     ['What is one new fact you learned from your reading this week?', 2, 6]]},
+  {id: 'feel', p: 'read', sk: 'feel', q: [
+    ['How did you feel today? What made you feel that way?', -1, 1],
+    ['What is one kind thing someone did for you today?', -1, 1]]},
   {id: 'esw', p: 'es', sk: '', q: [
     ['Can you teach me one Spanish word you learned this week?', -1, 6],
     ['How do you say "hello" and "thank you" in Spanish?', -1, 6],
