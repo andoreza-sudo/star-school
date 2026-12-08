@@ -29232,7 +29232,7 @@ run('START-DIET: the reading passages are the lazy part comp, every way into a r
     if(!pg.run('!!(G&&G.pool&&G.pool.length&&G.q&&G.q.ctx)'))p.push('a passage stop did not open from start() once comp was in');
     // a child who left while comp loaded stays where they went
     const q=lazyPage(code,files);
-    Object.defineProperty(q.app,'firstElementChild',{get(){const h=q.app.innerHTML;return{get isConnected(){return q.app.innerHTML===h}}}});
+    Object.defineProperty(q.app,'firstElementChild',{get(){return{className:q.app.innerHTML.slice(0,60)}}}); // the kind of screen (compWait reads its class)
     q.run('S.grade=2;home()');q.flush();q.scripts.length=0;q.run('G=null;startReview()');q.run('view("<div id=\\"elsewhere\\"></div>")');q.serve();
     if(!q.app.innerHTML.includes('elsewhere')||q.run('!!G')||!q.run('partReady("comp")'))p.push('a child who left while comp loaded was pulled into a round');
     // LEARN-2: hints first, then comp: the 50 passages first, then the new ones (saved review items keep a passage by its position)

@@ -9819,8 +9819,10 @@ const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak
 // START-DIET (owner decision 2026-12-08: start-up diet): the reading passages (d-comp.js) are the lazy part comp. Any round may ask one (a
 // passage stop, or a due review item at a review slot), so every way into a round waits for it (open() in 46-home.js, startMix, startReview,
 // testOut, CHK.start, a lesson's Practice; start() itself still builds the round at once): compWait(go) is false when it is in (go now); else
-// it loads it and runs go once it is in if the tapped screen still shows (partThen, 90-app.js; every map loads it on open: a tap rarely waits)
-const compWait=go=>!COMP.length&&typeof partReady=='function'&&!partReady('comp')?(partThen('comp',go),true):false;
+// it loads it (no waiting screen, as partThen in 90-app.js) and runs go once it is in if the same kind of screen still shows (a map that drew
+// itself again as another part landed counts: the tap is not lost); Try again if it cannot load. Every map loads it on open: a tap rarely waits
+const compWait=go=>{if(COMP.length||typeof partReady!='function'||partReady('comp'))return false;const k=()=>{const e=$('#app').firstElementChild;return e?e.className:''},at=k();
+  partLoad('comp').then(ok=>{if(k()!==at)return;if(ok)go();else dataMissing(['comp'])});return true};
 function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>start(p,i));const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
   const rd=SK[n.sk].round&&SK[n.sk].round(n.lv); // a skill's own list of questions (passages); null = the usual round
   if(rd){G.pool=rd;G.n=rd.length}
