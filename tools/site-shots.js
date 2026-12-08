@@ -96,6 +96,76 @@ const SCREENS = [
   ['pet', 1, async p => { await p.evaluate(() => { S.care = { food: 70, clean: 80, fun: 75, t: Date.now(), gift: '' }; care(); }); }],
 ];
 
+// the app's own pets (petSVG, 17-pets-svg.js) as standalone SVG files: every var(--...) colour resolved to its value, no classes,
+// no animation. tools/site.py inlines them into the pages.
+async function pets(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 800, height: 600 } });
+  await ctx.route(/^(https?|wss?|ftp):/, r => r.abort());
+  await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }, [SAVE_KEY, JSON.stringify(seed(1))]);
+  const p = await ctx.newPage();
+  await p.goto(INDEX_URL);
+  await p.waitForSelector('#app *', { timeout: 10000 });
+  for (const [kind, mood] of [['dragon', 'happy'], ['dino', 'happy'], ['bird', 'happy'], ['ocean', 'happy'], ['dragon', 'cheer']]) {
+    const svg = await p.evaluate(([kind, mood]) => {
+      const box = document.createElement('div');
+      box.innerHTML = petSVG(kind, 2, mood, { age: 0, super: false });
+      document.body.appendChild(box);
+      const root = box.firstElementChild;
+      root.querySelectorAll('*').forEach(el => {
+        const cs = getComputedStyle(el);
+        for (const a of ['fill', 'stroke', 'stop-color']) {
+          const v = el.getAttribute(a);
+          if (v && v.includes('var(')) el.setAttribute(a, a == 'stop-color' ? cs.stopColor : cs[a]);
+        }
+        const st = el.getAttribute('style');
+        if (st && st.includes('var(')) el.removeAttribute('style');
+        el.removeAttribute('class');
+      });
+      // hidden faces (react moods) are display:none by CSS: drop them
+      box.querySelectorAll('[display="none"]').forEach(e => e.remove());
+      root.removeAttribute('class');
+      root.removeAttribute('style');
+      root.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const out = root.outerHTML;
+      box.remove();
+      return out;
+    }, [kind, mood]);
+    const file = path.join(OUT, 'pet-' + kind + (mood == 'happy' ? '' : '-' + mood) + '.svg');
+    fs.writeFileSync(file, svg);
+    console.log(file, svg.length + ' bytes');
+  }
+  await ctx.close();
+}
+
+// the Open Graph image (1200x630, what a shared link shows): the map screenshot in a tablet frame, the logo and the promise
+async function og(browser) {
+  const f = n => 'file://' + path.join(ROOT, n);
+  const icon = fs.readFileSync(path.join(ROOT, 'docs', 'brand', 'icon-small.svg'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const page = `<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:A;font-weight:700;src:url(${f('tools/fonts/andika-latin-700-normal.woff2')})}
+@font-face{font-family:A;font-weight:400;src:url(${f('tools/fonts/andika-latin-400-normal.woff2')})}
+body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:A;color:#1F2440;background:linear-gradient(#FFE3B3,#FFF9EF 70%);position:relative}
+.l{position:absolute;left:64px;top:64px;width:470px}
+.b{display:flex;align-items:center;gap:14px;font-size:40px;font-weight:700}.b svg{width:64px;height:64px}.b span{color:#3B5BDB}
+h1{font-size:54px;line-height:1.08;margin:44px 0 20px}p{font-size:27px;line-height:1.35;margin:0;color:#3D4263}
+.t{position:absolute;left:580px;top:92px;width:620px;background:#1F2440;padding:16px;border-radius:30px 0 0 30px}
+.t img{display:block;width:740px;border-radius:14px 0 0 14px}
+.k{position:absolute;left:64px;bottom:54px;display:flex;gap:10px}.k b{background:#fff;border:2px solid #E3E5EF;border-radius:99px;padding:6px 16px;font-size:22px}
+</style></head><body><div class="l"><div class="b">${icon}<div>Whistle<span>stop</span></div></div>
+<h1>Your child learns first. Then they play.</h1><p>Math &amp; reading for Pre-K to 6th grade, with Spanish and science.</p></div>
+<div class="t"><img src="${f('tools/out/site-raw/map.png')}"></div>
+<div class="k"><b>No ads</b><b>No accounts</b><b>Works offline</b></div></body></html>`;
+  const file = path.join(OUT, 'og.html');
+  fs.writeFileSync(file, page);
+  const p = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await p.goto('file://' + file);
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(300);
+  await p.screenshot({ path: path.join(OUT, 'og.png') });
+  await p.close();
+  console.log(path.join(OUT, 'og.png'));
+}
+
 async function run() {
   const names = process.argv.slice(2);
   fs.mkdirSync(OUT, { recursive: true });
@@ -122,6 +192,8 @@ async function run() {
     console.log(file, errors.length ? 'ERRORS ' + errors.join('; ') : '');
     await ctx.close();
   }
+  if (!names.length || names.includes('pets')) await pets(browser);
+  if (!names.length || names.includes('og')) await og(browser);
   await browser.close();
 }
 run().catch(e => { console.error(e); process.exit(1); });
