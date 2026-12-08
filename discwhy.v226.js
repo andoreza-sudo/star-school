@@ -1,5 +1,5 @@
-/* Whistlestop discwhy v225. BUILT by tools/build.py from d-why.js: never edit by hand.
-   index.html v225 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v225.js. */
+/* Whistlestop discwhy v226. BUILT by tools/build.py from d-why.js: never edit by hand.
+   index.html v226 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v226.js. */
 /* ---------- WHY: the Discover "why" lines of Nature Trail (d_nature, Pre-K and K), Science Lab (d_lab, grade 3), Star Observatory
    (d_cosmos, grade 5) and (WHY-3) Discovery Garden (d_garden, grades 1-2; DEEP-15), Canyon Trail (d_canyon, grade 4) and Volcano Ridge
    (d_ridge, grade 6; DISC-46), part discwhy (SPLIT-WHY: the Discover map loads it beside teaches). Made from docs/drafts/WHY-NATURE-READ.md, WHY-LAB-READ.md,
@@ -1408,4 +1408,4 @@ function DWHY(id, it, q) {
   if (w) { q.after = w; q.aw = Math.max(0, w.split(' ').length * 400 - 1500); } // about 0.4 s a word at the voice's rate (.88)
 }
 
-var DISCWHY_VER='v225'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var DISCWHY_VER='v226'; // last line: the whole file ran (checked by dataReady() before the app starts)

@@ -1,5 +1,5 @@
-/* Whistlestop comp v225. BUILT by tools/build.py from 37d-compchk.js, d-comp.js, d-compz.js: never edit by hand.
-   index.html v225 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v225.js. */
+/* Whistlestop comp v226. BUILT by tools/build.py from 37d-compchk.js, d-comp.js, d-compz.js: never edit by hand.
+   index.html v226 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v226.js. */
 /* ---------- comprehension validator (P2-25), moved out of 37-comp.js by START-DIET (owner decision 2026-12-08: start-up diet) ----------
    Only tools/test.js (P2-25 to P2-29) and tools/learnw2-check.js call it, never the app: it is in the lazy part comp with the passages
    (d-comp.js), off the start-up path. Unchanged code. */
@@ -1286,4 +1286,4 @@ compAdd([
    passages and added nothing, so it is asked again here (it adds once; tools/test.js reads the data last, so there it adds nothing). */
 if (LEARN_W2 && typeof lw2On == 'function') lw2On(); // LEARN_W2: 39w-learnw2.js
 
-var COMP_VER='v225'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var COMP_VER='v226'; // last line: the whole file ran (checked by dataReady() before the app starts)
