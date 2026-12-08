@@ -315,7 +315,7 @@ def home():
 <section class="hero">
 <div class="wrap hero-in">
 <div class="hero-copy">
-<p class="eyebrow">Math · Reading · Spanish · Science · Pre-K to 6th grade</p>
+<p class="eyebrow">Math · Reading · Spanish · Science</p>
 <h1>Your child learns first. Then they play.</h1>
 <p class="lead">Whistlestop teaches math, reading, Spanish, science and geography with short spoken lessons and hints that show why an answer was wrong. Then your child plays real games with the game time they earn by learning.</p>
 {cta('hero')}
