@@ -248,7 +248,7 @@ def page(fn, title, desc, body, cur=None, ld=None):
 <footer class="foot">
 <div class="wrap foot-in">
 <div class="foot-brand"><a class="logo" href="landing.html" aria-label="Whistlestop home">{ICON}{WORD}</a>
-<p>Math, reading, Spanish and science for Pre-K to 6th grade.</p></div>
+<p>Math, reading, Spanish, science and geography for Pre-K to 6th grade.</p></div>
 <nav aria-label="Footer"><a href="learn.html">What they learn</a><a href="parents.html">For parents</a><a href="games.html">The games</a><a href="landing.html#faq">FAQ</a><a href="privacy.html">Privacy policy</a></nav>
 <p class="contact">Questions? <a href="mailto:{SITE['EMAIL']}">{SITE['EMAIL']}</a></p>
 {legal}
@@ -315,9 +315,9 @@ def home():
 <section class="hero">
 <div class="wrap hero-in">
 <div class="hero-copy">
-<p class="eyebrow">Math &amp; Reading app · Pre-K to 6th grade</p>
+<p class="eyebrow">Math · Reading · Spanish · Science · Pre-K to 6th grade</p>
 <h1>Your child learns first. Then they play.</h1>
-<p class="lead">Whistlestop teaches math and reading, plus Spanish and science, with short spoken lessons, hints that show why an answer was wrong, and games your child earns by learning.</p>
+<p class="lead">Whistlestop teaches math, reading, Spanish, science and geography with short spoken lessons and hints that show why an answer was wrong. Then your child plays real games with the game time they earn by learning.</p>
 {cta('hero')}
 <p class="fine">Free to try. {e(price_line())}</p>
 <ul class="pills" aria-label="Safe by design">{pill}</ul>
@@ -461,17 +461,18 @@ def home():
 </div>
 </section>
 '''
+    # 'name' is the Play listing's own name (Play's 30-character limit), so it stays "Whistlestop: Math & Reading"
     ld = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Whistlestop: Math & Reading',
           'operatingSystem': 'Android, ChromeOS', 'applicationCategory': 'EducationalApplication',
-          'description': 'Math, reading, Spanish and science practice for Pre-K to 6th grade. Learn first, then play. No ads, no accounts, no tracking. Works offline.',
+          'description': 'Math, reading, Spanish, science and geography practice for Pre-K to 6th grade. Learn first, then play. No ads, no accounts, no tracking. Works offline.',
           'image': SITE['BASE'] + 'og.jpg', 'url': SITE['BASE'],
           'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'}}
     if not SITE['PRE_LAUNCH']:
         # true once the listing is public: the app is a free download (the unlock is an in-app purchase)
         ld['offers'] = {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}
         ld['downloadUrl'] = SITE['BUY_URL']
-    return page('landing.html', 'Whistlestop: Math & Reading app for Pre-K to 6th grade',
-                'A math and reading app for Pre-K to 6th grade, with Spanish and science. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
+    return page('landing.html', 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
+                'A math, reading, Spanish, science and geography app for Pre-K to 6th grade. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
                 body, ld=ld)
 
 
@@ -548,7 +549,7 @@ def learn():
 </div>
 </section>
 '''
-    return page('learn.html', 'What your child learns: Whistlestop math, reading, Spanish and science',
+    return page('learn.html', 'Whistlestop lessons: math, reading, Spanish, science and geography',
                 'Math and reading from Pre-K to 6th grade, loosely aligned with the Common Core, plus Spanish, science, geography and puzzles. See every topic by grade.',
                 body, cur='learn.html')
 

@@ -152,7 +152,7 @@ h1{font-size:54px;line-height:1.08;margin:44px 0 20px}p{font-size:27px;line-heig
 .t img{display:block;width:740px;border-radius:14px 0 0 14px}
 .k{position:absolute;left:64px;bottom:54px;display:flex;gap:10px}.k b{background:#fff;border:2px solid #E3E5EF;border-radius:99px;padding:6px 16px;font-size:22px}
 </style></head><body><div class="l"><div class="b">${icon}<div>Whistle<span>stop</span></div></div>
-<h1>Your child learns first. Then they play.</h1><p>Math &amp; reading for Pre-K to 6th grade, with Spanish and science.</p></div>
+<h1>Your child learns first. Then they play.</h1><p>Math, reading, Spanish, science and geography, Pre-K to 6th grade.</p></div>
 <div class="t"><img src="${f('tools/out/site-raw/map.png')}"></div>
 <div class="k"><b>No ads</b><b>No accounts</b><b>Works offline</b></div></body></html>`;
   const file = path.join(OUT, 'og.html');
