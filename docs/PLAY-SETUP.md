@@ -56,13 +56,23 @@ prefer one project, test the host rule on a preview deployment first; we have no
 **Project B, the information page (`whistlestoplearning.com`)**
 1. Add a second project from the **same** repository, for example `whistlestop-site`. Framework preset: **Other**. **Root Directory:
    `site`**. No build command, no install command. Production branch: `main`.
-2. `site/` holds only `landing.html`, a copy of `privacy.html`, the icon and `site/vercel.json` (which shows `landing.html` at `/`).
-   `python3 tools/build.py` refreshes the copies, and test.js checks they match, so edit `privacy.html` at the repository root only.
+2. `site/` holds the marketing website (owner decision 2026-12-08: website): `landing.html` (the home page, shown at `/` by
+   `site/vercel.json`), `learn.html`, `parents.html`, `games.html`, `site.css`, `img/` (app screenshots, pets, train), `fonts/`,
+   `og.jpg` (the picture a shared link shows), `sitemap.xml`, `robots.txt`, a copy of `privacy.html` and the icon. The pages are
+   **generated** by `tools/site.py`: edit the words or the **SETTINGS** at its top there, then run `python3 tools/build.py` (it
+   refreshes `site/`; test.js checks it is up to date). Edit `privacy.html` at the repository root only. New screenshots:
+   `node tools/site-shots.js` then `python3 tools/site.py --img`.
+   **The day the Play listing is public**: in `tools/site.py` set `'PRE_LAUNCH': False` (every "Coming soon to Google Play / Notify
+   me" becomes "Get it on Google Play", and the structured data gets its free-download offer), optionally save Google's official
+   badge as `site/img/google-play-badge.png` (from Google's badge page; then the badge replaces the text button), run
+   `python3 tools/build.py`, commit and push. When the launch price ends, change `PRICE` / `PRICE_NOTE`. When the web version is
+   locked to the free sample, set `'TRY_WEB': True` for a "Try a free sample in your browser" link.
 3. In this project's **Domains**, add **`whistlestoplearning.com`** and **`www.whistlestoplearning.com`**, and set `www` to
    **redirect** to `whistlestoplearning.com` (Vercel offers this when you add `www`). Vercel shows the records for the bare domain
    (normally an **A** record) and for `www` (normally a **CNAME**); add them where you bought the domain.
-4. Check: https://whistlestoplearning.com/ shows the information page (no app, no install prompt); https://www.whistlestoplearning.com/
-   lands on https://whistlestoplearning.com/; https://whistlestoplearning.com/privacy.html opens the policy.
+4. Check: https://whistlestoplearning.com/ shows the website's home page (no app, no install prompt); https://www.whistlestoplearning.com/
+   lands on https://whistlestoplearning.com/; https://whistlestoplearning.com/privacy.html opens the policy; /learn.html,
+   /parents.html and /games.html open. Paste https://whistlestoplearning.com/ into a chat app: the preview shows `og.jpg`.
 5. Every push to `main` deploys both projects. Project A also publishes the `site/` folder at `app.whistlestoplearning.com/site/`;
    that is harmless (static pages, no scripts), so it is not left out with `.vercelignore` (a `.vercelignore` entry could also hide
    it from Project B).

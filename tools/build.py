@@ -2,7 +2,7 @@ import base64, json, os, re, sys
 # Build: python3 tools/build.py   (run from anywhere; writes index.html, bt/games/data.<VER>.js, sw.js, manifest.json, icons to the repo root)
 # (BRAND, v193: the icons are copied from docs/brand/icons/, drawn by tools/brand-icons.js; the build no longer needs Pillow)
 # Bump VER on every release so tablets pick up the update.
-VER = 'v226'
+VER = 'v227'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = ROOT
 F = os.path.join(ROOT, 'tools', 'fonts', 'andika-latin-%s-normal.woff2')
@@ -430,5 +430,9 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
 # there from the repo root: one source, the same page on both hosts (test.js "rename" checks they match). docs/PLAY-SETUP.md step 1.
 for f in ('privacy.html', 'icon-192.png'):
     shutil.copyfile(os.path.join(ROOT, f), os.path.join(ROOT, 'site', f))
+# WEBSITE (owner decision 2026-12-08: website): the marketing pages in site/ are generated from tools/site.py (its SETTINGS: PRE_LAUNCH,
+# BUY_URL, PRICE, TRY_WEB); the screenshots in site/img come from tools/site-shots.js and `python3 tools/site.py --img`.
+import subprocess
+subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'site.py')], check=True)
 print(os.listdir(OUT), os.path.getsize(OUT + '/index.html'), [os.path.getsize(OUT + '/' + f) for f in FILES])
 print('audio (ES-AUDIO, EN-PRAISE, TEACH-4, REC-198, REC-WHY and LETTER-SOUNDS, not loaded at start, precached by sw.js): %d files, %d bytes (budget: tools/test.js AUDIO_FAIL)' % (len(AUDIO), AUDIO_BYTES))
