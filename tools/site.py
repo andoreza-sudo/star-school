@@ -471,7 +471,7 @@ def home():
         ld['offers'] = {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}
         ld['downloadUrl'] = SITE['BUY_URL']
     return page('landing.html', 'Whistlestop: Math & Reading app for Pre-K to 6th grade',
-                'A math and reading app for Pre-K to 6th grade, with Spanish and science. Short lessons, a picture for every mistake, and games earned by learning. No ads, no accounts, works offline.',
+                'A math and reading app for Pre-K to 6th grade, with Spanish and science. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
                 body, ld=ld)
 
 
