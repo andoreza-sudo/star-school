@@ -1,5 +1,5 @@
-/* Whistlestop petrig v224. BUILT by tools/build.py from 59c-petrig.js: never edit by hand.
-   index.html v224 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v224.js. */
+/* Whistlestop petrig v225. BUILT by tools/build.py from 59c-petrig.js: never edit by hand.
+   index.html v225 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v225.js. */
 /* ---------- PETRIG: the child's own pet as an animated rig in the games (GFX-PET) ----------
    One rig for every Game Room game (Sky Hop's hopper and Hill Climb's driver now; Star Rally's driver next). The pet is the same
    drawing as on Home (petSVG in 17-pets-svg.js, the older pets of 17b-pet-age.js, the hat and toy of 17-wear.js), cut into its named
@@ -383,4 +383,4 @@ const PETRIG = (() => {
   return { make, FACES: Object.keys(FACES), POSES: Object.keys(POSE_FACE) };
 })();
 
-var PETRIG_VER='v224'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var PETRIG_VER='v225'; // last line: the whole file ran (checked by dataReady() before the app starts)
