@@ -540,6 +540,13 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### SENT-W-WRAP: join tiles wrap their words (v224, no version bump, 2026-12-08, Claude; branch claude/laughing-einstein-6y6gk7)
+- **Why**: a join tile that holds a clause ("she gave a great speech to the whole school.") is wider than a 380 px screen; `.piece` is `white-space:nowrap` and centred, so the text was cut off on both sides (12 bank items at 380x780), and at 1024x600 the longest tiles and their places ran off the right of the screen.
+- **Fix**: one scoped rule in `src/css/39z-sentw.css`: when the Sentence Workshop card `.sw-src` is on the question (`.qs:has(.sw-src)`), the order tiles and their places wrap (`white-space:normal`, `max-width:100%`, `height:auto`, `overflow-wrap:break-word`, padding `--s-1`). Font, 56/64 px min-height and colours are unchanged; tokens only. Chosen over the `.sl` span (43-sentences.css), which changes the whole tray to 18 px full-width rows; here short tiles (and, but, so) stay side by side and only a long tile wraps. Word order and paragraph questions have no `.sw-src` and are unchanged.
+- **Tests**: smoke SENT-W renders every Combine item (121) as swC's tile question at 380x780 and 1024x600 and checks each tile in the tray and each filled place: text no wider than its button (scrollWidth > clientWidth + 1 fails), 48 px or more, on screen, text 18 px or more, no sideways scroll. Before the fix it failed with the clipped tiles above. `tools/sentw-check.js` part 1 still expected `SENT_W1` off (v224 turned it on, so `test.js --only SENT-W` failed); it now sets the off case itself (owner decision 2026-12-08).
+- **Checks**: smoke SENT-W (3 runs) and P2-24: OK; test.js --only SENT-W: 1 of 1.
+- **Left over**: at 380x780 a long join makes the tray taller, so the prompt card scrolls (`.qarea` overflow) and Hear it / Help can sit at its lower edge until it is scrolled. The bank has no "it is an excellent swimmer." yet; any new tile is covered by the rule and by the smoke sweep.
+
 ### LEARN-BATCH-ON v224: math gaps, Sentence Workshop, Pre-K Feelings and Little Scientist live; Pre-K/K fixes (2026-12-08, Claude; branch claude/beautiful-rubin-1urk3d)
 - **Why** (owner, 2026-12-08): "You can ship all the stuff. The word list is fine."
 - **Flags**: `var MG_W1=true;` (42p-mgapon.js; its preview line dropped, no longer needed), `var SENT_W1 = true;` (42s-sentw.js), `var PKX_W1=true;` (42-paths.js), each "// owner approved 2026-12-08".

@@ -17785,6 +17785,35 @@ async function main() {
           await looks('join tiles');
           for (let k = 0; k < q.ans.length; k++) await kit.touch(`.ot[data-i="${await pg.evaluate(k => G.q.items.findIndex((t, j) => t.v === G.q.ans[k] && !G.ord.includes(j)), k)}"]`);
           if (!(await rightNow(q, true))) bad.push(at + 'join by touch was not taken as right: ' + q.label);
+          // every join item of the bank as tiles (swC's own tile question): no tile's text wider than its button, in the tray and in the
+          // places once all are filled; each tile 48 px or more and on screen, text 18 px or more, no sideways scroll
+          const jt = await pg.evaluate(() => {
+            const out = [], vw = document.documentElement.clientWidth, st = G;
+            const over = (e, what, lab) => {
+              const r = e.getBoundingClientRect(), fs = Math.min(...[e, ...e.querySelectorAll('*')].map(x => parseFloat(getComputedStyle(x).fontSize)));
+              if (e.scrollWidth > e.clientWidth + 1) out.push(what + ' text wider than its button (' + e.scrollWidth + ' > ' + e.clientWidth + '): "' + e.textContent + '" in ' + lab);
+              if (Math.min(r.width, r.height) < 47.5) out.push(what + ' under 48 px (' + Math.round(r.width) + 'x' + Math.round(r.height) + '): "' + e.textContent + '"');
+              if (r.left < -1 || r.right > vw + 1) out.push(what + ' off screen: "' + e.textContent + '"');
+              if (fs < 18) out.push(what + ' text ' + fs + ' px: "' + e.textContent + '"');
+            };
+            let n = 0;
+            for (const it of SWD.c) {
+              let q = null;
+              for (let k = 0; k < 60 && !(q && q.kind == 'order'); k++) q = swC(it);
+              if (q.kind != 'order') { out.push('no tile question for ' + it[1]); continue; }
+              G.q = q; renderQ(); n++;
+              const lab = q.label;
+              document.querySelectorAll('.otiles .ot').forEach(e => over(e, 'tile', lab));
+              st.ord = q.ans.map(a => q.items.findIndex(t => t.v === a));
+              KIND.order.draw(q, st);
+              document.querySelectorAll('.oslots .os').forEach(e => over(e, 'place', lab));
+              if (document.documentElement.scrollWidth > innerWidth + 1) out.push('sideways scroll: ' + lab);
+              st.ord = [];
+            }
+            return { n, out };
+          });
+          if (jt.out.length) bad.push(...jt.out.slice(0, 12).map(x => at + 'join tiles: ' + x));
+          notes.push(w + 'x' + h + ' ' + jt.n + ' join items as tiles fit');
           // add details: tap the words that tell (several words: then Check)
           q = await show(2, '^detail tap \\w+: .* \\| mark$');
           await pg.waitForSelector('.mkt');

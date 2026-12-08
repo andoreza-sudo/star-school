@@ -25,9 +25,9 @@ function check() {
   const SENT = s => /^[A-Z0-9]/.test(s) && /[.?!]$/.test(s) && !/\s{2}|\s[.,!?]/.test(s);
   const perms = a => a.length <= 1 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
 
-  // 1. the flag off: nothing
+  // 1. the flag off: nothing (owner decision 2026-12-08: the words are on; the off case is set here)
   const ids0 = NODES.read.map(nid).join(), w0 = JSON.stringify(PATHS.read.worlds.map(w => w.nodes));
-  if (SENT_W1) b('SENT_W1 should be off until the owner approves the words');
+  SENT_W1 = false;
   if (swApply() !== false || SK.wsent || NODES.read.some(n => n.sk == 'wsent') || JSON.stringify(PATHS.read.worlds.map(w => w.nodes)) !== w0) b('swApply added something with SENT_W1 off');
   // 2. on: the stops once, where they belong; a round in play keeps its stop
   SENT_W1 = true;
