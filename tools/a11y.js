@@ -765,6 +765,32 @@ const SCREENS = {
     run: async p => { await p.evaluate(() => { gtime(); artPage('m:17'); }); await p.waitForTimeout(600); await p.evaluate(() => timeUpOverlay()); await p.waitForTimeout(900); },
     sheet: async () => ({ close: 'enter' }),
   },
+  // POLISH (2026-12-08): K questions whose emoji pictures are now drawings (Living Things, Sky and Earth, Spanish feelings and house) and
+  // whose answer buttons are 96 px, also at 1024x768; the Pre-K balance tipped (its pans on the beam ends); the Game Room for a K child and
+  // at 1024x768 (the ticket under the fair on phones, the compact challenge strip on short landscape screens)
+  ...Object.fromEntries([['k-life-pic', 'disc', 'sci_life', 'daisy|goldfish|snake|eyes'], ['k-sky-pic', 'disc', 'sci_earth', 'rain|wind'],
+    ['k-es-feel-pic', 'es', 'es_feel', 'pics'], ['k-es-house-pic', 'es', 'es_house', 'cocina'], ['k-count-768', 'math', 'cnt', '']].map(([id, p, sk, re]) => [id, {
+    ...(id == 'k-count-768' ? { sizes: [[1024, 768]] } : {}), act: answerAct,
+    run: async pg => {
+      await pg.evaluate(async ([p, sk, re]) => {
+        setGrade(0); window.say = window.__a11y.say; await partLoad('hints'); await partLoad('prekh'); buildNodes(p);
+        start(p, NODES[p].findIndex(n => n.sk == sk));
+        for (let s = 1; s < 400; s++) { const q = genQ(sk, NODES[p].find(n => n.sk == sk).lv, s); if (!re || new RegExp(re).test(q.label + ' ' + q.kind + ' ' + (q.cls || ''))) { G.q = q; break; } }
+        renderQ();
+      }, [p, sk, re]);
+      await pg.waitForTimeout(600);
+    } }])),
+  'pk-heavy-go': { run: async pg => {
+    await pg.evaluate(async () => {
+      setGrade(-1); window.say = window.__a11y.say; await partLoad('hints'); buildNodes('math');
+      start('math', NODES.math.findIndex(n => n.sk == 'lsci'));
+      let s = 1; G.q = genQ('lsci', 1, s); while (!/^(heavy|light)/.test(G.q.label)) G.q = genQ('lsci', 1, ++s); renderQ();
+      document.querySelector('.pkx-sc').classList.add('go');
+    });
+    await pg.waitForTimeout(1600);
+  } },
+  'game-xg-hub-k': { run: ev(() => { S.grade = 0; xgFill(1); xgSeen(); const d = xgToday(); xgRun(d.c[0][0], 7); gameRoom(); }) },
+  'game-xg-hub-768': { sizes: [[1024, 768]], run: ev(() => { S.grade = 3; xgFill(1); xgSeen(); const d = xgToday(); xgRun(d.c[0][0], 7); gameRoom(); }) },
 };
 // Game screens: the games' part files may load only when the Game Room opens (P6-02's lazy parts). Open the Game Room first when
 // the game code is not there yet and wait for it (and for the hub); with the parts already loaded this does nothing.

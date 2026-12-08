@@ -141,7 +141,12 @@ function pkPicHTML(h) {
 function pkPics(q) {
   if (!q) return q;
   q.html = pkPicHTML(q.html);
-  for (const k of ['choices', 'items', 'opts']) if (Array.isArray(q[k])) for (const c of q[k]) if (c && typeof c.l == 'string') c.l = pkPicHTML(c.l);
+  // a choice that was only an emoji keeps a spoken name: its value (the emoji was its text, so screen readers named it)
+  for (const k of ['choices', 'items', 'opts']) if (Array.isArray(q[k])) for (const c of q[k]) if (c && typeof c.l == 'string') {
+    const l = pkPicHTML(c.l);
+    if (l !== c.l && !c.al && !l.replace(/<[^>]*>/g, '').trim() && typeof c.v == 'string' && c.v.trim()) c.al = c.v;
+    c.l = l;
+  }
   if (q.hint && typeof q.hint.html == 'string') q.hint = Object.assign({}, q.hint, {html: pkPicHTML(q.hint.html)}); // the hint card's picture (a can)
   return q;
 }
