@@ -275,9 +275,8 @@ for (const k in PET_AGED) for (const D of PET_AGED[k]) if (D) D.face = D.face ||
 /* ---------- GARDEN: the knowledge garden and Teach the pet (part petage; owner approved building them, learning-research review:
    "making progress visible through the pet") ----------
    Lives in the lazy part petage (with 17b-pet-age.js): Pet Care (care(), 56-petcare.js) loads it and calls gdPet(); Home loads it
-   for a grade 3+ child as before. Start-up carries only that one call. Every word is behind GARDEN_W1 (off until the owner approves
-   them; preview ?gardenwords=1 on localhost, 127.0.0.1, *.vercel.app, learnW1Preview): with it off, gdPet() draws nothing and the
-   feature does not exist for the child.
+   for a grade 3+ child as before. Start-up carries only that one call. Every word is behind GARDEN_W1 (on: owner approved 2026-12-08):
+   with it off, gdPet() draws nothing and the feature does not exist for the child.
    The garden: one plant per map stop the child has passed (S.maps stars > 0, a boss is no plant), in beds by subject, in map order.
      plant kind: by subject (math a sunflower, reading a tulip, Spanish a poppy, Discover a star flower); its colour by world (GDN.HUE)
      stage 1..5: the stop's stars (1 sprout, 2 leafy, 3 in flower), +1 mastered (masteryState, 51-mastery.js) or its check-in badge
@@ -297,8 +296,7 @@ for (const k in PET_AGED) for (const D of PET_AGED[k]) if (D) D.face = D.face ||
              says it learned.
    Every problem is built from the stop's own generator by seed (deterministic), and only used when the pet's line is really wrong
    and the fix right (tools/test.js "GARDEN"). A finished session makes the pet cheer and adds 1 to S.gdn.t of each stop taught. */
-var GARDEN_W1 = false;
-try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on, 'gardenwords')) GARDEN_W1 = true; } catch (e) {}
+var GARDEN_W1 = true; // owner approved 2026-12-08 ("garden words are fine"; the ?gardenwords=1 preview line dropped, no longer needed)
 
 // the words (behind GARDEN_W1; scratchpad garden/words.md lists each with where it shows and whether it is said)
 const GDW = {

@@ -17890,7 +17890,7 @@ async function main() {
 
     if (seg('GARDEN')) {
       // GARDEN: the knowledge garden and Teach the pet, by touch. Words off (GARDEN_W1 false): Pet Care is as before (no card, no patch,
-      // no garden rules). With ?gardenwords=1 on 127.0.0.1 a 3rd grader taps My garden on Pet Care: one plant per passed stop, the
+      // no garden rules). Words on (owner approved 2026-12-08) a 3rd grader taps My garden on Pet Care: one plant per passed stop, the
       // drooping ones marked; a tap on a plant opens its sheet and Practice starts that stop's round; a practised plant perks up. Teach
       // the pet: three problems, each a wrong tap first (the line shakes, nothing moves on), the pet's mistake, a wrong fix (that choice
       // is put out), the right fix, Next; the end card, and the taught stops grow (S.gdn.t). A Pre-K child sees pictures and no Teach.
@@ -17916,13 +17916,14 @@ async function main() {
           return out;
         });
         try {
-          await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(e => e.remove()); care(); });
+          // owner decision 2026-12-08: garden words on (GARDEN_W1 true, no preview); the off case set here
+          const on = await pg.evaluate(async () => { await partLoad('petage'); const v = GARDEN_W1; GARDEN_W1 = false; document.querySelectorAll('.ovl').forEach(e => e.remove()); care(); return v; });
+          if (on !== true) bad.push(w + ': GARDEN_W1 should be on (owner approved 2026-12-08): ' + on);
           await vwait(pg, 1500);
-          const off = await pg.evaluate(() => ({ card: !!document.querySelector('#gdcard, #gdpatch'), css: !!document.getElementById('gd-css'), w: typeof GARDEN_W1 == 'undefined' ? 'no part' : GARDEN_W1 }));
+          const off = await pg.evaluate(() => ({ card: !!document.querySelector('#gdcard, #gdpatch'), css: !!document.getElementById('gd-css'), w: GARDEN_W1 }));
           if (off.card || off.css || off.w !== false) bad.push(w + ': words off, the garden shows: ' + JSON.stringify(off));
-          await pg.goto(pg.url().split('?')[0] + '?gardenwords=1');
-          await pg.waitForSelector('#app *');
           await pg.evaluate(() => {
+            GARDEN_W1 = true;
             document.querySelectorAll('.ovl').forEach(e => e.remove());
             S.grade = 3; Object.assign(S.maps.math, { big3: 3, sub4: 3, mbig2: 2 }); S.gdn = {}; S.voice = false; save(); care();
           });
@@ -17993,7 +17994,7 @@ async function main() {
         await ta.ctx.close();
       }
       if (bad.length) fail('GARDEN:\n  ' + [...new Set(bad)].slice(0, 25).join('\n  '));
-      else step('GARDEN: words off, Pet Care as before; with ?gardenwords=1 the garden by touch (a plant per passed stop, drooping ones marked, a sheet, Practice starts the stop, a practised plant perks up), Teach the pet by touch (a wrong tap stays, the mistake, a wrong fix put out, the right fix, Next, the end and the plants grew), Pre-K pictures with 96 px plants and no Teach (' + notes.join('; ') + '); 48 px targets, no sideways scroll, 16 px text; no console errors, no network requests');
+      else step('GARDEN: words on by default; set off, Pet Care as before; on, the garden by touch (a plant per passed stop, drooping ones marked, a sheet, Practice starts the stop, a practised plant perks up), Teach the pet by touch (a wrong tap stays, the mistake, a wrong fix put out, the right fix, Next, the end and the plants grew), Pre-K pictures with 96 px plants and no Teach (' + notes.join('; ') + '); 48 px targets, no sideways scroll, 16 px text; no console errors, no network requests');
     }
 
     for (const u of network) fail('network request: ' + u);

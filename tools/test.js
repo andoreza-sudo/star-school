@@ -29202,14 +29202,14 @@ run('PREK-NEW: Feelings and Little Scientist, the gate, every item answerable in
 
 // ---- GARDEN (owner approved building it 2026-12-08, learning-research review: "making progress visible through the pet"): the
 // knowledge garden and Teach the pet, src/js/17c-garden.js in the lazy part petage; Pet Care loads it (care(), 56-petcare.js); every
-// word behind GARDEN_W1 (preview ?gardenwords=1). Checks: the gate, the part, the house rules, the garden state from saves (old ones
+// word behind GARDEN_W1 (on: owner decision 2026-12-08, garden words on). Checks: the gate, the part, the house rules, the garden state from saves (old ones
 // included), the sanitizer, drooping and perking up, and every Teach the pet problem: the pet's step or answer really wrong, the fix right.
 run('GARDEN: the knowledge garden from saves, the sanitizer, drooping, Teach the pet problems (the mistake really wrong, the fix right), lazy',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),g=rd('js/17c-garden.js'),pc=rd('js/56-petcare.js');
-  // 1. the gate and the part: off until the owner approves; the preview through learnW1Preview; the code only in part petage; start-up
+  // 1. the gate and the part: on (owner approved 2026-12-08), the off case tested below; the code only in part petage; start-up
   //    carries only the call in care()
-  if(!/^var GARDEN_W1 = false;$/m.test(g))p.push('17c-garden.js: GARDEN_W1 should be false until the owner approves the words');
-  if(!g.includes("learnW1Preview(location, typeof PLAY != 'undefined' && PLAY.on, 'gardenwords')) GARDEN_W1 = true;"))p.push('the ?gardenwords=1 preview (learnW1Preview) is missing');
+  // owner decision 2026-12-08: garden words on (was: GARDEN_W1 false and the ?gardenwords=1 preview); the off case is still tested below
+  if(!/^var GARDEN_W1 = true; \/\/ owner approved 2026-12-08/m.test(g))p.push('17c-garden.js: GARDEN_W1 should be on (owner approved 2026-12-08)');
   if(partOf('17c-garden.js')!=='petage'||!LAZY.includes('petage'))p.push('17c-garden.js should ship in the lazy part petage');
   if(!pc.includes("partLoad('petage').then(b=>b&&gdPet(),e=>0);"))p.push('56-petcare.js: care() should load petage and call gdPet()');
   if(!/^function gdPet\(\) \{\n  if \(!GARDEN_W1 \|\| /m.test(g))p.push('gdPet should draw nothing with GARDEN_W1 off');
@@ -29315,10 +29315,11 @@ run('GARDEN: the knowledge garden from saves, the sanitizer, drooping, Teach the
     return{bad,note:Object.values(note).join('; ')};
   };
   let r;
-  try{r=(()=>eval(js.replace('var GARDEN_W1 = false;','var GARDEN_W1 = true;')+';('+T.toString()+')('+JSON.stringify(FX)+')'))()}catch(e){r={bad:['the test page threw: '+e.stack.split('\n').slice(0,3).join(' ')],note:''}}
+  try{r=(()=>eval(js+';('+T.toString()+')('+JSON.stringify(FX)+')'))()}catch(e){r={bad:['the test page threw: '+e.stack.split('\n').slice(0,3).join(' ')],note:''}}
   p.push(...r.bad.filter(Boolean));
   // off: gdPet adds nothing (the feature does not exist for the child)
-  const off=(()=>eval(js+';GARDEN_W1===false&&typeof gdPet=="function"'))();
+  // owner decision 2026-12-08: garden words on; the off case set here
+  const off=(()=>eval(js.replace('var GARDEN_W1 = true;','var GARDEN_W1 = false;')+';GARDEN_W1===false&&typeof gdPet=="function"&&gdTeachOk()===false'))();
   if(!off)p.push('with GARDEN_W1 off gdPet should exist and the flag be off');
   return{problems:[...new Set(p)].slice(0,60),note:r.note};
 });

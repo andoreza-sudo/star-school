@@ -279,7 +279,7 @@ const SCREENS = {
     sheet: async p => { await p.click('.ps-card:not(.own)'); await p.waitForTimeout(300); await p.click('#psact'); await p.waitForTimeout(500); return { close: 'escape' }; },
   },
   care: { run: ev(() => { S.care = { food: 40, clean: 40, fun: 40, t: Date.now(), gift: '' }; care(); }) },
-  // GARDEN (part petage, words behind GARDEN_W1, turned on here as ?gardenwords=1 would): Pet Care's garden card and patch, the garden
+  // GARDEN (part petage, words behind GARDEN_W1, on since 2026-12-08): Pet Care's garden card and patch, the garden
   // with a drooping plant and its sheet, the Pre-K garden (pictures, 96 px plants), Teach the pet (the spot, the fix, the end)
   ...(() => {
     const gd = async (p, grade, go) => { await p.evaluate(async ([grade, go]) => { await partLoad('petage'); await partLoad('hints'); GARDEN_W1 = true; S.grade = grade;
