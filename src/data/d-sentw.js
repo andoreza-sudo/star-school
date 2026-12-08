@@ -314,7 +314,7 @@ const SWD = {
     [3, 'Wow, that was a huge wave.', 'Wow, that was a huge wave!', 'endx'],
     [3, 'My cousin lives in Austin Texas.', 'My cousin lives in Austin, Texas.', 'comma'],
     [3, 'The baby is sleeping please be quiet.', 'The baby is sleeping. Please be quiet.', 'runon'],
-    [3, 'Liam and his dad goes fishing.', 'Liam and his dad go fishing.', 'sva'],
+    [3, 'Marcus and his dad goes fishing.', 'Marcus and his dad go fishing.', 'sva'],
     [4, 'I wanted to go, it was too late.', 'I wanted to go, but it was too late.', 'splice'],
     [4, 'Yes I finished my homework.', 'Yes, I finished my homework.', 'comma'],
     [4, 'When the bell rang.', 'When the bell rang, we went outside.', 'frag'],
