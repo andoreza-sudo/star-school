@@ -1,1 +1,2 @@
-var BLEND_W1=false;try{if(learnW1Preview(location,PLAY.on,'blendwords'))BLEND_W1=true;addEventListener('load',()=>BLEND_W1&&partLoad('blend'))}catch(e){}
+var BLEND_W1=true; // owner approved 2026-12-08
+try{addEventListener('load',()=>BLEND_W1&&partLoad('blend'))}catch(e){}

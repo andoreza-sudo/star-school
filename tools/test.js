@@ -29203,7 +29203,8 @@ run('PREK-NEW: Feelings and Little Scientist, the gate, every item answerable in
 });
 
 // ---- BLEND (owner approved the build and the recordings 2026-12-08): blending and segmenting speech sounds, Pre-K to 2nd grade, five
-// stops on the reading map (lazy part blend, 58n-blend.js; the flag BLEND_W1 in 42u-blendon.js, off: the words wait for the owner).
+// stops on the reading map (lazy part blend, 58n-blend.js; the flag BLEND_W1 in 42u-blendon.js, on: owner decision 2026-12-08: blend
+// words on; the off case is still tested here, with the flag line set to false in the code under test).
 // 1. the flag and the files: off in index.html; the code, CSS and the clips' manifest only in part blend. 2. the recordings: every sound
 // of tools/blend-audio.js is in the manifest, was verified (VERIFIED: the listening table of the BLEND job, speech to text alone, the
 // analysis and carrier words), its file is named by its bytes, sw.js caches audio/blend (the list and the Range answer). 3. the stops
@@ -29214,8 +29215,9 @@ run('BLEND: sound blending and segmenting, the recordings, one right answer, dec
   const p=[],bad=m=>{if(p.length<80&&!p.includes(m))p.push(m)},rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),note=[];
   // 1. the flag and the files
   const on=rd('src/js/42u-blendon.js');
-  if(on.trim()!=="var BLEND_W1=false;try{if(learnW1Preview(location,PLAY.on,'blendwords'))BLEND_W1=true;addEventListener('load',()=>BLEND_W1&&partLoad('blend'))}catch(e){}")
-    bad('42u-blendon.js: BLEND_W1 off, the ?blendwords=1 preview and the load after start (and nothing else at start)');
+  if(on.trim()!=="var BLEND_W1=true; // owner approved 2026-12-08\ntry{addEventListener('load',()=>BLEND_W1&&partLoad('blend'))}catch(e){}") // owner decision 2026-12-08: blend words on
+    bad('42u-blendon.js: BLEND_W1 on (owner approved 2026-12-08) and the load after start (and nothing else at start)');
+  const OFF=t=>t.replace('var BLEND_W1=true;','var BLEND_W1=false;'); // owner decision 2026-12-08: blend words on; the off case: the same code with the flag off
   if(partOf('42u-blendon.js'))bad('42u-blendon.js (BLEND_W1) is not in index.html');
   for(const f of ['58n-blend.js','58n-blend.css','d-blend-audio.js'])if(partOf(f)!=='blend')bad(f+' is not in part blend');
   if(!LAZY.includes('blend'))bad('part blend is not lazy');
@@ -29247,7 +29249,7 @@ run('BLEND: sound blending and segmenting, the recordings, one right answer, dec
     const r={bad:[],note:[]},B=m=>{if(r.bad.length<80&&!r.bad.includes(m))r.bad.push(m)};
     const snap=()=>JSON.stringify({P:PATHS.read,N:NODES.read,SK:Object.keys(SK),I:ICO_SK});
     const s0=snap();
-    if(BLEND_W1!==false)B('BLEND_W1 should be off (the words wait for the owner)');
+    if(BLEND_W1!==false)B('the code under test should have the flag off here (OFF)');
     if(blApply()!==false||snap()!==s0||BLF)B('flag off: blApply changed something');
     loadSave(JSON.stringify({v:LATEST,mapv:2,name:'Kid',grade:1,maps:{read:{syl1:3,pic1:2}}}));migrate();
     const olds=NODES.read.map(nid),stars=JSON.stringify(S.maps.read);
@@ -29316,7 +29318,8 @@ run('BLEND: sound blending and segmenting, the recordings, one right answer, dec
     BLEND_W1=false;
     return r;
   };
-  const o=eval(js+';('+body.toString()+')(DEC)');
+  if(!/var BLEND_W1=true;/.test(js))bad('BLEND_W1 should be on (owner approved 2026-12-08)');
+  const o=eval(OFF(js)+';('+body.toString()+')(DEC)');
   p.push(...o.bad);note.push(...o.note);
   // 4. the lazy load on a fresh page
   const need=['index.html',...START_FILES,...LAZY_FILES];
@@ -29326,9 +29329,11 @@ run('BLEND: sound blending and segmenting, the recordings, one right answer, dec
     for(const f of ['index.html',...START_FILES])if(/function blApply|const BL_D|EN_BLEND=/.test(f==='index.html'?html:files[f]))bad(f+' carries BLEND code (it belongs in part blend)');
     if(!files[BF]||!files[BF].includes('function blApply()'))bad(BF+' does not carry the code');
     const serveAll=pg=>{for(let k=0;k<20;k++){pg.flush();if(!pg.scripts.length)break;while(pg.scripts.length)pg.serve()}pg.flush()};
-    let pg=lazyPage((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1],files);pg.run('S.grade=1');pg.run('pathMap("read")');serveAll(pg);
+    let pg=lazyPage(OFF((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1]),files);pg.run('S.grade=1');pg.run('pathMap("read")');serveAll(pg);
     if(pg.scripts.some(s=>s.src===BF)||pg.run('typeof blApply')!=='undefined'||pg.run('NODES.read.some(n=>n.sk=="blend")'))bad('flag off: part blend loaded or its stops are on the map');
-    pg=lazyPage((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1],files);pg.run('S.grade=1;BLEND_W1=true;pathMap("read");partLoad("blend")');serveAll(pg); // partLoad: what the load event does
+    pg.run('partLoad("blend")');serveAll(pg); // loaded anyway with the flag off: it adds nothing
+    if(pg.run('NODES.read.some(n=>n.sk=="blend")||typeof SK.blend!="undefined"'))bad('flag off: the part, loaded anyway, added its stops');
+    pg=lazyPage((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1],files);pg.run('S.grade=1;pathMap("read");partLoad("blend")');serveAll(pg); // partLoad: what the load event does
     const st=JSON.parse(pg.run('JSON.stringify({f:BLF,n:NODES.read.filter(n=>n.sk=="blend").length,map:!!document.querySelector("#map")&&document.querySelector("#map").innerHTML.includes("Blend and Count Sounds")})'));
     if(st.f!==1||st.n!==5||!st.map)bad('flag on: after the part loaded the map is '+JSON.stringify(st));
     pg.run('globalThis.window=globalThis;S.unlockAll=true;open("read",NODES.read.findIndex(n=>nid(n)=="blend3"))');pg.flush(); // window: the round speaks (say), which the vm page lacks

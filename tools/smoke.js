@@ -17823,23 +17823,31 @@ async function main() {
       else step('SENT-W: words off, no Sentence Workshop stop; ?sentwords=1 adds the stops; join, add details, fix (why line on a miss) and order played by touch at 380x780 and 1024x600 (' + notes.join(', ') + ')');
     }
 
-    // BLEND: sound blending and segmenting (words behind BLEND_W1, off). Words off: no stop, part blend never asked for. With the preview
-    // ?blendwords=1 (127.0.0.1) the app loads part blend after it starts and the reading map has the five stops; then by TOUCH (CDP touch
-    // events): Pre-K blending (hear the sounds, tap the picture; a wrong picture first), K counting the sounds (tap the boxes), 1st grade
-    // segmenting (tap the sound tiles in order into the boxes; a tile tap plays its sound), each taken as right. Targets 96 px or more,
-    // on screen, no sideways scroll, at 380x780 and 1024x600.
+    // BLEND: sound blending and segmenting (words on, owner decision 2026-12-08: blend words on). Words off (BLEND_W1 held false before the
+    // app's code runs): no stop, part blend never asked for. On: the app loads part blend after it starts and the reading map has the five
+    // stops; then by TOUCH (CDP touch events): Pre-K blending (hear the sounds, tap the picture; a wrong picture first), K counting the
+    // sounds (tap the boxes), 1st grade segmenting (tap the sound tiles in order into the boxes; a tile tap plays its sound), each taken
+    // as right. Targets 96 px or more, on screen, no sideways scroll, at 380x780 and 1024x600.
     if (seg('BLEND')) {
       const bad = [], notes = [];
       for (const [w, h] of [[380, 780], [1024, 600]]) {
+        if (w == 1024) { // owner decision 2026-12-08: blend words on; the off case is set here
+          const oa = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true,
+            init: [() => { Object.defineProperty(window, 'BLEND_W1', { get: () => false, set() {}, configurable: true }); }, 0] }), op = oa.page;
+          try {
+            await op.waitForSelector('.game[data-p="read"]');
+            await op.click('.game[data-p="read"]');
+            await op.waitForSelector('#map');
+            await vwait(op, 600);
+          const off = await op.evaluate(() => ({ on: BLEND_W1, n: NODES.read.filter(n => n.sk == 'blend').length, f: typeof blApply, req: [...document.scripts].some(s => /blend\./.test(s.src)), lab: /Sound Blending|Put Sounds Together|Blend and Count Sounds|Blend Letter Teams|Blend Silent E|Blend Vowel Teams/.test(document.body.innerText) }));
+            if (off.on || off.n || off.f !== 'undefined' || off.req || off.lab) bad.push('words off, yet: ' + JSON.stringify(off));
+          } catch (e) { bad.push('words off: ' + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+          for (const e of oa.errors) bad.push('words off: ' + e);
+          for (const u of oa.network) bad.push('words off: network request: ' + u);
+          await oa.ctx.close();
+        }
         const sa = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true }), pg = sa.page, at = w + 'x' + h + ': ';
         try {
-          await pg.waitForSelector('.game[data-p="read"]');
-          await pg.click('.game[data-p="read"]');
-          await pg.waitForSelector('#map');
-          await vwait(pg, 600);
-          const off = await pg.evaluate(() => ({ on: BLEND_W1, n: NODES.read.filter(n => n.sk == 'blend').length, f: typeof blApply, req: [...document.scripts].some(s => /blend\./.test(s.src)), lab: /Sound Blending|Put Sounds Together|Blend and Count Sounds|Blend Letter Teams|Blend Silent E|Blend Vowel Teams/.test(document.body.innerText) }));
-          if (off.on || off.n || off.f !== 'undefined' || off.req || off.lab) bad.push(at + 'words off, yet: ' + JSON.stringify(off));
-          await pg.goto(pg.url().split('?')[0] + '?blendwords=1');
           await pg.waitForFunction(() => typeof BLF != 'undefined' && BLF === 1, null, { timeout: 20000 });
           await pg.waitForSelector('.game[data-p="read"]');
           await pg.click('.game[data-p="read"]');
@@ -17902,7 +17910,7 @@ async function main() {
         await sa.ctx.close();
       }
       if (bad.length) fail('BLEND sound blending:\n  ' + bad.slice(0, 20).join('\n  '));
-      else step('BLEND: words off, no stop and no part; ?blendwords=1 loads part blend and the five stops; Pre-K blending (a miss, then the picture), K counting the sounds and 1st grade sound tiles played by touch at 380x780 and 1024x600, 96 px targets (' + notes.join(', ') + ')');
+      else step('BLEND: words off, no stop and no part; words on (owner approved 2026-12-08): part blend and the five stops; Pre-K blending (a miss, then the picture), K counting the sounds and 1st grade sound tiles played by touch at 380x780 and 1024x600, 96 px targets (' + notes.join(', ') + ')');
     }
 
     if (seg('PREK-NEW')) {

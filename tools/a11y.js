@@ -761,7 +761,7 @@ const SCREENS = {
     }, [sk, lv, kind, re]);
     await p.waitForTimeout(600);
   } }])),
-  // BLEND (part blend, BLEND_W1 on; the words wait for the owner): blending (hear the sounds, tap the picture; Pre-K), counting the sounds
+  // BLEND (part blend, BLEND_W1 on, owner approved 2026-12-08): blending (hear the sounds, tap the picture; Pre-K), counting the sounds
   // (K) and the sound tiles in order (1st), on the real generator; b and c answered wrong then right by answerAct
   ...Object.fromEntries([['blend-b', 1, 'b'], ['blend-c', 2, 'c'], ['blend-t', 3, 't']].map(([id, lv, m]) => [id, { act: m == 't' ? undefined : answerAct, run: async p => {
     await p.evaluate(async ([lv, m]) => {

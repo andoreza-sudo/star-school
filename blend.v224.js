@@ -2,9 +2,9 @@
    index.html v224 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v224.js. */
 (function(){var s=document.createElement('style');s.id='css-blend';s.textContent="/* BLEND (58n-blend.js, part blend): the sound button with its dots, the sound boxes, big pictures and 96 px taps for Pre-K and K.\n   Only transform and opacity move; reduced motion and html.calm end them at once (20-base.css). */\n.bl{display:flex;flex-direction:column;align-items:center;gap:var(--s-2)}\n.bl-hear{display:inline-flex;align-items:center;gap:var(--s-3);min-width:168px;min-height:104px;padding:var(--s-2) var(--s-4);border-radius:var(--r-btn);\n  border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}\n.bl-hear .ico{width:44px;height:44px}\n.bl-dots,.bl-boxes{display:inline-flex;gap:var(--s-2);align-items:center}\n.bl-dot{display:block;width:22px;height:22px;border-radius:50%;background:var(--line);transition:transform .15s var(--ease),opacity .15s var(--ease);opacity:.7}\n.bl-dot.on{background:var(--brand);opacity:1;transform:scale(1.35)}\n.bl-box{display:block;width:30px;height:30px;border:3px solid var(--ink-2);border-radius:6px;background:var(--surface)}\n.bl-pic{display:inline-block;line-height:0}\n.bl-big{font-size:clamp(84px,20vh,150px)}\n.bl-row{opacity:0;transition:opacity .3s var(--ease)}\n.bl-row .bl-box{width:38px;height:38px;transition:transform .15s var(--ease)}\n.bl-row.go{opacity:1}\n.bl-row .bl-box.on{background:var(--brand);transform:scale(1.15)}\n.choices.bl-ch .choice.ch{min-width:96px;min-height:96px}\n.choices.bl-cc{grid-template-columns:repeat(3,minmax(0,1fr))}\n.choices.bl-cc .ch{padding:var(--s-2)}\n.choices.bl-cc .bl-boxes{flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%}\n.choices.bl-cc .bl-box{width:20px;height:20px}\n@media (min-width:600px){.choices.bl-cc .bl-box{width:28px;height:28px}}\n.qs:has(.bl-t) .otiles .ot,.qs:has(.bl-t) .oslots .os{min-width:96px;min-height:96px;font-size:var(--fs-4)}\n.bl-g{pointer-events:none}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- BLEND: blending and segmenting speech sounds (phonemic awareness and decoding, Pre-K to 2nd grade; lazy part blend) ----------
-   Owner approved building it 2026-12-08 (learning-research review) and recording the sounds ("yes record the sounds"). Every child-facing
-   sentence here waits for the owner: the stops reach a child only with BLEND_W1 (42u-blendon.js; preview ?blendwords=1 on localhost,
-   127.0.0.1 and *.vercel.app). With it off the app never loads this part, and if it is loaded anyway (a test) nothing is added.
+   Owner approved building it 2026-12-08 (learning-research review), recording the sounds ("yes record the sounds") and the words
+   ("yes words fine, vowel teams in 2nd is fine"): BLEND_W1 is on (42u-blendon.js). With it off the app never loads this part, and if it
+   is loaded anyway (a test) nothing is added.
    With it on, the app loads the part once it has started (42u-blendon.js, on the page's load event) and blApply() at the end of
    this file adds the skill blend and five stops (each after the Play app's free sample of its world); an open reading map is drawn again.
    The sounds: EN_BLEND (src/data/d-blend-audio.js, made by tools/blend-audio.js): one short clip per speech sound in the teacher voice,
@@ -193,7 +193,7 @@ function blApply() {
   return true;
 }
 
-// ---- the words (every one waits for the owner: BLEND_W1; listed in the scratchpad words.md) ----
+// ---- the words (owner approved 2026-12-08; listed in the BLEND job's words.md) ----
 const BLW = {
   skill: 'Sound Blending',
   stops: ['Put Sounds Together', 'Blend and Count Sounds', 'Blend Letter Teams', 'Blend Silent E', 'Blend Vowel Teams'],
