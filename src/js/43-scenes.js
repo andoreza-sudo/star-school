@@ -24,8 +24,9 @@ SCN.ell = (cx, cy, rx, ry, a) => {
 };
 SCN.rect = (x, y, w, h, r) => {
   if (!r) return `M${x} ${y}h${w}v${h}h${-w}Z`;
-  const A = `a${r} ${r} 0 0 1 `, iw = scR(w - 2 * r), ih = scR(h - 2 * r);
-  return `M${scR(x + r)} ${y}h${iw}${A}${r} ${r}v${ih}${A}${-r} ${r}h${-iw}${A}${-r} ${-r}v${-ih}${A}${r} ${-r}Z`;
+  // v224: the corners are quadratic curves (q), 8 characters shorter than arcs and the same at a scene's 1-3 px corners
+  const iw = scR(w - 2 * r), ih = scR(h - 2 * r);
+  return `M${scR(x + r)} ${y}h${iw}q${r} 0 ${r} ${r}v${ih}q0 ${r} ${-r} ${r}h${-iw}q${-r} 0 ${-r} ${-r}v${-ih}q0 ${-r} ${r} ${-r}Z`;
 };
 // path data ready to stamp: p = command letters, null for each number; kind of each number: 0 x, 1 y, 2 scale only, 3 keep
 SCN.CMD = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
@@ -126,10 +127,11 @@ SCN.ridge = (W, base, end, [k, u, hs, tone, top], off) => {
 SCN.mark = (k, x, y, r) => {
   x = scR(x);
   y = scR(y);
-  if (k == 'tuft') return `M${x - 3} ${y}l-1.2 -5M${x} ${y}v-6.5M${x + 3} ${y}l1.2 -5`;
-  if (k == 'dot') return `M${x - 1.8} ${y}a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0`;
-  if (k == 'spark') return `M${x} ${y - 5}Q${x} ${y} ${x + 4} ${y}Q${x} ${y} ${x} ${y + 5}Q${x} ${y} ${x - 4} ${y}Q${x} ${y} ${x} ${y - 5}Z`;
-  if (k == 'bub') return `M${x - 3.2} ${y}a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0`;
+  // v224: x - 1.8 and the like rounded again (703.3000000000001 is 17 characters where 5 do)
+  if (k == 'tuft') return `M${scR(x - 3)} ${y}l-1.2 -5M${x} ${y}v-6.5M${scR(x + 3)} ${y}l1.2 -5`;
+  if (k == 'dot') return `M${scR(x - 1.8)} ${y}a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0`;
+  if (k == 'spark') return `M${x} ${scR(y - 5)}Q${x} ${y} ${scR(x + 4)} ${y}Q${x} ${y} ${x} ${scR(y + 5)}Q${x} ${y} ${scR(x - 4)} ${y}Q${x} ${y} ${x} ${scR(y - 5)}Z`;
+  if (k == 'bub') return `M${scR(x - 3.2)} ${y}a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0`;
   return r < .5 ? `M${x} ${y}l3.4 -2` : `M${x} ${y}l3.4 2`;
 };
 
