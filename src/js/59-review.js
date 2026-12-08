@@ -323,6 +323,7 @@ function reviewQs(){
   return dueItems(REVIEW_N).map(revQ).filter(Boolean);
 }
 function startReview(){
+  if(compWait(startReview))return; // START-DIET: the reading passages first (part comp, 50-round.js)
   const qs=reviewQs();
   if(!qs.length)return startMix();
   if(qs.some(q=>/^es_/.test(q.sk)))spkProbe(); // S-SPK: a "Say it!" step after the first Spanish item (50-say.js)

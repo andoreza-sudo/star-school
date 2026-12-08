@@ -643,7 +643,7 @@ const LS = {
     </div></div>`);
     LS.mood('cheer', rec.pass ? 'jump' : '');
     $('#lshome').onclick = () => { SFX.whoosh(); home(); };
-    if ($('#lsprac')) $('#lsprac').onclick = () => { SFX.whoosh(); start(p, rec.ni); };
+    if ($('#lsprac')) $('#lsprac').onclick = () => { SFX.whoosh(); if (!compWait(() => start(p, rec.ni))) start(p, rec.ni); }; // START-DIET: the reading passages first (part comp, 50-round.js)
     if ($('#lsagain')) $('#lsagain').onclick = () => { SFX.whoosh(); LS.start(st.id, {learn: 1}); }; // LS-STOP: a failed Show: the lesson again, teaching first
     $('#lsmap').onclick = () => { SFX.whoosh(); pathMap(p); };
     $('#lsnb').onclick = () => { SFX.whoosh(); NB.open(() => pathMap(p)); };
