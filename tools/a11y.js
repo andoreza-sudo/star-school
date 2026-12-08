@@ -791,6 +791,18 @@ const SCREENS = {
     }, [sk, lv, kind, re]);
     await p.waitForTimeout(600);
   } }])),
+  // BLEND (part blend, BLEND_W1 on, owner approved 2026-12-08): blending (hear the sounds, tap the picture; Pre-K), counting the sounds
+  // (K) and the sound tiles in order (1st), on the real generator; b and c answered wrong then right by answerAct
+  ...Object.fromEntries([['blend-b', 1, 'b'], ['blend-c', 2, 'c'], ['blend-t', 3, 't']].map(([id, lv, m]) => [id, { act: m == 't' ? undefined : answerAct, run: async p => {
+    await p.evaluate(async ([lv, m]) => {
+      BLEND_W1 = true; await partLoad('blend'); blApply(); S.grade = lv < 3 ? 0 : 1;
+      const qs = [];
+      for (let s = 1; s < 3000 && qs.length < 2; s++) { const q = genQ('blend', lv, s); if (q.blm == m && !qs.some(x => x.label == q.label)) qs.push(q); }
+      G = newG({ sk: 'blend', mix: true, n: 2, pool: qs });
+      next();
+    }, [lv, m]);
+    await p.waitForTimeout(600);
+  } }])),
   'game-timeup': {
     run: async p => { await p.evaluate(() => { gtime(); artPage('m:17'); }); await p.waitForTimeout(600); await p.evaluate(() => timeUpOverlay()); await p.waitForTimeout(900); },
     sheet: async () => ({ close: 'enter' }),
