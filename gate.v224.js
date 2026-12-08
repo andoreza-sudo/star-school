@@ -641,13 +641,13 @@ const PC = {
    Locking never changes a save: progress outside the sample stays in S and comes back in an unlocked version (a backup loaded into
    the Play app with the unlock). A grown-up whose child has progress outside the sample (or a second child) is told once, kindly, in
    Grown-ups and on this sheet (WEBL.SEEN, a mark on the device, never in a save).
-   Switches (03-play.js): WEBLOCK_ON (the lock) and WEBLOCK_W1 (these words); the lock needs both, so nothing locks before the owner
-   approves the words. Previews (localhost, 127.0.0.1, *.vercel.app) and the test suite stay unlocked: ?weblock=1 there turns the
-   lock on with these words (testing), ?weblockwords=1 the words alone. Never in the Play app (PLAY.on, or its launch referrer). */
+   Switches (03-play.js): WEBLOCK_ON (the lock, off until the Play listing goes public) and WEBLOCK_W1 (these words, owner approved
+   2026-12-08); the lock needs both. Previews (localhost, 127.0.0.1, *.vercel.app) and the test suite stay unlocked: ?weblock=1 there
+   turns the lock on (testing). Never in the Play app (PLAY.on, or its launch referrer). */
 const WEBL = {
   STORE: 'https://play.google.com/store/apps/details?id=com.whistlestoplearning.app', // the Google Play listing (one value to change)
   SEEN: KEY + '-weblock', // the one-time notice was read on this device ('1')
-  W: { // WEBLOCK_W1: the owner approves these (words.md); grown-ups only, not spoken
+  W: { // WEBLOCK_W1 (owner approved 2026-12-08); grown-ups only, not spoken
     sub: 'This web version is a free sample. Everything opens in the Whistlestop app on Google Play.',
     more: 'See the full version',
     head: 'The full version',

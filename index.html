@@ -3507,7 +3507,8 @@ PRF.boot();
    Locking never changes a save: progress outside the sample stays in S and comes back once unlocked. Migrations run as if unlocked
    (PLAY.mig), so what a save means never depends on the mode.
    WEBLOCK (owner decision 2026-12-08, "Lock it like Play"): PLAY.web, the same free sample on the production web (41e-weblock.js). */
-var WEBLOCK_ON = false, WEBLOCK_W1 = false; // the lock and its words (the lock needs both)
+var WEBLOCK_ON = false; // the lock: on the day the Play listing goes public
+var WEBLOCK_W1 = true; // owner approved 2026-12-08
 const PLAY = {
   SKU: 'unlock_all', // the in-app product id in Play Console (a one-time, non-consumable product)
   PKG: 'com.whistlestoplearning.app', // the Play app's package name: PROPOSED (v191), the owner confirms it before the first upload (docs/PLAY-SETUP.md)
@@ -3544,8 +3545,8 @@ const PLAY = {
   // Returns a promise of PLAY.on (tests await it).
   detect() {
     PLAY.read();
-    const g = globalThis, loc = g.location || {}, pv = k => !PLAY.on && learnW1Preview(loc, 0, k);
-    try { if (pv('weblockwords') || pv('weblock')) WEBLOCK_W1 = true; PLAY.web = !PLAY.on && PLAY.webOn(loc); } catch (e) {}
+    const g = globalThis, loc = g.location || {};
+    try { PLAY.web = !PLAY.on && PLAY.webOn(loc); } catch (e) {}
     if (PLAY.on) return Promise.resolve(true);
     try {
       const host = String(loc.hostname || '');

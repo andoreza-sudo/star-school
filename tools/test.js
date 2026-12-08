@@ -25175,12 +25175,14 @@ run('play sample fix: no Find my level in the free sample (Home card, Grown-ups 
 });
 // ---- WEBLOCK (owner decision 2026-12-08, "Lock it like Play"): the web version gets the Play app's free sample (PLAY.web, 03-play.js;
 // the grown-ups' sheet and notice in src/js/41e-weblock.js, part gate). Only on the production web (app.whistlestoplearning.com, the
-// old github.io address) with WEBLOCK_ON and WEBLOCK_W1 both on; previews and localhost only with ?weblock=1; never in the Play app.
+// old github.io address) with WEBLOCK_ON and WEBLOCK_W1 (owner approved 2026-12-08) both on; previews and localhost only with ?weblock=1; never in the Play app.
 // The lock is the Play app's lock exactly (the same stops of every fixture), never changes a save, and the Play app is unchanged.
 run('WEBLOCK: the web version\'s free sample (switches off, hosts, the Play app unchanged, the same stops as the Play sample, saves kept, the grown-ups\' sheet behind the PIN)',()=>{
   const fx=n=>fs.readFileSync(path.join(__dirname,'fixtures',n+'.json'),'utf8'),p0=[];
   const s03=fs.readFileSync(path.join(SRC,'js','03-play.js'),'utf8'),swl=fs.readFileSync(path.join(SRC,'js','41e-weblock.js'),'utf8');
-  if(!/var WEBLOCK_ON = false, WEBLOCK_W1 = false;/.test(s03))p0.push('WEBLOCK_ON and WEBLOCK_W1 must ship off until the owner approves');
+  // owner decision 2026-12-08: web lock words on (WEBLOCK_W1); the lock itself stays off until the Play listing goes public
+  if(!/^var WEBLOCK_ON = false;/m.test(s03)||!/^var WEBLOCK_W1 = true; \/\/ owner approved 2026-12-08$/m.test(s03))p0.push('WEBLOCK_ON must ship off and WEBLOCK_W1 on (owner approved 2026-12-08)');
+  if(/weblockwords/.test(s03+swl))p0.push('the ?weblockwords preview is gone (the words are approved)');
   if(partOf('41e-weblock.js')!=='gate')p0.push('41e-weblock.js is not in the lazy part gate');
   if(!swl.includes("STORE: 'https://play.google.com/store/apps/details?id=com.whistlestoplearning.app'"))p0.push('WEBL.STORE is not the Google Play listing');
   if((swl.match(/https?:\/\//g)||[]).length!==1)p0.push('41e-weblock.js links to more than the one listing');
@@ -25193,23 +25195,25 @@ run('WEBLOCK: the web version\'s free sample (switches off, hosts, the Play app 
   const restoreG=()=>{setG('location',keep.location);setG('document',keep.document);setG('getDigitalGoodsService',keep.gds)};
   const load=raw=>{for(const k of Object.keys(store))if(k!==PLAY.KEY)delete store[k];if(raw!=null)store[KEY]=raw;loadSave(raw);migrate();for(const p in PATHS)S.maps[p]=S.maps[p]||{}};
   // det: a fresh start on a host (on, w1: the two switches; play: a kept Play mode; ref, gds as the Play app's detection)
-  const det=async(host,search,o={})=>{WEBLOCK_ON=!!o.on;WEBLOCK_W1=!!o.w1;delete store[PLAY.KEY];if(o.play)store[PLAY.KEY]=JSON.stringify({v:1,on:1,own:o.own?1:0});
+  const det=async(host,search,o={})=>{WEBLOCK_ON=!!o.on;WEBLOCK_W1=o.w1!==0;delete store[PLAY.KEY];if(o.play)store[PLAY.KEY]=JSON.stringify({v:1,on:1,own:o.own?1:0});
     const k0={location:G0.location,document:G0.document,gds:G0.getDigitalGoodsService}; // the values right now: other checks run beside this one (PLAY-01's mocks)
     setG('location',{hostname:host,search:search||''});setG('document',{referrer:o.ref||''});setG('getDigitalGoodsService',o.gds);
     const pr=PLAY.detect(),now=PLAY.web;setG('location',k0.location);setG('document',k0.document);setG('getDigitalGoodsService',k0.gds);await pr;return {now,web:PLAY.web,on:PLAY.on,locked:PLAY.locked()}};
   let rd=0;const rd0=PLAY.redraw;PLAY.redraw=()=>{rd++};
   try{
   load(fx('midway'));
-  // 1. off by default: nothing changes anywhere (the shipped switches)
-  for(const h of ['app.whistlestoplearning.com','andoreza-sudo.github.io','localhost'])if((await det(h,'')).web)bad.push('switches off: locked on '+h);
-  if((await det('app.whistlestoplearning.com','',{on:1})).web)bad.push('WEBLOCK_ON without the approved words locks');
-  if((await det('app.whistlestoplearning.com','?weblock=1')).web)bad.push('?weblock=1 locks the production web with the switches off');
+  // 1. the shipped switches (owner decision 2026-12-08: web lock words on; the lock off): nothing locks anywhere, production as today;
+  //    the words off (the case before the approval): WEBLOCK_ON alone locks nothing
+  for(const h of ['app.whistlestoplearning.com','andoreza-sudo.github.io','localhost'])if((await det(h,'')).web)bad.push('shipped switches: locked on '+h);
+  if((await det('app.whistlestoplearning.com','',{on:1,w1:0})).web)bad.push('WEBLOCK_ON without the words locks');
+  if((await det('app.whistlestoplearning.com','?weblock=1')).web)bad.push('?weblock=1 locks the production web with the lock off');
   // 2. on: the production web and the old address; previews and the test suite only with ?weblock=1; other hosts never
   for(const h of ['app.whistlestoplearning.com','andoreza-sudo.github.io']){const x=await det(h,'',{on:1,w1:1});if(!x.web||!x.locked||x.on)bad.push('on: not locked on '+h+' '+JSON.stringify(x))}
   for(const h of ['localhost','127.0.0.1','pr-1.vercel.app','example.com','whistlestoplearning.com','other.github.io',''])if((await det(h,'',{on:1,w1:1})).web)bad.push('on: locked on '+(h||'file://'));
-  for(const h of ['localhost','127.0.0.1','pr-1.vercel.app']){const x=await det(h,'?a=1&weblock=1');if(!x.web||!WEBLOCK_W1)bad.push('?weblock=1 does not lock the preview '+h)}
+  for(const h of ['localhost','127.0.0.1','pr-1.vercel.app']){const x=await det(h,'?a=1&weblock=1');if(!x.web)bad.push('?weblock=1 does not lock the preview '+h)}
+  if((await det('localhost','?weblock=1',{w1:0})).web)bad.push('?weblock=1 locks with the words off');
   if((await det('example.com','?weblock=1')).web)bad.push('?weblock=1 locks another host');
-  {const x=await det('localhost','?weblockwords=1');if(x.web||!WEBLOCK_W1)bad.push('?weblockwords=1: the words alone, no lock '+JSON.stringify(x))}
+  {const x=await det('localhost','?weblockwords=1',{w1:0});if(x.web||WEBLOCK_W1)bad.push('?weblockwords=1 still does something: '+JSON.stringify(x))}
   // 3. the Play app is unchanged: a kept Play mode, its launch with a real service, its referrer with no billing; a browser with ?src=play
   const real=async()=>({listPurchases:async()=>[],getDetails:async()=>[]}),PRD='app.whistlestoplearning.com',ON={on:1,w1:1};
   {const x=await det(PRD,'',Object.assign({play:1},ON));if(x.web||!x.on||!x.locked)bad.push('Play mode (sample): '+JSON.stringify(x))}
@@ -25257,7 +25261,7 @@ run('WEBLOCK: the web version\'s free sample (switches off, hosts, the Play app 
   finally{keep.document.querySelector=q0;NAV.quiz=quiz0;WEBL.sheet=sh0;NAV.pinOk=pk0;partThen=pt0}
   if(!/iPhone and iPad/.test(allW)||!/Google Play/.test(WEBL.W.play))bad.push('the sheet does not say Google Play and iPhone and iPad later');
   }catch(e){bad.push('crashed: '+(e.stack||e).toString().split('\\n').slice(0,3).join(' '))}
-  finally{PLAY.redraw=rd0;WEBLOCK_ON=false;WEBLOCK_W1=false;delete store[PLAY.KEY];PLAY.read();PLAY.web=false;PRF.ids=['p1'];PRF.cur='p1'}
+  finally{PLAY.redraw=rd0;WEBLOCK_ON=false;WEBLOCK_W1=true;delete store[PLAY.KEY];PLAY.read();PLAY.web=false;PRF.ids=['p1'];PRF.cur='p1'}
   return{bad,notes};
   })()`);
   return r.then(x=>({problems:uniq(x.bad),note:x.notes.join('; ')}));

@@ -15587,6 +15587,9 @@ async function main() {
           await vwait(pg, 400);
           const m0 = await pg.evaluate(() => ({ web: PLAY.web, on: PLAY.on, locked: PLAY.locked(), w1: WEBLOCK_W1 }));
           if (!m0.web || m0.on || !m0.locked || !m0.w1) bad.push(at + 'not locked with ?weblock=1: ' + JSON.stringify(m0));
+          // owner decision 2026-12-08: web lock words on (WEBLOCK_W1 ships true); the words-off case still locks nothing, even with ?weblock=1
+          const off = await pg.evaluate(async () => { WEBLOCK_W1 = false; await PLAY.detect(); const o = { web: PLAY.web, locked: PLAY.locked() }; WEBLOCK_W1 = true; await PLAY.detect(); return o; });
+          if (off.web || off.locked) bad.push(at + 'the words off, ?weblock=1 still locks: ' + JSON.stringify(off));
           // 1. a child in 1st grade with progress outside the sample: the map opens on an open stop of the sample; the 6th stop and a
           //    locked world say the line and OK
           const mp = await pg.evaluate(() => { S.grade = 1; save(); const wi = PLAY.freeW('math'), a = WR.math[wi][0]; pathMap('math', wi);
