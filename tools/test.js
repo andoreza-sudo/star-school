@@ -25194,8 +25194,9 @@ run('WEBLOCK: the web version\'s free sample (switches off, hosts, the Play app 
   const load=raw=>{for(const k of Object.keys(store))if(k!==PLAY.KEY)delete store[k];if(raw!=null)store[KEY]=raw;loadSave(raw);migrate();for(const p in PATHS)S.maps[p]=S.maps[p]||{}};
   // det: a fresh start on a host (on, w1: the two switches; play: a kept Play mode; ref, gds as the Play app's detection)
   const det=async(host,search,o={})=>{WEBLOCK_ON=!!o.on;WEBLOCK_W1=!!o.w1;delete store[PLAY.KEY];if(o.play)store[PLAY.KEY]=JSON.stringify({v:1,on:1,own:o.own?1:0});
+    const k0={location:G0.location,document:G0.document,gds:G0.getDigitalGoodsService}; // the values right now: other checks run beside this one (PLAY-01's mocks)
     setG('location',{hostname:host,search:search||''});setG('document',{referrer:o.ref||''});setG('getDigitalGoodsService',o.gds);
-    const pr=PLAY.detect(),now=PLAY.web;restoreG();await pr;return {now,web:PLAY.web,on:PLAY.on,locked:PLAY.locked()}};
+    const pr=PLAY.detect(),now=PLAY.web;setG('location',k0.location);setG('document',k0.document);setG('getDigitalGoodsService',k0.gds);await pr;return {now,web:PLAY.web,on:PLAY.on,locked:PLAY.locked()}};
   let rd=0;const rd0=PLAY.redraw;PLAY.redraw=()=>{rd++};
   try{
   load(fx('midway'));
@@ -25256,7 +25257,7 @@ run('WEBLOCK: the web version\'s free sample (switches off, hosts, the Play app 
   finally{keep.document.querySelector=q0;NAV.quiz=quiz0;WEBL.sheet=sh0;NAV.pinOk=pk0;partThen=pt0}
   if(!/iPhone and iPad/.test(allW)||!/Google Play/.test(WEBL.W.play))bad.push('the sheet does not say Google Play and iPhone and iPad later');
   }catch(e){bad.push('crashed: '+(e.stack||e).toString().split('\\n').slice(0,3).join(' '))}
-  finally{PLAY.redraw=rd0;restoreG();WEBLOCK_ON=false;WEBLOCK_W1=false;delete store[PLAY.KEY];PLAY.read();PLAY.web=false;PRF.ids=['p1'];PRF.cur='p1'}
+  finally{PLAY.redraw=rd0;WEBLOCK_ON=false;WEBLOCK_W1=false;delete store[PLAY.KEY];PLAY.read();PLAY.web=false;PRF.ids=['p1'];PRF.cur='p1'}
   return{bad,notes};
   })()`);
   return r.then(x=>({problems:uniq(x.bad),note:x.notes.join('; ')}));
