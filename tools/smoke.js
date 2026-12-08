@@ -17930,6 +17930,73 @@ async function main() {
       else step('PREK-NEW: words off, no new stop; with ?pkxwords=1 a Pre-K child taps Little Scientist and Feelings on the Pre-K map and plays each round by touch, every tap shows the result and says its kind line (' + notes.join('; ') + '); no console errors, no network requests');
     }
 
+    if (seg('POLISH')) {
+      // POLISH (2026-12-08), measured in the browser: a K child's answer and picture buttons are at least 96 px at 380x780, 1024x600 and
+      // 1024x768 with no sideways scroll, and the Living Things, Sky and Earth and Spanish pictures are drawings (no emoji in the text);
+      // a Pre-K child's kind pictures on a phone fill their buttons (170 px or more); the balance's pans stay on the beam ends once it
+      // tips; the Game Room's ticket sits under the fair on a phone, and at 1024x600 the game cards start higher than before (471 px).
+      const bad = [], notes = [];
+      for (const [w, h] of [[380, 780], [1024, 600], [1024, 768]]) {
+        const ta = await openApp(browser, { fixture: 'midway', width: w, height: h });
+        try {
+          const r = await ta.page.evaluate(async () => {
+            setGrade(0); S.unlockAll = true; window.say = () => {}; await partLoad('hints'); await partLoad('prekh');
+            const o = { n: 0, min: 1e9, small: [], side: [], emo: [] }, emo = /\p{Extended_Pictographic}/u;
+            for (const [p, sk] of [['math', 'cnt'], ['read', 'sight'], ['read', 'pic'], ['disc', 'sci_life'], ['disc', 'sci_earth'], ['es', 'es_feel'], ['es', 'es_house'], ['es', 'es_family'], ['es', 'es_story']]) {
+              buildNodes(p); const i = NODES[p].findIndex(x => x.sk == sk); if (i < 0) { o.small.push(p + ':' + sk + ' missing'); continue; }
+              for (let s = 1; s <= 6; s++) {
+                start(p, i); G.q = genQ(NODES[p][i].sk, NODES[p][i].lv, s); renderQ(); await new Promise(r => setTimeout(r, 80));
+                const t = [...document.querySelectorAll('.play.qs')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('svg,.hear').forEach(x => x.remove()); return c.textContent; }).join(' ');
+                if (emo.test(t) && o.emo.length < 6) o.emo.push(sk + ' ' + s + ': ' + t.match(/\p{Extended_Pictographic}/gu).join(''));
+                for (const c of document.querySelectorAll('.play .choices .ch')) { const b = c.getBoundingClientRect(); o.n++; o.min = Math.min(o.min, b.height, b.width);
+                  if ((b.height < 95.5 || b.width < 95.5) && o.small.length < 8) o.small.push(sk + ' ' + s + ': ' + Math.round(b.width) + 'x' + Math.round(b.height)); }
+                if (document.documentElement.scrollWidth > innerWidth + 1 && o.side.length < 4) o.side.push(sk + ' ' + s);
+              } }
+            return o;
+          });
+          if (r.small.length) bad.push(w + 'x' + h + ' K choices under 96 px: ' + r.small.join(', '));
+          if (r.side.length) bad.push(w + 'x' + h + ' sideways scroll: ' + r.side.join(', '));
+          if (r.emo.length) bad.push(w + 'x' + h + ' emoji a K child sees: ' + r.emo.join('; '));
+          notes.push(`${w}x${h}: ${r.n} K choices, smallest ${Math.round(r.min)} px`);
+          if (w == 380) { // Pre-K: the kind pictures, the balance
+            const k = await ta.page.evaluate(async () => {
+              setGrade(-1); buildNodes('read'); const i = NODES.read.findIndex(x => x.sk == 'feel'); let wmin = 1e9, n = 0;
+              for (let s = 1; s <= 200 && n < 3; s++) { const q = genQ('feel', 1, s); if (!/^kind/.test(q.label)) continue; n++; start('read', i); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 80));
+                for (const m of document.querySelectorAll('.choices.pkx-ch .pkx-mini')) wmin = Math.min(wmin, m.getBoundingClientRect().width); }
+              buildNodes('math'); const j = NODES.math.findIndex(x => x.sk == 'lsci'); let off = 0;
+              for (let s = 1; s <= 200; s++) { const q = genQ('lsci', 1, s); if (!/^(heavy|light)/.test(q.label)) continue; start('math', j); G.q = q; renderQ();
+                document.querySelectorAll('.pkx-bm,.pkx-pl,.pkx-pr').forEach(e => { e.style.transition = 'none'; }); // the tipped balance where it rests
+                document.querySelector('.pkx-sc').classList.add('go'); await new Promise(r => setTimeout(r, 300));
+                const pt = (el, x) => new DOMPoint(x, 52).matrixTransform(el.getScreenCTM()), bm = document.querySelector('.pkx-bm rect'), u = bm.getBoundingClientRect().width / 152;
+                for (const [c, x] of [['.pkx-pl', 50], ['.pkx-pr', 190]]) { const a = pt(document.querySelector(c + ' path'), x), e = pt(bm, x); off = Math.max(off, Math.hypot(a.x - e.x, a.y - e.y) / u); }
+                break; }
+              return { wmin: Math.round(wmin), n, off: +off.toFixed(1) };
+            });
+            if (k.n < 3 || k.wmin < 170) bad.push('380x780 the kind pictures are ' + k.wmin + ' px wide (170 or more)');
+            if (k.off > 0.5) bad.push('the balance: a pan\'s strings start ' + k.off + ' units away from its beam end once it tips');
+            notes.push(`kind pictures ${k.wmin} px, pans ${k.off} units from the beam ends`);
+          }
+          const hub = await ta.page.evaluate(async () => {
+            await partsLoad(GAME_PARTS); S.pt = { bank: 1200, day: today(), used: 0 }; S.grade = 3; xgS().seen = Object.fromEntries(xgPrizes(xgAll()).map(q => [q.id, 1])); save(); gameRoom();
+            await new Promise(r => setTimeout(r, 800));
+            const R = s => document.querySelector(s).getBoundingClientRect(), sc = R('.gh-scene'), tk = R('.gh-tk'), card = R('.gh-card');
+            const small = [...document.querySelectorAll('.xg-strip button,.xg-ch')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.width < 47.5 || b.height < 47.5); }).length;
+            return { over: !(tk.bottom <= sc.top + 1 || tk.top >= sc.bottom - 1 || tk.right <= sc.left || tk.left >= sc.right), card: Math.round(card.top), small, side: document.documentElement.scrollWidth > innerWidth + 1 };
+          });
+          if (w == 380 && hub.over) bad.push('380x780 the game-time ticket covers the fair');
+          if (w == 1024 && h == 600 && hub.card > 440) bad.push('1024x600 the game cards start at ' + hub.card + ' px (were 471; 440 or higher)');
+          if (hub.small) bad.push(w + 'x' + h + ' hub: ' + hub.small + ' targets under 48 px');
+          if (hub.side) bad.push(w + 'x' + h + ' hub: sideways scroll');
+          notes.push(`hub cards at ${hub.card} px`);
+        } catch (e) { bad.push(w + 'x' + h + ': ' + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of ta.errors) bad.push(e);
+        for (const u of ta.network) bad.push('network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('POLISH:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('POLISH: K answer buttons 96 px or more, no emoji, no sideways scroll; Pre-K kind pictures big on phones, balance pans on the beam; hub ticket clear of the fair, cards higher at 1024x600 (' + notes.join('; ') + ')');
+    }
+
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');
   } catch (e) {

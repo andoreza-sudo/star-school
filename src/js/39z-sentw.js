@@ -194,10 +194,27 @@ function swDiff(a, b) {
   return d.length == 1 ? d[0] : -1;
 }
 const swMarkable = it => SW_MARK.includes(it[3]) && swDiff(it[1], it[2]) >= 0 && it[1].split(' ').length <= 14 && it[1].length <= 90;
-// a third choice that is wrong for an easy reason: no end mark, or a small first letter (never the same as the wrong one)
+// a third choice that is wrong for an easy reason: no end mark, or a small first letter (never the same as the wrong one).
+// POLISH (owner decision 2026-12-08: SENT-W why lines): [sentence, its why, its hint]: the why and the hint shown under it tell this
+// sentence's own mistake (was the item's hint under it: "he has a red kite." said "starts with a small letter" over the hint about
+// who does the action; "i have a dog." said "a small letter" where the mistake is the word I). Only words SWW already has.
 function swFixThird(it) {
-  const [, wrong, right] = it, c = [[right.replace(/[.?!]$/, ''), SWW.noEnd], [swLow(right), SWW.noCap]].filter(x => x[0] !== wrong && x[0] !== right);
+  const [, wrong, right, kd] = it, I = /^I\b/.test(right), end = /^end/.test(kd);
+  const c = [[right.replace(/[.?!]$/, ''), SWW.noEnd, SWW.fHint[end ? kd : 'endp']], [swLow(right), I ? SWW.fWhy.I : SWW.noCap, SWW.fHint[I ? 'I' : 'cap']]]
+    .filter(x => x[0] !== wrong && x[0] !== right);
   return c.length ? pick(c) : null;
+}
+// the hint under a why line: a third choice's own (q.swHint {value: hint}), for the round's first miss on that choice (G.why, 49b-kinds2.js)
+if (typeof hintHTML == 'function' && !hintHTML.sw) {
+  const h0 = hintHTML;
+  hintHTML = q => {
+    const w = typeof G != 'undefined' && G && G.why, k = q && q.swHint && w && w.q === q && q.why && Object.keys(q.why).find(x => q.why[x] === w.s);
+    if (!k || !q.swHint[k]) return h0(q);
+    const keep = q.hint;
+    q.hint = {k: 'text', s: q.swHint[k]};
+    try { return h0(q); } finally { q.hint = keep; }
+  };
+  hintHTML.sw = 1;
 }
 function swF(it, g) {
   const [, wrong, right, kd] = it, r = rnd(), lab = wrong.replace(/[.?!]$/, ''), hint = {k: 'text', s: SWW.fHint[kd]};
@@ -215,6 +232,7 @@ function swF(it, g) {
   if (third) why[third[0]] = third[1];
   const q = {kind: 'choice', cls: 'wide', html: swSub(SWW.fPick), say: SWW.fPick, choices: shuffle([right, wrong, ...(third ? [third[0]] : [])]).map(x => ({v: x, l: x})),
     ans: right, hint, after: `${right} ${SWW.fWhy[kd]}`, label: swLab('fix pick', lab)};
+  if (third && third[2] !== hint.s) q.swHint = {[third[0]]: third[2]};
   return swWhy(q, why);
 }
 

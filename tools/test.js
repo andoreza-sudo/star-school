@@ -29310,6 +29310,81 @@ run('START-DIET: the reading passages are the lazy part comp, every way into a r
   return{problems:p,note:'loaded at start '+start+' bytes, '+CF+' '+Buffer.byteLength(files[CF])+' bytes on demand'};
 });
 
+// ---- POLISH (2026-12-08): small gaps left by PREK-FIX, PREK-NEW, SENT-W and HERO-XGAME. 1. no emoji a Pre-K or K child can see in a
+// question (tools/pk-emoji-scan.js; the drawings in 46q-pkpic.js, lazy part prekh; 1st grade up as before); 2. K answer buttons 96 px;
+// 3. the kind pictures bigger on phones, the balance's pans on the beam ends; 4. a Sentence Workshop third choice's why and hint tell its
+// own mistake; 5. the Game Room ticket under the fair on phones, the challenge strip compact at 1024x600 (sizes measured in smoke POLISH)
+run('Pre-K/K and hub polish POLISH',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),pic=rd('js/46q-pkpic.js'),nc=t=>t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'');
+  // 1. the drawings: lazy, house rules, and every emoji the scan finds before is gone after
+  if(partOf('46q-pkpic.js')!=='prekh'||!LAZY.includes('prekh'))p.push('46q-pkpic.js should be in the lazy part prekh, is in '+(partOf('46q-pkpic.js')||'index.html'));
+  if(/\p{Extended_Pictographic}/u.test(pic))p.push('46q-pkpic.js: an emoji in the code (code points only)');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(nc(pic)))p.push('46q-pkpic.js: a raw colour (role tokens only)');
+  if(/\bART\s*(\[[^\]]*\]|\.\w+)\s*=(?!=)|Object\.assign\(\s*ART\b/.test(pic))p.push('46q-pkpic.js changes ART (1st grade and up should draw as before)');
+  if(!/if \(gr < 0\) pkCap\(q\);\n\s*\/\/ POLISH[^\n]*\n\s*if \(typeof pkPics == 'function'\) pkPics\(q\);/.test(rd('js/39y-prek.js')))p.push('pkRQ should call pkPics for Pre-K and K');
+  const sc=require('./pk-emoji-scan.js'),a=sc.scan(60,false),b=sc.scan(60,true);
+  if(a.n)p.push('Pre-K/K questions still show '+a.n+' emoji: '+Object.entries(a.by).slice(0,12).map(([e,c])=>e.codePointAt(0).toString(16)+' x'+c).join(', '));
+  for(const x of a.err.concat(a.dup))p.push(x);
+  if(b.n<1000)p.push('the scan with pkPics off should find the old emoji (found '+b.n+'): the scan no longer sees them');
+  const T=function(){
+    const bad=[];
+    for(const [cp,n] of Object.entries(PKPE))if(!pkPicSvg(n))bad.push('PKPE '+cp+' -> '+n+': nothing drawn');
+    // a choice drawn in place of an emoji keeps a spoken name (the emoji was its text): K Spanish feelings, family, house
+    for(const sk of ['es_feel','es_family','es_house','es_greet'])for(let s=1;s<=30;s++){S.grade=0;const q=genQ(sk,1,s);pkRQ(q,0);
+      for(const c of q.choices||[])if(/<svg/.test(c.l)&&!String(c.l).replace(/<[^>]*>/g,'').trim()&&!c.al&&!/^\p{L}[\p{L} ]+$/u.test(c.v))bad.push(sk+' seed '+s+': a picture choice with no name ('+c.v+')');}
+    // 1st grade: pkRQ is not used, the emoji stay as before (picFor and ART untouched)
+    const g1=genQ('sci_earth',1,1);if(JSON.stringify(g1)!==JSON.stringify(genQ('sci_earth',1,1)))bad.push('1st grade sci_earth not deterministic');
+    // 3. the balance: each pan moves exactly where its point on the beam goes when the beam turns about (120, 52)
+    S.grade=-1;let nb=0;
+    for(let s=1;s<=400&&nb<20;s++){const q=genQ('lsci',1,s);if(!/^(heavy|light)/.test(q.label))continue;nb++;
+      const rot=+(q.html.match(/--rot:(-?[\d.]+)deg/)||[])[1],r=rot*Math.PI/180;
+      for(const [,cls,dx,d] of q.html.matchAll(/class="(pkx-p[lr])" style="--dx:(-?[\d.]+)px;--d:(-?[\d.]+)px"/g)){const x=cls=='pkx-pl'?50:190;
+        const ex=120+(x-120)*Math.cos(r)-x,ey=(x-120)*Math.sin(r);
+        if(Math.abs(ex-dx)>0.02||Math.abs(ey-d)>0.02)bad.push(q.label+' '+cls+': the pan moves '+dx+','+d+', its beam end '+ex.toFixed(2)+','+ey.toFixed(2));}
+      if((q.html.match(/--dx:/g)||[]).length!==2)bad.push(q.label+': both pans should carry --dx and --d');}
+    if(nb<10)bad.push('only '+nb+' balance questions in 400 seeds');
+    // 4. Sentence Workshop "Which one is right?": a third choice's why tells its own mistake, the hint shown under it too
+    const S0=S.grade;S.grade=3;let nt=0,nI=0;const G0=G;
+    for(const it of SWD.f||[]){if(!/^I\b/.test(it[2])&&nI>3&&nt>200)continue;
+      for(let s=1;s<=6;s++){let q;try{q=swF(it,3)}catch(e){bad.push('swF '+it[2]+': '+e.message);break}
+        if(!/fix pick/.test(q.label)||!q.why)continue;
+        for(const c of q.choices){const v=c.v;if(v===q.ans||v===it[1])continue;nt++;
+          const lowI=/^i\b/.test(v)&&/^I\b/.test(q.ans),noEnd=!/[.?!]$/.test(v);
+          const want=noEnd?SWW.noEnd:lowI?SWW.fWhy.I:SWW.noCap;
+          if(q.why[v]!==want)bad.push('"'+v+'": why "'+q.why[v]+'", should be "'+want+'"');
+          const wh=noEnd?SWW.fHint[/^end/.test(it[3])?it[3]:'endp']:SWW.fHint[lowI?'I':'cap'];if(lowI)nI++;
+          G={tries:1,why:{q,s:q.why[v],w:q.why[v]}};let h='';try{h=hintHTML(q)}finally{}
+          const e=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+          if(!h.includes(e(q.why[v]).slice(0,30))&&!h.includes(q.why[v].slice(0,30)))bad.push('"'+v+'": the why line is not shown');
+          if(!h.includes(e(wh).slice(0,30))&&!h.includes(wh.slice(0,30)))bad.push('"'+v+'": the hint under its why should be "'+wh+'"');
+          G={tries:1,why:{q,s:q.why[it[1]],w:''}};const h2=hintHTML(q),wh2=SWW.fHint[it[3]];
+          if(!h2.includes(e(wh2).slice(0,30))&&!h2.includes(wh2.slice(0,30)))bad.push('"'+it[1]+'": the item\'s own hint should stay under its why');
+          G=G0;}}}
+    S.grade=S0;
+    if(nt<50||nI<2)bad.push('too few third choices checked ('+nt+', with I: '+nI+')');
+    return{bad,note:nb+' balances, '+nt+' third choices ('+nI+' with I)'};
+  };
+  const o=(()=>eval(js+';('+T.toString()+')()'))();
+  p.push(...o.bad);
+  // 2. K's answer and picture choices at least 96 px (as Pre-K's), the story answers too
+  if(!/\.kkm \.choices \.ch,:is\(\.pkm,\.kkm\) \.choices\.bpass \.choice\.ch,:is\(\.pkm,\.kkm\) \.choices\.pics\.dlg \.choice\.ch\{min-height:96px;min-width:96px\}/.test(rd('css/39x-prek.css')))p.push('39x-prek.css: K choices 96 px');
+  // 3. the kind pictures fill the button on phones
+  if(!/@media \(max-width:480px\)\{\s*\.qs \.choices\.pics\.pkx-ch:has\(\.pkx-mini\)\{[^}]*width:calc\(100% \+ 20px\)[\s\S]*?\.choices\.pkx-ch \.pkx-mini\{width:100%;max-height:none/.test(rd('css/39z-pkx.css')))p.push('39z-pkx.css: the kind pictures on phones');
+  if(!/\.pkx-sc\.go \.pkx-pl,\.pkx-sc\.go \.pkx-pr\{transform:translate\(var\(--dx,0px\),var\(--d\)\)\}/.test(rd('css/39z-pkx.css')))p.push('39z-pkx.css: the pans move by --dx and --d');
+  // 5. the hub: ticket under the scene on phones, compact strip on short landscape screens; house rules for the new CSS
+  const xc=rd('css/49e-xgame.css'),pol=xc.slice(xc.indexOf('POLISH'));
+  if(xc.indexOf('POLISH')<0)p.push('49e-xgame.css: the POLISH block is missing');
+  else{
+    if(!/@media \(max-width:480px\)\{[\s\S]*?\.gh-hero \.gh-tk\{[^}]*position:relative/.test(pol))p.push('49e-xgame.css: the ticket under the fair on phones');
+    if(!/@media \(max-height:620px\) and \(orientation:landscape\)\{[\s\S]*?\.xg-ch\{display:grid/.test(pol))p.push('49e-xgame.css: the compact challenge strip at 1024x600');
+    if(!/\.xg-y \.xg-ch\{min-height:96px/.test(pol))p.push('49e-xgame.css: Pre-K/K challenge tiles 96 px');
+    if(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(nc(pol)))p.push('49e-xgame.css POLISH: a raw colour');
+    if(/font-size:(1[0-5]|\d)px/.test(pol))p.push('49e-xgame.css POLISH: text under 16 px');
+    for(const m of pol.matchAll(/transition:([^;}]*)/g))for(const part of m[1].split(/,(?![^(]*\))/))if(!/^\s*(transform|opacity|none)\b/.test(part))p.push('49e-xgame.css POLISH: a transition of '+part.trim());
+  }
+  return{problems:[...new Set(p)].slice(0,60),note:'emoji before '+b.n+' ('+b.qs+' questions), after '+a.n+'; '+o.note};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

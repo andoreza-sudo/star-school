@@ -4,6 +4,7 @@
 .pkm .mm-frame .mmc,.kkm .mm-frame .mmc{display:none}
 .pkm .mm-frame .mmv .viz,.kkm .mm-frame .mmv .viz{width:min(100%,560px);max-width:100%;height:auto}
 .pkm .choices .ch{min-height:96px;min-width:96px}
+.kkm .choices .ch,:is(.pkm,.kkm) .choices.bpass .choice.ch,:is(.pkm,.kkm) .choices.pics.dlg .choice.ch{min-height:96px;min-width:96px} /* POLISH: K's answer buttons too (were 48-79 px high), and the story answers */
 .pkm .tiles .lt{min-width:96px;min-height:96px;font-size:var(--fs-6,44px)}
 .pkm .ls5-clapb,.kkm .ls5-clapb{min-height:96px;min-width:160px}
 .pkm .ls5-cbs .mmb,.kkm .ls5-cbs .mmb{min-height:96px;min-width:96px}.pkm .mmb.ls5-clapb,.kkm .mmb.ls5-clapb{min-width:160px} /* PREK-FIX: over 52q-teach5r.css when teachrd loads after hints */
