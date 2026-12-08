@@ -10950,6 +10950,7 @@ async function main() {
         // GRID-FIX 2 and 3: a K Discover question with one answer per row (sci_earth item 135: Earth's layers), hint open: on a phone two
         // to a row, every answer 96 px, text 16 px or more and not cut; a 1st grader's answers are as before (one per row, the compact rule).
         // A K picture word (vocab item 108: rainbow), hint open: the question line 16 px or more (the picture shrinks instead).
+        await dp.waitForFunction(() => !document.querySelector('#toast.on'), null, { timeout: 8000 }).catch(() => {}); // no voice in the test browser: its note goes first
         const item = (sk, bi, g) => dp.evaluate(([sk, bi, g]) => { S.grade = g; const it = BANK[sk][bi]; G.q = genBank(sk, it.lv, { bi, s: 3 }); G.q.sk = sk; G.q.lv = it.lv;
           G.lock = false; G.tries = 0; renderQ(); document.querySelector('#hb').click(); }, [sk, bi, g]);
         const chk = () => dp.evaluate(() => { const cs = [...document.querySelectorAll('.choices .ch')], g = document.querySelector('.choices');
