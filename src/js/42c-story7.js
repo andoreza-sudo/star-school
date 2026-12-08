@@ -10,7 +10,7 @@ function st7NodeHTML(i, x, y) {
     + `<div class="nlab lsn-lab" style="left:${x}px;top:${y + 34}px;max-width:150px">Stories</div>`;
 }
 function st7Go(i) {
-  if (PLAY.lockedS('read', i)) return PLAY.kid('stop', 'read'); // WEBLOCK: a stop outside the free sample says so
+  if (PLAY.lockedS('read', i)) return PLAY.kid('stop', 'read');
   if (!st7OpenAt(i)) { SFX.wrong(); fbSay(lsGate('read', i) ? `Learn it with ${petN()} first!` : 'Finish the stop before this one!'); return; }
   SFX.whoosh();
   partsThen(['teach', 'teach12', 'teachrd'], () => ST7.shelf(nid(NODES.read[i])), {title: 'Stories', icon: 'skill-story', line: 'Getting the stories ready...'});

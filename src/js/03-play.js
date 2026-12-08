@@ -14,7 +14,7 @@
    Locking never changes a save: progress outside the sample stays in S and comes back once unlocked. Migrations run as if unlocked
    (PLAY.mig), so what a save means never depends on the mode.
    WEBLOCK (owner decision 2026-12-08, "Lock it like Play"): PLAY.web, the same free sample on the production web (41e-weblock.js). */
-var WEBLOCK_ON = false, WEBLOCK_W1 = false; // the web lock and its words: the owner turns both on at release (the lock needs both)
+var WEBLOCK_ON = false, WEBLOCK_W1 = false; // the lock and its words (the lock needs both)
 const PLAY = {
   SKU: 'unlock_all', // the in-app product id in Play Console (a one-time, non-consumable product)
   PKG: 'com.whistlestoplearning.app', // the Play app's package name: PROPOSED (v191), the owner confirms it before the first upload (docs/PLAY-SETUP.md)
@@ -28,7 +28,6 @@ const PLAY = {
   own: false, // the unlock is bought (the last state Google Play confirmed)
   mig: 0, // > 0 while migrations run: nothing is locked
   web: false, // WEBLOCK: the web version's free sample (not the Play app)
-  // the production web (and the old address); ?weblock=1 on a preview (localhost, *.vercel.app) for testing
   webOn(l) { return WEBLOCK_W1 && (WEBLOCK_ON && /^(app\.whistlestoplearning\.com|andoreza-sudo\.github\.io)$/i.test(l.hostname) || learnW1Preview(l, 0, 'weblock')); },
   st: { v: 1 },
   read() {
@@ -60,10 +59,10 @@ const PLAY = {
       if (/(^|\.)github\.io$/i.test(host)) return Promise.resolve(false); // never the Play app
       const ref = String((g.document && g.document.referrer) || ''), q = String(loc.search || '');
       const app = !!PLAY.PKG && ref.indexOf('android-app://' + PLAY.PKG) === 0, param = /[?&]src=play(&|$)/.test(q);
-      if (app) PLAY.web = false; // WEBLOCK: never in the Play app, even when its billing does not answer
+      if (app) PLAY.web = false; // never in the Play app
       if (!(app || param) || typeof g.getDigitalGoodsService != 'function') return Promise.resolve(false);
       const w = PLAY.web, no = () => { if (w) { PLAY.web = w; PLAY.redraw(); } return false };
-      PLAY.web = false; // WEBLOCK: nothing locked until Google Play answers, as in Play mode
+      PLAY.web = false; // until Google Play answers
       return new Promise(res => res(g.getDigitalGoodsService(PLAY.BILLING))).then(svc => { // asked now; kept only for a real service
         if (!svc || typeof svc.listPurchases != 'function') return no();
         PLAY.read();

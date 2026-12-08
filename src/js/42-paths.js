@@ -163,7 +163,7 @@ function curNode(p){
     if(stopNew(p,i)||below)continue; // skipped by placement: start above it
     return i;
   }
-  if(any<0&&PLAY.locked()){const w=PLAY.freeW(p),a=WR[p][w][0],e=Math.min(a+PLAY.FREE_STOPS-1,WR[p][w][1]);for(let i=a;i<e;i++)if(!passed(p,i)&&unlocked(p,i))return i;return e} // PLAY-01: none open past the child's progress: the sample's first open stop (WEBLOCK: progress above it), else its last stop, never a locked world
+  if(any<0&&PLAY.locked()){const w=PLAY.freeW(p),a=WR[p][w][0],e=Math.min(a+PLAY.FREE_STOPS-1,WR[p][w][1]);for(let i=a;i<e;i++)if(!passed(p,i)&&unlocked(p,i))return i;return e} // PLAY-01: the sample's first open stop, else its last, never a locked world
   return any>=0?any:N.length-1;
 }
 const curWorld=p=>NODES[p][curNode(p)].wi;
