@@ -26613,7 +26613,8 @@ run('logo BRAND: UI.logo on Home, setup, About and the Try again screen; one acc
   if(/<script(?! type="application\/ld\+json">)|\son\w+\s*=|javascript:|url\(|@import/i.test(ld))p.push('site/landing.html is not static');
   if(!/<header class="top">\n<div class="wrap top-in">\n<a class="logo" href="landing\.html" aria-label="Whistlestop home"><svg class="mk" viewBox="0 0 32 32"[^>]*aria-hidden="true">[\s\S]*?<\/svg><svg class="word" viewBox="[^"]+" width="\d+" height="\d+" role="img" aria-label="Whistlestop">/.test(ld))p.push('site/landing.html does not start with the icon and the wordmark');
   const scss=fs.readFileSync(path.join(ROOT,'site','site.css'),'utf8');
-  if(!scss.includes('.word .w1{fill:#1F2440}.word .w2{fill:#3B5BDB}')||!ld.includes('fill="#FFC93C"'))p.push('site/landing.html: the wordmark is not --ink / --brand with the star');
+  // owner decision 2026-12-09: wordmark red ("stop" in --brand)
+  if(!scss.includes('.word .w1{fill:#1F2440}.word .w2{fill:#C93030}')||!ld.includes('fill="#FFC93C"'))p.push('site/landing.html: the wordmark is not --ink / --brand with the star');
   return{problems:p,note:'UI.logo '+Buffer.byteLength(lg)+' bytes'};
 });
 
@@ -26630,12 +26631,11 @@ run('WEBSITE: the marketing pages in site/ are generated, static, self-contained
   // generated: a fresh run of the generator gives the same files
   const os=require('os'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));
   try{require('child_process').execFileSync('python3',[path.join(ROOT,'tools','site.py')],{env:Object.assign({},process.env,{SITE_OUT:tmp}),stdio:'pipe'});
-    // owner decision 2026-12-08: website looks: the three home-page directions (landing-a/b/c.html, SITE DESIGN) are previews held to the same rules
-    for(const f of ['landing.html','landing-a.html','landing-b.html','landing-c.html','landing-wordmark-red.html','learn.html','parents.html','games.html','site.css','sitemap.xml','robots.txt','img/train.svg','fonts/andika-400.woff2','fonts/andika-700.woff2'])
+    for(const f of ['landing.html','learn.html','parents.html','games.html','site.css','sitemap.xml','robots.txt','img/train.svg','fonts/andika-400.woff2','fonts/andika-700.woff2'])
       if(!fs.existsSync(path.join(sd,f))||!fs.readFileSync(path.join(sd,f)).equals(fs.readFileSync(path.join(tmp,f))))p.push('site/'+f+' is not what tools/site.py makes (run python3 tools/build.py)');
   }catch(e){p.push('tools/site.py failed: '+String(e.stderr||e.message).slice(0,200))}
   finally{fs.rmSync(tmp,{recursive:true,force:true})}
-  const PAGES=['landing.html','landing-a.html','landing-b.html','landing-c.html','landing-wordmark-red.html','learn.html','parents.html','games.html'],kb={};
+  const PAGES=['landing.html','learn.html','parents.html','games.html'],kb={};
   for(const f of PAGES){
     if(!fs.existsSync(path.join(sd,f))){p.push('site/'+f+' is missing');continue}
     const h=rdS(f),body=h.replace(/<!--[\s\S]*?-->/g,'');

@@ -148,7 +148,7 @@ async function og(browser) {
 @font-face{font-family:A;font-weight:400;src:url(${f('tools/fonts/andika-latin-400-normal.woff2')})}
 body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:A;color:#1F2440;background:linear-gradient(#FFE3B3,#FFF9EF 70%);position:relative}
 .l{position:absolute;left:64px;top:64px;width:470px}
-.b{display:flex;align-items:center;gap:14px;font-size:40px;font-weight:700}.b svg{width:64px;height:64px}.b span{color:#3B5BDB}
+.b{display:flex;align-items:center;gap:14px;font-size:40px;font-weight:700}.b svg{width:64px;height:64px}.b span{color:#C93030}
 h1{font-size:54px;line-height:1.08;margin:44px 0 20px}p{font-size:27px;line-height:1.35;margin:0;color:#3D4263}
 .t{position:absolute;left:580px;top:92px;width:620px;background:#1F2440;padding:16px;border-radius:30px 0 0 30px}
 .t img{display:block;width:740px;border-radius:14px 0 0 14px}

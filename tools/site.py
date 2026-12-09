@@ -28,12 +28,6 @@ SITE = {
     'EMAIL': 'hello@whistlestoplearning.com',
     # the site's own address (canonical links, Open Graph, sitemap)
     'BASE': 'https://whistlestoplearning.com/',
-    # owner feedback 2026-12-08 (the look): three home-page directions to choose from. The build always writes all three as previews
-    # (site/landing-a.html, landing-b.html, landing-c.html: not indexed, not in the sitemap); DESIGN picks the one shown at / (landing.html).
-    #   'A' The Journey: a sunset sky with the red engine pulling a car per subject past the grade stations
-    #   'B' Station board: a navy departure board in gold lettering beside the real app on a tablet
-    #   'C' Product first: the real app on a tablet and a phone, joined by a thin track
-    'DESIGN': 'A',
 }
 # The official "Get it on Google Play" badge: Google's badge image may only be used as Google provides it. When the listing is public,
 # download the English badge from Google's badge page (play.google.com/intl/en_us/badges) and save it as site/img/google-play-badge.png;
@@ -216,7 +210,7 @@ def price_line():
 NAV = [('learn.html', 'Learning'), ('parents.html', 'Parents'), ('games.html', 'Games'), ('landing.html#faq', 'FAQ')]
 
 
-def page(fn, title, desc, body, cur=None, ld=None, style='', preview=False):
+def page(fn, title, desc, body, cur=None, ld=None, style=''):
     url = SITE['BASE'] + ('' if fn.startswith('landing') else fn)
     nav = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h == cur else ""}>{t}</a>' for h, t in NAV)
     lds = ''
@@ -231,7 +225,7 @@ def page(fn, title, desc, body, cur=None, ld=None, style='', preview=False):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="robots" content="{'noindex,follow' if preview else 'index,follow'}">
+<meta name="robots" content="index,follow">
 <link rel="canonical" href="{url}">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFF9EF" media="(prefers-color-scheme: light)">
@@ -335,7 +329,7 @@ import math as _m
 
 JW, JH = 1440, 830
 _F, _H, _CX, _CY = 900.0, 1.6, 570.0, 600.0   # focal length (px), eye height (m), vanishing point
-_XC = 5.0                                       # the track's centre line, right of the eye
+_XC = 10.3                                      # the track's centre line, right of the eye (the train passes right of the tablet)
 INK, RED, RED2, GOLD, YEL, STEEL, NAVY = '#1F2440', '#C93030', '#8F1D27', '#F5A800', '#FFD23F', '#B4BBD0', '#3A3F5C'
 
 
@@ -455,7 +449,7 @@ def journey_scene():
 CARS = [('#2D6BE4', '#1F4FB8', '1+2'), ('#CD3168', '#A61E4D', 'abc'), ('#17804F', '#0F5F3A', '¡Hola!'), ('#0E7C86', '#0A5A62', '')]
 
 
-TRAIN_DZ = 1.8
+TRAIN_DZ = 7.5  # owner 2026-12-09: smaller and wholly inside the hero ("I don't want it to blast off the screen")
 
 
 def journey_train():
@@ -573,11 +567,11 @@ def journey_train():
         s.append(f'<path d="M{_n(top[0])} {_n(top[1])}L{_n(bot[0])} {_n(bot[1])}" stroke="{INK}" stroke-width="3"/>')
     # the headlamp on top, its light thrown toward you
     lx, ly = _p(_XC, 3.18, 6.35)
-    s.append(_path([_p(_XC - .3, 3.18, 6.35), _p(_XC + .3, 3.4, 6.35), _p(_XC + 1.7, 4.2, 3.0), _p(_XC + .7, 2.6, 3.0)], 'fill="url(#beam)"'))
+    s.append(_path([_p(_XC - .3, 3.18, 6.35), _p(_XC + .3, 3.4, 6.35), _p(_XC + 1.0, 3.8, 4.6), _p(_XC + .5, 2.8, 4.6)], 'fill="url(#beam)"'))
     s.append(_rect_front(_XC - .36, _XC + .36, 2.86, 3.5, 6.4, f'fill="{NAVY}" {st} stroke-width="3"', rx=.12))
     s.append(_circ_front(_XC, 3.18, 6.35, .27, f'fill="{GOLD}" {st} stroke-width="3"'))
     s.append(_circ_front(_XC, 3.18, 6.34, .2, 'fill="#FFF3A3"'))
-    s.append(f'<circle cx="{_n(lx)}" cy="{_n(ly)}" r="190" fill="url(#glow)"/>')
+    s.append(f'<circle cx="{_n(lx)}" cy="{_n(ly)}" r="{_n(_F * 1.75 / (6.35 + _DZ[0]))}" fill="url(#glow)"/>')
     # dust kicked up at the wheels
     for x, y, z, r, o in ((_XC - 2.0, .3, 6.6, .55, .45), (_XC - 2.3, .45, 8.2, .7, .35), (_XC - 2.4, .55, 10.5, .85, .25), (_XC + 1.9, .25, 5.9, .5, .4), (_XC - .2, .2, 5.6, .6, .35)):
         s.append(_circ_front(x, y, z, r, f'fill="#F2CFA0" opacity="{o}" filter="url(#dust)"'))
@@ -593,11 +587,11 @@ def journey_steam():
     _DZ[0] = TRAIN_DZ
     s = []
     pts = []
-    for i in range(12):  # a curling column: it rises, swings out and back, and grows as it streams behind the train
-        X = _XC + .55 * _m.sin(i * .75) + .1 * i
-        Y = 4.1 + .5 * i
-        Z = 7.0 + .8 * i
-        r = .38 + .16 * i
+    for i in range(8):  # a curling column: it rises, swings out and back, and grows as it streams behind the train
+        X = _XC + .4 * _m.sin(i * .8) + .08 * i
+        Y = 4.05 + .34 * i
+        Z = 7.0 + .7 * i
+        r = .3 + .1 * i
         pts.append((X, Y, Z, r))
         for j, (dx, dy, f) in enumerate(((.7, .2, .55), (-.6, .45, .5))):
             if i > 2 and (i + j) % 2:
@@ -611,7 +605,7 @@ def journey_steam():
     return _svg(f'<g opacity=".96">{"".join(s)}</g>')
 
 
-# ---------------------------------------------------------------- the three home-page directions (SITE['DESIGN'])
+# ---------------------------------------------------------------- the home page's hero
 PILLS = (('noads', 'No ads'), ('lock', 'No accounts'), ('eye', 'No tracking'), ('offline', 'Works offline'))
 EYEBROW = 'Math · Reading · Spanish · Science'
 H1 = 'Your child learns first. Then they play.'
@@ -630,21 +624,19 @@ def copy_block():
             f'<p class="fine">Free to try. {e(price_line())}</p>')
 
 
-def engine_head(cls='eng'):
-    """The logo's engine, head-on (the header icon's drawing, without its sky), for the departure board."""
-    return ICON.replace('class="mk"', f'class="{cls}"').replace('width="44" height="44"', 'width="56" height="56"')
-
-
-def hero_a():
-    """A, The Journey (owner's pick, 2026-12-08): the copy in the calm evening sky; the Whistlestop engine charges toward you down a
-    track into the sunset (three picture layers: a-scene, a-train, a-steam); the grades stand as signs along the platform below."""
+def hero():
+    """The Journey (owner's pick 2026-12-08; 2026-12-09: the train smaller and contained, and the real app in the hero "so everybody
+    understands"): the words in the calm evening sky, the app on a tablet, and the Whistlestop engine coming down the track beside it
+    into the sunset (picture layers a-scene, a-train, a-steam). The grades stand as signs along the platform below. The tablet comes
+    first in the page, so it is the first picture loaded; on a phone the order is words, tablet, train."""
     st = ''.join(f'<li>{g}</li>' for g in STATIONS)
     return f'''<section class="hero hA">
 <div class="hA-stage">
+<div class="hA-app">{tablet('map', MAP_ALT, eager=True, sizes='(min-width: 1200px) 30vw, (min-width: 640px) 560px, 92vw')}</div>
 <div class="hA-art">
-<img class="hA-l" src="img/a-scene.svg" width="1440" height="830" alt="" fetchpriority="high">
-<img class="hA-l hA-train" src="img/a-train.svg" width="1440" height="830" alt="The red Whistlestop engine charging toward you down a track into the sunset, its headlamp blazing and steam streaming back, pulling cars for Math, Reading, Spanish and Discover" fetchpriority="high">
-<img class="hA-l hA-steam" src="img/a-steam.svg" width="1440" height="830" alt="">
+<img class="hA-l" src="img/a-scene.svg" width="1440" height="830" alt="" decoding="async">
+<img class="hA-l hA-train" src="img/a-train.svg" width="1440" height="830" alt="The red Whistlestop engine coming down the track toward you into the sunset, its headlamp glowing and steam streaming back, pulling cars for Math, Reading, Spanish and Discover" decoding="async">
+<img class="hA-l hA-steam" src="img/a-steam.svg" width="1440" height="830" alt="" decoding="async">
 </div>
 <div class="wrap hA-copy">
 {copy_block()}
@@ -653,64 +645,6 @@ def hero_a():
 <div class="hA-platform"><div class="wrap"><ol class="stations" aria-label="The stations along the line are the grades, Pre-K to 6th">{st}</ol></div></div>
 <div class="wrap hA-foot">{pills()}</div>
 </section>'''
-
-
-# real stops and their grades (docs/CURRICULUM.md): sight words 1 in Letter Meadow (K), weather in El Tiempo (Spanish, 2nd grade
-# words), planets in order (sci_earth 2, Science Lab, 3rd), ratios (Sky City, 6th); fractions (Fraction Forest, 3rd)
-BOARD = [('Sight words', 'Reading', 'Kindergarten', 'On time'), ('Weather words', 'Spanish', '2nd grade', 'On time'),
-         ('Planets in order', 'Discover', '3rd grade', 'On time'), ('Ratios', 'Math', '6th grade', 'On time')]
-
-
-def hero_b():
-    """B, Station board: navy, a departure board in gold lettering (real stops and their grades), the real app on a tablet."""
-    rows = ''.join(f'<tr><th scope="row">{e(a)}</th><td class="bsub">{e(b)}</td><td>{e(c)}</td><td class="bst">{e(d)}</td></tr>' for a, b, c, d in BOARD)
-    return f'''<section class="hero hB">
-<div class="wrap hB-in">
-<div class="hB-copy">
-{copy_block()}
-{pills()}
-</div>
-<div class="hB-art">
-<div class="board">
-<div class="board-top">{engine_head()}<p><span class="bt1">Whistlestop Station</span><span class="bt2">Departures</span></p></div>
-<div class="board-next">
-<p><span class="lbl">Next stop</span><span class="big">Fractions</span></p>
-<p><span class="lbl">Platform</span><span class="big">3rd grade</span></p>
-<p class="now"><span class="lbl">Status</span><span class="big">Boarding</span></p>
-</div>
-<table class="board-t"><caption>Later departures</caption>
-<thead><tr><th scope="col">Stop</th><th scope="col" class="bsub">Subject</th><th scope="col">Platform</th><th scope="col" class="bst">Status</th></tr></thead>
-<tbody>{rows}</tbody></table>
-</div>
-{tablet('map', MAP_ALT, eager=True, sizes='(min-width: 960px) 560px, 92vw')}
-</div>
-</div>
-<div class="rail rail-b" aria-hidden="true"></div>
-</section>'''
-
-
-def hero_c():
-    """C, Product first: the real app on a tablet and a phone, a thin track weaving between them; light, with brand accents."""
-    track = ('<svg class="hC-track" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">'
-             '<path class="ties" d="M0 520C160 600 330 600 470 540S640 380 760 400 900 470 1000 430"/>'
-             '<path class="rl" d="M0 513C160 593 330 593 470 533S640 373 760 393 900 463 1000 423"/>'
-             '<path class="rl" d="M0 527C160 607 330 607 470 547S640 387 760 407 900 477 1000 437"/></svg>')
-    return f'''<section class="hero hC">
-<div class="wrap hC-in">
-<div class="hC-copy">
-{copy_block()}
-{pills()}
-</div>
-<div class="hC-art">
-{track}
-{tablet('map', MAP_ALT, eager=True, sizes='(min-width: 960px) 620px, 92vw')}
-<div class="phone"><img src="img/phone-why-780.webp" srcset="img/phone-why-390.webp 390w, img/phone-why-780.webp 780w" sizes="(min-width: 960px) 200px, 34vw" width="390" height="844" alt="Whistlestop on a phone: a wrong answer to 8 minus 2 and the hint, look at the sign, it says take away" decoding="async" fetchpriority="high"></div>
-</div>
-</div>
-</section>'''
-
-
-HEROES = {'A': hero_a, 'B': hero_b, 'C': hero_c}
 
 
 def story():
@@ -732,14 +666,14 @@ def story():
 </section>'''
 
 
-def home(design, fn, extra_css=''):
+def home():
     grades = ''.join(f'<li class="g"><b class="gr">{g}</b><p><span class="m">Math</span> {e(m)}</p><p><span class="r">Reading</span> {e(r)}</p></li>' for g, m, r in GRADES)
     faq = ''.join(f'<details><summary>{e(q)}{ico("down", "i dn")}</summary><p>{a}</p></details>' for q, a in FAQ)
     note = f'<p class="note">{e(SITE["PRICE_NOTE"])}</p>' if SITE['PRICE'] and SITE['PRICE_NOTE'] else ''
     pricebig = f'<p class="price">{e(SITE["PRICE"])}</p>' if SITE['PRICE'] else ''
     games = ''.join(f'<li>{e(g)}</li>' for g in ('Hill Climb', 'Sky Hop', 'Block Builder', 'Star Rally', 'Snack Stand', 'Art Studio'))
     body = f'''
-{HEROES[design]()}
+{hero()}
 {story()}
 
 <section class="band how" aria-labelledby="how-h">
@@ -885,9 +819,9 @@ def home(design, fn, extra_css=''):
         # true once the listing is public: the app is a free download (the unlock is an in-app purchase)
         ld['offers'] = {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}
         ld['downloadUrl'] = SITE['BUY_URL']
-    return page(fn, 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
+    return page('landing.html', 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
                 'A math, reading, Spanish, science and geography app for Pre-K to 6th grade. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
-                body, ld=ld, style='\n<style>' + DESIGN_CSS[design] + extra_css + '</style>', preview=fn != 'landing.html')
+                body, ld=ld, style='\n<style>' + HOME_CSS + '</style>')
 
 
 def learn():
@@ -1119,9 +1053,9 @@ def games():
 
 
 
-# The hero and the "Why Whistlestop" band of each direction: inline in its page (only the chosen one ships at /), the rest is site.css.
-# Text on the fixed dark skies and the board: #FFF9EF / #E4E7F5 / #FFD23F on navy and blue, all at least 6:1; the gold button has
-# --ink text (9.9:1). Motion: the train glides in once, the board flips once; nothing moves with reduced motion.
+# The home page's hero and its "Why Whistlestop" band: inline in landing.html, the rest is site.css. Text on the fixed dark sky:
+# #FFF9EF / #E4E7F5 / #FFD23F on navy, all at least 6:1 (measured over the picture, under its shade, from 1200 to 1920 px); the gold
+# button has --ink text (9.9:1). Motion: the train comes toward you and the steam drifts once; nothing moves with reduced motion.
 STORY_CSS = '''
 .story{padding:64px 0}
 .story-in{display:grid;gap:32px;align-items:center}
@@ -1140,14 +1074,16 @@ STORY_CSS = '''
 .rt-m{--c:var(--math)}.rt-r{--c:var(--read)}.rt-e{--c:var(--es)}.rt-d{--c:var(--disc)}
 '''
 
-DESIGN_CSS = {
-    'A': STORY_CSS + '''
+HOME_CSS = STORY_CSS + '''
 .hA{padding:0;background:var(--paper)}
 .hA-stage{position:relative;display:flex;flex-direction:column;color:#FFF9EF;background:linear-gradient(#11142A,#1A1E3D)}
 .hA-copy{order:1;position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:40px}
-.hA-art{order:2;position:relative;overflow:hidden;height:clamp(420px,56vw,620px)}
-/* narrower windows: the picture is drawn taller than its box and cut from the bottom, so the engine is big and the empty sky is not */
-.hA-l{position:absolute;left:0;right:0;bottom:0;width:100%;height:140%;max-width:none;object-fit:cover;object-position:90% 100%}
+.hA-app{order:2;position:relative;z-index:2;width:min(560px,calc(100% - 32px));margin:32px auto 0}
+.hA-app .tab{box-shadow:0 18px 40px rgba(0,0,0,.45)}
+/* narrower windows (words, then the tablet, then the train): a window on the picture around the train and its cars, edges faded */
+.hA-art{order:3;position:relative;overflow:hidden;width:min(640px,100%);margin:0 auto;aspect-ratio:640/563;
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.hA-l{position:absolute;left:-125%;bottom:-19.5%;width:225%;height:auto;max-width:none}
 .hA .eyebrow{color:#FFD23F}
 .hA h1{color:#FFF9EF;max-width:13em}
 .hA .lead{color:#E4E7F5;max-width:36em}
@@ -1157,12 +1093,14 @@ DESIGN_CSS = {
 .hA .try{color:#FFF9EF}
 .hA .btn{background:#FFC93C;color:#1F2440;box-shadow:0 4px 0 #C27A00}
 .hA .btn:focus-visible{outline-color:#FFF9EF}
-/* a wide, tall enough window: the picture fills the hero and the words sit in the sky on the left, over a soft shade */
+/* a wide, tall enough window: the picture fills the hero; the words sit in the sky on the left, over a soft shade; the tablet is in
+   the middle of the sky and the train comes down the line to its right, wholly inside the picture */
 @media (min-width:1200px) and (min-height:760px){
 .hA-stage{display:block;height:clamp(700px,calc(100vh - 136px),900px)}
-.hA-art{position:absolute;inset:0;height:auto}
-.hA-l{height:100%;object-position:60% 100%}
-.hA-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,20,42,.9),rgba(17,20,42,.88) calc(50% - 10px),rgba(17,20,42,.5) calc(50% + 70px),rgba(17,20,42,0) calc(50% + 210px))}
+.hA-art{position:absolute;inset:0;width:auto;margin:0;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}
+.hA-l{inset:0;left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:60% 100%}
+.hA-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,20,42,.9),rgba(17,20,42,.88) calc(50% - 30px),rgba(17,20,42,.4) calc(50% + 20px),rgba(17,20,42,0) calc(50% + 120px))}
+.hA-app{position:absolute;left:calc(50% - 10px);top:9%;width:28%;margin:0}
 .hA-copy{align-items:flex-start;text-align:left;padding-top:52px}
 .hA .hA-copy>*{max-width:540px}
 .hA h1{font-size:52px}
@@ -1179,75 +1117,7 @@ DESIGN_CSS = {
 .hA-foot{display:flex;justify-content:center;padding-top:20px;padding-bottom:40px}
 .hA .pills{justify-content:center;margin:0}
 .story{background:var(--surface)}
-''',
-    'B': STORY_CSS + '''
-.hB{position:relative;color:#FFF9EF;padding:56px 0 0;background:radial-gradient(90% 70% at 100% 0,#2A3270,transparent 70%),linear-gradient(#1F2440,#151830)}
-.hB-in{display:grid;gap:36px;align-items:center;padding-bottom:48px}
-@media (min-width:960px){.hB-in{grid-template-columns:1fr 1.02fr;gap:56px}}
-.hB .eyebrow{color:#FFD23F}
-.hB h1{color:#FFF9EF}
-.hB .lead,.hB .fine{color:#D9DCEB}
-.hB .soon{color:#FFF9EF}
-.hB .try{color:#FFF9EF}
-.hA .btn,.hB .btn{background:#FFC93C;color:#1F2440;box-shadow:0 4px 0 #C27A00}
-.hA .btn:focus-visible,.hB .btn:focus-visible{outline-color:#FFF9EF}
-.hB .pills li{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.25);color:#FFF9EF}
-.hB .pills .i{color:#FFD23F}
-.hB-art{display:grid;gap:22px}
-.hB-art .tab{width:86%;justify-self:end;background:#0B0D1A}
-.board{background:#0E1122;border:3px solid #3A3F5C;border-radius:18px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,.45)}
-.board-top{display:flex;align-items:center;gap:12px;background:#C93030;padding:10px 16px;border-bottom:3px solid #8F1D27}
-.board-top .eng{width:44px;height:44px;flex:none;border-radius:10px;background:linear-gradient(#1F449E,#FFB66E 35%,#FFE3B3)}
-.board-top p{margin:0;display:flex;flex-direction:column;line-height:1.2}
-.bt1{color:#FFF9EF;font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase}
-.bt2{color:#FFFFFF;font-weight:700;font-size:22px}
-.board-next{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:4px 16px;padding:16px 18px 14px;border-bottom:2px dashed #3A3F5C}
-.board-next p{margin:0;display:flex;flex-direction:column;perspective:400px}
-.lbl{font-size:16px;color:#B9BED6;text-transform:uppercase;letter-spacing:.08em}
-.big{display:inline-block;white-space:nowrap;font-size:clamp(20px,2vw,27px);font-weight:700;line-height:1.2;color:#FFD23F;letter-spacing:.02em;transform-origin:50% 0;animation:flap .5s ease-out both}
-.board-next p:nth-child(2) .big{animation-delay:.25s}.board-next p:nth-child(3) .big{animation-delay:.5s}
-.now .big{color:#7BE0A0}
-@keyframes flap{0%{transform:rotateX(90deg);opacity:0}60%{transform:rotateX(-20deg);opacity:1}100%{transform:none}}
-.board-t{width:100%;border-collapse:collapse;font-size:17px}
-.board-t caption{text-align:left;padding:12px 18px 4px;color:#B9BED6;font-size:16px;text-transform:uppercase;letter-spacing:.08em}
-.board-t th,.board-t td{text-align:left;padding:7px 18px;border-top:1px solid #23284A;color:#FFE9A8;font-weight:700}
-.board-t tbody th{color:#FFD23F}
-.board-t thead th{color:#B9BED6;font-size:16px;font-weight:400;text-transform:uppercase;letter-spacing:.06em;border-top:0;padding-top:4px}
-.board-t td.bst{color:#7BE0A0}
-.board-t tbody tr{animation:flap .45s ease-out both}
-.board-t tbody tr:nth-child(1){animation-delay:.7s}.board-t tbody tr:nth-child(2){animation-delay:.85s}.board-t tbody tr:nth-child(3){animation-delay:1s}.board-t tbody tr:nth-child(4){animation-delay:1.15s}
-@media (max-width:620px){.bst{display:none}.board-next{grid-template-columns:1fr 1fr}.board-next .now{display:none}}
-@media (max-width:480px){.bsub{display:none}.board-t th,.board-t td{padding:7px 12px}.board-next{padding:14px 12px}}
-.rail-b{opacity:.9}
-@media (prefers-reduced-motion:reduce){.big,.board-t tbody tr{animation:none}}
-.story{background:#1F2440;color:#FFF9EF}
-.story .eyebrow{color:#FFD23F}
-.story-copy p:not(.eyebrow){color:#D9DCEB}
-.story-map{background:#0E1122;border:3px solid #3A3F5C;box-shadow:none}
-.story-cap{color:#FFD23F}
-.stops::before{background:#3A3F5C}
-.stops i{background:#0E1122}
-.stops i.here{border-color:#FF7A6E}
-.rt-m{--c:#A9C4FF}.rt-r{--c:#FFB3CB}.rt-e{--c:#8FE0B4}.rt-d{--c:#8FDDE4}
-''',
-    'C': STORY_CSS + '''
-.hC{position:relative;overflow:hidden;padding:56px 0 72px;background:linear-gradient(var(--band),var(--paper) 85%)}
-.hC-track{position:absolute;left:-4%;top:8%;width:calc(104% + 30vw);height:104%;pointer-events:none;overflow:visible}
-.hC-art>.tab,.hC-art>.phone{z-index:1}.hC-art>.tab{position:relative}
-.hC-track .ties{fill:none;stroke:var(--tie);stroke-width:16;stroke-dasharray:3 12;vector-effect:non-scaling-stroke}
-.hC-track .rl{fill:none;stroke:var(--brand);stroke-width:2.5;vector-effect:non-scaling-stroke}
-.hC-in{position:relative;display:grid;gap:40px;align-items:center}
-@media (min-width:960px){.hC-in{grid-template-columns:.92fr 1.08fr;gap:48px}}
-.hC h1{max-width:12em}
-.hC .pills li{border-color:var(--line)}
-.hC-art{position:relative;padding:0 10% 14% 0}
-.phone{position:absolute;right:0;bottom:0;width:27%;background:var(--bezel);padding:clamp(5px,.7vw,8px);border-radius:clamp(16px,2vw,28px);box-shadow:var(--shadow)}
-.phone img{display:block;width:100%;border-radius:clamp(12px,1.5vw,21px)}
-.story{position:relative}
-.story-in{position:relative}
-''',
-}
-
+'''
 
 CSS = r'''/* The marketing site (tools/site.py writes this file). Colours are the app's design tokens (src/css/00-tokens.css), with a dark
    theme; the accents are the logo's (owner 2026-12-08): crimson engine (--brand), brass (--gold) and navy (--ink). Text is at least
@@ -1266,7 +1136,7 @@ CSS = r'''/* The marketing site (tools/site.py writes this file). Colours are th
 --math:#A9C4FF;--read:#FFB3CB;--es:#8FE0B4;--disc:#8FDDE4;--bt:#CDB6FF;
 --math-t:#20305C;--read-t:#4A2034;--es-t:#1C3E2E;--disc-t:#163F44;--bt-t:#30245A;
 --bezel:#0B0D1A;--shadow:0 10px 30px rgba(0,0,0,.45)}
-.word .w1{fill:#F4F5FB}.word .w2{fill:#A9BBFF}}
+.word .w1{fill:#F4F5FB}.word .w2{fill:#FF7A6E}}
 *{box-sizing:border-box}
 html{background:var(--paper);-webkit-text-size-adjust:100%;scroll-padding-top:88px}
 body{margin:0;color:var(--ink);background:var(--paper);font:18px/1.55 var(--font);overflow-wrap:break-word}
@@ -1282,8 +1152,8 @@ p{margin:0 0 14px}
 .narrow{max-width:820px}
 .skip{position:absolute;left:12px;top:-60px;z-index:9;background:var(--surface);color:var(--ink);padding:10px 14px;border-radius:10px}
 .skip:focus{top:12px}
-.word .w1{fill:#1F2440}.word .w2{fill:#3B5BDB}
-@media (prefers-color-scheme:dark){.word .w1{fill:#F4F5FB}.word .w2{fill:#A9BBFF}}
+.word .w1{fill:#1F2440}.word .w2{fill:#C93030}
+@media (prefers-color-scheme:dark){.word .w1{fill:#F4F5FB}.word .w2{fill:#FF7A6E}}
 .i{width:24px;height:24px;flex:none}
 /* header */
 .top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
@@ -1408,10 +1278,6 @@ def images():
         im = Image.open(os.path.join(RAW, n + '.png')).convert('RGB')
         for w in (1280, 640):
             im.resize((w, w * 10 // 16), Image.LANCZOS).save(os.path.join(d, f'{n}-{w}.webp'), 'WEBP', quality=78, method=6)
-    for n in ('why',):  # phone screens (390x844), for the phone frame of home-page direction C
-        im = Image.open(os.path.join(RAW, 'phone-' + n + '.png')).convert('RGB')
-        for w in (780, 390):
-            im.resize((w, w * 844 // 390), Image.LANCZOS).save(os.path.join(d, f'phone-{n}-{w}.webp'), 'WEBP', quality=78, method=6)
     for k in ('dragon', 'dino', 'bird', 'ocean'):
         shutil.copyfile(os.path.join(RAW, 'pet-' + k + '.svg'), os.path.join(d, 'pet-' + k + '.svg'))
     og = os.path.join(RAW, 'og.png')
@@ -1431,12 +1297,7 @@ def build():
         with open(os.path.join(OUT, 'img', n + '.svg'), 'w', encoding='utf-8') as f:
             f.write(fn())
     write('site.css', CSS)
-    write('landing.html', home(SITE['DESIGN'], 'landing.html'))
-    for d in 'ABC':  # the three directions, as previews for the owner (noindex, not in the sitemap)
-        write('landing-' + d.lower() + '.html', home(d, 'landing-' + d.lower() + '.html'))
-    # owner 2026-12-08: a preview of the wordmark with "stop" in the brand's crimson instead of blue (not chosen yet: the logo stays)
-    write('landing-wordmark-red.html', home(SITE['DESIGN'], 'landing-wordmark-red.html',
-                                            '.word .w2{fill:#C93030}@media (prefers-color-scheme:dark){.word .w2{fill:#FF7A6E}}'))
+    write('landing.html', home())
     write('learn.html', learn())
     write('parents.html', parents())
     write('games.html', games())
