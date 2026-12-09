@@ -101,6 +101,13 @@ const SCREENS = [
     await p.waitForSelector('#btns', { state: 'visible', timeout: 8000 });
     await p.waitForTimeout(5000);
   }],
+  // site-hero2 option E (owner 2026-12-09: "it looks like it's an app for first graders"): lessons across the grades and subjects for the
+  // hero's grid of tiles (Ava's grade changes per shot)
+  ['g-pk-math', -1, async p => { await p.evaluate(() => start('math', NODES.math.findIndex(n => n.t == 'Count to 5'))); await p.waitForTimeout(1200); }],
+  ['g-3-read', 3, async p => { await p.evaluate(() => partLoad('comp')); await p.evaluate(() => start('read', NODES.read.findIndex(n => n.t == 'Read a Story'))); await p.waitForTimeout(1200); }],
+  ['g-5-sci', 5, async p => { await p.evaluate(() => start('disc', NODES.disc.findIndex(n => n.t == 'Earth & Space'))); await p.waitForTimeout(1200); }],
+  ['g-es', 2, async p => { await p.evaluate(() => start('es', NODES.es.findIndex(n => n.t == 'Animals'))); await p.waitForTimeout(1200); }],
+  ['g-6-math', 6, async p => { await p.evaluate(() => start('math', NODES.math.findIndex(n => n.t == 'Integers on a Line'))); await p.waitForTimeout(1200); }],
   ['pet', 1, async p => { await p.evaluate(() => { S.care = { food: 70, clean: 80, fun: 75, t: Date.now(), gift: '' }; care(); }); }],
   // owner 2026-12-09 ("pick a different app screenshot, the one you have is pretty bland"): more candidates for the home page's hero
   ['garden', 3, async p => { await p.evaluate(() => partLoad('petage')); await p.waitForFunction(() => typeof gdOpen == 'function', null, { timeout: 20000 }); await p.evaluate(() => gdOpen('home')); await p.waitForTimeout(1500); }],
