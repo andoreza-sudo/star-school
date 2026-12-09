@@ -29667,7 +29667,7 @@ run('APPGAPS: K picture words two to a row, no Play again on a locked stop, hint
   const sz=s=>{const f=path.join(ROOT,s+'.'+BUILD_VER+'.js');return fs.existsSync(f)?fs.statSync(f).size:0},hs=sz('hints'),cs=sz('comp'),g2=sz('gen2');
   if(!hs||hs>=PART_WARN||cs>=PART_WARN)p.push('hints '+hs+' and comp '+cs+' bytes should be under the '+PART_WARN+' part warning (rebuild?)');
   const ih=fs.existsSync(path.join(ROOT,'index.html'))?fs.statSync(path.join(ROOT,'index.html')).size:0;
-  if(ih>976519||g2>395714)p.push('start-up grew: index.html '+ih+' (v227 976,519), gen2 '+g2+' (v227 395,714)');
+  if(ih+g2>976519+395714)p.push('start-up grew: index.html '+ih+' + gen2 '+g2+' = '+(ih+g2)+' (v227 976,519 + 395,714 = 1,372,233)'); // owner decision 2026-12-09: the two start-up files are compared together, since FLAKY's two app bug fixes add bytes to index.html while APPGAPS saves them in gen2
   return{problems:[...new Set(p)].slice(0,40),note:o.note+'; hints '+hs+', comp '+cs+', index.html '+ih+', gen2 '+g2+' bytes'};
 });
 
