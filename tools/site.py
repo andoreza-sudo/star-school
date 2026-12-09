@@ -328,8 +328,9 @@ FAQ = [
 import math as _m
 
 JW, JH = 1440, 830
-_F, _H, _CX, _CY = 900.0, 1.6, 570.0, 600.0   # focal length (px), eye height (m), vanishing point
-_XC = 10.3                                      # the track's centre line, right of the eye (the train passes right of the tablet)
+_SHIFT = 420.0                                  # owner 2026-12-09: the whole picture moved right, so the train runs in below the tablet
+_F, _H, _CX, _CY = 900.0, 1.6, 570.0 + _SHIFT, 600.0   # focal length (px), eye height (m), vanishing point
+_XC = 5.0                                       # the track's centre line, right of the eye
 INK, RED, RED2, GOLD, YEL, STEEL, NAVY = '#1F2440', '#C93030', '#8F1D27', '#F5A800', '#FFD23F', '#B4BBD0', '#3A3F5C'
 
 
@@ -405,7 +406,7 @@ def journey_scene():
     defs = ('<linearGradient id="sk" x1="0" y1="0" x2="0" y2="600" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#11142A"/>'
             '<stop offset=".38" stop-color="#1D2142"/><stop offset=".66" stop-color="#2B3F8C"/><stop offset=".84" stop-color="#A65C68"/>'
             '<stop offset=".94" stop-color="#F28C58"/><stop offset="1" stop-color="#FFC98A"/></linearGradient>'
-            '<radialGradient id="sun" cx="570" cy="600" r="420" gradientTransform="matrix(1 0 0 .42 0 348)" gradientUnits="userSpaceOnUse">'
+            '<radialGradient id="sun" cx="' + _n(_CX) + '" cy="600" r="420" gradientTransform="matrix(1 0 0 .42 0 348)" gradientUnits="userSpaceOnUse">'
             '<stop offset="0" stop-color="#FFF4DC"/><stop offset=".18" stop-color="#FFD9A0" stop-opacity=".85"/><stop offset="1" stop-color="#FF9A5C" stop-opacity="0"/></radialGradient>'
             '<linearGradient id="gr" x1="0" y1="600" x2="0" y2="830" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C98458"/>'
             '<stop offset=".25" stop-color="#8A5548"/><stop offset="1" stop-color="#3A2533"/></linearGradient>'
@@ -416,12 +417,15 @@ def journey_scene():
     for x, y, r in ((90, 60, 1.6), (240, 140, 1.2), (380, 40, 1.8), (610, 90, 1.3), (760, 30, 1.6), (980, 70, 1.2), (1180, 40, 1.8),
                     (1330, 120, 1.3), (1400, 30, 1.2), (60, 250, 1.1), (300, 300, 1.2), (690, 230, 1.0), (1250, 260, 1.1)):
         s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFF3D6" opacity=".8"/>')
-    s.append('<ellipse cx="570" cy="600" rx="820" ry="260" fill="url(#sun)"/>')
-    s.append('<circle cx="570" cy="600" r="38" fill="#FFF6E0"/>')
-    # far hills, two layers
-    s.append('<path d="M0 600V560C80 540 150 548 230 566C300 552 360 560 420 590H520C600 570 700 540 800 552C900 562 980 530 1090 540'
+    s.append(f'<ellipse cx="{_n(_CX)}" cy="600" rx="820" ry="260" fill="url(#sun)"/>')
+    s.append(f'<circle cx="{_n(_CX)}" cy="600" r="38" fill="#FFF6E0"/>')
+    # far hills, two layers, moved with the picture; a mirror image fills in on the left
+    hills = []
+    hills.append('<path d="M0 600V560C80 540 150 548 230 566C300 552 360 560 420 590H520C600 570 700 540 800 552C900 562 980 530 1090 540'
              'C1200 548 1300 520 1440 536V600Z" fill="#6A4A6E" opacity=".8"/>')
-    s.append('<path d="M0 600V582C120 570 220 580 330 596H600C720 584 860 570 1000 580C1150 590 1300 574 1440 580V600Z" fill="#4C3A5E"/>')
+    hills.append('<path d="M0 600V582C120 570 220 580 330 596H600C720 584 860 570 1000 580C1150 590 1300 574 1440 580V600Z" fill="#4C3A5E"/>')
+    h = ''.join(hills)
+    s.append(f'<g transform="translate({_n(_SHIFT)} 0)">{h}</g><g transform="translate({_n(_SHIFT)} 0) scale(-1 1)">{h}</g>')
     s.append(f'<rect y="600" width="{JW}" height="{JH - 600}" fill="url(#gr)"/>')
     # a light path from the sun along the track's bed
     s.append(_quad_ground(_XC - 2.4, _XC + 2.4, 3.2, 900, 'fill="url(#bd)"'))
@@ -449,14 +453,22 @@ def journey_scene():
 CARS = [('#2D6BE4', '#1F4FB8', '1+2'), ('#CD3168', '#A61E4D', 'abc'), ('#17804F', '#0F5F3A', '¡Hola!'), ('#0E7C86', '#0A5A62', '')]
 
 
-TRAIN_DZ = 7.5  # owner 2026-12-09: smaller and wholly inside the hero ("I don't want it to blast off the screen")
+TRAIN_DZ = 1.8
+# owner 2026-12-09: the same train, smaller and wholly inside the hero ("I don't want it to blast off the screen"): the train and
+# steam layers are the 2026-12-08 drawing shrunk uniformly about the vanishing point. That keeps every proportion, and because a
+# shrink about the vanishing point maps the ground onto itself, the train still stands on the same track, just further off.
+TRAIN_S = .45
+
+
+def _shrink(body):
+    return f'<g transform="translate({_n(_CX * (1 - TRAIN_S))} {_n(_CY * (1 - TRAIN_S))}) scale({TRAIN_S})">{body}</g>'
 
 
 def journey_train():
     _DZ[0] = TRAIN_DZ
     defs = ('<radialGradient id="glow"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".25" stop-color="#FFF3A3" stop-opacity=".9"/>'
             '<stop offset=".6" stop-color="#FFD23F" stop-opacity=".25"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></radialGradient>'
-            '<linearGradient id="beam" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFF3A3" stop-opacity=".3"/>'
+            '<linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF3A3" stop-opacity=".3"/>'
             '<stop offset="1" stop-color="#FFF3A3" stop-opacity="0"/></linearGradient>'
             '<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>'
             '<filter id="dust" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>')
@@ -567,7 +579,7 @@ def journey_train():
         s.append(f'<path d="M{_n(top[0])} {_n(top[1])}L{_n(bot[0])} {_n(bot[1])}" stroke="{INK}" stroke-width="3"/>')
     # the headlamp on top, its light thrown toward you
     lx, ly = _p(_XC, 3.18, 6.35)
-    s.append(_path([_p(_XC - .3, 3.18, 6.35), _p(_XC + .3, 3.4, 6.35), _p(_XC + 1.0, 3.8, 4.6), _p(_XC + .5, 2.8, 4.6)], 'fill="url(#beam)"'))
+    s.append(_path([_p(_XC - .3, 3.18, 6.35), _p(_XC + .3, 3.4, 6.35), _p(_XC + 1.5, 4.0, 3.8), _p(_XC + .7, 2.7, 3.8)], 'fill="url(#beam)"'))
     s.append(_rect_front(_XC - .36, _XC + .36, 2.86, 3.5, 6.4, f'fill="{NAVY}" {st} stroke-width="3"', rx=.12))
     s.append(_circ_front(_XC, 3.18, 6.35, .27, f'fill="{GOLD}" {st} stroke-width="3"'))
     s.append(_circ_front(_XC, 3.18, 6.34, .2, 'fill="#FFF3A3"'))
@@ -579,7 +591,7 @@ def journey_train():
     for X, Y, z0, z1 in ((_XC - 2.3, 1.6, 6.4, 13), (_XC - 2.7, 2.6, 6.0, 11), (_XC - 2.1, 3.5, 7.2, 15), (_XC - 3.0, .9, 5.8, 10), (_XC + 2.2, 3.0, 5.6, 9)):
         s.append(_path([_p(X, Y - .03, z0), _p(X, Y + .03, z0), _p(X, Y, z1)], 'fill="#FFF9EF" opacity=".55"'))
     _DZ[0] = 0.0
-    return _svg(''.join(s), defs)
+    return _svg(_shrink(''.join(s)), defs)
 
 
 def journey_steam():
@@ -587,11 +599,11 @@ def journey_steam():
     _DZ[0] = TRAIN_DZ
     s = []
     pts = []
-    for i in range(8):  # a curling column: it rises, swings out and back, and grows as it streams behind the train
-        X = _XC + .4 * _m.sin(i * .8) + .08 * i
-        Y = 4.05 + .34 * i
-        Z = 7.0 + .7 * i
-        r = .3 + .1 * i
+    for i in range(12):  # a curling column: it rises, swings out and back, and grows as it streams behind the train
+        X = _XC + .55 * _m.sin(i * .75) + .1 * i
+        Y = 4.1 + .5 * i
+        Z = 7.0 + .8 * i
+        r = .38 + .16 * i
         pts.append((X, Y, Z, r))
         for j, (dx, dy, f) in enumerate(((.7, .2, .55), (-.6, .45, .5))):
             if i > 2 and (i + j) % 2:
@@ -602,7 +614,7 @@ def journey_steam():
     for X, Y, Z, r in pts:
         s.append(_circ_front(X - r * .06, Y + r * .06, Z, r * .86, 'fill="#FFFFFF"'))
     _DZ[0] = 0.0
-    return _svg(f'<g opacity=".96">{"".join(s)}</g>')
+    return _svg(_shrink(f'<g opacity=".96">{"".join(s)}</g>'))
 
 
 # ---------------------------------------------------------------- the home page's hero
@@ -1081,9 +1093,9 @@ HOME_CSS = STORY_CSS + '''
 .hA-app{order:2;position:relative;z-index:2;width:min(560px,calc(100% - 32px));margin:32px auto 0}
 .hA-app .tab{box-shadow:0 18px 40px rgba(0,0,0,.45)}
 /* narrower windows (words, then the tablet, then the train): a window on the picture around the train and its cars, edges faded */
-.hA-art{order:3;position:relative;overflow:hidden;width:min(640px,100%);margin:0 auto;aspect-ratio:640/563;
+.hA-art{order:3;position:relative;overflow:hidden;width:min(640px,100%);margin:0 auto;aspect-ratio:480/390;
 -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.hA-l{position:absolute;left:-125%;bottom:-19.5%;width:225%;height:auto;max-width:none}
+.hA-l{position:absolute;left:-200%;bottom:-28.2%;width:300%;height:auto;max-width:none}
 .hA .eyebrow{color:#FFD23F}
 .hA h1{color:#FFF9EF;max-width:13em}
 .hA .lead{color:#E4E7F5;max-width:36em}
@@ -1100,14 +1112,14 @@ HOME_CSS = STORY_CSS + '''
 .hA-art{position:absolute;inset:0;width:auto;margin:0;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}
 .hA-l{inset:0;left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:60% 100%}
 .hA-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,20,42,.9),rgba(17,20,42,.88) calc(50% - 30px),rgba(17,20,42,.4) calc(50% + 20px),rgba(17,20,42,0) calc(50% + 120px))}
-.hA-app{position:absolute;left:calc(50% - 10px);top:9%;width:28%;margin:0}
+.hA-app{position:absolute;left:calc(50% - 10px);top:8%;width:24%;margin:0}
 .hA-copy{align-items:flex-start;text-align:left;padding-top:52px}
 .hA .hA-copy>*{max-width:540px}
 .hA h1{font-size:52px}
 .hA .cta,.hA .soon{justify-content:flex-start}}
-.hA-train{transform-origin:40% 72%;animation:approach 2.2s cubic-bezier(.15,.75,.25,1) both}
+.hA-train{transform-origin:68.75% 72.3%;animation:approach 2.2s cubic-bezier(.15,.75,.25,1) both}
 @keyframes approach{from{transform:scale(.84);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
-.hA-steam{transform-origin:60% 40%;animation:drift 3s ease-out .3s both}
+.hA-steam{transform-origin:80% 60%;animation:drift 3s ease-out .3s both}
 @keyframes drift{from{transform:translate(4%,5%) scale(.8);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.hA-train,.hA-steam{animation:none}}
 .hA-platform{background:#1F2440;border-top:5px solid #F5A800;padding:12px 0}
