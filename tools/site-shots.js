@@ -94,7 +94,13 @@ const SCREENS = [
   }],
   ['hill', 1, async p => { await p.evaluate(() => { gtime(); gameRoom(); }); await p.waitForTimeout(500); await p.evaluate(() => hcStart('meadow')); await p.waitForTimeout(2500); }],
   ['pet', 1, async p => { await p.evaluate(() => { S.care = { food: 70, clean: 80, fun: 75, t: Date.now(), gift: '' }; care(); }); }],
+  // owner 2026-12-09 ("pick a different app screenshot, the one you have is pretty bland"): more candidates for the home page's hero
+  ['garden', 3, async p => { await p.evaluate(() => partLoad('petage')); await p.waitForFunction(() => typeof gdOpen == 'function', null, { timeout: 20000 }); await p.evaluate(() => gdOpen('home')); await p.waitForTimeout(1500); }],
+  ['graph3', 3, async p => { await p.evaluate(() => start('math', NODES.math.findIndex(n => n.t == 'Bar Graphs'))); await p.waitForTimeout(1200); }],
+  ['groups3', 3, async p => { await p.evaluate(() => start('math', NODES.math.findIndex(n => n.t == 'Equal Groups'))); await p.waitForTimeout(1200); }],
 ];
+
+const PHONE = []; // the home page no longer shows a phone (owner 2026-12-09: the tablet is the hero's picture)
 
 // the app's own pets (petSVG, 17-pets-svg.js) as standalone SVG files: every var(--...) colour resolved to its value, no classes,
 // no animation. tools/site.py inlines them into the pages.
@@ -146,7 +152,7 @@ async function og(browser) {
 @font-face{font-family:A;font-weight:400;src:url(${f('tools/fonts/andika-latin-400-normal.woff2')})}
 body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:A;color:#1F2440;background:linear-gradient(#FFE3B3,#FFF9EF 70%);position:relative}
 .l{position:absolute;left:64px;top:64px;width:470px}
-.b{display:flex;align-items:center;gap:14px;font-size:40px;font-weight:700}.b svg{width:64px;height:64px}.b span{color:#3B5BDB}
+.b{display:flex;align-items:center;gap:14px;font-size:40px;font-weight:700}.b svg{width:64px;height:64px}.b span{color:#C93030}
 h1{font-size:54px;line-height:1.08;margin:44px 0 20px}p{font-size:27px;line-height:1.35;margin:0;color:#3D4263}
 .t{position:absolute;left:580px;top:92px;width:620px;background:#1F2440;padding:16px;border-radius:30px 0 0 30px}
 .t img{display:block;width:740px;border-radius:14px 0 0 14px}
@@ -171,9 +177,11 @@ async function run() {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const W = +(process.env.SITE_W || 1280), H = +(process.env.SITE_H || 800);
-  for (const [name, grade, fn] of SCREENS) {
-    if (names.length && !names.includes(name)) continue;
-    const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
+  // the tablet screens (1280x800), then a few on a phone (390x844, saved as phone-<name>.png) for the home page's phone frame
+  const jobs = SCREENS.map(s => [s, s[0], W, H]).concat(SCREENS.filter(s => PHONE.includes(s[0])).map(s => [s, 'phone-' + s[0], 390, 844]));
+  for (const [[name, grade, fn], file0, vw, vh] of jobs) {
+    if (names.length && !names.includes(name) && !names.includes(file0)) continue;
+    const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 2 });
     const errors = [];
     await ctx.route(/^(https?|wss?|ftp):/, r => r.abort());
     await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} }, [SAVE_KEY, JSON.stringify(seed(grade))]);
@@ -187,7 +195,7 @@ async function run() {
     await lived(p);
     await fn(p);
     await settle(p);
-    const file = path.join(OUT, name + '.png');
+    const file = path.join(OUT, file0 + '.png');
     await p.screenshot({ path: file });
     console.log(file, errors.length ? 'ERRORS ' + errors.join('; ') : '');
     await ctx.close();

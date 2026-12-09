@@ -26613,7 +26613,8 @@ run('logo BRAND: UI.logo on Home, setup, About and the Try again screen; one acc
   if(/<script(?! type="application\/ld\+json">)|\son\w+\s*=|javascript:|url\(|@import/i.test(ld))p.push('site/landing.html is not static');
   if(!/<header class="top">\n<div class="wrap top-in">\n<a class="logo" href="landing\.html" aria-label="Whistlestop home"><svg class="mk" viewBox="0 0 32 32"[^>]*aria-hidden="true">[\s\S]*?<\/svg><svg class="word" viewBox="[^"]+" width="\d+" height="\d+" role="img" aria-label="Whistlestop">/.test(ld))p.push('site/landing.html does not start with the icon and the wordmark');
   const scss=fs.readFileSync(path.join(ROOT,'site','site.css'),'utf8');
-  if(!scss.includes('.word .w1{fill:#1F2440}.word .w2{fill:#3B5BDB}')||!ld.includes('fill="#FFC93C"'))p.push('site/landing.html: the wordmark is not --ink / --brand with the star');
+  // owner decision 2026-12-09: wordmark red ("stop" in --brand)
+  if(!scss.includes('.word .w1{fill:#1F2440}.word .w2{fill:#C93030}')||!ld.includes('fill="#FFC93C"'))p.push('site/landing.html: the wordmark is not --ink / --brand with the star');
   return{problems:p,note:'UI.logo '+Buffer.byteLength(lg)+' bytes'};
 });
 
