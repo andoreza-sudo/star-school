@@ -35,7 +35,7 @@ SITE = {
     # site-hero2 (owner 2026-12-09: "Shouldn't promote games to the parents ... say you both learn from this and play a game"): which
     # home-page hero to build. 'A' is the live one (the Game Room tablet); 'B', 'C' and 'D' are the three options for the owner to pick
     # from, and 'E' the owner's pick D with a grid of lessons across the grades (env SITE_HERO overrides, for previews). Nothing changes until the owner picks one.
-    'HERO': 'A',
+    'HERO': 'E',
     # the contact address (also the "Notify me" address)
     'EMAIL': 'hello@whistlestoplearning.com',
     # the site's own address (canonical links, Open Graph, sitemap)
@@ -777,8 +777,8 @@ def hero_e():
     pic = ('<div class="hE-pic">'
            f'<div class="hE-learn"><p class="lab"><span class="n">1</span>Learn<span class="hE-gr">{E_GRADES}</span></p>'
            f'<ul class="hE-grid" aria-label="Lessons from {E_GRADES}">{tiles}</ul></div>'
-           f'<div class="hE-earn">{_lab(2, "Earn game time")}{_img("earncard", 980, 530, EARN_ALT, "(min-width: 1200px) 330px, 48vw", "", (980, 490))}</div>'
-           f'<div class="hE-play">{_lab(3, "Play")}<div class="tab">{_img("hill", 1280, 800, HILL_ALT, "(min-width: 1200px) 260px, 40vw", LZ, (640, 1280))}</div></div>'
+           f'<div class="hE-earn">{_lab(2, "Earn game time")}{_img("earncard", 980, 530, EARN_ALT, "(min-width: 1200px) 300px, 48vw", "", (980, 490))}</div>'
+           f'<div class="hE-play">{_lab(3, "Play")}<div class="tab">{_img("hill", 1280, 800, HILL_ALT, "(min-width: 1200px) 150px, 40vw", LZ, (640, 1280))}</div></div>'
            '</div>')
     return _hero_wrap('E', pic)
 
@@ -1347,8 +1347,10 @@ HERO_CSS = {'B': _LAB + '''
 @media (max-width:560px){.hE .lab{font-size:16px;gap:6px}.hE .lab .n{width:24px;height:24px}}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}}
 @media (min-width:1200px) and (min-height:760px){
-.hE .hA-app{top:16px;width:min(calc(50% - 20px),760px);z-index:3}
-.hE-pic{grid-template-columns:1.25fr 1fr;gap:14px 18px}
+.hE .hA-app{top:10px;width:min(calc(50% - 20px),640px);z-index:3}
+.hE-pic{grid-template-columns:minmax(0,300px) minmax(0,150px);justify-content:start;gap:12px 18px}
+/* owner 2026-12-09: the Play picture small, so the whole train (steam and stack) shows below it */
+.hE-play .lab{margin-bottom:4px}
 .hE-grid{grid-template-columns:repeat(3,1fr);gap:10px 12px}
 .hE-grid li .tile{transform-origin:50% 0}
 .hE-grid li:nth-child(1) .tile{transform-origin:0 0}.hE-grid li:nth-child(3) .tile{transform-origin:100% 0}
