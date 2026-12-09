@@ -65,7 +65,9 @@ prefer one project, test the host rule on a preview deployment first; we have no
    **The day the Play listing is public**: in `tools/site.py` set `'PRE_LAUNCH': False` (every "Coming soon to Google Play / Notify
    me" becomes "Get it on Google Play", and the structured data gets its free-download offer), optionally save Google's official
    badge as `site/img/google-play-badge.png` (from Google's badge page; then the badge replaces the text button), run
-   `python3 tools/build.py`, commit and push. When the launch price ends, change `PRICE` / `PRICE_NOTE`. When the web version is
+   `python3 tools/build.py`, commit and push. The launch price ends by itself: a build on or after `LAUNCH_END` (2027-02-01)
+   shows `PRICE_REGULAR` (no amount while it is '') and no launch line, so on 2027-02-01 run `python3 tools/build.py`, commit and
+   push (the WEBSITE test fails from that day until then). Set `PRICE_REGULAR` once the regular price is decided. When the web version is
    locked to the free sample, set `'TRY_WEB': True` for a "Try a free sample in your browser" link.
 3. In this project's **Domains**, add **`whistlestoplearning.com`** and **`www.whistlestoplearning.com`**, and set `www` to
    **redirect** to `whistlestoplearning.com` (Vercel offers this when you add `www`). Vercel shows the records for the bare domain

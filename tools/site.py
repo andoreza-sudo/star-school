@@ -16,14 +16,26 @@ SITE = {
     'PRE_LAUNCH': True,
     # where "Get it on Google Play" goes (the Play listing; PLAY.PKG in src/js/03-play.js is the package name)
     'BUY_URL': 'https://play.google.com/store/apps/details?id=com.whistlestoplearning.app',
-    # the price shown on the site ('' shows no amount, only "one-time purchase"). Google Play shows the real price in each country.
-    'PRICE': '$9.99',
-    # a short line under the price ('' for none). Remove it (and change PRICE if it changes) when the launch price ends.
-    'PRICE_NOTE': 'Launch price until January 31, 2027.',
+    # The price shown on the site ('' shows no amount, only "one-time purchase"). Google Play shows the real price in each country.
+    # The launch price ends by itself: a build before LAUNCH_END shows PRICE with PRICE_NOTE under it; a build on or after LAUNCH_END
+    # shows PRICE_REGULAR and no note (the same day as PLAY.LAUNCH_END in src/js/03-play.js). The site is static, so it changes only
+    # when it is rebuilt and pushed: on 2027-02-01 run python3 tools/build.py, commit and push.
+    'PRICE': '$9.99',                                       # the launch price
+    'PRICE_NOTE': 'Launch price until January 31, 2027.',   # the line under the launch price ('' for none)
+    'LAUNCH_END': '2027-02-01',                             # the first day of the regular price (YYYY-MM-DD)
+    # TODO(owner): the regular price from 2027-02-01, e.g. '$14.99'. While it is '' the site shows no amount from that day on
+    # ("One-time purchase. No subscription."), so it never shows a price that is not the real one.
+    'PRICE_REGULAR': '',
+    # the day the site is built for: '' is the real date; 'YYYY-MM-DD' builds it as on that day (tests; env SITE_TODAY overrides both)
+    'TODAY': '',
     # owner decision 2026-12-08: a quieter second link "Try a free sample in your browser". Turn on (True) only once the web version
     # at app.whistlestoplearning.com is locked to the same free sample as the Play app.
     'TRY_WEB': False,
     'TRY_URL': 'https://app.whistlestoplearning.com/',
+    # site-hero2 (owner 2026-12-09: "Shouldn't promote games to the parents ... say you both learn from this and play a game"): which
+    # home-page hero to build. 'A' is the live one (the Game Room tablet); 'B', 'C' and 'D' are the three options for the owner to pick
+    # from (env SITE_HERO overrides, for previews). Nothing changes until the owner picks one.
+    'HERO': 'A',
     # the contact address (also the "Notify me" address)
     'EMAIL': 'hello@whistlestoplearning.com',
     # the site's own address (canonical links, Open Graph, sitemap)
@@ -34,6 +46,7 @@ SITE = {
 # the build then shows it instead of the text button (with Google's trademark line in the footer). Without the file: a text button.
 # ===================================================================================================
 
+import datetime
 import html
 import json
 import os
@@ -202,8 +215,19 @@ def nav_cta():
     return f'<a class="btn btn-sm" href="{e(SITE["BUY_URL"])}">Get it on Google Play</a>'
 
 
+def today():
+    return os.environ.get('SITE_TODAY') or SITE['TODAY'] or datetime.date.today().isoformat()
+
+
+def price_now():
+    """(price, note) for the build date: the launch price and its note before LAUNCH_END, then the regular price and no note."""
+    if today() < SITE['LAUNCH_END']:
+        return SITE['PRICE'], SITE['PRICE_NOTE']
+    return SITE['PRICE_REGULAR'], ''
+
+
 def price_line():
-    p = SITE['PRICE']
+    p = price_now()[0]
     return (f'One-time purchase of {e(p)}. No subscription.' if p else 'One-time purchase. No subscription.')
 
 
@@ -238,7 +262,7 @@ def page(fn, title, desc, body, cur=None, ld=None, style=''):
 <meta property="og:image" content="{SITE['BASE']}og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Whistlestop app on a tablet: a math map with lessons and stops">
+<meta property="og:image:alt" content="Whistlestop: your child learns first, then they play. The Game Room on a tablet above a red steam train at sunset">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -299,7 +323,7 @@ FAQ = [
     ('Is there an iPhone or iPad version?',
      f'Not yet. An iPhone and iPad version is planned, but we can\'t promise a date. <a href="{e(NOTIFY_IOS)}">Notify me when it\'s ready</a>.'),
     ('Is it a subscription?',
-     f'No. You can try it for free, and one purchase unlocks everything for good. {e(price_line()) if SITE["PRICE"] else ""}'.strip()),
+     f'No. You can try it for free, and one purchase unlocks everything for good. {e(price_line()) if price_now()[0] else ""}'.strip()),
     ('What is in the free sample?',
      'The first 5 stops of each subject (math, reading, Spanish and Discover) at your child\'s grade, with their lessons, plus every game, the pet and the report card, for one child.'),
     ('How many children can use it?',
@@ -663,6 +687,77 @@ def hero():
 </section>'''
 
 
+# ---------------------------------------------------------------- site-hero2: three options for the owner (SITE HERO, env SITE_HERO)
+# The brief (owner 2026-12-09): parents come first, so the learning screen leads and the game is second; one glance says the child
+# learns and that learning earns the game time. Every picture is a real app screen (tools/site-shots.js: why, earn, games, hill,
+# phone-games); the words are the approved ones (the hero's headline and lines, the "How it works" labels Learn / Earn game time /
+# Play, and "learning earns playing" from its line). The approved train and sunset stay (a-scene, a-train, a-steam).
+def hero_kind():
+    return (os.environ.get('SITE_HERO') or SITE['HERO']).upper()
+
+
+WHY_ALT = 'A wrong answer to 8 minus 2: the hint says look at the sign, it says take away, and shows 8 blocks with 2 crossed out'
+EARN_ALT = 'The end of a learning round: 10 out of 10, three stars, and plus 4 and a half minutes of game time'
+HILL_ALT = 'Hill Climb: the pet drives a red 4x4 truck over green hills'
+TRAIN_ALT = ('The red Whistlestop engine coming down the track toward you into the sunset, its headlamp glowing and steam streaming '
+             'back, pulling cars for Math, Reading, Spanish and Discover')
+
+
+def _hero_wrap(kind, pic):
+    st = ''.join(f'<li>{g}</li>' for g in STATIONS)
+    return (f'<section class="hero hA h{kind}">\n<div class="hA-stage">\n<div class="hA-app">{pic}</div>\n<div class="hA-art">\n'
+            '<img class="hA-l" src="img/a-scene.svg" width="1440" height="830" alt="" decoding="async">\n'
+            f'<img class="hA-l hA-train" src="img/a-train.svg" width="1440" height="830" alt="{TRAIN_ALT}" decoding="async">\n'
+            '<img class="hA-l hA-steam" src="img/a-steam.svg" width="1440" height="830" alt="" decoding="async">\n</div>\n'
+            f'<div class="wrap hA-copy">\n{copy_block()}\n</div>\n</div>\n'
+            f'<div class="hA-platform"><div class="wrap"><ol class="stations" aria-label="The stations along the line are the grades, Pre-K to 6th">{st}</ol></div></div>\n'
+            f'<div class="wrap hA-foot">{pills()}</div>\n</section>')
+
+
+def _lab(n, t):
+    return f'<p class="lab"><span class="n">{n}</span>{t}</p>'
+
+
+def _img(n, w, h, alt, sizes, ld, ws):
+    return (f'<img src="img/{n}-{ws[0]}.webp" srcset="img/{n}-{ws[1]}.webp {ws[1]}w, img/{n}-{ws[0]}.webp {ws[0]}w" sizes="{sizes}" '
+            f'width="{w}" height="{h}" alt="{e(alt)}" decoding="async"{ld}>')
+
+
+HI, LZ = ' fetchpriority="high"', ' loading="lazy"'
+
+
+def hero_b():
+    """B: Learn, Earn, Play as three cars on the rail, pulled by the Whistlestop engine (the site's own side-view train art)."""
+    SZ = '(min-width: 1200px) 330px, (min-width: 640px) 30vw, 92vw'
+    cars = [('why', WHY_ALT, 'Learn', HI), ('earncard', EARN_ALT, 'Earn game time', HI), ('games', GAMES_ALT, 'Play', LZ)]
+    lis = ''.join(f'<li class="car">{_lab(i + 1, t)}<div class="tab">'
+                  f'{_img(n, *((980, 530, a, SZ, ld, (980, 490)) if n == "earncard" else (1280, 800, a, SZ, ld, (1280, 640))))}</div></li>'
+                  for i, (n, a, t, ld) in enumerate(cars))
+    pic = (f'<ol class="hB-cars" aria-label="How it works">{lis}<li class="hB-eng" aria-hidden="true">'
+           '<img src="img/engine.svg" width="345" height="226" alt="" decoding="async"></li></ol><div class="rail" aria-hidden="true"></div>')
+    return _hero_wrap('B', pic)
+
+
+def hero_c():
+    """C: the lesson tablet in front, large (a "see why" hint), the Game Room on a phone behind it, and "Learning earns playing"."""
+    pic = ('<div class="hC-pic"><div class="hC-ph">'
+           f'{_img("phone-games", 780, 1688, GAMES_ALT + ", on a phone", "(min-width: 1200px) 170px, 26vw", LZ, (780, 390))}</div>'
+           f'{tablet("why", WHY_ALT, eager=True, sizes="(min-width: 1200px) 480px, 76vw")}'
+           f'<p class="hC-badge">{ico("arrow")}Learning earns playing</p></div>')
+    return _hero_wrap('C', pic)
+
+
+def hero_d():
+    """D: the earning moment itself: the lesson tablet in front, the real "+4 1/2 min of game time!" card handed out like a ticket,
+    and the game it buys (Hill Climb) smaller behind it, toward the sunset."""
+    pic = ('<div class="hD-pic">'
+           f'<div class="hD-play">{_lab(3, "Play")}<div class="tab">{_img("hill", 1280, 800, HILL_ALT, "(min-width: 1200px) 240px, 37vw", LZ, (640, 1280))}</div></div>'
+           f'<div class="hD-learn">{_lab(1, "Learn")}{tablet("why", WHY_ALT, eager=True, sizes="(min-width: 1200px) 470px, 76vw")}</div>'
+           f'<div class="hD-earn">{_lab(2, "Earn game time")}{_img("earncard", 980, 530, EARN_ALT, "(min-width: 1200px) 290px, 48vw", HI, (980, 490))}</div>'
+           '</div>')
+    return _hero_wrap('D', pic)
+
+
 def story():
     """Why Whistlestop (owner 2026-12-08: say why it is called that): the name, the short stops, a map of stops for every subject."""
     rt = [('m', 'Math', 4), ('r', 'Reading', 6), ('e', 'Spanish', 3), ('d', 'Discover', 2)]
@@ -685,11 +780,12 @@ def story():
 def home():
     grades = ''.join(f'<li class="g"><b class="gr">{g}</b><p><span class="m">Math</span> {e(m)}</p><p><span class="r">Reading</span> {e(r)}</p></li>' for g, m, r in GRADES)
     faq = ''.join(f'<details><summary>{e(q)}{ico("down", "i dn")}</summary><p>{a}</p></details>' for q, a in FAQ)
-    note = f'<p class="note">{e(SITE["PRICE_NOTE"])}</p>' if SITE['PRICE'] and SITE['PRICE_NOTE'] else ''
-    pricebig = f'<p class="price">{e(SITE["PRICE"])}</p>' if SITE['PRICE'] else ''
+    price, pnote = price_now()
+    note = f'<p class="note">{e(pnote)}</p>' if price and pnote else ''
+    pricebig = f'<p class="price">{e(price)}</p>' if price else ''
     games = ''.join(f'<li>{e(g)}</li>' for g in ('Hill Climb', 'Sky Hop', 'Block Builder', 'Star Rally', 'Snack Stand', 'Art Studio'))
     body = f'''
-{hero()}
+{ {'B': hero_b, 'C': hero_c, 'D': hero_d}.get(hero_kind(), hero)() }
 {story()}
 
 <section class="band how" aria-labelledby="how-h">
@@ -825,6 +921,14 @@ def home():
 </div>
 </section>
 '''
+    return page('landing.html', 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
+                'A math, reading, Spanish, science and geography app for Pre-K to 6th grade. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
+                body, ld=app_ld(), style='\n<style>' + HOME_CSS + HERO_CSS.get(hero_kind(), '') + '</style>')
+
+
+def app_ld():
+    """The home page's structured data. Offers only once the listing is public: the free download, and the one-time unlock at the
+    price for the build date (the launch price valid until the day before LAUNCH_END, then the regular price, or none if unknown)."""
     # 'name' is the Play listing's own name (Play's 30-character limit), so it stays "Whistlestop: Math & Reading"
     ld = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Whistlestop: Math & Reading',
           'operatingSystem': 'Android, ChromeOS', 'applicationCategory': 'EducationalApplication',
@@ -833,11 +937,16 @@ def home():
           'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'}}
     if not SITE['PRE_LAUNCH']:
         # true once the listing is public: the app is a free download (the unlock is an in-app purchase)
-        ld['offers'] = {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}
+        offers = [{'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}]
+        price, note = price_now()
+        if price:
+            unlock = {'@type': 'Offer', 'name': 'Unlock everything (one-time in-app purchase)', 'price': price.lstrip('$'), 'priceCurrency': 'USD'}
+            if note:
+                unlock['priceValidUntil'] = (datetime.date.fromisoformat(SITE['LAUNCH_END']) - datetime.timedelta(days=1)).isoformat()
+            offers.append(unlock)
+        ld['offers'] = offers
         ld['downloadUrl'] = SITE['BUY_URL']
-    return page('landing.html', 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
-                'A math, reading, Spanish, science and geography app for Pre-K to 6th grade. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
-                body, ld=ld, style='\n<style>' + HOME_CSS + '</style>')
+    return ld
 
 
 def learn():
@@ -980,7 +1089,7 @@ def parents():
 <ol class="nums">
 <li><b>Install it free</b> from Google Play.</li>
 <li><b>Try the free sample:</b> the first 5 stops of math, reading, Spanish and Discover at your child's grade, with their lessons, every game, the pet and the report card, for one child.</li>
-<li><b>Unlock everything</b> with one purchase in the grown-up area{(" (" + e(SITE["PRICE"]) + ")") if SITE["PRICE"] else ""}: every stop from Pre-K to 6th grade, Brain Teasers, and up to 4 children. No subscription.</li>
+<li><b>Unlock everything</b> with one purchase in the grown-up area{(" (" + e(price_now()[0]) + ")") if price_now()[0] else ""}: every stop from Pre-K to 6th grade, Brain Teasers, and up to 4 children. No subscription.</li>
 <li><b>Got a new tablet?</b> Use "Restore purchase" with the same Google account.</li>
 </ol>
 {cta('price')}
@@ -1134,6 +1243,62 @@ HOME_CSS = STORY_CSS + '''
 .hA .pills{justify-content:center;margin:0}
 .story{background:var(--surface)}
 '''
+
+# site-hero2: each option's own CSS, after HOME_CSS (the A hero's), which it adjusts. Labels: the "How it works" step numbers.
+_LAB = '''
+.hA .lab{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:700;font-size:17px;line-height:1.2;color:#FFF9EF}
+.hA .lab .n{width:28px;height:28px;font-size:16px;background:#FFC93C;color:#1F2440}
+'''
+HERO_CSS = {'B': _LAB + '''
+.hB .hA-app{width:calc(100% - 32px);max-width:620px}
+.hB-cars{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px}
+.hB .car:first-child{grid-column:1/-1}
+.hB .car{position:relative;display:flex;flex-direction:column}
+.hB .car .tab{padding:6px;border-radius:14px}.hB .car .tab img{border-radius:8px}
+.hB .car .tab img[src*=earncard]{aspect-ratio:16/10;object-fit:contain;background:#FFF9EF}
+.hB .car::after{content:"";display:block;height:26px;margin:-2px 6% 0;background:radial-gradient(circle at 20% 15px,#FFD23F 0 3px,#3A3F5C 4px 10px,#11142A 11px 12px,transparent 13px),radial-gradient(circle at 80% 15px,#FFD23F 0 3px,#3A3F5C 4px 10px,#11142A 11px 12px,transparent 13px),linear-gradient(#C93030,#C93030) 0 0/100% 9px no-repeat}
+.hB-eng{display:none}
+.hB .rail{margin:-4px 0 0}
+@media (min-width:640px){.hB-cars{grid-template-columns:repeat(3,1fr)}.hB .car:first-child{grid-column:auto}}
+@media (min-width:1200px) and (min-height:760px){
+.hB .hA-stage{display:grid;height:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+.hB .hA-copy{grid-area:1/1/2/2;max-width:none;margin:0;padding:22px 0 10px max(20px,calc(50vw - 570px))}
+.hB .hA-copy>*{max-width:530px}
+.hB .eyebrow{margin-bottom:6px}.hB h1{font-size:40px;margin-bottom:8px}.hB .lead{font-size:18px;margin-bottom:6px}.hB .cta{margin:6px 0 2px;gap:8px 18px}.hB .btn-lg{min-height:52px;font-size:19px;padding:10px 24px}
+.hB .hA-art{grid-area:1/2/2/3;position:relative;inset:auto;width:min(470px,100%);aspect-ratio:480/330;margin:18px max(20px,calc(50vw - 570px)) 0 auto;
+-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 92%,transparent)}
+.hB .hA-art::after{content:none}
+.hB .hA-l{inset:auto;left:-200%;bottom:0;width:300%;height:auto;object-fit:fill}
+.hB .hA-app{grid-area:2/1/3/3;position:relative;left:auto;top:auto;width:min(1040px,calc(100% - 40px));max-width:none;margin:0 auto}
+.hB-cars{grid-template-columns:1fr 1fr 1fr 130px;align-items:end;gap:0 16px}
+.hB-eng{display:block}.hB-eng img{display:block;width:130px;height:auto;margin-bottom:-4px}
+.hB .car:not(:first-child)::before{content:"";position:absolute;left:-17px;bottom:13px;width:18px;height:5px;background:#3A3F5C}
+}
+''', 'C': '''
+.hC-pic{position:relative;padding:5% 21% 0 0}
+.hC .hC-pic>.tab{position:relative;z-index:2}
+.hC-ph{position:absolute;right:0;top:0;width:27%;background:#0B0D1A;padding:5px;border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.5);z-index:1}
+.hC-ph img{display:block;width:100%;height:auto;border-radius:13px}
+.hC-badge{position:absolute;z-index:3;right:0;bottom:-14px;display:flex;align-items:center;gap:8px;margin:0;padding:8px 16px 8px 12px;border-radius:999px;background:#FFC93C;color:#1F2440;font-weight:700;font-size:17px;line-height:1.2;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.hC-badge .i{width:22px;height:22px}
+.hC .hA-app .tab{box-shadow:0 18px 40px rgba(0,0,0,.45)}
+@media (max-width:640px){.hC-badge{font-size:16px;padding:6px 12px 6px 10px}}
+@media (min-width:1200px) and (min-height:760px){.hC .hA-app{top:36px}}
+''', 'D': _LAB + '''
+.hD-pic{position:relative;padding:12% 0 19% 0}
+.hD-learn{position:relative;z-index:2;width:80%}
+.hD-play{position:absolute;z-index:1;right:0;top:0;width:38%;text-align:right}
+.hD-play .tab{padding:5px;border-radius:12px}.hD-play .tab img{border-radius:7px}
+.hD-earn{position:absolute;z-index:3;right:0;bottom:0;width:50%;text-align:right}
+.hD-earn img{display:block;width:100%;height:auto;border-radius:16px;border:3px solid #FFC93C;box-shadow:0 14px 30px rgba(0,0,0,.5);transform:rotate(-2deg)}
+.hD .lab{margin-bottom:6px}
+/* narrow windows: Learn across the top, then Earn game time and Play side by side (nothing overlaps) */
+@media (max-width:640px){.hD-pic{display:grid;grid-template-columns:1.25fr 1fr;gap:16px 12px;padding:0;align-items:start}
+.hD-learn{grid-column:1/-1;order:1;width:auto}.hD-earn{order:2}.hD-play{order:3}
+.hD-earn,.hD-play{position:static;width:auto;text-align:left}.hD-earn img{transform:none;border-radius:12px}
+.hD .lab{font-size:16px;gap:6px}.hD .lab .n{width:24px;height:24px}}
+@media (min-width:1200px) and (min-height:760px){.hD .hA-app{top:10px}}
+'''}
 
 CSS = r'''/* The marketing site (tools/site.py writes this file). Colours are the app's design tokens (src/css/00-tokens.css), with a dark
    theme; the accents are the logo's (owner 2026-12-08): crimson engine (--brand), brass (--gold) and navy (--ink). Text is at least
@@ -1296,6 +1461,16 @@ def images():
             im.resize((w, w * 10 // 16), Image.LANCZOS).save(os.path.join(d, f'{n}-{w}.webp'), 'WEBP', quality=78, method=6)
     for k in ('dragon', 'dino', 'bird', 'ocean'):
         shutil.copyfile(os.path.join(RAW, 'pet-' + k + '.svg'), os.path.join(d, 'pet-' + k + '.svg'))
+    # site-hero2: the game time card of a learning round's end (earn.png), and the Game Room on a phone
+    if os.path.exists(os.path.join(RAW, 'earn.png')):
+        im = Image.open(os.path.join(RAW, 'earn.png')).convert('RGB')
+        card = im.crop((1300, 30, 2280, 560))
+        for w in (980, 490):
+            card.resize((w, w * 530 // 980), Image.LANCZOS).save(os.path.join(d, f'earncard-{w}.webp'), 'WEBP', quality=80, method=6)
+    if os.path.exists(os.path.join(RAW, 'phone-games.png')):
+        im = Image.open(os.path.join(RAW, 'phone-games.png')).convert('RGB')
+        for w in (780, 390):
+            im.resize((w, w * 1688 // 780), Image.LANCZOS).save(os.path.join(d, f'phone-games-{w}.webp'), 'WEBP', quality=78, method=6)
     og = os.path.join(RAW, 'og.png')
     if os.path.exists(og):
         Image.open(og).convert('RGB').save(os.path.join(OUT, 'og.jpg'), 'JPEG', quality=84, optimize=True, progressive=True)
@@ -1309,6 +1484,9 @@ def build():
     shutil.copyfile(os.path.join(ROOT, 'LICENSES', 'OFL-Andika.txt'), os.path.join(OUT, 'fonts', 'OFL-Andika.txt'))
     with open(os.path.join(OUT, 'img', 'train.svg'), 'w', encoding='utf-8') as f:
         f.write(train_svg())
+    if hero_kind() == 'B':  # site-hero2 option B: the engine of the same drawing, alone
+        with open(os.path.join(OUT, 'img', 'engine.svg'), 'w', encoding='utf-8') as f:
+            f.write(train_svg().replace('viewBox="0 -24 1000 226" width="1000"', 'viewBox="656 -24 345 226" width="345"', 1))
     for n, fn in (('a-scene', journey_scene), ('a-train', journey_train), ('a-steam', journey_steam)):
         with open(os.path.join(OUT, 'img', n + '.svg'), 'w', encoding='utf-8') as f:
             f.write(fn())

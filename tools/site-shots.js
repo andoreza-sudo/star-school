@@ -93,6 +93,14 @@ const SCREENS = [
     await p.waitForTimeout(1500);
   }],
   ['hill', 1, async p => { await p.evaluate(() => { gtime(); gameRoom(); }); await p.waitForTimeout(500); await p.evaluate(() => hcStart('meadow')); await p.waitForTimeout(2500); }],
+  // site-hero2 (owner 2026-12-09: "you both learn from this and play a game all at the same time"): the end of a learning round with
+  // the game time it earned (the real finish() and chest, as tools/shots.js finish)
+  ['earn', 1, async p => {
+    await p.evaluate(() => { start('math', NODES.math.findIndex(x => x.wi === 3)); G.score = G.n; G.done = G.n; finish(); });
+    await p.click('#chest');
+    await p.waitForSelector('#btns', { state: 'visible', timeout: 8000 });
+    await p.waitForTimeout(5000);
+  }],
   ['pet', 1, async p => { await p.evaluate(() => { S.care = { food: 70, clean: 80, fun: 75, t: Date.now(), gift: '' }; care(); }); }],
   // owner 2026-12-09 ("pick a different app screenshot, the one you have is pretty bland"): more candidates for the home page's hero
   ['garden', 3, async p => { await p.evaluate(() => partLoad('petage')); await p.waitForFunction(() => typeof gdOpen == 'function', null, { timeout: 20000 }); await p.evaluate(() => gdOpen('home')); await p.waitForTimeout(1500); }],
@@ -100,7 +108,7 @@ const SCREENS = [
   ['groups3', 3, async p => { await p.evaluate(() => start('math', NODES.math.findIndex(n => n.t == 'Equal Groups'))); await p.waitForTimeout(1200); }],
 ];
 
-const PHONE = []; // the home page no longer shows a phone (owner 2026-12-09: the tablet is the hero's picture)
+const PHONE = ['games']; // site-hero2 option C: the Game Room on a phone behind the lesson tablet
 
 // the app's own pets (petSVG, 17-pets-svg.js) as standalone SVG files: every var(--...) colour resolved to its value, no classes,
 // no animation. tools/site.py inlines them into the pages.
@@ -143,24 +151,35 @@ async function pets(browser) {
   await ctx.close();
 }
 
-// the Open Graph image (1200x630, what a shared link shows): the map screenshot in a tablet frame, the logo and the promise
+// the Open Graph image (1200x630, what a shared link shows), made from the home page's hero (owner 2026-12-09): the site's cream header
+// with the logo and the red "stop", then the dark sunset with the headline, the Game Room on a tablet and the train arriving below it.
+// The picture layers are the site's own (site/img/a-*.svg, from tools/site.py), so run python3 tools/site.py first.
 async function og(browser) {
   const f = n => 'file://' + path.join(ROOT, n);
   const icon = fs.readFileSync(path.join(ROOT, 'docs', 'brand', 'icon-small.svg'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const layer = n => `<img class="l" src="${f('site/img/' + n + '.svg')}">`;
   const page = `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:A;font-weight:700;src:url(${f('tools/fonts/andika-latin-700-normal.woff2')})}
 @font-face{font-family:A;font-weight:400;src:url(${f('tools/fonts/andika-latin-400-normal.woff2')})}
-body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:A;color:#1F2440;background:linear-gradient(#FFE3B3,#FFF9EF 70%);position:relative}
-.l{position:absolute;left:64px;top:64px;width:470px}
-.b{display:flex;align-items:center;gap:14px;font-size:40px;font-weight:700}.b svg{width:64px;height:64px}.b span{color:#C93030}
-h1{font-size:54px;line-height:1.08;margin:44px 0 20px}p{font-size:27px;line-height:1.35;margin:0;color:#3D4263}
-.t{position:absolute;left:580px;top:92px;width:620px;background:#1F2440;padding:16px;border-radius:30px 0 0 30px}
-.t img{display:block;width:740px;border-radius:14px 0 0 14px}
-.k{position:absolute;left:64px;bottom:54px;display:flex;gap:10px}.k b{background:#fff;border:2px solid #E3E5EF;border-radius:99px;padding:6px 16px;font-size:22px}
-</style></head><body><div class="l"><div class="b">${icon}<div>Whistle<span>stop</span></div></div>
-<h1>Your child learns first. Then they play.</h1><p>Math, reading, Spanish, science and geography, Pre-K to 6th grade.</p></div>
-<div class="t"><img src="${f('tools/out/site-raw/map.png')}"></div>
-<div class="k"><b>No ads</b><b>No accounts</b><b>Works offline</b></div></body></html>`;
+body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:A;position:relative;background:#11142A}
+.top{position:absolute;left:0;top:0;right:0;height:92px;background:#FFF9EF;display:flex;align-items:center;padding:0 56px;gap:14px;font-size:44px;font-weight:700;color:#1F2440}
+.top svg{width:62px;height:62px}.top span{color:#C93030}
+.sky{position:absolute;left:0;right:0;top:92px;bottom:0;overflow:hidden}
+.l{position:absolute;left:0;bottom:0;width:1200px;height:692px}
+.sky::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,20,42,.92),rgba(17,20,42,.88) 500px,rgba(17,20,42,.35) 640px,rgba(17,20,42,0) 760px)}
+.c{position:absolute;left:56px;top:128px;width:610px;color:#FFF9EF;z-index:2}
+h1{font-size:54px;line-height:1.08;margin:0 0 22px}
+p{font-size:29px;line-height:1.3;margin:0 0 26px;color:#E4E7F5}
+.k{display:flex;gap:12px;flex-wrap:wrap}.k b{border-radius:99px;padding:7px 18px;font-size:25px;border:2px solid rgba(255,249,239,.55);color:#FFF9EF}
+.k b.g{background:#FFD23F;border-color:#FFD23F;color:#1F2440}
+.t{position:absolute;left:690px;top:106px;width:460px;z-index:2;background:#1F2440;padding:12px;border-radius:24px;box-shadow:0 16px 36px rgba(0,0,0,.5)}
+.t img{display:block;width:100%;border-radius:12px}
+</style></head><body>
+<div class="top">${icon}<div>Whistle<span>stop</span></div></div>
+<div class="sky">${layer('a-scene')}${layer('a-train')}${layer('a-steam')}</div>
+<div class="c"><h1>Your child learns first. Then they play.</h1><p>Math, reading, Spanish and science,<br><span style="white-space:nowrap">Pre-K</span> to 6th grade.</p>
+<div class="k"><b class="g">Free to try</b><b>No ads</b><b>Works offline</b></div></div>
+<div class="t"><img src="${f('tools/out/site-raw/games.png')}"></div></body></html>`;
   const file = path.join(OUT, 'og.html');
   fs.writeFileSync(file, page);
   const p = await browser.newPage({ viewport: { width: 1200, height: 630 } });
