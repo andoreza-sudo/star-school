@@ -16,10 +16,18 @@ SITE = {
     'PRE_LAUNCH': True,
     # where "Get it on Google Play" goes (the Play listing; PLAY.PKG in src/js/03-play.js is the package name)
     'BUY_URL': 'https://play.google.com/store/apps/details?id=com.whistlestoplearning.app',
-    # the price shown on the site ('' shows no amount, only "one-time purchase"). Google Play shows the real price in each country.
-    'PRICE': '$9.99',
-    # a short line under the price ('' for none). Remove it (and change PRICE if it changes) when the launch price ends.
-    'PRICE_NOTE': 'Launch price until January 31, 2027.',
+    # The price shown on the site ('' shows no amount, only "one-time purchase"). Google Play shows the real price in each country.
+    # The launch price ends by itself: a build before LAUNCH_END shows PRICE with PRICE_NOTE under it; a build on or after LAUNCH_END
+    # shows PRICE_REGULAR and no note (the same day as PLAY.LAUNCH_END in src/js/03-play.js). The site is static, so it changes only
+    # when it is rebuilt and pushed: on 2027-02-01 run python3 tools/build.py, commit and push.
+    'PRICE': '$9.99',                                       # the launch price
+    'PRICE_NOTE': 'Launch price until January 31, 2027.',   # the line under the launch price ('' for none)
+    'LAUNCH_END': '2027-02-01',                             # the first day of the regular price (YYYY-MM-DD)
+    # TODO(owner): the regular price from 2027-02-01, e.g. '$14.99'. While it is '' the site shows no amount from that day on
+    # ("One-time purchase. No subscription."), so it never shows a price that is not the real one.
+    'PRICE_REGULAR': '',
+    # the day the site is built for: '' is the real date; 'YYYY-MM-DD' builds it as on that day (tests; env SITE_TODAY overrides both)
+    'TODAY': '',
     # owner decision 2026-12-08: a quieter second link "Try a free sample in your browser". Turn on (True) only once the web version
     # at app.whistlestoplearning.com is locked to the same free sample as the Play app.
     'TRY_WEB': False,
@@ -34,6 +42,7 @@ SITE = {
 # the build then shows it instead of the text button (with Google's trademark line in the footer). Without the file: a text button.
 # ===================================================================================================
 
+import datetime
 import html
 import json
 import os
@@ -202,8 +211,19 @@ def nav_cta():
     return f'<a class="btn btn-sm" href="{e(SITE["BUY_URL"])}">Get it on Google Play</a>'
 
 
+def today():
+    return os.environ.get('SITE_TODAY') or SITE['TODAY'] or datetime.date.today().isoformat()
+
+
+def price_now():
+    """(price, note) for the build date: the launch price and its note before LAUNCH_END, then the regular price and no note."""
+    if today() < SITE['LAUNCH_END']:
+        return SITE['PRICE'], SITE['PRICE_NOTE']
+    return SITE['PRICE_REGULAR'], ''
+
+
 def price_line():
-    p = SITE['PRICE']
+    p = price_now()[0]
     return (f'One-time purchase of {e(p)}. No subscription.' if p else 'One-time purchase. No subscription.')
 
 
@@ -238,7 +258,7 @@ def page(fn, title, desc, body, cur=None, ld=None, style=''):
 <meta property="og:image" content="{SITE['BASE']}og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The Whistlestop app on a tablet: a math map with lessons and stops">
+<meta property="og:image:alt" content="Whistlestop: your child learns first, then they play. The Game Room on a tablet above a red steam train at sunset">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -299,7 +319,7 @@ FAQ = [
     ('Is there an iPhone or iPad version?',
      f'Not yet. An iPhone and iPad version is planned, but we can\'t promise a date. <a href="{e(NOTIFY_IOS)}">Notify me when it\'s ready</a>.'),
     ('Is it a subscription?',
-     f'No. You can try it for free, and one purchase unlocks everything for good. {e(price_line()) if SITE["PRICE"] else ""}'.strip()),
+     f'No. You can try it for free, and one purchase unlocks everything for good. {e(price_line()) if price_now()[0] else ""}'.strip()),
     ('What is in the free sample?',
      'The first 5 stops of each subject (math, reading, Spanish and Discover) at your child\'s grade, with their lessons, plus every game, the pet and the report card, for one child.'),
     ('How many children can use it?',
@@ -685,8 +705,9 @@ def story():
 def home():
     grades = ''.join(f'<li class="g"><b class="gr">{g}</b><p><span class="m">Math</span> {e(m)}</p><p><span class="r">Reading</span> {e(r)}</p></li>' for g, m, r in GRADES)
     faq = ''.join(f'<details><summary>{e(q)}{ico("down", "i dn")}</summary><p>{a}</p></details>' for q, a in FAQ)
-    note = f'<p class="note">{e(SITE["PRICE_NOTE"])}</p>' if SITE['PRICE'] and SITE['PRICE_NOTE'] else ''
-    pricebig = f'<p class="price">{e(SITE["PRICE"])}</p>' if SITE['PRICE'] else ''
+    price, pnote = price_now()
+    note = f'<p class="note">{e(pnote)}</p>' if price and pnote else ''
+    pricebig = f'<p class="price">{e(price)}</p>' if price else ''
     games = ''.join(f'<li>{e(g)}</li>' for g in ('Hill Climb', 'Sky Hop', 'Block Builder', 'Star Rally', 'Snack Stand', 'Art Studio'))
     body = f'''
 {hero()}
@@ -825,6 +846,14 @@ def home():
 </div>
 </section>
 '''
+    return page('landing.html', 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
+                'A math, reading, Spanish, science and geography app for Pre-K to 6th grade. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
+                body, ld=app_ld(), style='\n<style>' + HOME_CSS + '</style>')
+
+
+def app_ld():
+    """The home page's structured data. Offers only once the listing is public: the free download, and the one-time unlock at the
+    price for the build date (the launch price valid until the day before LAUNCH_END, then the regular price, or none if unknown)."""
     # 'name' is the Play listing's own name (Play's 30-character limit), so it stays "Whistlestop: Math & Reading"
     ld = {'@context': 'https://schema.org', '@type': 'SoftwareApplication', 'name': 'Whistlestop: Math & Reading',
           'operatingSystem': 'Android, ChromeOS', 'applicationCategory': 'EducationalApplication',
@@ -833,11 +862,16 @@ def home():
           'audience': {'@type': 'EducationalAudience', 'educationalRole': 'student'}}
     if not SITE['PRE_LAUNCH']:
         # true once the listing is public: the app is a free download (the unlock is an in-app purchase)
-        ld['offers'] = {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}
+        offers = [{'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}]
+        price, note = price_now()
+        if price:
+            unlock = {'@type': 'Offer', 'name': 'Unlock everything (one-time in-app purchase)', 'price': price.lstrip('$'), 'priceCurrency': 'USD'}
+            if note:
+                unlock['priceValidUntil'] = (datetime.date.fromisoformat(SITE['LAUNCH_END']) - datetime.timedelta(days=1)).isoformat()
+            offers.append(unlock)
+        ld['offers'] = offers
         ld['downloadUrl'] = SITE['BUY_URL']
-    return page('landing.html', 'Whistlestop: Math, Reading, Spanish & Science, Pre-K to 6th Grade',
-                'A math, reading, Spanish, science and geography app for Pre-K to 6th grade. Short lessons, hints that show why an answer was wrong, and games earned by learning. No ads, no accounts, works offline.',
-                body, ld=ld, style='\n<style>' + HOME_CSS + '</style>')
+    return ld
 
 
 def learn():
@@ -980,7 +1014,7 @@ def parents():
 <ol class="nums">
 <li><b>Install it free</b> from Google Play.</li>
 <li><b>Try the free sample:</b> the first 5 stops of math, reading, Spanish and Discover at your child's grade, with their lessons, every game, the pet and the report card, for one child.</li>
-<li><b>Unlock everything</b> with one purchase in the grown-up area{(" (" + e(SITE["PRICE"]) + ")") if SITE["PRICE"] else ""}: every stop from Pre-K to 6th grade, Brain Teasers, and up to 4 children. No subscription.</li>
+<li><b>Unlock everything</b> with one purchase in the grown-up area{(" (" + e(price_now()[0]) + ")") if price_now()[0] else ""}: every stop from Pre-K to 6th grade, Brain Teasers, and up to 4 children. No subscription.</li>
 <li><b>Got a new tablet?</b> Use "Restore purchase" with the same Google account.</li>
 </ol>
 {cta('price')}

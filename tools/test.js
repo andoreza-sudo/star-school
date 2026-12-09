@@ -26675,9 +26675,42 @@ run('WEBSITE: the marketing pages in site/ are generated, static, self-contained
   for(const u of ['','learn.html','parents.html','games.html','privacy.html'])if(!sm.includes('<loc>https://whistlestoplearning.com/'+u+'</loc>'))p.push('sitemap.xml does not list /'+u);
   if(!/Sitemap: https:\/\/whistlestoplearning\.com\/sitemap\.xml/.test(rb))p.push('robots.txt does not name the sitemap');
   // the price shows only through tools/site.py PRICE
-  const price=(/'PRICE': '([^']*)'/.exec(cfg)||[])[1];
-  for(const f of PAGES)if(fs.existsSync(path.join(sd,f))){const t=rdS(f);for(const m of t.matchAll(/\$\d+(\.\d\d)?/g))if(m[0]!==price)p.push(f+': a price '+m[0]+' that is not PRICE ('+price+')')}
+  const price=(/'PRICE': '([^']*)'/.exec(cfg)||[])[1],regular=(/'PRICE_REGULAR': '([^']*)'/.exec(cfg)||[])[1];
+  for(const f of PAGES)if(fs.existsSync(path.join(sd,f))){const t=rdS(f);for(const m of t.matchAll(/\$\d+(\.\d\d)?/g))if(m[0]!==price&&m[0]!==regular)p.push(f+': a price '+m[0]+' that is not PRICE ('+price+') or PRICE_REGULAR ('+regular+')')}
   return{problems:p,note:notes.concat(['PRE_LAUNCH '+pre,'TRY_WEB '+tryWeb,Object.entries(kb).map(([k,v])=>k+' '+v+' KB').join(', ')]).join('; ')};
+});
+// owner request 2026-12-09: the launch price ends by itself. tools/site.py picks the price for the build date (SITE TODAY, env SITE_TODAY):
+// before LAUNCH_END the launch PRICE with PRICE_NOTE, from LAUNCH_END on PRICE_REGULAR (or no amount while it is unknown) and no note;
+// the structured data's unlock offer follows the same rule. Each side of the date is built into a temporary folder.
+run('WEBSITE-PRICE: the site shows the launch price before LAUNCH_END and the regular price from that day, pages and structured data alike',()=>{
+  const p=[],cp=require('child_process'),os=require('os'),cfg=fs.readFileSync(path.join(ROOT,'tools','site.py'),'utf8');
+  const get=k=>(new RegExp("'"+k+"': '([^']*)'").exec(cfg)||[])[1];
+  const price=get('PRICE'),note=get('PRICE_NOTE'),end=get('LAUNCH_END'),regular=get('PRICE_REGULAR');
+  if(!/^\d{4}-\d\d-\d\d$/.test(end||''))return{problems:['tools/site.py LAUNCH_END is not a date: '+end]};
+  const app=(/LAUNCH_END: '([^']*)'/.exec(fs.readFileSync(path.join(SRC,'js','03-play.js'),'utf8'))||[])[1];
+  if(app!==end)p.push('LAUNCH_END '+end+' is not the app\'s PLAY.LAUNCH_END '+app);
+  const d0=new Date(end+'T12:00:00Z');d0.setUTCDate(d0.getUTCDate()-1);const before=d0.toISOString().slice(0,10);
+  const ldOf=day=>JSON.parse(cp.execFileSync('python3',['-c',"import importlib.util,json,sys\ns=importlib.util.spec_from_file_location('wsite',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)\nm.SITE['PRE_LAUNCH']=False\nprint(json.dumps(m.app_ld()))",path.join(ROOT,'tools','site.py')],{env:Object.assign({},process.env,{SITE_TODAY:day,PYTHONDONTWRITEBYTECODE:'1'}),stdio:'pipe'}).toString());
+  const notes=[];
+  for(const [day,want,wnote] of [[before,price,note],[end,regular,'']]){
+    const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'site-'));
+    try{cp.execFileSync('python3',[path.join(ROOT,'tools','site.py')],{env:Object.assign({},process.env,{SITE_OUT:tmp,SITE_TODAY:day,PYTHONDONTWRITEBYTECODE:'1'}),stdio:'pipe'});
+      const h=fs.readFileSync(path.join(tmp,'landing.html'),'utf8'),all=['landing.html','learn.html','parents.html','games.html'].map(f=>fs.readFileSync(path.join(tmp,f),'utf8')).join('\n');
+      const shown=[...new Set([...all.matchAll(/\$\d+(\.\d\d)?/g)].map(m=>m[0]))];
+      if(want?(shown.length!==1||shown[0]!==want):shown.length)p.push(day+': the pages show '+JSON.stringify(shown)+', not '+(want||'no amount'));
+      if(want&&!h.includes('One-time purchase of '+want+'.'))p.push(day+': no "One-time purchase of '+want+'."');
+      if(!want&&!h.includes('One-time purchase. No subscription.'))p.push(day+': no "One-time purchase. No subscription."');
+      if(wnote?!h.includes(wnote):note&&all.includes(note))p.push(day+': the launch note is '+(wnote?'missing':'still shown'));
+      const ld=ldOf(day),un=(ld.offers||[]).filter(o=>o.price!=='0');
+      if(!(ld.offers||[]).some(o=>o.price==='0'))p.push(day+': structured data without the free download offer');
+      if(want?(un.length!==1||'$'+un[0].price!==want||un[0].priceCurrency!=='USD'||(wnote?un[0].priceValidUntil!==before:'priceValidUntil' in un[0])):un.length)
+        p.push(day+': structured data offer '+JSON.stringify(un)+' for '+(want||'no amount'));
+      notes.push(day+' '+(want||'no amount'));
+    }catch(e){p.push(day+': tools/site.py failed: '+String(e.stderr||e.message).slice(0,200))}
+    finally{fs.rmSync(tmp,{recursive:true,force:true})}
+  }
+  if(!regular)notes.push('PRICE_REGULAR not set yet (owner TODO)');
+  return{problems:p,note:notes.join('; ')};
 });
 
 // RENAME-2 (coordinator, 2026-11-20): a child's name never goes to an online voice. ttsSay (12-speech.js) swaps every child's name for
