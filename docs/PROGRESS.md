@@ -540,6 +540,12 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### SITE-HERO2: three home-page hero options for the owner, learning first (2026-12-09, Claude; branch site-hero2 on 3f4095f, not pushed; default unchanged)
+- Owner feedback: "Shouldn't promote games to the parents ... say you both learn from this and play a game all at the same time". Three options in tools/site.py behind SITE['HERO'] ('A' = live hero, unchanged; env SITE_HERO=B|C|D builds an option): B Learn / Earn game time / Play as three screens on flatcars pulled by the site's side-view engine (img/engine.svg, built only for B); C the "see why" lesson tablet large with the Game Room on a phone behind it and the badge "Learning earns playing"; D the lesson tablet large, the real "+4 1/2 min of game time!" card overlapping it like a ticket, Hill Climb smaller behind.
+- Real app screens only: tools/site-shots.js adds `earn` (a perfect round's end through the real finish() and chest) and `phone-games` (the Game Room at 390x844); site.py --img adds site/img/earncard-980/490.webp (the game-time card cropped from earn.png) and phone-games-780/390.webp.
+- Words: only approved ones (the hero's lines, the How it works labels Learn / Earn game time / Play, "learning earns playing"); new alt text for the earn card and the phone (to approve).
+- Tests: `node tools/test.js --only=website` ok with HERO A, B, C, D (landing 163 / 174 / 165 / 166 KB). Screenshots in the scratch folder hero2/site-hero-*.png.
+
 ### GRID-FIX: a K picture question with its hint open fits a phone's card again (v225/v226 regression; no version bump, 2026-12-08, Claude; branch gridfix on f4082aa, not pushed)
 - **Bug**: smoke R-01d failed on its own in v225 and v226. A Kindergartner's coordinate grid question ("Start at (0, 0). Go 3 across and 2 up. Where are you?") with the hint open at 380x780: the card overflowed by 60 px and scrolled to the hint, so rows 4 and 5 of the grid sat above the card (grid {top:112,bottom:208,w:98,in:false}). 360x740 was 93 px over.
 - **Cause**: POLISH 2 (v225, 39x-prek.css) made K's answer buttons 96 px (were 48-79 px): two rows of answers took about 70 px more, and fit() had already shrunk the grid to its smallest (--k 0.4, 98 px). Shown by building v226 without that one rule: R-01d passes again (the start-up diet is not involved). The 96 px buttons stay.

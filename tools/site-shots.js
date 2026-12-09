@@ -93,6 +93,14 @@ const SCREENS = [
     await p.waitForTimeout(1500);
   }],
   ['hill', 1, async p => { await p.evaluate(() => { gtime(); gameRoom(); }); await p.waitForTimeout(500); await p.evaluate(() => hcStart('meadow')); await p.waitForTimeout(2500); }],
+  // site-hero2 (owner 2026-12-09: "you both learn from this and play a game all at the same time"): the end of a learning round with
+  // the game time it earned (the real finish() and chest, as tools/shots.js finish)
+  ['earn', 1, async p => {
+    await p.evaluate(() => { start('math', NODES.math.findIndex(x => x.wi === 3)); G.score = G.n; G.done = G.n; finish(); });
+    await p.click('#chest');
+    await p.waitForSelector('#btns', { state: 'visible', timeout: 8000 });
+    await p.waitForTimeout(5000);
+  }],
   ['pet', 1, async p => { await p.evaluate(() => { S.care = { food: 70, clean: 80, fun: 75, t: Date.now(), gift: '' }; care(); }); }],
   // owner 2026-12-09 ("pick a different app screenshot, the one you have is pretty bland"): more candidates for the home page's hero
   ['garden', 3, async p => { await p.evaluate(() => partLoad('petage')); await p.waitForFunction(() => typeof gdOpen == 'function', null, { timeout: 20000 }); await p.evaluate(() => gdOpen('home')); await p.waitForTimeout(1500); }],
@@ -100,7 +108,7 @@ const SCREENS = [
   ['groups3', 3, async p => { await p.evaluate(() => start('math', NODES.math.findIndex(n => n.t == 'Equal Groups'))); await p.waitForTimeout(1200); }],
 ];
 
-const PHONE = []; // the home page no longer shows a phone (owner 2026-12-09: the tablet is the hero's picture)
+const PHONE = ['games']; // site-hero2 option C: the Game Room on a phone behind the lesson tablet
 
 // the app's own pets (petSVG, 17-pets-svg.js) as standalone SVG files: every var(--...) colour resolved to its value, no classes,
 // no animation. tools/site.py inlines them into the pages.
