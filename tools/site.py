@@ -328,8 +328,10 @@ FAQ = [
 import math as _m
 
 JW, JH = 1440, 830
-_SHIFT = 420.0                                  # owner 2026-12-09: the whole picture moved right, so the train runs in below the tablet
-_F, _H, _CX, _CY = 900.0, 1.6, 570.0 + _SHIFT, 600.0   # focal length (px), eye height (m), vanishing point
+# owner 2026-12-09: the app tablet is the hero's main picture and the train a small one arriving from the sunset below it: the whole
+# picture moves right (_SHIFT) and the horizon moves down (_DROP), so the sky behind the tablet is tall and the track a strip below
+_SHIFT, _DROP = 580.0, 140.0
+_F, _H, _CX, _CY = 900.0, 1.6, 570.0 + _SHIFT, 600.0 + _DROP   # focal length (px), eye height (m), vanishing point
 _XC = 5.0                                       # the track's centre line, right of the eye
 INK, RED, RED2, GOLD, YEL, STEEL, NAVY = '#1F2440', '#C93030', '#8F1D27', '#F5A800', '#FFD23F', '#B4BBD0', '#3A3F5C'
 
@@ -410,10 +412,10 @@ def journey_scene():
             '<stop offset="0" stop-color="#FFF4DC"/><stop offset=".18" stop-color="#FFD9A0" stop-opacity=".85"/><stop offset="1" stop-color="#FF9A5C" stop-opacity="0"/></radialGradient>'
             '<linearGradient id="gr" x1="0" y1="600" x2="0" y2="830" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#C98458"/>'
             '<stop offset=".25" stop-color="#8A5548"/><stop offset="1" stop-color="#3A2533"/></linearGradient>'
-            '<linearGradient id="bd" x1="0" y1="600" x2="0" y2="830" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B58F78"/>'
+            '<linearGradient id="bd" x1="0" y1="' + _n(_CY) + '" x2="0" y2="' + str(JH) + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B58F78"/>'
             '<stop offset="1" stop-color="#5E4646"/></linearGradient>'
             '<filter id="bl" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="1.6 4"/></filter>')
-    s = [f'<rect width="{JW}" height="601" fill="url(#sk)"/>']
+    s = [f'<rect width="{JW}" height="{_n(_DROP + 1)}" fill="#11142A"/><g transform="translate(0 {_n(_DROP)})">', f'<rect width="{JW}" height="601" fill="url(#sk)"/>']
     for x, y, r in ((90, 60, 1.6), (240, 140, 1.2), (380, 40, 1.8), (610, 90, 1.3), (760, 30, 1.6), (980, 70, 1.2), (1180, 40, 1.8),
                     (1330, 120, 1.3), (1400, 30, 1.2), (60, 250, 1.1), (300, 300, 1.2), (690, 230, 1.0), (1250, 260, 1.1)):
         s.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#FFF3D6" opacity=".8"/>')
@@ -426,7 +428,7 @@ def journey_scene():
     hills.append('<path d="M0 600V582C120 570 220 580 330 596H600C720 584 860 570 1000 580C1150 590 1300 574 1440 580V600Z" fill="#4C3A5E"/>')
     h = ''.join(hills)
     s.append(f'<g transform="translate({_n(_SHIFT)} 0)">{h}</g><g transform="translate({_n(_SHIFT)} 0) scale(-1 1)">{h}</g>')
-    s.append(f'<rect y="600" width="{JW}" height="{JH - 600}" fill="url(#gr)"/>')
+    s.append(f'<rect y="600" width="{JW}" height="{JH - 600}" fill="url(#gr)"/></g>')
     # a light path from the sun along the track's bed
     s.append(_quad_ground(_XC - 2.4, _XC + 2.4, 3.2, 900, 'fill="url(#bd)"'))
     # sleepers: near ones blurred by speed
@@ -457,7 +459,7 @@ TRAIN_DZ = 1.8
 # owner 2026-12-09: the same train, smaller and wholly inside the hero ("I don't want it to blast off the screen"): the train and
 # steam layers are the 2026-12-08 drawing shrunk uniformly about the vanishing point. That keeps every proportion, and because a
 # shrink about the vanishing point maps the ground onto itself, the train still stands on the same track, just further off.
-TRAIN_S = .45
+TRAIN_S = .27
 
 
 def _shrink(body):
@@ -624,7 +626,9 @@ H1 = 'Your child learns first. Then they play.'
 LEAD = ('Whistlestop teaches math, reading, Spanish, science and geography with short spoken lessons and hints that show why an answer '
         'was wrong. Then your child plays real games with the game time they earn by learning.')
 STATIONS = ['Pre-K', 'K', '1st', '2nd', '3rd', '4th', '5th', '6th']
-MAP_ALT = 'The Whistlestop math map: a path of stops through Candy Canyon, with "Learn with Sparky" lessons that earn 5 minutes of game time'
+# owner 2026-12-09: the hero shows the Game Room ("pick a different app screenshot, the one you have is pretty bland"); its words are
+# the approved description of the same screenshot further down the page
+GAMES_ALT = 'The Game Room: game time left, today\'s challenges, Hill Climb, Coloring and Block Builder'
 
 
 def pills(cls='pills'):
@@ -644,7 +648,7 @@ def hero():
     st = ''.join(f'<li>{g}</li>' for g in STATIONS)
     return f'''<section class="hero hA">
 <div class="hA-stage">
-<div class="hA-app">{tablet('map', MAP_ALT, eager=True, sizes='(min-width: 1200px) 30vw, (min-width: 640px) 560px, 92vw')}</div>
+<div class="hA-app">{tablet('games', GAMES_ALT, eager=True, sizes='(min-width: 1200px) 47vw, (min-width: 640px) 560px, 92vw')}</div>
 <div class="hA-art">
 <img class="hA-l" src="img/a-scene.svg" width="1440" height="830" alt="" decoding="async">
 <img class="hA-l hA-train" src="img/a-train.svg" width="1440" height="830" alt="The red Whistlestop engine coming down the track toward you into the sunset, its headlamp glowing and steam streaming back, pulling cars for Math, Reading, Spanish and Discover" decoding="async">
@@ -1093,9 +1097,9 @@ HOME_CSS = STORY_CSS + '''
 .hA-app{order:2;position:relative;z-index:2;width:min(560px,calc(100% - 32px));margin:32px auto 0}
 .hA-app .tab{box-shadow:0 18px 40px rgba(0,0,0,.45)}
 /* narrower windows (words, then the tablet, then the train): a window on the picture around the train and its cars, edges faded */
-.hA-art{order:3;position:relative;overflow:hidden;width:min(640px,100%);margin:0 auto;aspect-ratio:480/390;
+.hA-art{order:3;position:relative;overflow:hidden;width:min(520px,100%);margin:0 auto;aspect-ratio:480/330;
 -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.hA-l{position:absolute;left:-200%;bottom:-28.2%;width:300%;height:auto;max-width:none}
+.hA-l{position:absolute;left:-200%;bottom:0;width:300%;height:auto;max-width:none}
 .hA .eyebrow{color:#FFD23F}
 .hA h1{color:#FFF9EF;max-width:13em}
 .hA .lead{color:#E4E7F5;max-width:36em}
@@ -1112,14 +1116,14 @@ HOME_CSS = STORY_CSS + '''
 .hA-art{position:absolute;inset:0;width:auto;margin:0;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}
 .hA-l{inset:0;left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:60% 100%}
 .hA-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,20,42,.9),rgba(17,20,42,.88) calc(50% - 30px),rgba(17,20,42,.4) calc(50% + 20px),rgba(17,20,42,0) calc(50% + 120px))}
-.hA-app{position:absolute;left:calc(50% - 10px);top:8%;width:24%;margin:0}
+.hA-app{position:absolute;left:calc(50% - 10px);top:28px;width:min(calc(50% - 40px),760px);margin:0}
 .hA-copy{align-items:flex-start;text-align:left;padding-top:52px}
 .hA .hA-copy>*{max-width:540px}
 .hA h1{font-size:52px}
 .hA .cta,.hA .soon{justify-content:flex-start}}
-.hA-train{transform-origin:68.75% 72.3%;animation:approach 2.2s cubic-bezier(.15,.75,.25,1) both}
+.hA-train{transform-origin:79.9% 89.2%;animation:approach 2.2s cubic-bezier(.15,.75,.25,1) both}
 @keyframes approach{from{transform:scale(.84);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
-.hA-steam{transform-origin:80% 60%;animation:drift 3s ease-out .3s both}
+.hA-steam{transform-origin:86.8% 84.3%;animation:drift 3s ease-out .3s both}
 @keyframes drift{from{transform:translate(4%,5%) scale(.8);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.hA-train,.hA-steam{animation:none}}
 .hA-platform{background:#1F2440;border-top:5px solid #F5A800;padding:12px 0}

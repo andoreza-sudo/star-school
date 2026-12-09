@@ -94,9 +94,13 @@ const SCREENS = [
   }],
   ['hill', 1, async p => { await p.evaluate(() => { gtime(); gameRoom(); }); await p.waitForTimeout(500); await p.evaluate(() => hcStart('meadow')); await p.waitForTimeout(2500); }],
   ['pet', 1, async p => { await p.evaluate(() => { S.care = { food: 70, clean: 80, fun: 75, t: Date.now(), gift: '' }; care(); }); }],
+  // owner 2026-12-09 ("pick a different app screenshot, the one you have is pretty bland"): more candidates for the home page's hero
+  ['garden', 3, async p => { await p.evaluate(() => partLoad('petage')); await p.waitForFunction(() => typeof gdOpen == 'function', null, { timeout: 20000 }); await p.evaluate(() => gdOpen('home')); await p.waitForTimeout(1500); }],
+  ['graph3', 3, async p => { await p.evaluate(() => start('math', NODES.math.findIndex(n => n.t == 'Bar Graphs'))); await p.waitForTimeout(1200); }],
+  ['groups3', 3, async p => { await p.evaluate(() => start('math', NODES.math.findIndex(n => n.t == 'Equal Groups'))); await p.waitForTimeout(1200); }],
 ];
 
-const PHONE = ['why', 'lesson', 'map'];
+const PHONE = []; // the home page no longer shows a phone (owner 2026-12-09: the tablet is the hero's picture)
 
 // the app's own pets (petSVG, 17-pets-svg.js) as standalone SVG files: every var(--...) colour resolved to its value, no classes,
 // no animation. tools/site.py inlines them into the pages.
