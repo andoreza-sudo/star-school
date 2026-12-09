@@ -1,4 +1,4 @@
-/* ---------- SENT-W: Sentence Workshop, grades 2 to 6 (part hints) ----------
+/* ---------- SENT-W: Sentence Workshop, grades 2 to 6 (part comp; APPGAPS: was hints) ----------
    Writing practice that is checked offline, built on the kinds the app already has (order tiles, mark, choice wide). The owner approved
    the build 2026-12-07 (learning-research review); the words wait for the owner: SENT_W1 (42s-sentw.js, index.html) is false, and with
    it off swApply never runs, so there is no stop, no skill and no new word anywhere (the bank SWD, d-sentw.js, only sits in the part).

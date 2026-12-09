@@ -487,7 +487,7 @@ async function d15Wait(page, timeout = 30000) {
 // opening the map would (with the words off, or the stops already in, it does nothing).
 async function v224Stops(page) {
   await page.evaluate(async () => {
-    if (typeof SENT_W1 != 'undefined' && SENT_W1 && !SK.wsent && await partLoad('hints') && swApply() && MAPP == 'read' && $('#map')) pathMap('read');
+    if (typeof SENT_W1 != 'undefined' && SENT_W1 && !SK.wsent && await partLoad('comp') /* owner decision 2026-12-09: APPGAPS, SENT-W in part comp */ && swApply() && MAPP == 'read' && $('#map')) pathMap('read');
     if (typeof MG_W1 != 'undefined' && MG_W1 && (typeof MGF == 'undefined' || !MGF) && !(await partsLoad(['mgap'])) && mgApply() && MAPP == 'math' && $('#map')) pathMap('math');
   });
 }
@@ -10979,6 +10979,81 @@ async function main() {
       }
       if (bad.length) fail('GRID-FIX K grid with the hint open:\n  ' + bad.join('\n  '));
       else step('GRID-FIX: K coordinate grid, Discover one-per-row answers and a picture word with the hint open: ' + notes.join('; ') + '; question 18 px or more, answers 96 px, no sideways scroll, Hear it reads the question');
+    }
+
+    // APPGAPS (owner decision 2026-12-09). 1. K picture-word questions (vocab 108 rainbow, a drawn picture; vocab 111, a word picture) with
+    //    the hint open at 360x740, 380x780 and 1024x600: the card does not scroll; on a phone the answers two to a row (pkTwo, .pk2), every
+    //    answer 96 px, text 18 px and not cut, the question 16 px or more, no sideways scroll; a 1st grader's answers are as before (one a row).
+    // 2. The web lock (?weblock=1) and the Play app's sample: a passed stop outside the sample offers no check-in (map, badge shelf); a
+    //    check-in on it that was already open (the race) ends with no Play again, so it never starts that stop's round.
+    //    Screenshots: tools/out/appgaps-<what>-<size>.png (or the folder in APPGAPS_SHOTS).
+    if (seg('APPGAPS')) {
+      const bad = [], notes = [], P = require('path'), shots = process.env.APPGAPS_SHOTS || P.join(__dirname, 'out');
+      require('fs').mkdirSync(shots, { recursive: true });
+      for (const [w, h] of [[360, 740], [380, 780], [1024, 600]]) {
+        const dx = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
+        const dp = dx.page, sz = w + 'x' + h;
+        await k2Old(dp);
+        await dp.evaluate(() => { S.grade = 0; S.unlockAll = true; save(); });
+        await dp.evaluate(() => start('disc', NODES.disc.findIndex(n => nid(n) === 'geo_world2'))); // a K question card (the map's taps are GRID-FIX's)
+        await dp.waitForSelector('#prompt');
+        await dp.waitForFunction(() => !document.querySelector('#toast.on'), null, { timeout: 8000 }).catch(() => {});
+        const item = (sk, bi, g) => dp.evaluate(([sk, bi, g]) => { S.grade = g; const it = BANK[sk][bi]; G.q = genBank(sk, it.lv, { bi, s: 3 }); G.q.sk = sk; G.q.lv = it.lv;
+          G.lock = false; G.tries = 0; renderQ(); document.querySelector('#hb').click(); }, [sk, bi, g]);
+        const chk = () => dp.evaluate(() => { const cs = [...document.querySelectorAll('.choices .ch')], g = document.querySelector('.choices'), qa = document.querySelector('.qarea');
+          return { over: qa.scrollHeight - qa.clientHeight, cols: getComputedStyle(g).gridTemplateColumns.split(' ').length, minH: Math.min(...cs.map(c => c.offsetHeight)),
+            fs: Math.min(...cs.map(c => parseFloat(getComputedStyle(c).fontSize))), cut: cs.some(c => c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1),
+            bq: parseFloat(getComputedStyle(document.querySelector('#prompt .bq')).fontSize), hint: !!document.querySelector('#hint:not(:empty)'),
+            sideways: document.documentElement.scrollWidth > innerWidth }; });
+        for (const bi of [108, 111]) {
+          await item('vocab', bi, 0);
+          await vwait(dp, 4000);
+          const k = await chk();
+          await dp.screenshot({ path: P.join(shots, 'appgaps-kvocab' + bi + '-' + sz + '.png') }).catch(() => {});
+          if (k.over > 1 || !k.hint || k.minH < 96 || k.fs < 18 || k.cut || k.bq < 16 || k.sideways || (w < 500 && k.cols !== 2)) bad.push(sz + ' K picture word vocab ' + bi + ': ' + JSON.stringify(k));
+          notes.push(sz + ' vocab ' + bi + ' ' + k.cols + ' to a row, ' + k.minH + ' px, ' + k.fs + ' px text');
+        }
+        await item('vocab', 108, 1);
+        await vwait(dp, 4000);
+        const g1 = await chk();
+        if (g1.cols !== 1 || g1.cut) bad.push(sz + ' 1st grade picture word changed: ' + JSON.stringify(g1));
+        network.push(...dx.network);
+        for (const e of dx.errors) fail(e);
+        await dx.ctx.close();
+      }
+      for (const mode of ['web', 'play']) {
+        const ta = await openApp(browser, { fixture: 'midway', width: 380, height: 780, http: true, scale: 2 });
+        const pg = ta.page, at = 'APPGAPS ' + mode + ' ';
+        try {
+          if (mode == 'web') { await pg.goto(pg.url().split('?')[0] + '?weblock=1'); await pg.waitForSelector('#app *', { timeout: 10000 }); await vwait(pg, 400);
+            await pg.evaluate(() => (typeof partLoad == 'function' ? partLoad('hints').then(() => partLoad('comp')) : null)); }
+          const st = await pg.evaluate(m => { if (m == 'play') { PLAY.web = false; PLAY.on = true; PLAY.own = false; }
+            S.grade = 1; save(); const p = 'math', wi = PLAY.freeW(p), a = WR[p][wi][0];
+            let i = -1;for (let j = a + PLAY.FREE_STOPS; j < NODES[p].length && i < 0; j++) if (NODES[p][j].wi == wi && CHK.can(NODES[p][j])) i = j;
+            const nd = NODES[p][i]; S.maps[p][nid(nd)] = Math.max(1, S.maps[p][nid(nd)] | 0); S.mast = S.mast || {}; S.mast[nid(nd)] = { n: 30, p: .9, d: 3 }; delete CHK.get()[nid(nd)]; save();
+            pathMap(p, wi); return { p, i, locked: PLAY.lockedS(p, i), passed: passed(p, i), ready: CHK.ready(p, i), go: !!document.querySelector('.ck-go[data-ck="' + i + '"]'), id: nid(nd) }; }, mode);
+          if (!st.locked || !st.passed || st.ready || st.go) bad.push(at + 'a passed stop outside the sample offers a check-in: ' + JSON.stringify(st));
+          await pg.evaluate(() => CHK.shelf());
+          await vwait(pg, 300);
+          if (await pg.evaluate(i => [...document.querySelectorAll('.ck-rd')].some(b => +b.dataset.i === i && b.dataset.p == 'math'), st.i)) bad.push(at + 'the badge shelf offers the locked stop');
+          // the race: a check-in already open on the stop when the lock applies; it ends below the pass mark
+          await pg.evaluate(([p, i]) => { CHK.start(p, i); G.score = 1; CHK.finish(G); }, [st.p, st.i]);
+          await pg.waitForSelector('#ckend', { timeout: 5000 });
+          await vwait(pg, 800);
+          const e = await pg.evaluate(() => ({ again: !!document.querySelector('#ckagain'), home: !!document.querySelector('#ckhome'), t: document.querySelector('#ckend h1').textContent }));
+          await pg.screenshot({ path: P.join(shots, 'appgaps-ckend-' + mode + '-380x780.png') }).catch(() => {});
+          if (e.again || !e.home) bad.push(at + 'the failed check-in on a locked stop: ' + JSON.stringify(e));
+          // and unlocked, the same failed check-in keeps its Play again
+          const u = await pg.evaluate(([p, i]) => { PLAY.web = false; PLAY.on = false; CHK.start(p, i); G.score = 1; CHK.finish(G); return !!document.querySelector('#ckagain'); }, [st.p, st.i]);
+          if (!u) bad.push(at + 'unlocked, a failed check-in lost its Play again');
+          notes.push(mode + ': stop ' + st.id + ' no check-in, no Play again');
+        } catch (x) { bad.push(at + (x.stack || x).toString().split('\n').slice(0, 3).join(' ')); }
+        for (const e of ta.errors) bad.push(at + e);
+        for (const u of ta.network) bad.push(at + 'network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('APPGAPS:\n  ' + bad.join('\n  '));
+      else step('APPGAPS: K picture words with the hint open fit the card (' + notes.join('; ') + '); a locked stop offers no check-in and a failed one has no Play again');
     }
 
     // P5-10 children at 380x780 and 1024x600, real taps (midway save = Ava): hold the gear, Children card, Add a child runs the first-run

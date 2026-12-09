@@ -7648,7 +7648,7 @@ function d46Open(p, i) {
 var MG_W1=true; // owner approved 2026-12-08
 var SENT_W1 = true; // owner approved 2026-12-08
 try{if(learnW1Preview(location,PLAY.on,'sentwords'))SENT_W1=true}catch(e){}
-const swWarm=p=>SENT_W1&&p=='read'&&!SK.wsent&&partLoad('hints').then(k=>{if(k&&swApply()&&MAPP==p&&$('#map'))pathMap(p)});
+const swWarm=p=>SENT_W1&&p=='read'&&!SK.wsent&&partLoad('comp').then(k=>{if(k&&swApply()&&MAPP==p&&$('#map'))pathMap(p)});
 var BLEND_W1=true; // owner approved 2026-12-08
 try{addEventListener('load',()=>BLEND_W1&&partLoad('blend'))}catch(e){}
 /* ---------- Map and world scenes (P4-09, DESIGN_SYSTEM 7; CSS 47-scenes.css; props, themes, world table: src/data/d-scenes.js) ----------

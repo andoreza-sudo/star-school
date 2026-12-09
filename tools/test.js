@@ -29268,11 +29268,11 @@ run('Sentence Workshop SENT-W',()=>{
   // 1. the flag: off, in index.html; the content in the lazy part hints, never in a start-up file
   if(!/^var SENT_W1 = true; \/\/ owner approved 2026-12-08$/m.test(f))p.push('SENT_W1 should be on (owner approved the words 2026-12-08)');
   if(partOf('42s-sentw.js'))p.push('42s-sentw.js should be in index.html');
-  for(const x of ['39z-sentw.js','d-sentw.js','39z-sentw.css'])if(partOf(x)!=='hints')p.push(x+' should be in the lazy part hints, is in '+(partOf(x)||'index.html'));
-  if(!LAZY.includes('hints'))p.push('hints is not lazy');
+  for(const x of ['39z-sentw.js','d-sentw.js','39z-sentw.css'])if(partOf(x)!=='comp')p.push(x+' should be in the lazy part comp, is in '+(partOf(x)||'index.html')); // owner decision 2026-12-09: APPGAPS moved SENT-W from hints (over its 400 KB part warning) to comp
+  if(!LAZY.includes('comp'))p.push('comp is not lazy');
   for(const x of ['index.html',...START_FILES])if(fs.existsSync(path.join(ROOT,x))&&/\bSWD\b|\bSWW\b|Sentence Workshop|Join Sentences/.test(fs.readFileSync(path.join(ROOT,x),'utf8')))p.push(x+': the Sentence Workshop content is in a start-up file');
   if(!/d46Warm\(p\);swWarm\(p\);/.test(rd('js/46-home.js')))p.push('pathMap should call swWarm (the reading map loads the part with SENT_W1 on)');
-  if(!/const swWarm=p=>SENT_W1&&p=='read'&&!SK\.wsent&&partLoad\('hints'\)/.test(f))p.push('swWarm should do nothing with SENT_W1 off');
+  if(!/const swWarm=p=>SENT_W1&&p=='read'&&!SK\.wsent&&partLoad\('comp'\)/.test(f)) /* owner decision 2026-12-09: APPGAPS, part comp */p.push('swWarm should do nothing with SENT_W1 off');
   // 2. every use of the new words outside its own files is behind SENT_W1 (they are only in 39z-sentw.js and d-sentw.js)
   for(const dir of ['js','data'])for(const x of fs.readdirSync(path.join(SRC,dir)).filter(n=>n.endsWith('.js')&&!['39z-sentw.js','d-sentw.js','42s-sentw.js'].includes(n)))
     if(/\b(SWW|SWD|swApply|swGen)\b/.test(rd(dir+'/'+x)))p.push(x+' uses the Sentence Workshop outside its files');
@@ -29583,6 +29583,56 @@ run('K picture questions fit with the hint open GRID-FIX',()=>{
   if(/'pkside'|\.pkside\b/.test(pk+css))p.push('39y-prek.js/39x-prek.css use .pkside, the Pre-K side drawing of 31-pk.css');
   if(/font-size:(1[0-5]|\d)px/.test(css.slice(css.indexOf('GRID-FIX'))))p.push('39x-prek.css GRID-FIX: text under 16 px');
   return{problems:p,note:'pkBeside in part hints, fit() hook, .pkbeside rules, Discover drawings shrink with --k'};
+});
+
+// APPGAPS (owner decision 2026-12-09: three known gaps). 1. A K picture-word question (vocab, grade 3 items) with its hint open still
+// scrolled on a phone: four one-per-row 96 px answers left a 196 px card. pkTwo (39y-prek.js, part hints) puts them two to a row (.pk2,
+// still 96 px) when every answer fits at 18 px and the card scrolls less. 2. With the web lock (or the Play app's sample) a failed check-in
+// on a locked stop offered Play again, which started that stop's round: a locked stop now offers no check-in (CHK.ready) and its end has
+// no Play again (and the button, if it were there, says the calm line). 3. hints was 448,691 bytes, over the 400 KB part warning: SENT-W's
+// Sentence Workshop moved to the part comp, which the reading map loads anyway. Smoke APPGAPS checks 1 and 2 in the browser.
+run('APPGAPS: K picture words two to a row, no Play again on a locked stop, hints under its part warning',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),pk=rd('js/39y-prek.js'),css=rd('css/39x-prek.css'),ck=rd('js/51b-checkin.js');
+  // 1. the part, the hook, the rules: 96 px answers, 18 px text, nothing under 16 px
+  if(partOf('39y-prek.js')!=='hints')p.push('39y-prek.js should stay in the lazy part hints');
+  if(!/^function pkTwo\(\) \{\n  const qa = document\.querySelector\('\.qs:is\(\.pkm,\.kkm\):not\(\.ls-play\) \.qarea'\)/m.test(pk))p.push('pkTwo should touch only a Pre-K/K question card (not a lesson)');
+  if(!/if \(typeof fit == 'function' && !fit\.pk2\) \{\s*const f1 = fit;\s*fit = function \(\) \{ pkTwo\(\); f1\.apply\(this, arguments\); \};/.test(pk))p.push('39y-prek.js: fit() should call pkTwo once (guarded hook)');
+  if(!/parseFloat\(getComputedStyle\(b\)\.fontSize\) >= 18/.test(pk)||!/o\(\) < o0/.test(pk))p.push('pkTwo should keep two to a row only when every answer is 18 px and the card scrolls less');
+  if(!/\.qs:is\(\.pkm,\.kkm\) \.choices\.wide\.pk2\{grid-template-columns:1fr 1fr\}/.test(css)||!/\.qs:is\(\.pkm,\.kkm\) \.choices\.wide\.pk2 \.choice\.ch\{min-height:96px;font-size:var\(--fs-3\)/.test(css))p.push('39x-prek.css: the .pk2 rules (two to a row, 96 px, 18 px text) are missing');
+  if(/font-size:(1[0-5]|\d)px/.test(css.slice(css.indexOf('APPGAPS'))))p.push('39x-prek.css APPGAPS: text under 16 px');
+  // 2. the check-in: the hidden Play again and the guard, by the source; CHK.ready by behaviour with the lock on and off
+  if(!/NAV\.end3\(\{ again: ok \|\| PLAY\.lockedS\(p, i\) \? '' : 'ckagain'/.test(ck))p.push('51b-checkin.js: a failed check-in on a locked stop should have no Play again');
+  if(!/\$\('#ckagain'\)\.onclick = \(\) => \{ if \(PLAY\.lockedS\(p, i\)\) return PLAY\.kid\('stop', p\);/.test(ck))p.push('51b-checkin.js: Play again should say the calm line on a locked stop');
+  if(partOf('51b-checkin.js')!=='gen2')p.push('51b-checkin.js should stay in gen2');
+  const T=function(raw){
+    const bad=[];loadSave(raw);migrate();S.grade=1;
+    const w0=PLAY.web,on0=PLAY.on,own0=PLAY.own;
+    try{
+      let n=0,lk=0,fr=0;
+      for(const pa of ['math','read']){const wi=PLAY.freeW(pa),a=WR[pa][wi][0];
+        for(const i of [a,a+1,a+PLAY.FREE_STOPS,a+PLAY.FREE_STOPS+1]){const nd=NODES[pa][i];if(!nd||!CHK.can(nd))continue;
+          S.maps[pa]=S.maps[pa]||{};S.maps[pa][nid(nd)]=Math.max(1,S.maps[pa][nid(nd)]|0);if(!passed(pa,i))continue;
+          S.mast=S.mast||{};S.mast[nid(nd)]={n:30,p:.9,d:3};if(S.chk)delete S.chk[nid(nd)];
+          PLAY.web=false;PLAY.on=false;const open=CHK.ready(pa,i);
+          for(const [web,on,own] of [[true,false,false],[false,true,false]]){PLAY.web=web;PLAY.on=on;PLAY.own=own;n++;
+            const r=CHK.ready(pa,i),l=PLAY.lockedS(pa,i);if(l)lk++;else fr++;
+            if(l&&r)bad.push((web?'web lock':'Play sample')+': '+pa+' '+nid(nd)+' (locked) still offers a check-in');
+            if(!l&&r!==open)bad.push((web?'web lock':'Play sample')+': '+pa+' '+nid(nd)+' (free) check-in '+r+', unlocked '+open);
+            if(l&&CHK.readyList().some(x=>x.p==pa&&x.i==i))bad.push('the badge shelf lists the locked stop '+nid(nd))}
+          PLAY.web=false;PLAY.on=false;if(!open)bad.push('unlocked: '+pa+' '+nid(nd)+' should be ready for a check-in')}}
+      if(!lk||!fr)bad.push('the check found no locked or no free stop ('+lk+'/'+fr+')');
+      return{bad,note:n+' check-in offers ('+lk+' on locked stops)'};
+    }finally{PLAY.web=w0;PLAY.on=on0;PLAY.own=own0}
+  };
+  const o=(()=>eval(js+';('+T.toString()+')('+JSON.stringify(fs.readFileSync(path.join(__dirname,'fixtures','midway.json'),'utf8'))+')'))();
+  p.push(...o.bad);
+  // 3. the parts: SENT-W in comp; hints under its warning; nothing more at start (index.html and gen2 no bigger than v227's)
+  for(const x of ['39z-sentw.js','39z-sentw.css','d-sentw.js'])if(partOf(x)!=='comp')p.push(x+' should be in the part comp');
+  const sz=s=>{const f=path.join(ROOT,s+'.'+BUILD_VER+'.js');return fs.existsSync(f)?fs.statSync(f).size:0},hs=sz('hints'),cs=sz('comp'),g2=sz('gen2');
+  if(!hs||hs>=PART_WARN||cs>=PART_WARN)p.push('hints '+hs+' and comp '+cs+' bytes should be under the '+PART_WARN+' part warning (rebuild?)');
+  const ih=fs.existsSync(path.join(ROOT,'index.html'))?fs.statSync(path.join(ROOT,'index.html')).size:0;
+  if(ih>976519||g2>395714)p.push('start-up grew: index.html '+ih+' (v227 976,519), gen2 '+g2+' (v227 395,714)');
+  return{problems:[...new Set(p)].slice(0,40),note:o.note+'; hints '+hs+', comp '+cs+', index.html '+ih+', gen2 '+g2+' bytes'};
 });
 
 // ---- GARDEN (owner approved building it 2026-12-08, learning-research review: "making progress visible through the pet"): the

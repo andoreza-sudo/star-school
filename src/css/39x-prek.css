@@ -29,3 +29,6 @@
 /* GRID-FIX 3: a Pre-K/K question line never under 16 px; fit() shrinks the picture (a picture word, .bem) instead */
 .qs:is(.pkm,.kkm) .prompt .bq{font-size:max(.55em,var(--fs-2))}
 .qs:is(.pkm,.kkm) .prompt .bpic.bem{font-size:calc(clamp(72px,min(24vh,32vw),140px)*var(--k,1))}
+/* APPGAPS: a Pre-K/K card that still scrolls with one wide answer a row takes two a row when every answer fits at 18 px (pkTwo, 39y-prek.js) */
+.qs:is(.pkm,.kkm) .choices.wide.pk2{grid-template-columns:1fr 1fr}
+.qs:is(.pkm,.kkm) .choices.wide.pk2 .choice.ch{min-height:96px;font-size:var(--fs-3);padding:var(--s-2);white-space:normal;overflow-wrap:normal;hyphens:manual}

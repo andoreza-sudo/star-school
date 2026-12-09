@@ -173,6 +173,26 @@ if (typeof fit == 'function' && !fit.pk) {
   fit = function () { f0.apply(this, arguments); if (pkBeside() && typeof qpFit == 'function') qpFit(); };
   fit.pk = 1;
 }
+// APPGAPS (owner decision 2026-12-09): a Pre-K/K card that still scrolls with its wide answers one to a row (the picture-word reading
+// items with the hint open on a phone: four 96 px answers left a 196 px card) puts them two to a row (.pk2, 39x-prek.css: still 96 px)
+// when every answer's words fit at 18 px (fitCh shrinks none) and the card scrolls less; else one to a row as before. On every fit().
+function pkTwo() {
+  const qa = document.querySelector('.qs:is(.pkm,.kkm):not(.ls-play) .qarea'), c = qa && document.querySelector('.qs:is(.pkm,.kkm):not(.ls-play) .choices.wide');
+  if (!c) return false;
+  const o = () => Math.max(0, qa.scrollHeight - qa.clientHeight - 1), put = on => { c.classList.toggle('pk2', on); fit0(); };
+  put(false);
+  const o0 = o();
+  if (!o0 || getComputedStyle(c).gridTemplateColumns.split(' ').length > 1) return false;
+  put(true);
+  const ok = o() < o0 && [...c.querySelectorAll('.choice.ch')].every(b => !b.style.fontSize && parseFloat(getComputedStyle(b).fontSize) >= 18 && b.scrollWidth <= b.clientWidth + 1);
+  if (!ok) put(false);
+  return ok;
+}
+if (typeof fit == 'function' && !fit.pk2) {
+  const f1 = fit;
+  fit = function () { pkTwo(); f1.apply(this, arguments); };
+  fit.pk2 = 1;
+}
 // a build on a model: judged PKX.IDLE ms after the last tap on a Pre-K or K screen (its Check, hidden, does it)
 if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pk) {
   const d0 = KIND.make.draw;

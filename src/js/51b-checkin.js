@@ -1,15 +1,13 @@
 /* ---------- CHECK-IN: mastery check-ins and stop badges (gen2; CSS src/css/51b-checkin.css) ----------
-   A child who has played a stop enough is offered a short check-in: CHK.Q questions of that stop, mixed kinds (pickQ: never a third
-   of one kind in a row, no label twice), no hints and one try each. A stop is one skill level, the hardest level of its skill the child
-   has reached there, so every question is that level's: no easier support question, review item or older stop is mixed in.
+   A child who has played a stop enough is offered a short check-in: CHK.Q questions of that stop's level, mixed kinds (pickQ: never a
+   third of one kind in a row, no label twice), no hints and one try each; no easier question, review item or older stop is mixed in.
    CHK.PASS or more right wins the stop's badge (once) and the end card nudges the child on: Next is the next level of the same skill
    when it is open and not passed yet, else the next open stop that is not passed. Fewer is gentle: no stars or coins taken, the
    badge waits, "Keep practicing" and Play again (a normal round of the stop); the check-in comes back after CHK.GAP more first tries.
    When a check-in is offered (CHK.ready): a stop of a map (not a boss, not a side skill such as tracing), passed (1+ stars), no badge
    yet, and its mastery record (51-mastery.js) has CHK.MIN or more first tries at CHK.ACC or better.
-   Where: a "Check-in" button by the stop on the map (CHK.mapHTML), and a card on the round's end screen (50-round.js finish).
-   Badges show on the map stop (a small medal), in the badge shelf (CHK.shelf: Learn, the sticker book), and per stop in the
-   Grown-ups report card (82-report.js, REP.badges).
+   Where: a button by the stop on the map (CHK.mapHTML), a card on the round's end (finish). Badges: the map, the shelf (CHK.shelf),
+   the report card (REP.badges). APPGAPS: a stop outside the free sample (PLAY.lockedS) offers none and its end has no Play again.
    Saved data: S.chk = {nid: {n, best, last, at, b?}} (a default {} by id in migrate, 00-core.js; an old save gets it empty):
      n     check-ins taken at this stop        best  most right in one check-in
      last  day number of the last one          at    first tries at the stop (S.mast n) when it ended (the wait after a miss)
@@ -33,7 +31,7 @@ const CHK = {
   can: nd => !!(nd && nd.sk != 'boss' && SK[nd.sk] && !SK[nd.sk].side),
   ready(p, i) {
     const nd = NODES[p] && NODES[p][i];
-    if (!CHK.can(nd) || !passed(p, i)) return false;
+    if (!CHK.can(nd) || !passed(p, i) || PLAY.lockedS(p, i)) return false;
     const k = nid(nd), c = CHK.rec(k), r = mastRec(k);
     if (CHK.won(c)) return false;
     if (!r || !(+r.n >= CHK.MIN && +r.p >= CHK.ACC)) return false; // a damaged record (not numbers) is never ready
@@ -137,9 +135,9 @@ const CHK = {
       (coins ? RW.row('coin', 'coin', `+${coins} coins for the pet shop!`) : '') +
       (gt ? RW.row('ticket', 'ticket', `<b>+${fmtT(gt)}</b> You earned game time!`, 'ckgt') : '') + mis +
       (stk.msg ? `<p class="ck-line">${esc(RW.clean(stk.msg))}</p>` : '') +
-      `<div class="ck-dock">${NAV.end3({ again: ok ? '' : 'ckagain', next: nx >= 0 ? 'cknext' : '', home: 'ckhome',
+      `<div class="ck-dock">${NAV.end3({ again: ok || PLAY.lockedS(p, i) ? '' : 'ckagain', next: nx >= 0 ? 'cknext' : '', home: 'ckhome',
         extra: ok ? UI.btn('My badges', { kind: 'subject', p, icon: 'medal', id: 'ckshelf' }) : '' })}</div></div>`);
-    if ($('#ckagain')) $('#ckagain').onclick = () => { SFX.whoosh(); start(p, i); };
+    if ($('#ckagain')) $('#ckagain').onclick = () => { if (PLAY.lockedS(p, i)) return PLAY.kid('stop', p); SFX.whoosh(); start(p, i); };
     if ($('#cknext')) $('#cknext').onclick = () => { SFX.whoosh(); open(p, nx); };
     if ($('#ckshelf')) $('#ckshelf').onclick = () => { SFX.whoosh(); CHK.shelf(() => pathMap(p)); };
     $('#ckhome').onclick = () => { SFX.whoosh(); home(); };
