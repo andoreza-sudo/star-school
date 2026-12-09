@@ -8395,28 +8395,46 @@ async function main() {
           if (g2.kits !== '{"stripes":1}' || g2.kit !== 'stripes' || g2.spk !== s1 - 250 || !g2.on) bad.push(at + 'buying a kit ' + JSON.stringify(g2));
           notes.push(w + 'x' + h + ' racing stripes bought (' + s1 + ' -> ' + g2.spk + ' sparkles)');
           // cheap tablets: the frame time at 6x CPU throttle (1024x600) on a mirror track of the new place, with the rainbow trail and
-          // a kit on the car: the median frame at most 34 ms (a busy machine is measured again, up to 3 more times, like G-02b)
+          // a kit on the car: the median frame at most 34 ms (frames drawn while the CPU was starved left out, below)
           if (w == 1024) {
             await pg.evaluate(() => { const r = S.rally; r.trails = { rainbow: 1 }; r.trail = 'rainbow'; r.whls = { monster: 1 }; r.whl = 'monster'; save(); rlRace('woods-1m'); });
             await pg.waitForFunction(() => RL && RL.st.cd <= 0, null, { timeout: 15000 });
             await pg.waitForTimeout(2500);
-            // FLAKY (owner decision 2026-12-09: FLAKY: was up to 4 passes while the 1-minute load average was over the core count, which
-            // lags the window and missed a starved one): one pass, and once more only when its own window was CPU-starved (timedRetry)
-            const tr = await timedRetry(async () => {
-              await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
-              await pg.evaluate(() => { RL.fi.length = 0; RL.ft.length = 0; });
-              await pg.waitForTimeout(3000);
-              const r = await pg.evaluate(() => {
+            // FLAKY (owner decision 2026-12-09: FLAKY: the median of the frames drawn while a core was free, more frames when needed): was
+            // up to 4 passes while the 1-minute load average was over the core count (it lags, and missed a starved window). A frame drawn
+            // while other processes held every core (the shards beside it) measures the machine, not the game. Node samples /proc/stat
+            // every 100 ms (the idle baseline) and the page stamps each frame interval with the real time; a frame whose interval (with
+            // 50 ms either side) had less than one whole core idle is left out (the game draws with
+            // several threads: the page, the compositor and the CPU rasterizer). It measures at least 3 s (as before) and goes on, up
+            // to 15 s, until 40 frames had a core free; the budget (median at most 34 ms) is unchanged. Fewer than 40 such frames: the
+            // median of all of them counts (and fails as before), with the count in the note
+            const cpuLog = [], cpuT = setInterval(() => cpuLog.push([Date.now(), cpuStat()]), 100);
+            const idleIn = (a, b) => { const x = [...cpuLog].reverse().find(c => c[0] <= a), y = cpuLog.find(c => c[0] >= b); return x && y ? cpuIdle(x[1], y[1]) : null; };
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+            await pg.evaluate(() => { RL.fi.length = 0; RL.ft.length = 0; const T = window.__fiT = [], rn = window.__realNow || performance.now.bind(performance);
+              RL.fi.push = function (v) { T.push([performance.timeOrigin + rn(), v]); return Array.prototype.push.apply(this, arguments); }; });
+            let best, all = 0, free = [];
+            for (const t0 = Date.now(); ;) {
+              await pg.waitForTimeout(1000);
+              await new Promise(f => setTimeout(f, 150)); // the CPU sample after the last frame
+              const fr = await pg.evaluate(() => window.__fiT.slice());
+              free = fr.filter(([t, v]) => { const x = idleIn(t - v - 50, t + 50); return x != null && x >= 1; });
+              all = fr.length;
+              if (Date.now() - t0 >= 3000 && free.length >= 40 || Date.now() - t0 >= 15000) {
                 const q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * p)];
-                return { med: q(RL.fi, .5), work: q(RL.ft, .5), n: RL.fi.length, q: RL.q, trail: !!RL.v.trail, live: [...RL.tr.life].filter(x => x > 0).length };
-              });
-              await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-              return r;
-            }, r => r.med <= 34);
-            const best = tr.r;
-            if (best.med > 34 || !best.trail || !best.live) bad.push(at + `frame interval at 6x throttle with the trail: ${JSON.stringify(best)} (limit 34 ms; ${idleNote(tr)}${tr.first ? '; first ' + JSON.stringify(tr.first) : ''})`);
+                best = await pg.evaluate(() => ({ work: RL.ft.slice().sort((x, y) => x - y)[RL.ft.length >> 1], q: RL.q, trail: !!RL.v.trail, live: [...RL.tr.life].filter(x => x > 0).length }));
+                const use = free.length >= 40 ? free : fr;
+                Object.assign(best, { med: q(use.map(x => x[1]), .5), n: use.length, of: all, s: Math.round((Date.now() - t0) / 1000) });
+                break;
+              }
+            }
+            clearInterval(cpuT);
+            await pg.evaluate(() => { delete RL.fi.push; });
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+            const fnote = `${best.n} of ${best.of} frames ${free.length >= 40 ? 'drawn while a core was free' : '(all: only ' + free.length + ' drawn while a core was free)'} in ${best.s} s`;
+            if (!(best.med <= 34) || !best.trail || !best.live) bad.push(at + `frame interval at 6x throttle with the trail: ${JSON.stringify(best)} (limit 34 ms; ${fnote})`);
             notes.push(`6x throttle (Mirror Mushroom Meander, rainbow trail): median frame ${best.med.toFixed(1)} ms, JS ${best.work.toFixed(1)} ms a frame, ` +
-              `${best.live} trail pieces, pixel scale ${best.q} (${idleNote(tr)})`);
+              `${best.live} trail pieces, pixel scale ${best.q} (${fnote})`);
             await pg.evaluate(() => rlQuit());
           }
         } catch (x) {
