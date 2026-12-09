@@ -1,5 +1,5 @@
-/* Whistlestop petage v227. BUILT by tools/build.py from 17b-pet-age.js, 17c-garden.js: never edit by hand.
-   index.html v227 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v227.js. */
+/* Whistlestop petage v228. BUILT by tools/build.py from 17b-pet-age.js, 17c-garden.js: never edit by hand.
+   index.html v228 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v228.js. */
 /* ---------- pet age: the pet grows up with the grade (17-pets-svg.js petAge, petSVG) ----------
    PET_AGED[kind] = [older kid (age 1, grades 3-4), grown-up (age 2, grades 5-6)]: a body plan of its own per age, drawn on the same rig
    (named groups, faces, anchors, --pc-* roles, no filters), in the grown stage's coordinates; the star stage only scales it about the
@@ -781,4 +781,4 @@ function gtEnd(top) {
   $('#gtsee').onclick = () => gdOpen();
 }
 
-var PETAGE_VER='v227'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var PETAGE_VER='v228'; // last line: the whole file ran (checked by dataReady() before the app starts)
