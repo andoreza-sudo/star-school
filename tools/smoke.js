@@ -13623,11 +13623,14 @@ async function main() {
           for (const e of document.querySelectorAll('.inp button, .lnw .lnp, .lnw .vband, .mmv [data-v], .mmv [data-c]')) {
             const r = e.getBoundingClientRect();
             if (r.width && (r.width < 47.5 || r.height < 47.5)) o.push('small ' + (e.getAttribute('class') || e.tagName) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
-            if (r.left < -1 || r.right > vw + 1) o.push('outside ' + (e.getAttribute('class') || e.tagName) + ' (' + Math.round(r.left) + ' to ' + Math.round(r.right) + ' of ' + vw + ')' + ' DBG ' + JSON.stringify((() => { const a = []; for (let x = e; x && x.nodeType == 1; x = x.parentElement) { const cs = getComputedStyle(x); a.push([x.id || x.getAttribute('class') || x.tagName, Math.round(x.getBoundingClientRect().left), x.scrollLeft, cs.transform == 'none' ? '' : cs.transform, x.getAnimations().map(n => (n.animationName || n.transitionProperty || '?') + ':' + n.playState + ':' + Math.round(n.currentTime))]); } return [a, scrollX, document.scrollingElement.scrollLeft]; })()));
+            if (r.left < -1 || r.right > vw + 1) o.push('outside ' + (e.getAttribute('class') || e.tagName) + ' (' + Math.round(r.left) + ' to ' + Math.round(r.right) + ' of ' + vw + ')');
           }
           const c = document.querySelector('#mcheck');
           if (c && document.scrollingElement.scrollTop === 0 && c.getBoundingClientRect().bottom > innerHeight + 1) o.push('Check below the screen');
           if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
+          // FLAKY (2026-12-09): the body itself (overflow hidden, scrollable by code) must have nothing to scroll sideways: the round's pet
+          // walker once made it 72 px wider, and a scroll-into-view then left the whole screen shifted left (#app overflow-x:clip, 20-base.css)
+          if (document.body.scrollLeft || document.body.scrollWidth > document.body.clientWidth + 1) o.push('the body scrolls sideways (' + document.body.scrollLeft + ', ' + document.body.scrollWidth + ' wide)');
           return o;
       };
       kit.fitOk = async tag => { await animsDone(pg); (await pg.evaluate(kit.FIT)).forEach(x => bad.push(at + tag + ': ' + x)); };
@@ -13921,9 +13924,13 @@ async function main() {
           const typeAt = (v, ms, read) => actRead(pg, () => type(v), [[ms, read]], 'click', '.k[data-k="go"]').then(r => r[0]);
           await K.round(K.sample('whyn'), '#slot');
           await pg.evaluate(() => { window.__said = []; });
-          const { y1, said1, hint1, order, bulb } = await typeAt('26', 600, `() => ({ y1: (${WHY})(), said1: window.__said.join(' | '), hint1: (${K.ST})().hint,
+          const { y1, said1: said0, hint1, order, bulb } = await typeAt('26', 600, `() => ({ y1: (${WHY})(), said1: window.__said.join(' | '), hint1: (${K.ST})().hint,
             order: (h => h.firstElementChild && h.firstElementChild.classList.contains('why'))(document.querySelector('#hint')),
             bulb: (i => !!i && i.getBoundingClientRect().width > 0)(document.querySelector('#hint .why .ic')) })`);
+          // FLAKY (owner decision 2026-12-09: FLAKY: the why line is waited for, up to 5 s, not read at 600 ms): the app says it by its own
+          // timer after the hint's words; on a busy CPU the read at 600 ms came before it once ("Hmm, look again!" only)
+          const said1 = /Looks like 8 − 2/.test(said0) ? said0 : await pg.waitForFunction(() => window.__said.some(t => /Looks like 8 − 2/.test(t)) && window.__said.join(' | '),
+            null, { timeout: 5000 }).then(h => h.jsonValue(), () => said0);
           if (!/Looks like 8 − 2\. We can't flip them: trade a ten first\./.test(y1) || !/Looks like 8 − 2/.test(said1) || !order || !/Trade a ten/.test(hint1)) bad.push(at + 'why shown: ' + JSON.stringify([y1, said1, order, hint1]));
           if (!bulb) bad.push(at + 'why has no bulb');
           if (w === 360) await pg.screenshot({ path: '/tmp/kinds2d-smoke-why.png' }).catch(() => {});
@@ -17853,7 +17860,7 @@ async function main() {
         });
         for (const [sid, sk, lv, gr] of [['sci_life2', 'sci_life', 2, 3], ['sci_life1', 'sci_life', 1, 0], ['sci_earth3', 'sci_earth', 3, 5], ['sci_plant1', 'sci_plant', 1, 1], ['sci_enr1', 'sci_enr', 1, 4], ['sci_web1', 'sci_web', 1, 6]]) {
           await pg.evaluate(g => setGrade(g), gr);
-          let right = null, miss = null, other = 0, n = 0;
+          let right = null, miss = null, other = 0, n = 0, lw2 = 0;
           // a round draws sort, match, order and mark items too: play rounds (up to 3) until both cases were met
           for (let round = 0; round < 3 && (!right || !miss); round++) {
             await pg.evaluate(id => { document.querySelectorAll('.ovl').forEach(e => e.remove()); if (G) G.dead = true; start('disc', NODES.disc.findIndex(n => nid(n) === id)); }, sid);
@@ -17863,12 +17870,19 @@ async function main() {
               const st = await pg.evaluate(() => document.querySelector('#fin') ? 'fin' : (G && G.q && !G.lock ? 'ask' : 'none'));
               if (st === 'fin') { fin = true; break; }
               if (st === 'none') { await pg.waitForTimeout(150); continue; }
-              const q = await pg.evaluate(() => { window.__q = G.q; window.__said = []; return { kind: G.q.kind, after: G.q.after || null, aw: G.q.aw || 0, sk: G.q.sk, lv: G.q.lv, ans: String(G.q.ans), vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null, retry: !!G.retry }; });
+              // FLAKY (owner decision 2026-12-09: FLAKY: LEARN-W2's science items have no why line): LEARN-2's predict, fair test, chart and
+              // claim items (d-learnw2.js, part hints, a later approved feature) join these banks once part hints is in, with no why line
+              // (DWHY has none for them; new lines wait for the owner). A round drew one now and then, more often on a busy CPU (hints in
+              // before the round's later questions), and failed "a choice question with no why line". They are counted apart (lw2)
+              const q = await pg.evaluate(() => { window.__q = G.q; window.__said = []; const h = G.q.html || '';
+                return { kind: G.q.kind, after: G.q.after || null, aw: G.q.aw || 0, sk: G.q.sk, lv: G.q.lv, ans: String(G.q.ans), vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null, retry: !!G.retry,
+                  lw2: (BANK[G.q.sk] || []).some(it => it.topic && it.lv === G.q.lv && h.includes(esc(it.q))) }; });
               // a round may also ask a Challenge question of the next level or a review item of another stop (P1-08, P5-02): those
               // are of another world or none, so their line, if any, is not checked here
               const on = q.sk === sk && q.lv === lv;
               if (!on) { if (q.after && !(q.lv >= 1 && q.lv <= 3 && /^(sci_life|sci_earth|sci_phys|geo_world|geo_us|civ|sci_plant|sci_wx|sci_rock|sci_mach|civ_past|civ_work|sci_enr|sci_lite|sci_shape|sci_part|civ_gov4|civ_reg|sci_web|sci_deep|sci_storm|sci_wres|civ_river|civ_class)$/.test(q.sk))) bad.push(sid + ': ' + q.sk + ' ' + q.lv + ' has a why line: ' + q.after); }
               else if (q.kind !== 'choice') { other++; if (q.after) bad.push(sid + ': a ' + q.kind + ' question has a why line: ' + q.after); }
+              else if (!q.after && q.lw2) lw2++;
               else if (!q.after) bad.push(sid + ': a choice question with no why line');
               if (on && q.kind === 'choice' && q.after && !q.retry && !right) {
                 // a right answer: the line is said after the cheer, and the question is still on screen 2.7 s later (it waits q.aw for the line)
@@ -17902,7 +17916,7 @@ async function main() {
             if (fin) await endWait(pg, 10000);
           }
           if (!right || !miss) bad.push(sid + ': 3 rounds had no ' + (!right ? 'right answer' : 'second miss') + ' on a question with a line');
-          notes.push(sid + ' (grade ' + gr + '): ' + n + ' answers, ' + other + ' other kinds; heard "' + String(right).slice(0, 30) + '..." and "' + String(miss).slice(0, 30) + '..."');
+          notes.push(sid + ' (grade ' + gr + '): ' + n + ' answers, ' + other + ' other kinds, ' + lw2 + ' LEARN-2 items; heard "' + String(right).slice(0, 30) + '..." and "' + String(miss).slice(0, 30) + '..."');
         }
         // the other worlds: no line on any of their stops
         const nt = await pg.evaluate(() => { let c = 0; for (const n of NODES.disc) if (n.sk != 'boss' && !['d_nature', 'd_garden', 'd_lab', 'd_canyon', 'd_cosmos', 'd_ridge'].includes(n.wid)) for (let s = 1; s <= 10; s++) if (genQ(n.sk, n.lv, s).after) c++; return c; });
