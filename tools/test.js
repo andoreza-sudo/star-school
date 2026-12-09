@@ -8658,7 +8658,10 @@ function lazyPage(code,files){ // P6-02, P6-03: a fresh page in a Node vm (see 4
     getBoundingClientRect:()=>({left:0,top:0,right:0,bottom:0,width:0,height:0})});
   const doc={documentElement:el("html"),hidden:false,addEventListener(){},querySelectorAll:()=>[],getElementById:()=>null,
     querySelector:s=>{if(s==='#app')return app;const m=/^#([\w-]+)$/.exec(s);return m&&app.innerHTML.includes('id="'+m[1]+'"')?el(m[1]):null},
-    createElement:t=>({tag:t,style:{},remove(){this.removed=true}}),head:{appendChild:e=>styles.push(e.id)},body:{insertAdjacentHTML(){},appendChild:e=>{if(e.tag==="script")scripts.push(e)}}};
+    // FLAKY (2026-12-09): a made element has setAttribute and classList like a real one: Mixed Practice picks its questions with Math.random,
+    // and a Spanish one shows the "No Spanish voice" toast (esNote; UI.toast makes #toast with setAttribute), so START-DIET threw in ~1 of 10 runs
+    createElement:t=>({tag:t,style:{},attrs:{},setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return k in this.attrs?this.attrs[k]:null},
+      classList:{add(){},remove(){},toggle(){},contains(){return false}},remove(){this.removed=true}}),head:{appendChild:e=>styles.push(e.id)},body:{insertAdjacentHTML(){},appendChild:e=>{if(e.tag==="script")scripts.push(e)}}};
   const ctx=vm.createContext({document:doc,navigator:{},location:{protocol:'file:',reload:()=>{reloads++}},addEventListener(){},console,innerWidth:380,innerHeight:780,
     localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}},speechSynthesis:{getVoices:()=>[],cancel(){},speak(){}},
     setTimeout:f=>T.push(f),clearTimeout(){},setInterval:()=>0,clearInterval(){},requestAnimationFrame:f=>T.push(f),cancelAnimationFrame(){},

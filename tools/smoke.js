@@ -53,6 +53,31 @@ async function armShow(pg, sel, read) {
     if (!look()) mo.observe(document, { subtree: true, childList: true, attributes: true });
   }, [sel, read.toString()]);
 }
+// FLAKY (owner decision 2026-12-09: FLAKY: the Grown-ups CSS is lazy): Grown-ups and the report card are styled by the lazy part gate
+// (36b-grown.css, 36-report.css), which the PIN loads before Grown-ups draws. A bot that calls grown() or report() straight (no PIN) gets
+// the screen at once and the CSS when the part lands; on a busy CPU it measured the unstyled screen (a 27 px summary in P5-07 and
+// S-SPK2, chart labels cut off in P5-06). gwIn waits for that real condition: the part run and its <style> in the page; with
+// report: true also the card drawn again with the Parent corner (report() draws once more when gate lands, PARENT-11)
+const gwIn = (pg, o = {}) => pg.waitForFunction(rp => typeof partReady != 'function' || partReady('gate') && !!document.querySelector('#css-gate')
+  && (!rp || typeof PARENT_ON == 'undefined' || !PARENT_ON || !!document.querySelector('#rp-parent')), !!o.report, { timeout: 20000 });
+// FLAKY (owner decision 2026-12-09: FLAKY: a CPU-starved timing is measured once more): a time budget at 6x CPU throttle (G-RALLY2's
+// frame interval, G-HC3's game speed) fails when other processes take the machine's every core during its window (the shards beside
+// it, another session): the renderer then waits for a core on top of the throttle. Never a looser budget: cpuIdle() measures the
+// idle baseline, how many cores stood idle during the very window (/proc/stat; null where it cannot be read), and timedRetry runs a
+// failed measurement ONCE more, only when its window was clearly starved (under half a core idle), after waiting up to 15 s for a
+// core to be free. The result that counts is the retry's, against the same budget; both windows' idle cores go in the note.
+const cpuStat = () => { try { const l = require('fs').readFileSync('/proc/stat', 'utf8').split('\n')[0].trim().split(/\s+/).slice(1).map(Number);
+  return { idle: l[3] + (l[4] || 0), all: l.reduce((a, b) => a + b, 0) }; } catch (e) { return null; } };
+const cpuIdle = (a, b) => !a || !b || b.all <= a.all ? null : (b.idle - a.idle) / (b.all - a.all) * require('os').cpus().length;
+const STARVED = 0.5; // idle cores during the window below this: the machine was fully busy
+async function timedRetry(measure, ok) {
+  const a = cpuStat(), r = await measure(), idle = cpuIdle(a, cpuStat());
+  if (ok(r) || idle == null || idle >= STARVED) return { r, tries: 1, idle: [idle] };
+  for (let t0 = Date.now(); Date.now() - t0 < 15000;) { const c = cpuStat(); await new Promise(f => setTimeout(f, 500)); if (cpuIdle(c, cpuStat()) >= 1) break; }
+  const b = cpuStat(), r2 = await measure();
+  return { r: r2, tries: 2, idle: [idle, cpuIdle(b, cpuStat())], first: r };
+}
+const idleNote = t => 'idle cores ' + t.idle.map(x => x == null ? '?' : x.toFixed(1)).join(' then ') + (t.tries > 1 ? ' (the first window was CPU-starved: measured once more)' : '');
 // a bot act that must land INSIDE a short app window (a touch before a banner goes by itself, a release before a 3 s hold opens) cannot
 // be made safe by reading at the right moment: vspeed(pg, 1) runs the page's clock at real speed for that act (tools/lib/browser.js
 // __vspeed), vspeed(pg) puts the run's speed back. It never shortens what the app waits for, and the checks stay as they are.
@@ -62,6 +87,15 @@ const vspeed = (pg, s = envSpeed()) => pg.evaluate(s => window.__vspeed && windo
 // finite CSS animation runs
 const animsDone = pg => pg.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || !isFinite(a.effect.getComputedTiming().endTime)),
   null, { timeout: 5000 }).catch(() => {});
+// FLAKY (2026-12-09): the screen at rest before a tap or a layout check: no finite animation running, and the boxes of `sel` the same on
+// two animation frames running (a K picture card moves its Hear it and Help buttons beside the picture when fit() runs again after the
+// fonts load, pkBeside, so the answers move a moment after they are drawn); up to 5 s, then it goes on as before
+const atRest = async (pg, sel) => {
+  await animsDone(pg);
+  await pg.evaluate(() => { window.__restBox = null; });
+  await pg.waitForFunction(sel => { const k = [...document.querySelectorAll(sel)].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].join(); }).join('|');
+    const same = window.__restBox === k; window.__restBox = k; return same; }, sel, { polling: 'raf', timeout: 5000 }).catch(() => {});
+};
 // act (the bot's real tap or key), then the reads at their moments
 async function actRead(pg, act, reads, ev = 'click', sel = null) {
   await arm(pg, reads, ev, sel);
@@ -656,13 +690,19 @@ async function main() {
         numSeen = true;
         const ans = await page.evaluate(() => G.q.ans);
         const wrong = ans === '9' ? '8' : '9';
+        // FLAKY (owner decision 2026-12-09: FLAKY: the slot is watched from the second Check, not read 200 ms later): the answer shows in
+        // the slot until the app's own timer moves on; on a busy CPU a read 200 ms (real) after the tap came before the reveal or after the
+        // next question had cleared the slot (""). Every text the slot shows after the second Check is recorded in the page (up to 5 s)
         for (let t = 0; t < 2; t++) {
           await page.waitForFunction(() => G && !G.lock, null, { timeout: 8000 });
           await page.click(`.k[data-k="${wrong}"]`);
+          if (t) await page.evaluate(() => { const seen = window.__slotSeen = [], q = G.q;
+            const mo = new MutationObserver(() => { const e = document.querySelector('#slot'); if (G.q !== q) return mo.disconnect(); if (e) seen.push(e.textContent); });
+            mo.observe(document.body, { subtree: true, childList: true, characterData: true }); });
           await page.click('.k[data-k="go"]');
         }
-        await page.waitForTimeout(200);
-        const slot = await page.evaluate(() => document.querySelector('#slot').textContent);
+        const slot = await page.waitForFunction(a => window.__slotSeen.includes(a) && a, ans, { timeout: 5000 }).then(h => h.jsonValue())
+          .catch(() => page.evaluate(() => window.__slotSeen.length ? window.__slotSeen[window.__slotSeen.length - 1] : document.querySelector('#slot').textContent));
         if (slot !== ans) fail(`number pad reveal shows "${slot}", expected the answer "${ans}"`);
         else step('number pad: second wrong try reveals the right answer in the slot');
       }
@@ -763,9 +803,12 @@ async function main() {
       if (!st.lock || !st.ok) fail('spell: cat did not pass ' + JSON.stringify(st));
       await kbShow('spellEs');
       for (const c of 'niñ') await page.click(`.sk[data-ch="${c}"]`);
+      // FLAKY (owner decision 2026-12-09: FLAKY: the key is measured while the keyboard is on screen): the height was read after the
+      // last key, when a right answer moves on by the app's own (8x) timer; on a busy CPU the keyboard was gone (null .sk). Measured
+      // now, between the child's taps, the same key on the same screen
+      const kbBox = await page.evaluate(() => { const b = document.querySelector('.sk').getBoundingClientRect(); return b.height; });
       st = await kbAfter('.sk[data-ch="o"]');
       if (!st.lock || !st.ok) fail('spell es: niño did not pass ' + JSON.stringify(st)); else step('spell: wrong word keeps its right start; cat and niño (accent key) pass');
-      const kbBox = await page.evaluate(() => { const b = document.querySelector('.sk').getBoundingClientRect(); return b.height; });
       if (kbBox < 48) fail('spell key shorter than 48 px: ' + kbBox);
       await page.evaluate(() => home());
 
@@ -1334,6 +1377,7 @@ async function main() {
         S.mast = { add1: { n: 30, p: .95, ms: 5000, d: 3, last: n, md: n - 2 }, sub1: { n: 12, p: .4, ms: 9000, d: 2, last: n, md: -1 } };
         grown();
       });
+      await gwIn(rp); // FLAKY: the Grown-ups CSS in (gwIn)
       const before = await rp.evaluate(() => JSON.stringify(S));
       const eb = await rp.evaluate(() => { const b = document.querySelector('#rp-open'); return b ? b.offsetHeight : 0; });
       if (eb < 48) fail('report card button on Grown-ups is ' + eb + ' px high');
@@ -1363,6 +1407,7 @@ async function main() {
       const fp = rf.page;
       await fp.waitForFunction(() => typeof report == 'function');
       await fp.evaluate(() => { S.name = 'Ava'; report(); });
+      await gwIn(fp, { report: true }); // FLAKY: the report card's CSS in and the card drawn again (gwIn)
       const ft = await fp.evaluate(() => ({ text: document.querySelector('.scroll').textContent, over: document.querySelector('.scroll').scrollWidth - document.querySelector('.scroll').clientWidth }));
       if (!/No learning time recorded yet/.test(ft.text) || !/This list fills in after a few rounds/.test(ft.text) || /undefined|NaN/.test(ft.text) || ft.over > 0)
         fail('report card for a new child: ' + ft.text.slice(0, 200));
@@ -1382,6 +1427,7 @@ async function main() {
           report();
         });
         await cp.waitForSelector('.rp-svg');
+        await gwIn(cp, { report: true }); // FLAKY: the chart is measured with its CSS (gwIn)
         const cr = await cp.evaluate(() => {
           const out = [], boxes = [], svgs = [...document.querySelectorAll('.rp-svg')], px = [];
           const hit = (a, b) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5;
@@ -1862,7 +1908,9 @@ async function main() {
       await lsLearnCur(sp); // LS-STOP: as above
       await sp.click('.node.cur');
       await sp.waitForSelector('#prompt');
-      await playRound(sp, 'P2-02 Count to 20', 6); // owner decision 2026-12-05: Pre-K/K for non-readers: a K round is 6 questions
+      // FLAKY (owner decision 2026-12-09: FLAKY: each K question is answered at rest): the bot tapped a K answer while the card was
+      // still moving (fit() again after the fonts load moves Hear it and Help beside the picture, pkBeside) and once scored 5 of 6
+      await playRound(sp, 'P2-02 Count to 20', 6, () => atRest(sp, '.ch, .play.qs #prompt, .tools')); // owner decision 2026-12-05: Pre-K/K for non-readers: a K round is 6 questions
       const rec = await sp.evaluate(() => window.__rec);
       const badRec = rec.filter(r => !r.said || !r.pk);
       if (rec.length < 6 || badRec.length) fail('Shape Garden round: prompts not spoken or no replay button ' + JSON.stringify(badRec.length ? badRec : rec));
@@ -8347,31 +8395,46 @@ async function main() {
           if (g2.kits !== '{"stripes":1}' || g2.kit !== 'stripes' || g2.spk !== s1 - 250 || !g2.on) bad.push(at + 'buying a kit ' + JSON.stringify(g2));
           notes.push(w + 'x' + h + ' racing stripes bought (' + s1 + ' -> ' + g2.spk + ' sparkles)');
           // cheap tablets: the frame time at 6x CPU throttle (1024x600) on a mirror track of the new place, with the rainbow trail and
-          // a kit on the car: the median frame at most 34 ms (a busy machine is measured again, up to 3 more times, like G-02b)
+          // a kit on the car: the median frame at most 34 ms (frames drawn while the CPU was starved left out, below)
           if (w == 1024) {
-            const os = require('os'), cores = os.cpus().length;
             await pg.evaluate(() => { const r = S.rally; r.trails = { rainbow: 1 }; r.trail = 'rainbow'; r.whls = { monster: 1 }; r.whl = 'monster'; save(); rlRace('woods-1m'); });
             await pg.waitForFunction(() => RL && RL.st.cd <= 0, null, { timeout: 15000 });
             await pg.waitForTimeout(2500);
-            let best = null, tries = 0, load = os.loadavg()[0];
-            for (;;) {
-              await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
-              await pg.evaluate(() => { RL.fi.length = 0; RL.ft.length = 0; });
-              await pg.waitForTimeout(3000);
-              const r = await pg.evaluate(() => {
-                const q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * p)];
-                return { med: q(RL.fi, .5), work: q(RL.ft, .5), n: RL.fi.length, q: RL.q, trail: !!RL.v.trail, live: [...RL.tr.life].filter(x => x > 0).length };
-              });
-              await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-              tries++;
-              load = os.loadavg()[0];
-              if (!best || r.med < best.med) best = r;
-              if (best.med <= 34 || tries >= 4 || load <= cores) break;
+            // FLAKY (owner decision 2026-12-09: FLAKY: the median of the frames drawn while a core was free, more frames when needed): was
+            // up to 4 passes while the 1-minute load average was over the core count (it lags, and missed a starved window). A frame drawn
+            // while other processes held every core (the shards beside it) measures the machine, not the game. Node samples /proc/stat
+            // every 100 ms (the idle baseline) and the page stamps each frame interval with the real time; a frame whose interval (with
+            // 50 ms either side) had less than one whole core idle is left out (the game draws with
+            // several threads: the page, the compositor and the CPU rasterizer). It measures at least 3 s (as before) and goes on, up
+            // to 15 s, until 40 frames had a core free; the budget (median at most 34 ms) is unchanged. Fewer than 40 such frames: the
+            // median of all of them counts (and fails as before), with the count in the note
+            const cpuLog = [], cpuT = setInterval(() => cpuLog.push([Date.now(), cpuStat()]), 100);
+            const idleIn = (a, b) => { const x = [...cpuLog].reverse().find(c => c[0] <= a), y = cpuLog.find(c => c[0] >= b); return x && y ? cpuIdle(x[1], y[1]) : null; };
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+            await pg.evaluate(() => { RL.fi.length = 0; RL.ft.length = 0; const T = window.__fiT = [], rn = window.__realNow || performance.now.bind(performance);
+              RL.fi.push = function (v) { T.push([performance.timeOrigin + rn(), v]); return Array.prototype.push.apply(this, arguments); }; });
+            let best, all = 0, free = [];
+            for (const t0 = Date.now(); ;) {
               await pg.waitForTimeout(1000);
+              await new Promise(f => setTimeout(f, 150)); // the CPU sample after the last frame
+              const fr = await pg.evaluate(() => window.__fiT.slice());
+              free = fr.filter(([t, v]) => { const x = idleIn(t - v - 50, t + 50); return x != null && x >= 1; });
+              all = fr.length;
+              if (Date.now() - t0 >= 3000 && free.length >= 40 || Date.now() - t0 >= 15000) {
+                const q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * p)];
+                best = await pg.evaluate(() => ({ work: RL.ft.slice().sort((x, y) => x - y)[RL.ft.length >> 1], q: RL.q, trail: !!RL.v.trail, live: [...RL.tr.life].filter(x => x > 0).length }));
+                const use = free.length >= 40 ? free : fr;
+                Object.assign(best, { med: q(use.map(x => x[1]), .5), n: use.length, of: all, s: Math.round((Date.now() - t0) / 1000) });
+                break;
+              }
             }
-            if (best.med > 34 || !best.trail || !best.live) bad.push(at + `frame interval at 6x throttle with the trail: ${JSON.stringify(best)} (limit 34 ms)`);
+            clearInterval(cpuT);
+            await pg.evaluate(() => { delete RL.fi.push; });
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+            const fnote = `${best.n} of ${best.of} frames ${free.length >= 40 ? 'drawn while a core was free' : '(all: only ' + free.length + ' drawn while a core was free)'} in ${best.s} s`;
+            if (!(best.med <= 34) || !best.trail || !best.live) bad.push(at + `frame interval at 6x throttle with the trail: ${JSON.stringify(best)} (limit 34 ms; ${fnote})`);
             notes.push(`6x throttle (Mirror Mushroom Meander, rainbow trail): median frame ${best.med.toFixed(1)} ms, JS ${best.work.toFixed(1)} ms a frame, ` +
-              `${best.live} trail pieces, pixel scale ${best.q} (${tries} pass${tries > 1 ? 'es' : ''})`);
+              `${best.live} trail pieces, pixel scale ${best.q} (${fnote})`);
             await pg.evaluate(() => rlQuit());
           }
         } catch (x) {
@@ -8640,21 +8703,27 @@ async function main() {
           const u1 = await pg.evaluate(() => ({ b: garageS().bolts, rim: garageS().rim, on: document.querySelector('[data-t2="gold"]').getAttribute('aria-pressed') }));
           if (u0.n < 30 || u0.lock || u1.b !== u0.b - 250 || u1.rim !== 'gold' || u1.on !== 'true') bad.push(at + 'garage level 2: ' + JSON.stringify([u0, u1]));
           // game speed at 6x CPU throttle: a slow frame runs more fixed steps
-          await pg.evaluate(() => { hcStart(2, 1); });
-          await pg.waitForSelector('.hc .pedal.gas', { timeout: 8000 });
-          await pg.waitForTimeout(600);
-          const gb2 = await box('#pg');
-          await down(gb2.x, gb2.y);
-          await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
-          await pg.waitForTimeout(2000);
-          const g0 = await pg.evaluate(() => [(window.__realNow || performance.now.bind(performance))(), HC.t]);
-          await pg.waitForTimeout(3000);
-          const g1 = await pg.evaluate(() => [(window.__realNow || performance.now.bind(performance))(), HC.t, HC.q]);
-          await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-          await up();
-          const speed = (g1[1] - g0[1]) / ((g1[0] - g0[0]) / 1000);
-          if (!(speed >= .85)) bad.push(at + 'game speed at 6x throttle ' + speed.toFixed(2) + ' (slow motion)');
-          notes.push(w + 'x' + h + ': game speed at 6x throttle ' + speed.toFixed(2) + ', pixel scale ' + g1[2]);
+          // FLAKY (owner decision 2026-12-09: FLAKY: a CPU-starved window is measured once more, timedRetry): the stage starts again
+          // for the second window (Quit, then the same stage), so both windows drive the same road from its start
+          let pass = 0;
+          const tr = await timedRetry(async () => {
+            await pg.evaluate(again => { if (again) { document.querySelectorAll('.ovl').forEach(o => o.remove()); if (HC) hcEnd('quit'); } hcStart(2, 1); }, pass++ > 0);
+            await pg.waitForSelector('.hc .pedal.gas', { timeout: 8000 });
+            await pg.waitForTimeout(600);
+            const gb2 = await box('#pg');
+            await down(gb2.x, gb2.y);
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+            await pg.waitForTimeout(2000);
+            const g0 = await pg.evaluate(() => [(window.__realNow || performance.now.bind(performance))(), HC.t]);
+            await pg.waitForTimeout(3000);
+            const g1 = await pg.evaluate(() => [(window.__realNow || performance.now.bind(performance))(), HC.t, HC.q]);
+            await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+            await up();
+            return { speed: (g1[1] - g0[1]) / ((g1[0] - g0[0]) / 1000), q: g1[2] };
+          }, r => r.speed >= .85);
+          const speed = tr.r.speed;
+          if (!(speed >= .85)) bad.push(at + 'game speed at 6x throttle ' + speed.toFixed(2) + ' (slow motion; ' + idleNote(tr) + (tr.first ? ', first ' + tr.first.speed.toFixed(2) : '') + ')');
+          notes.push(w + 'x' + h + ': game speed at 6x throttle ' + speed.toFixed(2) + ', pixel scale ' + tr.r.q + ' (' + idleNote(tr) + ')');
           await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(o => o.remove()); if (HC) hcEnd('quit'); });
         } catch (x) {
           bad.push(at + 'taps: ' + x.message.split('\n')[0] + ' (on ' + await pg.evaluate(() => (document.querySelector('.gh-top') || {}).textContent + ' | ' + !!document.querySelector('.gh-end')).catch(() => '?') + ')');
@@ -8905,7 +8974,7 @@ async function main() {
         addEventListener('click', e => {
           const t0 = rn(), el = e.target.closest('[id],[data-f],[data-id],[data-i],[data-k]') || e.target;
           const id = el.id || (el.dataset && Object.entries(el.dataset).map(([k, v]) => k + '=' + v)[0]) || el.className;
-          requestAnimationFrame(() => { const c = new MessageChannel(); c.port1.onmessage = () => m.taps.push([String(id).slice(0, 24), Math.round(rn() - t0)]); c.port2.postMessage(0); });
+          requestAnimationFrame(() => { const c = new MessageChannel(); c.port1.onmessage = () => m.taps.push([String(id).slice(0, 24), Math.round(rn() - t0), performance.timeOrigin + t0]); c.port2.postMessage(0); });
         }, true);
         new PerformanceObserver(l => {
           for (const e of l.getEntries()) m.ls.push([+e.value.toFixed(4), window.__wq && (!window.G || G.q !== window.__wq) ? 'after' : '', e.sources.map(s => s.node ? (s.node.id || String(s.node.className || s.node.nodeName)).slice(0, 30) : '?').join('|')]);
@@ -8934,7 +9003,17 @@ async function main() {
       const bad = [];
       let taps = 0, slow = 0, wins = 0, shiftMax = 0, at = '';
       const all = [];
-      for (const [w, h] of [[380, 780], [1024, 600]]) for (const rm of [false, true]) {
+      // FLAKY (owner decision 2026-12-09: FLAKY: a size whose every slow tap came while the CPU was starved is played once more): a tap
+      // answered after more than 100 ms because other processes held every core (the shards beside it) says nothing about the app.
+      // Node samples /proc/stat every 100 ms (the idle baseline); a slow tap whose own window [tap, answer] had under half a core idle
+      // (STARVED) was CPU-starved. When every slow tap of a size was, that size is played ONCE more and only that second run counts
+      // (the same 100 ms budget); a slow tap with a core free fails as before
+      const cpuLog = [], cpuT = setInterval(() => { cpuLog.push([Date.now(), cpuStat()]); if (cpuLog.length > 3000) cpuLog.splice(0, 1000); }, 100);
+      const tapIdle = (t, ms) => { const a = [...cpuLog].reverse().find(x => x[0] <= t), b = cpuLog.find(x => x[0] >= t + ms); return a && b ? cpuIdle(a[1], b[1]) : null; };
+      const notes417 = [], p417 = [[380, 780, false], [380, 780, true], [1024, 600, false], [1024, 600, true]];
+      let again = 0;
+      for (let pi = 0; pi < p417.length; pi++) {
+        const [w, h, rm] = p417[pi], keep = [bad.length, taps, slow, wins, shiftMax, all.length];
         const tag = w + 'x' + h + (rm ? ' reduced motion' : '') + ': ';
         const ma = await openApp(browser, { fixture: 'midway', width: w, height: h });
         const pg = ma.page;
@@ -9072,20 +9151,28 @@ async function main() {
           bad.push(tag + 'taps (' + at + '): ' + e.message.split('\n')[0]);
         }
         const m = await pg.evaluate(() => ({ taps: __mo.taps, side: [...new Set(__mo.side)] }));
+        await new Promise(f => setTimeout(f, 250)); // the CPU sample after the last tap
+        const slowT = m.taps.filter(x => x[1] > 100).map(([id, ms, t]) => [id, ms, tapIdle(t, ms)]);
         for (const s of m.side) bad.push(tag + 'sideways scroll: ' + s);
-        for (const [id, ms] of m.taps) { taps++; all.push(ms); if (ms > 100) { slow++; bad.push(tag + 'tap ' + id + ' answered after ' + ms + ' ms'); } }
+        for (const [id, ms, t] of m.taps) { taps++; all.push(ms); if (ms > 100) { slow++; const k = slowT.find(x => x[0] === id && x[1] === ms); bad.push(tag + 'tap ' + id + ' answered after ' + ms + ' ms (idle cores ' + (k && k[2] != null ? k[2].toFixed(1) : '?') + ')'); } }
         if (m.taps.length < 15) bad.push(tag + 'only ' + m.taps.length + ' taps measured');
         network.push(...ma.network);
         for (const e of ma.errors) fail('P4-17 ' + tag + e);
         await ma.ctx.close();
+        if (slowT.length && !(again & (1 << pi)) && slowT.every(x => x[2] != null && x[2] < STARVED)) {
+          notes417.push(tag + 'played once more: ' + slowT.length + ' slow tap(s), each with under ' + STARVED + ' idle cores (' + slowT.map(x => x[0] + ' ' + x[1] + ' ms, ' + x[2].toFixed(1)).join('; ') + ')');
+          bad.length = keep[0]; [taps, slow, wins, shiftMax] = keep.slice(1, 5); all.length = keep[5];
+          again |= 1 << pi; pi--;
+        }
       }
+      clearInterval(cpuT);
       all.sort((a, b) => a - b);
-      if (bad.length) fail('P4-17 motion and sound:\n  ' + [...new Set(bad)].slice(0, 40).join('\n  '));
+      if (bad.length) fail('P4-17 motion and sound:\n  ' + [...new Set(bad)].slice(0, 40).concat(notes417).join('\n  '));
       else step(`P4-17: ${taps} real taps at 380x780 and 1024x600, with and without reduced motion (round with a wrong answer, chest and reward ` +
         `cards, boss hits, Pet Shop buy, Pet Care snack, Home pet tap, Game Room, Calm mode switched on): every tap answered within 100 ms ` +
         `(median ${all[all.length >> 1]} ms, slowest ${all[all.length - 1]} ms); ${wins} effect windows without a visible layout shift ` +
         `(largest score ${shiftMax.toFixed(4)}, under 0.01); no sideways ` +
-        'scroll; no particles with reduced motion or in calm mode');
+        'scroll; no particles with reduced motion or in calm mode' + (notes417.length ? '; ' + notes417.join('; ') : ''));
     }
 
     // P5-07 backup at 380x780 and 1024x600, real taps: hold the gear to open Grown-ups, Save a backup (the download, the share sheet when
@@ -9169,6 +9256,7 @@ async function main() {
         const undo0 = await bp.evaluate(() => localStorage.getItem(BAK.UNDO));
         await bp.evaluate(() => { grown(); });
         await bp.waitForSelector('#bk-file', { state: 'attached' });
+        await gwIn(bp); // FLAKY: the Grown-ups CSS in after the reload (gwIn)
         // refused files: a message, no sheet, nothing changed
         for (const [nm, body, re] of [['new.json', '{"app":"Star School","save":999,"data":{}}', /newer/], ['other.json', '{"hello":1}', /isn't a Whistlestop backup/],
           ['bad.json', '{"app":"Sta', /damaged/], ['empty.json', '', /empty/]]) {
@@ -9200,12 +9288,14 @@ async function main() {
         await bp.waitForSelector('.game[data-p], .su-step');
         await bp.evaluate(() => { grown(); });
         await bp.waitForSelector('#bk-undo');
+        await gwIn(bp); // FLAKY: the Grown-ups CSS in after the reload (gwIn)
         await bp.evaluate(() => document.querySelector('#gw-bak').scrollIntoView({ block: 'start' }));
         await chk('Backup card with Undo');
         await Promise.all([bp.waitForNavigation(), bp.click('#bk-undo')]);
         await bp.waitForFunction(() => typeof S != 'undefined' && S && S.stars === 0 && S.name === '').catch(async e => { const seen = await bp.evaluate(() => ({ url: location.href, app: (document.querySelector('#app') || document.body).textContent.slice(0, 160), stars: typeof S != 'undefined' && S ? S.stars : null, name: typeof S != 'undefined' && S ? S.name : null, raw: (localStorage.getItem(KEY) || '').slice(0, 80) })).catch(x => 'page gone: ' + x.message); throw new Error('P5-07 after Undo the empty save did not come back: ' + JSON.stringify(seen)); });
         await bp.evaluate(() => { grown(); });
         await bp.waitForSelector('#bk-load');
+        await gwIn(bp); // FLAKY: the Grown-ups CSS in after the reload (gwIn)
         const u = await bp.evaluate(() => ({ undo: !!document.querySelector('#bk-undo'), key: !!localStorage.getItem(BAK.UNDO) }));
         if (u.undo || u.key) bad.push(tag + ' Undo left its button or copy behind: ' + JSON.stringify(u));
         await bp.evaluate(() => document.querySelector('#gw-reset').scrollIntoView({ block: 'center' }));
@@ -12271,6 +12361,7 @@ async function main() {
             // 4. Grown-ups: Spanish listening (can download) and the Listening corner with the three recordings
             await pg.evaluate(() => { __fakeSR(); grown(); });
             await pg.waitForSelector('#lis-dl', { timeout: 5000 });
+            await gwIn(pg); // FLAKY: the Grown-ups CSS in (gwIn)
             const lis = await pg.evaluate(() => ({ st: document.querySelector('#lis-st').textContent, note: (document.querySelector('#lis-dl').parentElement.querySelector('.online-note') || {}).textContent || '' }));
             if (!/one-time download/.test(lis.st) || !/internet/.test(lis.note)) bad.push(at + 'Spanish listening card: ' + JSON.stringify(lis));
             await pg.waitForFunction(() => document.querySelectorAll('#lc-list .lc-row').length >= 3, null, { timeout: 5000 }).catch(() => {});
@@ -12351,16 +12442,19 @@ async function main() {
           await pg.evaluate(() => hcStart(0, 0));
           await pg.waitForSelector('#gpause');
           await vwait(pg, 600);
-          await pg.evaluate(() => { HC.t = 20; hcWin(); });
-          await pg.waitForSelector('.nv-light', { timeout: 5000 });
-          const b0 = await pg.evaluate(() => {
+          // FLAKY (owner decision 2026-12-09: FLAKY: the banner is read when it shows): the banner goes on by itself after 2 s (250 ms
+          // real at the 8x clock); a read after waitForSelector came after it had gone on a busy CPU (null getBoundingClientRect).
+          // armShow (CHK-FAST) reads it in the page at the moment it is put on the screen, before any app timer can run
+          await armShow(pg, '.nv-light', () => {
             const e = document.querySelector('.nv-light'), r = e.getBoundingClientRect();
             return { title: e.querySelector('.nv-lt').textContent.trim(), stars: (e.querySelector('.rate') || { getAttribute: () => '' }).getAttribute('aria-label'),
               go: [...e.querySelectorAll('.nv-eb')].map(b => b.dataset.go + (Math.min(b.offsetWidth, b.offsetHeight) >= 48 ? '' : ' small')).join(),
               card: !!document.querySelector('.gh-end'), inside: r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1,
               saved: (S.garage.st || {})[HC_ST[0][0][0]] | 0, name: HC_ST[0][0][1] };
           });
-          await shot('hill-banner');
+          await pg.evaluate(() => { HC.t = 20; hcWin(); });
+          const [b0] = await snaps(pg);
+          if (await pg.$('.nv-light')) await shot('hill-banner');
           if (b0.title !== b0.name + ' done!' || !/^[123] of 3 stars$/.test(b0.stars || '') || b0.go !== 'again,next,home' || b0.card || !b0.inside || !b0.saved)
             bad.push(at + 'Hill banner: ' + JSON.stringify(b0));
           await vwait(pg, 2600);
@@ -12570,8 +12664,19 @@ async function main() {
       const dir = process.env.GL_SHOTS || require('path').join(__dirname, 'out');
       try { require('fs').mkdirSync(dir, { recursive: true }); } catch (e) {}
       const noGL = () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; };
+      // FLAKY (owner decision 2026-12-09: FLAKY: a CPU-starved race window is driven once more, timedRetry): WebGL here is drawn by the
+      // CPU, so the frames counted in the 2.5 s window (and the app's own "too slow" drop to 2D) depend on the free cores; a race whose
+      // checks fail while the window was CPU-starved is raced once more, with the same checks
       const race = async (pg, at, want) => {
-        await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(o => o.remove()); if (RL) rlStop(); rlRace('meadow-1'); });
+        let n = 0; // the second race starts as a new visit would: RL_GLOFF (the 3D look dropped as too slow for the visit) cleared
+        const tr = await timedRetry(() => race1(pg, at, want, n++ > 0), r => !r.probs.length);
+        for (const x of tr.r.probs) bad.push(x + (tr.tries > 1 || tr.idle[0] != null && tr.idle[0] < STARVED ? ' (' + idleNote(tr) + ')' : ''));
+        if (tr.tries > 1) notes.push(at + want + ': ' + idleNote(tr));
+        return tr.r.s;
+      };
+      const race1 = async (pg, at, want, again) => {
+        const bad = []; // this race's problems (race() reports them)
+        await pg.evaluate(again => { document.querySelectorAll('.ovl').forEach(o => o.remove()); if (RL) rlStop(); if (again) RL_GLOFF = false; rlRace('meadow-1'); }, again);
         await pg.waitForFunction(() => RL && RL.st.cd <= 0 && RL.st.P.v > 2000, null, { timeout: 20000 });
         const d0 = await pg.evaluate(() => RL.st.P.d);
         await pg.waitForTimeout(2500); // real time: the race runs on animation frames
@@ -12587,7 +12692,7 @@ async function main() {
         if (/error|lost|slow/.test(s.why)) bad.push(at + want + ': the 3D look dropped: ' + s.why);
         if (!(s.d > d0 + 2000)) bad.push(at + want + ': the race did not move: ' + JSON.stringify(s));
         if (s.wide) bad.push(at + want + ': sideways scroll');
-        return s;
+        return { s, probs: bad };
       };
       // the child's car in the WebGL picture, placed where kind ('t' a tunnel, 'b' a bridge) starts, plus k segments; the rivals far ahead
       const carSeen = (pg, kind, k) => pg.evaluate(([kind, k]) => {
@@ -13618,6 +13723,9 @@ async function main() {
           const c = document.querySelector('#mcheck');
           if (c && document.scrollingElement.scrollTop === 0 && c.getBoundingClientRect().bottom > innerHeight + 1) o.push('Check below the screen');
           if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
+          // FLAKY (2026-12-09): the body itself (overflow hidden, scrollable by code) must have nothing to scroll sideways: the round's pet
+          // walker once made it 72 px wider, and a scroll-into-view then left the whole screen shifted left (#app overflow-x:clip, 20-base.css)
+          if (document.body.scrollLeft || document.body.scrollWidth > document.body.clientWidth + 1) o.push('the body scrolls sideways (' + document.body.scrollLeft + ', ' + document.body.scrollWidth + ' wide)');
           return o;
       };
       kit.fitOk = async tag => { await animsDone(pg); (await pg.evaluate(kit.FIT)).forEach(x => bad.push(at + tag + ': ' + x)); };
@@ -13911,9 +14019,13 @@ async function main() {
           const typeAt = (v, ms, read) => actRead(pg, () => type(v), [[ms, read]], 'click', '.k[data-k="go"]').then(r => r[0]);
           await K.round(K.sample('whyn'), '#slot');
           await pg.evaluate(() => { window.__said = []; });
-          const { y1, said1, hint1, order, bulb } = await typeAt('26', 600, `() => ({ y1: (${WHY})(), said1: window.__said.join(' | '), hint1: (${K.ST})().hint,
+          const { y1, said1: said0, hint1, order, bulb } = await typeAt('26', 600, `() => ({ y1: (${WHY})(), said1: window.__said.join(' | '), hint1: (${K.ST})().hint,
             order: (h => h.firstElementChild && h.firstElementChild.classList.contains('why'))(document.querySelector('#hint')),
             bulb: (i => !!i && i.getBoundingClientRect().width > 0)(document.querySelector('#hint .why .ic')) })`);
+          // FLAKY (owner decision 2026-12-09: FLAKY: the why line is waited for, up to 5 s, not read at 600 ms): the app says it by its own
+          // timer after the hint's words; on a busy CPU the read at 600 ms came before it once ("Hmm, look again!" only)
+          const said1 = /Looks like 8 − 2/.test(said0) ? said0 : await pg.waitForFunction(() => window.__said.some(t => /Looks like 8 − 2/.test(t)) && window.__said.join(' | '),
+            null, { timeout: 5000 }).then(h => h.jsonValue(), () => said0);
           if (!/Looks like 8 − 2\. We can't flip them: trade a ten first\./.test(y1) || !/Looks like 8 − 2/.test(said1) || !order || !/Trade a ten/.test(hint1)) bad.push(at + 'why shown: ' + JSON.stringify([y1, said1, order, hint1]));
           if (!bulb) bad.push(at + 'why has no bulb');
           if (w === 360) await pg.screenshot({ path: '/tmp/kinds2d-smoke-why.png' }).catch(() => {});
@@ -15155,6 +15267,18 @@ async function main() {
             await pg.evaluate(([id, gr]) => { setGrade(gr); delete S.les; S.know = {}; window.__said = []; const p = id.startsWith('es_') ? 'es' : 'disc', i = NODES[p].findIndex(n => nid(n) === id);
               for (let j = 0; j <= i; j++) setSt(p, j, j < i ? 2 : 0); LS.start(id); }, [id, gr]);
             await pg.waitForSelector('#lsplay', { timeout: 5000 });
+            // FLAKY (owner decision 2026-12-09: FLAKY: "say it with me" is read in the page while it shows): a Kindergartner's say-it-with-me
+            // screen goes on by itself (no Next for Pre-K and K) 2.5 s after the line, 360 ms real at the 8x clock; the loop below reads a beat
+            // after the screenshot of the one before, so on a busy CPU it never saw the beat (sayW null). A MutationObserver (armed now)
+            // reads it when it is drawn (the button, pk, the ear) and, when the next screen replaces it, whether a Spanish el / la line
+            // was said while it showed; the same checks as before
+            await pg.evaluate(() => { if (window.__sayWmo) window.__sayWmo.disconnect(); window.__sayW = null; let it0 = null, i0 = 0;
+              const look = () => { const it = LS.st && LS.cur(LS.st);
+                if (!it0 && it && it.with && document.querySelector('#prompt .ls6-es')) { const e = document.querySelector('#prompt .ls6-es'); it0 = it; i0 = window.__said.length;
+                  window.__sayW = { btn: document.querySelector('#lsnext') ? document.querySelector('#lsnext').textContent.trim() : null, pk: LS.st.pk, ear: e.offsetWidth >= 47.5, es: false }; }
+                if (it0 && window.__sayW && !window.__sayW.done && (!LS.st || LS.cur(LS.st) !== it0)) { window.__sayW.done = true;
+                  window.__sayW.es = !LS.voice() || window.__said.slice(i0).some(([t, l]) => l == 'es' && /^(el|la) /.test(t)); window.__sayWmo.disconnect(); } };
+              window.__sayWmo = new MutationObserver(look); window.__sayWmo.observe(document, { subtree: true, childList: true }); look(); });
             const path = [], seen = [];
             let pet = null, fixed = false, sayW = null, look = 0;
             for (let n = 0; n < 50; n++) {
@@ -15164,13 +15288,13 @@ async function main() {
               if (!seen.includes(b)) { seen.push(b); await fit6(pg, at + id + ' ' + b + ': '); await shot(pg, `teach5s-${id}-${String(seen.length).padStart(2, '0')}-${b.replace(/:/g, '-')}-${w}x${h}`); }
               if (b.startsWith('chk:judge') && !pet) pet = await pg.evaluate(() => { const it = LS.cur(LS.st); return { bub: document.querySelector('#lsbub').textContent, pv: it.pv, petOk: it.petOk, code: it.code, say: lsSayV(it.q, it.pv).replace(/[«»]/g, ''),
                 es: !LS.voice() || window.__said.some(([t, l]) => l == 'es' && t == String(it.pv)), voice: LS.voice() }; }); // an older child with the voice off hears nothing
-              if (/:with$/.test(b)) sayW = await pg.evaluate(() => { const e = document.querySelector('#prompt .ls6-es'); return { btn: document.querySelector('#lsnext') ? document.querySelector('#lsnext').textContent.trim() : null, pk: LS.st.pk, ear: !!e && e.offsetWidth >= 47.5, es: !LS.voice() || window.__said.some(([t, l]) => l == 'es' && /^(el|la) /.test(t)) }; });
               if (/:fix$/.test(b)) fixed = true;
               path.push(b.split(':').slice(0, 2).join(':'));
               const isTog = /^tog:ask/.test(b);
               await step6(pg, b.startsWith('pre:ask') && path.length == 1);
               if (isTog && id.startsWith('sci_')) look += await pg.evaluate(() => window.__said.some(([t]) => /Look!/.test(t)) ? 1 : 0);
             }
+            sayW = await pg.evaluate(() => window.__sayW && window.__sayW.done ? { btn: window.__sayW.btn, pk: window.__sayW.pk, ear: window.__sayW.ear, es: window.__sayW.es } : window.__sayW);
             const order = [...new Set(path.map(x => x.split(':')[0]))].join();
             // PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Kindergartner's lesson has no sorting opener (Explore)
             const okOrders = ['pre,rem,exp,name,tog,chk,show', 'pre,rem,exp,name,tog,chk,show,win', 'pre,exp,name,tog,chk,show', 'pre,exp,name,tog,chk,show,win'];
@@ -17831,7 +17955,7 @@ async function main() {
         });
         for (const [sid, sk, lv, gr] of [['sci_life2', 'sci_life', 2, 3], ['sci_life1', 'sci_life', 1, 0], ['sci_earth3', 'sci_earth', 3, 5], ['sci_plant1', 'sci_plant', 1, 1], ['sci_enr1', 'sci_enr', 1, 4], ['sci_web1', 'sci_web', 1, 6]]) {
           await pg.evaluate(g => setGrade(g), gr);
-          let right = null, miss = null, other = 0, n = 0;
+          let right = null, miss = null, other = 0, n = 0, lw2 = 0;
           // a round draws sort, match, order and mark items too: play rounds (up to 3) until both cases were met
           for (let round = 0; round < 3 && (!right || !miss); round++) {
             await pg.evaluate(id => { document.querySelectorAll('.ovl').forEach(e => e.remove()); if (G) G.dead = true; start('disc', NODES.disc.findIndex(n => nid(n) === id)); }, sid);
@@ -17841,14 +17965,22 @@ async function main() {
               const st = await pg.evaluate(() => document.querySelector('#fin') ? 'fin' : (G && G.q && !G.lock ? 'ask' : 'none'));
               if (st === 'fin') { fin = true; break; }
               if (st === 'none') { await pg.waitForTimeout(150); continue; }
-              const q = await pg.evaluate(() => { window.__q = G.q; window.__said = []; return { kind: G.q.kind, after: G.q.after || null, aw: G.q.aw || 0, sk: G.q.sk, lv: G.q.lv, ans: String(G.q.ans), vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null, retry: !!G.retry }; });
+              // FLAKY (owner decision 2026-12-09: FLAKY: LEARN-W2's science items have no why line): LEARN-2's predict, fair test, chart and
+              // claim items (d-learnw2.js, part hints, a later approved feature) join these banks once part hints is in, with no DWHY line
+              // (a predict item says its own "see" line, no recording). A round drew one now and then, more often on a busy CPU (hints in
+              // before the round's later questions), and failed "a choice question with no why line". They are counted apart (lw2) and
+              // never used for the right-answer and second-miss checks
+              const q = await pg.evaluate(() => { window.__q = G.q; window.__qr = G.retry; window.__said = []; const h = G.q.html || '';
+                return { kind: G.q.kind, after: G.q.after || null, aw: G.q.aw || 0, sk: G.q.sk, lv: G.q.lv, ans: String(G.q.ans), vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null, retry: !!G.retry,
+                  lw2: typeof LW2D != 'undefined' && LW2D.some(([id, lv, list]) => id === G.q.sk && lv === G.q.lv && list.some(it => h.includes(esc(it.q)))) }; });
               // a round may also ask a Challenge question of the next level or a review item of another stop (P1-08, P5-02): those
               // are of another world or none, so their line, if any, is not checked here
               const on = q.sk === sk && q.lv === lv;
               if (!on) { if (q.after && !(q.lv >= 1 && q.lv <= 3 && /^(sci_life|sci_earth|sci_phys|geo_world|geo_us|civ|sci_plant|sci_wx|sci_rock|sci_mach|civ_past|civ_work|sci_enr|sci_lite|sci_shape|sci_part|civ_gov4|civ_reg|sci_web|sci_deep|sci_storm|sci_wres|civ_river|civ_class)$/.test(q.sk))) bad.push(sid + ': ' + q.sk + ' ' + q.lv + ' has a why line: ' + q.after); }
               else if (q.kind !== 'choice') { other++; if (q.after) bad.push(sid + ': a ' + q.kind + ' question has a why line: ' + q.after); }
+              else if (q.lw2) lw2++; // a predict item's "see" line (q.after) is LEARN-2's, not a DWHY line with its recording: not checked here
               else if (!q.after) bad.push(sid + ': a choice question with no why line');
-              if (on && q.kind === 'choice' && q.after && !q.retry && !right) {
+              if (on && !q.lw2 && q.kind === 'choice' && q.after && !q.retry && !right) {
                 // a right answer: the line is said after the cheer, and the question is still on screen 2.7 s later (it waits q.aw for the line)
                 await pg.evaluate(() => { window.__played = []; });
                 await arm(pg, [[2700, () => ({ same: G.q === window.__q, said: window.__said.slice(), played: window.__played.slice(), want: EN_DISC.lines[esKey(window.__q.after)] })]]);
@@ -17861,7 +17993,7 @@ async function main() {
                 else recs.push(rec.src.split('/').pop());
                 if (q.aw > 1500 && !v.same) bad.push(sid + ' right answer: the next question came before the line could end (q.aw ' + q.aw + ')');
                 right = q.after;
-              } else if (on && q.kind === 'choice' && q.after && !q.retry && !miss && q.vals.length > 2) {
+              } else if (on && !q.lw2 && q.kind === 'choice' && q.after && !q.retry && !miss && q.vals.length > 2) {
                 // two wrong taps: the line instead of the plain answer (K.spoken)
                 const wrong = q.vals.map((v, i) => [v, i]).filter(x => x[0] !== q.ans).map(x => x[1]);
                 await pg.click(`.ch[data-i="${wrong[0]}"]`);
@@ -17875,12 +18007,18 @@ async function main() {
                 miss = q.after;
               } else await answer(pg);
               n++;
-              await pg.waitForFunction(() => document.querySelector('#fin') || (G && G.q !== window.__q), null, { timeout: 20000 });
+              // FLAKY (owner decision 2026-12-09: FLAKY: a question asked again is a next question too): after the second miss the same
+              // question can come straight back as the round's retry (G.missed, the same object, G.retry set), and the bot waited for another
+              // object for ever. If the next question still does not come, the failure says what was on screen
+              await pg.waitForFunction(() => document.querySelector('#fin') || (G && (G.q !== window.__q || G.retry !== window.__qr)), null, { timeout: 20000 }).catch(async e => {
+                const st = await pg.evaluate(() => ({ kind: G && G.q && G.q.kind, label: G && G.q && G.q.label, lock: G && G.lock, tries: G && G.tries, retry: G && G.retry,
+                  dead: G && G.dead, ovl: [...document.querySelectorAll('.ovl')].map(o => o.className), fb: (document.querySelector('#fb') || {}).textContent })).catch(() => ({}));
+                throw new Error('the next question did not come in 20 s after ' + JSON.stringify(q) + ', on screen: ' + JSON.stringify(st)); });
             }
             if (fin) await endWait(pg, 10000);
           }
           if (!right || !miss) bad.push(sid + ': 3 rounds had no ' + (!right ? 'right answer' : 'second miss') + ' on a question with a line');
-          notes.push(sid + ' (grade ' + gr + '): ' + n + ' answers, ' + other + ' other kinds; heard "' + String(right).slice(0, 30) + '..." and "' + String(miss).slice(0, 30) + '..."');
+          notes.push(sid + ' (grade ' + gr + '): ' + n + ' answers, ' + other + ' other kinds, ' + lw2 + ' LEARN-2 items; heard "' + String(right).slice(0, 30) + '..." and "' + String(miss).slice(0, 30) + '..."');
         }
         // the other worlds: no line on any of their stops
         const nt = await pg.evaluate(() => { let c = 0; for (const n of NODES.disc) if (n.sk != 'boss' && !['d_nature', 'd_garden', 'd_lab', 'd_canyon', 'd_cosmos', 'd_ridge'].includes(n.wid)) for (let s = 1; s <= 10; s++) if (genQ(n.sk, n.lv, s).after) c++; return c; });
@@ -18270,9 +18408,11 @@ async function main() {
             if (q.vals.length !== 2 || !q.pk || !q.sc) bad.push(sk + ': question ' + JSON.stringify(q).slice(0, 120));
             const i = !wrong ? q.vals.findIndex(v => v !== q.ans) : q.vals.indexOf(q.ans);
             await pg.evaluate(() => { __said = []; });
-            await pg.click(`.ch[data-i="${i}"]`);
-            await pg.waitForTimeout(250);
-            const r = await pg.evaluate(() => ({ go: !!document.querySelector('#prompt .pkx-sc.go'), right: !!document.querySelector('.ch.right'), tries: G.tries, said: __said.slice() }));
+            // FLAKY (owner decision 2026-12-09: FLAKY: the result is read in the page 1 s after the tap): the result shows until the next
+            // question, 2.6 s (right) or 3.3 s (wrong) of the app's 8x clock, about 330 ms real; a read 250 ms of real time after the click
+            // came after the next question on a busy CPU. arm() (CHK-FAST) reads it 1 s of the app's time after the tap, in the page
+            const [r] = await actRead(pg, () => pg.click(`.ch[data-i="${i}"]`),
+              [[1000, () => ({ go: !!document.querySelector('#prompt .pkx-sc.go'), right: !!document.querySelector('.ch.right'), tries: G.tries, said: __said.slice() })]]);
             if (r.go) go++; else bad.push(sk + ' question ' + (k + 1) + ': no result shown after the tap');
             if (!r.right) bad.push(sk + ' question ' + (k + 1) + ': the right picture is not shown');
             await vwait(pg, 400);
