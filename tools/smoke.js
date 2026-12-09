@@ -690,13 +690,19 @@ async function main() {
         numSeen = true;
         const ans = await page.evaluate(() => G.q.ans);
         const wrong = ans === '9' ? '8' : '9';
+        // FLAKY (owner decision 2026-12-09: FLAKY: the slot is watched from the second Check, not read 200 ms later): the answer shows in
+        // the slot until the app's own timer moves on; on a busy CPU a read 200 ms (real) after the tap came before the reveal or after the
+        // next question had cleared the slot (""). Every text the slot shows after the second Check is recorded in the page (up to 5 s)
         for (let t = 0; t < 2; t++) {
           await page.waitForFunction(() => G && !G.lock, null, { timeout: 8000 });
           await page.click(`.k[data-k="${wrong}"]`);
+          if (t) await page.evaluate(() => { const seen = window.__slotSeen = [], q = G.q;
+            const mo = new MutationObserver(() => { const e = document.querySelector('#slot'); if (G.q !== q) return mo.disconnect(); if (e) seen.push(e.textContent); });
+            mo.observe(document.body, { subtree: true, childList: true, characterData: true }); });
           await page.click('.k[data-k="go"]');
         }
-        await page.waitForTimeout(200);
-        const slot = await page.evaluate(() => document.querySelector('#slot').textContent);
+        const slot = await page.waitForFunction(a => window.__slotSeen.includes(a) && a, ans, { timeout: 5000 }).then(h => h.jsonValue())
+          .catch(() => page.evaluate(() => window.__slotSeen.length ? window.__slotSeen[window.__slotSeen.length - 1] : document.querySelector('#slot').textContent));
         if (slot !== ans) fail(`number pad reveal shows "${slot}", expected the answer "${ans}"`);
         else step('number pad: second wrong try reveals the right answer in the slot');
       }
@@ -10837,11 +10843,7 @@ async function main() {
         renderQ();
         return G.q.label;
       }, [sk, lv, re, seed]);
-      // FLAKY (owner decision 2026-12-09: FLAKY: the card is measured at rest): a miss shakes the prompt, pops the hint in, fits the card
-      // again and scrolls the hint into view; on a busy CPU the bot measured the grid mid-way (once: 98 px wide and outside the card, 132 px
-      // and inside it at rest). look() waits until no finite animation runs and the grid's box is the same on two frames running
-      const look = async () => { await atRest(dp, '.bgrid svg, #prompt, .qarea'); return look0(); };
-      const look0 = () => dp.evaluate(() => {
+      const look = () => dp.evaluate(() => {
         const chs = [...document.querySelectorAll('.ch')], bq = document.querySelector('.bq'), g = document.querySelector('.bgrid svg');
         const r = g && g.getBoundingClientRect(), qa = document.querySelector('.qarea').getBoundingClientRect();
         return { n: chs.length, minH: Math.min(...chs.map(c => c.offsetHeight)), wide: document.documentElement.scrollWidth > innerWidth,
@@ -17871,20 +17873,21 @@ async function main() {
               if (st === 'fin') { fin = true; break; }
               if (st === 'none') { await pg.waitForTimeout(150); continue; }
               // FLAKY (owner decision 2026-12-09: FLAKY: LEARN-W2's science items have no why line): LEARN-2's predict, fair test, chart and
-              // claim items (d-learnw2.js, part hints, a later approved feature) join these banks once part hints is in, with no why line
-              // (DWHY has none for them; new lines wait for the owner). A round drew one now and then, more often on a busy CPU (hints in
-              // before the round's later questions), and failed "a choice question with no why line". They are counted apart (lw2)
-              const q = await pg.evaluate(() => { window.__q = G.q; window.__said = []; const h = G.q.html || '';
+              // claim items (d-learnw2.js, part hints, a later approved feature) join these banks once part hints is in, with no DWHY line
+              // (a predict item says its own "see" line, no recording). A round drew one now and then, more often on a busy CPU (hints in
+              // before the round's later questions), and failed "a choice question with no why line". They are counted apart (lw2) and
+              // never used for the right-answer and second-miss checks
+              const q = await pg.evaluate(() => { window.__q = G.q; window.__qr = G.retry; window.__said = []; const h = G.q.html || '';
                 return { kind: G.q.kind, after: G.q.after || null, aw: G.q.aw || 0, sk: G.q.sk, lv: G.q.lv, ans: String(G.q.ans), vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null, retry: !!G.retry,
-                  lw2: (BANK[G.q.sk] || []).some(it => it.topic && it.lv === G.q.lv && h.includes(esc(it.q))) }; });
+                  lw2: typeof LW2D != 'undefined' && LW2D.some(([id, lv, list]) => id === G.q.sk && lv === G.q.lv && list.some(it => h.includes(esc(it.q)))) }; });
               // a round may also ask a Challenge question of the next level or a review item of another stop (P1-08, P5-02): those
               // are of another world or none, so their line, if any, is not checked here
               const on = q.sk === sk && q.lv === lv;
               if (!on) { if (q.after && !(q.lv >= 1 && q.lv <= 3 && /^(sci_life|sci_earth|sci_phys|geo_world|geo_us|civ|sci_plant|sci_wx|sci_rock|sci_mach|civ_past|civ_work|sci_enr|sci_lite|sci_shape|sci_part|civ_gov4|civ_reg|sci_web|sci_deep|sci_storm|sci_wres|civ_river|civ_class)$/.test(q.sk))) bad.push(sid + ': ' + q.sk + ' ' + q.lv + ' has a why line: ' + q.after); }
               else if (q.kind !== 'choice') { other++; if (q.after) bad.push(sid + ': a ' + q.kind + ' question has a why line: ' + q.after); }
-              else if (!q.after && q.lw2) lw2++;
+              else if (q.lw2) lw2++; // a predict item's "see" line (q.after) is LEARN-2's, not a DWHY line with its recording: not checked here
               else if (!q.after) bad.push(sid + ': a choice question with no why line');
-              if (on && q.kind === 'choice' && q.after && !q.retry && !right) {
+              if (on && !q.lw2 && q.kind === 'choice' && q.after && !q.retry && !right) {
                 // a right answer: the line is said after the cheer, and the question is still on screen 2.7 s later (it waits q.aw for the line)
                 await pg.evaluate(() => { window.__played = []; });
                 await arm(pg, [[2700, () => ({ same: G.q === window.__q, said: window.__said.slice(), played: window.__played.slice(), want: EN_DISC.lines[esKey(window.__q.after)] })]]);
@@ -17897,7 +17900,7 @@ async function main() {
                 else recs.push(rec.src.split('/').pop());
                 if (q.aw > 1500 && !v.same) bad.push(sid + ' right answer: the next question came before the line could end (q.aw ' + q.aw + ')');
                 right = q.after;
-              } else if (on && q.kind === 'choice' && q.after && !q.retry && !miss && q.vals.length > 2) {
+              } else if (on && !q.lw2 && q.kind === 'choice' && q.after && !q.retry && !miss && q.vals.length > 2) {
                 // two wrong taps: the line instead of the plain answer (K.spoken)
                 const wrong = q.vals.map((v, i) => [v, i]).filter(x => x[0] !== q.ans).map(x => x[1]);
                 await pg.click(`.ch[data-i="${wrong[0]}"]`);
@@ -17911,7 +17914,13 @@ async function main() {
                 miss = q.after;
               } else await answer(pg);
               n++;
-              await pg.waitForFunction(() => document.querySelector('#fin') || (G && G.q !== window.__q), null, { timeout: 20000 });
+              // FLAKY (owner decision 2026-12-09: FLAKY: a question asked again is a next question too): after the second miss the same
+              // question can come straight back as the round's retry (G.missed, the same object, G.retry set), and the bot waited for another
+              // object for ever. If the next question still does not come, the failure says what was on screen
+              await pg.waitForFunction(() => document.querySelector('#fin') || (G && (G.q !== window.__q || G.retry !== window.__qr)), null, { timeout: 20000 }).catch(async e => {
+                const st = await pg.evaluate(() => ({ kind: G && G.q && G.q.kind, label: G && G.q && G.q.label, lock: G && G.lock, tries: G && G.tries, retry: G && G.retry,
+                  dead: G && G.dead, ovl: [...document.querySelectorAll('.ovl')].map(o => o.className), fb: (document.querySelector('#fb') || {}).textContent })).catch(() => ({}));
+                throw new Error('the next question did not come in 20 s after ' + JSON.stringify(q) + ', on screen: ' + JSON.stringify(st)); });
             }
             if (fin) await endWait(pg, 10000);
           }
