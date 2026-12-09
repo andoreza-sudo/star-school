@@ -23,9 +23,8 @@ SITE = {
     'PRICE': '$9.99',                                       # the launch price
     'PRICE_NOTE': 'Launch price until January 31, 2027.',   # the line under the launch price ('' for none)
     'LAUNCH_END': '2027-02-01',                             # the first day of the regular price (YYYY-MM-DD)
-    # TODO(owner): the regular price from 2027-02-01, e.g. '$14.99'. While it is '' the site shows no amount from that day on
-    # ("One-time purchase. No subscription."), so it never shows a price that is not the real one.
-    'PRICE_REGULAR': '',
+    # the regular price from LAUNCH_END on (owner decision 2026-12-09). '' would show no amount, only "One-time purchase. No subscription."
+    'PRICE_REGULAR': '$14.99',
     # the day the site is built for: '' is the real date; 'YYYY-MM-DD' builds it as on that day (tests; env SITE_TODAY overrides both)
     'TODAY': '',
     # owner decision 2026-12-08: a quieter second link "Try a free sample in your browser". Turn on (True) only once the web version
