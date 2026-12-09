@@ -489,8 +489,7 @@ button,a,.btn{touch-action:manipulation}
 html,body{margin:0;height:100%;color:var(--ink);font-family:var(--font-body);-webkit-user-select:none;user-select:none;overscroll-behavior:none;overflow:hidden}
 body{background:radial-gradient(circle at 20% 10%,var(--glow-warm) 0,transparent 40%),radial-gradient(circle at 90% 90%,var(--glow-cool) 0,transparent 45%),var(--paper)}
 input{font:inherit;-webkit-user-select:text;user-select:text}
-#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:enter var(--t-slow) var(--ease);overflow-x:clip}
-/* FLAKY: clip, no sideways page scroll (#qwalk) */
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);animation:enter var(--t-slow) var(--ease)}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}
 .top{display:flex;align-items:center;gap:10px;padding:10px 12px;flex:none}
 .title{font-size:24px;font-weight:700}
@@ -1460,6 +1459,7 @@ html.notext .pktxt{display:none}
 .qgoal .ic{width:26px;height:26px}
 .qgoal.test{background:var(--brand-tint);color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand),0 3px 0 var(--brand-shade)}
 /* #qwalk is as wide as the track, so translateX(%) (set by qLeft in 50-round.js) puts the pet's centre on a column centre */
+.qtop{overflow-x:clip;overflow-clip-margin:6px}
 .qwalk{position:absolute;left:0;right:0;bottom:22px;z-index:2;height:0;pointer-events:none;transition:transform var(--t-slow) var(--spring)}
 .qtrack .runner{position:absolute;left:0;top:auto;bottom:0;width:var(--rw);margin-left:calc(var(--rw) / -2);font-size:32px;
   display:flex;justify-content:center;transition:none}

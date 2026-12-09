@@ -32,6 +32,7 @@
 .qgoal .ic{width:26px;height:26px}
 .qgoal.test{background:var(--brand-tint);color:var(--brand);box-shadow:inset 0 0 0 2px var(--brand),0 3px 0 var(--brand-shade)}
 /* #qwalk is as wide as the track, so translateX(%) (set by qLeft in 50-round.js) puts the pet's centre on a column centre */
+.qtop{overflow-x:clip;overflow-clip-margin:6px}
 .qwalk{position:absolute;left:0;right:0;bottom:22px;z-index:2;height:0;pointer-events:none;transition:transform var(--t-slow) var(--spring)}
 .qtrack .runner{position:absolute;left:0;top:auto;bottom:0;width:var(--rw);margin-left:calc(var(--rw) / -2);font-size:32px;
   display:flex;justify-content:center;transition:none}
