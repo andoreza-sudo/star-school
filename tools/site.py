@@ -34,7 +34,7 @@ SITE = {
     'TRY_URL': 'https://app.whistlestoplearning.com/',
     # site-hero2 (owner 2026-12-09: "Shouldn't promote games to the parents ... say you both learn from this and play a game"): which
     # home-page hero to build. 'A' is the live one (the Game Room tablet); 'B', 'C' and 'D' are the three options for the owner to pick
-    # from (env SITE_HERO overrides, for previews). Nothing changes until the owner picks one.
+    # from, and 'E' the owner's pick D with a grid of lessons across the grades (env SITE_HERO overrides, for previews). Nothing changes until the owner picks one.
     'HERO': 'A',
     # the contact address (also the "Notify me" address)
     'EMAIL': 'hello@whistlestoplearning.com',
@@ -758,6 +758,31 @@ def hero_d():
     return _hero_wrap('D', pic)
 
 
+# E (owner 2026-12-09, on D: "it looks like it's an app for first graders if you don't read the text"): D with a grid of real lessons
+# across the grades and subjects in place of the one 1st-grade screen. Each tile pops out larger on hover, keyboard focus or a tap
+# (CSS only: tabindex, :hover / :focus; no motion with reduced motion). Tiles: tools/site-shots.js g-* (and why), site.py --img.
+TILES = [('g-pk-math', 'Pre-K · Math', 'Pre-K math: how many stars? Five stars, a speaker button, and the answers 4, 1 and 5'),
+         ('why', '1st · Math', WHY_ALT),
+         ('g-3-read', '3rd · Reading', "3rd grade reading: a short story, The Lost Kite, and the question What color was Mia's kite?"),
+         ('g-es', 'Spanish', 'Spanish: tap the picture for el pato, with a bird, a fish and a duck'),
+         ('g-5-sci', '5th · Science', '5th grade science: match each layer of the Earth, crust, mantle and core, to what it is'),
+         ('g-6-math', '6th · Math', '6th grade math: put the pin on minus 8 on a number line from minus 10 to 0')]
+E_GRADES = 'Pre-K to 6th grade'
+
+
+def hero_e():
+    tiles = ''.join(f'<li><figure class="tile" tabindex="0"><div class="tile-s">'
+                    f'{_img("tile-" + n, 1280, 800, a, "(min-width: 1200px) 400px, 80vw", "", (800, 400))}</div>'
+                    f'<figcaption>{e(t)}</figcaption></figure></li>' for n, t, a in TILES)
+    pic = ('<div class="hE-pic">'
+           f'<div class="hE-learn"><p class="lab"><span class="n">1</span>Learn<span class="hE-gr">{E_GRADES}</span></p>'
+           f'<ul class="hE-grid" aria-label="Lessons from {E_GRADES}">{tiles}</ul></div>'
+           f'<div class="hE-earn">{_lab(2, "Earn game time")}{_img("earncard", 980, 530, EARN_ALT, "(min-width: 1200px) 330px, 48vw", "", (980, 490))}</div>'
+           f'<div class="hE-play">{_lab(3, "Play")}<div class="tab">{_img("hill", 1280, 800, HILL_ALT, "(min-width: 1200px) 260px, 40vw", LZ, (640, 1280))}</div></div>'
+           '</div>')
+    return _hero_wrap('E', pic)
+
+
 def story():
     """Why Whistlestop (owner 2026-12-08: say why it is called that): the name, the short stops, a map of stops for every subject."""
     rt = [('m', 'Math', 4), ('r', 'Reading', 6), ('e', 'Spanish', 3), ('d', 'Discover', 2)]
@@ -785,7 +810,7 @@ def home():
     pricebig = f'<p class="price">{e(price)}</p>' if price else ''
     games = ''.join(f'<li>{e(g)}</li>' for g in ('Hill Climb', 'Sky Hop', 'Block Builder', 'Star Rally', 'Snack Stand', 'Art Studio'))
     body = f'''
-{ {'B': hero_b, 'C': hero_c, 'D': hero_d}.get(hero_kind(), hero)() }
+{ {'B': hero_b, 'C': hero_c, 'D': hero_d, 'E': hero_e}.get(hero_kind(), hero)() }
 {story()}
 
 <section class="band how" aria-labelledby="how-h">
@@ -1298,6 +1323,37 @@ HERO_CSS = {'B': _LAB + '''
 .hD-earn,.hD-play{position:static;width:auto;text-align:left}.hD-earn img{transform:none;border-radius:12px}
 .hD .lab{font-size:16px;gap:6px}.hD .lab .n{width:24px;height:24px}}
 @media (min-width:1200px) and (min-height:760px){.hD .hA-app{top:10px}}
+''', 'E': _LAB + '''
+.hE-pic{display:grid;grid-template-columns:1.2fr 1fr;gap:18px 16px;align-items:start}
+.hE-learn{grid-column:1/-1}
+.hE-gr{font-weight:400;color:#FFD23F;margin-left:4px}
+.hE-gr::before{content:"· ";color:#E4E7F5}
+.hE-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{position:relative;margin:0;border-radius:12px;outline:none;transition:transform .2s ease-out;transform-origin:50% 50%;cursor:zoom-in}
+.tile-s{background:#0B0D1A;padding:4px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.tile img{display:block;width:100%;height:auto;border-radius:8px}
+.tile figcaption{margin-top:6px;font-weight:700;font-size:16px;line-height:1.2;color:#FFF9EF}
+/* pop out: twice the size, over its neighbours, toward the middle of the grid so it stays in the picture */
+.tile:hover,.tile:focus{z-index:4;transform:scale(1.9);cursor:default}
+.tile:hover .tile-s,.tile:focus .tile-s{box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.tile:hover figcaption,.tile:focus figcaption{opacity:0}
+.tile:focus-visible .tile-s{outline:3px solid #FFD23F;outline-offset:2px}
+.hE-grid li:nth-child(odd) .tile{transform-origin:0 50%}.hE-grid li:nth-child(even) .tile{transform-origin:100% 50%}
+.hE-grid li:nth-child(1) .tile{transform-origin:0 0}.hE-grid li:nth-child(2) .tile{transform-origin:100% 0}
+.hE-grid li:nth-child(5) .tile{transform-origin:0 100%}.hE-grid li:nth-child(6) .tile{transform-origin:100% 100%}
+.hE-earn img{display:block;width:100%;height:auto;border-radius:12px;border:3px solid #FFC93C;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.hE-play .tab{padding:5px;border-radius:12px}.hE-play .tab img{border-radius:7px}
+.hE .lab{margin-bottom:6px;flex-wrap:wrap}
+@media (max-width:560px){.hE .lab{font-size:16px;gap:6px}.hE .lab .n{width:24px;height:24px}}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+@media (min-width:1200px) and (min-height:760px){
+.hE .hA-app{top:16px;width:min(calc(50% - 20px),760px);z-index:3}
+.hE-pic{grid-template-columns:1.25fr 1fr;gap:14px 18px}
+.hE-grid{grid-template-columns:repeat(3,1fr);gap:10px 12px}
+.hE-grid li .tile{transform-origin:50% 0}
+.hE-grid li:nth-child(1) .tile{transform-origin:0 0}.hE-grid li:nth-child(3) .tile{transform-origin:100% 0}
+.hE-grid li:nth-child(4) .tile{transform-origin:0 50%}.hE-grid li:nth-child(5) .tile{transform-origin:50% 50%}.hE-grid li:nth-child(6) .tile{transform-origin:100% 50%}
+.tile:hover,.tile:focus{transform:scale(2.1)}}
 '''}
 
 CSS = r'''/* The marketing site (tools/site.py writes this file). Colours are the app's design tokens (src/css/00-tokens.css), with a dark
@@ -1467,6 +1523,10 @@ def images():
         card = im.crop((1300, 30, 2280, 560))
         for w in (980, 490):
             card.resize((w, w * 530 // 980), Image.LANCZOS).save(os.path.join(d, f'earncard-{w}.webp'), 'WEBP', quality=80, method=6)
+    for n, _t, _a in TILES:  # site-hero2 option E: the grid's lesson tiles
+        im = Image.open(os.path.join(RAW, n + '.png')).convert('RGB')
+        for w in (800, 400):
+            im.resize((w, w * 10 // 16), Image.LANCZOS).save(os.path.join(d, f'tile-{n}-{w}.webp'), 'WEBP', quality=74, method=6)
     if os.path.exists(os.path.join(RAW, 'phone-games.png')):
         im = Image.open(os.path.join(RAW, 'phone-games.png')).convert('RGB')
         for w in (780, 390):
