@@ -2192,7 +2192,10 @@ function blockBuilder(ci) {
     let n = i;
     if (per > 45 && i < steps.length - 1) n = i + 1;
     else if (per < 22 && i > 0) n = i - 1;
-    if (n != i) { FX.scale = steps[n]; E.scale = FX.scale; size(); }
+    // FLAKY (2026-12-09, a real bug found by smoke G-BB3 on a busy CPU): never while a finger is down. A touch keeps its points in
+    // canvas pixels (cpos: CSS px x dpr), so a resize between the finger going down and lifting built the tapped block cells away
+    // from where it was tapped (a plank 3 cells off at 85 %). The slow frames are measured again in the next 40
+    if (n != i && !(E.gest && E.gest.ptrs.size)) { FX.scale = steps[n]; E.scale = FX.scale; size(); }
   }
   function heart(px, py, s) {
     x.beginPath(); x.moveTo(px, py + s * .3);
