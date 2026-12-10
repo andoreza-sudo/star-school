@@ -426,3 +426,4 @@ lsDraft('time4', lsTimeStop('time4', 'Clocks to 5 Minutes', [5, 10, 20, 25, 35, 
 lsDraft('coins4', lsCoinStop('coins4', 'Dollars & Coins', [100, 25, 10, 5, 1], 199));
 lsDraft('arr1', lsGrpStop('arr1', 'Rows & Columns', 'arr'));
 lsDraft('coins5', lsChangeStop('coins5', 'Making Change'));
+if (typeof mglReg == 'function') mglReg(); // MGL: the math gap lessons (part mgap, 52z-mgl.js) when their part came first

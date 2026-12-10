@@ -292,10 +292,10 @@ function mgTmul(lv) {
 const mgParts = n => { const s = String(n), out = []; for (let i = 0; i < s.length; i++) if (s[i] != '0') out.push(+s[i] * 10 ** (s.length - 1 - i)); return out; };
 /* the rectangle: columns of the top number's parts, rows of the other's; cells[r][c] = text, '?' or ''. o.tap: every cell is a tap target
    (data-v "r-c"). Widths follow the parts' sizes, at least 70 units a column and 52 a row, so a tap target is never under 48 px. */
-function mgArea(cols, rows, cells, o = {}) {
-  const W = 250, H = rows.length > 1 ? 130 : 70, X = 56, Y = 30;
+function mgArea(cols, rows, cells, o = {}) { // MGL: o.rmin, a taller row (the lesson's tap spots stay 48 px on a phone, which draws it at 0.75)
+  const W = 250, H = rows.length > 1 ? Math.max(130, rows.length * (o.rmin || 0)) : Math.max(70, o.rmin || 0), X = 56, Y = 30;
   const sz = (ps, tot, min) => { const s = ps.reduce((a, b) => a + b, 0); let w = ps.map(p => Math.max(min, p / s * tot)); const k = tot / w.reduce((a, b) => a + b, 0); return w.map(x => Math.round(x * k)); };
-  const cw = sz(cols, W, 70), rh = rows.length > 1 ? sz(rows, H, 52) : [H];
+  const cw = sz(cols, W, 70), rh = rows.length > 1 ? sz(rows, H, o.rmin || 52) : [H];
   let body = '', x = X;
   const spots = [];
   cols.forEach((c, j) => { body += `<text x="${x + cw[j] / 2}" y="${Y - 10}">${c}</text>`; x += cw[j]; });
@@ -697,7 +697,8 @@ const MG_STOPS = [
 const MG_ICO = {eqs: 'scale', tmul: 'times', amod: 'skill-array', hgrid: 'skill-frac', dnl: 'ruler'};
 const MG_STRAND = {'Addition and subtraction': 'eqs', 'Multiplication and division': 'tmul amod', 'Fractions and decimals': 'hgrid', 'Ratios, integers, algebra': 'dnl'};
 function mgApply() {
-  if (!MG_W1 || MGF) return false;
+  if (!MG_W1) return false;
+  if (MGF) return typeof mglKeep == 'function' && mglKeep(); // MGL: another child's save keeps the stops it had reached (52z-mgl.js)
   MGF = 1;
   const g = typeof G != 'undefined' && G && G.path == 'math' && G.node >= 0 && NODES.math[G.node] ? nid(NODES.math[G.node]) : null;
   const W = PATHS.math.worlds, mw = typeof MAPW != 'undefined' && MAPW.math != null && W[MAPW.math] ? W[MAPW.math].id : null;
@@ -709,6 +710,7 @@ function mgApply() {
   }
   if (typeof REP != 'undefined') for (const st of REP.STRANDS) if (MG_STRAND[st[0]]) st[1] += ' ' + MG_STRAND[st[0]];
   buildNodes('math');
+  if (typeof mglApply == 'function') mglApply(); // MGL: a lesson stop in front of each (52z-mgl.js)
   if (mw) MAPW.math = W.findIndex(w => w.id == mw);
   if (g) G.node = NODES.math.findIndex(n => nid(n) == g);
   return true;
