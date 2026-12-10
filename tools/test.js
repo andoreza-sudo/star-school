@@ -200,6 +200,7 @@ run('skills: every level is reachable from some node',()=>{
   const used=new Set(),p=[];
   for(const path in GEN.nodes)for(const n of GEN.nodes[path])used.add(n.sk+':'+n.lv);
   // Levels reserved for P2-04 (Treasure Bay: arr 1, story 4). They have no stop yet; until P2-04 ships they ask like the next level up.
+  for(const k of ['eslet','esmas'])used.add(k+':1'); /* owner decision 2026-12-10: ESLET: these stops are on a 1st grader's map and up (placed by grade, the check ESLET tests it); this load is a K child's */
   const RESERVED={}; // (P2-10 gave frac 6-8 their stops in Decimal Desert, so nothing is reserved any more) // comp 4 and info 2 (grade 3) have no passages in this chunk; their stops come with P2-26
   for(const id in GEN.skills)for(let lv=1;lv<=GEN.skills[id].max;lv++)if(__hasLv(id,lv)&&!used.has(id+':'+lv)&&!(RESERVED[id]||[]).includes(lv))p.push(id+' level '+lv+' has no map node');
   return{problems:p};
