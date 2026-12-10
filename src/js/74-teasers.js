@@ -18,6 +18,7 @@ const BT = {
   BADGE_N: [10, 25, 50, 100], BADGE_DAYS: 7, QUIT_N: 3,
   types: {}, act: null, // act: the puzzle on screen {run, inst, iv, cd, won}
   offer: null, // the band-below offer waiting to be shown (noteQuit), not saved
+  P: ['bt', 'bt2'], // BT-SPLIT: the puzzle code's two parts, loaded in this order
 
   /* ---------- registry ---------- */
   // P6-03: the catalog, in BT.ORDER. Everything about a type that Home, the hub, the level strip and the badges show, so they work
@@ -78,14 +79,13 @@ const BT = {
     if (d.levels != null && typeof d.levels != 'function') bad('levels must be a function');
     return BT.types[d.id] = BT.entry(d);
   },
-  // P6-03: the type's code is in (BT.reg checked make/mount/solve), and no bt file of another release ran (that one is refused, see
-  // partLoad). In tools/test.js the source runs without the built stamps, so there a type with its code counts as loaded.
-  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === '__VER__'); },
-  // P6-03: start reading bt.<VER>.js once the screen on show is painted (the hub, a level strip), so the tap that opens a puzzle
-  // seldom waits. Nothing happens when it is in, or while it loads; a file that cannot be read is tried again by BT.start.
+  // P6-03: its code is in (BT.reg checked it), and no bt or bt2 file of another release ran (refused: partLoad). tools/test.js
+  // runs the source without stamps: there the code alone counts.
+  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === '__VER__') && (typeof BT2_VER == 'undefined' || BT2_VER === '__VER__'); },
+  // P6-03: read the parts (BT.P) once the hub or a level strip is painted, so a tap seldom waits; BT.start retries a failure.
   warm() {
-    if (typeof partLoad != 'function' || typeof requestAnimationFrame != 'function' || partReady('bt')) return;
-    requestAnimationFrame(() => setTimeout(() => partLoad('bt'), 0));
+    if (typeof partLoad != 'function' || typeof requestAnimationFrame != 'function' || BT.P.every(partReady)) return;
+    requestAnimationFrame(() => setTimeout(() => partsLoad(BT.P), 0));
   },
   unreg(id) { delete BT.types[id]; }, // for tests
   get(id) { return BT.types[id] || null; },
@@ -501,16 +501,16 @@ const BT = {
     const d = BT.types[id];
     if (!d) return BT.hub();
     if (PLAY.btLocked(id, band, level)) return PLAY.kid('puzzle'); // PLAY-01: the free sample has the Puzzle of the Day only
-    // P6-03: the puzzle code loads on demand. Not in yet: "Getting the puzzles ready..." (with Back), then this start again, only if
-    // that screen still shows; a bt file that cannot be read or is of another release shows Try again (partsThen, 90-app.js).
+    // P6-03: not in yet: "Getting the puzzles ready..." with Back, then this start again if that screen still shows; a part that
+    // cannot be read or is of another release shows Try again (partsThen, 90-app.js).
     if (!BT.loaded(d)) {
-      if (typeof partsThen != 'function' || (partReady('bt') && typeof d.make != 'function')) { // in, but without this type: never loop
+      if (typeof partsThen != 'function' || (BT.P.every(partReady) && typeof d.make != 'function')) { // in, but without this type: never loop
         logErr('bt start ' + id + ': no puzzle code');
         UI.toast('That puzzle would not load. Try another one!', 'try');
         return BT.hub();
       }
       BT.stop();
-      return partsThen(['bt'], () => BT.start(id, band, level), { title: 'Brain Teasers', icon: 'puzzle', line: 'Getting the puzzles ready...' });
+      return partsThen(BT.P, () => BT.start(id, band, level), { title: 'Brain Teasers', icon: 'puzzle', line: 'Getting the puzzles ready...' });
     }
     BT.stop();
     const s = BT.st();
@@ -625,7 +625,7 @@ const BT = {
     const next = endless ? 'E' : +run.level < N ? +run.level + 1 : (BT.rec(run.id, run.band).lvl > N ? 'E' : 0);
     const li = (ic, t) => `<li>${ico(ic, 18)}<span>${esc(t)}</span></li>`, ls = [];
     if (o.added) ls.push(li('star', `+${o.added} star${o.added > 1 ? 's' : ''}`));
-    if (o.coins) ls.push(li('coin', `+${o.coins} coins for the Puzzle of the Day`));
+    if (o.coins) ls.push(li('coin', `+${o.coins} coin${o.coins === 1 ? '' : 's'} for the Puzzle of the Day`));
     if (o.round) ls.push(li('check', 'That counts as a learning round'));
     if (o.round && o.round.streak) ls.push(li('flame', `${o.round.streak} days in a row!`));
     // P3-17: new badges pop in on the card, once (calm mode and reduced motion show them still)

@@ -1,0 +1,5 @@
+/* ESVOW (58o-esvow.js, part esvow): Las Vocales, the letter on the cards and the big letter of a see-the-letter question; 96 px taps */
+.esv-l{font-size:var(--fs-7);line-height:1;font-weight:700;color:var(--es-shade)}
+.esv-card{min-height:96px}
+.esv-big{font-weight:700;color:var(--es-shade);letter-spacing:.02em}
+.choices.esv-ch .choice.ch{min-width:96px;min-height:96px}

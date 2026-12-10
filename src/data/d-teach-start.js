@@ -1,4 +1,4 @@
-/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 157 lines. */
+/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 154 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "A sentence starts with a capital letter.":"ba23de65df4c",
@@ -88,8 +88,6 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Put the pin on the missing number.":"7c0ae4f279c8",
 "Put them in the rhyme box.":"79653368be44",
 "Puzzles":"ed8d82b5f390",
-"Read the word.":"ded3b64ce952",
-"Read the word. Then tap its picture.":"a0d569f71d42",
 "Remember this one?":"4fe62611b819",
 "Rows go across.":"00b7e0cac205",
 "Say each word.":"5a1169569a3e",
@@ -128,7 +126,6 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "The others go in no rhyme.":"b811e5534550",
 "The short hand shows the hour.":"e54827185ae2",
 "Then press Go.":"29e1d4e2d5c8",
-"Then tap its picture.":"6be255b0c85a",
 "Then tap the pads in the same order.":"4858882e6610",
 "These puzzles open when a grown-up unlocks Whistlestop.":"c00bf79c703a",
 "This stop opens when a grown-up unlocks Whistlestop.":"d8fea42abca9",

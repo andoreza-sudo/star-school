@@ -32,3 +32,6 @@
 /* APPGAPS: a Pre-K/K card that still scrolls with one wide answer a row takes two a row when every answer fits at 18 px (pkTwo, 39y-prek.js) */
 .qs:is(.pkm,.kkm) .choices.wide.pk2{grid-template-columns:1fr 1fr}
 .qs:is(.pkm,.kkm) .choices.wide.pk2 .choice.ch{min-height:96px;font-size:var(--fs-3);padding:var(--s-2);white-space:normal;overflow-wrap:normal;hyphens:manual}
+/* CARDS360: a Pre-K/K card with picture answers that still scrolls on a phone draws the answers' pictures smaller (pkPicFit, 39y-prek.js);
+   the answers stay 96 px or more, their word 18 px (42-question.css) */
+.qs:is(.pkm,.kkm) .choices.pics.bpics.pksm .choice.ch{font-size:var(--pkf);min-height:96px}

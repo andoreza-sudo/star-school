@@ -64,8 +64,8 @@
 .k2bs{font-size:var(--fs-2)}
 .k2cl{display:inline-flex;color:var(--ink-2)}
 .k2ang{display:inline-flex}
-.k2ang svg{width:64px;height:auto}
-.sbz .k2ang svg{width:44px}
+.k2ang svg{width:60px;height:60px}
+.sbz .k2ang svg{width:44px;height:44px}
 .schip .pcap{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
 .schip .pcap .art{width:32px;height:32px}
 .schip .pcap small{font-size:var(--fs-2)}

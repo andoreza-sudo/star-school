@@ -132,7 +132,7 @@ const CHK = {
     view(`<div class="center ck-end s-${p}" id="ckend">${art}<h1 class="rw-h">${esc(head)}</h1><p class="ck-name">${esc(nd.t)}</p>` +
       `<p class="ck-sc"><b>${sc}</b> out of ${n} right</p><p class="ck-line">${esc(line)}</p>` +
       (nx >= 0 ? `<p class="ck-nx">${ico('arrow-right', 22)}<span>Next: ${esc(NODES[p][nx].t)}</span></p>` : '') +
-      (coins ? RW.row('coin', 'coin', `+${coins} coins for the pet shop!`) : '') +
+      (coins ? RW.row('coin', 'coin', `+${coins} coins for the pet shop!`.replace(/^\+1 coins/, '+1 coin')) : '') +
       (gt ? RW.row('ticket', 'ticket', `<b>+${fmtT(gt)}</b> You earned game time!`, 'ckgt') : '') + mis +
       (stk.msg ? `<p class="ck-line">${esc(RW.clean(stk.msg))}</p>` : '') +
       `<div class="ck-dock">${NAV.end3({ again: ok || PLAY.lockedS(p, i) ? '' : 'ckagain', next: nx >= 0 ? 'cknext' : '', home: 'ckhome',

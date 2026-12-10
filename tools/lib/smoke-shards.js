@@ -26,8 +26,8 @@ const ALLOWED = [
 // TIMED segments must not share the CPU with the side-by-side shards, test.js and a11y.js: the steps that MEASURE real time against
 // a limit (frame times and drawing at a CPU throttle: P1-05, P3-08, G-02, G-RALLY2, G-HC2, G-HC3, G-04b, S-SPK2, G-BB2; tap-to-answer
 // within 100 ms: P4-17; the gap between sounds: ES-AUDIO) and the WebGL 3D looks (GL-01, GL-02), which draw in software and fail
-// to draw or move on a busy CPU. They run in M timed shards (`--shard tI/M`) that check.sh runs after the others, with nothing beside
-// them but the timed test.js shard, like perf.js. A new step that measures time belongs in TIMED.
+// to draw or move on a busy CPU. They run in M timed shards (`--shard tI/M`) that check.sh runs after the others, one at a time with
+// nothing beside them (the timed test.js shard runs just before them, CARDS360), like perf.js. A new step that measures time belongs in TIMED.
 // A step that only READS the screen inside one of the app's short windows (a right answer's tick shows for 1.2 s, 150 ms at the bot's
 // 8x clock, then the round moves on) does not: it reads at the right moment instead, in the page (arm(), armShow(), a wait that
 // returns what it saw: tools/smoke.js, CHK-FAST), so it holds on a busy CPU (KINDS2, P6-01, TEACH-1 were TIMED for that before).
@@ -49,6 +49,7 @@ const WEIGHTS = {
   'P5-10': 64, 'P6-05': 15, 'ES-AUDIO': 3, 'EN-PRAISE': 5, 'P6-02': 6, 'G-04b': 106, 'S-SPK': 59, 'S-SPK2': 47, 'G-FEEL2': 7,
   'P6-01': 2, 'GL-01': 32, 'GL-02': 54, 'CHECK-IN': 27, 'KINDS2-A': 26, 'KINDS2-B': 21, 'KINDS2-C': 46, 'KINDS2-D': 29,
   'TEACH-1': 37, 'TEACH-2': 6, 'STK-2': 6, 'TEACH-2b': 57, 'TEACH-3': 54, 'PLAY-01': 12,
+  'ANGFIT': 12,
 };
 
 // Reads smoke.js: { ids (segments in source order), lines (id -> source lines), problems }

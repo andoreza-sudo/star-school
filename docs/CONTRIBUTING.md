@@ -147,6 +147,8 @@ gen.<VER>.js      question generators, part 1 (A11c): src/js/23-viz, 30-gen-math
 gen2.<VER>.js     question generators, part 2 (A11c): src/js/35-gen-math-upper, 36-gen-phonics, 37-bank, 37-comp, 39b-steps,
                   then  var GEN2_VER='<VER>';
 bt.<VER>.js       Brain Teaser puzzle types: a <style> with src/css/NN-bt-*.css, then src/js/NN-bt-*.js, then  var BT_VER='<VER>';
+bt2.<VER>.js      BT-SPLIT (v228): bt holds maze, pattern, number, sudoku, mdoku, logic and their banks; bt2 every other type and its
+                  banks (tangram on), then  var BT2_VER='<VER>'; BT.P loads bt, then bt2 (both on demand, both precached)
 games.<VER>.js    the Game Room: src/js/62-hill, 64-gtimer, 66-colornum, 68-lowpoly, 70-art, 72-shapes, 59-game-hub (and their CSS
                   40-games-room (ROOM-CSS: Coloring, Color by Number, Shapes, once in 40-games.css), 48-game-hub, 61-hill), then  var GAMES_VER='<VER>';
 rally.<VER>.js    G-RALLY2: Star Rally on its own (src/js/63-game-race.js, src/css/49-game-race.css), then  var RALLY_VER='<VER>'; loads after games, before games2
@@ -295,7 +297,7 @@ How it fits together:
 - `tools/test.js` reads `PARTS` from build.py and evaluates the sources in the built order (`js` = index.html's src/js, then each part's,
   then src/data), so tests see every file.
 
-Adding a puzzle type: name it `src/js/NN-bt-<id>.js` (and `src/css/49-bt-<id>.css`) and it goes into `bt.<VER>.js` by itself; no change
+Adding a puzzle type: name it `src/js/NN-bt-<id>.js` (and `src/css/49-bt-<id>.css`) and it goes into `bt2.<VER>.js` by itself (BT-SPLIT); no change
 to build.py, sw.js, the shell or 90-app.js. At load it may call `BT.reg({...})` and anything else from index.html's code.
 
 Adding a game (P4-16): name it `src/js/NN-game-<name>.js` (since G-04a it goes into `games2.<VER>.js`, which loads after the hub in `games.<VER>.js`; since P6-02 both load when the Game Room first opens) and register it with one
@@ -382,7 +384,7 @@ The full check, before you hand work in: `bash tools/check.sh` (CHK-FAST: about 
 Build, contrast, the hex guard and the smoke shard plan run first and stop the run if they fail. Then the **shards** run side by side,
 `JOBS` processes at once (5 with 4+ CPUs, fewer when free memory is short, about 1 GB each): `test.js --shard=i/N` (2), `a11y.js
 --shard=i/N` (2, at nice 10) and `smoke.js --shard i/N` (8), each its own node and its own Chrome. Then the **timed** shards
-(`smoke.js --shard tI/M`, 2, and `test.js --shard=t`) run with nothing else beside them, then `perf.js` alone and last. A failing
+(`test.js --shard=t`, then `smoke.js --shard tI/M`, 2) run one at a time, each with nothing else beside it, then `perf.js` alone and last. A failing
 step does not stop the others: every step and shard writes its own log in a temp directory, and a table at the end gives step, pass
 or fail, minutes and the log path; the `test`, `smoke` and `a11y` rows sum up their shards (test also checks that the shards' check
 counts add up). The exit status is non-zero if any step failed. `KEEP_GOING=0 bash tools/check.sh` is the old behaviour: one step
@@ -399,8 +401,8 @@ and its own pages, and add its weight once measured.
 
 **TIMED** segments (the `TIMED` list in tools/lib/smoke-shards.js) are the steps that **measure real time against a limit**: frame
 times and drawing at a CPU throttle, a tap answered within 100 ms, the gap between sounds, and the WebGL looks drawn on the CPU. On a
-busy CPU they fail because the machine is slow, not the app, so they run only in the timed shards, after the others, with nothing but
-the timed test.js shard beside them (and test.js keeps its checks with time limits in `TEST_TIMED`, run by `--shard=t`). A new step
+busy CPU they fail because the machine is slow, not the app, so they run only in the timed shards, after the others, one at a time with nothing
+beside them (and test.js keeps its checks with time limits in `TEST_TIMED`, run by `--shard=t`). A new step
 that measures time goes in TIMED.
 
 A step that only **reads** the screen inside one of the app's short windows (a right answer's tick shows 1.2 s, 150 ms of real time

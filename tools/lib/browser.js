@@ -91,7 +91,7 @@ function httpServe() {
 }
 
 // Opens a page. opts: { fixture: 'midway' | 'fresh' | 'maxed' | null, width, height, url (default: the built index.html),
-//   scale (device pixels per css pixel, default 1), lazy (true: do not load the on-demand bt part, P6-03), init ([fn, arg], PLAY-01),
+//   scale (device pixels per css pixel, default 1), lazy (true: do not load the on-demand bt and bt2 parts, P6-03), init ([fn, arg], PLAY-01),
 //   http (true: the built index.html from httpServe(), with service workers blocked so no update reload or cache comes in) }
 // Returns { ctx, page, errors, network }. errors: console errors + uncaught exceptions.
 // network: any http(s) request the app tried to make (must stay empty, the app is offline).
@@ -134,6 +134,8 @@ async function openApp(browser, opts = {}) {
   // BLEND (owner decision 2026-12-08: blend words on): the app loads part blend once it has started (the page's load event) and it adds
   // five reading stops; steps that read NODES.read indexes and then tap the map wait for it, as a child taps after it is in
   await page.waitForFunction(() => typeof BLEND_W1 == 'undefined' || !BLEND_W1 || typeof dataReady != 'function' || !dataReady() || (typeof BLF != 'undefined' && BLF === 1), null, { timeout: 15000 }).catch(() => {});
+  // ESVOW (owner decision 2026-12-10: Spanish vowels): the same for part esvow, which adds Las Vocales to the Spanish map of a Pre-K or K child
+  await page.waitForFunction(() => typeof ESVOW_W1 == 'undefined' || !ESVOW_W1 || typeof dataReady != 'function' || !dataReady() || (typeof ESVF != 'undefined' && ESVF === 1), null, { timeout: 15000 }).catch(() => {});
   // P6-03: the app loads the Brain Teaser code (bt.<VER>.js) on demand (BT.start; the hub starts it early). Steps that drive BT.start,
   // BT.make or a puzzle's globals (MZ, RB ...) straight from page.evaluate expect it in, so it is loaded here, as the hub would.
   // opts.lazy: true keeps the cold start (steps that check what loads at start, and the on-demand load itself).
@@ -141,7 +143,7 @@ async function openApp(browser, opts = {}) {
   // or call hmHint straight from page.evaluate expect them in.
   // owner decision 2026-12-08: start-up diet: and the reading passages (comp.<VER>.js), which every way into a round loads first (compWait,
   // 50-round.js): steps that call start(), genQ or genPassage straight from page.evaluate expect them in.
-  if (!opts.lazy) await page.evaluate(() => (typeof partLoad == 'function' && dataReady() ? partLoad('bt').then(() => partLoad('hints')).then(() => partLoad('comp')) : null)).catch(() => {});
+  if (!opts.lazy) await page.evaluate(() => (typeof partLoad == 'function' && dataReady() ? partLoad('bt').then(() => partLoad('bt2')).then(() => partLoad('hints')).then(() => partLoad('comp')) : null)).catch(() => {}); // BT-SPLIT (owner decision 2026-12-10): the puzzle code is two parts, bt then bt2
   return { ctx, page, errors, network };
 }
 
