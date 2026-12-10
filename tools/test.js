@@ -29671,6 +29671,30 @@ run('APPGAPS: K picture words two to a row, no Play again on a locked stop, hint
   return{problems:[...new Set(p)].slice(0,40),note:o.note+'; hints '+hs+', comp '+cs+', index.html '+ih+', gen2 '+g2+' bytes'};
 });
 
+// CARDS360: the last K question cards that scrolled at 360x740 with the hint open (APPGAPS sweep: 10, sci_life, sci_web, sci_part, civ_reg,
+// geo_world, vocab 80/99). A picture that is only an emoji (no drawing) is wrapped (.pkbw) so Hear it and Help go beside it (pkBeside);
+// picture answers (.bpics) draw their pictures smaller (pkPicFit, .pksm) until the card fits, 96 px or more. Only a card that still
+// scrolls changes. And check.sh runs the timed shards one at a time, nothing beside them. Smoke APPGAPS checks the items in the browser.
+run('CARDS360: K cards fit 360x740 with the hint open (emoji pictures beside the buttons, smaller answer pictures); timed shards alone',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),pk=rd('js/39y-prek.js'),css=rd('css/39x-prek.css');
+  if(partOf('39y-prek.js')!=='hints')p.push('39y-prek.js should stay in the lazy part hints');
+  if(!/if \(t && !p\.firstElementChild && p\.textContent\.trim\(\) && qa\.scrollHeight - qa\.clientHeight > 1\) \{\s*const w = document\.createElement\('span'\); w\.className = 'pkbw';/.test(pk))p.push('pkBeside should wrap an emoji-only picture (.pkbw) only when the card still scrolls');
+  if(!/^function pkPicFit\(\) \{\n  const qa = document\.querySelector\('\.qs:is\(\.pkm,\.kkm\):not\(\.ls-play\) \.qarea'\)/m.test(pk))p.push('pkPicFit should touch only a Pre-K/K question card (not a lesson)');
+  if(!/for \(let f = f0 - 6; f >= 44; f -= 6\)/.test(pk))p.push('pkPicFit should not draw answer pictures under 44 px');
+  if(!/if \(!o\(\)\) return ch;/.test(pk))p.push('pkPicFit should leave a card that fits as it was');
+  if(!/if \(typeof fit == 'function' && !fit\.pkp\) \{\s*const f2 = fit;\s*fit = function \(\) \{ f2\.apply\(this, arguments\); if \(pkPicFit\(\)/.test(pk))p.push('39y-prek.js: fit() should call pkPicFit once, last (guarded hook)');
+  if(pk.indexOf('fit.pkp')<pk.indexOf('fit.pk2'))p.push('the pkPicFit hook should come after the pkTwo hook (it runs last)');
+  if(!/\.qs:is\(\.pkm,\.kkm\) \.choices\.pics\.bpics\.pksm \.choice\.ch\{font-size:var\(--pkf\);min-height:96px\}/.test(css))p.push('39x-prek.css: the .pksm rule (smaller pictures, answers 96 px) is missing');
+  const all=fs.readdirSync(path.join(SRC,'css')).filter(n=>n.endsWith('.css')&&n!=='39x-prek.css').map(n=>rd('css/'+n)).join('\n');
+  if(/\.(pksm|pkbw)\b/.test(all))p.push('.pksm or .pkbw is used by another stylesheet');
+  if(/font-size:(1[0-5]|\d)px/.test(css.slice(css.indexOf('CARDS360'))))p.push('39x-prek.css CARDS360: text under 16 px');
+  // check.sh: the timed test.js shard, then each timed smoke shard, one at a time (no & on those lines)
+  const ck=fs.readFileSync(path.join(__dirname,'check.sh'),'utf8'),t3=ck.slice(ck.indexOf('# ---- stage 3'),ck.indexOf('ORDER+=(perf sizes)'));
+  if(!/run_step test-t node tools\/test\.js --shard=t\n/.test(t3)||!/run_step "smoke-t\$i" node tools\/smoke\.js --shard "t\$i\/\$TIMED_SHARDS"; done/.test(t3))p.push('check.sh: the timed shards should run one at a time');
+  if(/&\s*(done)?\s*$/m.test(t3.split('\n').filter(l=>/smoke-t|test-t/.test(l)&&!/^\s*#/.test(l)).join('\n')))p.push('check.sh: a timed shard still runs in the background (&)');
+  return{problems:p,note:'pkbw wrap, pkPicFit hook and rule, timed shards one at a time'};
+});
+
 // ---- GARDEN (owner approved building it 2026-12-08, learning-research review: "making progress visible through the pet"): the
 // knowledge garden and Teach the pet, src/js/17c-garden.js in the lazy part petage; Pet Care loads it (care(), 56-petcare.js); every
 // word behind GARDEN_W1 (on: owner decision 2026-12-08, garden words on). Checks: the gate, the part, the house rules, the garden state from saves (old ones
