@@ -24460,7 +24460,8 @@ run('recorded teacher lines TEACH-4',()=>{
   // REC-12 (owner approval 2026-11-26): the non-reader lines of AUDIO12.md are their own approved list, counted exactly by "AUDIO-12 REC-12";
   // the cap below stays on the lesson and TEACH-4 lines it was set for
   const nNr=[...lines.values()].filter(o=>o.from.every(f=>f.startsWith(EA.NR_FROM))).length,nLs=lines.size-nNr;
-  if(nLs<60||nLs>1500)p.push(nLs+' teacher lines (want at most 1500: the owner raised the cap from 110 on 2026-11-19, to 200, then to 1600 on 2026-11-24 for every lesson line; narrowed to 1400 with 1289 recorded; REC-2 (owner decision 2026-11-24, 9.0 MB) 1500 with the last two groups)');
+  // owner decision 2026-12-10: MGL, raise the cap to 1560 (the spoken lesson stops before the 11 math-gap practice stops)
+  if(nLs<60||nLs>1560)p.push(nLs+' teacher lines (want at most 1560: the owner raised the cap from 110 on 2026-11-19, to 200, then to 1600 on 2026-11-24 for every lesson line; narrowed to 1400 with 1289 recorded; REC-2 (owner decision 2026-11-24, 9.0 MB) 1500 with the last two groups; owner decision 2026-12-10: MGL, raise the cap to 1560)');
   let total=0,big=0;const used=new Set();
   for(const [k,o] of lines){const f=M.lines[k];if(!f){p.push('no recording for "'+k+'" ('+o.from[0]+'): run node tools/en-audio.js --teach');continue}
     if(f!==EA.teachFileOf(k,o.rec))p.push('"'+k+'": file '+f+' is not the hash of its text and recipe');else if(!files.includes(f+'.ogg'))p.push(EA.TEACH_DIR+f+'.ogg is missing');else used.add(f+'.ogg')}

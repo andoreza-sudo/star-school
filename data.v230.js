@@ -6167,7 +6167,7 @@ function genSpell(lv){
     hint:{k:'say',w,s:`It has ${w.length} letters and starts with “${w[0]}”.`},
     label:`spelling “${w}”`};
 }
-/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 154 lines. */
+/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 158 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "A sentence starts with a capital letter.":"ba23de65df4c",
@@ -6191,8 +6191,10 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Drag the pieces into the shape.":"c80d08721f49",
 "Each one has its own place.":"d36e9e9ba788",
 "Each row, each column and each box needs every animal once.":"0c7aaf755ae0",
+"Each small square is one hundredth.":"22fc177d7fc9",
 "Earn stars to hatch me!":"610c16ec8cff",
 "Find the missing number.":"43fb67ea5c7d",
+"Find the part.":"90a5af11f4f4",
 "Find the volume.":"812ef18ce744",
 "Find two pictures that are the same.":"0384c4de3c1a",
 "Finish a learning round to earn game time!":"ccd7fba627b4",
@@ -6290,6 +6292,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Thank you!":"de1b2f3452c3",
 "That was fun!":"ababe62598da",
 "The Puzzle of the Day is open every day.":"521605de4129",
+"The balance is level.":"ab2ad8e477c4",
 "The e at the end changes the vowel sound.":"53ac8ca2e645",
 "The open side faces the bigger number.":"0970d970a58b",
 "The others go in no rhyme.":"b811e5534550",
@@ -6303,6 +6306,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Watch, then trace it with your finger.":"8a2dfaae1663",
 "What comes next?":"0d4762c6ae7b",
 "What fraction is shaded?":"04d6b32d8edd",
+"What goes in the box?":"50cd2f92d687",
 "What is its area?":"5eb675194b2a",
 "What is left?":"f46ac92ea295",
 "What is the answer?":"8faffff7ea72",
