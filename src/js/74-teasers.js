@@ -625,7 +625,7 @@ const BT = {
     const next = endless ? 'E' : +run.level < N ? +run.level + 1 : (BT.rec(run.id, run.band).lvl > N ? 'E' : 0);
     const li = (ic, t) => `<li>${ico(ic, 18)}<span>${esc(t)}</span></li>`, ls = [];
     if (o.added) ls.push(li('star', `+${o.added} star${o.added > 1 ? 's' : ''}`));
-    if (o.coins) ls.push(li('coin', `+${o.coins} coins for the Puzzle of the Day`));
+    if (o.coins) ls.push(li('coin', `+${o.coins} coin${o.coins === 1 ? '' : 's'} for the Puzzle of the Day`));
     if (o.round) ls.push(li('check', 'That counts as a learning round'));
     if (o.round && o.round.streak) ls.push(li('flame', `${o.round.streak} days in a row!`));
     // P3-17: new badges pop in on the card, once (calm mode and reduced motion show them still)

@@ -1642,7 +1642,7 @@ function snShop(sel) {
   if (sel) {
     const it = cafeSel ? SN_CAFE.find(x => x[0] === cafeSel) : SN_SHOP.find(x => x[0] === sel), left = r.coins - it[3];
     bar = `<div class="sn-buy" role="group" aria-label="Buy"><span class="sn-bpic">${cafeSel ? snCafePic(cafeSel, r) : snItemPic(sel)}</span><div class="sn-btxt"><p><b>${esc(it[2])}</b> for ` +
-      `${ico('coin', 22, 'ic-coin')}<b>${it[3]}</b></p><p>${left >= 0 ? `You will have ${left} coins left.` : `You need ${-left} more coins. Serve more customers!`}</p></div>` +
+      `${ico('coin', 22, 'ic-coin')}<b>${it[3]}</b></p><p>${left >= 0 ? `You will have ${left} coin${left === 1 ? '' : 's'} left.` : `You need ${-left} more coin${left === -1 ? '' : 's'}. Serve more customers!`}</p></div>` +
       `<div class="sn-bacts">${UI.btn('Buy', { kind: 'primary', size: 'lg', icon: 'check', id: 'snbuy', off: left < 0 })}${UI.btn('Not now', { icon: 'close', id: 'snno' })}</div></div>`;
   }
   const on = it => (it[1] == 'awn' && r.awn === it[0].slice(4)) || (it[1] == 'sign' && r.sign === it[0].slice(5)) || (it[1] == 'ctr' && r.ctr === it[0].slice(4));

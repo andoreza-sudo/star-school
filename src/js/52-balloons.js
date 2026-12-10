@@ -34,7 +34,7 @@ function balloons(area,g){const rule=balloonRule(area);let popped=0,left=30;
   BL.raf=requestAnimationFrame(frame);
   BL.tick=setInterval(()=>{if(!BL||BL.held)return;left--;const t=$('#btime b');if(t)t.textContent=left;if(left<=3&&left>0)SFX.tick();
     if(left<=0){stopBalloons();bf.innerHTML='';SFX.fanfare();confetti(24);
-      const o=GFX.endCard({icon:'balloon',title:`You popped ${popped}!`,best:'',earn:`${ico('coin',28,'ic-coin')}<span>+${popped} coins</span>`,
+      const o=GFX.endCard({icon:'balloon',title:`You popped ${popped}!`,best:'',earn:`${ico('coin',28,'ic-coin')}<span>+${popped} coin${popped===1?'':'s'}</span>`,
         btns:NAV.end3({next:'bnext',home:'bhome'})}); // NAV-01: no Play again (it is a bonus); Next goes on learning
       document.body.appendChild(o);if(S.voice)say(`You popped ${popped} balloons!`);
       $('#bhome').onclick=()=>{o.remove();home()};
