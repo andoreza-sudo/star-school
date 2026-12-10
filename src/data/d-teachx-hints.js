@@ -1,0 +1,22 @@
+/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of Pre-K Feelings and Little Scientist (PKXW, 39z-pkxw.js), in the part hints, added to EN_TEACH0. 20 lines. */
+(function(L){try{Object.assign(EN_TEACH0.lines,L)}catch(e){}})({
+"Boom! Thunder and lightning!":"fa6a13a1b2c9",
+"Helping is kind.":"503433ee8859",
+"Oh no! The balloon floated away.":"e18531a14b25",
+"Oh no! The ice cream fell on the ground.":"673939624875",
+"Oh no! The toy car broke.":"52872492f4ef",
+"Saying sorry is kind.":"ffa7851bf579",
+"Sharing is kind.":"30937667b2f7",
+"Surprise! Friends jump out with balloons.":"53e69f30b4ff",
+"Taking turns is fair.":"1c8ad03de818",
+"The friend dropped a lot of books.":"142c2e04c3e8",
+"The friend fell down.":"cb8c47389a05",
+"The friend has to go home now.":"0585731af4be",
+"The friend is carrying a big, heavy box.":"3e4d9a559285",
+"The friend wants a turn on the bike.":"ecea544e4016",
+"The friend wants a turn on the swing.":"3de9484913a0",
+"The friend wants a turn with the kite.":"87286e8a6232",
+"The lights went out. It is very dark.":"7a5ca397f79f",
+"Which one is alive?":"66c6f15f5c1c",
+"Which one is heavier?":"e4022d0a05b1",
+"Which one is lighter?":"3f5fffa49aa5"});

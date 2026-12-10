@@ -1,4 +1,4 @@
-/* Whistlestop petage v228. BUILT by tools/build.py from 17b-pet-age.js, 17c-garden.js: never edit by hand.
+/* Whistlestop petage v228. BUILT by tools/build.py from 17b-pet-age.js, 17c-garden.js, d-teachx-petage.js: never edit by hand.
    index.html v228 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v228.js. */
 /* ---------- pet age: the pet grows up with the grade (17-pets-svg.js petAge, petSVG) ----------
    PET_AGED[kind] = [older kid (age 1, grades 3-4), grown-up (age 2, grades 5-6)]: a body plan of its own per age, drawn on the same rig
@@ -780,5 +780,16 @@ function gtEnd(top) {
   $('#back').onclick = () => gdBack(g.from == 'garden' ? GD_FROM : g.from);
   $('#gtsee').onclick = () => gdOpen();
 }
+/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of the knowledge garden and Teach the pet (GDW, 17c-garden.js), in the part petage, added to EN_TEACH0. 9 lines. */
+(function(L){try{Object.assign(EN_TEACH0.lines,L)}catch(e){}})({
+"My garden":"6d1668b9422e",
+"Not that one.":"53146d741fd5",
+"One is wrong.":"e7b82cfe1d1a",
+"One step has a mistake.":"d61c8c02fda3",
+"Practice":"42d945a37155",
+"See my garden":"f20286b802d8",
+"Try again.":"4a5b0e7e493a",
+"What should it say?":"eaa69abec17a",
+"Your garden grew.":"d3738a17fab6"});
 
 var PETAGE_VER='v228'; // last line: the whole file ran (checked by dataReady() before the app starts)

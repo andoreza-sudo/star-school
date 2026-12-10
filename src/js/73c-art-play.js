@@ -22,7 +22,7 @@ const ART_W2T = {
   doCoord: 'Paint each square on the list.', doCoordM: 'Remember the list, then paint the squares.',
   doCount: 'Paint this many of each.', doFrac: 'Paint each part of the shape.',
   peek: 'Peek',
-  failTitle: 'Not quite this time',
+  failTitle: 'Not quite this time.', // owner decision 2026-12-10: the period (REC43 records it with it)
   wrong: 'Wrong color or shape', miss: 'Missed', extra: 'Not in the picture',
   bar: 'Get to the flag to pass.',
   countWhy: 'Count the squares again.',
