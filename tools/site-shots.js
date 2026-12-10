@@ -216,7 +216,7 @@ async function run() {
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(INDEX_URL);
     await p.waitForSelector('#app *', { timeout: 10000 });
-    await p.evaluate(() => partLoad('bt').then(() => partLoad('hints'))).catch(() => {});
+    await p.evaluate(() => partLoad('bt').then(() => partLoad('bt2')).then(() => partLoad('hints'))).catch(() => {});
     await p.waitForTimeout(500);
     await lived(p);
     await fn(p);
