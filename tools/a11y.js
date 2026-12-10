@@ -803,6 +803,19 @@ const SCREENS = {
     }, [lv, m]);
     await p.waitForTimeout(600);
   } }])),
+  // ESVOW (part esvow, ESVOW_W1 on, owner approved 2026-12-10): Las Vocales for a K child: the cards, then hear the word (tap the letter)
+  // and see the letter (tap the picture), on the real generator; the questions answered wrong then right by answerAct
+  'esvow-cards': { run: async p => { await p.evaluate(async () => { await partLoad('esvow'); S.grade = 0; esRefit(); S.unlockAll = true; open('es', NODES.es.findIndex(n => nid(n) == 'esvow1')); }); await p.waitForTimeout(600); } },
+  ...Object.fromEntries([['esvow-a', 'a'], ['esvow-b', 'b']].map(([id, m]) => [id, { act: answerAct, run: async p => {
+    await p.evaluate(async m => {
+      await partLoad('esvow'); S.grade = 0; esRefit();
+      const qs = [];
+      for (let s = 1; s < 3000 && qs.length < 2; s++) { const q = genQ('esvow', 1, s); if (q.esv.m == m && !qs.some(x => x.label == q.label)) qs.push(q); }
+      G = newG({ sk: 'esvow', mix: true, n: 2, pool: qs });
+      next();
+    }, m);
+    await p.waitForTimeout(600);
+  } }])),
   'game-timeup': {
     run: async p => { await p.evaluate(() => { gtime(); artPage('m:17'); }); await p.waitForTimeout(600); await p.evaluate(() => timeUpOverlay()); await p.waitForTimeout(900); },
     sheet: async () => ({ close: 'enter' }),
