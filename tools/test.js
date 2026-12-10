@@ -29490,7 +29490,27 @@ run('MGL: the lessons before the math-gap stops, their words, every beat, the nu
           else if((m=/What is (\\d+) percent of (\\d+)\\?/.exec(say))){if(+a!==m[1]*m[2]/100||!Number.isInteger(+a))B(w+'wrong')}
           else B(w+'unknown question')}
       }
-      // Explore: any build is taken (the goal is to move), and Name it fills every slot
+      // Explore (owner feedback 2026-12-10): a real problem with one job: not "any build", the start is not the answer, a wrong build gets the
+      // lesson's nudge, the problem is on screen, the builder reads out live what is built, and no generic "Try this first" line
+      {const st=LS.make(id,{seed:3,day:100,proof:true,learn:true});while(!st.done&&LSB[st.b]!=='exp'){const it=LS.cur(st);LS.answer(st,it.m=='judge'?'1':it.m=='say'?'ok':lsRight(it.q));LS.next(st)}
+        const it=LS.cur(st),q=it&&it.q;
+        if(!it||it.m!=='open')B(id+': no Explore item');
+        else{const M=K2MM[q.model],T=Object.values(LS_TONE).map(x=>x.play);
+          if(q.goal||q.kind!=='make')B(id+': Explore is not a build with one answer');
+          if(it.lines.some(l=>T.includes(l)))B(id+': Explore opens with the generic line '+it.lines);
+          if(!it.lines.length&&!q.say)B(id+': Explore says nothing');
+          if(lsOk(q,mmOf(q,M.s0(q))))B(id+': Explore is right before anything is built');
+          if(!/class="(eq|sub)"/.test(q.html)||!/\\d/.test(q.html.replace(/<[^>]*>/g,'')))B(id+': Explore shows no problem: '+q.html);
+          if(!it.nudge||/Change it, then check/.test(it.nudge))B(id+': Explore nudge '+it.nudge);
+          const st1=M.step(q,M.s0(q),0,1)||M.step(q,M.s0(q),1,1);
+          for(const x of [M.s0(q),st1,M.ans(q)])if(!/class="sub mglr"/.test(M.draw(q,x)))B(id+': the builder has no live readout');
+          if(LS.answer(st,mmOf(q,st1)).act!=='retry')B(id+': a wrong Explore build is taken')}}
+      // the area model: the columns split live with their sizes, the products only once the parts make the number, then the total
+      if(id=='amod1'){const q={m:{rows:[4],a:23}},D=K2MM.mglam.draw;
+        const h1=D(q,[2,0]),h2=D(q,[2,3]);
+        if(!/>20<\\/text>/.test(h1)||/>80<\\/text>/.test(h1)||!/20 = 20, not 23 yet/.test(h1))B('amod: a part way split: '+h1.replace(/<[^>]*>/g,' '));
+        if(!/>20<\\/text>/.test(h2)||!/>3<\\/text>/.test(h2)||!/>80<\\/text>/.test(h2)||!/>12<\\/text>/.test(h2)||!/80 \\+ 12 = 92/.test(h2))B('amod: the right split: '+h2.replace(/<[^>]*>/g,' '))}
+      // Name it fills every slot
       for(let s=1;s<=30;s++){const e=L.exp(mulberry32(s)),re=e.react(e.q.goal=='moved'?e.q.demo:lsRight(e.q)),nm=L.name(Object.assign({},re.ctx),mulberry32(s));
         if(!nm.lines.length||/undefined|NaN|\\{/.test(nm.lines.join(' ')))B(id+': Name it: '+nm.lines.join(' / '))}
     }

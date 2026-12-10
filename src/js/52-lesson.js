@@ -107,7 +107,7 @@ const LS = {
     else if (B == 'exp') {
       st.exp = L.exp(r);
       // PREK-LESSON: K has no sorting opener (Name it draws its own Explore answer, as for a resumed lesson)
-      it = st.pk === 0 && /^(sort|order)$/.test(st.exp.q.kind) ? [] : [{m: 'open', q: st.exp.q, nudge: st.exp.nudge, lines: [T.play].concat(st.exp.lines || [])}];
+      it = st.pk === 0 && /^(sort|order)$/.test(st.exp.q.kind) ? [] : [{m: 'open', q: st.exp.q, nudge: st.exp.nudge, lines: (L.noPlay ? [] : [T.play]).concat(st.exp.lines || [])}]; // MGL: L.noPlay, its own Explore lines only
       // a repair (TEACH-PLAN-2 system C): the lesson opens with a contrast on the model, the right answer beside the held idea's
       const c = st.repair && LS.contrast(st, st.repair);
       if (c) it.unshift(c);

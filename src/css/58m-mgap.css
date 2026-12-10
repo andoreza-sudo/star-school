@@ -24,3 +24,4 @@
 .mm-mggrid .mmv .viz{max-height:170px}
 .mm-mgtape .mmv .viz{max-height:110px}
 @media (min-width:600px) and (min-height:700px){.mm-mgbal .mmv .viz,.mm-mggrid .mmv .viz{max-height:220px}}
+.mglr{margin:6px 0 0;text-align:center}

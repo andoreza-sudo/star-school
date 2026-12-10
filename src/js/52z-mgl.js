@@ -27,6 +27,8 @@ const mglPk = (r, a) => a[Math.floor(r() * a.length)];
 // a typed equation: '?' is the slot; said with the symbols as words
 const mglSlot = t => t.replace('?', SLOT);
 const mglSay = t => MGL_SPK(t).replace('?', 'what number');
+// owner feedback 2026-12-10 (MGL Explore): every builder says under its drawing, live, what the child has built (aria-live)
+const mglRead = t => `<div class="sub mglr" aria-live="polite">${t}</div>`;
 
 /* ---- the models (keys of K2MM; the lesson's controls are the existing stepper rows, mmRow) ---- */
 const MGL_MODELS = {
@@ -34,7 +36,9 @@ const MGL_MODELS = {
   mglbal: {
     s0: () => [0], val: (q, s) => s[0], ans: q => [+q.ans],
     step: (q, s, i, d) => (s[0] + d < 0 || s[0] + d > q.m.top ? null : [s[0] + d]),
-    draw: (q, s) => mgBalance({n1: q.m.a, n2: q.m.b, t: `${q.m.a} + ${q.m.b}`}, {n1: q.m.c, n2: s[0], t: `${q.m.c} + ${s[0]}`}),
+    draw: (q, s) => { const l = q.m.a + q.m.b, rr = q.m.c + s[0];
+      return mgBalance({n1: q.m.a, n2: q.m.b, t: `${q.m.a} + ${q.m.b}`}, {n1: q.m.c, n2: s[0], t: `${q.m.c} + ${s[0]}`})
+        + mglRead(l == rr ? `Left ${l}, right ${rr}. Level!` : `Left ${l}, right ${rr}.`); },
     ctl: () => `<div class="mmc mmcol">${mmRow('Counters', 0, true)}</div>`,
     fits: (q, v) => Number.isInteger(+v) && +v >= 0 && +v <= q.m.top,
   },
@@ -42,7 +46,9 @@ const MGL_MODELS = {
   mgltb: {
     s0: () => [1], val: (q, s) => s[0], ans: q => [+q.ans],
     step: (q, s, i, d) => (s[0] + d < 1 || s[0] + d > 12 ? null : [s[0] + d]),
-    draw: (q, s) => mgBalance({t: `${q.m.a} × ${q.m.b}`}, {t: `${q.m.c} × ${s[0]}`}, {lv: q.m.a * q.m.b, rv: q.m.c * s[0], words: 1}),
+    draw: (q, s) => { const l = q.m.a * q.m.b, rr = q.m.c * s[0];
+      return mgBalance({t: `${q.m.a} × ${q.m.b}`}, {t: `${q.m.c} × ${s[0]}`}, {lv: l, rv: rr, words: 1})
+        + mglRead(`${q.m.a} × ${q.m.b} = ${l}. ${q.m.c} × ${s[0]} = ${rr}.` + (l == rr ? ' Level!' : '')); },
     ctl: () => `<div class="mmc mmcol">${mmRow('Box', 0, true)}</div>`,
     fits: (q, v) => Number.isInteger(+v) && +v >= 1 && +v <= 12,
   },
@@ -50,7 +56,8 @@ const MGL_MODELS = {
   mgltape: {
     s0: () => [1], val: (q, s) => s[0] * q.m.u, ans: q => [+q.ans / q.m.u], of: (q, v) => [Math.round(+v / q.m.u)],
     step: (q, s, i, d) => (s[0] + d < 1 || s[0] + d > 10 ? null : [s[0] + d]),
-    draw: (q, s) => mgTape([{name: q.m.big, boxes: s[0], each: q.m.u, tot: s[0] * q.m.u}, {name: q.m.sm, boxes: 1, each: q.m.u}], {bw: 30}),
+    draw: (q, s) => mgTape([{name: q.m.big, boxes: s[0], each: q.m.u, tot: s[0] * q.m.u}, {name: q.m.sm, boxes: 1, each: q.m.u}], {bw: 30})
+      + mglRead(`${q.m.big}: ${qN(s[0], 'box', 'boxes')} of ${q.m.u} = ${s[0] * q.m.u}`),
     ctl: () => `<div class="mmc mmcol">${mmRow('Boxes', 0, true)}</div>`,
     fits: (q, v) => +v > 0 && +v % q.m.u == 0 && +v / q.m.u <= 10,
   },
@@ -58,7 +65,13 @@ const MGL_MODELS = {
   mglam: {
     s0: () => [0, 0], val: (q, s) => 10 * s[0] + s[1], ans: q => [Math.floor(+q.ans / 10), +q.ans % 10], of: (q, v) => [Math.floor(+v / 10), +v % 10],
     step: (q, s, i, d) => { const o = s.slice(); o[i] += d; return o[i] < 0 || o[i] > 9 ? null : o; },
-    draw: (q, s) => { const cols = [10 * s[0], s[1]].filter(x => x > 0); return cols.length ? mgArea(cols, q.m.rows, q.m.rows.map(y => cols.map(x => String(x * y))), {rmin: 66}) : mgArea(['?'], q.m.rows, q.m.rows.map(() => ['']), {rmin: 66}); },
+    // owner feedback 2026-12-10: the box splits live into a tens column and a ones column labelled with their sizes; once the parts make
+    // the number (m.a), every part shows its product and the total is written under it; before, the parts are added up under it
+    draw: (q, s) => { const cols = [10 * s[0], s[1]].filter(x => x > 0), ok = 10 * s[0] + s[1] == q.m.a, rows = q.m.rows;
+      if (!cols.length) return mgArea(['?'], rows, rows.map(() => ['']), {rmin: 66}) + mglRead(`Split ${q.m.a}: 0 so far.`);
+      const P = rows.map(y => cols.map(x => x * y)), tot = q.m.a * rows.reduce((a, b) => a + b, 0);
+      return mgArea(cols, rows, P.map(r => r.map(x => (ok ? String(x) : ''))), {rmin: 66})
+        + mglRead(ok ? `${P.flat().join(' + ')} = ${tot}` : `${cols.join(' + ')} = ${10 * s[0] + s[1]}, not ${q.m.a} yet.`); },
     ctl: () => `<div class="mmc mmcol">${mmRow('Tens', 0, true)}${mmRow('Ones', 1, true)}</div>`,
     fits: (q, v) => Number.isInteger(+v) && +v >= 10 && +v <= 99,
   },
@@ -67,7 +80,8 @@ const MGL_MODELS = {
     s0: () => [0, 0], val: (q, s) => (q.m.pct ? 10 * s[0] + s[1] : k2Clean((10 * s[0] + s[1]) / 100)),
     ans: q => MGL_MODELS.mglgrid.of(q, q.ans), of: (q, v) => { const n = q.m.pct ? +v : Math.round(k2Val(v) * 100); return [Math.floor(n / 10), n % 10]; },
     step: (q, s, i, d) => { const t = s.map((x, j) => (j == i ? x + d : x)); return t[0] < 0 || t[1] < 0 || t[1] > 9 || 10 * t[0] + t[1] > 100 ? null : t; },
-    draw: (q, s) => mgGrid(10 * s[0] + s[1], 16),
+    draw: (q, s) => { const n = 10 * s[0] + s[1];
+      return mgGrid(n, 16) + mglRead(q.m.pct ? `${n} squares out of 100 = ${n}%` : `${qN(s[0], 'tenth')} and ${qN(s[1], 'hundredth')} = ${mgDec(n)}`); },
     ctl: q => `<div class="mmc mmcol">${mmRow(q.m.pct ? 'Rows of 10' : 'Tenths', 0, true)}${mmRow(q.m.pct ? 'Squares' : 'Hundredths', 1, true)}</div>`,
     fits: (q, v) => { const n = q.m.pct ? +v : Math.round(k2Val(v) * 100); return Number.isInteger(n) && n >= 0 && n <= 100; },
   },
@@ -76,7 +90,8 @@ const MGL_MODELS = {
     s0: () => [0], val: (q, s) => s[0] * q.m.a, ans: q => [+q.ans / q.m.a], of: (q, v) => [Math.round(+v / q.m.a)],
     step: (q, s, i, d) => (s[0] + d < 0 || s[0] + d > q.m.n ? null : [s[0] + d]),
     draw: (q, s) => { const L = (k, u, pc) => Array.from({length: q.m.n + 1}, (_, j) => (j <= k ? (q.m.n == 10 && j % 2 && j != k ? '' : j * u + (pc ? '%' : '')) : '')); // 10 jumps: every other label (they would touch)
-      return mgDnl(L(s[0], q.m.a, q.m.pct), L(s[0], q.m.b, 0), q.m.n, {names: q.m.names}); },
+      return mgDnl(L(s[0], q.m.a, q.m.pct), L(s[0], q.m.b, 0), q.m.n, {names: q.m.names})
+        + mglRead(q.m.pct ? `${qN(s[0], 'jump')}: ${s[0] * q.m.a}% is ${s[0] * q.m.b}` : `${qN(s[0], 'jump')}: ${q.m.names[0]} ${s[0] * q.m.a}, ${q.m.names[1]} ${s[0] * q.m.b}`); },
     ctl: () => `<div class="mmc mmcol">${mmRow('Jumps', 0, true)}</div>`,
     fits: (q, v) => +v >= 0 && +v % q.m.a == 0 && +v / q.m.a <= q.m.n,
   },
@@ -131,7 +146,8 @@ function mglEqs(lv) {
 // Explore: the balance with a few counters on the left; the child puts counters on the right until it is level
 const mglEqExp = id => r => {
   const D = MGL_L.find(x => x.id == id), a = lsRi(r, 2, 4), b = lsRi(r, 2, 3), c = 1, n = a + b;
-  return {q: mglQ(D, 0, {kind: 'make', model: 'mglbal', m: {a, b, c, top: 9}, eq: 'value', ans: n - c, html: mglCap('Put counters on the right.'), say: 'Put counters on the right.'}),
+  return {q: mglQ(D, 0, {kind: 'make', model: 'mglbal', m: {a, b, c, top: 9}, eq: 'value', ans: n - c, sl: {a, b},
+    html: mglEq(`${a} + ${b} = 1 + ${lsQm}`) + mglCap('Put counters on the right until the balance is level.'), say: 'Put counters on the right until the balance is level.'}),
     nudge: 'Not level yet. Try again.', react: v => ({ctx: {a, b, c, s: +v, n}, lines: []})};
 };
 const mglEqName = c => ({html: mglPic(mgBalance({n1: c.a, n2: c.b, t: `${c.a} + ${c.b}`}, {n1: c.c, n2: c.s, t: `${c.c} + ${c.s}`})) + mglEq(`${c.a} + ${c.b} = ${c.c} + ${c.s}`), sl: c});
@@ -140,7 +156,7 @@ const mglWarmAdd = (id, sub) => r => {
   return mglQ(D, 0, {kind: 'num', ans: sub ? a - b : a + b, html: mglEq(mglSlot(`${a} ${sub ? '−' : '+'} ${b} = ?`)), say: mglSay(`${a} ${sub ? '−' : '+'} ${b} = ?`), sl: {a, b},
     hint: {k: 'text', s: sub ? `Count back ${b} from ${a}.` : `Count on ${b} from ${a}.`}});
 };
-const MGL_EQW = {explore: ['Make the balance level.'],
+const MGL_EQW = {explore: ['The left side has {a} + {b}.', 'Put counters on the right until the balance is level.'],
   name: ['{a} + {b} = {c} + {s}.', 'Both sides have {n}.', 'The = sign means both sides are the same amount.'],
   together: ['Make both sides the same.', 'The balance is level. What goes in the box?', 'No balance now. Keep both sides the same.'],
   check: ['My turn. Check me!', 'I say {ans}. Am I right?']};
@@ -170,12 +186,13 @@ mglL('eqs3', 'Balance Times Facts', 3, {bugs: ['eqNext', 'fact'],
     const t = mglPk(r, [`${a} × ${b} = ${c} × ?`, `${a} × ${b} = ? × ${c}`, `${c} × ? = ${a} × ${b}`, `? × ${c} = ${a} × ${b}`]);
     return mglQ(D, 2, {kind: 'num', ans: d, bug, hint, html: mglEq(mglSlot(t)), say: mglSay(t)});
   },
-  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'eqs3'), 0, {kind: 'make', model: 'mgltb', m: {a: 3, b: 4, c: 2}, eq: 'value', ans: 6, html: mglCap('Change the number in the box.') + mglEq(`3 × 4 = 2 × ${lsQm}`), say: 'Change the number in the box.'}),
+  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'eqs3'), 0, {kind: 'make', model: 'mgltb', m: {a: 3, b: 4, c: 2}, eq: 'value', ans: 6,
+    html: mglEq(`3 × 4 = 2 × ${lsQm}`) + mglCap('Change the number in the box until the balance is level.'), say: 'Change the number in the box until the balance is level.'}),
     nudge: 'Not level yet. Try again.', react: v => ({ctx: {a: 3, b: 4, c: 2, d: +v, n: 12}, lines: []})}),
   name: c => ({html: mglPic(mgBalance({t: `${c.a} × ${c.b}`}, {t: `${c.c} × ${c.d}`}, {level: 1, words: 1})) + mglEq(`${c.a} × ${c.b} = ${c.c} × ${c.d}`), sl: c}),
   warm: r => { const a = lsRi(r, 2, 9), b = lsRi(r, 2, 9); return mglQ(MGL_L.find(x => x.id == 'eqs3'), 0, {kind: 'num', ans: a * b, html: mglEq(mglSlot(`${a} × ${b} = ?`)), say: mglSay(`${a} × ${b} = ?`), sl: {a, b}, hint: {k: 'text', s: `Count by ${b}s, ${a} times.`}}); }},
 {idea: 'The = sign means both sides make the same amount.', home: 'Ask {name}: "3 × 8 = 6 × ? What number goes in the box?"',
-  beats: {remember: ['Remember this one?'], explore: ['Make the balance level.'],
+  beats: {remember: ['Remember this one?'], explore: ['The left side is 3 × 4.', 'Change the number in the box until the balance is level.'],
     name: ['{a} × {b} = {c} × {d}.', 'Both sides make {n}.', 'The = sign means both sides make the same amount.'],
     together: ['Make the balance level.', 'The balance is level. What goes in the box?', 'No balance now. Make both sides equal.'],
     check: ['My turn. Check my work.', 'I think it is {ans}. Am I right?'], show: ['The mountain shop weighs packs on a balance. Make both sides equal.', 'One more pack to weigh.']},
@@ -207,11 +224,12 @@ function mglTmul(lv) {
       html: (pic ? mglPic(mgTape([{name: big, boxes: k, each: '', tot: B, long: 1}, {name: sm, boxes: 1, each: u}], {bw})) : '') + mglCap(t) + mglEq(`${SLOT} times`), say: t});
   };
 }
-const mglTmExp = id => () => ({q: mglQ(MGL_L.find(x => x.id == id), 0, {kind: 'make', model: 'mgltape', m: {u: 3, big: 'Ana', sm: 'Sam'}, eq: 'value', ans: 9, goal: 'moved', demo: '12',
-  html: mglCap('Sam has 3 shells.') + mglCap("Make Ana's bar."), say: "Sam has 3 shells. Make Ana's bar."}), nudge: 'Change it, then check.',
+const mglTmExp = id => () => ({q: mglQ(MGL_L.find(x => x.id == id), 0, {kind: 'make', model: 'mgltape', m: {u: 3, big: 'Ana', sm: 'Sam'}, eq: 'value', ans: 12,
+  html: mglCap('Sam has 3 shells. Ana has 4 times as many.') + mglCap("Make Ana's bar: 4 boxes of 3."), say: "Make Ana's bar: 4 boxes, each the same as Sam's box."}),
+nudge: "Ana needs 4 boxes, each the same as Sam's box.",
 react: v => { const n = +v, k = Math.round(n / 3); return {ctx: {k, u: 3, n}, lines: []}; }});
 const mglTmName = c => ({html: mglPic(mgTape([{name: 'Ana', boxes: c.k, each: c.u, tot: c.n}, {name: 'Sam', boxes: 1, each: c.u}], {bw: 30})), sl: c});
-const MGL_TMW = {explore: ["Sam has 3 shells. Each box is the same as Sam's box.", "Make Ana's bar as long as you like."],
+const MGL_TMW = {explore: ['Sam has 3 shells. Ana has 4 times as many.', "Make Ana's bar: 4 boxes, each the same as Sam's box."],
   name: ['{k} boxes of {u} make {n}.', 'Times as many means equal groups of the same size.'],
   together: ['Build the bar for the story.', 'Use the bar picture. Find the missing amount.', 'No picture now. Think of the bars.'],
   check: ['My turn. Check my work.', 'I think it is {ans}. Am I right?'], remember: ['Remember this one?']};
@@ -233,7 +251,7 @@ function mglAmod(lv) {
     // the two ideas a total can show: a tens part worked as ones (every part without its zeros), and parts left out
     const tens0 = fb.reduce((s, y) => s + fd.reduce((t, x) => t + x * y, 0), 0), part = lv == 1 ? [P[0][0], P[0][1]] : [P[0][0] + P[1][1]];
     const hint = {k: 'text', s: `Split ${a} into ${cols.join(' + ')}. Multiply each part by ${b}. Then add.`};
-    if (st == 0) return mglQ(D, 0, {kind: 'make', model: 'mglam', m: {rows}, eq: 'value', ans: a, ansSay: `${cols.join(' and ')}`, bug: {},
+    if (st == 0) return mglQ(D, 0, {kind: 'make', model: 'mglam', m: {rows, a}, eq: 'value', ans: a, ansSay: `${cols.join(' and ')}`, bug: {},
       hint: {k: 'text', s: `${a} is ${qN(cols[0] / 10, 'ten')} and ${qN(cols[1], 'one')}.`}, html: mglCap(`Split ${a} into tens and ones.`) + mglEq(`${a} × ${b}`), say: `Split ${a} into tens and ones. ${a} times ${b}.`});
     if (st == 1) return mglQ(D, 1, {kind: 'num', max: 4, ans: tot, bug: {tens0: [tens0], part}, hint,
       html: mglPic(mgArea(cols, rows, P.map(row => row.map(() => '')), {rmin: 66})) + mglEq(mglSlot(`${a} × ${b} = ?`)), say: `Use the area model. ${mglSay(`${a} × ${b} = ?`)}`});
@@ -256,11 +274,13 @@ function mglAmodTog(lv) {
       html: mglCap(`Tap the part that is ${t}.`) + mglPic(mgArea(cols, rows, P.map(row => row.map(() => '')), {tap: 1, rmin: 66})), say: `Tap the part that is ${MGL_SPK(t)}.`});
   };
 }
-const mglAmodExp = (id, rows) => () => ({q: mglQ(MGL_L.find(x => x.id == id), 0, {kind: 'make', model: 'mglam', m: {rows}, eq: 'value', ans: 23, goal: 'moved', demo: '23',
-  html: mglCap('Make a top number with tens and ones.'), say: 'Make a top number with tens and ones.'}), nudge: 'Change it, then check.',
+// owner feedback 2026-12-10: a real problem (23 × the side) and one clear job: split 23 into tens and ones
+const mglAmodExp = (id, rows) => () => ({q: mglQ(MGL_L.find(x => x.id == id), 0, {kind: 'make', model: 'mglam', m: {rows, a: 23}, eq: 'value', ans: 23,
+  html: mglEq(`23 × ${rows.reduce((s, x) => s + x, 0)}`) + mglCap('Split 23 into tens and ones.'), say: 'Split 23 into tens and ones.', sl: {b: rows.reduce((s, x) => s + x, 0)}}),
+nudge: 'The tens and the ones must make 23. Try again.',
 react: v => { const a = +v, tp = 10 * Math.floor(a / 10), o = a % 10, b = rows.reduce((s, x) => s + x, 0); return {ctx: {a, tp, o, b, p1: tp * b, p2: o * b, n: a * b}, lines: []}; }});
 const mglAmodName = rows => c => { const cols = [c.tp, c.o].filter(x => x > 0); return {html: mglPic(mgArea(cols.length ? cols : [c.a], rows, rows.map(y => (cols.length ? cols : [c.a]).map(x => String(x * y))), {rmin: 66})), sl: c}; };
-const MGL_AMW = {explore: ['Make a top number with tens and ones.'],
+const MGL_AMW = {explore: ["Let's work out 23 × {b}.", 'Split 23 into tens and ones.'],
   name: ['{tp} × {b} = {p1}. {o} × {b} = {p2}.', '{p1} + {p2} = {n}.', 'Split the number into parts. Multiply each part, then add.'],
   check: ['My turn. Check my work.', 'I think it is {ans}. Am I right?'], remember: ['Remember this one?']};
 const MGL_AMR = {tens0: ['I worked a tens part as ones. A tens part ends in zero.'], part: ['I left out a part. Add every part together.']};
@@ -288,12 +308,12 @@ mglL('hgrid1', 'Hundred Grids', 4, {bugs: ['dzero', 'place'],
     return mglQ(D, 2, {kind: 'num', pad: 'dec', eq: 'value', ans: d, bug, hint: {k: 'text', s: 'Hundredths need two places after the point.'}, vsay: mglDecSay,
       html: mglCap(`Write ${tx} as a decimal.`) + mglEq(SLOT), say: `Write ${tx} as a decimal.`});
   },
-  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'hgrid1'), 0, {kind: 'make', model: 'mglgrid', m: {pct: 0}, eq: 'value', ans: '0.23', goal: 'moved', demo: '0.23',
-    html: mglCap('Shade some of the grid.'), say: 'Shade some of the grid.'}), nudge: 'Change it, then check.',
+  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'hgrid1'), 0, {kind: 'make', model: 'mglgrid', m: {pct: 0}, eq: 'value', ans: '0.23',
+    html: mglEq('0.23') + mglCap('Shade 0.23 on the grid.'), say: 'Shade 0.23 on the grid.'}), nudge: 'Not 0.23 yet. Count the rows and the squares.',
   react: v => { const n = Math.round(k2Val(v) * 100); return {ctx: {n, d: mgDec(n), t: Math.floor(n / 10), h: n % 10}, lines: []}; }}),
   name: c => ({html: mglPic(mgGrid(c.n)) + mglEq(c.d), sl: c})},
 {idea: 'Each row is one tenth. Each small square is one hundredth.', home: 'Ask {name}: "Which is more, 0.4 or 0.35? How do you know?"',
-  beats: {explore: ['Use rows and squares.', 'Shade some of the grid.'],
+  beats: {explore: ['Each row is a tenth. Each small square is a hundredth.', 'Shade 0.23 on the grid.'],
     name: ['{t} rows and {h} squares make {d}.', 'Each row is one tenth. Each small square is one hundredth.'],
     together: ['Shade the grid to show the decimal.', 'Look at the grid. Write the decimal.', 'No grid now. Picture the rows and squares.'],
     check: ['My turn. Check my work.', 'I think it is {ans}. Am I right?'], show: ['The desert map uses hundred grids. Write each decimal.', 'One more decimal for the map.']},
@@ -311,11 +331,11 @@ mglL('hgrid2', 'Percent Grids', 6, {bugs: ['pctLeft', 'pctCat'],
       hint: {k: 'text', s: `Make the bottom 100: ${d} × ? = 100. Multiply the top by the same number.`},
       html: mglCap(`${fcFr(n, d)} of a grid is shaded. What percent is that?`) + mglEq(`${SLOT} %`), say: `${skyFcSay(n, d)} of a grid is shaded. What percent is that?`});
   },
-  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'hgrid2'), 0, {kind: 'make', model: 'mglgrid', m: {pct: 1}, eq: 'value', ans: 23, goal: 'moved', demo: '23',
-    html: mglCap('Shade any part of the grid.'), say: 'Shade any part of the grid.'}), nudge: 'Change it, then check.', react: v => ({ctx: {p: +v}, lines: []})}),
+  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'hgrid2'), 0, {kind: 'make', model: 'mglgrid', m: {pct: 1}, eq: 'value', ans: 23,
+    html: mglEq('23%') + mglCap('Shade 23% of the grid.'), say: 'Shade 23 percent of the grid.'}), nudge: 'Not 23% yet. Count the squares.', react: v => ({ctx: {p: +v}, lines: []})}),
   name: c => ({html: mglPic(mgGrid(c.p)) + mglEq(`${c.p}%`), sl: c})},
 {idea: 'Percent means out of a hundred.', home: 'Ask {name}: "Is 3/4 the same as 75%? How do you know?"',
-  beats: {explore: ['Shade any part of the grid.'], name: ['{p} squares out of 100 is {p}%.', 'Percent means out of a hundred.'],
+  beats: {explore: ['The grid has 100 squares.', 'Shade 23% of the grid.'], name: ['{p} squares out of 100 is {p}%.', 'Percent means out of a hundred.'],
     together: ['Shade the grid to show the percent.', 'Look at the grid. Write the percent.', 'No grid now. Make it out of a hundred.'],
     check: ['My turn. Check my work.', 'I think it is {ans}. Am I right?'], show: ['Sky City lights some windows. Find each percent.', 'One more for Sky City.']},
   reasons: {pctLeft: ['That is the part left over. Count the part asked for.'], pctCat: ['Not two numbers stuck together. Make it out of a hundred.']}});
@@ -338,12 +358,13 @@ mglL('dnl1', 'Double Number Lines', 6, {bugs: ['addRat', 'ratSwap'],
       say: `${c.s(a, b)} ${ask}`});
     return mglQ(D, 2, {kind: 'num', ans: b * k, bug, hint, html: mglCap(`${c.s(a, b)} ${ask}`) + mglEq(SLOT), say: `${c.s(a, b)} ${ask}`});
   },
-  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'dnl1'), 0, {kind: 'make', model: 'mgldnl', m: {a: 2, b: 3, n: 5, names: ['cups', 'lemons']}, eq: 'value', ans: 6, goal: 'moved', demo: '6',
-    html: mglCap('2 cups of lemonade use 3 lemons.'), say: '2 cups of lemonade use 3 lemons.'}), nudge: 'Change it, then check.',
+  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'dnl1'), 0, {kind: 'make', model: 'mgldnl', m: {a: 2, b: 3, n: 5, names: ['cups', 'lemons']}, eq: 'value', ans: 6,
+    html: mglCap('2 cups of lemonade use 3 lemons.') + mglCap('How many lemons for 6 cups? Add jumps until the top line shows 6.'), say: 'Add jumps until the top line shows 6 cups.'}),
+  nudge: 'Look at the top line. Stop at 6 cups.',
   react: v => { const k = Math.round(+v / 2); return {ctx: {k, top: 2 * k, bot: 3 * k}, lines: []}; }}),
   name: c => ({html: mglPic(mgDnl(Array.from({length: 6}, (_, j) => (j <= c.k ? String(2 * j) : '')), Array.from({length: 6}, (_, j) => (j <= c.k ? String(3 * j) : '')), 5, {names: ['cups', 'lemons']})), sl: c})},
 {idea: 'Both lines take the same jumps. Multiply both lines by the same number.', home: 'Ask {name}: "2 cups use 3 lemons. How many lemons for 8 cups?"',
-  beats: {explore: ['2 cups of lemonade use 3 lemons.', 'Add jumps on both lines. Stop wherever you like.'],
+  beats: {explore: ['2 cups of lemonade use 3 lemons. How many lemons for 6 cups?', 'Add jumps until the top line shows 6 cups.'],
     name: ['{k} jumps: {top} on top, {bot} below.', 'Both lines take the same jumps. Multiply both lines by the same number.'],
     together: ['Build the double number line.', 'Use the double number line. Find the box.', 'No line now. Count the jumps in your head.'],
     check: ['My turn. Check my work.', 'I think it is {ans}. Am I right?'], show: ['Sky City runs a lemonade stand. Use equal jumps.', 'One more for the stand.']},
@@ -361,12 +382,13 @@ mglL('dnl2', 'Percent Number Lines', 6, {bugs: ['pctNum', 'pctLeft'],
     }
     return mglQ(D, 2, {kind: 'num', ans: u * k, bug, hint, html: mglCap(t) + mglEq(SLOT), say: MGL_SPK(t)});
   },
-  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'dnl2'), 0, {kind: 'make', model: 'mgldnl', m: {a: 25, b: 5, n: 4, pct: 1, names: ['percent', 'amount']}, eq: 'value', ans: 50, goal: 'moved', demo: '50',
-    html: mglCap('100% is 20.'), say: '100 percent is 20.'}), nudge: 'Change it, then check.',
+  exp: () => ({q: mglQ(MGL_L.find(x => x.id == 'dnl2'), 0, {kind: 'make', model: 'mgldnl', m: {a: 25, b: 5, n: 4, pct: 1, names: ['percent', 'amount']}, eq: 'value', ans: 50,
+    html: mglCap('100% is 20. What is 50% of 20?') + mglCap('Add jumps until the top line shows 50%.'), say: 'Add jumps until the top line shows 50 percent.'}),
+  nudge: 'Look at the top line. Stop at 50%.',
   react: v => { const p = +v; return {ctx: {p, w: 20, v: p / 5}, lines: []}; }}),
   name: c => ({html: mglPic(mgDnl(Array.from({length: 5}, (_, j) => (j * 25 <= c.p ? j * 25 + '%' : '')), Array.from({length: 5}, (_, j) => (j * 25 <= c.p ? String(5 * j) : '')), 4, {names: ['percent', 'amount']})), sl: c})},
 {idea: 'The whole is 100%. Equal jumps on one line are equal jumps on the other.', home: 'Ask {name}: "What is 25% of 40? Can you draw it?"',
-  beats: {explore: ['100% is 20.', 'Add jumps on the percent line. Stop wherever you like.'],
+  beats: {explore: ['100% is 20. What is 50% of 20?', 'Add jumps until the top line shows 50%.'],
     name: ['{p}% of {w} is {v}.', 'The whole is 100%. Equal jumps on one line are equal jumps on the other.'],
     together: ['Build the percent line.', 'Use the line. Find the amount.', 'No line now. Find the percent of the number.'],
     check: ['My turn. Check my work.', 'I think it is {ans}. Am I right?'], show: ['Galaxy Core tracks its fuel in percents. Find each amount.', 'One more fuel check.']},
@@ -378,7 +400,7 @@ function mglOn(D) {
   let L;
   if (D.g < 3) L = lsEnable(D.id, D.W);
   else { D.band = '35'; if (!LS_B35.includes(D.id)) LS_B35.push(D.id); L = lsEnable3(D.id, D.W); }
-  return L && Object.assign(L, {g: D.g, togQ: D.togQ, spk: MGL_SPK, mgl: 1});
+  return L && Object.assign(L, {g: D.g, togQ: D.togQ, spk: MGL_SPK, mgl: 1, noPlay: 1}); // noPlay: Explore opens with its own lines (owner feedback 2026-12-10)
 }
 // the lessons the engine can run now (teach and teach12; the grade 3 up ones also teach35); once this part's stops are in
 function mglReg() {

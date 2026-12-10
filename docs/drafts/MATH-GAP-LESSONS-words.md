@@ -27,7 +27,8 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 
 ## Lesson lines (spoken)
 
-- Make the balance level.
+- The left side has {a} + {b}.
+- Put counters on the right until the balance is level.
 - {a} + {b} = {c} + {s}.
 - Both sides have {n}.
 - Make both sides the same.
@@ -38,15 +39,18 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 - One more for the candy shop.
 - The space station has a balance. Keep both sides the same.
 - One more for the space station.
+- The left side is 3 × 4.
+- Change the number in the box until the balance is level.
 - {a} × {b} = {c} × {d}.
 - Both sides make {n}.
 - The = sign means both sides make the same amount.
+- Make the balance level.
 - No balance now. Make both sides equal.
 - I think it is {ans}. Am I right?
 - The mountain shop weighs packs on a balance. Make both sides equal.
 - One more pack to weigh.
-- Sam has 3 shells. Each box is the same as Sam's box.
-- Make Ana's bar as long as you like.
+- Sam has 3 shells. Ana has 4 times as many.
+- Make Ana's bar: 4 boxes, each the same as Sam's box.
 - {k} boxes of {u} make {n}.
 - Times as many means equal groups of the same size.
 - Build the bar for the story.
@@ -55,7 +59,8 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 - The mountain store packs things in equal boxes. Solve the story.
 - The factory makes parts in equal batches. Solve the story.
 - One more story for the factory.
-- Make a top number with tens and ones.
+- Let's work out 23 × {b}.
+- Split 23 into tens and ones.
 - {tp} × {b} = {p1}. {o} × {b} = {p2}.
 - {p1} + {p2} = {n}.
 - Split the number into parts. Multiply each part, then add.
@@ -66,8 +71,8 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 - Find the part. Tap it.
 - The factory needs bigger orders. Multiply both numbers.
 - One more big order.
-- Use rows and squares.
-- Shade some of the grid.
+- Each row is a tenth. Each small square is a hundredth.
+- Shade 0.23 on the grid.
 - {t} rows and {h} squares make {d}.
 - Each row is one tenth. Each small square is one hundredth.
 - Shade the grid to show the decimal.
@@ -75,7 +80,7 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 - No grid now. Picture the rows and squares.
 - The desert map uses hundred grids. Write each decimal.
 - One more decimal for the map.
-- Shade any part of the grid.
+- Shade 23% of the grid.
 - {p} squares out of 100 is {p}%.
 - Percent means out of a hundred.
 - Shade the grid to show the percent.
@@ -83,8 +88,8 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 - No grid now. Make it out of a hundred.
 - Sky City lights some windows. Find each percent.
 - One more for Sky City.
-- 2 cups of lemonade use 3 lemons.
-- Add jumps on both lines. Stop wherever you like.
+- 2 cups of lemonade use 3 lemons. How many lemons for 6 cups?
+- Add jumps until the top line shows 6 cups.
 - {k} jumps: {top} on top, {bot} below.
 - Both lines take the same jumps. Multiply both lines by the same number.
 - Build the double number line.
@@ -92,8 +97,8 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 - No line now. Count the jumps in your head.
 - Sky City runs a lemonade stand. Use equal jumps.
 - One more for the stand.
-- 100% is 20.
-- Add jumps on the percent line. Stop wherever you like.
+- 100% is 20. What is 50% of 20?
+- Add jumps until the top line shows 50%.
 - {p}% of {w} is {v}.
 - The whole is 100%. Equal jumps on one line are equal jumps on the other.
 - Build the percent line.
@@ -119,6 +124,48 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 - I read the wrong line. Use the line the question asks about.
 - That is the percent, not the amount. Read the bottom line.
 - That is the part left over. Start from zero.
+
+## On screen
+
+- {a} + {b} = 1 + ? (Explore)
+- Put counters on the right until the balance is level.
+- Change the number in the box.
+- 3 × 4 = 2 × ? (Explore)
+- Change the number in the box until the balance is level.
+- Sam has 3 shells. Ana has 4 times as many.
+- Make Ana's bar: 4 boxes of 3.
+- {Sam} has {u} shells. {Ana} has {k} times as many. Make {Ana}'s bar.
+- 23 × {b} (Explore)
+- Split 23 into tens and ones.
+- Split {a} into tens and ones.
+- Tap the part that is {x} × {y}.
+- 0.23 (Explore)
+- Shade 0.23 on the grid.
+- Shade {d}.
+- 23% (Explore)
+- Shade 23% of the grid.
+- Shade {p}% of the grid.
+- 2 cups of lemonade use 3 lemons.
+- How many lemons for 6 cups? Add jumps until the top line shows 6.
+- {story} Add jumps until the top line shows {n}.
+- 100% is 20. What is 50% of 20?
+- Add jumps until the top line shows 50%.
+- 100% is {W}. Add jumps to reach {p}%.
+
+## Under the builder, live (what the child has built)
+
+- Left {l}, right {r}.
+- Left {l}, right {r}. Level!
+- {a} × {b} = {l}. {c} × {s} = {r}.
+- {a} × {b} = {l}. {c} × {s} = {r}. Level!
+- {Ana}: {s} boxes of {u} = {n}
+- Split {a}: 0 so far.
+- {tens} + {ones} = {s}, not {a} yet.
+- {p1} + {p2} = {n} (every part, once the parts make the number)
+- {t} tenths and {h} hundredths = {d}
+- {n} squares out of 100 = {n}%
+- {k} jumps: cups {x}, lemons {y} (the line names of the story)
+- {k} jumps: {p}% is {v}
 
 ## Questions
 
@@ -170,31 +217,18 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 ## Nudge
 
 - Not level yet. Try again.
-- Change it, then check.
+- Ana needs 4 boxes, each the same as Sam's box.
+- The tens and the ones must make 23. Try again.
+- Not 0.23 yet. Count the rows and the squares.
+- Not 23% yet. Count the squares.
+- Look at the top line. Stop at 6 cups.
+- Look at the top line. Stop at 50%.
 
 ## Stepper labels (buttons say "less: X" and "more: X")
 
 - Counters
 - Box
 - Jumps
-
-## On screen
-
-- Change the number in the box.
-- Sam has 3 shells.
-- Make Ana's bar.
-- {Sam} has {u} shells. {Ana} has {k} times as many. Make {Ana}'s bar.
-- Make a top number with tens and ones.
-- Split {a} into tens and ones.
-- Tap the part that is {x} × {y}.
-- Shade some of the grid.
-- Shade {d}.
-- Shade any part of the grid.
-- Shade {p}% of the grid.
-- 2 cups of lemonade use 3 lemons.
-- {story} Add jumps until the top line shows {n}.
-- 100% is 20.
-- 100% is {W}. Add jumps to reach {p}%.
 
 ## The pet's repair lines
 
@@ -236,6 +270,7 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 - The whole grid is 1. What decimal is shaded?
 - Tenths
 - Hundredths
+- The grid has 100 squares.
 - What percent of the grid is shaded?
 - What percent of the grid is not shaded?
 - Rows of 10

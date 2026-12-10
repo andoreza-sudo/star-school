@@ -4,8 +4,9 @@ Status: draft, **needs the owner's approval before release** (owner decision 202
 
 Every line below is in the app word for word; tools/test.js "MGL" checks that every lesson line is in this file.
 Captions show symbols; the voice says them as words ("= sign" is said "equals sign", "3 + 4 = 7" is said "3 plus 4 equals 7", "25%" is said "25 percent").
-Words in {braces} are numbers or names the lesson fills in. The pet's lines on Check me and the generic lines (Try this first. Any way works.,
-the start card, praise) are the existing lesson engine's, not new.
+Words in {braces} are numbers or names the lesson fills in. The start card and praise are the existing lesson engine's, not new.
+Explore (owner feedback 2026-12-10): every Explore shows a real problem with one clear job, the builder says live under its drawing what
+has been built, and the pet says the lesson's own Explore lines (no generic "Try this first" line).
 
 Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 3-6 lesson (Check me with a reason made from word tiles).
 
@@ -16,7 +17,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Warm-up (Remember):
   - Do you remember this?
 - Explore:
-  - Make the balance level.
+  - The left side has {a} + {b}.
+  - Put counters on the right until the balance is level.
 - Name it:
   - {a} + {b} = {c} + {s}.
   - Both sides have {n}.
@@ -37,6 +39,11 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - eqAll: Do not add every number. Make both sides the same.
 - On screen:
   - Put counters on the right.
+  - {a} + {b} = 1 + ? (Explore)
+  - Put counters on the right until the balance is level.
+- Under the builder, live (what the child has built):
+  - Left {l}, right {r}.
+  - Left {l}, right {r}. Level!
 - Questions:
   - {a} + {b} = {c} + ? (said: "{a} plus {b} equals {c} plus what number?")
   - The missing number can be in any place: {c} + ? = {a} + {b}.
@@ -55,7 +62,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Warm-up (Remember):
   - Do you remember this?
 - Explore:
-  - Make the balance level.
+  - The left side has {a} + {b}.
+  - Put counters on the right until the balance is level.
 - Name it:
   - {a} + {b} = {c} + {s}.
   - Both sides have {n}.
@@ -76,6 +84,11 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - eqAll: Do not add every number. Make both sides the same.
 - On screen:
   - Put counters on the right.
+  - {a} + {b} = 1 + ? (Explore)
+  - Put counters on the right until the balance is level.
+- Under the builder, live (what the child has built):
+  - Left {l}, right {r}.
+  - Left {l}, right {r}. Level!
 - Questions:
   - {a} + {b} = {c} + ? (said: "{a} plus {b} equals {c} plus what number?")
   - The missing number can be in any place: {c} + ? = {a} + {b}.
@@ -95,7 +108,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Warm-up (Remember):
   - Remember this one?
 - Explore:
-  - Make the balance level.
+  - The left side is 3 × 4.
+  - Change the number in the box until the balance is level.
 - Name it:
   - {a} × {b} = {c} × {d}.
   - Both sides make {n}.
@@ -116,7 +130,16 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - fact: That fact is one off. Multiply back to check.
 - On screen:
   - Put counters on the right.
+  - {a} + {b} = 1 + ? (Explore)
+  - Put counters on the right until the balance is level.
   - Change the number in the box.
+  - 3 × 4 = 2 × ? (Explore)
+  - Change the number in the box until the balance is level.
+- Under the builder, live (what the child has built):
+  - Left {l}, right {r}.
+  - Left {l}, right {r}. Level!
+  - {a} × {b} = {l}. {c} × {s} = {r}.
+  - {a} × {b} = {l}. {c} × {s} = {r}. Level!
 - Questions:
   - {a} + {b} = {c} + ? (said: "{a} plus {b} equals {c} plus what number?")
   - The missing number can be in any place: {c} + ? = {a} + {b}.
@@ -140,8 +163,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Warm-up (Remember):
   - Remember this one?
 - Explore:
-  - Sam has 3 shells. Each box is the same as Sam's box.
-  - Make Ana's bar as long as you like.
+  - Sam has 3 shells. Ana has 4 times as many.
+  - Make Ana's bar: 4 boxes, each the same as Sam's box.
 - Name it:
   - {k} boxes of {u} make {n}.
   - Times as many means equal groups of the same size.
@@ -160,9 +183,11 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - tmMore: Times as many is not a few more. It is equal groups.
   - tmSwap: Look at who has more first. That one has the long bar.
 - On screen:
-  - Sam has 3 shells.
-  - Make Ana's bar.
+  - Sam has 3 shells. Ana has 4 times as many.
+  - Make Ana's bar: 4 boxes of 3.
   - {Sam} has {u} shells. {Ana} has {k} times as many. Make {Ana}'s bar.
+- Under the builder, live (what the child has built):
+  - {Ana}: {s} boxes of {u} = {n}
 - Questions:
   - {Sam} has {u} shells. {Ana} has {k} times as many. How many shells does {Ana} have?
   - {Ana} has {B} shells. That is {k} times as many as {Sam} has. How many shells does {Sam} have?
@@ -175,7 +200,7 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - How many groups of {u} make {B}? {B} ÷ {u} = ?
   - Count by {b}s, {a} times.
 - Nudge:
-  - Change it, then check.
+  - Ana needs 4 boxes, each the same as Sam's box.
 - Stepper labels (buttons say "less: X" and "more: X"):
   - Boxes
 
@@ -186,8 +211,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Warm-up (Remember):
   - Remember this one?
 - Explore:
-  - Sam has 3 shells. Each box is the same as Sam's box.
-  - Make Ana's bar as long as you like.
+  - Sam has 3 shells. Ana has 4 times as many.
+  - Make Ana's bar: 4 boxes, each the same as Sam's box.
 - Name it:
   - {k} boxes of {u} make {n}.
   - Times as many means equal groups of the same size.
@@ -206,9 +231,11 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - tmMore: Times as many is not a few more. It is equal groups.
   - tmSwap: Look at who has more first. That one has the long bar.
 - On screen:
-  - Sam has 3 shells.
-  - Make Ana's bar.
+  - Sam has 3 shells. Ana has 4 times as many.
+  - Make Ana's bar: 4 boxes of 3.
   - {Sam} has {u} shells. {Ana} has {k} times as many. Make {Ana}'s bar.
+- Under the builder, live (what the child has built):
+  - {Ana}: {s} boxes of {u} = {n}
 - Questions:
   - {Sam} has {u} shells. {Ana} has {k} times as many. How many shells does {Ana} have?
   - {Ana} has {B} shells. That is {k} times as many as {Sam} has. How many shells does {Sam} have?
@@ -221,7 +248,7 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - How many groups of {u} make {B}? {B} ÷ {u} = ?
   - Count by {b}s, {a} times.
 - Nudge:
-  - Change it, then check.
+  - Ana needs 4 boxes, each the same as Sam's box.
 - Stepper labels (buttons say "less: X" and "more: X"):
   - Boxes
 
@@ -232,7 +259,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Warm-up (Remember):
   - Remember this one?
 - Explore:
-  - Make a top number with tens and ones.
+  - Let's work out 23 × {b}.
+  - Split 23 into tens and ones.
 - Name it:
   - {tp} × {b} = {p1}. {o} × {b} = {p2}.
   - {p1} + {p2} = {n}.
@@ -252,8 +280,13 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - tens0: I worked a tens part as ones. A tens part ends in zero.
   - part: I left out a part. Add every part together.
 - On screen:
-  - Make a top number with tens and ones.
+  - 23 × {b} (Explore)
+  - Split 23 into tens and ones.
   - Split {a} into tens and ones.
+- Under the builder, live (what the child has built):
+  - Split {a}: 0 so far.
+  - {tens} + {ones} = {s}, not {a} yet.
+  - {p1} + {p2} = {n} (every part, once the parts make the number)
 - Questions:
   - {a} × {b} (said: "Split {a} into tens and ones. {a} times {b}.")
   - Use the area model. {a} × {b} = ?
@@ -265,7 +298,7 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - Count by {b}s, {a} times.
   - {t} × {b} = {p}. {tens} is tens, so put back the zero.
 - Nudge:
-  - Change it, then check.
+  - The tens and the ones must make 23. Try again.
 - Stepper labels (buttons say "less: X" and "more: X"):
   - Tens
   - Ones
@@ -277,7 +310,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Warm-up (Remember):
   - Remember this one?
 - Explore:
-  - Make a top number with tens and ones.
+  - Let's work out 23 × {b}.
+  - Split 23 into tens and ones.
 - Name it:
   - {tp} × {b} = {p1}. {o} × {b} = {p2}.
   - {p1} + {p2} = {n}.
@@ -297,9 +331,14 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - tens0: I worked a tens part as ones. A tens part ends in zero.
   - part: I left out a part. Add every part together.
 - On screen:
-  - Make a top number with tens and ones.
+  - 23 × {b} (Explore)
+  - Split 23 into tens and ones.
   - Split {a} into tens and ones.
   - Tap the part that is {x} × {y}.
+- Under the builder, live (what the child has built):
+  - Split {a}: 0 so far.
+  - {tens} + {ones} = {s}, not {a} yet.
+  - {p1} + {p2} = {n} (every part, once the parts make the number)
 - Questions:
   - {a} × {b} (said: "Split {a} into tens and ones. {a} times {b}.")
   - Use the area model. {a} × {b} = ?
@@ -310,7 +349,7 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - Count by {b}s, {a} times.
   - Find {x} along the top and {y} down the side.
 - Nudge:
-  - Change it, then check.
+  - The tens and the ones must make 23. Try again.
 - Stepper labels (buttons say "less: X" and "more: X"):
   - Tens
   - Ones
@@ -320,8 +359,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Big idea: Each row is one tenth. Each small square is one hundredth.
 - At home: Ask {name}: "Which is more, 0.4 or 0.35? How do you know?"
 - Explore:
-  - Use rows and squares.
-  - Shade some of the grid.
+  - Each row is a tenth. Each small square is a hundredth.
+  - Shade 0.23 on the grid.
 - Name it:
   - {t} rows and {h} squares make {d}.
   - Each row is one tenth. Each small square is one hundredth.
@@ -340,8 +379,11 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - dzero: Tenths come first after the point. Hundredths come next.
   - place: That is the number of squares. A decimal needs its point.
 - On screen:
-  - Shade some of the grid.
+  - 0.23 (Explore)
+  - Shade 0.23 on the grid.
   - Shade {d}.
+- Under the builder, live (what the child has built):
+  - {t} tenths and {h} hundredths = {d}
 - Questions:
   - The whole grid is 1. What decimal is shaded?
   - Write {n} hundredths as a decimal.
@@ -349,7 +391,7 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - Each row is one tenth. Each small square is one hundredth.
   - Hundredths need two places after the point.
 - Nudge:
-  - Change it, then check.
+  - Not 0.23 yet. Count the rows and the squares.
 - Stepper labels (buttons say "less: X" and "more: X"):
   - Tenths
   - Hundredths
@@ -359,7 +401,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Big idea: Percent means out of a hundred.
 - At home: Ask {name}: "Is 3/4 the same as 75%? How do you know?"
 - Explore:
-  - Shade any part of the grid.
+  - The grid has 100 squares.
+  - Shade 23% of the grid.
 - Name it:
   - {p} squares out of 100 is {p}%.
   - Percent means out of a hundred.
@@ -378,8 +421,11 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - pctLeft: That is the part left over. Count the part asked for.
   - pctCat: Not two numbers stuck together. Make it out of a hundred.
 - On screen:
-  - Shade any part of the grid.
+  - 23% (Explore)
+  - Shade 23% of the grid.
   - Shade {p}% of the grid.
+- Under the builder, live (what the child has built):
+  - {n} squares out of 100 = {n}%
 - Questions:
   - What percent of the grid is shaded?
   - What percent of the grid is not shaded?
@@ -390,7 +436,7 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - Count the shaded squares: full rows of 10 first.
   - Make the bottom 100: {d} × ? = 100. Multiply the top by the same number.
 - Nudge:
-  - Change it, then check.
+  - Not 23% yet. Count the squares.
 - Stepper labels (buttons say "less: X" and "more: X"):
   - Rows of 10
   - Squares
@@ -400,8 +446,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Big idea: Both lines take the same jumps. Multiply both lines by the same number.
 - At home: Ask {name}: "2 cups use 3 lemons. How many lemons for 8 cups?"
 - Explore:
-  - 2 cups of lemonade use 3 lemons.
-  - Add jumps on both lines. Stop wherever you like.
+  - 2 cups of lemonade use 3 lemons. How many lemons for 6 cups?
+  - Add jumps until the top line shows 6 cups.
 - Name it:
   - {k} jumps: {top} on top, {bot} below.
   - Both lines take the same jumps. Multiply both lines by the same number.
@@ -421,7 +467,10 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - ratSwap: I read the wrong line. Use the line the question asks about.
 - On screen:
   - 2 cups of lemonade use 3 lemons.
+  - How many lemons for 6 cups? Add jumps until the top line shows 6.
   - {story} Add jumps until the top line shows {n}.
+- Under the builder, live (what the child has built):
+  - {k} jumps: cups {x}, lemons {y} (the line names of the story)
 - Questions:
   - {story} How many {lemons} go with {n} {cups}?
   - (stories: "{a} cups of lemonade use {b} lemons.", "A runner does {a} laps in {b} minutes.", "{a} boxes hold {b} muffins.", "{a} tickets cost {b} dollars.")
@@ -430,7 +479,7 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - Each jump adds {a} on top and {b} below. {k} jumps: {k} × {b}.
   - Each jump adds {a} on the top line.
 - Nudge:
-  - Change it, then check.
+  - Look at the top line. Stop at 6 cups.
 - Stepper labels (buttons say "less: X" and "more: X"):
   - Jumps
 
@@ -439,8 +488,8 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
 - Big idea: The whole is 100%. Equal jumps on one line are equal jumps on the other.
 - At home: Ask {name}: "What is 25% of 40? Can you draw it?"
 - Explore:
-  - 100% is 20.
-  - Add jumps on the percent line. Stop wherever you like.
+  - 100% is 20. What is 50% of 20?
+  - Add jumps until the top line shows 50%.
 - Name it:
   - {p}% of {w} is {v}.
   - The whole is 100%. Equal jumps on one line are equal jumps on the other.
@@ -459,8 +508,11 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - pctNum: That is the percent, not the amount. Read the bottom line.
   - pctLeft: That is the part left over. Start from zero.
 - On screen:
-  - 100% is 20.
+  - 100% is 20. What is 50% of 20?
+  - Add jumps until the top line shows 50%.
   - 100% is {W}. Add jumps to reach {p}%.
+- Under the builder, live (what the child has built):
+  - {k} jumps: {p}% is {v}
 - Questions:
   - What is {p}% of {W}?
   - (line names: percent, amount)
@@ -468,7 +520,7 @@ Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 
   - 100% is {W}. One jump is {W} ÷ {n}. Then count {k} jumps.
   - Each jump is {s}%.
 - Nudge:
-  - Change it, then check.
+  - Look at the top line. Stop at 50%.
 - Stepper labels (buttons say "less: X" and "more: X"):
   - Jumps
 
