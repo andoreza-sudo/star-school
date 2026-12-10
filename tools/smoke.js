@@ -13739,6 +13739,59 @@ async function main() {
       return kit;
     };
 
+    // ANGFIT (v228 fix): the angle sort (k2Angle) on phones. VIZ.angle crops its viewBox to the drawing, so a near-upright angle at a
+    // fixed width was drawn up to 204 px tall and the card scrolled (60% of questions at 380x780, 85% at 360x740). Each angle now has a
+    // square box (60 px in the tray, 44 px in a bin). Worst cases (the tallest rotations of each size) and 12 generated questions, at
+    // 380x780 and 360x740: no scrolling, no sideways overflow, square boxes of 44 to 64 px, chips at least 48 px.
+    if (seg('ANGFIT')) {
+      const bad = [], notes = [];
+      const sets = [
+        [['obtuse', 105, 310], ['obtuse', 135, 115], ['obtuse', 135, 295], ['acute', 70, 325], ['right', 90, 135]],
+        [['obtuse', 165, 95], ['obtuse', 165, 275], ['acute', 20, 270], ['acute', 20, 70], ['right', 90, 315]],
+      ];
+      for (const [w, h] of [[380, 780], [360, 740]]) {
+        const ka = await openApp(browser, { fixture: 'midway', width: w, height: h });
+        const pg = ka.page, at = 'ANGFIT ' + w + 'x' + h + ' ';
+        try {
+          let n = 0, maxH = 0;
+          for (let t = 0; t < sets.length + 12; t++) {
+            await pg.evaluate(set => {
+              let q;
+              if (set) {
+                const items = set.map(([k, d, r], i) => ({v: `${k} ${d} ${r}`, b: k, h: true, al: 'Angle ' + 'ABCDE'[i], l: `<span class="k2ang">${VIZ.angle(d, {rot: r})}</span>`}));
+                q = k2Sort({bins: ['acute', 'right', 'obtuse'].map(k => ({v: k, l: k2Cap(k)})), items, html: '<div class="sub">Sort the angles.</div>',
+                  say: 'Sort the angles: acute, right or obtuse.', hint: 'x', label: 'angfit'});
+              } else q = k2Angle();
+              q.sk = 'ang'; q.lv = 1;
+              G = newG({ sk: 'ang', mix: true, n: 1, pool: [q] }); next();
+            }, sets[t] || null);
+            await pg.waitForSelector('.inp .schip', { timeout: 5000 });
+            await vwait(pg, 400);
+            const r = await pg.evaluate(() => {
+              const o = [], qa = document.querySelector('.qarea'), inp = document.querySelector('.inp');
+              if (qa.scrollHeight > qa.clientHeight + 1) o.push('the card scrolls by ' + (qa.scrollHeight - qa.clientHeight) + ' px');
+              for (const e of [qa, inp]) if (e.scrollWidth > e.clientWidth + 1) o.push('overflows sideways');
+              if (document.documentElement.scrollWidth > innerWidth) o.push('the page scrolls sideways');
+              const boxes = [...document.querySelectorAll('.stray .k2ang svg')].map(e => e.getBoundingClientRect());
+              if (boxes.length !== 5) o.push(boxes.length + ' angles');
+              for (const b of boxes) if (b.width < 44 || b.width > 64 || Math.abs(b.width - b.height) > 1) o.push('angle box ' + Math.round(b.width) + 'x' + Math.round(b.height));
+              for (const e of document.querySelectorAll('.schip')) { const b = e.getBoundingClientRect(); if (b.width < 47.5 || b.height < 47.5) o.push('small chip'); }
+              return { o, h: Math.max(...boxes.map(b => b.height)), q: G.q.label };
+            });
+            maxH = Math.max(maxH, r.h);
+            if (r.o.length) bad.push(at + (sets[t] ? 'worst case ' + t : r.q) + ': ' + r.o.join(', '));
+            n++;
+            await pg.evaluate(() => { G.dead = true; });
+          }
+          notes.push(w + 'x' + h + ' (' + n + ' questions, angles ' + Math.round(maxH) + ' px)');
+        } catch (e) { bad.push(at + e.message.split('\n')[0]); }
+        if (ka.errors.length) bad.push(at + 'errors ' + ka.errors.slice(0, 2).join(' | '));
+        await ka.ctx.close();
+      }
+      if (bad.length) fail('ANGFIT:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('ANGFIT: the angle sort fits phones without scrolling at ' + notes.join(' and ') + ': square angle boxes, chips at least 48 px');
+    }
+
     // KINDS2-B, the line kind: right on the first try by a tap on the line; one stop away ("So close!", hint, a cross on the pin, Check
     // waits for a move) then right; wrong twice (the pin slides to the answer with a tick, the answer spoken, asked again at the end);
     // the pin dragged by the mouse; the pin's slider by the keyboard (Tab, arrows, Home, End; Tab to Check, Enter); real round, frac,
