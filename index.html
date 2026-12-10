@@ -4245,8 +4245,7 @@ const UI = {
    closes a sheet that a backdrop tap closes, and focus goes back to where it was when it closes. An element drawn as a button that is
    not a <button> (role="button" tabindex="0") is pressed with Enter or Space like one. Every screen has one h1: view() names the
    top bar's title the page heading, or adds one only screen readers see (UI.heading). */
-// press an element like a click: an SVG target (role="button" on a <g> or <rect>, the tap kind's pictures in 23-viz.js) has no
-// click() method, so it gets a click event that bubbles like a real one instead (Enter on it used to throw)
+// press like a click (an SVG target has no click(): a bubbling click event)
 UI.press = el => {
   if (typeof el.click == 'function') el.click();
   else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -4297,7 +4296,7 @@ UI.modal = {
     };
     requestAnimationFrame(() => go(25));
   },
-  // a dialog left the page: give focus back to where it was (or to the screen's first control)
+  // a dialog left the page: focus back to where it was, else the screen's first control
   shut(m) {
     for (const e of m._hid || []) e.removeAttribute('aria-hidden');
     m._hid = [];
@@ -4305,7 +4304,8 @@ UI.modal = {
     const a = document.activeElement;
     if (a && a !== document.body && a.isConnected && !m.contains(a)) return;
     const p = m._prev;
-    if (p && p.isConnected && p.getClientRects().length) p.focus({ preventScroll: true });
+    const f = p && p.isConnected && p.getClientRects().length ? p : UI.modal.items(document.getElementById('app')).find(e => !m.contains(e) && !e.matches('input,textarea,select'));
+    if (f) f.focus({ preventScroll: true });
   },
   key(e) {
     const t = e.target;

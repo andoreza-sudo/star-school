@@ -11666,7 +11666,7 @@ async function main() {
         // more (one failing file would fail the install): after activation, when the page asks (a few seconds after the start, when idle),
         // 40 at a time; so this waits until the cache holds them all (SW-AUDIO: one file failing)
         const a1 = await p1.evaluate(async () => {
-          await partsLoad(['blend', 'esvow']); // owner decision 2026-12-10: and part esvow (ESVOW)
+          await partsLoad(['blend', 'esvow', 'petage']); // owner decision 2026-12-10: and part esvow (ESVOW); PET-TEACH: part petage adds the pet's Spanish rows (d-esx-petage.js) to ES_AUDIO, which sw.js precaches too
            // owner decision 2026-12-08: blend words on: the speech-sound clips (audio/blend, EN_BLEND in part blend), which sw.js precaches too
           await partsLoad(['teach', 'teach12', 'teachrd', 'teaches']); // REC-ALL: the teacher manifest is in teach12 (on demand, with every lesson), not the data file; REC-198: the story manifest in teachrd; REC-WHY: the Discover manifest (EN_DISC, file names only) in teaches
           const want = [...new Set(Object.values(ES_AUDIO.lines).map(m => m[0] + ES_AUDIO.ext).concat(Object.values(EN_AUDIO.lines).flatMap(m => m[1].map(f => f + EN_AUDIO.ext)),
