@@ -14583,6 +14583,7 @@ async function main() {
           // 1. teach12 loads with the math map, after teach; only reviewed words are live (the owner approved all 30 batch 2 lessons on 2026-11-18, so time2 is live)
           const s0 = await pg.evaluate(() => ({ ready: partReady('teach12'), d: typeof LS_DRAFTED, tag: [...document.scripts].some(s => /teach12\./.test(s.src)) }));
           if (s0.ready || s0.d !== 'undefined' || s0.tag) bad.push(at + 'teach12 is loaded at start: ' + JSON.stringify(s0));
+          await v224Stops(pg); // MGL (owner decision 2026-12-10): the MATH-GAPS stops (and eqs1, eqs2 with their lesson stops) in first, so the stops before big3 are set up passed
           await pg.evaluate(() => { S.grade = 2; S.know = {}; delete S.les; S.lm = []; const i = NODES.math.findIndex(n => nid(n) === 'big3'); for (let j = 0; j < NODES.math.length; j++) setSt('math', j, j < i ? 2 : 0); save(); pathMap('math', NODES.math[i].wi); });
           await pg.waitForFunction(() => partReady('teach12') && typeof LS != 'undefined', null, { timeout: 15000 });
           await pg.waitForSelector('.ls-go', { timeout: 10000 });
