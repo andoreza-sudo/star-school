@@ -18396,7 +18396,7 @@ async function main() {
         const shot = async n => { if (dir) { await vwait(pg, 300); await pg.screenshot({ path: pth.join(dir, n + '-' + w + 'x' + h + '.png') }).catch(() => {}); } };
         try {
           await pg.waitForFunction(() => typeof ESVF != 'undefined' && ESVF === 1, null, { timeout: 20000 });
-          const where = await pg.evaluate(() => [-1, 1, 0].map(g => { setGrade(g); const ids = NODES.es.map(nid), i = ids.indexOf('esvow1'); return i < 0 ? '-' : ids[i - 1]; }).join());
+          const where = await pg.evaluate(() => (S.maps.es = {}, [-1, 1, 0]).map(g => { setGrade(g); const ids = NODES.es.map(nid), i = ids.indexOf('esvow1'); return i < 0 ? '-' : ids[i - 1]; }).join());
           if (where !== 'es_animal1,-,es_greet2') bad.push(at + 'the stop for Pre-K, 1st, K: ' + where);
           // the map: the stop is on it, by its name
           await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; pathMap('es', 0); });
@@ -18404,6 +18404,7 @@ async function main() {
           await vwait(pg, 500);
           const nb = await pg.evaluate(() => { const i = NODES.es.findIndex(n => nid(n) == 'esvow1'), b = document.querySelector(`.node[data-n="${i}"]`); if (b) b.scrollIntoView({ block: 'center' }); return b ? b.textContent + '|' + (b.getAttribute('aria-label') || '') : null; });
           if (!nb || !/Las Vocales/.test(nb)) bad.push(at + 'the map has no Las Vocales stop: ' + nb);
+          if (dir) { await vwait(pg, 800); await pg.evaluate(() => { const b = document.querySelector(`.node[data-n="${NODES.es.findIndex(n => nid(n) == 'esvow1')}"]`); if (b) b.scrollIntoView({ block: 'center' }); }); }
           await shot('map');
           const kit = await g5Kit(pg, '.ch, .esv-card');
           await kit.touch(`.node[data-n="${await pg.evaluate(() => NODES.es.findIndex(n => nid(n) == 'esvow1'))}"]`);
@@ -18435,7 +18436,7 @@ async function main() {
           await pg.waitForFunction(() => G && G.q && G.q.sk == 'esvow' && document.querySelector('.choices .ch'), null, { timeout: 10000 });
           await pg.waitForTimeout(800);
           await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 });
-          const show = m => pg.evaluate(m => { for (let s = 1; s < 400; s++) { const q = genQ('esvow', 1, s); if (q.esv.m == m) { G.q = q; renderQ(); return { label: q.label, ans: q.ans, done: G.done, score: G.score }; } } return null; }, m);
+          const show = m => pg.evaluate(m => { for (let s = 1; s < 400; s++) { const q = genQ('esvow', 1, s); if (q.esv.m == m) { G.q = q; renderQ(); return { label: q.label, ans: q.ans, w: q.esv.w, v: q.esv.v, done: G.done, score: G.score }; } } return null; }, m);
           const rightNow = (q, first) => pg.waitForFunction(([d, s, f]) => G.done == d + 1 && (!f || G.score == s + 1), [q.done, q.score, first], { timeout: 4000 }).then(() => true, () => false);
           const idx = ok => pg.evaluate(ok => G.q.choices.findIndex(c => (c.v === G.q.ans) === ok), ok);
           // hear the word, tap its first letter: a miss (the hint and its Hear it), then the right letter
@@ -18448,10 +18449,12 @@ async function main() {
           await vwait(pg, 900);
           await pg.waitForSelector('#hint button[data-esvs]', { timeout: 5000 });
           await shot('q-word-hint');
+          // the hint says the word slowly (after the miss's cheer, which is never cut off); then its Hear it plays the vowel
+          await pg.waitForFunction(w => __pl.some(x => x.startsWith(w + '@')), q.w, { timeout: 15000 }).catch(() => {});
           await kit.touch('#hint button[data-esvs]');
-          await vwait(pg, 300);
+          await pg.waitForFunction(v => __pl[__pl.length - 1] == v + '@audio/esvow/', q.v, { timeout: 8000 }).catch(() => {});
           const hp = await pg.evaluate(() => __pl.join(' | '));
-          if (!hp.includes(G.q.esv.w + '@') || !hp.endsWith(G.q.esv.v + '@audio/esvow/')) bad.push(at + 'the hint and its Hear it played: ' + hp);
+          if (!hp.includes(q.w + '@') || !hp.endsWith(q.v + '@audio/esvow/')) bad.push(at + 'the hint and its Hear it played: ' + hp);
           await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 }).catch(() => {});
           await kit.touch(`.ch[data-i="${await idx(true)}"]`);
           if (!(await rightNow(q, false))) bad.push(at + 'hear the word: the right letter after a miss was not taken: ' + q.label);
