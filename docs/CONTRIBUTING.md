@@ -382,7 +382,7 @@ The full check, before you hand work in: `bash tools/check.sh` (CHK-FAST: about 
 Build, contrast, the hex guard and the smoke shard plan run first and stop the run if they fail. Then the **shards** run side by side,
 `JOBS` processes at once (5 with 4+ CPUs, fewer when free memory is short, about 1 GB each): `test.js --shard=i/N` (2), `a11y.js
 --shard=i/N` (2, at nice 10) and `smoke.js --shard i/N` (8), each its own node and its own Chrome. Then the **timed** shards
-(`smoke.js --shard tI/M`, 2, and `test.js --shard=t`) run with nothing else beside them, then `perf.js` alone and last. A failing
+(`test.js --shard=t`, then `smoke.js --shard tI/M`, 2) run one at a time, each with nothing else beside it, then `perf.js` alone and last. A failing
 step does not stop the others: every step and shard writes its own log in a temp directory, and a table at the end gives step, pass
 or fail, minutes and the log path; the `test`, `smoke` and `a11y` rows sum up their shards (test also checks that the shards' check
 counts add up). The exit status is non-zero if any step failed. `KEEP_GOING=0 bash tools/check.sh` is the old behaviour: one step
@@ -399,8 +399,8 @@ and its own pages, and add its weight once measured.
 
 **TIMED** segments (the `TIMED` list in tools/lib/smoke-shards.js) are the steps that **measure real time against a limit**: frame
 times and drawing at a CPU throttle, a tap answered within 100 ms, the gap between sounds, and the WebGL looks drawn on the CPU. On a
-busy CPU they fail because the machine is slow, not the app, so they run only in the timed shards, after the others, with nothing but
-the timed test.js shard beside them (and test.js keeps its checks with time limits in `TEST_TIMED`, run by `--shard=t`). A new step
+busy CPU they fail because the machine is slow, not the app, so they run only in the timed shards, after the others, one at a time with nothing
+beside them (and test.js keeps its checks with time limits in `TEST_TIMED`, run by `--shard=t`). A new step
 that measures time goes in TIMED.
 
 A step that only **reads** the screen inside one of the app's short windows (a right answer's tick shows 1.2 s, 150 ms of real time

@@ -109,7 +109,7 @@ let SKIPPED=0;
 // run, to the shard with the least seconds so far. The same in every shard, so every check runs in exactly one; each shard prints its
 // count and the count in the other shards (check.sh adds them up). TEST_TIMED: the checks with a time limit (make() in N ms on average,
 // the goals check in 20 ms) are in no numbered shard but in the timed shard, --shard=t, which check.sh runs after the side-by-side
-// shards, beside the timed smoke shards only (a busy CPU made "number puzzles P3-10" miss its 8 ms)
+// shards, alone, before the timed smoke shards (a busy CPU made "number puzzles P3-10" miss its 8 ms)
 const TEST_TIMED=['patterns P3-09','number puzzles P3-10','mazes P3-08','sudoku UI P3-03','mathdoku UI P3-05','logic UI P3-07',
   'riddles, memory, copy cat P3-14','tangrams P3-11','robot path P3-13','spatial P3-16','tangram pack and Shape Fit P3-12',
   'word search and unscramble P3-15','Block Builder goals G-BB3'];
@@ -29669,6 +29669,30 @@ run('APPGAPS: K picture words two to a row, no Play again on a locked stop, hint
   const ih=fs.existsSync(path.join(ROOT,'index.html'))?fs.statSync(path.join(ROOT,'index.html')).size:0;
   if(ih+g2>976519+395714)p.push('start-up grew: index.html '+ih+' + gen2 '+g2+' = '+(ih+g2)+' (v227 976,519 + 395,714 = 1,372,233)'); // owner decision 2026-12-09: the two start-up files are compared together, since FLAKY's two app bug fixes add bytes to index.html while APPGAPS saves them in gen2
   return{problems:[...new Set(p)].slice(0,40),note:o.note+'; hints '+hs+', comp '+cs+', index.html '+ih+', gen2 '+g2+' bytes'};
+});
+
+// CARDS360: the last K question cards that scrolled at 360x740 with the hint open (APPGAPS sweep: 10, sci_life, sci_web, sci_part, civ_reg,
+// geo_world, vocab 80/99). A picture that is only an emoji (no drawing) is wrapped (.pkbw) so Hear it and Help go beside it (pkBeside);
+// picture answers (.bpics) draw their pictures smaller (pkPicFit, .pksm) until the card fits, 96 px or more. Only a card that still
+// scrolls changes. And check.sh runs the timed shards one at a time, nothing beside them. Smoke APPGAPS checks the items in the browser.
+run('CARDS360: K cards fit 360x740 with the hint open (emoji pictures beside the buttons, smaller answer pictures); timed shards alone',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),pk=rd('js/39y-prek.js'),css=rd('css/39x-prek.css');
+  if(partOf('39y-prek.js')!=='hints')p.push('39y-prek.js should stay in the lazy part hints');
+  if(!/if \(t && !p\.firstElementChild && p\.textContent\.trim\(\) && qa\.scrollHeight - qa\.clientHeight > 1\) \{\s*const w = document\.createElement\('span'\); w\.className = 'pkbw';/.test(pk))p.push('pkBeside should wrap an emoji-only picture (.pkbw) only when the card still scrolls');
+  if(!/^function pkPicFit\(\) \{\n  const qa = document\.querySelector\('\.qs:is\(\.pkm,\.kkm\):not\(\.ls-play\) \.qarea'\)/m.test(pk))p.push('pkPicFit should touch only a Pre-K/K question card (not a lesson)');
+  if(!/for \(let f = f0 - 6; f >= 44; f -= 6\)/.test(pk))p.push('pkPicFit should not draw answer pictures under 44 px');
+  if(!/if \(!o\(\)\) return ch;/.test(pk))p.push('pkPicFit should leave a card that fits as it was');
+  if(!/if \(typeof fit == 'function' && !fit\.pkp\) \{\s*const f2 = fit;\s*fit = function \(\) \{ f2\.apply\(this, arguments\); if \(pkPicFit\(\)/.test(pk))p.push('39y-prek.js: fit() should call pkPicFit once, last (guarded hook)');
+  if(pk.indexOf('fit.pkp')<pk.indexOf('fit.pk2'))p.push('the pkPicFit hook should come after the pkTwo hook (it runs last)');
+  if(!/\.qs:is\(\.pkm,\.kkm\) \.choices\.pics\.bpics\.pksm \.choice\.ch\{font-size:var\(--pkf\);min-height:96px\}/.test(css))p.push('39x-prek.css: the .pksm rule (smaller pictures, answers 96 px) is missing');
+  const all=fs.readdirSync(path.join(SRC,'css')).filter(n=>n.endsWith('.css')&&n!=='39x-prek.css').map(n=>rd('css/'+n)).join('\n');
+  if(/\.(pksm|pkbw)\b/.test(all))p.push('.pksm or .pkbw is used by another stylesheet');
+  if(/font-size:(1[0-5]|\d)px/.test(css.slice(css.indexOf('CARDS360'))))p.push('39x-prek.css CARDS360: text under 16 px');
+  // check.sh: the timed test.js shard, then each timed smoke shard, one at a time (no & on those lines)
+  const ck=fs.readFileSync(path.join(__dirname,'check.sh'),'utf8'),t3=ck.slice(ck.indexOf('# ---- stage 3'),ck.indexOf('ORDER+=(perf sizes)'));
+  if(!/run_step test-t node tools\/test\.js --shard=t\n/.test(t3)||!/run_step "smoke-t\$i" node tools\/smoke\.js --shard "t\$i\/\$TIMED_SHARDS"; done/.test(t3))p.push('check.sh: the timed shards should run one at a time');
+  if(/&\s*(done)?\s*$/m.test(t3.split('\n').filter(l=>/smoke-t|test-t/.test(l)&&!/^\s*#/.test(l)).join('\n')))p.push('check.sh: a timed shard still runs in the background (&)');
+  return{problems:p,note:'pkbw wrap, pkPicFit hook and rule, timed shards one at a time'};
 });
 
 // ---- GARDEN (owner approved building it 2026-12-08, learning-research review: "making progress visible through the pet"): the

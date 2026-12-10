@@ -11107,6 +11107,26 @@ async function main() {
         await vwait(dp, 4000);
         const g1 = await chk();
         if (g1.cols !== 1 || g1.cut) bad.push(sz + ' 1st grade picture word changed: ' + JSON.stringify(g1));
+        // CARDS360: the last K cards that scrolled at 360x740 with the hint open (the APPGAPS sweep's 10: these 7 items, some twice).
+        // An emoji-only picture goes beside Hear it and Help (.pkbw), picture answers draw smaller (.pksm), only where the card still
+        // scrolled: 380x780, 1024x600 and a 1st grader's cards keep their layout (neither class).
+        await dp.evaluate(async () => { for (const s of ['teach', 'teach12', 'teachrd', 'teaches']) await partLoad(s); });
+        for (const [sk, t] of [['sci_life', 'Mushrooms and some bacteria'], ['sci_web', 'Fungi and bacteria'], ['sci_part', "eagle's sharp"], ['civ_reg', 'tractor a farmer'],
+          ['geo_world', 'letter N stands'], ['vocab', 'same as home?'], ['vocab', 'same as story?']]) {
+          const bi = await dp.evaluate(([sk, t]) => BANK[sk].findIndex(it => (it.q || '').includes(t)), [sk, t]);
+          if (bi < 0) { bad.push(sz + ' CARDS360 item not found: ' + sk + ' ' + t); continue; }
+          for (const g of [0, 1]) {
+            await item(sk, bi, g);
+            await vwait(dp, 4000);
+            const k = Object.assign(await chk(), await dp.evaluate(() => ({ moved: !!document.querySelector('#prompt .pkbw,.choices.pksm'), pics: !!document.querySelector('.choices.pics'),
+              pcut: [...document.querySelectorAll('.choices .ch .pcap')].some(c => c.getBoundingClientRect().bottom > c.closest('.ch').getBoundingClientRect().bottom + 1) })));
+            if (g == 1) { if (k.moved) bad.push(sz + ' CARDS360 1st grade ' + sk + ' ' + bi + ' changed: ' + JSON.stringify(k)); continue; }
+            if (w == 360 && ['sci_web', 'geo_world'].includes(sk)) await dp.screenshot({ path: P.join(shots, 'cards360-' + sk + bi + '-' + sz + '.png') }).catch(() => {});
+            if (k.over > 1 || !k.hint || k.minH < 96 || (k.fs < 18 && !k.pics) || k.fs < 16 || k.cut || k.pcut || k.bq < 16 || k.sideways) bad.push(sz + ' CARDS360 K ' + sk + ' ' + bi + ': ' + JSON.stringify(k));
+            if (w != 360 && k.moved) bad.push(sz + ' CARDS360 K ' + sk + ' ' + bi + ' changed where it fitted: ' + JSON.stringify(k));
+            if (w == 360) notes.push(sz + ' ' + sk + ' ' + bi + (k.moved ? ' fitted' : ' fits') + ', ' + k.minH + ' px');
+          }
+        }
         network.push(...dx.network);
         for (const e of dx.errors) fail(e);
         await dx.ctx.close();

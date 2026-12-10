@@ -152,6 +152,11 @@ if (typeof renderQ == 'function' && !renderQ.pk) {
 function pkBeside() {
   const qa = document.querySelector('.qs:is(.pkm,.kkm):not(.ls-play) .qarea'), pr = qa && qa.querySelector(':scope>#prompt');
   const p = pr && pr.querySelector(':scope>.bpic'), t = p && (qa.querySelector(':scope>.tools') || p.querySelector(':scope>.tools'));
+  // CARDS360: a picture that is only a character (an emoji with no drawing yet) in a card that still scrolls (a phone, the hint open):
+  // wrapped in a span (.pkbw) so the buttons can go beside it too; a card that fits is left as it was (1024x600 unchanged)
+  if (t && !p.firstElementChild && p.textContent.trim() && qa.scrollHeight - qa.clientHeight > 1) {
+    const w = document.createElement('span'); w.className = 'pkbw'; w.append(...p.childNodes); p.append(w);
+  }
   if (!t || !p.firstElementChild || p.firstElementChild === t) return false;
   const was = t.parentNode === p, f = document.activeElement;
   const put = side => { if (side) p.append(t); else pr.after(t); p.classList.toggle('pkbeside', side); fit0(); };
@@ -192,6 +197,29 @@ if (typeof fit == 'function' && !fit.pk2) {
   const f1 = fit;
   fit = function () { pkTwo(); f1.apply(this, arguments); };
   fit.pk2 = 1;
+}
+// CARDS360: a Pre-K/K card with picture answers (.bpics: a drawing and its word) that still scrolls after everything above (a 360x740
+// phone, the hint open: 128 px answers) draws the answers' pictures smaller (.pksm, --pkf, 39x-prek.css), 6 px at a time down to 44 px
+// (the size 42-question.css allows at least), until the card fits; the answers stay 96 px or more, their word 18 px. A card that fits
+// is left as it was (1024x600, 380x780 and 1st grade up unchanged). On every fit(), after pkBeside.
+function pkPicFit() {
+  const qa = document.querySelector('.qs:is(.pkm,.kkm):not(.ls-play) .qarea'), c = qa && document.querySelector('.qs:is(.pkm,.kkm):not(.ls-play) .choices.pics.bpics');
+  if (!c) return false;
+  const o = () => qa.scrollHeight - qa.clientHeight > 1, re = () => { fit0(); pkBeside(); };
+  let ch = !!c.style.getPropertyValue('--pkf');
+  if (ch) { c.classList.remove('pksm'); c.style.removeProperty('--pkf'); re(); }
+  if (!o()) return ch;
+  const b = c.querySelector('.choice.ch'), f0 = b ? parseFloat(getComputedStyle(b).fontSize) : 0;
+  for (let f = f0 - 6; f >= 44; f -= 6) {
+    c.classList.add('pksm'); c.style.setProperty('--pkf', f + 'px'); re(); ch = true;
+    if (!o()) break;
+  }
+  return ch;
+}
+if (typeof fit == 'function' && !fit.pkp) {
+  const f2 = fit;
+  fit = function () { f2.apply(this, arguments); if (pkPicFit() && typeof qpFit == 'function') qpFit(); };
+  fit.pkp = 1;
 }
 // a build on a model: judged PKX.IDLE ms after the last tap on a Pre-K or K screen (its Check, hidden, does it)
 if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pk) {
