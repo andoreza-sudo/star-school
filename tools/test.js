@@ -15229,7 +15229,9 @@ run('Spanish speaking check S-SPK2',()=>{
       // (962 -> 961), so the every-6th set moves: true match 96.5% of 342 (was 96.4% of 338), false accept 11.6% of 335 (was 11.4% of
       // 332); the full set 99.3% of 1,694 / 11.9% of 2,499, similar word 222/814, another word 45/813, other2 31/812, silence 0/60;
       // thresholds unchanged (docs/PROGRESS.md RELC-WORDS)
-      const want={npos:342,nneg:335,voice:54,child:276,similar:34,other:5,silence:0};
+      // owner decision 2026-12-10: new recordings (ESLET, PET-TEACH), the pet's wrong rows left out like the lessons' (tools/spk-calib.js):
+      // the every-6th set moves: true match 96.7% of 360 (was 96.5% of 342), false accept 9.9% of 354 (was 11.6% of 335); thresholds unchanged
+      const want={npos:360,nneg:354,voice:54,child:294,similar:32,other:3,silence:0};
       const got={npos:s.npos,nneg:s.nneg,voice:s.by.voice.great,child:s.by.child.great,similar:s.by.similar.great,other:s.by.other.great,silence:s.by.silence.great};
       if(JSON.stringify(got)!==JSON.stringify(want))bad('calibration set: '+JSON.stringify(got)+', PROGRESS reports '+JSON.stringify(want));
       if(s.tmr<0.95)bad('true match rate '+s.tmr+' under 95%');if(s.by.silence.great)bad('silence or noise judged great');

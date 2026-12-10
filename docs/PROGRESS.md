@@ -4344,3 +4344,7 @@ Entry template:
 - Checklist 7.1: all ticked (or list exceptions)
 - Left over / notes:
 ```
+
+### S-SPK2 calibration after ESLET and PET-TEACH (owner decision 2026-12-10)
+- The pet's wrong Spanish rows (src/data/d-esx-petage.js) are left out of the "another speaker" pairs in tools/spk-calib.js, like the lessons' wrong forms (2026-11-25): no child is asked to say one.
+- The every-6th calibration set: true match 96.7% of 360 (was 96.5% of 342), false accept 9.9% of 354 (was 11.6% of 335); voice 54, child 294, similar 32, other 3, silence 0. Thresholds unchanged.
