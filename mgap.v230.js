@@ -71,10 +71,10 @@ const MGL_MODELS = {
     // owner feedback 2026-12-10: the box splits live into a tens column and a ones column labelled with their sizes; once the parts make
     // the number (m.a), every part shows its product and the total is written under it; before, the parts are added up under it
     draw: (q, s) => { const cols = [10 * s[0], s[1]].filter(x => x > 0), ok = 10 * s[0] + s[1] == q.m.a, rows = q.m.rows;
-      if (!cols.length) return mgArea(['?'], rows, rows.map(() => ['']), {rmin: 66}) + mglRead(`Split ${q.m.a}: 0 so far.`);
+      if (!cols.length) return mgArea(['?'], rows, rows.map(() => ['']), {rmin: 66}) + mglRead(`So far 0. We need ${q.m.a}.`);
       const P = rows.map(y => cols.map(x => x * y)), tot = q.m.a * rows.reduce((a, b) => a + b, 0);
       return mgArea(cols, rows, P.map(r => r.map(x => (ok ? String(x) : ''))), {rmin: 66})
-        + mglRead(ok ? `${P.flat().join(' + ')} = ${tot}` : `${cols.join(' + ')} = ${10 * s[0] + s[1]}, not ${q.m.a} yet.`); },
+        + mglRead(ok ? `${P.flat().join(' + ')} = ${tot}` : `So far ${cols.length > 1 ? cols.join(' + ') + ' = ' : ''}${10 * s[0] + s[1]}. We need ${q.m.a}.`); },
     ctl: () => `<div class="mmc mmcol">${mmRow('Tens', 0, true)}${mmRow('Ones', 1, true)}</div>`,
     fits: (q, v) => Number.isInteger(+v) && +v >= 10 && +v <= 99,
   },

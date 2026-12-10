@@ -159,8 +159,9 @@ A plain list for the owner to approve (owner decision 2026-12-10). Each line is 
 - {a} × {b} = {l}. {c} × {s} = {r}.
 - {a} × {b} = {l}. {c} × {s} = {r}. Level!
 - {Ana}: {s} boxes of {u} = {n}
-- Split {a}: 0 so far.
-- {tens} + {ones} = {s}, not {a} yet.
+- So far 0. We need {a}.
+- So far {tens}. We need {a}.
+- So far {tens} + {ones} = {s}. We need {a}.
 - {p1} + {p2} = {n} (every part, once the parts make the number)
 - {t} tenths and {h} hundredths = {d}
 - {n} squares out of 100 = {n}%

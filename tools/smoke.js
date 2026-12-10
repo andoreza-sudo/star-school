@@ -18295,7 +18295,7 @@ async function main() {
             for (let n = 0; n < 70; n++) {
               await pg.waitForFunction(() => !LS.st || (document.querySelector('#lsinp') && !document.querySelector('#lsinp.ls-wait') && !LS.u.lock), null, { timeout: 20000 });
               const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
-                const M = q.kind == 'make' && K2MM[q.model], want = M ? (q.goal == 'moved' ? (M.of ? M.of(q, q.demo) : [+q.demo]) : M.ans(q)) : null;
+                const M = q.kind == 'make' && K2MM[q.model], want = M ? M.ans(q) : null;
                 return { b: LSB[LS.st.b], m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, right: q.kind ? lsRight(q) : null, want,
                   items: q.items && q.items.map(t => t.v), choices: q.choices && q.choices.map(c => c.v), seq: LS.seq }; });
               if (!it) break;
@@ -18325,7 +18325,15 @@ async function main() {
               else if (it.kind == 'tap') await press(`#lsplay [data-v="${it.ans}"]`);
               else if (it.kind == 'order') { tiles = true; const used = []; for (const v of it.right) { const k = it.items.findIndex((x, j) => x == v && !used.includes(j)); used.push(k); await press(`.ot[data-i="${k}"]`); } }
               else if (it.kind == 'make') {
-                // the builder by its own buttons: each row stepped to the state wanted (the answer; in Explore, any change)
+                // owner feedback 2026-12-10: Explore shows the problem and reads out live what is built: one step first, the screen taken part built
+                if (it.b == 'exp') {
+                  const r0 = it.want.findIndex((x, r) => x > 0), d0 = await pg.evaluate(() => LS.u.mm.slice());
+                  if (r0 >= 0 && d0[r0] < it.want[r0]) await press(`.mmb[data-i="${r0}"][data-d="1"]`);
+                  const ex = await pg.evaluate(() => ({ r: (document.querySelector('#lsplay .mglr') || {}).textContent || '', b: (document.querySelector('#lsbub') || {}).textContent || '', p: (document.querySelector('#lsplay .qarea') || {}).textContent || '' }));
+                  if (!ex.r || !/\d/.test(ex.p) || /Try this first|Any way works|no wrong way/i.test(ex.b)) bad.push(tag + 'Explore: ' + JSON.stringify(ex));
+                  if (w == 380) { await animsDone(pg).catch(() => {}); await pg.screenshot({ path: require('path').join(shots, `mgl-${id}-explore-part-380x780@2x.png`) }); }
+                }
+                // the builder by its own buttons: each row stepped to the state wanted (the answer)
                 for (let r = 0; r < it.want.length; r++) for (let g = 0; g < 30; g++) {
                   const c = await pg.evaluate(r => LS.u.mm[r], r); if (c == it.want[r]) break;
                   await press(`.mmb[data-i="${r}"][data-d="${c < it.want[r] ? 1 : -1}"]`); }

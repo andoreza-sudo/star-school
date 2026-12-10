@@ -29508,7 +29508,7 @@ run('MGL: the lessons before the math-gap stops, their words, every beat, the nu
       // the area model: the columns split live with their sizes, the products only once the parts make the number, then the total
       if(id=='amod1'){const q={m:{rows:[4],a:23}},D=K2MM.mglam.draw;
         const h1=D(q,[2,0]),h2=D(q,[2,3]);
-        if(!/>20<\\/text>/.test(h1)||/>80<\\/text>/.test(h1)||!/20 = 20, not 23 yet/.test(h1))B('amod: a part way split: '+h1.replace(/<[^>]*>/g,' '));
+        if(!/>20<\\/text>/.test(h1)||/>80<\\/text>/.test(h1)||!/So far 20\\. We need 23\\./.test(h1))B('amod: a part way split: '+h1.replace(/<[^>]*>/g,' '));
         if(!/>20<\\/text>/.test(h2)||!/>3<\\/text>/.test(h2)||!/>80<\\/text>/.test(h2)||!/>12<\\/text>/.test(h2)||!/80 \\+ 12 = 92/.test(h2))B('amod: the right split: '+h2.replace(/<[^>]*>/g,' '))}
       // Name it fills every slot
       for(let s=1;s<=30;s++){const e=L.exp(mulberry32(s)),re=e.react(e.q.goal=='moved'?e.q.demo:lsRight(e.q)),nm=L.name(Object.assign({},re.ctx),mulberry32(s));
