@@ -18900,6 +18900,102 @@ async function main() {
       if (bad.length) fail('GARDEN:\n  ' + [...new Set(bad)].slice(0, 25).join('\n  '));
       else step('GARDEN: words on by default; set off, Pet Care as before; on, the garden by touch (a plant per passed stop, drooping ones marked, a sheet, Practice starts the stop, a practised plant perks up), Teach the pet by touch (a wrong tap stays, the mistake, a wrong fix put out, the right fix, Next, the end and the plants grew), Pre-K pictures with 96 px plants and no Teach (' + notes.join('; ') + '); 48 px targets, no sideways scroll, 16 px text; no console errors, no network requests');
     }
+    if (seg('PET-TEACH')) {
+      // PET-TEACH (owner decision 2026-12-10): Teach the pet for reading, Spanish and Discover, by touch, at 1024x600 and 380x780. A 2nd
+      // grader with reading, Spanish and Discover stops passed: a tulip's sheet offers Teach; each subject's session stays in it; one
+      // wrong row per sheet (a right row shakes, nothing moves on), the fix choices hold exactly one right answer, a wrong fix is put
+      // out, the right one fixes the row and the pet says the reason (shown); Spanish rows are said in the Spanish voice (the pet's
+      // wrong one too) and have a speaker button; the end grows the plants. Off: math only and the old "none" line.
+      const bad = [], notes = [];
+      for (const [w, h] of [[1024, 600], [380, 780]]) {
+        const ta = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true });
+        const pg = ta.page;
+        const lay = () => pg.evaluate(() => {
+          const out = [], W = innerWidth;
+          if (document.documentElement.scrollWidth > W + 1) out.push('sideways scroll ' + document.documentElement.scrollWidth);
+          for (const e of document.querySelectorAll('#app button, .sheet button')) {
+            const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+            if (!r.width || cs.visibility == 'hidden') continue;
+            if (r.right > W + 1 || r.left < -1) out.push('off screen: ' + (e.id || e.className));
+            if ((r.width < 47.5 || r.height < 47.5) && !e.closest('.nav, .navbar, #nav')) out.push('small target ' + (e.id || e.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+          }
+          for (const e of document.querySelectorAll('#gt *')) {
+            if (e.closest('svg') || ![...e.childNodes].some(n => n.nodeType == 3 && n.textContent.trim())) continue;
+            const fs = parseFloat(getComputedStyle(e).fontSize);
+            if (fs < 16) out.push('text ' + fs + ' px: ' + e.textContent.trim().slice(0, 30));
+          }
+          return out;
+        });
+        try {
+          await pg.evaluate(async () => {
+            await partLoad('petage');
+            document.querySelectorAll('.ovl').forEach(e => e.remove());
+            S.grade = 2; S.voice = true; S.gdn = {};
+            Object.assign(S.maps.read, { rhyme2: 3, gram3: 2, vocab6: 2 }); Object.assign(S.maps.es, { es_ser1: 3, es_art2: 2, es_school3: 1 }); Object.assign(S.maps.disc, { sci_life2: 2, sci_earth2: 3 });
+            save();
+            window.__says = []; const s0 = say; window.say = (t, b, l, q, sl) => { window.__says.push([String(t), l || '']); return s0(t, b, l, q, sl); };
+          });
+          if (!(await pg.evaluate(() => PETTEACH_W1 === true))) bad.push(w + ': PETTEACH_W1 should be on (owner approved 2026-12-10)');
+          // a tulip's sheet offers Teach
+          await pg.evaluate(() => { care(); setTimeout(() => gdOpen('care'), 300); });
+          await pg.waitForSelector('#gd .gd-p[data-k="gram3"]', { timeout: 15000 });
+          await pg.click('.gd-p[data-k="gram3"]');
+          await pg.waitForSelector('.sheet #gdteach', { timeout: 5000 }).catch(() => bad.push(w + ': the tulip sheet has no Teach'));
+          await pg.keyboard.press('Escape');
+          for (const k of ['gram3', 'es_ser1', 'sci_earth2']) {
+            await pg.evaluate(k => { document.querySelectorAll('.ovl').forEach(e => e.remove()); window.__says = []; gtOpen('garden', k); }, k);
+            await pg.waitForSelector('#gtl .gt-l', { timeout: 20000 });
+            const st = await pg.evaluate(k => { const s = GTS.set; return { n: s.length, p: s.map(x => x.p), first: s[0] && s[0].k, want: gtStopsAll().find(x => x.k == k).p }; }, k);
+            if (st.n !== 3 || st.first !== k || st.p.some(x => x !== st.want)) bad.push(w + ' ' + k + ': the session ' + JSON.stringify(st));
+            for (let n = 0; n < 3; n++) {
+              await pg.waitForTimeout(n ? 300 : 1400);
+              const pr = await pg.evaluate(() => { const p = GTS.set[GTS.n]; return { i: p.i, ch: p.ch, right: p.right, why: p.why, es: p.p == 'es', rows: p.rows.map(r => ({ t: r.t, es: r.es || '', ok: r.ok })), fixed: p.rows[p.i].fixed.es || '' }; });
+              const dom = await pg.evaluate(() => ({ rows: document.querySelectorAll('#gtl .gt-l').length, say: document.querySelectorAll('#gtl .gt-say').length }));
+              if (dom.rows !== 3 || pr.rows.filter(r => !r.ok).length !== 1) bad.push(w + ' ' + k + ': not one wrong row in 3');
+              if (pr.ch.filter(v => v === pr.right).length !== 1) bad.push(w + ' ' + k + ': fix choices ' + JSON.stringify(pr.ch));
+              if (pr.es) {
+                if (dom.say !== pr.rows.filter(r => r.es).length) bad.push(w + ' ' + k + ': speaker buttons ' + dom.say);
+                const said = await pg.evaluate(() => window.__says.filter(x => x[1] == 'es').map(x => x[0]));
+                for (const r of pr.rows) if (r.es && !said.includes(r.es)) bad.push(w + ' ' + k + ': the row "' + r.es + '" was not said in Spanish');
+              }
+              if (n == 0) bad.push(...(await lay()).map(x => w + ' ' + k + ' spot: ' + x));
+              const wj = [0, 1, 2].find(j => j != pr.i);
+              await pg.click(`.gt-l[data-j="${wj}"]`);
+              await pg.waitForTimeout(200);
+              if (await pg.evaluate(() => GTS.ph) !== 'spot') bad.push(w + ' ' + k + ': a right row moved on');
+              await pg.click(`.gt-l[data-j="${pr.i}"]`);
+              await pg.waitForSelector('#gtfix [data-c]', { timeout: 5000 });
+              if (n == 0) bad.push(...(await lay()).map(x => w + ' ' + k + ' fix: ' + x));
+              const wc = pr.ch.findIndex(v => v !== pr.right), rc = pr.ch.indexOf(pr.right);
+              await pg.click(`#gtfix [data-c="${wc}"]`);
+              await pg.waitForTimeout(200);
+              if (!(await pg.evaluate(c => document.querySelector(`#gtfix [data-c="${c}"]`).disabled, wc)) || await pg.$('.gt-got')) bad.push(w + ' ' + k + ': a wrong fix was taken');
+              await pg.evaluate(() => { window.__says = []; });
+              await pg.click(`#gtfix [data-c="${rc}"]`);
+              await pg.waitForSelector('.gt-got #gtnext', { timeout: 5000 });
+              const got = await pg.evaluate(() => ({ t: document.querySelector('.gt-got').textContent, ok: document.querySelector(`.gt-l[data-j="${GTS.set[GTS.n].i}"]`).classList.contains('ok'), says: window.__says }));
+              if (!got.ok || !got.t.includes(pr.why)) bad.push(w + ' ' + k + ': the fix or its reason: ' + got.t.slice(0, 80));
+              if (!got.says.some(x => x[0] === pr.why)) bad.push(w + ' ' + k + ': the reason was not said');
+              if (pr.es && !got.says.some(x => x[0] === pr.fixed && x[1] == 'es')) bad.push(w + ' ' + k + ': the fixed row was not said in Spanish');
+              if (n == 0) bad.push(...(await lay()).map(x => w + ' ' + k + ' got: ' + x));
+              await pg.click('#gtnext');
+            }
+            await pg.waitForSelector('.gt-end #gtsee', { timeout: 5000 });
+            const end = await pg.evaluate(k => ({ t: (S.gdn.t || {})[k] || 0 }), k);
+            if (!end.t) bad.push(w + ' ' + k + ': the plant did not grow');
+            notes.push(w + ' ' + k + ' (' + st.want + ')');
+          }
+          // off: math only, the old line
+          const off = await pg.evaluate(() => { PETTEACH_W1 = false; const r = { x: gtStopsAll().some(x => x.p != 'math'), set: gtSet(4).some(y => y.x) }; PETTEACH_W1 = true; return r; });
+          if (off.x || off.set) bad.push(w + ': off is not math only ' + JSON.stringify(off));
+        } catch (e) { bad.push(w + ': ' + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of ta.errors) bad.push(e);
+        for (const u of ta.network) bad.push('network request: ' + u);
+        await ta.ctx.close();
+      }
+      if (bad.length) fail('PET-TEACH:\n  ' + [...new Set(bad)].slice(0, 25).join('\n  '));
+      else step('PET-TEACH: a tulip offers Teach; reading, Spanish and Discover sessions by touch, one subject each (' + notes.join(', ') + '): one wrong row of 3, a right row shakes, one right fix of the choices, a wrong fix put out, the reason shown and said, Spanish rows (the pet\'s wrong one too) said in the Spanish voice with a speaker button, the fixed row said, the plants grew; off: math only; 48 px targets, no sideways scroll, 16 px text; no console errors, no network requests');
+    }
 
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');

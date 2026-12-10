@@ -228,7 +228,7 @@ function gdCss() {
   if (document.getElementById('gd-css')) return;
   const s = document.createElement('style');
   s.id = 'gd-css';
-  s.textContent = GD_CSS;
+  s.textContent = GD_CSS + (PETTEACH_W1 ? GTX_CSS : ''); // PET-TEACH: the rows of the new subjects
   document.head.appendChild(s);
 }
 
@@ -285,7 +285,7 @@ function gdOpen(from) {
   if (perk.size) { SFX.chime(); setTimeout(() => $$('.gd-p.perk').forEach(b => b.classList.remove('perk')), 1200); }
 }
 function gdSheet(x) {
-  const young = gdYoung(), w = PATHS[x.p].worlds[x.wi], teach = !young && x.p == 'math' && gdTeachOk() && gtStops().some(s => s.k == x.k);
+  const young = gdYoung(), w = PATHS[x.p].worlds[x.wi], teach = !young && gdTeachOk() && gtStopsAll().some(s => s.k == x.k); // PET-TEACH: a tulip, poppy or star flower too
   SFX.click();
   const sh = UI.sheet(`<div class="gd-sh">${gdInline(x)}<h2>${esc(x.t)}</h2>${young ? '' : `<p>${esc(w ? w.n : '')}</p>`}${UI.stars(Math.min(3, x.st), 3, 30)}` +
     (x.dr && !young ? `<p class="gd-note">${gdDrop()}<span>${esc(GDW.thirstyLine)}</span></p>` : '') +
@@ -388,9 +388,17 @@ function gtStops() {
   const ok = ps.filter(x => { const n = NODES.math[x.i]; if (gtFam(n.sk, n.lv)) return true; for (let s = 1; s <= 8; s++) { try { if (gtFact(genQ(n.sk, n.lv, s))) return true; } catch (e) { return false; } } return false; });
   return ok.sort((a, b) => b.stage - a.stage || b.i - a.i).slice(0, GDN.TOP);
 }
-const gdTeachOk = () => GARDEN_W1 && !gdYoung() && gtStops().length > 0;
-// the session's problems (deterministic from the day and the sessions so far); k: a stop to start with
+const gdTeachOk = () => GARDEN_W1 && !gdYoung() && gtStopsAll().length > 0; // PET-TEACH: any subject's stops
+// the session's problems (deterministic from the day and the sessions so far); k: a stop to start with. PET-TEACH: one subject a
+// session: k's, else that of the stop seed % (every teachable stop) picks, as the math session picks its first stop
 function gtSet(seed, k) {
+  if (PETTEACH_W1 && !gdYoung()) {
+    const all = gtStopsAll(), x = k ? all.find(y => y.k == k) : all[seed % (all.length || 1)];
+    if (x && x.p != 'math') return gtSetX(x.p, seed, k);
+  }
+  return gtSetMath(seed, k);
+}
+function gtSetMath(seed, k) {
   const st = gtStops();
   if (!st.length) return [];
   if (k) { const j = st.findIndex(x => x.k == k); if (j > 0) st.unshift(st.splice(j, 1)[0]); }
@@ -411,13 +419,246 @@ function gtSet(seed, k) {
   return out;
 }
 
+/* ---- PET-TEACH: Teach the pet for reading, Spanish and Discover (owner decision 2026-12-10: built as drafted in the helper's
+   words/pet-teach.md; the 3 new lines behind PETTEACH_W1, on: owner approved 2026-12-10). With it off, Teach is math only, as before.
+   Every one is a "did these" sheet: three items of one stop the child has passed, as the pet answered them. Two rows are right; one
+   has a typical mistake the app already knows and has an approved reason for: the hint engine's mistake (hmPredict, part hints) with a
+   reviewed line (HINTW) for reading and Spanish, a wrong choice of the bank with the item's why line (DWHY, part discwhy) for Discover.
+   The child taps the wrong row and picks the right answer from 3 (2 for a Spanish word whose only mark is the ~ of ñ). A session stays
+   in one subject: from a plant, that plant's subject and stop first; from Pet Care or the garden, the subject of the stop the math
+   session would start from (seed % stops, over every teachable stop of every subject).
+   Row makers (GTX: stop -> [row kind, the mistake codes it may use]):
+     rhyme   "{word} rhymes with {pet's word}." (new, PTW.rhyme) and the word's picture
+     pic     the picture and the pet's word (only items drawn as a picture, never an emoji)
+     slot    the stop's sentence with the pet's word in the blank (plurals, homophones; Discover too)
+     esart   the pet's los / las phrase, "the cats" under it, the picture; said in the Spanish voice
+     esser   the pet's sentence, its English under it; said in the Spanish voice
+     esword the picture, the English word, the pet's spelling; the third choice is a made spelling with the mark on another vowel
+             (gtMade: never a real word, so it is never right; the right spelling is said, a misspelling is not)
+   The pet's Spanish mistake is one per item (gtEsWrong), so every Spanish row it can show is recorded (tools/es-audio.js collects
+   gtEsLines(); the clips are in the petage part, src/data/d-esx-petage.js). tools/test.js "PET-TEACH" checks every stop. */
+var PETTEACH_W1 = true; // owner approved 2026-12-10 ("build Teach the pet for reading, Spanish and Discover exactly as drafted")
+const PTW = {
+  none: p => `Pass more stops, then teach ${p}.`,
+  rhyme: (w, v) => `${w} rhymes with ${v}.`,
+  hear: 'Hear it',
+};
+const GTX = {
+  rhyme2: ['rhyme', ['rfirst']], pic3: ['pic', ['silent']], pic4: ['pic', ['team']], gram3: ['slot', ['plS', 'ply', 'ples', 'pl2', 'plone']], vocab6: ['slot', ['homo']],
+  es_art2: ['esart', ['esgen', 'esnum']], es_ser1: ['esser', ['esper']], es_ser2: ['esser', ['esper']], es_house3: ['esword', ['tilde']], es_school3: ['esword', ['tilde']],
+  sci_plant1: ['disc'], sci_wx1: ['disc'], sci_life2: ['disc'], sci_earth2: ['disc'], geo_world2: ['disc'],
+};
+const gtDec = s => String(s).replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+// the question's sentence with v in its blank (the first .bq or .sent that holds the slot), or null
+function gtSent(q, v) {
+  const m = /<div class="(?:bq|sent)">((?:(?!<\/div>)[\s\S])*?<span class="slot" id="slot"><\/span>(?:(?!<\/div>)[\s\S])*)<\/div>/.exec(String(q.html || ''));
+  if (!m) return null;
+  const [a, b] = m[1].split('<span class="slot" id="slot"></span>'), A = gtDec(a).replace(/^\s+/, '');
+  const w = A ? String(v) : String(v).charAt(0).toUpperCase() + String(v).slice(1), art = /\b(an?) $/i.exec(A);
+  if (art && (art[1].length == 2) != /^[aeiou]/i.test(w)) return null; // "a amphibian": not a row (a sentence the child could not trust)
+  return (A + w + gtDec(b)).replace(/\s+/g, ' ').trim();
+}
+// the question's picture when it is a drawing (never an emoji)
+const gtPic = q => { const m = /<div class="emo">(?:<span>)?(<svg[\s\S]*?<\/svg>)/.exec(String(q.html || '')); return m ? m[1] : ''; };
+// a made spelling: the mark moved to another vowel (the nearest after it, else before); null when the word has no mark or the made
+// spelling is a real word (gtRealEs)
+const GT_ACC = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú' };
+function gtMade(w) {
+  const c = [...String(w)], at = c.findIndex(x => /[áéíóú]/.test(x));
+  if (at < 0) return null;
+  c[at] = c[at].normalize('NFD')[0];
+  let j = -1;
+  for (let d = 1; d < c.length && j < 0; d++) { if (GT_ACC[c[at + d]]) j = at + d; else if (GT_ACC[c[at - d]]) j = at - d; }
+  if (j < 0) return null;
+  c[j] = GT_ACC[c[j]];
+  const m = c.join('');
+  return gtRealEs().has(m.toLowerCase()) ? null : m;
+}
+// every Spanish word of the app's banks, and some common words with a mark (a made spelling is never one of them)
+const GT_REAL_X = 'bañó está esté papá mamá sofá café jardín lápiz lápices cámara número música página teléfono árbol avión camión ratón limón jamón corazón canción lección también aquí allí así más sí tú él mí qué cómo dónde cuándo quién día tía río frío pájaro sábado miércoles último fácil difícil útil rápido médico plátano crayón crayones lámpara lámparas sillón balón botón melón japonés inglés francés océano párrafo pétalo química técnico tráfico frió rió envió crió guió lió pió trió'.split(' ');
+let GT_REAL = null;
+function gtRealEs() {
+  if (GT_REAL) return GT_REAL;
+  const s = new Set(GT_REAL_X), add = t => { for (const w of String(t).toLowerCase().match(/[a-zñáéíóúü]+/g) || []) s.add(w); };
+  try { for (const u of ES_UNITS) for (const it of u.items) { add(it[0]); add(it[4] && /[áéíóúñ]/.test(it[4]) ? it[4] : ''); } } catch (e) {}
+  try { add(JSON.stringify(ES_GRAM)); } catch (e) {}
+  try { add(JSON.stringify(ES_STORY)); } catch (e) {}
+  return (GT_REAL = s);
+}
+const gtSeedShuffle = (a, s) => { const r = mulberry32(s >>> 0); return a.map(v => [r(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]); };
+const gtNoun = q => { const right = String(q.label || '').replace(/ \(plural\)$/, ''); const i = ES_GRAM.nouns.findIndex(n => `${gPlArt(n[3])} ${n[4]}` == right); return i < 0 ? null : [ES_GRAM.nouns[i], i]; };
+const gtSer = (q, lv) => { const L = ES_GRAM.ser[lv] || [], i = L.findIndex(it => `${it[0]} ___ ${it[2]}` == q.label); return i < 0 ? null : [L[i], i]; };
+// the pet's one Spanish mistake for an item and the fix choices: [right, wrong, third]
+function gtEsWrong(kind, q, lv) {
+  if (kind == 'esart') {
+    const g = gtNoun(q);
+    if (!g) return null;
+    const [n, i] = g, art = gPlArt(n[3]), right = `${art} ${n[4]}`, gen = `${art == 'los' ? 'las' : 'los'} ${n[4]}`, num = `${art} ${n[0]}`;
+    if (num == right) return null;
+    return i % 2 ? [right, num, gen] : [right, gen, num];
+  }
+  if (kind == 'esser') {
+    const g = gtSer(q, lv);
+    if (!g) return null;
+    const [it, i] = g, F = ES_FORMS[lv], a = F[it[1]], o = Object.values(F).filter(x => x != a);
+    return [a, o[i % o.length], o[(i + 1) % o.length]];
+  }
+  if (kind == 'esword') {
+    const w = String(q.word || ''), bare = hmNoAcc(w);
+    if (!w || bare === w) return null;
+    const m = gtMade(w);
+    return m ? [w, bare, m] : [w, bare];
+  }
+  return null;
+}
+const gtEsRow = (kind, q, lv, v) => {
+  if (kind == 'esart') { const g = gtNoun(q); return g && { t: v, sub: 'the ' + enPlural(g[0][1]), pic: gtPic(q), es: v }; }
+  if (kind == 'esser') { const g = gtSer(q, lv); return g && { t: `${g[0][0]} ${v} ${g[0][2]}.`, sub: g[0][3], es: `${g[0][0]} ${v} ${g[0][2]}.` }; }
+  const u = ES_UNITS.find(x => 'es_' + x.id == q.sk), it = u && u.items.find(x => x[0] == q.word);
+  return it && { t: v, sub: it[1], pic: gtPic(q), es: v === q.word ? v : '' }; // a misspelling is shown, not said
+};
+// one row of a stop's question with the answer v; null when the question cannot be a row of this kind
+function gtRow(kind, q, v) {
+  if (!q) return null;
+  if (kind == 'disc') {
+    if (q.kind != 'choice' || /pics/.test(q.cls || '') || typeof q.after != 'string' || !q.after) return null;
+    if (/class="bpic(?! bem)/.test(String(q.html || ''))) return null; // a map, grid or diagram the question may need: not a row
+    const t = gtSent(q, v);
+    return t && { t, en: t };
+  }
+  if (kind == 'esart' || kind == 'esser' || kind == 'esword') {
+    if (kind == 'esword' ? !(q.lang == 'es' && q.word && q.kind != 'choice') : q.kind != 'choice' || (kind == 'esart' && !/ \(plural\)$/.test(q.label))) return null;
+    return gtEsRow(kind, q, q.lv, v);
+  }
+  if (q.kind != 'choice') return null;
+  if (kind == 'rhyme') { const m = /^rhyme: (\w+)$/.exec(q.label || ''); if (!m) return null; const t = PTW.rhyme(m[1], v); return { t, pic: gtPic(q), en: t }; }
+  if (kind == 'pic') { const pic = gtPic(q); return pic && /^read “/.test(q.label || '') ? { t: String(v), pic } : null; }
+  const t = gtSent(q, v);
+  return t && { t, en: t };
+}
+// a stop's sheet by seed: {mode: 'sheet', x: 1, p, k, rows: [{t, sub, pic, es, en, ok, fixed}], i, right, wrong, code, ch, why, fact}
+function gtProblemX(sk, lv, s) {
+  const k = sk + lv, X = GTX[k];
+  if (!X || !SK[sk]) return null;
+  const [kind, codes] = X, q = genQ(sk, lv, s);
+  if (!gtRow(kind, q, q.ans)) return null;
+  let wrong, ch, code = '', why = '';
+  if (kind == 'disc') {
+    const wr = (q.choices || []).map(c => String(c.v)).filter(v => v !== String(q.ans));
+    if (!wr.length) return null;
+    wrong = wr[s % wr.length];
+    ch = [String(q.ans), wrong].concat(wr.length > 1 ? [wr[(s + 1) % wr.length]] : []);
+    why = q.after;
+  } else {
+    if (typeof hmPredict != 'function' || typeof HINTW == 'undefined') return null;
+    let pr;
+    if (kind == 'esart' || kind == 'esser' || kind == 'esword') {
+      const w = gtEsWrong(kind, q, lv);
+      if (!w) return null;
+      ch = w; wrong = w[1];
+      const q2 = kind == 'esword' ? q : Object.assign({}, q, { choices: w.map(v => ({ v, l: v })) });
+      pr = hmPredict(q2).filter(x => x.v === wrong && codes.includes(x.c));
+    } else {
+      const all = hmPredict(q), ok = all.filter(x => codes.includes(x.c) && HINTW[x.c] && (q.choices || []).some(c => String(c.v) === x.v));
+      if (!ok.length) return null;
+      wrong = ok[s % ok.length].v;
+      const rest = (q.choices || []).map(c => String(c.v)).filter(v => v !== wrong && v !== String(q.ans));
+      rest.sort((a, b) => (all.some(x => x.v === b) ? 1 : 0) - (all.some(x => x.v === a) ? 1 : 0));
+      ch = [String(q.ans), wrong].concat(rest.slice(0, 1));
+      pr = ok.filter(x => x.v === wrong);
+    }
+    const m = pr.find(x => HINTW[x.c]);
+    if (!m) return null;
+    code = m.c;
+    why = hmFill(HINTW[m.c], Object.assign({ v: wrong }, m.s)) || '';
+    if (!why) return null;
+  }
+  const bad = gtRow(kind, q, wrong), fixed = gtRow(kind, q, q.ans);
+  if (!bad || !fixed || bad.t === fixed.t) return null;
+  const rows = [];
+  for (let j = 1; j < 80 && rows.length < 2; j++) {
+    const q2 = genQ(sk, lv, (s + j * 7919) >>> 0), r = q2.label !== q.label && String(q2.ans) !== String(q.ans) && gtRow(kind, q2, q2.ans);
+    if (r && r.t !== bad.t && r.t !== fixed.t && !rows.some(x => x.t === r.t || x.label === q2.label)) rows.push(Object.assign(r, { ok: true, label: q2.label }));
+  }
+  if (rows.length < 2) return null;
+  const at = s % 3;
+  rows.splice(at, 0, Object.assign(bad, { ok: false, label: q.label, fixed }));
+  for (const r of rows) r.line = r.t + (r.sub ? ', ' + r.sub : '');
+  return { mode: 'sheet', x: 1, p: kind == 'disc' ? 'disc' : /^es/.test(kind) ? 'es' : 'read', k, sk, lv, rows, i: at, right: String(q.ans), wrong, code,
+    ch: gtSeedShuffle(ch, s ^ 0x51ed), why, fact: k + ' ' + q.label };
+}
+// every Spanish row the pet can show (tools/es-audio.js records them; tools/test.js checks each one has its clip)
+function gtEsLines() {
+  const o = new Set();
+  for (const n of ES_GRAM.nouns) { const art = gPlArt(n[3]); o.add(`${art} ${n[4]}`); if (n[0] != n[4]) { const i = ES_GRAM.nouns.indexOf(n); o.add(i % 2 ? `${art} ${n[0]}` : `${art == 'los' ? 'las' : 'los'} ${n[4]}`); } }
+  for (const lv of [1, 2]) ES_GRAM.ser[lv].forEach((it, i) => { const F = ES_FORMS[lv], a = F[it[1]], f = Object.values(F).filter(x => x != a); o.add(`${it[0]} ${a} ${it[2]}.`); o.add(`${it[0]} ${f[i % f.length]} ${it[2]}.`); });
+  for (const k of ['es_house3', 'es_school3']) { const u = ES_UNITS.find(x => 'es_' + x.id == k.slice(0, -1)); if (u) for (const it of u.items) if (/^[a-zñáéíóúü]{1,12}$/.test(it[0])) o.add(it[0]); } // the words the stop asks for (esSpellable, 34-gen-es.js)
+  return [...o];
+}
+// the stops of a subject a session may use: passed, in GTX; the most grown first
+function gtStopsOf(p) {
+  if (gdYoung() || !PETTEACH_W1 || p == 'math') return p == 'math' ? gtStops() : [];
+  return gdPlants().filter(x => x.p == p && GTX[x.k]).sort((a, b) => b.stage - a.stage || b.i - a.i).slice(0, GDN.TOP);
+}
+function gtStopsAll() {
+  const a = gtStops();
+  if (!PETTEACH_W1 || gdYoung()) return a;
+  return a.concat(gtStopsOf('read'), gtStopsOf('es'), gtStopsOf('disc')).sort((x, y) => y.stage - x.stage || y.i - x.i);
+}
+// one subject's session (as the math one: the stop k first, else from seed % stops)
+function gtSetX(p, seed, k) {
+  const st = gtStopsOf(p);
+  if (!st.length) return [];
+  if (k) { const j = st.findIndex(x => x.k == k); if (j > 0) st.unshift(st.splice(j, 1)[0]); }
+  const out = [], off = k ? 0 : seed % st.length;
+  for (let r = 0; r < st.length * 3 && out.length < GDN.N; r++) {
+    const x = st[(off + r) % st.length], n = NODES[p][x.i];
+    for (let t = 0; t < GDN.SEEDS; t++) {
+      let pr = null;
+      try { pr = gtProblemX(n.sk, n.lv, (seed * 977 + r * 131 + t * 7) >>> 0); } catch (e) { pr = null; }
+      if (!pr || out.some(y => y.fact == pr.fact || y.rows && y.rows.some(z => pr.rows.some(w => w.t === z.t)))) continue;
+      out.push(pr);
+      break;
+    }
+  }
+  return out;
+}
+// the parts a session needs: the hints, and for Discover and the Discovery Garden or drafted Spanish stops their parts
+function gtParts() {
+  const o = ['hints'];
+  if (!PETTEACH_W1) return o;
+  const has = p => !!(S.maps && S.maps[p] && Object.values(S.maps[p]).some(v => v > 0));
+  if (has('disc')) o.push('discwhy');
+  if (typeof D15P != 'undefined' && (has('disc') || typeof DEEP15_ON != 'undefined' && DEEP15_ON && !D15F && has('es'))) o.push(...D15P.filter(x => !o.includes(x)));
+  return o;
+}
+const GTX_CSS = `
+.gt-lw{display:flex;align-items:stretch;gap:var(--s-2)}
+.gt-lw .gt-l{flex:1 1 auto;min-width:0}
+.gt-say{flex:none;display:inline-flex;align-items:center;justify-content:center;width:56px;min-height:56px;padding:0;border:0;border-radius:var(--r-btn);background:var(--brand-tint);color:var(--brand-shade);cursor:pointer}
+.gt-say:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.gt-say:active{transform:scale(.94)}
+.gt-c{display:flex;align-items:center;gap:var(--s-3);min-width:0}
+.gt-pic{flex:none;display:inline-flex;width:56px;height:56px}
+.gt-pic svg{width:56px;height:56px;font-size:var(--fs-6)}
+.gt-tx{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.gt-sub{font-size:var(--fs-2);color:var(--ink-2)}
+@media (max-width:420px){.gt-pic,.gt-pic svg{width:44px;height:44px}.gt-say{width:48px;min-height:48px}}
+`;
+const gtRowHTML = r => `<span class="gt-c">${r.pic ? `<span class="gt-pic" aria-hidden="true">${r.pic}</span>` : ''}<span class="gt-tx"><span class="gt-t">${esc(r.t)}</span>${r.sub ? `<span class="gt-sub">${esc(r.sub)}</span>` : ''}</span></span>`;
+const gtSayBtn = r => (r.es ? `<button class="gt-say" data-es="${esc(r.es)}" aria-label="${esc(PTW.hear + ', ' + r.es)}">${ico('speak', 26)}</button>` : '');
+
 /* ---- Teach the pet: the screen ---- */
 let GTS = null;
 // the pet's hop on a right fix and at the end: not with reduced motion or Calm mode (the face and the words still show it)
 const gdJump = el => { if (document.documentElement.classList.contains('calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; anim(el, 'jump'); };
 function gtOpen(from, k) {
   if (!GARDEN_W1 || gdYoung()) return gdOpen(from == 'garden' ? null : from);
-  partThen('hints', () => {
+  const at = $('#app') && $('#app').firstElementChild, parts = gtParts(); // PET-TEACH: and the parts of the other subjects
+  partsLoad(parts).then(bad => {
+    if (at && !at.isConnected) return;
+    if (bad) return dataMissing([bad]);
+    if (typeof d15Want == 'function' && (d15Want('disc') || d15Want('es')) && deep15Apply()) D15F = 1; // the Discovery Garden stops
     gdCss();
     const o = gdGet(), set = gtSet(mastDay() * 31 + o.n * 7 + 1, k);
     GTS = { from: from || 'care', set, n: 0, ph: 'spot', taught: [] };
@@ -430,14 +671,28 @@ function gtDraw() {
   if (!pr) return gtEnd(top);
   const say1 = pr.mode == 'steps' ? GDW.spotSteps(pn) : GDW.spotSheet(pn);
   const lines = pr.mode == 'steps' ? pr.lines.map((t, j) => [t, j]) : pr.rows.map((r, j) => [r.line, j]);
+  const row = ([t, j]) => (pr.x ? `<div class="gt-lw"><button class="gt-l" data-j="${j}">${gtRowHTML(pr.rows[j])}<span class="gt-mk"></span></button>${gtSayBtn(pr.rows[j])}</div>` // PET-TEACH
+    : `<button class="gt-l" data-j="${j}"><b aria-hidden="true">${j + 1}</b><span>${esc(t)}</span><span class="gt-mk"></span></button>`);
   view(top + `<div class="scroll gt" id="gt"><div class="gt-top"><div class="gd-pet" id="pet">${petRigHTML(S.stars, 'idle')}</div>${UI.speech(say1)}</div>
   <div class="gt-card"><p class="gt-n">${esc(GDW.of(g.n + 1, g.set.length))}</p>${pr.mode == 'steps' ? `<p class="gt-prob">${esc(pr.prob)}</p>` : ''}
-  <div class="gt-lines" id="gtl">${lines.map(([t, j]) => `<button class="gt-l" data-j="${j}"><b aria-hidden="true">${j + 1}</b><span>${esc(t)}</span><span class="gt-mk"></span></button>`).join('')}</div>
+  <div class="gt-lines" id="gtl">${lines.map(row).join('')}</div>
   <div id="gtfix"></div></div></div>`);
   NAV.bar('pet');
   $('#back').onclick = () => (g.from == 'garden' ? gdOpen() : gdBack(g.from));
   nrSay(say1, '#gt', 400);
   $$('#gtl .gt-l').forEach(b => b.onclick = () => gtSpot(+b.dataset.j, b));
+  if (pr.x) gtXSay(g, pr);
+}
+// PET-TEACH: the rows said after the pet's ask: Spanish always, in the Spanish voice (owner decision 2026-12-10: the pet's wrong
+// Spanish too); English for a child who has questions read out (nrOn). A row's speaker button says it again.
+function gtXSay(g, pr) {
+  $$('#gtl .gt-say').forEach(b => b.onclick = () => say(b.dataset.es, b, 'es'));
+  const n = g.n, es = pr.p == 'es';
+  if (!es && !nrOn()) return;
+  setTimeout(() => {
+    if (GTS !== g || g.n !== n || g.ph != 'spot' || !$('#gtl')) return;
+    for (const r of pr.rows) if (es ? r.es : r.en) say(es ? r.es : r.en, null, es ? 'es' : null, 1);
+  }, 600);
 }
 function gtSpot(j, b) {
   const g = GTS, pr = g.set[g.n];
@@ -450,6 +705,7 @@ function gtSpot(j, b) {
   bad.classList.add('bad');
   bad.querySelector('.gt-mk').innerHTML = ico('close', 26);
   bad.setAttribute('aria-label', (pr.mode == 'steps' ? pr.lines[pr.i] : pr.rows[pr.i].line) + ', ' + GDW.fix);
+  if (pr.x) hush(); // PET-TEACH: the rows stop being read
   $('#pet').innerHTML = petRigHTML(S.stars, 'oops');
   $('#gtfix').innerHTML = `<div class="gt-fix"><h2>${esc(GDW.fix)}</h2><div class="gt-ch">${pr.ch.map((v, c) => UI.btn(v, { id: 'gtc' + c, attrs: `data-c="${c}"` })).join('')}</div></div>`;
   nrSay(GDW.fix, '#gtfix', 300);
@@ -466,7 +722,12 @@ function gtFixTap(v, b) {
   const el = $(`#gtl .gt-l[data-j="${pr.i}"]`);
   el.classList.remove('bad');
   el.classList.add('ok');
-  el.querySelector('span:not(.gt-mk)').textContent = pr.mode == 'steps' ? pr.ok[pr.i] : gtShowRow(pr);
+  if (pr.x) { // PET-TEACH: the fixed row (and its speaker when it is Spanish that is said)
+    const f = pr.rows[pr.i].fixed, old = el.parentNode.querySelector('.gt-say');
+    el.querySelector('.gt-c').outerHTML = gtRowHTML(f);
+    if (old) old.replaceWith(document.createRange().createContextualFragment(gtSayBtn(f)));
+    else if (f.es) el.insertAdjacentHTML('afterend', gtSayBtn(f));
+  } else el.querySelector('span:not(.gt-mk)').textContent = pr.mode == 'steps' ? pr.ok[pr.i] : gtShowRow(pr);
   el.querySelector('.gt-mk').innerHTML = ico('check', 26);
   if (pr.mode == 'steps') pr.ok.forEach((t, j) => { // the lines after it are worked again from the fixed step (the answer changes too)
     const e = $(`#gtl .gt-l[data-j="${j}"]`);
@@ -483,7 +744,12 @@ function gtFixTap(v, b) {
   if (!g.taught.includes(pr.k)) g.taught.push(pr.k);
   const line = GDW.got(pn) + (pr.why ? ' ' + pr.why : '');
   $('#gtfix').innerHTML = `<div class="gt-got" role="status"><span>${esc(line)}</span>${UI.btn(GDW.next, { kind: 'primary', icon: 'arrow-right', id: 'gtnext', kid: 1 })}</div>`;
-  if (S.voice || gradeOf() <= 1) say(line);
+  if (pr.x) { // PET-TEACH: the fixed Spanish row in the Spanish voice; the reason on its own, so a recorded why line plays its clip
+    const f = pr.rows[pr.i].fixed;
+    $$('#gtl .gt-say').forEach(b => b.onclick = () => say(b.dataset.es, b, 'es'));
+    if (f.es) say(f.es, null, 'es');
+    if (S.voice || gradeOf() <= 1) { say(GDW.got(pn), null, null, f.es ? 1 : 0); if (pr.why) say(pr.why, null, null, 1); }
+  } else if (S.voice || gradeOf() <= 1) say(line);
   $('#gtnext').onclick = () => { g.n++; g.ph = 'spot'; gtDraw(); };
   $('#gtnext').focus();
 }
@@ -491,7 +757,7 @@ const gtShowRow = pr => pr.rows[pr.i].fixed;
 function gtEnd(top) {
   const g = GTS, pn = petN(), o = gdGet();
   if (!g.set.length) {
-    view(top + `<div class="scroll gt" id="gt"><div class="gt-end"><div class="gd-pet" id="pet">${petRigHTML(S.stars, 'idle')}</div><p>${esc(GDW.none(pn))}</p>${UI.btn(GDW.see, { kind: 'primary', id: 'gtsee' })}</div></div>`);
+    view(top + `<div class="scroll gt" id="gt"><div class="gt-end"><div class="gd-pet" id="pet">${petRigHTML(S.stars, 'idle')}</div><p>${esc(PETTEACH_W1 ? PTW.none(pn) : GDW.none(pn))}</p>${UI.btn(GDW.see, { kind: 'primary', id: 'gtsee' })}</div></div>`);
   } else {
     if (!g.saved) { g.saved = 1; for (const k of g.taught) o.t[k] = Math.min(99, (o.t[k] || 0) + 1); o.n++; save(); }
     const ps = gdPlants().filter(x => g.taught.includes(x.k));
