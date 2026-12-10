@@ -382,7 +382,9 @@ function mglOn(D) {
 }
 // the lessons the engine can run now (teach and teach12; the grade 3 up ones also teach35); once this part's stops are in
 function mglReg() {
-  if (!MGL_W1 || typeof MGF == 'undefined' || !MGF || typeof LESSONS == 'undefined' || typeof lsEnable != 'function') return 0;
+  // (called from the lesson parts too, which may run before this part's own lines or 58m-mgap.js's MGF are declared: a check of a
+  // let/const not yet declared throws, so the whole check is guarded)
+  try { if (!MGL_W1 || !MGF || !MGL_L.length || typeof LESSONS == 'undefined' || typeof lsEnable != 'function') return 0; } catch (e) { return 0; }
   Object.assign(K2MM, MGL_MODELS);
   for (const c in MGL_BUGS) if (!BUGS[c]) BUGS[c] = MGL_BUGS[c];
   if (typeof LSREP != 'undefined') for (const c in MGL_NOTE) if (!LSREP.NOTE[c]) LSREP.NOTE[c] = MGL_NOTE[c];
@@ -396,7 +398,7 @@ function mglReg() {
 /* once per save (S.mglK): a lesson stop now waits in front of each of these stops; every one the child could already play because of
    their own progress (the stop before it passed, the first stop after a skipped world, or a later stop of its world passed) and has not
    passed is kept open (S.lsOpen), as migrations 6 to 10 did for the lessons before. Under PLAY.mig (nothing locked by the Play app's free
-   sample), as a migration. Idempotent; never throws; removes nothing. true when the save was changed */
+   sample), as a migration. Idempotent; never throws; removes nothing. true when S was changed (saved with the app's next save) */
 function mglKeep() {
   if (!MGL_W1 || typeof S == 'undefined' || !S || S.mglK) return false;
   const ids = new Set(MGL_IDS), o = S.lsOpen && typeof S.lsOpen == 'object' && !Array.isArray(S.lsOpen) ? S.lsOpen : {}, P = typeof PLAY != 'undefined' ? PLAY : null;
@@ -406,8 +408,7 @@ function mglKeep() {
       if (ids.has(nid(n)) && !passed('math', i) && unlocked('math', i) && (a && (passed('math', i - 1) || a.wi !== n.wi && worldSkipped('math', a.wi)) || stopBehind('math', i))) o[nid(n)] = 1; } catch (e) {} });
   } finally { if (P) P.mig--; }
   if (Object.keys(o).length) S.lsOpen = o;
-  S.mglK = 1;
-  try { save(); } catch (e) {}
+  S.mglK = 1; // not saved here: the next save keeps it; a session that ends first runs this again on the same progress (the same stops)
   return true;
 }
 // called by mgApply once the practice stops are in
