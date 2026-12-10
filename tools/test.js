@@ -11211,7 +11211,7 @@ run('Spanish framework P2-30',()=>{
     ES_UNITS.pop();delete SPN.tst;delete SK.es_tst;
     return{n,checked};
   };
-  const r=eval(js+K2OLD+';('+body.toString()+')()');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+K2OLD+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
   return{problems:errs.concat([]).length?uniq(errs):[],note:r.n+' generated questions, '+r.checked+' stop checks'};
 });
 
@@ -11768,7 +11768,7 @@ run('Spanish La Casa P2-31',()=>{
     load(null);
     return{n,checked};
   };
-  const r=eval(js+K2OLD+';('+body.toString()+')('+JSON.stringify(GEN)+','+JSON.stringify(COUNT)+')');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+K2OLD+';('+body.toString()+')('+JSON.stringify(GEN)+','+JSON.stringify(COUNT)+')'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
   return{problems:uniq(errs),note:r.n+' generated questions, '+r.checked+' stop checks'};
 });
 
@@ -11913,7 +11913,7 @@ run('Spanish El Tiempo P2-32',()=>{
     PATHS.es.worlds=CUR;buildNodes('es');
     return{checked};
   };
-  const r=eval(js+';('+body.toString()+')()');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
   return{problems:errs.length?uniq(errs):[],note:'5 units x 2 levels x 3000 questions, '+r.checked+' stop checks'};
 });
 
@@ -13841,7 +13841,7 @@ run('Spanish Las Frases P2-34',()=>{
       if(!ids.includes('boss_e_frases'))bad('no boss stop');
       if(WR.es[fi][1]-WR.es[fi][0]!==11||NODES.es[WR.es[fi][1]].sk!=='boss')bad('11 stops and the boss');}
     // the learn screen only opens for vocabulary units (the new skills start with the question screen)
-    if(!/SPN\[n\.sk\.slice\(3\)\]/.test(open.toString()))bad('open() must test SPN before learn()');
+    if(!/SPN\[n\.sk\.slice\(3\)\]/.test((typeof ESV!='undefined'&&ESV.open0||open).toString()) /* owner decision 2026-12-10: Spanish vowels (ESVOW): Las Vocales wraps open() for its cards; the app's own open() is ESV.open0 */)bad('open() must test SPN before learn()');
     // save safety: the path ends at e_frases while it runs (a later world, P2-35, adds its own check); with or without the world every older stop keeps its stars and openness
     const store={};
     global.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
@@ -14940,7 +14940,7 @@ run('Spanish review fixes R-01s',()=>{
       const it={sk,lv,seed,label:q0.label.replace(/^(el|la|los|las) /,''),box:0,due:0,n:1},q=revQ(it);
       if(q.ans!==q0.ans||it.label!==q0.label||q.rvk!==revKey(it))bad('review item '+sk+' '+lv+' saved before R-01s: '+JSON.stringify([q.ans,q0.ans,it.label]))}
     return info};
-  const r=eval(js+K2OLD+';('+body.toString()+')()');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+K2OLD+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
   return{problems:uniq(errs),note:r.q+' questions scanned across every Spanish skill and level'};
 });
 
@@ -15028,7 +15028,7 @@ run('Spanish speaking S-SPK',()=>{
       // 1. once per Spanish stop round, after the 3rd question; every stop of the Spanish path, story rounds too; "I said it!" and
       //    "Skip for now" both go on to the next question with the round unchanged
       SPK.mic='yes';SPK.deny=0;SPK.note=0;let rounds=0;
-      NODES.es.forEach((n,i)=>{if(n.sk=='boss')return;
+      NODES.es.forEach((n,i)=>{if(n.sk=='boss'||n.sk=='esvow'/* owner decision 2026-12-10: Spanish vowels (ESVOW): Las Vocales has no Say it! step (its Spanish is a vowel sound and its keyword) */)return;
         for(const rep of [0,1]){opened=[];G=newG({path:'es',node:i,sk:n.sk,lv:n.lv,n:10});const rdq=SK[n.sk].round&&SK[n.sk].round(n.lv);if(rdq){G.pool=rdq;G.n=rdq.length}
           next();let at=-1;
           for(let k=0;k<G.n;k++){const was=opened.length;G.done++;G.score++;
@@ -27909,7 +27909,7 @@ run('DEEP-15: deeper Discover and Spanish, the gate, well-formed answerable item
     r.g0=g0;
     return r;
   };
-  const a=eval(js+';('+body.toString()+')()'),b=eval(js+';('+body.toString()+')()');
+  const a=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+';('+body.toString()+')()'),b=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old stops are checked with Las Vocales off (its stop follows the grade: the check ESVOW tests it) */
   for(const m of a.bad)bad(m);
   if(a.det!==b.det)bad('the new questions differ between two runs');
   note.n=a.n;note.long=a.long;note.words=a.words;note.rep=a.rep;
@@ -28717,8 +28717,8 @@ run('OWNER-1127: the owner\'s free-sample decisions of 2026-11-27 (PIN, Unlock c
 // K math: about 1 fact in 10 with a 0, counters on every K number item, miss 1 makes 10, eo 1 shows pairs. Discover: no g1 row for
 // Pre-K or K, 3 choices and rounds of 5 for Pre-K.
 run('young children RELA-YOUNG: the Spanish path per grade, saves, K math shares and pictures, Discover rows and choices',()=>{
-  const keepLS=global.localStorage;global.localStorage={getItem:()=>null,setItem:()=>{}};
-  let r;try{r=eval(js+`;(()=>{const p=[],bad=m=>{if(p.length<40&&!p.includes(m))p.push(m)},note={};
+  const keepLS=global.localStorage;global.localStorage={getItem:()=>null,setItem:()=>{}}; /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
+  let r;try{r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+`;(()=>{const p=[],bad=m=>{if(p.length<40&&!p.includes(m))p.push(m)},note={};
     deep15Apply();if(typeof esMoreApply=='function')esMoreApply();
     G={};const full=NODES.es.map(nid).join(' '),fit=g=>{S.grade=g;esRefit();return NODES.es.map(nid)};
     // owner decision 2026-12-05: Pre-K/K for non-readers: Pre-K has no "Read" (level 2) stops (esCut, 42-paths.js); K keeps the cut below
@@ -29963,7 +29963,10 @@ run('ESVOW: Las Vocales, the Spanish vowels for Pre-K and K, the recordings, one
   // 2. the recordings
   const EA=require('./esvow-audio.js');
   for(const m of EA.check())bad('recordings: '+m);
-  const M=Function(rd('src/data/d-esvow-audio.js')+';return ESV_AUDIO')(),keys=Object.keys(M.lines);
+  const M=Function(rd('src/data/d-esvow-audio.js')+';return ESV_AUDIO')(),keys=Object.keys(M.lines).filter(k=>!M.lines[k][2]),tk=Object.keys(M.lines).filter(k=>M.lines[k][2]);
+  const T=Function(rd('src/data/d-teach-audio.js')+';return EN_TEACH')();
+  if(tk.join('|')!==EA.TEACH.join('|')||tk.some(k=>M.lines[k][2]!=='audio/teach/'||M.lines[k][0]!==T.lines[k]))bad('the prompts do not name the teacher\'s recordings (audio/teach, EN_TEACH): '+tk.join(' / '));
+  if(EA.TEACH.join(' ')!=='Tap the letter it starts with. Look at the letter. Find a picture that starts with it.')bad('the prompts are not the approved lines');
   const WANT=['In Spanish, A says','In Spanish, E says','In Spanish, I says','In Spanish, O says','In Spanish, U says','a','e','i','o','u','avión','uvas','isla']; // the approved lines, word for word
   if(JSON.stringify(keys)!==JSON.stringify(WANT))bad('the recorded lines are not the 13 approved ones: '+keys.join(' / '));
   if(EA.REC.en.voice!=='luna'||EA.REC.es.lang!=='es-MX')bad('the voices: the frames in luna, the Spanish in es-MX');
@@ -30016,6 +30019,7 @@ run('ESVOW: Las Vocales, the Spanish vowels for Pre-K and K, the recordings, one
       else B(w+'unknown mode');
     }
     for(const m of 'ab')if(!(modes[m]>800))B('mode '+m+' too rare ('+(modes[m]||0)+')');
+    S.grade=-1;for(let s=1;s<=300;s++){const q=genQ('esvow',1,s);if(q.esv.m!=='b'||!/\bpics\b/.test(q.cls))B('Pre-K: a question that is not the picture one: '+q.label)}S.grade=0; // Pre-K Spanish choices are pictures
     if(seen.size!==10)B('not every vowel in both modes: '+seen.size);
     for(const c of ESV_D){if(!ART[c.art])B(c.w+': no drawing');for(const t of [ESVW.frame(c.v),c.v,c.w])if(!ESV_AUDIO.lines[t]&&!ES_AUDIO.lines[t])B('no recording of '+t)}
     // the speech: the prompt (the word or the sound first), the hint, the answer after a second miss: what plays, in order

@@ -14,7 +14,8 @@
    The recordings: ESV_AUDIO (src/data/d-esvow-audio.js, made by tools/esvow-audio.js): the English frames (luna, the teacher voice),
    the Spanish sounds and the keywords avión, uvas, isla said alone (Leo); escuela and oso are ES_AUDIO's bare words. Played on the
    app's recording player (esaPlay, 12-speech.js), so hush() stops them; where recordings cannot play the tablet's voice says the line
-   (an English frame in English, a Spanish line in Spanish). The Spanish is routed by say(t, btn, 'esv') (wrapped below), so the
+   (an English frame in English, a Spanish line in Spanish). The two prompts are the teacher's recordings (audio/teach, named in
+   ESV_AUDIO too, so they play without the lessons' manifest and stay out of the start-up list EN_TEACH0). The Spanish is routed by say(t, btn, 'esv') (wrapped below), so the
    Spanish lines of this part never reach ES_AUDIO's list (tools/es-audio.js collects lang 'es' only). */
 let ESVF = 0; // 1 once esvApply has added the stop
 
@@ -47,11 +48,12 @@ const esvEs = t => ESV_D.some(x => x.v == t || x.w == t);
 // or the tablet's Spanish voice). q: wait for what is being said
 function esvOne(t, btn, q, slow) {
   const m = esvRec(t), es = m ? m[1] == 'es' : esvEs(t);
+  if (!m && !es && typeof enSplit == 'function') { const ps = enSplit(esKey(t)); if (ps.length > 1 && ps.every(esvRec)) return esvSeq(ps, btn, !q, slow); }
   const ok = m && !ESA.bad[m[0]] && typeof esaOk == 'function' && esaOk() && !ESA.off && (es || !ENA.off && cheerMode() != 'tts');
   if (!ok) return ESV.say0(t, btn, es ? 'es' : null, q, slow);
   if (!q && cheerBusy()) { q = 1; ESA.q = []; }
   if (!q) hush();
-  const it = {a: [[m[0], 0]], i: 0, t, ts: [t], btn, slow, m: ESV_AUDIO};
+  const it = {a: [[m[0], 0]], i: 0, t, ts: [t], btn, slow, m: m[2] ? {dir: m[2], ext: ESV_AUDIO.ext} : ESV_AUDIO}; // m[2]: a teacher recording's folder
   if (!es) it.tch = 1; // a frame that fails is said in English by the tablet's voice (esaFail); a Spanish one in Spanish
   if (q && speakBusy()) ESA.q.push(it); else esaPlay(it);
 }
@@ -62,7 +64,7 @@ const ESV = {say0: null};
 
 // ---- the questions ----
 function esvQ(lv) {
-  const m = rnd() < .5 ? 'a' : 'b', x = pick(ESV_D);
+  const m = rnd() < .5 && gradeOf() >= 0 ? 'a' : 'b', x = pick(ESV_D); // Pre-K: the picture question only (a Pre-K Spanish question's choices are pictures)
   const base = {sk: 'esvow', lv: 1, auto: 'must', after: x.w, afterLang: 'esv', esv: {m, v: x.v, w: x.w}};
   if (m == 'a') {
     const o = shuffle([x.v, ...shuffle(ESV_D.map(y => y.v).filter(v => v != x.v && !esvTrap(x, v))).slice(0, 2)]);
@@ -103,8 +105,8 @@ function esvHooks() {
       return esvSeq(x ? [x.w, ...esvCard(x)] : ps, btn, !q, slow); // the answer shown after a second miss: the word, then its card
     }
     if (Q && Q.esv && !lang && !q && t === Q.say) {
-      if (Q.esv.m == 'a') { esvOne(Q.esv.w, btn, 0); if (!btn) s0(t, null, null, 1); return; } // Hear it: the word again
-      esvOne(Q.esv.v, btn, 0); return s0(t, btn, null, 1);
+      if (Q.esv.m == 'a') { esvOne(Q.esv.w, btn, 0); if (!btn) esvOne(t, null, 1); return; } // Hear it: the word again
+      esvOne(Q.esv.v, btn, 0); return esvOne(t, btn, 1);
     }
     return s0.apply(this, arguments);
   };
@@ -118,7 +120,7 @@ function esvHooks() {
   if (typeof document != 'undefined' && document.addEventListener)
     document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('button[data-esvs]'); if (b && !b.disabled) esvOne(b.dataset.esvs, b, 0); });
   // the stop opens with its cards (as a Spanish level 1 stop does)
-  const o0 = open;
+  const o0 = ESV.open0 = open;
   open = function (p, i) {
     const n = NODES[p] && NODES[p][i];
     if (!n || n.sk != 'esvow' || typeof d15Want == 'function' && d15Want(p) || typeof d46Want == 'function' && d46Want(p)) return o0.apply(this, arguments);
@@ -130,13 +132,14 @@ function esvHooks() {
 }
 // the stop is on Hola Plaza for a Pre-K or K child, or a child who has played it; never for others
 function esvFit() {
-  const P = PATHS.es, w = (P.full || P.worlds).find(x => x.id == 'e_plaza');
+  const P = PATHS.es, w = (P.cut && P.worlds === P.cut ? P.full : P.worlds).find(x => x.id == 'e_plaza'); // the whole path (buildNodes cuts it again)
   if (!w) return;
   const k = w.nodes.findIndex(n => n[0] == 'esvow'), m = typeof S != 'undefined' && S && S.maps && S.maps.es || {};
   const want = !!ESVF && (gradeOf() < 1 || m.esvow1 > 0);
   if (want && k < 0) { const j = w.nodes.findIndex(n => n[0] + n[1] == 'es_greet2'); w.nodes.splice(j < 0 ? w.nodes.length : j + 1, 0, ['esvow', 1, ESVW.stop]); }
   else if (!want && k >= 0) w.nodes.splice(k, 1);
 }
+const esvPC = () => { try { const g = PCQ.find(x => x.id == 'esw'); if (!g.sk.split(' ').includes('esvow')) g.sk = (g.sk + ' esvow').trim(); return 1; } catch (e) { return 0; } };
 function esvApply() {
   if (!ESVOW_W1 || ESVF) return false;
   ESVF = 1;
@@ -145,6 +148,10 @@ function esvApply() {
   // side (as tracing, 42-paths.js sideOpen): the stop never holds back the stop after it, so no saved stop locks again
   SK.esvow = {t: ESVW.stop, e: '', area: 'es', max: 1, side: true, noPlace: true, gen: lv => esvQ(lv)};
   ICO_SK.esvow = 'skill-abc';
+  // the report card's Spanish words strand and the Parent corner's Spanish words dinner group (PCQ, part gate: now if it is in, else once it loads)
+  const st = REP.STRANDS.find(x => x[0] == 'Spanish words');
+  if (st && !st[1].split(' ').includes('esvow')) st[1] = (st[1] + ' esvow').trim();
+  if (!esvPC()) { const pl = partLoad; partLoad = s => pl(s).then(r => (s == 'gate' && esvPC(), r)); }
   esvHooks();
   buildNodes('es');
   if (mw) MAPW.es = Math.max(0, PATHS.es.worlds.findIndex(w => w.id == mw));

@@ -12,4 +12,7 @@ const ESV_AUDIO={dir:"audio/esvow/",ext:".ogg",lines:{
 "u":["d3ec4d38afc2","es"],
 "avión":["7e2fdb1f6789","es"],
 "uvas":["76a5744d1bb1","es"],
-"isla":["784277253cc7","es"]}};
+"isla":["784277253cc7","es"],
+"Tap the letter it starts with.":["a65b3fc2e885","en","audio/teach/"],
+"Look at the letter.":["933a81cd865a","en","audio/teach/"],
+"Find a picture that starts with it.":["d88c45bc9c88","en","audio/teach/"]}};
