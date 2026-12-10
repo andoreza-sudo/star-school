@@ -29869,7 +29869,7 @@ run('GARDEN: the knowledge garden from saves, the sanitizer, drooping, Teach the
     load(FX.midway);S.grade=3;Object.assign(S.maps.math,{big3:3,sub4:3,mbig2:2});
     const a=gtSet(123),b=gtSet(123);
     if(a.length!==GDN.N||JSON.stringify(a)!==JSON.stringify(b))bad.push('gtSet: '+a.length+' problems, deterministic '+(JSON.stringify(a)===JSON.stringify(b)));
-    if(a.some(x=>!(S.maps.math[x.k]>0)))bad.push('gtSet used a stop not passed');
+    if(a.some(x=>!((S.maps[x.p||'math']||{})[x.k]>0)))bad.push('gtSet used a stop not passed'); // owner decision 2026-12-10: PET-TEACH (a session may be of another subject)
     if(a.filter(x=>!x.slip).length<1)bad.push('gtSet: no misconception, only slips');
     const k1=gtSet(5,'sub4');if(!k1.length||k1[0].k!=='sub4')bad.push('gtSet with a stop should start with it');
     S.grade=0;if(gtStops().length||gdTeachOk())bad.push('Teach the pet should not be offered to K');
@@ -29883,6 +29883,81 @@ run('GARDEN: the knowledge garden from saves, the sanitizer, drooping, Teach the
   // owner decision 2026-12-08: garden words on; the off case set here
   const off=(()=>eval(js.replace('var GARDEN_W1 = true;','var GARDEN_W1 = false;')+';GARDEN_W1===false&&typeof gdPet=="function"&&gdTeachOk()===false'))();
   if(!off)p.push('with GARDEN_W1 off gdPet should exist and the flag be off');
+  return{problems:[...new Set(p)].slice(0,60),note:r.note};
+});
+
+// ---- PET-TEACH (owner decision 2026-12-10: Teach the pet for reading, Spanish and Discover, built as drafted; the 3 new lines behind
+// PETTEACH_W1, on; the pet's Spanish rows said in Leo's voice, recorded): src/js/17c-garden.js (part petage). Checks: the flag and its 3
+// lines word for word, the part and the row CSS; every stop of GTX over many seeds: 3 rows, exactly one wrong (at pr.i), the fixed row
+// differs, the fix choices hold the right answer exactly once and the pet's answer, a reason (a reviewed HINTW line of an allowed code,
+// or the item's Discover why line); the made spelling is never a real word (nor right); every Spanish row has its recording, in the petage
+// part's manifest when only the pet says it; a session stays in one subject; off: math only; none for Pre-K and K.
+run('PET-TEACH: Teach the pet for reading, Spanish and Discover (one wrong row, one right fix, a reason, the Spanish rows recorded), lazy',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),g=rd('js/17c-garden.js');
+  if(!/^var PETTEACH_W1 = true; \/\/ owner approved 2026-12-10/m.test(g))p.push('17c-garden.js: PETTEACH_W1 should be on (owner approved 2026-12-10)');
+  for(const l of ["none: p => `Pass more stops, then teach ${p}.`,","rhyme: (w, v) => `${w} rhymes with ${v}.`,"])if(!g.includes(l))p.push('17c-garden.js: the approved line '+l);
+  if(partOf('d-esx-petage.js')!=='petage')p.push('d-esx-petage.js should ship in the lazy part petage');
+  const css=(g.match(/const GTX_CSS = `([\s\S]*?)`;/)||[])[1]||'';
+  if(!css)p.push('GTX_CSS not found');
+  for(const m of css.matchAll(/transition:([^;}]*)/g))p.push('GTX_CSS: a transition '+m[1]);
+  for(const m of css.matchAll(/font-size:([^;}]*)/g))if(!/^var\(--fs-[2-7]\)$/.test(m[1].trim()))p.push('GTX_CSS: font-size '+m[1]);
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(css))p.push('GTX_CSS: a raw colour');
+  const start=rd('data/d-es-audio.js'),pet=rd('data/d-esx-petage.js');
+  const FX={};for(const f of ['midway','fresh'].filter(f=>fs.existsSync(path.join(__dirname,'fixtures',f+'.json'))))FX[f]=fs.readFileSync(path.join(__dirname,'fixtures',f+'.json'),'utf8');
+  const T=function(FX,startMan){
+    const bad=[],note=[];
+    if(typeof D15F!='undefined'&&!D15F&&deep15Apply())D15F=1;
+    loadSave(FX.midway||null);migrate();S.grade=2;
+    const real=gtRealEs(),N=300,per={};
+    for(const k in GTX){const m=/^(.*?)(\d)$/.exec(k),sk=m[1],lv=+m[2],[kind,codes]=GTX[k];let n=0;
+      for(let s=1;s<=N;s++){let pr;try{pr=gtProblemX(sk,lv,s)}catch(e){bad.push(k+' seed '+s+': threw '+e.message);continue}
+        if(!pr)continue;n++;const w=pr.rows[pr.i],tag=k+' seed '+s+': ';
+        if(JSON.stringify(gtProblemX(sk,lv,s))!==JSON.stringify(pr))bad.push(tag+'not the same twice');
+        if(pr.rows.length!==3||pr.rows.filter(r=>!r.ok).length!==1||w.ok)bad.push(tag+'not one wrong row in 3');
+        if(new Set(pr.rows.map(r=>r.t)).size!==3)bad.push(tag+'two rows alike');
+        if(!w.fixed||w.fixed.t===w.t||pr.rows.some(r=>r.ok&&r.t===w.fixed.t))bad.push(tag+'the fixed row');
+        const two=kind=='esword'&&!/[áéíóú]/.test(pr.right);
+        if(pr.ch.length!==(two?2:3)||new Set(pr.ch).size!==pr.ch.length||pr.ch.filter(v=>v===pr.right).length!==1||!pr.ch.includes(pr.wrong)||pr.wrong===pr.right)bad.push(tag+'fix choices '+JSON.stringify(pr.ch)+' right '+pr.right);
+        if(!pr.why||/undefined|NaN|\{|\}/.test(pr.why))bad.push(tag+'no reason: '+pr.why);
+        if(kind=='disc'){const q=genQ(sk,lv,s);if(pr.why!==q.after)bad.push(tag+'the reason is not the item\'s why line');}
+        else{if(!codes.includes(pr.code)||!HINTW[pr.code])bad.push(tag+'reason code '+pr.code);
+          const re=new RegExp('^'+HINTW[pr.code].replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{[a-z]+\\?\}/g,'.+')+'$','i');if(!re.test(pr.why))bad.push(tag+'reason is not the reviewed line: '+pr.why);}
+        if(kind=='esword'){const made=pr.ch.filter(v=>v!==pr.right&&v!==pr.wrong);
+          for(const v of made)if(real.has(v.toLowerCase())||hmNoAcc(v)!==hmNoAcc(pr.right))bad.push(tag+'made spelling '+v);
+          if(w.es)bad.push(tag+'a misspelling is said: '+w.es);}
+        if(kind=='esser'){const pw=HM_ESP[pr.wrong],pa=HM_ESP[pr.right];if(!pw||!pa||pw===pa)bad.push(tag+'the pet\'s form is not another person\'s');}
+        if(kind=='rhyme'){const t=/^(\w+) rhymes with (\w+)\.$/;for(const r of pr.rows){const mm=t.exec(r.t);if(!mm)bad.push(tag+'rhyme row '+r.t);else if((mm[1].slice(-2)===mm[2].slice(-2))!==r.ok)bad.push(tag+'rhyme row '+r.t+' should be '+(r.ok?'right':'wrong'));}}
+        if(kind=='pic'&&pr.rows.some(r=>!/^<svg /.test(r.pic||'')))bad.push(tag+'a picture row without its drawing');
+        for(const r of pr.rows.concat([w.fixed]))if(/\p{Extended_Pictographic}/u.test(r.t+(r.pic||'')))bad.push(tag+'an emoji in a row');
+        if(/^es/.test(kind))for(const r of pr.rows.concat([w.fixed]))if(r.es&&!ES_AUDIO.lines[esKey(r.es)])bad.push(tag+'Spanish row not recorded: '+r.es);
+        if(/^es/.test(kind)&&kind!='esword'&&!w.es)bad.push(tag+'the pet\'s Spanish row is not said');
+      }
+      per[k]=n;if(n<8)bad.push(k+': only '+n+' sheets in '+N+' seeds');}
+    note.push(Object.entries(per).map(([k,v])=>k+' '+v).join(', ')+' sheets in '+N+' seeds');
+    // the made spellings of every spellable word with a mark: never a real word
+    for(const u of ES_UNITS)for(const it of u.items)if(esSpellable(it)){const m=gtMade(it[0]);if(m&&(real.has(m)||m===it[0]||hmNoAcc(m)!==hmNoAcc(it[0])))bad.push('gtMade '+it[0]+' -> '+m);}
+    if(gtMade('frío')!==null)bad.push('gtMade frío should give none (frió is a word)');
+    // every Spanish row: recorded; the lines only the pet says are not in the start-up manifest
+    const L=gtEsLines();for(const t of L)if(!ES_AUDIO.lines[esKey(t)])bad.push('not recorded: '+t);
+    note.push(L.length+' Spanish rows recorded');
+    // a session: one subject; from a plant its stop first; from Pet Care the subject of all[seed % n]
+    S.grade=2;S.maps.read=Object.assign(S.maps.read||{},{rhyme2:3,gram3:2,vocab6:2});S.maps.es=Object.assign(S.maps.es||{},{es_ser1:3,es_art2:2,es_school3:1});S.maps.disc=Object.assign(S.maps.disc||{},{sci_life2:2,sci_earth2:3});
+    for(const k of ['gram3','es_ser1','sci_earth2','rhyme2','es_school3']){const a=gtSet(77,k),b=gtSet(77,k),x=gtStopsAll().find(y=>y.k==k);
+      if(!x){bad.push('not teachable: '+k);continue}
+      if(a.length!==GDN.N||JSON.stringify(a)!==JSON.stringify(b))bad.push('gtSet '+k+': '+a.length+' problems');
+      if(!a.length||a[0].k!==k||a.some(y=>y.p!==x.p))bad.push('gtSet '+k+': not one subject, its stop first: '+a.map(y=>y.k).join(' '));
+      if(a.some(y=>!(S.maps[x.p][y.k]>0)))bad.push('gtSet '+k+': a stop not passed');}
+    const all=gtStopsAll();for(const sd of [3,4,5,11,40]){const a=gtSet(sd),want=all[sd%all.length].p;if(!a.length||a.some(y=>(y.p||'math')!==want))bad.push('gtSet('+sd+'): subject '+want+' wanted, got '+a.map(y=>y.p||'math').join(' '));}
+    // off: math only, the old line
+    PETTEACH_W1=false;if(gtStopsAll().some(x=>x.p!='math')||gtSet(3).some(y=>y.x))bad.push('PETTEACH_W1 off should be math only');PETTEACH_W1=true;
+    S.grade=0;if(gtStopsAll().length)bad.push('none for K');S.grade=-1;if(gtStopsAll().length)bad.push('none for Pre-K');
+    return{bad,note:note.join('; ')};
+  };
+  let r;
+  try{r=(()=>eval(js+';'+pet+';('+T.toString()+')('+JSON.stringify(FX)+')'))()}catch(e){r={bad:['the test page threw: '+e.stack.split('\n').slice(0,3).join(' ')],note:''}}
+  p.push(...r.bad.filter(Boolean));
+  // the pet-only lines are in the petage manifest, not the start-up one
+  for(const m of pet.matchAll(/^"([^"]+)":\[/gm))if(start.includes('"'+m[1]+'":'))p.push('a pet-only line in d-es-audio.js: '+m[1]);
   return{problems:[...new Set(p)].slice(0,60),note:r.note};
 });
 

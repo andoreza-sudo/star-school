@@ -433,7 +433,7 @@ function gtSetMath(seed, k) {
      slot    the stop's sentence with the pet's word in the blank (plurals, homophones; Discover too)
      esart   the pet's los / las phrase, "the cats" under it, the picture; said in the Spanish voice
      esser   the pet's sentence, its English under it; said in the Spanish voice
-     esspell the picture, the English word, the pet's spelling; the third choice is a made spelling with the mark on another vowel
+     esword the picture, the English word, the pet's spelling; the third choice is a made spelling with the mark on another vowel
              (gtMade: never a real word, so it is never right; the right spelling is said, a misspelling is not)
    The pet's Spanish mistake is one per item (gtEsWrong), so every Spanish row it can show is recorded (tools/es-audio.js collects
    gtEsLines(); the clips are in the petage part, src/data/d-esx-petage.js). tools/test.js "PET-TEACH" checks every stop. */
@@ -445,7 +445,7 @@ const PTW = {
 };
 const GTX = {
   rhyme2: ['rhyme', ['rfirst']], pic3: ['pic', ['silent']], pic4: ['pic', ['team']], gram3: ['slot', ['plS', 'ply', 'ples', 'pl2', 'plone']], vocab6: ['slot', ['homo']],
-  es_art2: ['esart', ['esgen', 'esnum']], es_ser1: ['esser', ['esper']], es_ser2: ['esser', ['esper']], es_house3: ['esspell', ['tilde']], es_school3: ['esspell', ['tilde']],
+  es_art2: ['esart', ['esgen', 'esnum']], es_ser1: ['esser', ['esper']], es_ser2: ['esser', ['esper']], es_house3: ['esword', ['tilde']], es_school3: ['esword', ['tilde']],
   sci_plant1: ['disc'], sci_wx1: ['disc'], sci_life2: ['disc'], sci_earth2: ['disc'], geo_world2: ['disc'],
 };
 const gtDec = s => String(s).replace(/<[^>]*>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
@@ -503,7 +503,7 @@ function gtEsWrong(kind, q, lv) {
     const [it, i] = g, F = ES_FORMS[lv], a = F[it[1]], o = Object.values(F).filter(x => x != a);
     return [a, o[i % o.length], o[(i + 1) % o.length]];
   }
-  if (kind == 'esspell') {
+  if (kind == 'esword') {
     const w = String(q.word || ''), bare = hmNoAcc(w);
     if (!w || bare === w) return null;
     const m = gtMade(w);
@@ -526,8 +526,8 @@ function gtRow(kind, q, v) {
     const t = gtSent(q, v);
     return t && { t, en: t };
   }
-  if (kind == 'esart' || kind == 'esser' || kind == 'esspell') {
-    if (kind == 'esspell' ? q.kind != 'spell' : q.kind != 'choice' || (kind == 'esart' && !/ \(plural\)$/.test(q.label))) return null;
+  if (kind == 'esart' || kind == 'esser' || kind == 'esword') {
+    if (kind == 'esword' ? !(q.lang == 'es' && q.word && q.kind != 'choice') : q.kind != 'choice' || (kind == 'esart' && !/ \(plural\)$/.test(q.label))) return null;
     return gtEsRow(kind, q, q.lv, v);
   }
   if (q.kind != 'choice') return null;
@@ -552,11 +552,11 @@ function gtProblemX(sk, lv, s) {
   } else {
     if (typeof hmPredict != 'function' || typeof HINTW == 'undefined') return null;
     let pr;
-    if (kind == 'esart' || kind == 'esser' || kind == 'esspell') {
+    if (kind == 'esart' || kind == 'esser' || kind == 'esword') {
       const w = gtEsWrong(kind, q, lv);
       if (!w) return null;
       ch = w; wrong = w[1];
-      const q2 = kind == 'esspell' ? q : Object.assign({}, q, { choices: w.map(v => ({ v, l: v })) });
+      const q2 = kind == 'esword' ? q : Object.assign({}, q, { choices: w.map(v => ({ v, l: v })) });
       pr = hmPredict(q2).filter(x => x.v === wrong && codes.includes(x.c));
     } else {
       const all = hmPredict(q), ok = all.filter(x => codes.includes(x.c) && HINTW[x.c] && (q.choices || []).some(c => String(c.v) === x.v));
@@ -592,7 +592,7 @@ function gtEsLines() {
   const o = new Set();
   for (const n of ES_GRAM.nouns) { const art = gPlArt(n[3]); o.add(`${art} ${n[4]}`); if (n[0] != n[4]) { const i = ES_GRAM.nouns.indexOf(n); o.add(i % 2 ? `${art} ${n[0]}` : `${art == 'los' ? 'las' : 'los'} ${n[4]}`); } }
   for (const lv of [1, 2]) ES_GRAM.ser[lv].forEach((it, i) => { const F = ES_FORMS[lv], a = F[it[1]], f = Object.values(F).filter(x => x != a); o.add(`${it[0]} ${a} ${it[2]}.`); o.add(`${it[0]} ${f[i % f.length]} ${it[2]}.`); });
-  for (const k of ['es_house3', 'es_school3']) { const u = ES_UNITS.find(x => 'es_' + x.id == k.slice(0, -1)); if (u) for (const it of u.items) if (esSpellable(it)) o.add(it[0]); }
+  for (const k of ['es_house3', 'es_school3']) { const u = ES_UNITS.find(x => 'es_' + x.id == k.slice(0, -1)); if (u) for (const it of u.items) if (/^[a-zñáéíóúü]{1,12}$/.test(it[0])) o.add(it[0]); } // the words the stop asks for (esSpellable, 34-gen-es.js)
   return [...o];
 }
 // the stops of a subject a session may use: passed, in GTX; the most grown first
