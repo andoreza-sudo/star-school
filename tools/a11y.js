@@ -816,6 +816,18 @@ const SCREENS = {
     }, m);
     await p.waitForTimeout(600);
   } }])),
+  // ESLET (part esvow, owner decision 2026-12-10): Letras y Sonidos and Más Letras for a 1st grader: the cards of each, then both questions
+  ...Object.fromEntries(['eslet', 'esmas'].map(sk => [sk + '-cards', { run: async p => { await p.evaluate(async sk => { await partLoad('esvow'); S.grade = 1; esRefit(); S.unlockAll = true; open('es', NODES.es.findIndex(n => nid(n) == sk + '1')); }, sk); await p.waitForTimeout(600); } }])),
+  ...Object.fromEntries([['eslet', 'a'], ['eslet', 'b'], ['esmas', 'a'], ['esmas', 'b']].map(([sk, m]) => [sk + '-' + m, { act: answerAct, run: async p => {
+    await p.evaluate(async ([sk, m]) => {
+      await partLoad('esvow'); S.grade = 1; esRefit();
+      const qs = [];
+      for (let s = 1; s < 3000 && qs.length < 2; s++) { const q = genQ(sk, 1, s); if (q.esv.m == m && !qs.some(x => x.label == q.label)) qs.push(q); }
+      G = newG({ sk, mix: true, n: 2, pool: qs });
+      next();
+    }, [sk, m]);
+    await p.waitForTimeout(600);
+  } }])),
   'game-timeup': {
     run: async p => { await p.evaluate(() => { gtime(); artPage('m:17'); }); await p.waitForTimeout(600); await p.evaluate(() => timeUpOverlay()); await p.waitForTimeout(900); },
     sheet: async () => ({ close: 'enter' }),

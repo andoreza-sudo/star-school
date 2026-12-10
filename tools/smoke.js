@@ -18558,6 +18558,106 @@ async function main() {
       else step('ESVOW: words off, no part and no stop; words on (owner approved 2026-12-10): the stop for Pre-K (after Animals) and K (after ¡Hola! Read), none for 1st grade; 5 cards, the A card plays its three clips from audio/esvow; hear the word (a miss, the hint and its Hear it, then the letter) and see the letter played by touch at 380x780 and 1024x600, 96 px, no sideways scroll (' + notes.join(', ') + ')');
     }
 
+    if (seg('ESLET')) {
+      // ESLET (owner decision 2026-12-10): Letras y Sonidos (m p s l t n) and Más Letras (d c g b r f j ñ), the Spanish letter sounds for
+      // 1st grade up (part esvow, ESVOW_W1). The stops: none for Pre-K and K, both for a 1st grader on Hola Plaza after ¡Hola! Read. Each
+      // opens with its cards (6 and 8; a touch on M plays "In Spanish, M says", mmm, manzana; on Ñ "In Spanish, enye says", ño, baño), then
+      // both questions are played by touch (hear the word: a miss, the hint's Hear it plays the letter's sound, then the right letter; see
+      // the letter: the right picture), at 380x780 and 1024x600, 96 px taps, no sideways scroll.
+      // ESLET_SHOTS=<dir>: screenshots at deviceScaleFactor 2 (the map, the cards, each question of each stop).
+      const bad = [], notes = [], dir = process.env.ESLET_SHOTS, pth = require('path');
+      const STOPS = [['eslet', 'm', 'Mm manzana / Pp pato / Ss silla / Ll libro / Tt tijeras / Nn nariz', /^In Spanish, M says@audio\/esvow\/ \| mmm@audio\/esvow\/ \| manzana@/],
+        ['esmas', 'ñ', 'Dd diente / Cc casa / Gg gato / Bb barco / Rr rana / Ff flor / Jj jirafa / Ññ baño', /^In Spanish, enye says@audio\/esvow\/ \| ño@audio\/esvow\/ \| baño@/]];
+      for (const [w, h] of [[380, 780], [1024, 600]]) {
+        const sa = await openApp(browser, { fixture: 'midway', width: w, height: h, http: true, scale: dir ? 2 : 1 }), pg = sa.page, at = w + 'x' + h + ': ';
+        const shot = async n => { if (dir) { await vwait(pg, 300); await pg.screenshot({ path: pth.join(dir, n + '-' + w + 'x' + h + '.png') }).catch(() => {}); } };
+        try {
+          await pg.waitForFunction(() => typeof ESVF != 'undefined' && ESVF === 1, null, { timeout: 20000 });
+          const where = await pg.evaluate(() => (S.maps.es = {}, [-1, 0, 1, 4]).map(g => { setGrade(g); const ids = NODES.es.map(nid), i = ids.indexOf('eslet1'); return i < 0 ? (ids.includes('esmas1') ? 'esmas alone' : '-') : ids.slice(i - 1, i + 2).join('>'); }).join(','));
+          if (where !== '-,-,es_greet2>eslet1>esmas1,es_greet2>eslet1>esmas1') bad.push(at + 'the stops for Pre-K, K, 1st, 4th: ' + where);
+          await pg.evaluate(() => { setGrade(1); document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; pathMap('es', 0); });
+          await pg.waitForSelector('#map');
+          await vwait(pg, 500);
+          const nb = await pg.evaluate(() => ['eslet1', 'esmas1'].map(id => { const i = NODES.es.findIndex(n => nid(n) == id), b = document.querySelector(`.node[data-n="${i}"]`); if (b) b.scrollIntoView({ block: 'center' }); return b ? b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || '') : ''; }).join('|'));
+          if (!/Letras y Sonidos[^|]*\|[^|]*Más Letras/.test(nb)) bad.push(at + 'the map has not both stops: ' + nb);
+          await shot('map');
+          const kit = await g5Kit(pg, '.ch, .esv-card');
+          const looks = async name => {
+            await vwait(pg, 300);
+            const o = await pg.evaluate(() => { const o = [];
+              if (document.documentElement.scrollWidth > document.documentElement.clientWidth) o.push('sideways scroll');
+              for (const e of document.querySelectorAll('.choices .ch, .esv-card')) { const r = e.getBoundingClientRect();
+                if (r.width < 95.5 || r.height < 95.5) o.push(e.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (under 96 px)');
+                if (r.left < 0 || r.right > innerWidth + 1) o.push(e.className + ' off the side'); }
+              for (const e of document.querySelectorAll('.esv-l, .esv-big, .choices.syms .ch, .esv-card small')) if (parseFloat(getComputedStyle(e).fontSize) < 16) o.push('text under 16 px');
+              return o; });
+            if (o.length) bad.push(at + name + ': ' + o.join(', '));
+          };
+          for (const [sk, v, want, play] of STOPS) {
+            await pg.evaluate(() => { hush(); G = null; pathMap('es'); });
+            await pg.waitForSelector('#map');
+            await vwait(pg, 400);
+            await pg.evaluate(sk => { const b = document.querySelector(`.node[data-n="${NODES.es.findIndex(n => nid(n) == sk + '1')}"]`); if (b) b.scrollIntoView({ block: 'center' }); }, sk);
+            await kit.touch(`.node[data-n="${await pg.evaluate(sk => NODES.es.findIndex(n => nid(n) == sk + '1'), sk)}"]`);
+            await pg.waitForSelector('.esv-card', { timeout: 8000 });
+            const cards = await pg.evaluate(() => [...document.querySelectorAll('.esv-card')].map(b => b.innerText.replace(/\s+/g, ' ').trim()).join(' / '));
+            if (cards !== want) bad.push(at + sk + ': the cards: ' + cards);
+            await looks(sk + ' cards');
+            await pg.evaluate(() => { window.__pl = []; if (!window.__p0) { window.__p0 = esaPlay; esaPlay = it => { __pl.push(it.t + '@' + (it.m || {}).dir); return __p0(it); }; } });
+            await kit.touch(`.esv-card[data-esv="${v}"]`);
+            await pg.waitForFunction(() => __pl.length >= 3 || !speakBusy(), null, { timeout: 15000 }).catch(() => {});
+            const pl = await pg.evaluate(() => __pl.join(' | '));
+            if (!play.test(pl)) bad.push(at + sk + ': the ' + v + ' card played: ' + pl);
+            await shot(sk + '-cards');
+            await pg.evaluate(() => hush());
+            await kit.touch('#go');
+            await pg.waitForFunction(sk => G && G.q && G.q.sk == sk && document.querySelector('.choices .ch'), sk, { timeout: 10000 });
+            await pg.waitForTimeout(800);
+            await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 });
+            const show = m => pg.evaluate(([sk, m]) => { for (let s = 1; s < 400; s++) { const q = genQ(sk, 1, s); if (q.esv.m == m) { G.q = q; renderQ(); return { label: q.label, ans: q.ans, w: q.esv.w, s: esvOf(q.esv.v).s, done: G.done, score: G.score }; } } return null; }, [sk, m]);
+            const rightNow = (q, first) => pg.waitForFunction(([d, s, f]) => G.done == d + 1 && (!f || G.score == s + 1), [q.done, q.score, first], { timeout: 4000 }).then(() => true, () => false);
+            const idx = ok => pg.evaluate(ok => G.q.choices.findIndex(c => (c.v === G.q.ans) === ok), ok);
+            let q = await show('a');
+            await pg.waitForSelector('.choices.esv-ch .ch');
+            await looks(sk + ' hear the word');
+            await shot(sk + '-q-word');
+            await pg.evaluate(() => { __pl = []; });
+            await kit.touch(`.ch[data-i="${await idx(false)}"]`);
+            await vwait(pg, 900);
+            await pg.waitForSelector('#hint button[data-esvs]', { timeout: 5000 });
+            await shot(sk + '-q-word-hint');
+            await pg.waitForFunction(w => __pl.some(x => x.startsWith(w + '@')), q.w, { timeout: 15000 }).catch(() => {});
+            await kit.touch('#hint button[data-esvs]');
+            await pg.waitForFunction(s => __pl[__pl.length - 1] == s + '@audio/esvow/', q.s, { timeout: 8000 }).catch(() => {});
+            const hp = await pg.evaluate(() => __pl.join(' | '));
+            if (!hp.includes(q.w + '@') || !hp.endsWith(q.s + '@audio/esvow/')) bad.push(at + sk + ': the hint and its Hear it played: ' + hp);
+            await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 }).catch(() => {});
+            await kit.touch(`.ch[data-i="${await idx(true)}"]`);
+            if (!(await rightNow(q, false))) bad.push(at + sk + ': hear the word: the right letter after a miss was not taken: ' + q.label);
+            await vwait(pg, 2400);
+            q = await show('b');
+            await pg.waitForSelector('.choices.esv-ch .ch');
+            await looks(sk + ' see the letter');
+            await pg.evaluate(() => { __pl = []; say(G.q.say, null, null); });
+            await pg.waitForFunction(() => __pl.length >= 1, null, { timeout: 8000 }).catch(() => {});
+            const bp = await pg.evaluate(() => __pl[0] || '');
+            if (bp !== q.s + '@audio/esvow/') bad.push(at + sk + ': see the letter: the prompt began with ' + bp + ', not the sound ' + q.s);
+            await shot(sk + '-q-letter');
+            await pg.evaluate(() => hush());
+            await kit.touch(`.ch[data-i="${await idx(true)}"]`);
+            if (!(await rightNow(q, true))) bad.push(at + sk + ': see the letter: the right picture was not taken: ' + q.label);
+            await vwait(pg, 1500);
+          }
+          notes.push(w + 'x' + h + ' ok');
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+        for (const e of sa.errors) bad.push(at + e);
+        for (const u of sa.network) bad.push(at + 'network request: ' + u);
+        await sa.ctx.close();
+      }
+      if (bad.length) fail('ESLET Spanish letter sounds:\n  ' + bad.slice(0, 20).join('\n  '));
+      else step('ESLET: Letras y Sonidos and Más Letras for 1st grade up (none for Pre-K and K), after ¡Hola! Read; 6 and 8 cards, the M and Ñ cards play their three clips; hear the word (a miss, the hint and its Hear it sound, then the letter) and see the letter (its sound first) played by touch at 380x780 and 1024x600, 96 px, no sideways scroll (' + notes.join(', ') + ')');
+    }
+
     if (seg('PREK-NEW')) {
       // PREK-NEW: the two new Pre-K stops, played by touch. With the words previewed (?pkxwords=1 on 127.0.0.1, PKX_W1 on) a Pre-K child
       // with the rest of Tiny Town (or ABC Beach) done sees Little Scientist (Feelings) as the one big stop of the Pre-K map, taps it,

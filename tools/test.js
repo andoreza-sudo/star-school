@@ -200,6 +200,7 @@ run('skills: every level is reachable from some node',()=>{
   const used=new Set(),p=[];
   for(const path in GEN.nodes)for(const n of GEN.nodes[path])used.add(n.sk+':'+n.lv);
   // Levels reserved for P2-04 (Treasure Bay: arr 1, story 4). They have no stop yet; until P2-04 ships they ask like the next level up.
+  for(const k of ['eslet','esmas'])used.add(k+':1'); /* owner decision 2026-12-10: ESLET: these stops are on a 1st grader's map and up (placed by grade, the check ESLET tests it); this load is a K child's */
   const RESERVED={}; // (P2-10 gave frac 6-8 their stops in Decimal Desert, so nothing is reserved any more) // comp 4 and info 2 (grade 3) have no passages in this chunk; their stops come with P2-26
   for(const id in GEN.skills)for(let lv=1;lv<=GEN.skills[id].max;lv++)if(__hasLv(id,lv)&&!used.has(id+':'+lv)&&!(RESERVED[id]||[]).includes(lv))p.push(id+' level '+lv+' has no map node');
   return{problems:p};
@@ -30059,13 +30060,13 @@ run('ESVOW: Las Vocales, the Spanish vowels for Pre-K and K, the recordings, one
   if(tk.join('|')!==EA.TEACH.join('|')||tk.some(k=>M.lines[k][2]!=='audio/teach/'||M.lines[k][0]!==T.lines[k]))bad('the prompts do not name the teacher\'s recordings (audio/teach, EN_TEACH): '+tk.join(' / '));
   if(EA.TEACH.join(' ')!=='Tap the letter it starts with. Look at the letter. Find a picture that starts with it.')bad('the prompts are not the approved lines');
   const WANT=['In Spanish, A says','In Spanish, E says','In Spanish, I says','In Spanish, O says','In Spanish, U says','a','e','i','o','u','avión','uvas','isla']; // the approved lines, word for word
-  if(JSON.stringify(keys)!==JSON.stringify(WANT))bad('the recorded lines are not the 13 approved ones: '+keys.join(' / '));
+  if(JSON.stringify(keys.slice(0,13))!==JSON.stringify(WANT))bad('the recorded lines are not the 13 approved ones: '+keys.join(' / ')); /* owner decision 2026-12-10: ESLET: the manifest holds the other two stops' lines after these (the check ESLET tests them) */
   if(EA.REC.en.voice!=='luna'||EA.REC.es.lang!=='es-MX')bad('the voices: the frames in luna, the Spanish in es-MX');
   const sw=rd('sw.js');
   for(const k of keys)if(!sw.includes("'./"+EA.DIR+M.lines[k][0]+".ogg'"))bad('sw.js does not cache the clip of '+k);
   if(!sw.includes('|\\/audio\\/esvow\\/'))bad('sw.js does not answer Range requests for audio/esvow');
   const bytes=fs.readdirSync(path.join(ROOT,EA.DIR)).reduce((a,f)=>a+fs.statSync(path.join(ROOT,EA.DIR,f)).size,0);
-  if(bytes>60000)bad('the clips are '+bytes+' bytes (about 30 KB expected)');
+  if(bytes>160000)bad('the clips are '+bytes+' bytes (about 120 KB expected)'); /* owner decision 2026-12-10: ESLET: 45 clips (was 60000 for 13) */
   note.push(keys.length+' clips, '+bytes+' bytes');
   // 3. the stop and the questions
   const body=function(){
@@ -30157,6 +30158,122 @@ run('ESVOW: Las Vocales, the Spanish vowels for Pre-K and K, the recordings, one
   if(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(sj+sc))bad('a raw colour in the ESVOW code (role tokens only)');
   for(const m of sc.matchAll(/font-size:(\d+)px/g))if(+m[1]<16)bad('text under 16 px');
   if(/transition|animation/.test(sc))bad('ESVOW CSS moves (it should not need to)');
+  return{problems:p,note:note.join('; ')};
+});
+
+// ---- ESLET: Letras y Sonidos (m p s l t n) and Más Letras (d c g b r f j ñ), the Spanish letter sounds for 1st grade up (owner decision
+// 2026-12-10: the other two stops of words/spanish-k.md, recordings approved; part esvow, flag ESVOW_W1). 1. the recordings: the 32 approved
+// lines word for word after the 13 of Las Vocales, the voices, the held sounds' spellings (SEND), every clip cached by sw.js. 2. the stops:
+// none for Pre-K or K (unless played), both for 1st to 6th grade on Hola Plaza after ¡Hola! Read (after Las Vocales for a child who has
+// played it), the free sample and stars unchanged; 3000 seeds each: one right answer, the same from the same seed, only the stop's letters
+// asked (never ñ), wrong choices from this stop and the ones before it, never the picture's English first letter (both ways), never ñ or
+// baño, casa and escuela never together, every letter in both kinds; every card's drawing and recordings; the speech order (the card, each
+// prompt, the hint, the answer after a second miss). 3. the lazy load on a fresh page for a 1st grader (map, 8 cards, round).
+run('ESLET: Letras y Sonidos and Más Letras, the Spanish letter sounds for 1st grade up, the recordings, one right answer',()=>{
+  const p=[],bad=m=>{if(p.length<80&&!p.includes(m))p.push(m)},rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),note=[];
+  const OFF=t=>t.replace('var ESVOW_W1=true;','var ESVOW_W1=false;');
+  // 1. the recordings
+  const EA=require('./esvow-audio.js');
+  for(const m of EA.check())bad('recordings: '+m);
+  const M=Function(rd('src/data/d-esvow-audio.js')+';return ESV_AUDIO')(),keys=Object.keys(M.lines).filter(k=>!M.lines[k][2]);
+  const L='m p s l t n d c g b r f j ñ'.split(' '),SND='mmm pa sss lll ti nnn di ca ga ba rrr fff jjj ño'.split(' ');
+  const WANT=[...L.map(v=>v=='ñ'?'In Spanish, enye says':'In Spanish, '+v.toUpperCase()+' says'),...SND,'nariz','diente','flor','jirafa']; // the approved lines, word for word
+  if(JSON.stringify(keys.slice(13))!==JSON.stringify(WANT))bad('the recorded lines are not the 32 approved ones: '+keys.slice(13).join(' / '));
+  for(const k of WANT)if(M.lines[k]&&M.lines[k][1]!==(/^In Spanish/.test(k)?'en':'es'))bad(k+': recorded in the wrong language');
+  if(Object.keys(EA.SEND).sort().join()!=='fff,jjj,lll,mmm,nnn,rrr,sss')bad('a spelling sent for a line that is not a held sound: '+Object.keys(EA.SEND).join());
+  const sw=rd('sw.js');
+  for(const k of keys.slice(13))if(!sw.includes("'./"+EA.DIR+M.lines[k][0]+".ogg'"))bad('sw.js does not cache the clip of '+k);
+  for(const k of keys.slice(13)){const f=path.join(ROOT,EA.DIR,M.lines[k][0]+EA.EXT);if(fs.existsSync(f)&&fs.statSync(f).size<700)bad(k+': the clip is too small ('+fs.statSync(f).size+' bytes)')}
+  // 2. the stops and the questions
+  const body=function(){
+    const r={bad:[],note:[]},B=m=>{if(r.bad.length<80&&!r.bad.includes(m))r.bad.push(m)};
+    loadSave(JSON.stringify({v:LATEST,mapv:2,name:'Kid',grade:1,maps:{es:{es_greet1:3,es_color1:2}}}));migrate();esRefit();
+    const ids=()=>NODES.es.map(nid),olds=ids(),stars=JSON.stringify(S.maps.es),[a0]=WR.es[0],free=NODES.es.slice(a0,a0+PLAY.FREE_STOPS).map(nid).join();
+    ESVOW_W1=true;
+    if(esvApply()!==true)B('flag on: esvApply did not apply');
+    const now=ids(),i=now.indexOf('eslet1');
+    if(now.filter(x=>olds.includes(x)).join()!==olds.join()||now.length!==olds.length+2)B('1st grade: not two new stops, the old ones in order: '+now.slice(0,9).join());
+    if(now[i-1]!=='es_greet2'||now[i+1]!=='esmas1'||NODES.es[i].wid!=='e_plaza'||NODES.es[i+1].wid!=='e_plaza'||NODES.es[i].t!=='Letras y Sonidos'||NODES.es[i+1].t!=='Más Letras')B('1st grade: Letras y Sonidos, Más Letras are not after ¡Hola! Read on Hola Plaza: '+now.slice(0,9).join());
+    if(now.includes('esvow1'))B('1st grade: Las Vocales shows');
+    if(JSON.stringify(S.maps.es)!==stars)B('stars moved');
+    if(NODES.es.slice(a0,a0+PLAY.FREE_STOPS).map(nid).join()!==free)B('1st grade: the free sample changed: '+NODES.es.slice(a0,a0+PLAY.FREE_STOPS).map(nid).join());
+    for(const k of ['eslet','esmas'])if(!SK[k]||SK[k].area!=='es'||SK[k].max!==1||SK[k].side!==true||!SK[k].noPlace||!ICONS[icoSk(k)])B(k+': the skill: area, level, side, placement or icon');
+    const st=REP.STRANDS.find(x=>x[0]=='Spanish words');if(!st||!/\beslet\b/.test(st[1])||!/\besmas\b/.test(st[1]))B('the report card\'s Spanish words strand lacks the stops');
+    const at=g=>{S.grade=g;esRefit();return ids()};
+    for(const g of [2,3,4,5,6]){const x=at(g),j=x.indexOf('eslet1');if(j<0||x[j-1]!=='es_greet2'||x[j+1]!=='esmas1'||x.includes('esvow1'))B('grade '+g+': '+x.slice(0,9).join());
+      if(NODES.es.slice(a0,a0+PLAY.FREE_STOPS).map(nid).join()!==free)B('grade '+g+': the free sample changed')}
+    for(const g of [-1,0]){const x=at(g);if(x.includes('eslet1')||x.includes('esmas1'))B('grade '+g+': a letter stop shows')}
+    S.maps.es.eslet1=2;let x=at(0);if(!x.includes('eslet1')||x.includes('esmas1')||x[x.indexOf('eslet1')-1]!=='esvow1')B('K who played Letras y Sonidos: '+x.slice(0,9).join());delete S.maps.es.eslet1;
+    S.maps.es.esvow1=3;x=at(1);if(x.slice(x.indexOf('es_greet2'),x.indexOf('es_greet2')+4).join()!=='es_greet2,esvow1,eslet1,esmas1')B('1st grade who played Las Vocales: '+x.slice(0,10).join());delete S.maps.es.esvow1;
+    x=at(1);if(x.join()!==now.join())B('back to 1st grade: the map is not the same');
+    // the questions
+    const EN0=y=>y.en[0];
+    for(const [sk,stp,lets] of [['eslet',1,'mpsltn'],['esmas',2,'dcgbrfj']]){
+      const pool=ESV_ALL.filter(y=>y.st<=stp&&!y.card),seen=new Set(),modes={};
+      for(let s=1;s<=3000;s++){
+        const q=genQ(sk,1,s),w=q.label+': ',c=ESV_ALL.find(y=>y.v===q.esv.v);
+        if(JSON.stringify(genQ(sk,1,s))!==JSON.stringify(q))B(w+'not the same from the same seed');
+        for(const k of kindProblems(q))B(w+k);
+        modes[q.esv.m]=(modes[q.esv.m]||0)+1;seen.add(q.label);
+        if(!c||!lets.includes(c.v)||c.st!==stp||c.w!==q.esv.w||c.w[0]!==c.v||q.sk!==sk)B(w+'not a letter of this stop, or the keyword does not start with it');
+        if(q.kind!=='choice'||q.choices.length!==3||q.choices.filter(o=>o.v===q.ans).length!==1||new Set(q.choices.map(o=>o.v)).size!==3)B(w+'not 3 choices with exactly one right');
+        if(q.auto!=='must'||q.after!==c.w||q.afterLang!=='esv'||q.lang||q.hint.lang!=='esv')B(w+'the lines: the keyword after, Spanish only through esv');
+        if(/\bundefined\b|\bNaN\b|\[object |ñ|baño/.test(q.html+q.say+JSON.stringify(q.choices)+q.hint.w))B(w+'undefined, or ñ / baño in a question');
+        if(q.esv.m==='a'){
+          if(q.ans!==c.v||q.say!==ESVW.qa||q.hint.s!==ESVW.ha||q.hint.w!==c.w||!q.html.includes(picFor(c.art))||!/\bsyms\b/.test(q.cls))B(w+'hear the word: the answer, lines, hint or picture');
+          for(const o of q.choices){if(!pool.some(y=>y.v===o.v))B(w+o.v+' is not a tile of this stop or one before it');if(o.v!==c.v&&o.v===EN0(c))B(w+o.v+' is the English first letter of '+c.en)}}
+        else if(q.esv.m==='b'){
+          if(q.ans!==c.w||q.say!==ESVW.qb||q.hint.s!==ESVW.hb||!q.html.includes('>'+c.v.toUpperCase()+c.v+'<')||!/\bpics\b/.test(q.cls))B(w+'see the letter: the answer, lines or letter');
+          if(q.hint.w!==q.choices.map(o=>o.v).join('|'))B(w+'the hint does not say the three words');
+          const ws=q.choices.map(o=>o.v);if(ws.includes('casa')&&ws.includes('escuela'))B(w+'casa and escuela together');
+          for(const o of q.choices){const y=pool.find(z=>z.w===o.v);if(!y)B(w+o.v+' is not a card of this stop or one before it');else{if(o.l!==`<span role="img" aria-label="${y.en}">${picFor(y.art)}</span>`||!ART[y.art])B(w+o.v+': not its drawing, named in English');if(y!==c&&(EN0(y)===c.v||y.w[0]===c.v))B(w+o.v+': it starts with '+c.v+' (in English or Spanish)')}}}
+        else B(w+'unknown mode');
+      }
+      for(const m of 'ab')if(!(modes[m]>1200))B(sk+': mode '+m+' too rare ('+(modes[m]||0)+')');
+      if(seen.size!==lets.length*2)B(sk+': not every letter in both kinds: '+seen.size);
+      r.note.push(sk+' '+seen.size+' questions');
+    }
+    for(const c of ESV_ALL.filter(y=>y.st)){if(!ART[c.art])B(c.w+': no drawing');for(const t of [ESVW.frame(c.v),c.s,c.w])if(!ESV_AUDIO.lines[t]&&!(t===c.w&&ES_AUDIO.lines[t]))B('no recording of '+t)}
+    if(ESV_ALL.filter(y=>y.card).map(y=>y.v+y.w).join()!=='ñbaño')B('ñ (baño) should be the one card that is never asked');
+    // the speech: what plays, in order
+    const log=[];ESA.off=false;ESA.ok=true;ENA.off=false;
+    const pl=esaPlay,ts=ttsSay;esaPlay=it=>{log.push(it.t);ESA.cur=it};ttsSay=t=>log.push('tts:'+t);
+    const drain=()=>{ESA.cur=null;while(ESA.q.length){const n=ESA.q.shift();log.push(n.a?n.t:'tts:'+n.s[0])}};
+    try{
+      hush();ESA.cur=null;esvSeq(esvCard(esvOf('ñ')),null,1);drain();
+      if(log.join('|')!=='In Spanish, enye says|ño|baño')B('the ñ card: '+log.join('|'));
+      log.length=0;hush();esvSeq(esvCard(esvOf('j')),null,1);drain();if(log.join('|')!=='In Spanish, J says|jjj|jirafa')B('the J card: '+log.join('|'));
+      const sd=m=>[...Array(80).keys()].find(s=>genQ('esmas',1,s+1).esv.m===m)+1;
+      G={q:genQ('esmas',1,sd('b')),tries:0,lock:false};log.length=0;hush();ESA.cur=null;say(G.q.say,null,null);drain();
+      const X=esvOf(G.q.esv.v);if(log[0]!==X.s||log.slice(1).join(' ')!==ESVW.qb)B('see the letter: its sound first, then the line: '+log.join('|'));
+      G={q:genQ('eslet',1,[...Array(80).keys()].find(s=>genQ('eslet',1,s+1).esv.m==='a')+1),tries:0,lock:false};log.length=0;hush();ESA.cur=null;say(G.q.say,null,null);drain();
+      const A=esvOf(G.q.esv.v);if(log[0]!==A.w||log.slice(1).join(' ')!==ESVW.qa)B('hear the word: the word first, then the line: '+log.join('|'));
+      log.length=0;hush();G.tries=2;G.lock=true;say(G.q.after,null,'esv');drain();
+      if(log.join('|')!==[A.w,ESVW.frame(A.v),A.s,A.w].join('|'))B('the answer after a second miss: '+log.join('|'));
+    }finally{esaPlay=pl;ttsSay=ts;hush();G=null}
+    ESVOW_W1=false;
+    return r;
+  };
+  try{const o=eval(OFF(js)+';('+body.toString()+')()');p.push(...o.bad);note.push(...o.note)}catch(e){bad('the stops could not be tested: '+String(e.stack||e).split('\n').slice(0,6).join(' | '))}
+  // 3. the lazy load on a fresh page (1st grade)
+  const need=['index.html',...START_FILES,...LAZY_FILES];
+  if(need.some(f=>!fs.existsSync(path.join(ROOT,f))))bad('not built: run python3 tools/build.py');
+  else try{
+    const html=rd('index.html'),files=Object.fromEntries([...START_FILES,...LAZY_FILES].map(f=>[f,rd(f)]));
+    const serveAll=pg=>{for(let k=0;k<20;k++){pg.flush();if(!pg.scripts.length)break;while(pg.scripts.length)pg.serve()}pg.flush()};
+    const pg=lazyPage((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1],files);pg.run('globalThis.window=globalThis;S.grade=1;esRefit();pathMap("es");partLoad("esvow")');serveAll(pg);
+    const st=JSON.parse(pg.run('JSON.stringify({n:NODES.es.filter(n=>n.sk=="eslet"||n.sk=="esmas").length,v:NODES.es.filter(n=>n.sk=="esvow").length,map:!!document.querySelector("#map")&&/Letras y Sonidos[\\s\\S]*Más Letras/.test(document.querySelector("#map").innerHTML)})'));
+    if(st.n!==2||st.v!==0||!st.map)bad('1st grade: after the part loaded the map is '+JSON.stringify(st));
+    pg.run('S.unlockAll=true;open("es",NODES.es.findIndex(n=>nid(n)=="esmas1"))');pg.flush();
+    const cards=(pg.app.innerHTML.match(/class="btn lcard esv-card"/g)||[]).length;
+    if(cards!==8||!/>Dd<[\s\S]*diente/.test(pg.app.innerHTML)||!/>Ññ<[\s\S]*baño/.test(pg.app.innerHTML))bad('Más Letras did not open with its 8 cards, Dd first and Ññ baño ('+cards+')');
+    pg.run('open("es",NODES.es.findIndex(n=>nid(n)=="eslet1"))');pg.flush();
+    if((pg.app.innerHTML.match(/class="btn lcard esv-card"/g)||[]).length!==6||!/>Mm<[\s\S]*manzana/.test(pg.app.innerHTML))bad('Letras y Sonidos did not open with its 6 cards');
+    pg.run('start("es",NODES.es.findIndex(n=>nid(n)=="esmas1"))');serveAll(pg);
+    const g1=JSON.parse(pg.run('JSON.stringify({sk:G&&G.sk,q:G&&G.q&&G.q.esv&&G.q.esv.m})'));
+    if(g1.sk!=='esmas'||!g1.q)bad('the Más Letras round did not start: '+JSON.stringify(g1));
+    note.push('lazy load ok');
+  }catch(e){bad('the lazy load could not be run: '+String(e.stack||e).split('\n').slice(0,12).join(' | '))}
   return{problems:p,note:note.join('; ')};
 });
 
