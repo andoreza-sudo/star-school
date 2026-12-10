@@ -1,5 +1,5 @@
-/* Whistlestop comp v229. BUILT by tools/build.py from 39z-sentw.css, 37d-compchk.js, 39z-sentw.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
-   index.html v229 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v229.js. */
+/* Whistlestop comp v230. BUILT by tools/build.py from 39z-sentw.css, 37d-compchk.js, 39z-sentw.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
+   index.html v230 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v230.js. */
 (function(){var s=document.createElement('style');s.id='css-comp';s.textContent="/* SENT-W (part comp; APPGAPS: was hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */\n.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;\n  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}\n.sw-src p{margin:0}\n/* v224: a long joined part (\"she gave a great speech to the whole school.\") wraps inside a 380 px screen instead of running off both\n   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */\n.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}\n.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- comprehension validator (P2-25), moved out of 37-comp.js by START-DIET (owner decision 2026-12-08: start-up diet) ----------
    Only tools/test.js (P2-25 to P2-29) and tools/learnw2-check.js call it, never the app: it is in the lazy part comp with the passages
@@ -2414,4 +2414,4 @@ const SWD = {
   ],
 };
 
-var COMP_VER='v229'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var COMP_VER='v230'; // last line: the whole file ran (checked by dataReady() before the app starts)
