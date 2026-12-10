@@ -11365,6 +11365,7 @@ const BT = {
   BADGE_N: [10, 25, 50, 100], BADGE_DAYS: 7, QUIT_N: 3,
   types: {}, act: null, // act: the puzzle on screen {run, inst, iv, cd, won}
   offer: null, // the band-below offer waiting to be shown (noteQuit), not saved
+  P: ['bt', 'bt2'], // BT-SPLIT: the puzzle code's two parts, loaded in this order
 
   /* ---------- registry ---------- */
   // P6-03: the catalog, in BT.ORDER. Everything about a type that Home, the hub, the level strip and the badges show, so they work
@@ -11425,14 +11426,13 @@ const BT = {
     if (d.levels != null && typeof d.levels != 'function') bad('levels must be a function');
     return BT.types[d.id] = BT.entry(d);
   },
-  // P6-03: the type's code is in (BT.reg checked make/mount/solve), and no bt file of another release ran (that one is refused, see
-  // partLoad). In tools/test.js the source runs without the built stamps, so there a type with its code counts as loaded.
-  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v228'); },
-  // P6-03: start reading bt.<VER>.js once the screen on show is painted (the hub, a level strip), so the tap that opens a puzzle
-  // seldom waits. Nothing happens when it is in, or while it loads; a file that cannot be read is tried again by BT.start.
+  // P6-03: its code is in (BT.reg checked it), and no bt or bt2 file of another release ran (refused: partLoad). tools/test.js
+  // runs the source without stamps: there the code alone counts.
+  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v228') && (typeof BT2_VER == 'undefined' || BT2_VER === 'v228'); },
+  // P6-03: read the parts (BT.P) once the hub or a level strip is painted, so a tap seldom waits; BT.start retries a failure.
   warm() {
-    if (typeof partLoad != 'function' || typeof requestAnimationFrame != 'function' || partReady('bt')) return;
-    requestAnimationFrame(() => setTimeout(() => partLoad('bt'), 0));
+    if (typeof partLoad != 'function' || typeof requestAnimationFrame != 'function' || BT.P.every(partReady)) return;
+    requestAnimationFrame(() => setTimeout(() => partsLoad(BT.P), 0));
   },
   unreg(id) { delete BT.types[id]; }, // for tests
   get(id) { return BT.types[id] || null; },
@@ -11848,16 +11848,16 @@ const BT = {
     const d = BT.types[id];
     if (!d) return BT.hub();
     if (PLAY.btLocked(id, band, level)) return PLAY.kid('puzzle'); // PLAY-01: the free sample has the Puzzle of the Day only
-    // P6-03: the puzzle code loads on demand. Not in yet: "Getting the puzzles ready..." (with Back), then this start again, only if
-    // that screen still shows; a bt file that cannot be read or is of another release shows Try again (partsThen, 90-app.js).
+    // P6-03: not in yet: "Getting the puzzles ready..." with Back, then this start again if that screen still shows; a part that
+    // cannot be read or is of another release shows Try again (partsThen, 90-app.js).
     if (!BT.loaded(d)) {
-      if (typeof partsThen != 'function' || (partReady('bt') && typeof d.make != 'function')) { // in, but without this type: never loop
+      if (typeof partsThen != 'function' || (BT.P.every(partReady) && typeof d.make != 'function')) { // in, but without this type: never loop
         logErr('bt start ' + id + ': no puzzle code');
         UI.toast('That puzzle would not load. Try another one!', 'try');
         return BT.hub();
       }
       BT.stop();
-      return partsThen(['bt'], () => BT.start(id, band, level), { title: 'Brain Teasers', icon: 'puzzle', line: 'Getting the puzzles ready...' });
+      return partsThen(BT.P, () => BT.start(id, band, level), { title: 'Brain Teasers', icon: 'puzzle', line: 'Getting the puzzles ready...' });
     }
     BT.stop();
     const s = BT.st();
@@ -12051,6 +12051,7 @@ function appFiles() {
     ['gen', typeof GEN_VER === 'undefined' ? null : GEN_VER],
     ['gen2', typeof GEN2_VER === 'undefined' ? null : GEN2_VER],
     ['bt', typeof BT_VER === 'undefined' ? null : BT_VER],
+    ['bt2', typeof BT2_VER === 'undefined' ? null : BT2_VER],
     ['games', typeof GAMES_VER === 'undefined' ? null : GAMES_VER],
     ['rally', typeof RALLY_VER === 'undefined' ? null : RALLY_VER],
     ['games2', typeof GAMES2_VER === 'undefined' ? null : GAMES2_VER],
@@ -12094,7 +12095,7 @@ function dataMissing(stems) {
 /* ---------- P6-02: part files loaded on demand ----------
    The parts in LAZY_PARTS (the same list as LAZY in tools/build.py, in PARTS order) have no <script> tag in index.html, so a
    cheap tablet does not read and parse them at every start: the Game Room (games, rally, games2, games3, petrig: GAME_PARTS) loads the first time it opens,
-   and (P6-03) the Brain Teaser puzzle code (bt) the first time a puzzle opens (BT.start; the hub and level strip start it early, BT.warm).
+   and (P6-03) the Brain Teaser puzzle code (bt, bt2) the first time a puzzle opens (BT.start; the hub and level strip start it early, BT.warm).
    sw.js still precaches every part, so this works offline. Each one is the same file with the same stamp as before: partLoad(stem)
    adds one plain script element, src <stem>.<VER>.js (a classic script, so it shares the one global scope like the others) and resolves
    true once its stamp equals the page's VER. A file that cannot be loaded resolves false and may be tried again later; a file of
@@ -12103,7 +12104,7 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
+const LAZY_PARTS = ['bt', 'bt2', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
 const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {

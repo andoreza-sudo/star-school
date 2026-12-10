@@ -8052,7 +8052,7 @@ run('code split A11b (and data file split A11)',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   if(!BUILD_VER)return{problems:['no VER in tools/build.py']};
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
-  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,comp,blend' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */)p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,bt2,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,comp,blend' /* owner decision 2026-12-10: BT-SPLIT */ /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */)p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   const FILES=[...PART_FILES,DATA_FILE];
   for(const f of ['index.html',...FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))p.push(f+' not built; run python3 tools/build.py first');
   if(p.length)return{problems:p};
@@ -8063,7 +8063,7 @@ run('code split A11b (and data file split A11)',()=>{
   const srcs=tags.filter(t=>t.src!==undefined).map(t=>t.src),n=START_FILES.length+2;
   // P6-03: bt joined the LAZY parts (the puzzle code loads when a puzzle opens; "performance P6-03")
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp","blend"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */)p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(JSON.stringify(LAZY)!=='["bt","bt2","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp","blend"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ /* owner decision 2026-12-10: BT-SPLIT */)p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   if(JSON.stringify(srcs)!==JSON.stringify(START_FILES))p.push('index.html loads '+JSON.stringify(srcs)+', expected exactly '+JSON.stringify(START_FILES));
   if(tags.length!==n||tags[0].src!==undefined||tags[n-1].src!==undefined||START_FILES.some((f,i)=>tags[i+1].src!==f))p.push('index.html scripts are not code, '+START_FILES.join(', ')+', boot');
   else if(!/dataReady\(\)/.test(tags[n-1].body)||!/home\(true\)/.test(tags[n-1].body))p.push('boot script does not check dataReady() before home(true)');
@@ -8083,7 +8083,7 @@ run('code split A11b (and data file split A11)',()=>{
   }
   for(const f of ['74-teasers.js','58-playtime.js','90-app.js'])if(partOf(f))p.push(f+' must stay in index.html (home and the guard need it), but PARTS moves it');
   if(!names('js','.js','bt').length||!names('js','.js','games').length)p.push('a part has no src/js files: '+JSON.stringify(PARTS.map(x=>[x.stem,names('js','.js',x.stem)])));
-  for(const f of fs.readdirSync(path.join(SRC,'js')))if(/-bt-/.test(f)&&partOf(f)!=='bt')p.push(f+' is a puzzle type but not in bt.'+BUILD_VER+'.js');
+  for(const f of fs.readdirSync(path.join(SRC,'js')))if(/-bt-/.test(f)&&!['bt','bt2'].includes(partOf(f)))p.push(f+' is a puzzle type but not in bt or bt2.'+BUILD_VER+'.js'); /* owner decision 2026-12-10: BT-SPLIT */
   // each part file: header, a <style> with its src/css (if any), its src/js in name order (byte for byte), its stamp as the last line
   const stamps=[];
   PARTS.forEach((x,i)=>{
@@ -8241,7 +8241,7 @@ run('parts split A11c',()=>{
       for(const [k,sk,lv] of [['math','add',1],['math','mult',1],['math','frac',3],['read','abc',1],['read','sound',1],['es','es_color',1],['disc','sci_life',1]]){
         try{const q=genQ(sk,lv,7);qs[k+':'+sk]=!!(q&&q.html&&q.sk===sk)}catch(e){qs[k+':'+sk]=String(e)}}
       return{ready:dataReady(),files,qs}})()`,ctx);
-    const stems=['gen','gen2','bt','games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','xgame','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp','blend','data']; // owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap; // owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+    const stems=['gen','gen2','bt','bt2' /* owner decision 2026-12-10: BT-SPLIT */,'games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','xgame','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp','blend','data']; // owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap; // owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
     if(JSON.stringify(r.files.map(f=>f[0]))!==JSON.stringify(stems))p.push('appFiles() lists '+JSON.stringify(r.files.map(f=>f[0]))+', expected '+stems.join());
     if(!r.ready||r.files.some(f=>f[1]!==BUILD_VER))p.push('a part is not '+BUILD_VER+': '+JSON.stringify(r.files));
     for(const [k,v] of Object.entries(r.qs))if(v!==true)p.push('question '+k+' did not build from the loaded files: '+v);
@@ -8683,8 +8683,8 @@ run('performance P6-02',()=>{
   // 1. what loads at start: index.html names only the start-up files; the games parts are LAZY, in build.py and in 90-app.js alike
   // P6-03: so is bt (the puzzle code, BT.start loads it: the check "performance P6-03"); the Game Room asks only for GAME_PARTS
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
-  if(JSON.stringify(LAZY)!=='["bt","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp","blend"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */)p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY)); // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
-  const NOT_GAME=['bt','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp','blend']; /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(JSON.stringify(LAZY)!=='["bt","bt2","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp","blend"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ /* owner decision 2026-12-10: BT-SPLIT */)p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY)); // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  const NOT_GAME=['bt','bt2' /* owner decision 2026-12-10: BT-SPLIT */,'teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp','blend']; /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   const GAME_FILES=LAZY_FILES.filter((f,i)=>!NOT_GAME.includes(LAZY[i])),parts_=on=>LAZY.map(x=>String(!NOT_GAME.includes(x)&&on)).join(); // parts_(true): the games in, bt, teach and teach12 (TEACH-1/2b, the math map's) and petage not
   const gp=(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8').match(/const GAME_PARTS = (\[[^\]]*\]);/)||[])[1];
   if(!gp||gp.replace(/'/g,'"').replace(/\s/g,'')!==JSON.stringify(LAZY.filter(x=>!NOT_GAME.includes(x))))p.push('GAME_PARTS in 90-app.js ('+gp+') is not LAZY without bt, teach, teach12, teach35, teachrd, teaches, teach6, petage and hints');
@@ -8768,20 +8768,24 @@ run('performance P6-02',()=>{
 // (the hub and the level strip start it early, BT.warm); Home, the hub, badges and the Puzzle of the Day work from BT.CAT before it ----
 run('performance P6-03',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
-  const BTF=PART_FILES[PARTS.findIndex(x=>x.stem==='bt')];
+  const BTF=PART_FILES[PARTS.findIndex(x=>x.stem==='bt')],BT2F=PART_FILES[PARTS.findIndex(x=>x.stem==='bt2')]; /* owner decision 2026-12-10: BT-SPLIT */ // BT-SPLIT: the puzzle code is two parts, bt then bt2
   for(const f of ['index.html',...START_FILES,...LAZY_FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))return{problems:[f+' not built; run python3 tools/build.py first']};
   const html=rd('index.html'),sw=rd('sw.js'),files=Object.fromEntries([...START_FILES,...LAZY_FILES].map(f=>[f,rd(f)]));
   // 1. bt is not loaded at start: LAZY in build.py and LAZY_PARTS in 90-app.js, no <script> tag, still precached for offline
-  if(!BTF||!LAZY.includes('bt'))p.push('bt is not in LAZY (tools/build.py): '+JSON.stringify(LAZY));
+  if(!BTF||!BT2F||!LAZY.includes('bt')||!LAZY.includes('bt2'))p.push('bt and bt2 are not in LAZY (tools/build.py): '+JSON.stringify(LAZY)); /* owner decision 2026-12-10: BT-SPLIT */
   const srcs=[...html.matchAll(/<script src="([^"]*)"/g)].map(m=>m[1]);
-  if(srcs.includes(BTF)||START_FILES.includes(BTF))p.push(BTF+' is loaded at start: '+srcs.join(', '));
-  if(!sw.includes("'./"+BTF+"'"))p.push('sw.js does not precache '+BTF+' (puzzles would not open offline)');
-  if(!/const LAZY_PARTS = \[[^\]]*'bt'/.test(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8')))p.push('LAZY_PARTS in 90-app.js has no bt');
+  for(const f of [BTF,BT2F]){ /* owner decision 2026-12-10: BT-SPLIT */
+    if(srcs.includes(f)||START_FILES.includes(f))p.push(f+' is loaded at start: '+srcs.join(', '));
+    if(!sw.includes("'./"+f+"'"))p.push('sw.js does not precache '+f+' (puzzles would not open offline)');
+  }
+  if(!/const LAZY_PARTS = \[[^\]]*'bt', 'bt2'/.test(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8')))p.push('LAZY_PARTS in 90-app.js has no bt, bt2'); /* owner decision 2026-12-10: BT-SPLIT */
+  if(!/\bP: \['bt', 'bt2'\]/.test(fs.readFileSync(path.join(SRC,'js','74-teasers.js'),'utf8')))p.push('BT.P in 74-teasers.js is not bt, bt2'); /* owner decision 2026-12-10: BT-SPLIT */
   // 2. the start-up total dropped by the whole bt file: index.html + the start-up files, without bt. Keep at least 500 KB of the
   //    3.0 MB start-up budget free (P6-03 freed about 580 KB), so the room is not quietly used up by moving bt back.
-  const nb=f=>Buffer.byteLength(files[f]),start=Buffer.byteLength(html)+START_FILES.reduce((a,f)=>a+nb(f),0),bt=nb(BTF),before=start+bt;
+  const nb=f=>Buffer.byteLength(files[f]),start=Buffer.byteLength(html)+START_FILES.reduce((a,f)=>a+nb(f),0),bt=nb(BTF)+nb(BT2F),before=start+bt; /* owner decision 2026-12-10: BT-SPLIT */ // BT-SPLIT: both parts together
   if(start>TOTAL_FAIL-500000)p.push('loaded at start: '+start+' bytes, less than 500 KB under the '+TOTAL_FAIL+' budget');
-  if(bt<400000)p.push(BTF+' is only '+bt+' bytes: is the puzzle code still in it?');
+  if(bt<400000)p.push(BTF+' + '+BT2F+' are only '+bt+' bytes: is the puzzle code still in them?'); /* owner decision 2026-12-10: BT-SPLIT */
+  if(nb(BTF)>=PART_WARN||nb(BT2F)>=PART_WARN)p.push('a puzzle part is over its '+PART_WARN+' warning: '+BTF+' '+nb(BTF)+', '+BT2F+' '+nb(BT2F)); /* owner decision 2026-12-10: BT-SPLIT */
   // 3. the catalog (BT.CAT, 74-teasers.js, in index.html) and the code (BT.reg in src/js/NN-bt-*.js): the same types, in BT.ORDER, each
   //    registered once; a type file names only its id and code (its name, bands ... are in the catalog, which Home needs before bt)
   const ids=f=>[...fs.readFileSync(path.join(SRC,'js',f),'utf8').matchAll(/^BT\.reg\(\{\n  id: '(\w+)',([\s\S]*?)\n\}\);/gm)].map(m=>[m[1],m[2].replace(/\/\/[^\n]*/g,'')]);
@@ -8805,8 +8809,10 @@ run('performance P6-03',()=>{
     pg.flush();
     if(pg.scripts.map(s=>s.src).join()!==BTF)p.push('the hub did not start loading '+BTF+': '+pg.scripts.map(s=>s.src));
     pg.serve();
+    if(pg.scripts.map(s=>s.src).join()!==BT2F)p.push('the hub did not load '+BT2F+' after '+BTF+': '+pg.scripts.map(s=>s.src)); /* owner decision 2026-12-10: BT-SPLIT */
+    pg.serve();
     const full=JSON.parse(pg.run('JSON.stringify({bt:partReady("bt"),loaded:BT.list().filter(BT.loaded).length,n:BT.CAT.length,css:'+JSON.stringify('')+'})'));
-    if(!full.bt||full.loaded!==full.n||pg.styles.join()!=='css-gen2,css-bt')p.push('after the hub loaded bt: '+JSON.stringify(full)+' styles '+pg.styles);
+    if(!full.bt||full.loaded!==full.n||pg.styles.join()!=='css-gen2,css-bt,css-bt2' /* owner decision 2026-12-10: BT-SPLIT */)p.push('after the hub loaded bt: '+JSON.stringify(full)+' styles '+pg.styles);
     pg.run('BT.hub()');pg.flush();if(pg.scripts.length)p.push('the hub asked for bt again once it was in');
     // 6. a puzzle from Home (no hub first): "Getting the puzzles ready..." with Back at once, bt asked for after the paint, then the
     //    puzzle is made and played (BT.play records it here); the second start plays at once with no request
@@ -8817,14 +8823,14 @@ run('performance P6-03',()=>{
     const wait=q.app.innerHTML;
     if(!/id="partwait"/.test(wait)||!wait.includes('Getting the puzzles ready...')||!/id="back"/.test(wait)||q.scripts.length||played(q))p.push('a puzzle from Home: no waiting screen first: '+wait.slice(0,200));
     q.flush();
-    if(q.scripts.map(s=>s.src).join()!==BTF)p.push('a puzzle from Home asked for '+q.scripts.map(s=>s.src)+', expected '+BTF);
-    q.serve();
+    {const asked=[];while(q.scripts.length)asked.push(q.serve()); /* owner decision 2026-12-10: BT-SPLIT */
+    if(asked.join()!==BTF+','+BT2F)p.push('a puzzle from Home asked for '+asked+', expected '+BTF+', '+BT2F+' one after the other');}
     if(played(q)!=='maze|B|1|true'||!q.run('!!(S.bt.cur&&S.bt.cur.id=="maze"&&S.bt.cur.puzzle)'))p.push('after loading bt the puzzle did not open: played '+played(q));
     q.run('BT.start("sudoku","B",2)');
     if(played(q)!=='maze|B|1|true,sudoku|B|2|true'||q.scripts.length)p.push('the second puzzle did not open at once: '+played(q)+' asked '+q.scripts.map(s=>s.src));
     // 7. Back while bt loads: the child stays where they went, bt finishes loading, the next start is immediate
-    q=fresh();q.run('BT.start("maze","B",1)');q.flush();q.run('view("<div id=\\"elsewhere\\"></div>")');q.serve();
-    if(!q.app.innerHTML.includes('elsewhere')||played(q)||!q.run('partReady("bt")'))p.push('Back while bt loads: '+q.app.innerHTML.slice(0,80)+' played '+played(q));
+    q=fresh();q.run('BT.start("maze","B",1)');q.flush();q.run('view("<div id=\\"elsewhere\\"></div>")');while(q.scripts.length)q.serve(); /* owner decision 2026-12-10: BT-SPLIT */
+    if(!q.app.innerHTML.includes('elsewhere')||played(q)||!q.run('partReady("bt")&&partReady("bt2")'))p.push('Back while bt loads: '+q.app.innerHTML.slice(0,80)+' played '+played(q));
     q.run('BT.start("maze","B",1)');if(played(q)!=='maze|B|1|true')p.push('after Back while loading, the puzzle did not open at once: '+played(q));
     // 8. a bt file of another release (half an update in the cache): Try again with the App log line, no puzzle, the save unchanged;
     //    asking again does not run it twice
@@ -8841,9 +8847,22 @@ run('performance P6-03',()=>{
     if(!/id="datamiss"/.test(q.app.innerHTML)||played(q)||s.err!=='bt file missing (app '+BUILD_VER+')'||keep(q)!==was)p.push('missing '+BTF+': '+JSON.stringify(s));
     q.run('BT.start("maze","B",1)');q.flush();while(q.scripts.length)q.serve();
     if(played(q)!=='maze|B|1|true')p.push('after a missing '+BTF+', the next start did not load and open the puzzle: '+played(q));
-    // 10. the Game Room never asks for bt
+    // 9b. BT-SPLIT: the same for bt2 (bt came in): a stale bt2 shows Try again and is not asked again; a missing one is loaded by the next start /* owner decision 2026-12-10: BT-SPLIT */
+    q=fresh();was=keep(q);
+    q.run('BT.start("maze","B",1)');q.flush();q.serve();q.serve(t=>t.replace("var BT2_VER='"+BUILD_VER+"'","var BT2_VER='v1'"));
+    s=JSON.parse(q.run('JSON.stringify({err:(S.err||[]).map(e=>e.msg).pop()||"",bt:partReady("bt"),bt2:partReady("bt2")})'));
+    if(!/id="datamiss"/.test(q.app.innerHTML)||played(q)||!s.bt||s.bt2||s.err!=='bt2 file v1 does not match (app '+BUILD_VER+')'||keep(q)!==was)p.push('stale '+BT2F+': '+JSON.stringify(s)+' played '+played(q)+' '+q.app.innerHTML.slice(0,100));
+    q.run('BT.start("maze","B",1)');q.flush();
+    if(q.scripts.length||played(q)||!/id="datamiss"/.test(q.app.innerHTML))p.push('stale '+BT2F+': a second start asked again or played ('+q.scripts.map(x=>x.src)+')');
+    q=fresh();was=keep(q);
+    q.run('BT.start("riddle","B",1)');q.flush();q.serve();q.serve(()=>null);
+    s=JSON.parse(q.run('JSON.stringify({err:(S.err||[]).map(e=>e.msg).pop()||"",bt2:partReady("bt2")})'));
+    if(!/id="datamiss"/.test(q.app.innerHTML)||played(q)||s.err!=='bt2 file missing (app '+BUILD_VER+')'||keep(q)!==was)p.push('missing '+BT2F+': '+JSON.stringify(s));
+    q.run('BT.start("riddle","B",1)');q.flush();{const asked=[];while(q.scripts.length)asked.push(q.serve());
+    if(played(q)!=='riddle|B|1|true'||asked.join()!==BT2F)p.push('after a missing '+BT2F+', the next start did not load it alone and open the riddle: '+played(q)+' asked '+asked);}
+    // 10. the Game Room never asks for bt (BT-SPLIT: nor bt2)
     q=fresh();q.run('gameRoom()');q.flush();
-    if(q.scripts.some(x=>x.src===BTF))p.push('the Game Room asked for '+BTF);
+    if(q.scripts.some(x=>x.src===BTF||x.src===BT2F))p.push('the Game Room asked for '+BTF+' or '+BT2F); /* owner decision 2026-12-10: BT-SPLIT */
   }catch(e){p.push('the on-demand load of bt could not be run: '+String(e.stack||e).split('\n').slice(0,3).join(' | '))}
   return{problems:p,note:'start-up '+Math.round(before/1000)+' KB -> '+Math.round(start/1000)+' KB ('+BTF+' '+Math.round(bt/1000)+' KB on demand; '+regs.length+' puzzle types in BT.CAT)'};
 });
@@ -12470,7 +12489,7 @@ run('riddles, memory, copy cat P3-14',()=>{
   const p=r.out,s=r.stat;
   for(const k of ["id: 'riddle'","id: 'memory'","id: 'copycat'",'const RDL','const MM','const CC'])if(!BUILT.includes(k))p.push(k+' is not in '+PART_FILES.join(' / ')+' (rebuild)');
   // TRIM-START (v196): RIDDLES and MEMW are built into the bt part with the puzzle types that read them, not the data file
-  const BTF=PART_FILES[PARTS.findIndex(x=>x.stem==='bt')],BTB=(fs.existsSync(path.join(ROOT,BTF))?fs.readFileSync(path.join(ROOT,BTF),'utf8'):'');
+  const BTF=PART_FILES[PARTS.findIndex(x=>x.stem==='bt2')] /* owner decision 2026-12-10: BT-SPLIT: in bt2 */,BTB=(fs.existsSync(path.join(ROOT,BTF))?fs.readFileSync(path.join(ROOT,BTF),'utf8'):'');
   if(!BTB.includes('var RIDDLES')||!BTB.includes('var MEMW')||DATA.includes('var RIDDLES')||DATA.includes('var MEMW'))p.push(BTF+' should hold the riddles and memory words, not '+DATA_FILE+' (rebuild)');
   const avg=s.n?s.ms/s.n:0;
   if(avg>5)p.push('make() takes '+avg.toFixed(1)+' ms on average (limit 5 ms)');
@@ -13601,7 +13620,7 @@ run('word search and unscramble P3-15',()=>{
   const r=eval(js+';('+body.toString()+')(HARVEST)');
   const p=r.out,s=r.stat;
   for(const k of ["id: 'wsearch'","id: 'scramble'",'const WS','const US'])if(!BUILT.includes(k))p.push(k+' is not in '+PART_FILES.join(' / ')+' (rebuild)');
-  const BTF=PART_FILES[PARTS.findIndex(x=>x.stem==='bt')]; // TRIM-START (v196): BTW is built into the bt part with the two puzzle types that read it, not the data file
+  const BTF=PART_FILES[PARTS.findIndex(x=>x.stem==='bt2')]; /* owner decision 2026-12-10: BT-SPLIT: in bt2 */ // TRIM-START (v196): BTW is built into the bt part with the two puzzle types that read it, not the data file
   if(!(fs.existsSync(path.join(ROOT,BTF))?fs.readFileSync(path.join(ROOT,BTF),'utf8'):'').includes('var BTW')||DATAB.includes('var BTW'))p.push('BTW is not in '+BTF+' (rebuild)');
   const ms=s.n?s.ms/s.n:0;
   if(ms>25)p.push('make() takes '+ms.toFixed(1)+' ms on average (limit 25 ms)');

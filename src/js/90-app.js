@@ -44,6 +44,7 @@ function appFiles() {
     ['gen', typeof GEN_VER === 'undefined' ? null : GEN_VER],
     ['gen2', typeof GEN2_VER === 'undefined' ? null : GEN2_VER],
     ['bt', typeof BT_VER === 'undefined' ? null : BT_VER],
+    ['bt2', typeof BT2_VER === 'undefined' ? null : BT2_VER],
     ['games', typeof GAMES_VER === 'undefined' ? null : GAMES_VER],
     ['rally', typeof RALLY_VER === 'undefined' ? null : RALLY_VER],
     ['games2', typeof GAMES2_VER === 'undefined' ? null : GAMES2_VER],
@@ -87,7 +88,7 @@ function dataMissing(stems) {
 /* ---------- P6-02: part files loaded on demand ----------
    The parts in LAZY_PARTS (the same list as LAZY in tools/build.py, in PARTS order) have no <script> tag in index.html, so a
    cheap tablet does not read and parse them at every start: the Game Room (games, rally, games2, games3, petrig: GAME_PARTS) loads the first time it opens,
-   and (P6-03) the Brain Teaser puzzle code (bt) the first time a puzzle opens (BT.start; the hub and level strip start it early, BT.warm).
+   and (P6-03) the Brain Teaser puzzle code (bt, bt2) the first time a puzzle opens (BT.start; the hub and level strip start it early, BT.warm).
    sw.js still precaches every part, so this works offline. Each one is the same file with the same stamp as before: partLoad(stem)
    adds one plain script element, src <stem>.<VER>.js (a classic script, so it shares the one global scope like the others) and resolves
    true once its stamp equals the page's VER. A file that cannot be loaded resolves false and may be tried again later; a file of
@@ -96,7 +97,7 @@ function dataMissing(stems) {
    (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
    screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
    the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
+const LAZY_PARTS = ['bt', 'bt2', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
 const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {
