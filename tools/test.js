@@ -1066,7 +1066,7 @@ run('worlds: ids, grade tags, migration 3 keeps every star, gating, inserted wor
     restore();
     return {checked,paths:Object.keys(PATHS).length};
   };
-  const r=eval(js+';('+body.toString()+')()');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): checked with Las Vocales off (it is placed by grade: a K child's stop is not a 1st grader's, so this check's grade switch without a refit would miss it); the check ESVOW tests its placement and kept stars */
   return{problems:werrs,note:r.paths+' paths, '+r.checked+' stop checks with an inserted world'};
 });
 
@@ -30015,7 +30015,7 @@ run('ESVOW: Las Vocales, the Spanish vowels for Pre-K and K, the recordings, one
       else if(q.esv.m==='b'){
         if(q.ans!==c.w||q.say!==ESVW.qb||q.hint.s!==ESVW.hb||!q.html.includes('>'+c.v.toUpperCase()+c.v+'<'))B(w+'see the letter: the answer, lines or letter');
         if(q.hint.w!==q.choices.map(o=>o.v).join('|'))B(w+'the hint does not say the three words');
-        for(const o of q.choices){const y=ESV_D.find(z=>z.w===o.v);if(!y)B(w+o.v+' is not a card');else{if(o.l!==picFor(y.art)||!ART[y.art])B(w+o.v+': not its drawing');if(y!==c&&y.en[0]===c.v)B(w+o.v+': its English name starts with '+c.v)}}}
+        for(const o of q.choices){const y=ESV_D.find(z=>z.w===o.v);if(!y)B(w+o.v+' is not a card');else{if(o.l!==`<span role="img" aria-label="${y.en}">${picFor(y.art)}</span>`||!ART[y.art])B(w+o.v+': not its drawing, named in English');if(y!==c&&y.en[0]===c.v)B(w+o.v+': its English name starts with '+c.v)}}}
       else B(w+'unknown mode');
     }
     for(const m of 'ab')if(!(modes[m]>800))B('mode '+m+' too rare ('+(modes[m]||0)+')');

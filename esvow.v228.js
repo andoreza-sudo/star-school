@@ -78,7 +78,7 @@ function esvQ(lv) {
   const o = shuffle([x, ...shuffle(ESV_D.filter(y => y.v != x.v && !esvTrap(y, x.v))).slice(0, 2)]);
   return Object.assign(base, {kind: 'choice', cls: 'pics esv-ch', ans: x.w, say: ESVW.qb, label: 'esvow b: ' + x.v,
     html: `<div class="emo esv-big" role="img" aria-label="${x.v.toUpperCase()} ${x.v}">${x.v.toUpperCase()}${x.v}</div><div class="sub">${esc(ESVW.qb)}</div>`,
-    choices: o.map(y => ({l: picFor(y.art), v: y.w, h: true, al: y.w})), hint: {k: 'say', lang: 'esv', w: o.map(y => y.w).join('|'), s: ESVW.hb}});
+    choices: o.map(y => ({l: `<span role="img" aria-label="${esc(y.en)}">${picFor(y.art)}</span>`, v: y.w, h: true})) /* named in English: the Spanish word would say its letter */, hint: {k: 'say', lang: 'esv', w: o.map(y => y.w).join('|'), s: ESVW.hb}});
 }
 
 // ---- Let's learn! (the Spanish learn screen's words and look, learn() in 46-home.js): one card per vowel ----
