@@ -1,5 +1,5 @@
-/* Whistlestop esvow v228. BUILT by tools/build.py from 58o-esvow.css, 58o-esvow.js, d-esvow-audio.js: never edit by hand.
-   index.html v228 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v228.js. */
+/* Whistlestop esvow v229. BUILT by tools/build.py from 58o-esvow.css, 58o-esvow.js, d-esvow-audio.js: never edit by hand.
+   index.html v229 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v229.js. */
 (function(){var s=document.createElement('style');s.id='css-esvow';s.textContent="/* ESVOW (58o-esvow.js, part esvow): Las Vocales, the letter on the cards and the big letter of a see-the-letter question; 96 px taps */\n.esv-l{font-size:var(--fs-7);line-height:1;font-weight:700;color:var(--es-shade)}\n.esv-card{min-height:96px}\n.esv-big{font-weight:700;color:var(--es-shade);letter-spacing:.02em}\n.choices.esv-ch .choice.ch{min-width:96px;min-height:96px}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- ESVOW: Las Vocales, the Spanish vowels a e i o u for Pre-K and K (lazy part esvow) ----------
    Owner decision 2026-12-10: build the vowel stop of the Spanish letter-sound draft (words/spanish-k.md) exactly as drafted, vowels
@@ -182,4 +182,4 @@ const ESV_AUDIO={dir:"audio/esvow/",ext:".ogg",lines:{
 "Look at the letter.":["933a81cd865a","en","audio/teach/"],
 "Find a picture that starts with it.":["d88c45bc9c88","en","audio/teach/"]}};
 
-var ESVOW_VER='v228'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var ESVOW_VER='v229'; // last line: the whole file ran (checked by dataReady() before the app starts)
