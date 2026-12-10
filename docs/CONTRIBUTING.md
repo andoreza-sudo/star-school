@@ -147,6 +147,8 @@ gen.<VER>.js      question generators, part 1 (A11c): src/js/23-viz, 30-gen-math
 gen2.<VER>.js     question generators, part 2 (A11c): src/js/35-gen-math-upper, 36-gen-phonics, 37-bank, 37-comp, 39b-steps,
                   then  var GEN2_VER='<VER>';
 bt.<VER>.js       Brain Teaser puzzle types: a <style> with src/css/NN-bt-*.css, then src/js/NN-bt-*.js, then  var BT_VER='<VER>';
+bt2.<VER>.js      BT-SPLIT (v228): bt holds maze, pattern, number, sudoku, mdoku, logic and their banks; bt2 every other type and its
+                  banks (tangram on), then  var BT2_VER='<VER>'; BT.P loads bt, then bt2 (both on demand, both precached)
 games.<VER>.js    the Game Room: src/js/62-hill, 64-gtimer, 66-colornum, 68-lowpoly, 70-art, 72-shapes, 59-game-hub (and their CSS
                   40-games-room (ROOM-CSS: Coloring, Color by Number, Shapes, once in 40-games.css), 48-game-hub, 61-hill), then  var GAMES_VER='<VER>';
 rally.<VER>.js    G-RALLY2: Star Rally on its own (src/js/63-game-race.js, src/css/49-game-race.css), then  var RALLY_VER='<VER>'; loads after games, before games2
@@ -295,7 +297,7 @@ How it fits together:
 - `tools/test.js` reads `PARTS` from build.py and evaluates the sources in the built order (`js` = index.html's src/js, then each part's,
   then src/data), so tests see every file.
 
-Adding a puzzle type: name it `src/js/NN-bt-<id>.js` (and `src/css/49-bt-<id>.css`) and it goes into `bt.<VER>.js` by itself; no change
+Adding a puzzle type: name it `src/js/NN-bt-<id>.js` (and `src/css/49-bt-<id>.css`) and it goes into `bt2.<VER>.js` by itself (BT-SPLIT); no change
 to build.py, sw.js, the shell or 90-app.js. At load it may call `BT.reg({...})` and anything else from index.html's code.
 
 Adding a game (P4-16): name it `src/js/NN-game-<name>.js` (since G-04a it goes into `games2.<VER>.js`, which loads after the hub in `games.<VER>.js`; since P6-02 both load when the Game Room first opens) and register it with one

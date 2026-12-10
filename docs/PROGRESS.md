@@ -540,6 +540,20 @@ Things noticed while working that are outside the current chunk. One line each, 
 
 ## Log
 
+### BT-SPLIT: the Brain Teasers part split in two, each under the 400 KB part warning (v228, no version bump, 2026-12-10, Claude; branch btsplit on f1fa5cd, not pushed)
+- What changed: the lazy part bt (724,131 bytes, over its 400 KB warning since v126) is now two lazy parts. bt.v228.js (368,741 bytes):
+  maze, pattern, number puzzles (pyramid, balance, target), sudoku, MathDoku, logic grid and their banks (d-puz-sudoku, -mathdoku, -logic).
+  bt2.v228.js (355,877 bytes): tangram, shape fit, robot, riddles, memory, copy cat, cubes, rotate, mirror, word search, unscramble and
+  their banks (d-puz-tangram, -robot, d-riddles, d-memory, d-words-bt); a new NN-bt-*.js lands in bt2 by itself. BT.P = ['bt', 'bt2']
+  (74-teasers.js): BT.start and BT.warm load bt, then bt2 (partsThen / partsLoad); BT.loaded refuses a stale bt or bt2; appFiles and
+  LAZY_PARTS (90-app.js) and PARTS / LAZY (build.py) list bt2 after bt. sw.js precaches both (FILES), so puzzles open offline.
+- Start-up: index.html 976,553 -> 976,545 bytes (comments in 74-teasers.js shortened to pay for the new lines), gen2 395,644; together
+  1,372,189, under APPGAPS' 1,372,233. Nothing a child sees changed; no new words.
+- Tests (owner decision 2026-12-10: BT-SPLIT, each marked): test.js A11b (PARTS and LAZY lists, puzzle types in bt or bt2), A11c (appFiles
+  stems), P6-02 (LAZY, NOT_GAME), P6-03 (bt2 lazy and precached, LAZY_PARTS and BT.P, bt + bt2 together over 400,000 and each under the
+  part warning, the hub and a start ask for bt then bt2, Back, a stale or missing bt2), P3-14 and P3-15 (RIDDLES, MEMW, BTW are in bt2);
+  smoke A11 (LAZY, css-bt2) and P6-02 offline (bt2 precached, part counts, a riddle from bt2 opens offline).
+
 ### APPGAPS: K picture words fit a phone with the hint open, no Play again on a locked stop, hints under its part warning (v227, no version bump, 2026-12-09, Claude; branch appgaps, not pushed)
 - **1. Picture-word cards that scrolled** (GRID-FIX's leftover): a K vocab compound-word question ("Which two words make rainbow?", grade 3 vocab items) with the hint open had four one-per-row 96 px answers and a card that scrolled on phones. GRID-FIX's sweep counted 9 at 380x780; it skipped the items whose picture is a word, not a drawing (`.bpic` with no element child), so the real count was 19. Fix (part hints only): `pkTwo()` in 39y-prek.js, called from fit() by a guarded hook before pkBeside: in a Pre-K/K question card (not a lesson) whose card still scrolls with its wide answers one to a row, the answers go two to a row (`.pk2`, 39x-prek.css: still 96 px, 18 px text that wraps between words). It keeps that only when every answer stays at 18 px (fitCh shrinks none) and the card scrolls less; else one to a row as before. 1st grade and up, lessons and the 1024x600 layout are unchanged.
 - **Sweep** (scratch tool `appgaps/sweep.js`: every bank item with a picture drawn as a K choice question, hint open, about 360 items): cards that scroll at 380x780 19 -> 0; at 360x740 27 -> 10 (all 19 vocab items fixed; the 10 left were already two to a row or picture answers: sci_life, sci_web, sci_part, civ_reg and geo_world items over by 3 to 50 px, plus vocab 80 and 99 over by 3 px); 1024x600 0 -> 0. No answer under 96 px, no text under 16 px, none cut, no sideways scroll, before or after.

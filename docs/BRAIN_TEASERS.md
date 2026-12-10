@@ -455,6 +455,8 @@ the level strip, badges and the Puzzle of the Day only need each type's name, ic
 BT.CAT and every catalog type is in BT.types from the start, without its make/mount/solve. BT.start() loads bt.<VER>.js the first
 time a puzzle opens ("Getting the puzzles ready...", partsThen in 90-app.js); the hub and the level strip start loading it as soon
 as they are drawn (BT.warm), so a tap on a level is usually instant. A file of another release is refused (BT.loaded).
+BT-SPLIT (v228, owner decision 2026-12-10): the code is two parts, bt.<VER>.js (maze, pattern, number, sudoku, mdoku, logic and
+their banks) and bt2.<VER>.js (every other type, a new one included); BT.P = ['bt', 'bt2'], loaded in that order by BT.start and BT.warm.
 REGISTER A TYPE (in 75-bt-<id>.js, at load time; BT is defined before any 75- file runs):
   a new type gets its line in BT.CAT (below) with these fields; its file then registers only the code:
   BT.reg({
