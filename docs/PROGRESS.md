@@ -568,6 +568,24 @@ Things noticed while working that are outside the current chunk. One line each, 
   part warning, the hub and a start ask for bt then bt2, Back, a stale or missing bt2), P3-14 and P3-15 (RIDDLES, MEMW, BTW are in bt2);
   smoke A11 (LAZY, css-bt2) and P6-02 offline (bt2 precached, part counts, a riddle from bt2 opens offline).
 
+### REC43: the 43 young-child lines in the pet's teacher voice (v228, no version bump, 2026-12-10, Claude; branch rec43, not pushed)
+- Owner decision 2026-12-10: record the "young-child priority set" of words/recordings.md: Art Challenge 9, the Game Room prize card 1,
+  Pre-K Feelings and Little Scientist 20, the knowledge garden 9, sound blending 4. Recorded word for word with tools/en-audio.js --teach
+  (luna, speed 0.95, the little pet's recipe; speech to text check passed on the first take for all 43): 1,161 characters, 180,974 bytes.
+  All audio 31,745,235 -> 31,926,209 (AUDIO_FAIL 33,000,000). Teacher lines under the cap: 1,427 -> 1,470 (cap 1,500).
+- Owner decision 2026-12-10: the Art Challenge fail title is "Not quite this time." (with its period; 73c-art-play.js, test.js updated with the mark).
+- Lines with the pet's name were not in the set and are not recorded (they stay the tablet's voice in the parts that hold them).
+- Start-up list unchanged in size budget: the lines are NOT in EN_TEACH0. tools/en-audio.js TEACH_LAZY writes src/data/d-teachx-<part>.js
+  (xgame: Art Challenge and the prize card, since artart is at its 120 KB check and the Game Room loads all its parts first; hints: Pre-K;
+  petage: garden; blend: blending), built into that lazy part (tools/build.py PARTS); when the part loads it adds its lines to EN_TEACH0.
+  EN_TEACH (teach12) has them too. EN_TEACH0 6,725 -> 6,597 bytes: besides, three lesson-only lines ("Read the word." ...) left the start-up
+  list because the 12-speech.js comment that quoted them was shortened (they play from EN_TEACH in lessons, as before).
+- 12-speech.js tchRuns plays the longest recorded run of sentences, so "Oh no! The toy car broke." plays before the tablet says
+  "How does Max feel?", and "Not that one." + "Try again." play in the garden. Start-up index.html + gen2 1,372,197 -> 1,372,216 (limit 1,372,233).
+- Tests: new "REC43" block in tools/test.js; TEACH-4's EN_TEACH0 check compares with the parts' lines added (owner decision 2026-12-10 mark).
+  node tools/test.js: all 306 checks pass. Smoke G-ART2, G-XGAME, P4-16, PREK-NEW, GARDEN, BLEND, TEACH-4, EN-PRAISE, SW-AUDIO: OK.
+  Clip lengths 0.9 to 4.9 s, 245 to 561 ms a word ("Practice" 917 ms alone); none empty, none cut off at the end (last 40 ms silent).
+
 ### APPGAPS: K picture words fit a phone with the hint open, no Play again on a locked stop, hints under its part warning (v227, no version bump, 2026-12-09, Claude; branch appgaps, not pushed)
 - **1. Picture-word cards that scrolled** (GRID-FIX's leftover): a K vocab compound-word question ("Which two words make rainbow?", grade 3 vocab items) with the hint open had four one-per-row 96 px answers and a card that scrolled on phones. GRID-FIX's sweep counted 9 at 380x780; it skipped the items whose picture is a word, not a drawing (`.bpic` with no element child), so the real count was 19. Fix (part hints only): `pkTwo()` in 39y-prek.js, called from fit() by a guarded hook before pkBeside: in a Pre-K/K question card (not a lesson) whose card still scrolls with its wide answers one to a row, the answers go two to a row (`.pk2`, 39x-prek.css: still 96 px, 18 px text that wraps between words). It keeps that only when every answer stays at 18 px (fitCh shrinks none) and the card scrolls less; else one to a row as before. 1st grade and up, lessons and the 1024x600 layout are unchanged.
 - **Sweep** (scratch tool `appgaps/sweep.js`: every bank item with a picture drawn as a K choice question, hint open, about 360 items): cards that scroll at 380x780 19 -> 0; at 360x740 27 -> 10 (all 19 vocab items fixed; the 10 left were already two to a row or picture answers: sci_life, sci_web, sci_part, civ_reg and geo_world items over by 3 to 50 px, plus vocab 80 and 99 over by 3 px); 1024x600 0 -> 0. No answer under 96 px, no text under 16 px, none cut, no sideways scroll, before or after.

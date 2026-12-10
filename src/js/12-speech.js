@@ -102,16 +102,15 @@ let VOICE_WARM=0;
 function warmVoices(){if(VOICE_WARM||!canSpeak())return;VOICE_WARM=1;
   try{for(const es of [true,false]){const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang=es?'es-MX':'en-US';const v=pickVoice(es);if(v)u.voice=v;speechSynthesis.speak(u)}}catch(e){}}
 /* TEACH-4: the pet's recorded teacher lines. EN_TEACH (src/data/d-teach-audio.js, made by tools/en-audio.js --teach; REC-ALL: built into teach12.<VER>.js, so undefined until a lesson part loads) maps the fixed lines of the
-   lessons ("My turn. Check me!", "Read the word. Then tap its picture.") to one recording each, in one warm voice; REC-ALL (v194): every fixed
-   sentence of every lesson, Pre-K to 6th grade, so the older pet speaks in the same recorded voice (nothing here depends on the age). A line
-   that is recorded whole plays its file; a line of several sentences plays its recorded sentences and says the others with the tablet's
-   voice, in order (tchRuns). Anything with a name, a number or a word of the question is the tablet's voice. Off with ENA.off, the Cheer
+   lessons ("My turn. Check me!") to one recording each, in one warm voice; REC-ALL (v194): every fixed sentence of every lesson, Pre-K to
+   6th grade. A line recorded whole plays its file; a line of several sentences plays its recorded sentences (REC43: the longest recorded
+   run first) and says the others with the tablet's voice, in order (tchRuns). Anything with a name, a number or a word of the question is the tablet's voice. Off with ENA.off, the Cheer
    voices choice "Tablet voice", where Opus cannot play, or for a file that failed (the tablet's voice says it instead). */
 // fix2 v194: until teach12 is in (and with lessons off), EN_TEACH0 (src/data/d-teach-start.js, loaded at start): the lines said outside a lesson
 // REC-WHY: EN_DISC (part teaches, 52z-discaudio.js) for a recorded Discover line
 const tchM=t=>typeof EN_DISC!='undefined'&&t!=null&&EN_DISC.lines[esKey(t)]?EN_DISC:typeof EN_TEACH!='undefined'?EN_TEACH:typeof EN_TEACH0!='undefined'?EN_TEACH0:null;
 function tchRuns(t){const M=tchM(t);if(ENA.off||!M||t==null||!esaOk()||cheerMode()=='tts')return null;const m=M.lines,k=esKey(t),ok=x=>!!m[x]&&!ESA.bad[m[x]];
-  if(ok(k)){const r=[k];r.r=true;return[r]}const ps=enSplit(k);if(!ps.some(ok))return null;const o=[];
+  if(ok(k)){const r=[k];r.r=true;return[r]}const s=enSplit(k),ps=[],J=(i,j)=>s.slice(i,j).join(' ');for(let i=0,j;s[i];i=j){for(j=s.length;j>i+1&&!ok(J(i,j));j--);ps.push(J(i,j))}if(!ps.some(ok))return null;const o=[];
   for(const p of ps){const r=ok(p),l=o[o.length-1];if(l&&l.r===r)l.push(p);else{const n=[p];n.r=r;o.push(n)}}return o}
 function tchSay(t,btn,q,slow){const rs=tchRuns(t),M=tchM(t);if(!rs)return false;if(!q)hush();
   rs.forEach((r,i)=>{if(!r.r)return say(r.join(' '),btn,null,1,slow);const it={a:r.map(x=>[M.lines[x],0]),i:0,t:r.join(' '),ts:r.slice(),btn,slow,tch:1,m:M};

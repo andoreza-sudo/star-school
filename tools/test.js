@@ -21731,7 +21731,7 @@ run('Art Challenge gameplay HERO-ART-PLAY',()=>{
     if(!artW2Preview(L0('localhost','?artwords=1'))||!artW2Preview(L0('127.0.0.1','?artwords=1'))||!artW2Preview(L0('x-y.vercel.app','?a=1&artwords=1')))bad.push('?artwords=1 should preview the words on localhost and *.vercel.app');
     if(artW2Preview(L0('app.whistlestoplearning.com','?artwords=1'))||artW2Preview(L0('localhost','?artwords=1'),true)||artW2Preview(L0('example.com','?artwords=1'))||artW2Preview(L0('localhost','')))bad.push('?artwords=1 must not turn the words on in the Play app or on app.whistlestoplearning.com');
     {const w=ART_W2;ART_W2=false;try{if(achW('miss')!=='')bad.push('achW should give no words while ART_W2 is off')}finally{ART_W2=w}}
-    {const w=ART_W2;ART_W2=true;try{if(achW('miss')!==ART_W2T.miss||achW('failTitle')!=='Not quite this time')bad.push('achW should give the words while ART_W2 is on')}finally{ART_W2=w}}
+    {const w=ART_W2;ART_W2=true;try{if(achW('miss')!==ART_W2T.miss||achW('failTitle')!=='Not quite this time.' /* owner decision 2026-12-10: REC43, the fail title gets its period */)bad.push('achW should give the words while ART_W2 is on')}finally{ART_W2=w}}
     // the tables: 4 grade bands x 12 levels; looks for 4 help levels, 0 exactly where a level has none, 2 to 16 s; less help than
     // the grade's own never a longer look; more help never fewer peeks or a higher bar; no stamp alone ever passes
     if(ACH_LV.length!==4||ACH_LV.some(r=>r.length!==ACH_N))bad.push('ACH_LV: 4 grade bands x 12 levels');
@@ -24480,7 +24480,9 @@ run('recorded teacher lines TEACH-4',()=>{
   // fix2 v194 (Fable): the lines said outside a lesson (Practice prompts, hints) keep their recording before teach12 loads and with lessons off:
   //    EN_TEACH0 (src/data/d-teach-start.js, in the data file) is exactly tools/en-audio.js teachStart() of the full manifest, small
   const M0=vm.runInContext('typeof EN_TEACH0=="undefined"?null:EN_TEACH0',ctx),want0=EA.teachStart(M.lines);
-  if(!M0||JSON.stringify(M0.lines)!==JSON.stringify(want0)||M0.dir!==M.dir||M0.ext!==M.ext)p.push('EN_TEACH0 is not the start-up list of the teacher manifest ('+(M0?Object.keys(M0.lines).length:0)+' lines, want '+Object.keys(want0).length+'): run node tools/en-audio.js --teach-start');
+  // owner decision 2026-12-10: REC43: the tools load every part, so the young-child lines' parts (d-teachx-*.js) have added theirs to EN_TEACH0 here
+  const srt=o=>JSON.stringify(Object.entries(o).sort((a,b)=>a[0]<b[0]?-1:1)),wantX=Object.assign({},want0,Object.fromEntries([...EA.TEACH_LAZY_KEYS].filter(k=>M.lines[k]).map(k=>[k,M.lines[k]])));
+  if(!M0||srt(M0.lines)!==srt(wantX)||M0.dir!==M.dir||M0.ext!==M.ext)p.push('EN_TEACH0 is not the start-up list of the teacher manifest ('+(M0?Object.keys(M0.lines).length:0)+' lines, want '+Object.keys(want0).length+'): run node tools/en-audio.js --teach-start');
   if(!data.includes('const EN_TEACH0=')||tp.includes('const EN_TEACH0=')||html.includes('const EN_TEACH0='))p.push('EN_TEACH0 must be in '+DATA_FILE+' only');
   for(const k of ['What comes next?','How many in all?','Say it slowly.'])if(!M0||!M0.lines[k])p.push('not recorded outside a lesson: '+k);
   const b0=fs.statSync(path.join(SRC,'data','d-teach-start.js')).size;if(b0>7000)p.push('src/data/d-teach-start.js is '+b0+' bytes (want at most 7000: it loads at start)'); // owner decision 2026-11-26: the AUDIO-12 generated prompts play from start-up (was 6000)
@@ -24509,6 +24511,52 @@ run('recorded teacher lines TEACH-4',()=>{
   catch(e){p.push('say() before teach12 could not be run: '+String(e.stack||e).split('\n').slice(0,2).join(' | '))}
   if(!/if \(t && LS\.voice\(\)\) say\(t\);/.test(rd('src/js/52-lesson.js')))p.push('the lesson does not say its lines through say() (LS.talk), where recorded sentences are found');
   return{problems:p,note:lines.size+' lines in the voice '+M.voice+', '+files.length+' files, '+Math.round(total/1000)+' KB, largest '+Math.round(big/100)/10+' KB; all audio '+Math.round(all/1000)+' KB (budget '+AUDIO_FAIL/1e6+' MB)'};
+});
+// ---- REC43 (owner decision 2026-12-10, words/recordings.md "Young-child priority"): the 43 young-child lines of Art Challenge, the prize card,
+// Pre-K Feelings and Little Scientist, the garden and blending, recorded word for word in the teacher voice (tools/en-audio.js TEACH_LAZY).
+// Their clip lists are not in the start-up list EN_TEACH0 (its 7,000 bytes): each is src/data/d-teachx-<part>.js, in its feature's lazy part
+// (Art Challenge's with the prize card's in xgame, a Game Room part),
+// which adds its lines to EN_TEACH0 when the part loads. tchRuns plays a recorded run of sentences ("Oh no! The toy car broke.") before the
+// pet's question, which stays the tablet's voice.
+run('REC43: the young-child lines play in the teacher voice from their own parts',()=>{
+  const p=[],EA=require('./en-audio.js'),E=require('./es-audio.js'),VA=require('./voice-audio.js'),vm=require('vm'),rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
+  const all=EA.TEACH_LAZY.flatMap(g=>g[2]),M=Function(rd('src/data/d-teach-audio.js')+';return EN_TEACH')(),start=Function(rd('src/data/d-teach-start.js')+';return EN_TEACH0')();
+  if(all.length!==43||new Set(all).size!==43)p.push(all.length+' lines (want the 43 of the young-child priority set, all different)');
+  const want={xgame:10,hints:20,petage:9,blend:4}; // the Game Room's: Art Challenge 9, the prize card 1
+  for(const [part,,ls] of EA.TEACH_LAZY)if(want[part]!==ls.length)p.push(part+': '+ls.length+' lines (want '+want[part]+')');
+  if(!all.includes('Not quite this time.'))p.push('"Not quite this time." is not recorded with its period (owner decision 2026-12-10)');
+  if(!/failTitle: 'Not quite this time\.'/.test(rd('src/js/73c-art-play.js')))p.push('the Art Challenge fail title has no period (owner decision 2026-12-10)');
+  const src=fs.readdirSync(path.join(SRC,'js')).map(f=>rd('src/js/'+f)).join('\n'),lines=EA.collectTeach();let bytes=0;
+  for(const t of all){if(/\{|\}|\d|Ava|pet\b/.test(t))p.push('a line with a name, a slot or a number: '+t);if(!src.includes(t))p.push('not in src/js word for word: '+t);
+    const o=lines.get(t);if(!o||o.rec!=='little')p.push('not collected for the little pet: '+t);
+    const f=M.lines[t];if(!f||f!==EA.teachFileOf(t,'little')){p.push('no recording: '+t);continue}
+    const fp=path.join(ROOT,EA.TEACH_DIR,f+'.ogg');if(!fs.existsSync(fp)){p.push('missing file for '+t);continue}bytes+=fs.statSync(fp).size;
+    const ms=VA.durMs(fp),w=t.split(/\s+/).length;if(!(ms>=600&&ms<=w*700+600&&ms>=w*200))p.push('"'+t+'": '+ms+' ms for '+w+' words');
+    if(start.lines[t])p.push('in the start-up list EN_TEACH0 (it belongs in its part): '+t)}
+  // the clip lists: exactly the tool's text, in their part (built), never in index.html or the data file
+  const html=rd('index.html'),data=rd(DATA_FILE);
+  for(const [part] of EA.TEACH_LAZY){const f='d-teachx-'+part+'.js',t=fs.existsSync(EA.tchxPath(part))?fs.readFileSync(EA.tchxPath(part),'utf8'):'';
+    if(t!==EA.tchxText(part,M.lines))p.push(f+' is not the tool\'s list: run node tools/en-audio.js --teach-start');
+    if(partOf(f)!==part||!LAZY.includes(part))p.push(f+' is in the part '+partOf(f)+' (want the lazy part '+part+')');
+    const pt=rd(part+'.'+BUILD_VER+'.js');if(!pt.includes(t.split('\n')[2]||'@'))p.push(part+'.'+BUILD_VER+'.js does not hold '+f);
+    if(html.includes(f)||data.includes(t.split('\n')[2]||'@'))p.push(f+' is loaded at start')}
+  // say() in a stand-in browser with no lesson part: before the part, the tablet's voice; with it, the recording (whole, or the recorded run first)
+  const log=[];class FakeAudio{constructor(){this.dataset={}}canPlayType(t){return/opus/.test(t)?'probably':''}play(){log.push('play '+this.src);return Promise.resolve()}pause(){}}
+  const env={Audio:FakeAudio,window:{speechSynthesis:1},SpeechSynthesisUtterance:function(t){this.text=t},speechSynthesis:{getVoices:()=>[{lang:'en-US'}],speak:u=>{log.push('speak '+u.text)},cancel(){},speaking:false,pending:false}};
+  let n=0;
+  try{let code=E.appSource().replace('const EN_TEACH=','const EN_TEACH_NOT_LOADED=');for(const part of Object.keys(want))code=code.replace(rd('src/data/d-teachx-'+part+'.js'),''); // no part loaded yet
+    const s0=E.loadApp(code,env),S0=t=>vm.runInContext(t,s0);
+    S0("S.voice=true;CLIPS=[];ENA.t=0;S.cheerV='mix'");
+    S0('hush()');log.length=0;S0("say('A new prize!')");if(log.join()!=='speak A new prize!')p.push('before its part: '+log.join(' | '));
+    for(const part of Object.keys(want))S0(rd('src/data/d-teachx-'+part+'.js'));
+    for(const t of all){S0('hush()');log.length=0;S0('say('+JSON.stringify(t)+')');if(log.join('|')==='play '+M.dir+M.lines[t]+M.ext)n++;else p.push('not played from its recording: '+t+' -> '+log.join(' | '))}
+    S0('hush()');log.length=0;S0("say('Oh no! The toy car broke. How does Ava feel?')");
+    if(log[0]!=='play '+M.dir+M.lines['Oh no! The toy car broke.']+M.ext||log.length!==1||!S0('ESA.q').some(x=>!x.a))p.push('a scene before the question: '+log.join(' | '));
+    S0('hush()');log.length=0;S0("say('Ava tried this. One step has a mistake. Tap it.')");if(log[0]!=='speak Ava tried this.')p.push('the garden line: '+log.join(' | '));
+    S0('hush()');log.length=0;S0("say('Can you fix it?')");if(log.join()!=='speak Can you fix it?')p.push('a lesson line before teach12: '+log.join(' | '));
+  }catch(e){p.push('say() could not be run: '+String(e.stack||e).split('\n').slice(0,2).join(' | '))}
+  const b0=fs.statSync(path.join(SRC,'data','d-teach-start.js')).size;
+  return{problems:p,note:'43 lines, '+all.join('').length+' characters, '+bytes+' bytes of audio; played from their parts: '+n+'; EN_TEACH0 '+b0+' bytes'};
 });
 run('teach: simulated children on reading and Pre-K lessons TEACH-4',()=>{
   // the TEACH-1 children on every batch 4 lesson (fallback words; the measure does not read words), as a child of the lesson's grade: the learner

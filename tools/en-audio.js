@@ -142,6 +142,40 @@ TEACH_GROUPS.push(['the learning review phase 2 lines said aloud (LW2T, 39w-lear
    BT.rulesOf, said on the level page's open and by Hear the rules), in the teacher voice as the other band A rules. Not here: "Watch",
    "Your turn" (the Pre-K step names, .ls-step, for screen readers only) and "Clap the Syllables" (syl1's title, shown, never said; "Clap the Parts" until the owner's decision 2026-12-07). */
 TEACH_GROUPS.push(['the Pre-K and K home lines said aloud (PKHW, 03c-prekhw.js)', R => R('typeof PKHW=="undefined"?[]:[PKHW.maze]'), 1]);
+/* REC43 (owner decision 2026-12-10, words/recordings.md "Young-child priority"): the 43 young-child lines of Art Challenge, the Game Room
+   prize card, Pre-K Feelings and Little Scientist, the knowledge garden and sound blending, word for word, in the teacher voice (luna, the
+   little pet's speed 0.95). Not here: every line with the pet's name (the owner has not reworded them), the picture-word lines (group B).
+   They are in the code as written, but they are NOT put in the start-up list EN_TEACH0 (it would pass its 7,000 bytes): each feature's
+   lines go in a small clip list of their own, src/data/d-teachx-<part>.js, built into the lazy part that holds the feature: when the part
+   loads, it adds them to EN_TEACH0, so they play once that part is in (the feature cannot run before it). */
+const TEACH_LAZY = [
+  // the Game Room: Art Challenge and the prize card, in xgame (the Game Room loads all its parts before its hub, GAME_PARTS; artart has no room
+  // under its 120 KB check)
+  ['xgame', 'the Game Room: Art Challenge (ART_W2T, 73c-art-play.js) and the prize card (XG_WT, 59x-xgame.js)', ['Look closely!', 'Now paint it!', 'Paint the other half like a mirror.', 'Paint the other corners like a mirror.',
+    'Paint each square on the list.', 'Remember the list, then paint the squares.', 'Paint this many of each.', 'Paint each part of the shape.',
+    'Not quite this time.', // owner decision 2026-12-10: the fail title gets its period
+    'A new prize!']],
+  ['hints', 'Pre-K Feelings and Little Scientist (PKXW, 39z-pkxw.js)', ['Oh no! The ice cream fell on the ground.', 'Oh no! The balloon floated away.',
+    'The friend has to go home now.', 'Oh no! The toy car broke.', 'Boom! Thunder and lightning!', 'The lights went out. It is very dark.',
+    'Surprise! Friends jump out with balloons.', 'The friend wants a turn on the swing.', 'The friend wants a turn on the bike.', 'The friend wants a turn with the kite.',
+    'The friend dropped a lot of books.', 'The friend fell down.', 'The friend is carrying a big, heavy box.', 'Sharing is kind.', 'Taking turns is fair.',
+    'Saying sorry is kind.', 'Helping is kind.', 'Which one is alive?', 'Which one is heavier?', 'Which one is lighter?']],
+  ['petage', 'the knowledge garden and Teach the pet (GDW, 17c-garden.js)', ['One step has a mistake.', 'One is wrong.', 'What should it say?', 'Not that one.',
+    'Try again.', 'Your garden grew.', 'My garden', 'Practice', 'See my garden']],
+  ['blend', 'sound blending (BLW, 58n-blend.js)', ['Listen to the sounds. Which picture is it?', 'Say the sounds faster and faster. What word do you hear?',
+    'Say the word very slowly. Count each sound you hear.', 'Say the word very slowly. Which sound do you hear first?']],
+];
+const REC43_FROM = 'REC43 young-child lines';
+for (const [, where, ls] of TEACH_LAZY) TEACH_GROUPS.push([REC43_FROM + ': ' + where, ls, 1]);
+const TEACH_LAZY_KEYS = new Set(TEACH_LAZY.flatMap(g => g[2]).map(t => enKey(t)));
+const tchxPath = part => path.join(SRC, 'data', 'd-teachx-' + part + '.js');
+// the part's clip list: when the part loads, its lines join the start-up list EN_TEACH0 (12-speech.js tchM uses it until teach12 is in)
+function tchxText(part, M) {
+  const g = TEACH_LAZY.find(x => x[0] == part), keys = g[2].map(t => enKey(t)).filter(k => M[k]).sort();
+  return '/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of ' + g[1].replace(/ \([^)]*\)/g, '') + ', in the part ' + part + ', added to EN_TEACH0. ' + keys.length + ' lines. */\n'
+    + '(function(L){try{Object.assign(EN_TEACH0.lines,L)}catch(e){}})({\n' // try: a page whose data file is not in yet (only the tests' one-script order)
+    + keys.map(k => JSON.stringify(k) + ':' + JSON.stringify(M[k])).join(',\n') + '});\n';
+}
 TEACH_GROUPS.push([NR_FROM + ' (AUDIO12.md Tier 1, in src/js)', NR_LIT.filter(t => !NO_REC.has(t)), 1], [NR_FROM + ' (AUDIO12.md Tier 1, generated)', NR_GEN, 0],
   [NR_FROM + ' (AUDIO12.md new wording)', NR_NEW, 1]);
 /* REC-ALL (owner decision 2026-11-24: "the tablet's voice is awful so any recordings you can do the better"; the owner picked "All lesson
@@ -222,7 +256,8 @@ function teachStart(M) {
   const txt = ['js', 'data'].flatMap(d => fs.readdirSync(path.join(SRC, d)).filter(f => f.endsWith('.js') && !/^(52|d-teach-)/.test(f)).sort()
     .map(f => fs.readFileSync(path.join(SRC, d, f), 'utf8'))).join('\n');
   // REC-12, owner decision 2026-11-26: the AUDIO-12 generated prompts play from start-up (they are not in the code word for word)
-  return Object.fromEntries(Object.keys(M).filter(k => NR_GEN.includes(k) || txt.includes(k) || txt.includes(k.replace(/'/g, "\\'"))).sort().map(k => [k, M[k]]));
+  // REC43: the young-child lines load with their own parts (d-teachx-<part>.js), not at start
+  return Object.fromEntries(Object.keys(M).filter(k => !TEACH_LAZY_KEYS.has(k)).filter(k => NR_GEN.includes(k) || txt.includes(k) || txt.includes(k.replace(/'/g, "\\'"))).sort().map(k => [k, M[k]]));
 }
 function teachStartText(M) {
   const L = teachStart(M), keys = Object.keys(L);
@@ -235,6 +270,7 @@ const writeTeachStart = () => {
   const M = Function(fs.readFileSync(TEACH_MANIFEST, 'utf8') + ';return EN_TEACH')().lines;
   fs.writeFileSync(TEACH_START, teachStartText(M));
   console.log(`teacher lines at start (EN_TEACH0): ${Object.keys(teachStart(M)).length} lines, ${fs.statSync(TEACH_START).size} bytes`);
+  for (const [part] of TEACH_LAZY) { fs.writeFileSync(tchxPath(part), tchxText(part, M)); console.log(`REC43 clip list ${path.basename(tchxPath(part))}: ${fs.statSync(tchxPath(part)).size} bytes`); }
 };
 // the size of a new recording, roughly (fitted on the TEACH-4 files: about 350 bytes a file and 137 a character)
 const estBytes = os => os.reduce((s, o) => s + 354 + 137 * o.text.length, 0);
@@ -579,5 +615,5 @@ async function main() {
   if ((await storyMain(false, process.argv.includes('--words'))).length) process.exitCode = 1; // REC-198: then the stories
 }
 
-module.exports = { collectDisc, discFileOf, discH, DISC_DIR, DISC_FORMAT, DISC_VOICE, DISC_MARGIN, DISC_NO_REC, collect, fileOf, enKey, DIR, EXT, FORMAT, VOICES, GROUPS, collectStory, storyFileOf, storyTimes, estTimes, storyOk, wordKey, STORY_DIR, STORY_VOICE, STORY_FORMAT, STORY_MARGIN, ST7_SAID, collectTeach, teachFileOf, teachStart, teachStartText, TEACH_DIR, TEACH_VOICE, TEACH_FORMAT, TEACH_FORMAT_BIG, TEACH_GROUPS, NR_LIT, NR_GEN, NR_NEW, NR_FROM };
+module.exports = { collectDisc, discFileOf, discH, DISC_DIR, DISC_FORMAT, DISC_VOICE, DISC_MARGIN, DISC_NO_REC, collect, fileOf, enKey, DIR, EXT, FORMAT, VOICES, GROUPS, collectStory, storyFileOf, storyTimes, estTimes, storyOk, wordKey, STORY_DIR, STORY_VOICE, STORY_FORMAT, STORY_MARGIN, ST7_SAID, collectTeach, teachFileOf, teachStart, teachStartText, TEACH_DIR, TEACH_VOICE, TEACH_FORMAT, TEACH_FORMAT_BIG, TEACH_GROUPS, NR_LIT, NR_GEN, NR_NEW, NR_FROM, TEACH_LAZY, TEACH_LAZY_KEYS, REC43_FROM, tchxText, tchxPath };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
