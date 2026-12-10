@@ -293,9 +293,11 @@ const mgParts = n => { const s = String(n), out = []; for (let i = 0; i < s.leng
 /* the rectangle: columns of the top number's parts, rows of the other's; cells[r][c] = text, '?' or ''. o.tap: every cell is a tap target
    (data-v "r-c"). Widths follow the parts' sizes, at least 70 units a column and 52 a row, so a tap target is never under 48 px. */
 function mgArea(cols, rows, cells, o = {}) { // MGL: o.rmin, a taller row (the lesson's tap spots stay 48 px on a phone, which draws it at 0.75)
-  const W = 250, H = rows.length > 1 ? Math.max(130, rows.length * (o.rmin || 0)) : Math.max(70, o.rmin || 0), X = 56, Y = 30;
+  const W = 250, X = 56, Y = 30;
   const sz = (ps, tot, min) => { const s = ps.reduce((a, b) => a + b, 0); let w = ps.map(p => Math.max(min, p / s * tot)); const k = tot / w.reduce((a, b) => a + b, 0); return w.map(x => Math.round(x * k)); };
-  const cw = sz(cols, W, 70), rh = rows.length > 1 ? sz(rows, H, o.rmin || 52) : [H];
+  // o.rmin: every row at least rmin tall (plus a share of 40 by its size), so no tap spot shrinks below it; without it the rows as before
+  const rs = rows.reduce((a, b) => a + b, 0), rh = o.rmin ? rows.map(r => (rows.length > 1 ? o.rmin + Math.round(40 * r / rs) : Math.max(70, o.rmin))) : rows.length > 1 ? sz(rows, 130, 52) : [70];
+  const cw = sz(cols, W, 70), H = rh.reduce((a, b) => a + b, 0);
   let body = '', x = X;
   const spots = [];
   cols.forEach((c, j) => { body += `<text x="${x + cw[j] / 2}" y="${Y - 10}">${c}</text>`; x += cw[j]; });

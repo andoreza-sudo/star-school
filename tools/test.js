@@ -29233,7 +29233,9 @@ run('MATH-GAPS: equals, times as many, area models, hundred grids, double number
       if(i<0||now[i-1]!==after||n.wid!==wid||PATHS.math.worlds[n.wi].g!==g)B(id+' is not after '+after+' in '+wid);
       if(!SK[n.sk]||n.lv>SK[n.sk].max||!n.t||n.t.length>24||SK[n.sk].area!=='math')B(id+': skill, level or title');
       if(REP.strandOf(n.sk)==='Other skills'||icoSk(n.sk)==='star'||!ICONS[icoSk(n.sk)])B(id+': report strand or icon');
-      if(lsStopAt('math',i))B(id+' has a lesson stop (no lesson words exist for it)');}
+      // owner decision 2026-12-10: MGL: each of these stops now has its lesson stop in front of it, in the child's grade band as every lesson
+      // stop (this child is in 4th grade: eqs1 and eqs2 have none) (was: no lesson stop, no lesson words existed)
+      if(lsStopAt('math',i)!==lsBand('math',i)||lsBand('math',i)!==(g>=3))B(id+(lsStopAt('math',i)?' has a lesson stop out of its grade band':' has no lesson stop')+' (MGL: owner decision 2026-12-10)');}
     for(const w of PATHS.math.worlds){const [a]=WR.math[PATHS.math.worlds.indexOf(w)];if(NODES.math.slice(a,a+PLAY.FREE_STOPS).map(nid).join()!==free[w.id])B(w.id+': the free sample changed')}
     // 3. the generators
     const ev=t=>Function('return ('+String(t).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')+')')();
@@ -29364,6 +29366,155 @@ run('MATH-GAPS: equals, times as many, area models, hundred grids, double number
     note.push('lazy load ok');
   }catch(e){bad('the lazy load could not be run: '+String(e.stack||e).split('\n').slice(0,3).join(' | '))}
   return{problems:p,note:note.join('; ')};
+});
+// MGL (owner decision 2026-12-10): a spoken lesson stop in front of each of the 11 MATH-GAPS practice stops (src/js/52z-mgl.js, part mgap)
+run('MGL: the lessons before the math-gap stops, their words, every beat, the numbers, the builders, keep-open, captions and speech',()=>{
+  const p=[],bad=m=>{if(p.length<80&&!p.includes(m))p.push(m)},rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
+  // 1. the code: in the lazy part mgap only (start-up does not grow), behind MGL_W1 (owner approved 2026-12-10), the engine hooks
+  if(partOf('52z-mgl.js')!=='mgap')bad('52z-mgl.js is not in the lazy part mgap');
+  const src=rd('src/js/52z-mgl.js');
+  if(!/^var MGL_W1 = true; \/\/ owner approved 2026-12-10$/m.test(src))bad('MGL_W1 should be on (owner approved 2026-12-10)');
+  const les=rd('src/js/52-lesson.js');
+  if(!les.includes('if (L0 && L0.spk) t = L0.spk(t);')||!les.includes('if (st.L.togQ) {'))bad('52-lesson.js: the MGL hooks (L.spk, L.togQ)');
+  for(const f of ['src/js/52g-drafted.js','src/js/52o-lessons3b.js'])if(!rd(f).includes("if (typeof mglReg == 'function') mglReg();"))bad(f+': does not call mglReg');
+  const html=fs.existsSync(path.join(ROOT,'index.html'))?rd('index.html'):'';
+  for(const f of [...START_FILES])if(fs.existsSync(path.join(ROOT,f))&&/function mglApply|MGL_MODELS/.test(rd(f)))bad(f+' carries MGL code (it belongs in part mgap)');
+  if(/function mglApply|MGL_MODELS/.test(html))bad('index.html carries MGL code');
+  // 2. the words: every lesson line is in the owner's draft word for word, and the new-words list is there
+  const DR=rd('docs/drafts/MATH-GAP-LESSONS.md'),WL=rd('docs/drafts/MATH-GAP-LESSONS-words.md');
+  const E=require('./es-audio.js'),vm=require('vm'),ctx=E.loadApp(null),R=x=>vm.runInContext(x,ctx);
+  R("loadSave(null);S.name='Mia';S.grade=3;S.voice=1;mgApply();");
+  const W=JSON.parse(R('JSON.stringify({L:MGL_L.map(D=>({id:D.id,g:D.g,W:D.W})),B:MGL_BUGS,Y:MGL_WHY,N:MGL_NOTE})'));
+  if(W.L.map(x=>x.id).join()!=='eqs1,eqs2,eqs3,tmul1,tmul2,amod1,amod2,hgrid1,hgrid2,dnl1,dnl2')bad('not the 11 lessons: '+W.L.map(x=>x.id));
+  let nw=0;
+  for(const {id,W:w} of W.L){const all=[w.idea,w.home,...Object.values(w.beats).flat(),...Object.values(w.reasons).flat()];
+    for(const t of all){nw++;if(!DR.includes(t))bad(id+': not in docs/drafts/MATH-GAP-LESSONS.md: '+t);
+      if(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]|\b(magic|spell|evolv)/iu.test(t))bad(id+': '+t);
+      if(t.split(' ').length>20)bad(id+': a line over 20 words: '+t)}}
+  for(const c in W.B)for(const t of [W.B[c].say,W.Y[c],W.N[c]])if(!DR.includes(t)||!WL.includes(t)&&!/Times means equal groups/.test(t))bad(c+': not in the drafts: '+t);
+  // 3. every lesson live, on the map, through every beat: many seeds, the three ways in (learn, know, neither), kids who are right, wrong, mixed
+  const r=R(`(()=>{const bad=[],B=m=>{if(bad.length<60&&!bad.includes(m))bad.push(m)},said=[],note={};const say0=say;say=t=>said.push(t);
+    try{
+    for(const id of MGL_IDS){const L=LESSONS[id],D=MGL_L.find(x=>x.id==id);if(!L){B(id+': not a live lesson');continue}
+      if(!LS_STOPS.math.has(id))B(id+': no lesson stop');if(!L.mgl||L.spk!==MGL_SPK||typeof L.togQ!='function')B(id+': hooks');
+      if((D.g<3)!==!L.band||D.g>=3&&L.band!=='35')B(id+': band '+L.band);
+      const i=NODES.math.findIndex(n=>nid(n)===id),nd=NODES.math[i];if(!nd||nd.t!==L.t||PATHS.math.worlds[nd.wi].g!==D.g)B(id+': not its stop');
+      for(const c of L.bugs)if(!BUGS[c])B(id+': unknown code '+c);
+      for(const c in MGL_BUGS)if(!LSREP.NOTE[c]||!LS_WHY[c]&&D.g>=3)B(c+': no note or tiles');
+      let ext=0,n=0;
+      for(let s=1;s<=40;s++)for(const mode of ['learn','know','none'])for(const kk of ['good','bad','mix']){
+        const rr=mulberry32(s*7+1);let st;try{st=LS.make(id,{seed:s,day:100,proof:true,learn:mode=='learn',know:mode=='know'})}catch(e){B(id+' make: '+e.message);continue}
+        let k=0;const path=[];
+        while(!st.done&&k++<120){const it=LS.cur(st);path.push(LSB[st.b]+':'+it.m);
+          if(it.q){const q=it.q;if(!KIND[q.kind])B(id+': kind '+q.kind);
+            if(/undefined|NaN|\\[object/.test((q.html||'')+(q.say||'')))B(id+' '+LSB[st.b]+': '+q.say);
+            if(q.kind=='make'){const M=K2MM[q.model];if(!M){B(id+': model '+q.model);continue}
+              const c=M.ctl(q);if((c.match(/aria-label="less: /g)||[]).length<1||(c.match(/aria-label="less: /g)||[]).length!==(c.match(/aria-label="more: /g)||[]).length)B(id+': the steppers are not "less: X"/"more: X" '+c.slice(0,80))}}
+          LS.prompt(it);LS.told(it);
+          if(s<=3){LS.st=st;const t=[...(it.lines||[]),it.q&&it.q.say].filter(Boolean);if(t.length)LS.talk(t)} // what the voice says: its lines, then the question
+          let v;if(it.m=='say')v='ok';else if(it.m=='judge')v=kk=='good'?(it.petOk?'1':'0'):kk=='bad'?(it.petOk?'0':'1'):(rr()<.5?'1':'0');
+          else if(it.m=='open')v=it.q.goal=='moved'?it.q.demo:lsRight(it.q);
+          else v=kk=='good'||kk=='mix'&&rr()<.5?lsRight(it.q):(it.q.kind=='make'?'0':'99999');
+          const res=LS.answer(st,v);if(!res){B(id+': no answer result');break}if(res.act!='retry')LS.next(st)}
+        n++;if(!st.done)B(id+' '+mode+' '+kk+' s'+s+': stuck at '+path.slice(-4).join());
+        if(path.some(x=>/^chk/.test(x)))ext+=st.chkN||0;
+        if(!path.some(x=>/^tog/.test(x))&&mode=='learn')B(id+': no Together in learn');
+      }
+      note[id]=n+' runs';
+    }}catch(e){B('threw: '+e.stack.split('\\n').slice(0,3).join(' | '))}finally{say=say0}
+    // captions and speech: the caption keeps the symbols, the voice says them as words
+    const sym=said.filter(t=>/[=+×÷−%]/.test(t.replace(/\\d+\\/\\d+/g,'')));if(sym.length)B('said with a symbol: '+sym.slice(0,3).join(' / '));
+    if(!said.some(t=>t.includes('The equals sign means both sides are the same amount.')))B('the voice never said "The equals sign means..."');
+    const sp=MGL_SPK('The = sign means it. 3 + 4 = 7 − 0. 6 × 2 ÷ 3. 25% of 40.');
+    if(sp!=='The equals sign means it. 3 plus 4 equals 7 minus 0. 6 times 2 divided by 3. 25 percent of 40.')B('MGL_SPK: '+sp);
+    LS.st=LS.make('eqs1',{seed:3,day:100,proof:true});const s2=[];say=t=>s2.push(t);try{LS.talk(['The = sign means both sides are the same amount.'])}finally{say=say0}
+    const bub=document.querySelector('#lsbub');
+    if(s2.join()!=='The equals sign means both sides are the same amount.')B('LS.talk said: '+s2.join());
+    if(bub&&!bub.firstChild.textContent.includes('= sign'))B('the caption lost "= sign": '+bub.firstChild.textContent);
+    return {bad,note,said:said.length}})()`);
+  p.push(...r.bad);
+  // 4. the numbers, worked out again from what the child is told (said with the symbols as words), and the builders' ranges
+  const r2=R(`(()=>{const bad=[],B=m=>{if(bad.length<60&&!bad.includes(m))bad.push(m)};let n=0;
+    const ev=t=>Function('return ('+t.replace(/ plus /g,'+').replace(/ minus /g,'-').replace(/ times /g,'*').replace(/ divided by /g,'/')+')')();
+    const nums=t=>(String(t).match(/\\d+(\\.\\d+)?/g)||[]).map(Number);
+    for(const id of MGL_IDS){const L=LESSONS[id];if(!L)continue;
+      for(let s=1;s<=400;s++)for(const src of ['q','tog'])for(const k of [0,1,2]){
+        const q=src=='q'?L.q(k,mulberry32(s)):L.togQ(k,mulberry32(s),0),say=MGL_SPK(q.say),a=String(q.ans),w=id+' '+src+k+' "'+say+'" '+a+': ';n++;
+        if(!lsOk(q,lsRight(q)))B(w+'the right answer is not taken');
+        const P=knowPredict(q);for(const c in P)for(const v of P[c])if(lsOk(q,v))B(w+c+' predicts a right answer '+v);
+        if(q.kind=='make'){const M=K2MM[q.model],s0=M.s0(q),A=M.ans(q);
+          // the builder reaches the answer by its own buttons, and draws the answer there
+          let cur=s0,g=0;while(JSON.stringify(cur)!==JSON.stringify(A)&&g++<60){let moved=false;for(let j=0;j<A.length&&!moved;j++)if(cur[j]!==A[j]){const nx=M.step(q,cur,j,A[j]>cur[j]?1:-1);if(nx){cur=nx;moved=true}}if(!moved)break}
+          if(JSON.stringify(cur)!==JSON.stringify(A))B(w+'the buttons cannot reach the answer '+JSON.stringify(A)+' from '+JSON.stringify(s0));
+          if(!KIND.make.same(q,mmOf(q,A)))B(w+'the model at its answer does not give the answer');
+          if(M.step(q,s0,0,-1)&&q.model!='mglgrid'&&q.model!='mglam')B(w+'the builder goes below its start')}
+        let m;const sk=id.replace(/\\d$/,'');
+        if(sk=='eqs'){const t=say.replace(/\\?$/,'');
+          if(!/what number/.test(t)&&!/^Split/.test(t)){B(w+'no box');continue}
+          const [x,y]=t.split(' equals ');if(!y||ev(x.replace('what number',a))!==ev(y.replace('what number',a)))B(w+'the missing number does not make it true');
+          const top=id=='eqs1'?10:id=='eqs2'?20:90;for(const v of nums(t))if(v>top)B(w+'a number over '+top);
+          if(q.kind=='make'&&(q.m.a+q.m.b>20||q.m.c+q.m.top>20))B(w+'more than 20 counters a side');
+          if(q.model=='mglbal'){const lv=x=>/class="vbm" d="M(\\d+) (\\d+)L\\d+ \\2"/.test(K2MM.mglbal.draw(q,[x]));if(!lv(+a)||lv(+a+1)||lv(Math.max(0,+a-1))&&+a>0)B(w+'the balance is not level only at the answer')}
+        }else if(sk=='tmul'){
+          if((m=/^\\w+ has (\\d+) \\w+\\. \\w+ has (\\d+) times as many\\. (How many|Make)/.exec(say))){if(+a!==m[1]*m[2])B(w+'wrong');if(id=='tmul1'&&(m[2]<2||m[2]>5||m[1]>10))B(w+'out of the grade 3 range')}
+          else if((m=/^\\w+ has (\\d+) \\w+\\. That is (\\d+) times as many/.exec(say))){if(+a*m[2]!==+m[1])B(w+'wrong')}
+          else if((m=/^\\w+ has (\\d+) \\w+\\. \\w+ has (\\d+) \\w+\\. How many times/.exec(say))){if(+a*m[2]!==+m[1])B(w+'wrong')}
+          else B(w+'unknown question');
+          for(const v of nums(say))if(v>108)B(w+'a number over 108');
+          if(/\\b1 (shells|stickers|marbles|stamps|cards)\\b/.test(say))B(w+'a 1 with a plural');
+        }else if(sk=='amod'){
+          if(q.kind=='tap'){const [i,j]=a.split('-').map(Number);m=/is (\\d+) times (\\d+)/.exec(say);if(!m||!q.html.includes('data-v="'+a+'"'))B(w+'the tapped part is not a target');continue}
+          if((m=/^Split (\\d+) into tens and ones\\. (\\d+) times (\\d+)/.exec(say))){if(+a!==+m[1])B(w+'wrong split');if(K2MM.mglam.ans(q).join()!==[Math.floor(m[1]/10),m[1]%10].join())B(w+'the builder answer');continue}
+          m=/(\\d+) times (\\d+) equals what number/.exec(say);if(!m){B(w+'unknown question');continue}
+          if(+a!==m[1]*m[2])B(w+'wrong');if(id=='amod1'&&src=='q'&&(m[2]<3||m[2]>9))B(w+'not 1-digit');if(id=='amod2'&&(m[2]<12||m[2]>49||m[1]>99))B(w+'not 2-digit')
+        }else if(sk=='hgrid'){
+          if(id=='hgrid1'){const h=q.html.replace(/<[^>]*>/g,' ');
+            if((m=/Shade (0\\.\\d+)/.exec(h))){if(+a!==+m[1])B(w+'wrong')}
+            else if((m=/Write (\\d+) hundredths? as a decimal/.exec(say))){if(Math.abs(+a-m[1]/100)>1e-9)B(w+'wrong')}
+            else if(/What decimal is shaded/.test(say)){if(!q.html.includes(mgGrid(Math.round(+a*100))))B(w+'the grid is not the answer')}
+            else B(w+'unknown question');
+            if(!(+a>0&&+a<1))B(w+'not between 0 and 1')}
+          else{if((m=/^Shade (\\d+) percent/.exec(say))){if(+a!==+m[1])B(w+'wrong')}
+            else if(/is not shaded/.test(say)){if(!q.html.includes(mgGrid(100-a)))B(w+'wrong')}
+            else if(/is shaded\\?$/.test(say)&&/^What percent/.test(say)){if(!q.html.includes(mgGrid(+a)))B(w+'wrong')}
+            else if(/of a grid is shaded/.test(say)){if(!MG_PFR.some(([x,y])=>x*100/y==+a))B(w+'wrong')}
+            else B(w+'unknown question');if(!(+a>0&&+a<100))B(w+'not 1 to 99')}
+        }else if(id=='dnl1'){const ns=nums(say),A=ns[0],Bn=ns[1];
+          if((m=/top line shows (\\d+)/.exec(say))){if(+a!==+m[1]||m[1]%A||m[1]/A>5)B(w+'wrong')}
+          else if((m=/go with (\\d+) /.exec(say))){if(+a*A!==m[1]*Bn)B(w+'wrong');if(m[1]%A)B(w+'not a whole number of jumps')}
+          else B(w+'unknown question')}
+        else if(id=='dnl2'){
+          if((m=/^100 percent is (\\d+)\\. Add jumps to reach (\\d+) percent/.exec(say))){if(+a!==+m[2]||!(+a>0&&+a<100))B(w+'wrong')}
+          else if((m=/What is (\\d+) percent of (\\d+)\\?/.exec(say))){if(+a!==m[1]*m[2]/100||!Number.isInteger(+a))B(w+'wrong')}
+          else B(w+'unknown question')}
+      }
+      // Explore: any build is taken (the goal is to move), and Name it fills every slot
+      for(let s=1;s<=30;s++){const e=L.exp(mulberry32(s)),re=e.react(e.q.goal=='moved'?e.q.demo:lsRight(e.q)),nm=L.name(Object.assign({},re.ctx),mulberry32(s));
+        if(!nm.lines.length||/undefined|NaN|\\{/.test(nm.lines.join(' ')))B(id+': Name it: '+nm.lines.join(' / '))}
+    }
+    // the area model in a lesson: its tap spots are at least 48 px tall on a phone (rmin 66 in a 380 px wide frame); the practice stop keeps its own
+    // (the smoke test MGL measures them on the page; here: every spot at least 64 of the drawing's units, 48 px at the phone's 0.75)
+    for(const [c,rw] of [[[20,3],[10,4]],[[90,1],[10,2]],[[40,9],[40,1]],[[10,9],[30,1]]]){const am=mgArea(c,rw,rw.map(()=>c.map(()=>'')),{tap:1,rmin:66}),vb=/viewBox="0 0 ([\\d.]+) ([\\d.]+)"/.exec(am);
+      const hs=[...am.matchAll(/data-v="[^"]*"[^>]*height:([\\d.]+)%/g)].map(x=>x[1]*vb[2]/100);
+      if(hs.length!==c.length*rw.length||Math.min(...hs)<64)B('area model tap spots under 64 units: '+c+' by '+rw+': '+hs.map(Math.round))}
+    if(mgArea([20,3],[10,4],[['',''],['','']],{tap:1})!==mgArea([20,3],[10,4],[['',''],['','']],{tap:1,rmin:0}))B('mgArea without rmin changed');
+    return {bad,n}})()`);
+  p.push(...r2.bad);
+  // 5. keep-open: once per save, every one of these stops the child already reached stays open (the rule of migrations 6 to 10)
+  const r3=R(`(()=>{const bad=[];
+    const kid=(g,maps)=>{loadSave(JSON.stringify({v:LATEST,mapv:2,name:'Kid',grade:g,maps:{math:maps}}));migrate();S.mglK=0;delete S.lsOpen;return mglKeep()};
+    const at=id=>NODES.math.findIndex(n=>nid(n)===id);
+    if(!kid(4,{dec1:3,mbig3:2})||!S.mglK)bad.push('mglKeep did not run');
+    if(!(S.lsOpen&&S.lsOpen.hgrid1&&S.lsOpen.amod1))bad.push('reached stops not kept open: '+JSON.stringify(S.lsOpen));
+    if(S.lsOpen&&(S.lsOpen.amod2||S.lsOpen.dnl1))bad.push('a stop not reached kept open: '+JSON.stringify(S.lsOpen));
+    if(lsGate('math',at('hgrid1')))bad.push('hgrid1 still gated after keep-open');
+    if(mglKeep()!==false)bad.push('mglKeep ran twice on one save');
+    kid(4,{});if(S.lsOpen&&Object.keys(S.lsOpen).length)bad.push('a new child got stops kept open: '+JSON.stringify(S.lsOpen));
+    const i=at('amod2');if(i>=0&&!lsGate('math',i)&&unlocked('math',i))bad.push('amod2 is not gated for a new child');
+    kid(1,{add1:3,sub2:3});if(!(S.lsOpen&&S.lsOpen.eqs1))bad.push('grade 1: eqs1 not kept open: '+JSON.stringify(S.lsOpen));
+    return bad})()`);
+  p.push(...r3);
+  return{problems:p,note:nw+' lesson lines in the draft; '+Object.entries(r.note).map(x=>x.join(' ')).join(', ')+'; '+r.said+' lines said; '+r2.n+' questions checked'};
 });
 
 // ---- SENT-W: Sentence Workshop, grades 2-6 (owner approved the build 2026-12-07, learning-research review): join two sentences, add
