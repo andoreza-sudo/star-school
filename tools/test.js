@@ -29443,6 +29443,7 @@ run('MGL: the lessons before the math-gap stops, their words, every beat, the nu
         if(!lsOk(q,lsRight(q)))B(w+'the right answer is not taken');
         const P=knowPredict(q);for(const c in P)for(const v of P[c])if(lsOk(q,v))B(w+c+' predicts a right answer '+v);
         if(q.kind=='make'){const M=K2MM[q.model],s0=M.s0(q),A=M.ans(q);
+          if(/NaN|undefined/.test(M.draw(q,s0)+M.draw(q,A)))B(w+'the builder draws NaN at its start or answer');
           // the builder reaches the answer by its own buttons, and draws the answer there
           let cur=s0,g=0;while(JSON.stringify(cur)!==JSON.stringify(A)&&g++<60){let moved=false;for(let j=0;j<A.length&&!moved;j++)if(cur[j]!==A[j]){const nx=M.step(q,cur,j,A[j]>cur[j]?1:-1);if(nx){cur=nx;moved=true}}if(!moved)break}
           if(JSON.stringify(cur)!==JSON.stringify(A))B(w+'the buttons cannot reach the answer '+JSON.stringify(A)+' from '+JSON.stringify(s0));

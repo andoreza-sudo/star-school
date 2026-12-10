@@ -717,7 +717,8 @@ const mgParts = n => { const s = String(n), out = []; for (let i = 0; i < s.leng
    (data-v "r-c"). Widths follow the parts' sizes, at least 70 units a column and 52 a row, so a tap target is never under 48 px. */
 function mgArea(cols, rows, cells, o = {}) { // MGL: o.rmin, a taller row (the lesson's tap spots stay 48 px on a phone, which draws it at 0.75)
   const W = 250, X = 56, Y = 30;
-  const sz = (ps, tot, min) => { const s = ps.reduce((a, b) => a + b, 0); let w = ps.map(p => Math.max(min, p / s * tot)); const k = tot / w.reduce((a, b) => a + b, 0); return w.map(x => Math.round(x * k)); };
+  // MGL: a '?' side (nothing built yet) counts as one part
+  const sz = (ps0, tot, min) => { const ps = ps0.map(p => (+p > 0 ? +p : 1)), s = ps.reduce((a, b) => a + b, 0); let w = ps.map(p => Math.max(min, p / s * tot)); const k = tot / w.reduce((a, b) => a + b, 0); return w.map(x => Math.round(x * k)); };
   // o.rmin: every row at least rmin tall (plus a share of 40 by its size), so no tap spot shrinks below it; without it the rows as before
   const rs = rows.reduce((a, b) => a + b, 0), rh = o.rmin ? rows.map(r => (rows.length > 1 ? o.rmin + Math.round(40 * r / rs) : Math.max(70, o.rmin))) : rows.length > 1 ? sz(rows, 130, 52) : [70];
   const cw = sz(cols, W, 70), H = rh.reduce((a, b) => a + b, 0);
