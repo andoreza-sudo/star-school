@@ -17,8 +17,9 @@
 #   the smoke bot's taps race the app's (8x sped-up) timers and test.js has time limits, so they get the CPU first.
 #   The smoke steps that measure real time against a limit (TIMED in tools/lib/smoke-shards.js: frame times at a CPU
 #   throttle, tap latency, sound gaps, WebGL on the CPU) are not in those shards (steps that only read a short window of
-#   the app read it in the page at its moment, CHK-FAST): TIMED_SHARDS (2) timed shards run after them, with nothing else
-#   beside them but the timed test.js shard (its checks with time limits, TEST_TIMED in tools/test.js), then perf.js alone.
+#   the app read it in the page at its moment, CHK-FAST): after them the timed test.js shard (its checks with time limits,
+#   TEST_TIMED in tools/test.js) and then the TIMED_SHARDS (2) timed smoke shards run one at a time, each alone (CARDS360), then
+#   perf.js alone.
 #   With 2-3 CPUs: 1, 1, 3 shards, JOBS 3 and 1 timed shard; with 1 CPU everything one after another. A11Y_PAR: pages at once in each
 #   a11y shard (2: it waits on the real clock most of the time).
 # KEEP_GOING=0: the old behaviour: one step after another, output on the terminal, stop at the first failure, test.js, smoke.js and
@@ -179,12 +180,14 @@ else
   wait
 fi
 
-# ---- stage 3: the timed smoke shards and the timed test.js shard (time limits), then perf.js alone and last (it measures time, so
+# ---- stage 3: the timed test.js shard, then the timed smoke shards one by one (time limits; each alone), then perf.js alone and last (it measures time, so
 # nothing else may be running), then the size report ----
 if [ "$KEEP_GOING" != 0 ]; then
-  for i in $(seq 1 "$TIMED_SHARDS"); do ORDER+=("smoke-t$i"); run_step "smoke-t$i" node tools/smoke.js --shard "t$i/$TIMED_SHARDS" & done
-  ORDER+=(test-t); run_step test-t node tools/test.js --shard=t &
-  wait
+  # CARDS360: one at a time, nothing beside them: the timed test.js shard first (about 2 min), then each timed smoke shard in turn, so
+  # a frame-time or tap-speed step (G-RALLY2, P4-17) never shares the CPU with another shard (they ran 3 at once before; about 8 min
+  # more wall time)
+  ORDER+=(test-t); run_step test-t node tools/test.js --shard=t
+  for i in $(seq 1 "$TIMED_SHARDS"); do ORDER+=("smoke-t$i"); run_step "smoke-t$i" node tools/smoke.js --shard "t$i/$TIMED_SHARDS"; done
   ORDER+=(test smoke a11y)
   sum_shards test $(for i in $(seq 1 "$TEST_SHARDS"); do echo "test-$i"; done) test-t
   sum_shards smoke $(for i in $(seq 1 "$SMOKE_SHARDS"); do echo "smoke-$i"; done) $(for i in $(seq 1 "$TIMED_SHARDS"); do echo "smoke-t$i"; done)
