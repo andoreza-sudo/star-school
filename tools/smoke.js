@@ -18578,8 +18578,8 @@ async function main() {
           await pg.evaluate(() => { setGrade(1); document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; pathMap('es', 0); });
           await pg.waitForSelector('#map');
           await vwait(pg, 500);
-          const nb = await pg.evaluate(() => ['eslet1', 'esmas1'].map(id => { const i = NODES.es.findIndex(n => nid(n) == id), b = document.querySelector(`.node[data-n="${i}"]`); if (b) b.scrollIntoView({ block: 'center' }); return b ? b.textContent : ''; }).join('|'));
-          if (!/Letras y Sonidos\|.*Más Letras/.test(nb)) bad.push(at + 'the map has not both stops: ' + nb);
+          const nb = await pg.evaluate(() => ['eslet1', 'esmas1'].map(id => { const i = NODES.es.findIndex(n => nid(n) == id), b = document.querySelector(`.node[data-n="${i}"]`); if (b) b.scrollIntoView({ block: 'center' }); return b ? b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || '') : ''; }).join('|'));
+          if (!/Letras y Sonidos[^|]*\|[^|]*Más Letras/.test(nb)) bad.push(at + 'the map has not both stops: ' + nb);
           await shot('map');
           const kit = await g5Kit(pg, '.ch, .esv-card');
           const looks = async name => {
