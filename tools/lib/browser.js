@@ -134,6 +134,8 @@ async function openApp(browser, opts = {}) {
   // BLEND (owner decision 2026-12-08: blend words on): the app loads part blend once it has started (the page's load event) and it adds
   // five reading stops; steps that read NODES.read indexes and then tap the map wait for it, as a child taps after it is in
   await page.waitForFunction(() => typeof BLEND_W1 == 'undefined' || !BLEND_W1 || typeof dataReady != 'function' || !dataReady() || (typeof BLF != 'undefined' && BLF === 1), null, { timeout: 15000 }).catch(() => {});
+  // ESVOW (owner decision 2026-12-10: Spanish vowels): the same for part esvow, which adds Las Vocales to the Spanish map of a Pre-K or K child
+  await page.waitForFunction(() => typeof ESVOW_W1 == 'undefined' || !ESVOW_W1 || typeof dataReady != 'function' || !dataReady() || (typeof ESVF != 'undefined' && ESVF === 1), null, { timeout: 15000 }).catch(() => {});
   // P6-03: the app loads the Brain Teaser code (bt.<VER>.js) on demand (BT.start; the hub starts it early). Steps that drive BT.start,
   // BT.make or a puzzle's globals (MZ, RB ...) straight from page.evaluate expect it in, so it is loaded here, as the hub would.
   // opts.lazy: true keeps the cold start (steps that check what loads at start, and the on-demand load itself).
