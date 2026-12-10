@@ -184,7 +184,7 @@ fi
 # nothing else may be running), then the size report ----
 if [ "$KEEP_GOING" != 0 ]; then
   # CARDS360: one at a time, nothing beside them: the timed test.js shard first (about 2 min), then each timed smoke shard in turn, so
-  # a frame-time or tap-speed step (G-RALLY2, P4-17) never shares the CPU with another shard (they ran 3 at once before; about 8 min
+  # a frame-time or tap-speed step (G-RALLY2, P4-17) never shares the CPU with another shard (they ran 3 at once before; about 9 min
   # more wall time)
   ORDER+=(test-t); run_step test-t node tools/test.js --shard=t
   for i in $(seq 1 "$TIMED_SHARDS"); do ORDER+=("smoke-t$i"); run_step "smoke-t$i" node tools/smoke.js --shard "t$i/$TIMED_SHARDS"; done
