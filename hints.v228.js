@@ -2111,8 +2111,9 @@ const PKXW = {
   alive: x => `The ${x} is alive. It grows!`,
   heavyAsk: 'Which one is heavier?',
   lightAsk: 'Which one is lighter?',
-  heavier: x => `The ${x} is heavier.`,
-  lighter: x => `The ${x} is lighter.`,
+  // owner decision 2026-12-10: "are" for the plural things (books, grapes)
+  heavier: x => `The ${x} ${/^(books|grapes)$/.test(x) ? 'are' : 'is'} heavier.`,
+  lighter: x => `The ${x} ${/^(books|grapes)$/.test(x) ? 'are' : 'is'} lighter.`,
   // the things' names (the questions above, and the picture choices' spoken names)
   thing: {
     rock: 'rock', coin: 'coin', key: 'key', nail: 'nail', marble: 'marble', egg: 'egg', shell: 'shell', bell: 'bell', spoon: 'spoon',
