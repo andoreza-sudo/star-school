@@ -528,6 +528,18 @@ const SCREENS = {
   'teach6m-tri': { run: async p => teach6Beat(p, 'geo5', 'tog', 0, 'tri') },
   'teach6m-xy4': { run: async p => teach6Beat(p, 'coord2', 'tog', 0, 'xy4') },
   'teach6m-mults': { run: async p => teach6Beat(p, 'fact3', 'tog', 0, 'mults') },
+  // MGL (owner decision 2026-12-10): the lessons before the math-gap stops (part mgap with the lesson parts): each control on its
+  // Together item (k: the item, the build, the picture, the symbols), Name it with "= sign", the pet's reason from word tiles
+  'mgl-balance': { run: async p => mglBeat(p, 'eqs1', 'tog', 0) },
+  'mgl-name': { run: async p => mglBeat(p, 'eqs2', 'name', 0) },
+  'mgl-times': { run: async p => mglBeat(p, 'eqs3', 'tog', 0) },
+  'mgl-bar': { run: async p => mglBeat(p, 'tmul1', 'tog', 0) },
+  'mgl-area': { run: async p => mglBeat(p, 'amod1', 'tog', 0) },
+  'mgl-area-tap': { run: async p => mglBeat(p, 'amod2', 'tog', 1) },
+  'mgl-grid': { run: async p => mglBeat(p, 'hgrid1', 'tog', 0) },
+  'mgl-pct': { run: async p => mglBeat(p, 'hgrid2', 'tog', 0) },
+  'mgl-dnl': { run: async p => mglBeat(p, 'dnl2', 'tog', 0) },
+  'mgl-tiles': { run: async p => mglBeat(p, 'dnl1', 'chk', 2) },
   'teach6m-gcf': { run: async p => teach6Beat(p, 'fact3', 'tog', 0, 'gcf') },
   'teach6m-lev': { run: async p => teach6Beat(p, 'data5', 'tog', 0, 'lev') },
   'teach6m-mine': { run: async p => teach6Beat(p, 'alg1', 'chk', 0, 'pickn') },
@@ -940,6 +952,16 @@ async function teach6Beat(p, id, beat, k, model) {
       if ((q.model || q.kind) == model && (model != 'pct' || !!q.m.grid == (id == 'ratio4')) && (model != 'num' || q.pad == 'neg')) break; }
     for (let i = 0; i < k; i++) { const it = LS.cur(st); LS.answer(st, it.m == 'judge' ? '0' : lsRight(it.q)); LS.next(st); }
     LS.PET_OK = .25; LS.st = st; LS.show(); }, [id, beat, k, model]);
+  await p.waitForTimeout(1500);
+}
+// MGL: a lesson before a math-gap stop at a beat, as a child of its grade (part mgap and the lesson parts; k: the item, as teach35Beat)
+async function mglBeat(p, id, beat, k) {
+  await p.evaluate(async () => { MG_W1 = true; await partsLoad(['teach', 'teach12', 'teach35', 'teach6', 'mgap']); if (!MGF) mgApply(); else mglReg(); });
+  await p.waitForFunction(id => typeof LESSONS != 'undefined' && !!LESSONS[id], id, { timeout: 30000 });
+  await p.evaluate(([id, beat, k]) => { window.say = window.__a11y.say; teachSave(); S.grade = LESSONS[id].g; LS.WAKE = 400; LS.PET_OK = 0;
+    const st = LS.make(id, { seed: 5, day: lsDay() }); st.pre = [true, false]; LS.beat(st, LSB.indexOf(beat));
+    for (let i = 0; i < k; i++) { const it = LS.cur(st); LS.answer(st, it.m == 'judge' ? '0' : lsRight(it.q)); LS.next(st); }
+    LS.PET_OK = .25; LS.st = st; LS.show(); }, [id, beat, k]);
   await p.waitForTimeout(1500);
 }
 // TEACH-4: a reading or Pre-K lesson at a beat (k: the item; in Check me, 1 is the fix after the pet's mistake)

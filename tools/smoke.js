@@ -18252,6 +18252,104 @@ async function main() {
       if (bad.length) fail('MATH-GAPS:\n  ' + bad.slice(0, 30).join('\n  '));
       else step('MATH-GAPS: the flag off loads nothing; on, the math map loads part mgap with 11 stops; ' + CASES.length + ' new questions (choice, sort, num, make, tap) right by touch at 1024x600 and 380x780, fitting, 48 px targets; a "k more" answer gets its why line (' + notes.length + ' ok); no console errors, no network requests');
     }
+    // MGL (owner decision 2026-12-10): the spoken lesson stops in front of the 11 MATH-GAPS practice stops (src/js/52z-mgl.js, part mgap).
+    // At 380x780 by touch (taps, 2x screenshots of every control: MGL_SHOTS, default tools/out/mgl) and at 1024x600 by mouse and keyboard
+    // (every control reached by focus and pressed with Enter or Space): each lesson stop is tapped on the math map (or pressed with Enter),
+    // its start card opens it, and every beat is played by the real controls: the counter balance and the times balance, the bar, the area
+    // model builder and its tap spots, the hundred grid, the double number line, the keypad, the pet's turn and its word tiles. Every screen
+    // fits (no sideways scroll, 48 px targets, the area model's tap spots 48 px tall), no hole in the words; the caption keeps "= sign";
+    // the lesson ends with its idea. No console errors, no network requests.
+    if (seg('MGL')) {
+      const bad = [], notes = [], shots = process.env.MGL_SHOTS || require('path').join(__dirname, 'out', 'mgl');
+      require('fs').mkdirSync(shots, { recursive: true });
+      const IDS = ['eqs1', 'eqs2', 'eqs3', 'tmul1', 'tmul2', 'amod1', 'amod2', 'hgrid1', 'hgrid2', 'dnl1', 'dnl2'];
+      for (const [w, h, how] of [[380, 780, 'touch'], [1024, 600, 'keys']]) {
+        const ma = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: w == 380 ? 2 : 1 }), pg = ma.page, at = 'MGL ' + w + 'x' + h + ' ';
+        // a press: a tap (touch), or by mouse; with the keyboard, focus and Enter or Space
+        let kn = 0;
+        const press = async sel => { if (how == 'keys' && kn++ % 3) { await pg.focus(sel); await pg.keyboard.press(kn % 2 ? 'Enter' : ' '); } else await pg.click(sel); };
+        const shotSeen = new Set();
+        try {
+          await pg.waitForSelector('.game[data-p="math"]', { timeout: 10000 });
+          await pg.evaluate(() => { MG_W1 = true; MGL_W1 = true; S.grade = 4; save(); });
+          await pg.click('.game[data-p="math"]');
+          await pg.waitForFunction(() => typeof MGF != 'undefined' && MGF === 1 && document.querySelector('#map'), null, { timeout: 30000 });
+          await pg.evaluate(() => { LS.WAKE = 400; });
+          for (const id of IDS) {
+            const tag = at + id + ' ';
+            // the child is at the stop: every stop before it passed, none after; the lesson's grade
+            const i = await pg.evaluate(id => { const i = NODES.math.findIndex(n => nid(n) === id), g = PATHS.math.worlds[NODES.math[i].wi].g;
+              S.grade = g; S.know = {}; delete S.lsOpen; delete S.les; S.lm = []; S.mglK = 1;
+              for (let j = 0; j < NODES.math.length; j++) setSt('math', j, j < i ? 2 : 0); save(); home(); pathMap('math', NODES.math[i].wi); return i; }, id);
+            await pg.waitForSelector(`.lsn[data-ls="${i}"]`, { timeout: 15000 });
+            await pg.evaluate(i => document.querySelector(`.lsn[data-ls="${i}"]`).scrollIntoView({ block: 'center' }), i);
+            const mp = await pg.evaluate(i => { const b = document.querySelector(`.lsn[data-ls="${i}"]`), r = b.getBoundingClientRect(); return { w: r.width, h: r.height, gate: lsGate('math', i) }; }, i);
+            if (mp.w < 47.5 || mp.h < 47.5 || !mp.gate) bad.push(tag + 'the map\'s lesson stop: ' + JSON.stringify(mp));
+            await press(`.lsn[data-ls="${i}"]`);
+            await pg.waitForSelector('#lslearn', { timeout: 20000 });
+            await press('#lslearn');
+            await pg.waitForSelector('#lsplay', { timeout: 15000 });
+            const path = [], seen = [];
+            let capEq = false, tiles = false;
+            for (let n = 0; n < 70; n++) {
+              await pg.waitForFunction(() => !LS.st || (document.querySelector('#lsinp') && !document.querySelector('#lsinp.ls-wait') && !LS.u.lock), null, { timeout: 20000 });
+              const it = await pg.evaluate(() => { const it = LS.st && LS.cur(LS.st); if (!it) return null; const q = it.q || {};
+                const M = q.kind == 'make' && K2MM[q.model], want = M ? (q.goal == 'moved' ? (M.of ? M.of(q, q.demo) : [+q.demo]) : M.ans(q)) : null;
+                return { b: LSB[LS.st.b], m: it.m, petOk: it.petOk, kind: q.kind, model: q.model, ans: q.ans, right: q.kind ? lsRight(q) : null, want,
+                  items: q.items && q.items.map(t => t.v), choices: q.choices && q.choices.map(c => c.v), seq: LS.seq }; });
+              if (!it) break;
+              const key = it.b + ':' + it.m + ':' + (it.kind || '') + (it.model ? '/' + it.model : '');
+              path.push(it.b);
+              if (!seen.includes(key)) {
+                seen.push(key);
+                const fit = await pg.evaluate(() => {
+                  const o = [], vw = document.documentElement.clientWidth, qa = document.querySelector('#lsplay .qarea');
+                  if (document.documentElement.scrollWidth > vw) o.push('sideways scroll');
+                  if (qa && qa.scrollWidth > qa.clientWidth + 1) o.push('.qarea overflows sideways');
+                  for (const b of document.querySelectorAll('#lsinp button, #lsplay .ls-hear, #lsplay [data-v]')) { const r = b.getBoundingClientRect(); if (!r.width) continue;
+                    if (r.width < 47.5 || r.height < 47.5) o.push('small target ' + (b.id || b.className) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+                    if (r.right > vw + 1 || r.left < -1) o.push('off screen ' + (b.id || b.className)); }
+                  for (const b of document.querySelectorAll('#lsinp .mmb')) if (!/^(less|more): \S/.test(b.getAttribute('aria-label') || '')) o.push('a stepper named ' + b.getAttribute('aria-label'));
+                  if (/undefined|NaN|\{[a-z0-9]+\}/.test(document.querySelector('#lsplay').textContent)) o.push('a hole in the words: ' + document.querySelector('#lsbub').textContent);
+                  return o; });
+                fit.forEach(x => bad.push(tag + key + ': ' + x));
+                if (w == 380 && (it.kind == 'make' || it.kind == 'tap') && !shotSeen.has(id + it.model + it.kind)) { shotSeen.add(id + it.model + it.kind);
+                  await animsDone(pg).catch(() => {}); await pg.screenshot({ path: require('path').join(shots, `mgl-${id}-${it.b}-${it.model || it.kind}-380x780@2x.png`) }); }
+              }
+              if (/= sign/.test(await pg.evaluate(() => (document.querySelector('#lsbub') || {}).textContent || ''))) capEq = true;
+              if (it.m == 'say') await nextGo(pg);
+              else if (it.m == 'judge') await press(it.petOk ? '#lsyes' : '#lsno');
+              else if (it.kind == 'num') { for (const ch of String(it.right)) await press(`.k[data-k="${ch == '-' ? '-' : ch}"]`); await press('.k[data-k="go"]'); }
+              else if (it.kind == 'choice') await press(`.ch[data-i="${it.choices.indexOf(it.ans)}"]`);
+              else if (it.kind == 'tap') await press(`#lsplay [data-v="${it.ans}"]`);
+              else if (it.kind == 'order') { tiles = true; const used = []; for (const v of it.right) { const k = it.items.findIndex((x, j) => x == v && !used.includes(j)); used.push(k); await press(`.ot[data-i="${k}"]`); } }
+              else if (it.kind == 'make') {
+                // the builder by its own buttons: each row stepped to the state wanted (the answer; in Explore, any change)
+                for (let r = 0; r < it.want.length; r++) for (let g = 0; g < 30; g++) {
+                  const c = await pg.evaluate(r => LS.u.mm[r], r); if (c == it.want[r]) break;
+                  await press(`.mmb[data-i="${r}"][data-d="${c < it.want[r] ? 1 : -1}"]`); }
+                await press('#mcheck');
+              } else throw new Error('lesson item ' + JSON.stringify(it));
+              await pg.waitForFunction(x => !LS.st || LS.seq > x, it.seq, { timeout: 20000 });
+            }
+            const order = [...new Set(path)].join();
+            if (!/exp,name,tog,chk,show/.test(order)) bad.push(tag + 'beats ' + order);
+            if (/^eqs[12]$/.test(id) && !capEq) bad.push(tag + 'no caption with "= sign"');
+            if (!/^eqs[12]$/.test(id) && !tiles) bad.push(tag + 'no reason from word tiles in Check me');
+            await pg.waitForSelector('#lsend', { timeout: 15000 });
+            const end = await pg.evaluate(id => ({ k: S.know[id] && S.know[id].s, idea: (document.querySelector('.ls-idea') || {}).textContent }), id);
+            if (!end.k || !end.idea || !end.idea.trim()) bad.push(tag + 'the end: ' + JSON.stringify(end));
+            if (w == 380) await pg.screenshot({ path: require('path').join(shots, `mgl-${id}-end-380x780@2x.png`) });
+            notes.push(id);
+          }
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        for (const e of ma.errors) bad.push(at + e);
+        for (const u of ma.network) bad.push(at + 'network request: ' + u);
+        await ma.ctx.close();
+      }
+      if (bad.length) fail('MGL the lessons before the math-gap stops:\n  ' + [...new Set(bad)].slice(0, 30).join('\n  '));
+      else step('MGL: the 11 lesson stops before the math-gap stops, tapped on the map at 380x780 (touch) and pressed by keyboard and mouse at 1024x600, every beat by the real controls (balances, bar, area model builder and tap spots, hundred grid, double number line, keypad, the pet\'s turn, word tiles), fitting with 48 px targets and named steppers, the caption keeps "= sign" (' + notes.length + ' runs); no console errors, no network requests');
+    }
 
     // SENT-W: the Sentence Workshop (words behind SENT_W1, off). Words off: the reading map has no new stop and asks for nothing. With the
     // preview ?sentwords=1 (127.0.0.1) a 2nd grader's reading map loads the stops (Word Workshop: wsent1 to wsent4), and one question of
