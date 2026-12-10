@@ -275,6 +275,7 @@ PARTS = [
     ('mgap', r'58m-mgap\.(js|css)'),  # MATH-GAPS: what = means, times as many, area models, hundred grids, double number lines (58m-mgap.js: their stops, generators and models; 58m-mgap.css); the math map loads it only with MG_W1 (42p-mgapon.js), and mgApply adds the stops
     ('comp', r'37d-compchk\.js|d-compz?\.js|39z-sentw\.(js|css)|d-sentw\.js'),  # START-DIET (owner decision 2026-12-08: start-up diet): the reading passages (d-comp.js: COMP, PASS.comp, PASS.info, 103 KB, read only when a question is made) and their validator (37d-compchk.js: compProblems, which only the tests call) off the start-up path; every round waits for it (compWait in 50-round.js: start, startMix, startReview, the boss and test out, a check-in), every map loads it on open (pathMap, 46-home.js), and d-compz.js, last in the part, adds LEARN-2's passages after them (lw2On); APPGAPS (owner decision 2026-12-09): and SENT-W's Sentence Workshop (39z-sentw.js, .css, d-sentw.js), out of hints, which the reading map's swWarm asks for
     ('blend', r'58n-blend\.(js|css)|d-blend-audio\.js'),  # BLEND: blending and segmenting speech sounds (58n-blend.js: the stops, the questions, the sound player; d-blend-audio.js: the clips' manifest, EN_BLEND); the app loads it (the page's load event, 42u-blendon.js) only with BLEND_W1 (42u-blendon.js)
+    ('esvow', r'58o-esvow\.(js|css)|d-esvow-audio\.js'),  # ESVOW: Las Vocales, the Spanish vowels for Pre-K and K (58o-esvow.js: the stop, the cards, the questions; d-esvow-audio.js: its recordings' manifest, ESV_AUDIO); the app loads it (the page's load event, 42w-esvowon.js) only with ESVOW_W1
 ]
 # P6-02: parts that index.html does NOT load at start (no <script> tag): partsThen() in src/js/90-app.js (LAZY_PARTS, the same list,
 # checked by tools/test.js) loads them the first time they are needed (the Game Room). sw.js still precaches every part, so they work offline.
@@ -296,13 +297,14 @@ PARTS = [
 # APPGAPS (owner decision 2026-12-09: hints under its part warning): comp also carries SENT-W's Sentence Workshop (39z-sentw.js/.css, d-sentw.js,
 # 109 KB, out of hints, which was 448,691 bytes): the reading map loads comp on open anyway, and swWarm (42s-sentw.js) now asks for comp.
 # BLEND: blend (the sound blending stops, 58n-blend.js), loaded once the app has started with BLEND_W1 on (42u-blendon.js), never with it off.
+# ESVOW: esvow (Las Vocales, 58o-esvow.js), the same way with ESVOW_W1 on (42w-esvowon.js).
 # GFX-PET: petrig (the pet rig of the games, 59c-petrig.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HILL: hillart (Hill Climb's art, 62c-hill-art.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-HOP: hopart (Sky Hop's art, 67c-hop-art.js), one of the Game Room's parts (GAME_PARTS).
 # HERO-SNACK: snackart (Snack Stand's art, 65c-snack-art.js and 49c-snack-art.css), one of the Game Room's parts (GAME_PARTS).
 # HERO-XGAME: xgame (the prizes, daily challenges and collection book, 59x-xgame.js), the Game Room's last part (GAME_PARTS).
 # HERO-ART: artart (the Art Studio's art and feel, 73-artx.js; its CSS is 49-game-art.css in games2), one of the Game Room's parts (GAME_PARTS).
-LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend')
+LAZY = ('bt', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend', 'esvow')
 def part_of(name):
     return next((stem for stem, rx in PARTS if re.fullmatch(rx, name)), None)
 def cat(sub, ext, part=None):
@@ -376,7 +378,8 @@ json.dump({"name": "Whistlestop", "short_name": "Whistlestop", "start_url": "./"
 # REC-WHY: and the recorded Discover lines, audio/disc/*.ogg (tools/en-audio.js --disc; src/data/d-disc-audio.js), the same way and cache.
 # LETTER-SOUNDS: and the 26 owner-approved letter sounds, audio/letters/*.ogg (tools/letter-audio.js; src/data/d-letter-audio.js), the same way and cache.
 # BLEND: and the speech-sound clips, audio/blend/*.ogg (tools/blend-audio.js; src/data/d-blend-audio.js in the part blend), the same way and cache.
-AUDIO = [d + '/' + n for d in ('es', 'en', 'teach', 'story', 'disc', 'letters', 'blend') if os.path.isdir(os.path.join(ROOT, 'audio', d))
+# ESVOW: and the clips of Las Vocales, audio/esvow/*.ogg (tools/esvow-audio.js; src/data/d-esvow-audio.js in the part esvow), the same way and cache.
+AUDIO = [d + '/' + n for d in ('es', 'en', 'teach', 'story', 'disc', 'letters', 'blend', 'esvow') if os.path.isdir(os.path.join(ROOT, 'audio', d))
          for n in sorted(os.listdir(os.path.join(ROOT, 'audio', d))) if n.endswith('.ogg')]
 AUDIO_BYTES = sum(os.path.getsize(os.path.join(ROOT, 'audio', n)) for n in AUDIO)
 # Service worker. Cache name and precache list carry VER, so one release's index.html, part files and data file are cached and replaced together.
@@ -414,7 +417,7 @@ const fillAudio=()=>filling||(filling=caches.open(A).then(async c=>{const have=n
 self.addEventListener('message',e=>{if(e.data==='audio')e.waitUntil(fillAudio());if(e.data==='hush')hushT=Date.now()+HUSH_MS});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
  const rg=e.request.headers.get('range');
- if(rg&&/\\/audio\\/e[ns]\\/|\\/audio\\/teach\\/|\\/audio\\/story\\/|\\/audio\\/disc\\/|\\/audio\\/letters\\/|\\/audio\\/blend\\//.test(e.request.url)){e.respondWith(caches.match(e.request.url,{ignoreSearch:true}).then(r=>r?r.arrayBuffer().then(b=>{const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[],n=b.byteLength,s=m[1]?+m[1]:0,t=m[2]?Math.min(+m[2],n-1):n-1;
+ if(rg&&/\\/audio\\/e[ns]\\/|\\/audio\\/teach\\/|\\/audio\\/story\\/|\\/audio\\/disc\\/|\\/audio\\/letters\\/|\\/audio\\/blend\\/|\\/audio\\/esvow\\//.test(e.request.url)){e.respondWith(caches.match(e.request.url,{ignoreSearch:true}).then(r=>r?r.arrayBuffer().then(b=>{const m=/bytes=(\\d*)-(\\d*)/.exec(rg)||[],n=b.byteLength,s=m[1]?+m[1]:0,t=m[2]?Math.min(+m[2],n-1):n-1;
   return new Response(b.slice(s,t+1),{status:206,headers:{'Content-Type':r.headers.get('Content-Type')||'audio/ogg','Content-Range':'bytes '+s+'-'+t+'/'+n,'Content-Length':String(t-s+1)}})}):onDemand(e.request)));return}
  if(e.request.mode==='navigate'&&!/\\/(index\\.html)?$/.test(new URL(e.request.url).pathname)){const net=fetch(e.request),own=()=>caches.match(e.request,{ignoreSearch:true});e.waitUntil(net.catch(()=>{}));
   e.respondWith(new Promise(ok=>{let done=0;const fin=r=>{if(!done&&r){done=1;ok(r)}},t=setTimeout(()=>own().then(fin),NAV_MS);
