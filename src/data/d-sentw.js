@@ -1,4 +1,4 @@
-/* SENT-W: the Sentence Workshop bank (part hints; read only by 39z-sentw.js, and only with SENT_W1 on). Original sentences, grades 2 to 6.
+/* SENT-W: the Sentence Workshop bank (part comp, APPGAPS: was hints; read only by 39z-sentw.js, and only with SENT_W1 on). Original sentences, grades 2 to 6.
    Field notes are at the top of 39z-sentw.js; tools/sentw-check.js checks every item (one accepted answer, the tiles make it, no
    repeats, grades, counts: at least 40 per type for each grade 2 to 6). */
 const SWD = {
