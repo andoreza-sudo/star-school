@@ -780,7 +780,7 @@ function gtEnd(top) {
   $('#back').onclick = () => gdBack(g.from == 'garden' ? GD_FROM : g.from);
   $('#gtsee').onclick = () => gdOpen();
 }
-/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of the knowledge garden and Teach the pet (GDW, 17c-garden.js), in the part petage, added to EN_TEACH0. 9 lines. */
+/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of the knowledge garden and Teach the pet, in the part petage, added to EN_TEACH0. 9 lines. */
 (function(L){try{Object.assign(EN_TEACH0.lines,L)}catch(e){}})({
 "My garden":"6d1668b9422e",
 "Not that one.":"53146d741fd5",

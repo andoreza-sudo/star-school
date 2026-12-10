@@ -149,10 +149,12 @@ TEACH_GROUPS.push(['the Pre-K and K home lines said aloud (PKHW, 03c-prekhw.js)'
    lines go in a small clip list of their own, src/data/d-teachx-<part>.js, built into the lazy part that holds the feature: when the part
    loads, it adds them to EN_TEACH0, so they play once that part is in (the feature cannot run before it). */
 const TEACH_LAZY = [
-  ['artart', 'Art Challenge (ART_W2T, 73c-art-play.js)', ['Look closely!', 'Now paint it!', 'Paint the other half like a mirror.', 'Paint the other corners like a mirror.',
+  // the Game Room: Art Challenge and the prize card, in xgame (the Game Room loads all its parts before its hub, GAME_PARTS; artart has no room
+  // under its 120 KB check)
+  ['xgame', 'the Game Room: Art Challenge (ART_W2T, 73c-art-play.js) and the prize card (XG_WT, 59x-xgame.js)', ['Look closely!', 'Now paint it!', 'Paint the other half like a mirror.', 'Paint the other corners like a mirror.',
     'Paint each square on the list.', 'Remember the list, then paint the squares.', 'Paint this many of each.', 'Paint each part of the shape.',
-    'Not quite this time.']], // owner decision 2026-12-10: the fail title gets its period
-  ['xgame', 'Game Room prizes (XG_WT, 59x-xgame.js)', ['A new prize!']],
+    'Not quite this time.', // owner decision 2026-12-10: the fail title gets its period
+    'A new prize!']],
   ['hints', 'Pre-K Feelings and Little Scientist (PKXW, 39z-pkxw.js)', ['Oh no! The ice cream fell on the ground.', 'Oh no! The balloon floated away.',
     'The friend has to go home now.', 'Oh no! The toy car broke.', 'Boom! Thunder and lightning!', 'The lights went out. It is very dark.',
     'Surprise! Friends jump out with balloons.', 'The friend wants a turn on the swing.', 'The friend wants a turn on the bike.', 'The friend wants a turn with the kite.',
@@ -170,7 +172,7 @@ const tchxPath = part => path.join(SRC, 'data', 'd-teachx-' + part + '.js');
 // the part's clip list: when the part loads, its lines join the start-up list EN_TEACH0 (12-speech.js tchM uses it until teach12 is in)
 function tchxText(part, M) {
   const g = TEACH_LAZY.find(x => x[0] == part), keys = g[2].map(t => enKey(t)).filter(k => M[k]).sort();
-  return '/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of ' + g[1] + ', in the part ' + part + ', added to EN_TEACH0. ' + keys.length + ' lines. */\n'
+  return '/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of ' + g[1].replace(/ \([^)]*\)/g, '') + ', in the part ' + part + ', added to EN_TEACH0. ' + keys.length + ' lines. */\n'
     + '(function(L){try{Object.assign(EN_TEACH0.lines,L)}catch(e){}})({\n' // try: a page whose data file is not in yet (only the tests' one-script order)
     + keys.map(k => JSON.stringify(k) + ':' + JSON.stringify(M[k])).join(',\n') + '});\n';
 }

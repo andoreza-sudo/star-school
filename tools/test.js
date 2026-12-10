@@ -24495,14 +24495,15 @@ run('recorded teacher lines TEACH-4',()=>{
 });
 // ---- REC43 (owner decision 2026-12-10, words/recordings.md "Young-child priority"): the 43 young-child lines of Art Challenge, the prize card,
 // Pre-K Feelings and Little Scientist, the garden and blending, recorded word for word in the teacher voice (tools/en-audio.js TEACH_LAZY).
-// Their clip lists are not in the start-up list EN_TEACH0 (its 7,000 bytes): each is src/data/d-teachx-<part>.js, in its feature's lazy part,
+// Their clip lists are not in the start-up list EN_TEACH0 (its 7,000 bytes): each is src/data/d-teachx-<part>.js, in its feature's lazy part
+// (Art Challenge's with the prize card's in xgame, a Game Room part),
 // which adds its lines to EN_TEACH0 when the part loads. tchRuns plays a recorded run of sentences ("Oh no! The toy car broke.") before the
 // pet's question, which stays the tablet's voice.
 run('REC43: the young-child lines play in the teacher voice from their own parts',()=>{
   const p=[],EA=require('./en-audio.js'),E=require('./es-audio.js'),VA=require('./voice-audio.js'),vm=require('vm'),rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   const all=EA.TEACH_LAZY.flatMap(g=>g[2]),M=Function(rd('src/data/d-teach-audio.js')+';return EN_TEACH')(),start=Function(rd('src/data/d-teach-start.js')+';return EN_TEACH0')();
   if(all.length!==43||new Set(all).size!==43)p.push(all.length+' lines (want the 43 of the young-child priority set, all different)');
-  const want={artart:9,xgame:1,hints:20,petage:9,blend:4};
+  const want={xgame:10,hints:20,petage:9,blend:4}; // the Game Room's: Art Challenge 9, the prize card 1
   for(const [part,,ls] of EA.TEACH_LAZY)if(want[part]!==ls.length)p.push(part+': '+ls.length+' lines (want '+want[part]+')');
   if(!all.includes('Not quite this time.'))p.push('"Not quite this time." is not recorded with its period (owner decision 2026-12-10)');
   if(!/failTitle: 'Not quite this time\.'/.test(rd('src/js/73c-art-play.js')))p.push('the Art Challenge fail title has no period (owner decision 2026-12-10)');

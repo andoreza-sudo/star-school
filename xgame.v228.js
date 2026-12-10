@@ -461,8 +461,17 @@ function xgStampArt(game, tier) {
   return ghShad(32, 61, 22, 2.4) + ghP(sc, h + '2') + ghC(32, 32, 26, h + '2') + ghC(31.2, 31.2, 24.6, h) + ghC(32, 32, 18.4, h + '2') +
     ghC(32, 32, 17, 'm') + ghE(25, 22, 6, 3, 'w', .55, -35) + (XG_EMB[game] ? XG_EMB[game]() : '') + st;
 }
-/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of Game Room prizes (XG_WT, 59x-xgame.js), in the part xgame, added to EN_TEACH0. 1 lines. */
+/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of the Game Room: Art Challenge and the prize card, in the part xgame, added to EN_TEACH0. 10 lines. */
 (function(L){try{Object.assign(EN_TEACH0.lines,L)}catch(e){}})({
-"A new prize!":"a1a07323f65e"});
+"A new prize!":"a1a07323f65e",
+"Look closely!":"0efa0e481f37",
+"Not quite this time.":"afa863c6ac44",
+"Now paint it!":"81f8d54b8195",
+"Paint each part of the shape.":"70cf653be6a9",
+"Paint each square on the list.":"660f09d11958",
+"Paint the other corners like a mirror.":"fbb03d40ea42",
+"Paint the other half like a mirror.":"d80c08befd28",
+"Paint this many of each.":"8fe44cb06639",
+"Remember the list, then paint the squares.":"3cbc475b2b7a"});
 
 var XGAME_VER='v228'; // last line: the whole file ran (checked by dataReady() before the app starts)

@@ -1,4 +1,4 @@
-/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of Pre-K Feelings and Little Scientist (PKXW, 39z-pkxw.js), in the part hints, added to EN_TEACH0. 20 lines. */
+/* REC43, BUILT by node tools/en-audio.js --teach-start (never edit): the recorded lines of Pre-K Feelings and Little Scientist, in the part hints, added to EN_TEACH0. 20 lines. */
 (function(L){try{Object.assign(EN_TEACH0.lines,L)}catch(e){}})({
 "Boom! Thunder and lightning!":"fa6a13a1b2c9",
 "Helping is kind.":"503433ee8859",
