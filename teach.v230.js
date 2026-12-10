@@ -172,6 +172,9 @@ const LS = {
     const s = st.last < 0 ? 0 : st.drop ? Math.max(0, st.last - 1) : Math.min(2, st.last + 1), tie = knowTie(st.id, st.S, st.day);
     st.last = s;
     st.drop = false;
+    // MGL: a lesson's own fixed Together items (L.togQ(k, r, s): the k-th item, with the k-th Together line), not the fading stages
+    if (st.L.togQ) { const k = st.tk = lines ? 0 : (st.tk | 0) + 1, q = LS.pkq(st, st.L.togQ(k, st.r, s));
+      return {m: 'ask', help: 1, tog: 1, probe: null, q, lines: (lines || []).concat(st.L.w ? lsW(st.L.w.beats.together, k, q.sl) : [])}; }
     const pq = tie && knowProbe(tie[0], tie[1], () => st.L.q(s, st.r));
     let q = pq || st.L.q(s, st.r);
     q = LS.pkq(st, q);
@@ -382,7 +385,7 @@ const LS = {
     const p = L.p || 'math', up = gradeOf() > 2, T2 = lsTone2(), title = up ? 'Challenge: ' + L.t : `Learn ${L.t} with ${petN()}`;
     // LESSON-STAGE (owner, 2026-11-23): no price on the start card (game time shows only at the end); the stop's world behind it, the
     // pet standing on it, and the job the lesson helps with (its approved Show line's first sentence) with the job's map picture
-    const job = LS.job(L), said = T2.open(lsName()) + (job ? ' ' + job : '');
+    const job = LS.job(L), sp = L.spk || (x => x), said = sp(T2.open(lsName()) + (job ? ' ' + job : '')); // MGL: L.spk
     view(`${LS.scene(id)}<div class="top tbar s-${p} ls-top">${UI.ibtn('back', 'Back', {size: 'sm', id: 'back'})}<div class="ttl">${ico(up ? 'bolt' : 'doc', 30)}<span>${esc(L.t)}</span></div></div>
     <div class="scroll ls-end" id="lsopen"><div class="ls-art ls-big" id="lsart" aria-hidden="true"></div><div class="ls-endc">
      <div class="ls-h"><h1>${esc(title)}</h1>${UI.ibtn('speak', 'Hear it again', {size: 'sm', id: 'lshear2', cls: 'ls-hear'})}</div>
@@ -396,7 +399,7 @@ const LS = {
     $('#lshear2').onclick = () => say(said);
     UI.hear();
     LS.job1 = '';
-    if (LS.voice()) { say(said); LS.job1 = job; }
+    if (LS.voice()) { say(said); LS.job1 = sp(job); }
   },
   /* LESSON-STAGE: the lesson's place: its stop's world on the map (the world band's scene, SCN.band in 43-scenes.js, drawn for the
      screen with nothing to keep clear, its horizon at about 40% of a wide screen and 30% of a tall one, the sky above it in its own top
@@ -455,7 +458,8 @@ const LS = {
   // say lines (and show cap, or the lines, in the pet's bubble); then() once they have been said
   talk(lines, then, cap0) {
     let t = lines.filter(Boolean).join(' ');
-    const b = $('#lsbub'), me = LS.st, c = lsPlain(cap0 || t);
+    const b = $('#lsbub'), me = LS.st, L0 = me && me.L, c0 = lsPlain(cap0 || t), c = L0 && L0.cap ? L0.cap(c0) : c0;
+    if (L0 && L0.spk) t = L0.spk(t); // MGL: a lesson's own caption wording (L.cap) and its symbols said as words (L.spk: "= sign", "equals sign")
     // fix v194: the start card has just said the job (LS.job1): the first line after it does not say that sentence again (the bubble keeps it)
     if (LS.job1 && t.startsWith(LS.job1)) t = t.slice(LS.job1.length).trim();
     LS.job1 = '';
@@ -652,7 +656,7 @@ const LS = {
     $('#lsnb').onclick = () => { SFX.whoosh(); NB.open(() => pathMap(p)); };
     SFX.fanfare();
     if (rec.pass) confetti(24);
-    const said = `${line} ${L.idea} ${PT.sec ? T2.paid + ' ' : ''}${T.bye(lsName())}`;
+    const said = (L.spk || (x => x))(`${line} ${L.idea} ${PT.sec ? T2.paid + ' ' : ''}${T.bye(lsName())}`); // MGL: L.spk
     $('#lshear2').onclick = () => lsSay(said, p);
     UI.hear();
     if (LS.voice()) lsSay(said, p);
@@ -1517,7 +1521,7 @@ const NB = {
     LS.mood('happy');
     $('#back').onclick = () => { SFX.whoosh(); NB.back(); };
     $('#nbhear').onclick = () => say(line);
-    const hear = id => { const p = pg.find(x => x.id == id); if (p) { say(p.kept ? `${p.idea} ${T.kept}` : p.idea); LS.mood('happy'); } };
+    const hear = id => { const p = pg.find(x => x.id == id); if (p) { say((LESSONS[id].spk || (x => x))(p.kept ? `${p.idea} ${T.kept}` : p.idea)); LS.mood('happy'); } }; // MGL: L.spk
     $$('[data-nb]').forEach(b => b.onclick = e => { e.stopPropagation(); hear(b.dataset.nb); });
     $$('[data-nbp]').forEach(li => li.onclick = () => hear(li.dataset.nbp));
     if ($('#nbgo')) $('#nbgo').onclick = () => { SFX.whoosh(); LS.start(sg.plan.id); };

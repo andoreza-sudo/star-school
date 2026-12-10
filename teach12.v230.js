@@ -593,6 +593,7 @@ lsDraft('time4', lsTimeStop('time4', 'Clocks to 5 Minutes', [5, 10, 20, 25, 35, 
 lsDraft('coins4', lsCoinStop('coins4', 'Dollars & Coins', [100, 25, 10, 5, 1], 199));
 lsDraft('arr1', lsGrpStop('arr1', 'Rows & Columns', 'arr'));
 lsDraft('coins5', lsChangeStop('coins5', 'Making Change'));
+if (typeof mglReg == 'function') mglReg(); // MGL: the math gap lessons (part mgap, 52z-mgl.js) when their part came first
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
