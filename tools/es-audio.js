@@ -33,6 +33,10 @@ const FORMAT = 'xai-tts wav24k speed0.9 trim opus16k-mono ogg v1'; // part of ev
 const MANIFEST = path.join(SRC, 'data', 'd-es-audio.js');
 const FEMALE = ['👧', '👩', '👵'];
 const FUZZ = 600; // seeds per Spanish skill and level
+// PET-TEACH: the Spanish rows only Teach the pet says are listed in src/data/d-esx-petage.js (part petage, added to ES_AUDIO when the
+// part loads), not in d-es-audio.js (start-up)
+const PET_FROM = 'pet teach', PET_MANIFEST = path.join(SRC, 'data', 'd-esx-petage.js');
+const petOnly = o => [...o.from].every(f => f === PET_FROM);
 
 const esKey = t => String(t).normalize('NFC').replace(/\s+/g, ' ').trim(); // the same as esKey in src/js/12-speech.js
 const pieces = k => k.split(/\.\s+/).map(s => s.replace(/\.$/, '')); // the same split as esFiles in src/js/12-speech.js
@@ -145,6 +149,10 @@ function collect(ctx, opt = {}) {
   }
   // Los Cuentos questions in every dialogue, every level (the passage panel's buttons)
   R('ES_STORY.dialogues').forEach((D, di) => D.qs.forEach((_, qi) => { for (const lv of [1, 2, 3]) { ctx.__a = [lv, di, qi]; harvest(R('stQ(__a[0],__a[1],__a[2])'), 'es_story ' + lv, add, addList, ctx); } }));
+  // 5. PET-TEACH (owner decision 2026-12-10: the pet's Spanish rows are said, its wrong Spanish too, in Leo's voice): every Spanish row
+  //    Teach the pet can show (gtEsLines, 17c-garden.js); the lines only it says go to the petage part's manifest (PET_MANIFEST)
+  stage = 'list';
+  if (R('typeof gtEsLines=="function"')) for (const t of R('gtEsLines()')) add(t, PET_FROM);
   for (const [k, o] of lines) o.voice = dlg.get(k) || unitV.get(k) || 'leo';
   return { lines, fuzzNew, dlg, unitV };
 }
@@ -174,6 +182,14 @@ function manifestText(lines) {
     + keys.map(k => JSON.stringify(k) + ':[' + JSON.stringify(fileOf(k, lines.get(k).voice)) + ',' + JSON.stringify(lines.get(k).voice) + ']').join(',\n') + '}};\n';
 }
 
+function petText(lines) {
+  const keys = [...lines.keys()].sort();
+  return '/* PET-TEACH, BUILT by node tools/es-audio.js (never edit): the Spanish rows only Teach the pet says (the pet\'s mistakes too), in the\n'
+    + '   part petage, added to ES_AUDIO (d-es-audio.js) when the part loads. ' + keys.length + ' lines. */\n'
+    + '(function(L){try{Object.assign(ES_AUDIO.lines,L)}catch(e){}})({\n'
+    + keys.map(k => JSON.stringify(k) + ':[' + JSON.stringify(fileOf(k, lines.get(k).voice)) + ',' + JSON.stringify(lines.get(k).voice) + ']').join(',\n') + '});\n';
+}
+
 async function main() {
   const dry = process.argv.includes('--dry');
   const t0 = Date.now(), { lines, fuzzNew } = collect();
@@ -185,11 +201,13 @@ async function main() {
   if (dry) return;
   // the manifest lists only lines whose file exists (a failed line keeps the tablet's voice until the next run)
   const have = new Map([...lines].filter(([k, o]) => fs.existsSync(path.join(dir, fileOf(k, o.voice) + EXT))));
-  fs.writeFileSync(MANIFEST, manifestText(have));
+  const pet = new Map([...have].filter(([, o]) => petOnly(o)));
+  fs.writeFileSync(MANIFEST, manifestText(new Map([...have].filter(([, o]) => !petOnly(o)))));
+  fs.writeFileSync(PET_MANIFEST, petText(pet));
   const keep = new Set([...have].map(([k, o]) => fileOf(k, o.voice) + EXT)), [gone, bytes] = VA.prune(DIR, EXT, keep);
   console.log(`manifest: ${have.size} lines, ${fs.statSync(MANIFEST).size} bytes; audio: ${keep.size} files, ${bytes} bytes; removed ${gone} old files`);
   if (failed.length) process.exitCode = 1;
 }
 
-module.exports = { collect, loadApp, appSource, esKey, pieces, fileOf, DIR, EXT, FORMAT, FEMALE };
+module.exports = { PET_FROM, PET_MANIFEST, petOnly, collect, loadApp, appSource, esKey, pieces, fileOf, DIR, EXT, FORMAT, FEMALE };
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });

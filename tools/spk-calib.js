@@ -52,6 +52,8 @@ function cases(ctx, opt = {}) {
   // asked to say one, so they make no "another speaker" pair (the app judges a child only against the exact line asked)
   const wrong = new Set();
   try { for (const id of R("LS_B5.filter(x=>LESSONS[x].p=='es')")) for (const [it] of R(`ls6Nouns(LS_DRAFTED[${JSON.stringify(id)}].units)`)) wrong.add(R('esKey')((it[3] == 'el' ? 'la' : 'el') + ' ' + it[0])); } catch (e) { }
+  // owner decision 2026-12-10 (PET-TEACH): the pet's wrong rows (src/data/d-esx-petage.js, "los carro") are said but never asked of a child either
+  try { const src = require('fs').readFileSync(require('path').join(__dirname, '../src/data/d-esx-petage.js'), 'utf8'); for (const m of src.matchAll(/^"(.+)":\["[0-9a-f]+"/gm)) wrong.add(m[1]); } catch (e) { }
   for (const k of Object.keys(g).sort()) for (const a of g[k]) for (const b of g[k]) if (a !== b && L[a][1] !== L[b][1] && !wrong.has(a) && !wrong.has(b)) out.push({ kind: 'voice', tgt: a, say: b, mod: 'as is', want: 1 });
   for (const t of targets) {
     out.push({ kind: 'child', tgt: t, say: t, mod: 'up', want: 1 });

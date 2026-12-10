@@ -300,6 +300,23 @@ const SCREENS = {
       'teach-end': { run: async p => { await teach(p, 0); await p.evaluate(() => { GTS.n = GTS.set.length; gtDraw(); }); await p.waitForTimeout(1200); } },
     };
   })(),
+  // PET-TEACH (owner decision 2026-12-10): Teach the pet for reading, Spanish and Discover: a sheet of each (the spot), the Spanish fix
+  // and the Discover reason (got)
+  ...(() => {
+    const tx = async (p, k, n) => { await p.evaluate(async k => { await partLoad('petage'); GARDEN_W1 = true; PETTEACH_W1 = true; S.grade = 2;
+      Object.assign(S.maps.read, { rhyme2: 3, gram3: 2, vocab6: 2 }); Object.assign(S.maps.es, { es_ser1: 3, es_art2: 2, es_school3: 1 }); Object.assign(S.maps.disc, { sci_life2: 2, sci_earth2: 3 });
+      S.gdn = {}; care(); setTimeout(() => gtOpen('garden', k), 300); }, k);
+      await p.waitForSelector('#gtl .gt-l', { timeout: 20000 });
+      if (n) { await p.evaluate(() => { const i = GTS.set[GTS.n].i; document.querySelector(`.gt-l[data-j="${i}"]`).click(); }); await p.waitForTimeout(500); }
+      if (n > 1) { await p.evaluate(() => { const pr = GTS.set[GTS.n]; document.querySelector(`#gtfix [data-c="${pr.ch.indexOf(pr.right)}"]`).click(); }); await p.waitForTimeout(500); }
+      await p.waitForTimeout(400); };
+    return {
+      'teach-read-spot': { run: p => tx(p, 'rhyme2', 0) },
+      'teach-es-spot': { run: p => tx(p, 'es_ser1', 0) },
+      'teach-es-fix': { run: p => tx(p, 'es_school3', 1) },
+      'teach-disc-got': { run: p => tx(p, 'sci_earth2', 2) },
+    };
+  })(),
   gameroom: { run: ev(() => { gtime(); gameRoom(); }) },
   'bt-sudoku': {
     run: async p => {
@@ -814,6 +831,18 @@ const SCREENS = {
       G = newG({ sk: 'esvow', mix: true, n: 2, pool: qs });
       next();
     }, m);
+    await p.waitForTimeout(600);
+  } }])),
+  // ESLET (part esvow, owner decision 2026-12-10): Letras y Sonidos and Más Letras for a 1st grader: the cards of each, then both questions
+  ...Object.fromEntries(['eslet', 'esmas'].map(sk => [sk + '-cards', { run: async p => { await p.evaluate(async sk => { await partLoad('esvow'); S.grade = 1; esRefit(); S.unlockAll = true; open('es', NODES.es.findIndex(n => nid(n) == sk + '1')); }, sk); await p.waitForTimeout(600); } }])),
+  ...Object.fromEntries([['eslet', 'a'], ['eslet', 'b'], ['esmas', 'a'], ['esmas', 'b']].map(([sk, m]) => [sk + '-' + m, { act: answerAct, run: async p => {
+    await p.evaluate(async ([sk, m]) => {
+      await partLoad('esvow'); S.grade = 1; esRefit();
+      const qs = [];
+      for (let s = 1; s < 3000 && qs.length < 2; s++) { const q = genQ(sk, 1, s); if (q.esv.m == m && !qs.some(x => x.label == q.label)) qs.push(q); }
+      G = newG({ sk, mix: true, n: 2, pool: qs });
+      next();
+    }, [sk, m]);
     await p.waitForTimeout(600);
   } }])),
   'game-timeup': {
