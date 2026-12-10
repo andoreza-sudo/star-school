@@ -253,7 +253,8 @@ function teachManifest(lines) {
    "recorded teacher lines TEACH-4" checks that it is exactly teachStart(EN_TEACH.lines). */
 const TEACH_START = path.join(SRC, 'data', 'd-teach-start.js');
 function teachStart(M) {
-  const txt = ['js', 'data'].flatMap(d => fs.readdirSync(path.join(SRC, d)).filter(f => f.endsWith('.js') && !/^(52|d-teach-)/.test(f)).sort()
+  // ESVOW (owner decision 2026-12-10): Las Vocales (part esvow) names its own teacher recordings (d-esvow-audio.js), so its lines stay out of the start-up list
+  const txt = ['js', 'data'].flatMap(d => fs.readdirSync(path.join(SRC, d)).filter(f => f.endsWith('.js') && !/^(52|d-teach-|58o-esvow|d-esvow-)/.test(f)).sort()
     .map(f => fs.readFileSync(path.join(SRC, d, f), 'utf8'))).join('\n');
   // REC-12, owner decision 2026-11-26: the AUDIO-12 generated prompts play from start-up (they are not in the code word for word)
   // REC43: the young-child lines load with their own parts (d-teachx-<part>.js), not at start

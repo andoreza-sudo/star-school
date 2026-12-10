@@ -7650,6 +7650,8 @@ try{if(learnW1Preview(location,PLAY.on,'sentwords'))SENT_W1=true}catch(e){}
 const swWarm=p=>SENT_W1&&p=='read'&&!SK.wsent&&partLoad('comp').then(k=>{if(k&&swApply()&&MAPP==p&&$('#map'))pathMap(p)});
 var BLEND_W1=true; // owner approved 2026-12-08
 try{addEventListener('load',()=>BLEND_W1&&partLoad('blend'))}catch(e){}
+var ESVOW_W1=true; // owner approved 2026-12-10
+try{addEventListener('load',()=>ESVOW_W1&&partLoad('esvow'))}catch(e){}
 /* ---------- Map and world scenes (P4-09, DESIGN_SYSTEM 7; CSS 47-scenes.css; props, themes, world table: src/data/d-scenes.js) ----------
    A world band = a sky-to-ground CSS gradient (scene tokens) + one SVG: sun or moon, clouds, stars, rays, garland, horizon ridges,
    rolling ground, a landmark, props down the sides, ground marks. Props go only where the band's stops, labels, title, Test out
@@ -12076,6 +12078,7 @@ function appFiles() {
     ['mgap', typeof MGAP_VER === 'undefined' ? null : MGAP_VER],
     ['comp', typeof COMP_VER === 'undefined' ? null : COMP_VER], // START-DIET: the reading passages (d-comp.js)
     ['blend', typeof BLEND_VER === 'undefined' ? null : BLEND_VER],
+    ['esvow', typeof ESVOW_VER === 'undefined' ? null : ESVOW_VER],
     ['data', typeof DATA_VER === 'undefined' ? null : DATA_VER],
   ];
 }
@@ -12092,18 +12095,15 @@ function dataMissing(stems) {
   $('#dataretry').onclick = () => location.reload();
 }
 /* ---------- P6-02: part files loaded on demand ----------
-   The parts in LAZY_PARTS (the same list as LAZY in tools/build.py, in PARTS order) have no <script> tag in index.html, so a
-   cheap tablet does not read and parse them at every start: the Game Room (games, rally, games2, games3, petrig: GAME_PARTS) loads the first time it opens,
-   and (P6-03) the Brain Teaser puzzle code (bt, bt2) the first time a puzzle opens (BT.start; the hub and level strip start it early, BT.warm).
-   sw.js still precaches every part, so this works offline. Each one is the same file with the same stamp as before: partLoad(stem)
-   adds one plain script element, src <stem>.<VER>.js (a classic script, so it shares the one global scope like the others) and resolves
-   true once its stamp equals the page's VER. A file that cannot be loaded resolves false and may be tried again later; a file of
-   another release has already run, so it stays refused (Try again reloads the page).
-   partsThen(stems, go) is the way in: go() runs at once when those parts are in. Otherwise it draws "Getting the games ready..."
-   (with Back), loads the parts one after the other (rally and games2 call GH.reg from games while they load), then runs go() only if that
-   screen is still showing, so a child who tapped Back meanwhile is never pulled into the games. A part that does not load shows
-   the Try again screen. Keep it generic: a new game in games2 needs nothing here. */
-const LAZY_PARTS = ['bt', 'bt2', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
+   The parts in LAZY_PARTS (as LAZY in tools/build.py, in PARTS order) have no <script> tag in index.html, so a cheap tablet does
+   not parse them at every start: the Game Room's (GAME_PARTS) load the first time it opens, bt, bt2 (P6-03) when a puzzle opens (BT.start,
+   BT.warm). sw.js precaches every part (offline). partLoad(stem) adds one classic script, <stem>.<VER>.js (one global scope), and
+   resolves true once its stamp equals the page's VER; a file that cannot load resolves false (tried again later); a file of another
+   release has run, so it stays refused (Try again reloads the page).
+   partsThen(stems, go): go() at once when the parts are in; else "Getting the games ready..." (with Back), the parts one after the
+   other (rally and games2 call GH.reg from games), then go() only if that screen still shows (a child who tapped Back is never
+   pulled into the games). A part that does not load: the Try again screen. Generic: a new game in games2 needs nothing here. */
+const LAZY_PARTS = ['bt', 'bt2', 'games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'petage', 'hints', 'gate', 'sprint', 'discwhy', 'prekh', 'mgap', 'comp', 'blend', 'esvow']; // the same list as LAZY in tools/build.py (comments there: who loads each part)
 const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', 'hopart', 'snackart', 'artart', 'xgame']; // the Game Room's parts (gameRoom in 58-playtime.js); bt is BT.start's (P6-03)
 const partsAsked = {};
 function partReady(stem) {

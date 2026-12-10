@@ -1066,7 +1066,7 @@ run('worlds: ids, grade tags, migration 3 keeps every star, gating, inserted wor
     restore();
     return {checked,paths:Object.keys(PATHS).length};
   };
-  const r=eval(js+';('+body.toString()+')()');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): checked with Las Vocales off (it is placed by grade: a K child's stop is not a 1st grader's, so this check's grade switch without a refit would miss it); the check ESVOW tests its placement and kept stars */
   return{problems:werrs,note:r.paths+' paths, '+r.checked+' stop checks with an inserted world'};
 });
 
@@ -8052,7 +8052,7 @@ run('code split A11b (and data file split A11)',()=>{
   const p=[],rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
   if(!BUILD_VER)return{problems:['no VER in tools/build.py']};
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
-  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,bt2,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,comp,blend' /* owner decision 2026-12-10: BT-SPLIT */ /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */)p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(PARTS.map(x=>x.stem).join()!=='gen,gen2,bt,bt2,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,comp,blend,esvow' /* owner decision 2026-12-10: BT-SPLIT */ /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */)p.push('PARTS in tools/build.py read as '+JSON.stringify(PARTS.map(x=>x.stem))+' (one entry per line, like the others)'); // GFX-PET: petrig, the pet rig, a Game Room part after games3; SPLIT-WHY: discwhy, last (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   const FILES=[...PART_FILES,DATA_FILE];
   for(const f of ['index.html',...FILES,'sw.js'])if(!fs.existsSync(path.join(ROOT,f)))p.push(f+' not built; run python3 tools/build.py first');
   if(p.length)return{problems:p};
@@ -8063,7 +8063,7 @@ run('code split A11b (and data file split A11)',()=>{
   const srcs=tags.filter(t=>t.src!==undefined).map(t=>t.src),n=START_FILES.length+2;
   // P6-03: bt joined the LAZY parts (the puzzle code loads when a puzzle opens; "performance P6-03")
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
-  if(JSON.stringify(LAZY)!=='["bt","bt2","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp","blend"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ /* owner decision 2026-12-10: BT-SPLIT */)p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(JSON.stringify(LAZY)!=='["bt","bt2","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp","blend","esvow"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ /* owner decision 2026-12-10: BT-SPLIT */)p.push('LAZY in tools/build.py read as '+JSON.stringify(LAZY)); // SPLIT-WHY: discwhy, the Discover why lines (part layout, not a threshold); TEACH-5S: teaches, the Spanish and Discover lessons; v182: hints, the Practice mistake hints; TEACH-4: teachrd, the reading and Pre-K lessons; TEACH-2b: teach12, the grade 1-2 lessons; TEACH-3: teach35, the grade 3-5 lessons; PET-AGE2: petage, the older pet drawings // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   if(JSON.stringify(srcs)!==JSON.stringify(START_FILES))p.push('index.html loads '+JSON.stringify(srcs)+', expected exactly '+JSON.stringify(START_FILES));
   if(tags.length!==n||tags[0].src!==undefined||tags[n-1].src!==undefined||START_FILES.some((f,i)=>tags[i+1].src!==f))p.push('index.html scripts are not code, '+START_FILES.join(', ')+', boot');
   else if(!/dataReady\(\)/.test(tags[n-1].body)||!/home\(true\)/.test(tags[n-1].body))p.push('boot script does not check dataReady() before home(true)');
@@ -8241,7 +8241,7 @@ run('parts split A11c',()=>{
       for(const [k,sk,lv] of [['math','add',1],['math','mult',1],['math','frac',3],['read','abc',1],['read','sound',1],['es','es_color',1],['disc','sci_life',1]]){
         try{const q=genQ(sk,lv,7);qs[k+':'+sk]=!!(q&&q.html&&q.sk===sk)}catch(e){qs[k+':'+sk]=String(e)}}
       return{ready:dataReady(),files,qs}})()`,ctx);
-    const stems=['gen','gen2','bt','bt2' /* owner decision 2026-12-10: BT-SPLIT */,'games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','xgame','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp','blend','data']; // owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap; // owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+    const stems=['gen','gen2','bt','bt2' /* owner decision 2026-12-10: BT-SPLIT */,'games','rally','games2','games3','petrig','hillart','hopart','snackart','artart','xgame','teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp','blend','esvow','data']; // owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap; // owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp; // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy (the Discover why lines); RELA-SIZE: sprint; RC-1: gate; TEACH-5S: teaches; TEACH-2b: teach12; TEACH-3: teach35; TEACH-4: teachrd; PET-AGE2: petage; v182: hints // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
     if(JSON.stringify(r.files.map(f=>f[0]))!==JSON.stringify(stems))p.push('appFiles() lists '+JSON.stringify(r.files.map(f=>f[0]))+', expected '+stems.join());
     if(!r.ready||r.files.some(f=>f[1]!==BUILD_VER))p.push('a part is not '+BUILD_VER+': '+JSON.stringify(r.files));
     for(const [k,v] of Object.entries(r.qs))if(v!==true)p.push('question '+k+' did not build from the loaded files: '+v);
@@ -8683,8 +8683,8 @@ run('performance P6-02',()=>{
   // 1. what loads at start: index.html names only the start-up files; the games parts are LAZY, in build.py and in 90-app.js alike
   // P6-03: so is bt (the puzzle code, BT.start loads it: the check "performance P6-03"); the Game Room asks only for GAME_PARTS
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh (PREK-HOME) is lazy
-  if(JSON.stringify(LAZY)!=='["bt","bt2","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp","blend"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ /* owner decision 2026-12-10: BT-SPLIT */)p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY)); // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
-  const NOT_GAME=['bt','bt2' /* owner decision 2026-12-10: BT-SPLIT */,'teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp','blend']; /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(JSON.stringify(LAZY)!=='["bt","bt2","games","rally","games2","games3","petrig","hillart","hopart","snackart","artart","xgame","teach","teach12","teach35","teachrd","teaches","teach6","petage","hints","gate","sprint","discwhy","prekh","mgap","comp","blend","esvow"]' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ /* owner decision 2026-12-10: BT-SPLIT */)p.push('LAZY in tools/build.py should be bt, the games parts, teach (TEACH-1), teach12 (TEACH-2b), teach35 (TEACH-3), teaches (TEACH-5S), teachrd (TEACH-4), petage (PET-AGE2) and hints (v182): '+JSON.stringify(LAZY)); // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  const NOT_GAME=['bt','bt2' /* owner decision 2026-12-10: BT-SPLIT */,'teach','teach12','teach35','teachrd','teaches','teach6','petage','hints','gate','sprint','discwhy','prekh','mgap','comp','blend','esvow']; /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */ // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy; // SPLIT-WHY: discwhy is the Discover map's; RELA-SIZE: sprint is Fact Sprint's and Find my level's; RC-1: gate is the PIN pad's and the picker's // TEACH-5S: teaches is the Spanish and Discover maps'; v182: hints is a Practice round's (hintsWarm, 50-round.js) // TEACH-2b: the lessons' two parts are the math map's (TEACH-3: three; TEACH-4: teachrd, the reading map's); PET-AGE2: petage is Home's (petAgeWarm), not the Game Room's // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   const GAME_FILES=LAZY_FILES.filter((f,i)=>!NOT_GAME.includes(LAZY[i])),parts_=on=>LAZY.map(x=>String(!NOT_GAME.includes(x)&&on)).join(); // parts_(true): the games in, bt, teach and teach12 (TEACH-1/2b, the math map's) and petage not
   const gp=(fs.readFileSync(path.join(SRC,'js','90-app.js'),'utf8').match(/const GAME_PARTS = (\[[^\]]*\]);/)||[])[1];
   if(!gp||gp.replace(/'/g,'"').replace(/\s/g,'')!==JSON.stringify(LAZY.filter(x=>!NOT_GAME.includes(x))))p.push('GAME_PARTS in 90-app.js ('+gp+') is not LAZY without bt, teach, teach12, teach35, teachrd, teaches, teach6, petage and hints');
@@ -11230,7 +11230,7 @@ run('Spanish framework P2-30',()=>{
     ES_UNITS.pop();delete SPN.tst;delete SK.es_tst;
     return{n,checked};
   };
-  const r=eval(js+K2OLD+';('+body.toString()+')()');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+K2OLD+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
   return{problems:errs.concat([]).length?uniq(errs):[],note:r.n+' generated questions, '+r.checked+' stop checks'};
 });
 
@@ -11787,7 +11787,7 @@ run('Spanish La Casa P2-31',()=>{
     load(null);
     return{n,checked};
   };
-  const r=eval(js+K2OLD+';('+body.toString()+')('+JSON.stringify(GEN)+','+JSON.stringify(COUNT)+')');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+K2OLD+';('+body.toString()+')('+JSON.stringify(GEN)+','+JSON.stringify(COUNT)+')'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
   return{problems:uniq(errs),note:r.n+' generated questions, '+r.checked+' stop checks'};
 });
 
@@ -11932,7 +11932,7 @@ run('Spanish El Tiempo P2-32',()=>{
     PATHS.es.worlds=CUR;buildNodes('es');
     return{checked};
   };
-  const r=eval(js+';('+body.toString()+')()');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
   return{problems:errs.length?uniq(errs):[],note:'5 units x 2 levels x 3000 questions, '+r.checked+' stop checks'};
 });
 
@@ -13860,7 +13860,7 @@ run('Spanish Las Frases P2-34',()=>{
       if(!ids.includes('boss_e_frases'))bad('no boss stop');
       if(WR.es[fi][1]-WR.es[fi][0]!==11||NODES.es[WR.es[fi][1]].sk!=='boss')bad('11 stops and the boss');}
     // the learn screen only opens for vocabulary units (the new skills start with the question screen)
-    if(!/SPN\[n\.sk\.slice\(3\)\]/.test(open.toString()))bad('open() must test SPN before learn()');
+    if(!/SPN\[n\.sk\.slice\(3\)\]/.test((typeof ESV!='undefined'&&ESV.open0||open).toString()) /* owner decision 2026-12-10: Spanish vowels (ESVOW): Las Vocales wraps open() for its cards; the app's own open() is ESV.open0 */)bad('open() must test SPN before learn()');
     // save safety: the path ends at e_frases while it runs (a later world, P2-35, adds its own check); with or without the world every older stop keeps its stars and openness
     const store={};
     global.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
@@ -14959,7 +14959,7 @@ run('Spanish review fixes R-01s',()=>{
       const it={sk,lv,seed,label:q0.label.replace(/^(el|la|los|las) /,''),box:0,due:0,n:1},q=revQ(it);
       if(q.ans!==q0.ans||it.label!==q0.label||q.rvk!==revKey(it))bad('review item '+sk+' '+lv+' saved before R-01s: '+JSON.stringify([q.ans,q0.ans,it.label]))}
     return info};
-  const r=eval(js+K2OLD+';('+body.toString()+')()');
+  const r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+K2OLD+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
   return{problems:uniq(errs),note:r.q+' questions scanned across every Spanish skill and level'};
 });
 
@@ -15047,7 +15047,7 @@ run('Spanish speaking S-SPK',()=>{
       // 1. once per Spanish stop round, after the 3rd question; every stop of the Spanish path, story rounds too; "I said it!" and
       //    "Skip for now" both go on to the next question with the round unchanged
       SPK.mic='yes';SPK.deny=0;SPK.note=0;let rounds=0;
-      NODES.es.forEach((n,i)=>{if(n.sk=='boss')return;
+      NODES.es.forEach((n,i)=>{if(n.sk=='boss'||n.sk=='esvow'/* owner decision 2026-12-10: Spanish vowels (ESVOW): Las Vocales has no Say it! step (its Spanish is a vowel sound and its keyword) */)return;
         for(const rep of [0,1]){opened=[];G=newG({path:'es',node:i,sk:n.sk,lv:n.lv,n:10});const rdq=SK[n.sk].round&&SK[n.sk].round(n.lv);if(rdq){G.pool=rdq;G.n=rdq.length}
           next();let at=-1;
           for(let k=0;k<G.n;k++){const was=opened.length;G.done++;G.score++;
@@ -19363,7 +19363,7 @@ run('snack stand G-04a',()=>{
   // 12. plumbing: the games2 part, stopped by view(), the test hook off, the game-time rules, the shared chrome
   if(partOf('65-game-snack.js')!=='games2'||partOf('49-game-snack.css')!=='games2')p.push('Snack Stand must ship in games2.'+BUILD_VER+'.js');
   // owner decision 2026-12-05: Pre-K/K for non-readers: prekh, the Pre-K and K Home and map (PREK-HOME), a lazy part after discwhy
-  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,comp,blend,data' /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */)p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
+  if(o.files!=='gen,gen2,bt,games,rally,games2,games3,petrig,hillart,hopart,snackart,artart,xgame,teach,teach12,teach35,teachrd,teaches,teach6,petage,hints,gate,sprint,discwhy,prekh,mgap,comp,blend,esvow,data' /* owner decision 2026-12-10: Spanish vowels (ESVOW): esvow, the Las Vocales part, after blend */ /* owner decision 2026-12-08: start-up diet: comp, the reading passages, a lazy part after mgap */ /* owner decision 2026-12-08: blend words on: BLEND, the blend part, after comp */)p.push('appFiles() should list games2 after games (and games3 after it, G-BB2): '+o.files); // SPLIT-WHY: discwhy before data (part layout) // owner decision 2026-12-07: cross-game features (HERO-XGAME: the xgame part, the Game Room's last) // owner decision 2026-12-07: MATH-GAPS: mgap, the new math stops (58m-mgap.js), a lazy part after prekh
   if(!/if\(typeof snStop=='function'\)snStop\(\)/.test(rd('js/40-view.js')))p.push('view() must stop the day (snStop)');
   if(o.dev!=='{"fast":1}')p.push('SN_DEV test hook must be off: '+o.dev);
   // AUDIO-12: the no-game-time toast is fbSay (fb, and said for non-readers); the "AUDIO-12" check forbids a bare fb(ptWhyNot())
@@ -27976,7 +27976,7 @@ run('DEEP-15: deeper Discover and Spanish, the gate, well-formed answerable item
     r.g0=g0;
     return r;
   };
-  const a=eval(js+';('+body.toString()+')()'),b=eval(js+';('+body.toString()+')()');
+  const a=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+';('+body.toString()+')()'),b=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+';('+body.toString()+')()'); /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old stops are checked with Las Vocales off (its stop follows the grade: the check ESVOW tests it) */
   for(const m of a.bad)bad(m);
   if(a.det!==b.det)bad('the new questions differ between two runs');
   note.n=a.n;note.long=a.long;note.words=a.words;note.rep=a.rep;
@@ -28784,8 +28784,8 @@ run('OWNER-1127: the owner\'s free-sample decisions of 2026-11-27 (PIN, Unlock c
 // K math: about 1 fact in 10 with a 0, counters on every K number item, miss 1 makes 10, eo 1 shows pairs. Discover: no g1 row for
 // Pre-K or K, 3 choices and rounds of 5 for Pre-K.
 run('young children RELA-YOUNG: the Spanish path per grade, saves, K math shares and pictures, Discover rows and choices',()=>{
-  const keepLS=global.localStorage;global.localStorage={getItem:()=>null,setItem:()=>{}};
-  let r;try{r=eval(js+`;(()=>{const p=[],bad=m=>{if(p.length<40&&!p.includes(m))p.push(m)},note={};
+  const keepLS=global.localStorage;global.localStorage={getItem:()=>null,setItem:()=>{}}; /* owner decision 2026-12-10: Spanish vowels (ESVOW): the old Spanish stop lists are checked with Las Vocales off; the check ESVOW tests the stop */
+  let r;try{r=eval(js.replace('var ESVOW_W1=true;','var ESVOW_W1=false;')+`;(()=>{const p=[],bad=m=>{if(p.length<40&&!p.includes(m))p.push(m)},note={};
     deep15Apply();if(typeof esMoreApply=='function')esMoreApply();
     G={};const full=NODES.es.map(nid).join(' '),fit=g=>{S.grade=g;esRefit();return NODES.es.map(nid)};
     // owner decision 2026-12-05: Pre-K/K for non-readers: Pre-K has no "Read" (level 2) stops (esCut, 42-paths.js); K keeps the cut below
@@ -30031,6 +30031,132 @@ run('BLEND: sound blending and segmenting, the recordings, one right answer, dec
   if(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(sj.replace(/&#\d+;/g,'')+sc))bad('a raw colour in the BLEND code (role tokens only)');
   for(const m of sc.matchAll(/font-size:(\d+)px/g))if(+m[1]<16)bad('text under 16 px');
   for(const m of sc.matchAll(/transition:([^;}]*)/g))for(const t of m[1].split(','))if(!/^\s*(transform|opacity)\b/.test(t))bad('a transition not on transform or opacity: '+t);
+  return{problems:p,note:note.join('; ')};
+});
+
+// ---- ESVOW: Las Vocales, the Spanish vowels for Pre-K and K (owner decision 2026-12-10: the vowel stop of words/spanish-k.md only) ----
+// 1. the flag and the files: on in index.html (and the load after start, nothing else); the code, CSS and the clips' manifest only in
+// part esvow. 2. the recordings: tools/esvow-audio.js check (every clip there, named by recipe, voice and text; no stray file), the
+// approved lines word for word, sw.js caches audio/esvow (the list and the Range answer). 3. the stop: flag off changes nothing; on,
+// one side stop on Hola Plaza after ¡Hola! Read for K, after Animals for Pre-K, none for 1st grade up (unless played), no stars moved,
+// K's free sample unchanged; 2000 seeds: one right answer, the same from the same seed, the wrong choices other vowels and never the
+// picture's English first letter, every card's drawing and recording. 4. the lazy load on a fresh page (map, cards, round). 5. style.
+run('ESVOW: Las Vocales, the Spanish vowels for Pre-K and K, the recordings, one right answer, lazy',()=>{
+  const p=[],bad=m=>{if(p.length<80&&!p.includes(m))p.push(m)},rd=f=>fs.readFileSync(path.join(ROOT,f),'utf8'),note=[];
+  // 1. the flag and the files
+  if(rd('src/js/42w-esvowon.js').trim()!=="var ESVOW_W1=true; // owner approved 2026-12-10\ntry{addEventListener('load',()=>ESVOW_W1&&partLoad('esvow'))}catch(e){}")
+    bad('42w-esvowon.js: ESVOW_W1 on (owner approved 2026-12-10) and the load after start (and nothing else at start)');
+  const OFF=t=>t.replace('var ESVOW_W1=true;','var ESVOW_W1=false;');
+  if(partOf('42w-esvowon.js'))bad('42w-esvowon.js (ESVOW_W1) is not in index.html');
+  for(const f of ['58o-esvow.js','58o-esvow.css','d-esvow-audio.js'])if(partOf(f)!=='esvow')bad(f+' is not in part esvow');
+  if(!LAZY.includes('esvow'))bad('part esvow is not lazy');
+  if(/esvApply|esvQ|ESVW|ESV_AUDIO/.test(rd('src/js/46-home.js')+rd('src/js/90-app.js')+rd('src/data/d-teach-start.js')))bad('a start-up file names the Las Vocales code or lines (they are in part esvow)');
+  // 2. the recordings
+  const EA=require('./esvow-audio.js');
+  for(const m of EA.check())bad('recordings: '+m);
+  const M=Function(rd('src/data/d-esvow-audio.js')+';return ESV_AUDIO')(),keys=Object.keys(M.lines).filter(k=>!M.lines[k][2]),tk=Object.keys(M.lines).filter(k=>M.lines[k][2]);
+  const T=Function(rd('src/data/d-teach-audio.js')+';return EN_TEACH')();
+  if(tk.join('|')!==EA.TEACH.join('|')||tk.some(k=>M.lines[k][2]!=='audio/teach/'||M.lines[k][0]!==T.lines[k]))bad('the prompts do not name the teacher\'s recordings (audio/teach, EN_TEACH): '+tk.join(' / '));
+  if(EA.TEACH.join(' ')!=='Tap the letter it starts with. Look at the letter. Find a picture that starts with it.')bad('the prompts are not the approved lines');
+  const WANT=['In Spanish, A says','In Spanish, E says','In Spanish, I says','In Spanish, O says','In Spanish, U says','a','e','i','o','u','avión','uvas','isla']; // the approved lines, word for word
+  if(JSON.stringify(keys)!==JSON.stringify(WANT))bad('the recorded lines are not the 13 approved ones: '+keys.join(' / '));
+  if(EA.REC.en.voice!=='luna'||EA.REC.es.lang!=='es-MX')bad('the voices: the frames in luna, the Spanish in es-MX');
+  const sw=rd('sw.js');
+  for(const k of keys)if(!sw.includes("'./"+EA.DIR+M.lines[k][0]+".ogg'"))bad('sw.js does not cache the clip of '+k);
+  if(!sw.includes('|\\/audio\\/esvow\\/'))bad('sw.js does not answer Range requests for audio/esvow');
+  const bytes=fs.readdirSync(path.join(ROOT,EA.DIR)).reduce((a,f)=>a+fs.statSync(path.join(ROOT,EA.DIR,f)).size,0);
+  if(bytes>60000)bad('the clips are '+bytes+' bytes (about 30 KB expected)');
+  note.push(keys.length+' clips, '+bytes+' bytes');
+  // 3. the stop and the questions
+  const body=function(){
+    const r={bad:[],note:[]},B=m=>{if(r.bad.length<80&&!r.bad.includes(m))r.bad.push(m)};
+    const snap=()=>JSON.stringify({P:PATHS.es,N:NODES.es,SK:Object.keys(SK),I:ICO_SK});
+    loadSave(JSON.stringify({v:LATEST,mapv:2,name:'Kid',grade:0,maps:{es:{es_greet1:3,es_color1:2}}}));migrate();esRefit(); // esRefit: the K map (RELA-YOUNG's cut path)
+    const s0=snap(),say0=say;
+    if(ESVOW_W1!==false)B('the code under test should have the flag off here (OFF)');
+    if(esvApply()!==false||snap()!==s0||ESVF||say!==say0)B('flag off: esvApply changed something');
+    const olds=NODES.es.map(nid),stars=JSON.stringify(S.maps.es),[a0]=WR.es[0],free=NODES.es.slice(a0,a0+PLAY.FREE_STOPS).map(nid).join();
+    ESVOW_W1=true;
+    if(esvApply()!==true||esvApply()!==false)B('flag on: esvApply should apply once');
+    const ids=()=>NODES.es.map(nid),now=ids();
+    if(now.filter(x=>olds.includes(x)).join()!==olds.join()||now.length!==olds.length+1)B('K: not one new stop, the old ones in order: '+olds.slice(0,8).join()+' / '+now.slice(0,8).join()+' '+olds.length+' '+now.length);
+    if(now[now.indexOf('esvow1')-1]!=='es_greet2'||NODES.es[now.indexOf('esvow1')].wid!=='e_plaza'||NODES.es[now.indexOf('esvow1')].t!=='Las Vocales')B('K: Las Vocales is not after ¡Hola! Read on Hola Plaza');
+    if(JSON.stringify(S.maps.es)!==stars)B('stars moved');
+    if(NODES.es.slice(a0,a0+PLAY.FREE_STOPS).map(nid).join()!==free)B('K: the free sample changed');
+    if(!SK.esvow||SK.esvow.area!=='es'||SK.esvow.max!==1||SK.esvow.side!==true||!ICONS[icoSk('esvow')])B('the skill: area, level, side or icon');
+    const at=g=>{S.grade=g;esRefit();return ids()};
+    let x=at(-1);if(x[x.indexOf('esvow1')-1]!=='es_animal1')B('Pre-K: Las Vocales is not after Animals: '+x.slice(0,6).join());
+    for(const g of [1,2,6])if(at(g).includes('esvow1'))B('grade '+g+': Las Vocales shows');
+    S.maps.es.esvow1=2;if(!at(1).includes('esvow1'))B('1st grade who played it: the stop is gone');delete S.maps.es.esvow1;
+    x=at(0);if(x.join()!==now.join())B('back to K: the map is not the same');
+    // the questions
+    const seen=new Set(),modes={};
+    for(let s=1;s<=2000;s++){
+      const q=genQ('esvow',1,s),w=q.label+': ',c=ESV_D.find(y=>y.v===q.esv.v);
+      if(JSON.stringify(genQ('esvow',1,s))!==JSON.stringify(q))B(w+'not the same from the same seed');
+      for(const k of kindProblems(q))B(w+k);
+      modes[q.esv.m]=(modes[q.esv.m]||0)+1;seen.add(q.label);
+      if(!c||c.w!==q.esv.w||c.w.normalize('NFD')[0]!==c.v)B(w+'the keyword does not start with its vowel');
+      if(q.kind!=='choice'||q.choices.length!==3||q.choices.filter(o=>o.v===q.ans).length!==1||new Set(q.choices.map(o=>o.v)).size!==3)B(w+'not 3 choices with exactly one right');
+      if(q.auto!=='must'||q.after!==c.w||q.afterLang!=='esv'||q.lang||q.hint.lang!=='esv')B(w+'the lines: the keyword after, Spanish only through esv (never ES_AUDIO\'s list)');
+      if(/\bundefined\b|\bNaN\b|\[object /.test(q.html+q.say+JSON.stringify(q.choices)))B(w+'undefined');
+      if(q.esv.m==='a'){
+        if(q.ans!==c.v||q.say!==ESVW.qa||q.hint.s!==ESVW.ha||q.hint.w!==c.w||q.hint.slow!==.75||!q.html.includes(picFor(c.art)))B(w+'hear the word: the answer, lines, hint or picture');
+        for(const o of q.choices){if(!'aeiou'.includes(o.v))B(w+o.v+' is not a vowel of the stop');if(o.v!==c.v&&o.v===c.en[0])B(w+o.v+' is the English first letter of '+c.en)}}
+      else if(q.esv.m==='b'){
+        if(q.ans!==c.w||q.say!==ESVW.qb||q.hint.s!==ESVW.hb||!q.html.includes('>'+c.v.toUpperCase()+c.v+'<'))B(w+'see the letter: the answer, lines or letter');
+        if(q.hint.w!==q.choices.map(o=>o.v).join('|'))B(w+'the hint does not say the three words');
+        for(const o of q.choices){const y=ESV_D.find(z=>z.w===o.v);if(!y)B(w+o.v+' is not a card');else{if(o.l!==`<span role="img" aria-label="${y.en}">${picFor(y.art)}</span>`||!ART[y.art])B(w+o.v+': not its drawing, named in English');if(y!==c&&y.en[0]===c.v)B(w+o.v+': its English name starts with '+c.v)}}}
+      else B(w+'unknown mode');
+    }
+    for(const m of 'ab')if(!(modes[m]>800))B('mode '+m+' too rare ('+(modes[m]||0)+')');
+    S.grade=-1;for(let s=1;s<=300;s++){const q=genQ('esvow',1,s);if(q.esv.m!=='b'||!/\bpics\b/.test(q.cls))B('Pre-K: a question that is not the picture one: '+q.label)}S.grade=0; // Pre-K Spanish choices are pictures
+    if(seen.size!==10)B('not every vowel in both modes: '+seen.size);
+    for(const c of ESV_D){if(!ART[c.art])B(c.w+': no drawing');for(const t of [ESVW.frame(c.v),c.v,c.w])if(!ESV_AUDIO.lines[t]&&!ES_AUDIO.lines[t])B('no recording of '+t)}
+    // the speech: the prompt (the word or the sound first), the hint, the answer after a second miss: what plays, in order
+    const log=[];ESA.off=false;ESA.ok=true;ENA.off=false;
+    const pl=esaPlay,ts=ttsSay;esaPlay=it=>{log.push(it.t);ESA.cur=it};ttsSay=t=>log.push('tts:'+t);
+    try{
+      G={q:genQ('esvow',1,[...Array(50).keys()].find(s=>genQ('esvow',1,s+1).esv.m==='a')+1),tries:0,lock:false};hush();ESA.cur=null;
+      say(G.q.say,null,null);const A=G.q.esv;if(log[0]!==A.w||ESA.q.length!==1)B('hear the word: the word first, then the line: '+JSON.stringify(log));
+      log.length=0;hush();say(G.q.hint.w,null,'esv',0,.75);if(log[0]!==A.w)B('the hint does not say the word');
+      log.length=0;hush();G.tries=2;G.lock=true;say(G.q.after,null,'esv');ESA.cur=null;while(ESA.q.length){const n=ESA.q.shift();if(n.a)log.push(n.t);else log.push('tts:'+n.s[0])}
+      if(log.join('|')!==[A.w,ESVW.frame(A.v),A.v,A.w].join('|'))B('the answer after a second miss: '+log.join('|'));
+    }finally{esaPlay=pl;ttsSay=ts;hush();G=null}
+    r.note.push(seen.size+' questions, a '+modes.a+' b '+modes.b);
+    ESVOW_W1=false;
+    return r;
+  };
+  if(!/var ESVOW_W1=true;/.test(js))bad('ESVOW_W1 should be on (owner approved 2026-12-10)');
+  try{const o=eval(OFF(js)+';('+body.toString()+')()');p.push(...o.bad);note.push(...o.note)}catch(e){bad('the stop could not be tested: '+String(e.stack||e).split('\n').slice(0,6).join(' | '))}
+  // 4. the lazy load on a fresh page
+  const need=['index.html',...START_FILES,...LAZY_FILES];
+  if(need.some(f=>!fs.existsSync(path.join(ROOT,f))))bad('not built: run python3 tools/build.py');
+  else try{
+    const html=rd('index.html'),files=Object.fromEntries([...START_FILES,...LAZY_FILES].map(f=>[f,rd(f)])),EF='esvow.'+BUILD_VER+'.js';
+    for(const f of ['index.html',...START_FILES])if(/function esvApply|const ESV_D|ESV_AUDIO=/.test(f==='index.html'?html:files[f]))bad(f+' carries ESVOW code (it belongs in part esvow)');
+    const serveAll=pg=>{for(let k=0;k<20;k++){pg.flush();if(!pg.scripts.length)break;while(pg.scripts.length)pg.serve()}pg.flush()};
+    let pg=lazyPage(OFF((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1]),files);pg.run('globalThis.window=globalThis;S.grade=0');pg.run('pathMap("es")');serveAll(pg); // window: the Spanish map wakes the voices (warmVoices), which the vm page lacks
+    if(pg.scripts.some(s=>s.src===EF)||pg.run('typeof esvApply')!=='undefined'||pg.run('NODES.es.some(n=>n.sk=="esvow")'))bad('flag off: part esvow loaded or its stop is on the map');
+    pg.run('partLoad("esvow")');serveAll(pg); // loaded anyway with the flag off: it adds nothing
+    if(pg.run('NODES.es.some(n=>n.sk=="esvow")||typeof SK.esvow!="undefined"'))bad('flag off: the part, loaded anyway, added its stop');
+    pg=lazyPage((html.match(/<script>([\s\S]*?)<\/script>/)||[])[1],files);pg.run('globalThis.window=globalThis;S.grade=0;esRefit();pathMap("es");partLoad("esvow")');serveAll(pg); // partLoad: what the load event does
+    const st=JSON.parse(pg.run('JSON.stringify({f:ESVF,n:NODES.es.filter(n=>n.sk=="esvow").length,map:!!document.querySelector("#map")&&document.querySelector("#map").innerHTML.includes("Las Vocales")})'));
+    if(st.f!==1||st.n!==1||!st.map)bad('flag on: after the part loaded the map is '+JSON.stringify(st));
+    pg.run('S.unlockAll=true;open("es",NODES.es.findIndex(n=>nid(n)=="esvow1"))');pg.flush();
+    const cards=(pg.app.innerHTML.match(/class="btn lcard esv-card"/g)||[]).length;
+    if(cards!==5||!pg.app.innerHTML.includes('id="go"')||!/>Aa<[\s\S]*avión/.test(pg.app.innerHTML))bad('flag on: the stop did not open with its 5 cards ('+cards+')');
+    pg.run('start("es",NODES.es.findIndex(n=>nid(n)=="esvow1"))');serveAll(pg); // a round waits for its parts (comp, hints)
+    const g1=JSON.parse(pg.run('JSON.stringify({sk:G&&G.sk,q:G&&G.q&&G.q.esv&&G.q.esv.m})'));
+    if(g1.sk!=='esvow'||!g1.q)bad('flag on: the round did not start: '+JSON.stringify(g1));
+    note.push('lazy load ok');
+  }catch(e){bad('the lazy load could not be run: '+String(e.stack||e).split('\n').slice(0,12).join(' | '))}
+  // 5. style: no emoji, no raw colours, text 16 px or more, motion only on transform and opacity
+  const sj=rd('src/js/58o-esvow.js'),sc=rd('src/css/58o-esvow.css');
+  if(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(sj+sc))bad('an emoji in the ESVOW code');
+  if(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/.test(sj+sc))bad('a raw colour in the ESVOW code (role tokens only)');
+  for(const m of sc.matchAll(/font-size:(\d+)px/g))if(+m[1]<16)bad('text under 16 px');
+  if(/transition|animation/.test(sc))bad('ESVOW CSS moves (it should not need to)');
   return{problems:p,note:note.join('; ')};
 });
 
