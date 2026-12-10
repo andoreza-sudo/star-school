@@ -109,7 +109,7 @@ let SKIPPED=0;
 // run, to the shard with the least seconds so far. The same in every shard, so every check runs in exactly one; each shard prints its
 // count and the count in the other shards (check.sh adds them up). TEST_TIMED: the checks with a time limit (make() in N ms on average,
 // the goals check in 20 ms) are in no numbered shard but in the timed shard, --shard=t, which check.sh runs after the side-by-side
-// shards, beside the timed smoke shards only (a busy CPU made "number puzzles P3-10" miss its 8 ms)
+// shards, alone, before the timed smoke shards (a busy CPU made "number puzzles P3-10" miss its 8 ms)
 const TEST_TIMED=['patterns P3-09','number puzzles P3-10','mazes P3-08','sudoku UI P3-03','mathdoku UI P3-05','logic UI P3-07',
   'riddles, memory, copy cat P3-14','tangrams P3-11','robot path P3-13','spatial P3-16','tangram pack and Shape Fit P3-12',
   'word search and unscramble P3-15','Block Builder goals G-BB3'];
