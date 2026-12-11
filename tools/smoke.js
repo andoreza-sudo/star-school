@@ -18275,6 +18275,7 @@ async function main() {
           await pg.evaluate(() => { MG_W1 = true; MGL_W1 = true; S.grade = 4; save(); });
           await pg.click('.game[data-p="math"]');
           await pg.waitForFunction(() => typeof MGF != 'undefined' && MGF === 1 && document.querySelector('#map'), null, { timeout: 30000 });
+          await pg.waitForFunction(() => typeof LS != 'undefined', null, { timeout: 30000 }); // the lesson engine (part teach) loads a moment after the map
           await pg.evaluate(() => { LS.WAKE = 400; });
           for (const id of IDS) {
             const tag = at + id + ' ';
