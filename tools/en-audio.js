@@ -204,9 +204,9 @@ function lessonSentences(R) {
     const LS_SAID={explore:1,name:1,together:1,check:1,show:1,remember:1}; // REC-2: remember too
     if(typeof LS6_SAY!='undefined')for(const a in LS6_SAY)add(LS6_SAY[a],0,a!='little','LS6_SAY.'+a);
     for(const t of ['You learned it!','You already knew it!','Great learning today!'])add(t,0,0,'the lesson end card');
-    for(const id of LS_IDS){const L=LESSONS[id];if(!L||!L.w||!L.w.beats)continue;const es=L.p=='es',big=L.g!=null&&L.g>2;
-      add(LS.job(L),es,big,'job '+id);
-      for(const [b,ls] of Object.entries(L.w.beats))if(LS_SAID[b])for(const t of [].concat(ls||[]))if(b!='check'||/\{ans\}/.test(t))add(t,es,big,id+'.'+b)}
+    for(const id of LS_IDS){const L=LESSONS[id];if(!L||!L.w||!L.w.beats)continue;const es=L.p=='es',big=L.g!=null&&L.g>2,sp=L.spk||(x=>x); // MGL: a lesson's symbols as its voice says them (L.spk)
+      add(sp(LS.job(L)),es,big,'job '+id);
+      for(const [b,ls] of Object.entries(L.w.beats))if(LS_SAID[b])for(const t of [].concat(ls||[]))if(b!='check'||/\{ans\}/.test(t))add(sp(t),es,big,id+'.'+b)}
     return o})()`);
   const enSplit = R('enSplit'), lsRuns = R('lsRuns'), out = [];
   for (const [t, es, big, w] of raw) for (const [piece, isEs] of lsRuns(t, !!es)) {
@@ -219,7 +219,10 @@ function lessonSentences(R) {
 // collectTeach(ctx?) -> Map key -> {text, from: [where], lit, rec ('little' | 'big': the recipe)}; lines the encouragement records are left out
 function collectTeach(ctx) {
   ctx = ctx || E.loadApp();
-  const R = s => vm.runInContext(s, ctx), en = R('typeof EN_AUDIO=="undefined"?{}:EN_AUDIO.lines'), lines = new Map();
+  const R = s => vm.runInContext(s, ctx);
+  // MGL (owner decision 2026-12-10): the math gap lessons are registered once their stops are in (mgApply, as the math map does)
+  R('typeof mgApply=="function"&&typeof MG_W1!="undefined"&&MG_W1&&mgApply()');
+  const en = R('typeof EN_AUDIO=="undefined"?{}:EN_AUDIO.lines'), lines = new Map();
   const add = (t, from, lit, rec) => {
     const k = enKey(t);
     if (!k || en[k] || /\d/.test(k)) return;

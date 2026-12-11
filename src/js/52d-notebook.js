@@ -58,7 +58,7 @@ const NB = {
     LS.mood('happy');
     $('#back').onclick = () => { SFX.whoosh(); NB.back(); };
     $('#nbhear').onclick = () => say(line);
-    const hear = id => { const p = pg.find(x => x.id == id); if (p) { say(p.kept ? `${p.idea} ${T.kept}` : p.idea); LS.mood('happy'); } };
+    const hear = id => { const p = pg.find(x => x.id == id); if (p) { say((LESSONS[id].spk || (x => x))(p.kept ? `${p.idea} ${T.kept}` : p.idea)); LS.mood('happy'); } }; // MGL: L.spk
     $$('[data-nb]').forEach(b => b.onclick = e => { e.stopPropagation(); hear(b.dataset.nb); });
     $$('[data-nbp]').forEach(li => li.onclick = () => hear(li.dataset.nbp));
     if ($('#nbgo')) $('#nbgo').onclick = () => { SFX.whoosh(); LS.start(sg.plan.id); };

@@ -579,3 +579,4 @@ lsDraft3('meas6', ls3bMeas6('meas6', 'Convert Both Ways', 5, 'To a smaller unit 
 lsDraft3('data4', ls3bData4('data4', 'Line Plots', 5, 'Each dot is a length: to find a total, add the lengths, not the dots.', 'Ask {name} to measure 5 pencils to the nearest half inch and make a line plot.'));
 lsDraft3('pat5', ls3bRule('pat5', 'Two Rules', 5, true, 'Two patterns from zero: find how each B number is made from its A number.', 'Ask {name}: "Count by 3s and by 6s. How do the two lists match up?"'));
 lsDraft3('story8', ls3bSt8('story8', 'Fraction Stories', 5, 'To find a fraction of an amount, divide by the bottom, then times the top.', 'Ask {name}: "What is 3/4 of 24?"'));
+if (typeof mglReg == 'function') mglReg(); // MGL: the grade 3 up math gap lessons (part mgap, 52z-mgl.js) when their part came first

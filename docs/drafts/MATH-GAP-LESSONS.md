@@ -1,0 +1,550 @@
+# Math-gap lessons (MGL) - DRAFT for the owner
+
+Status: draft, **needs the owner's approval before release** (owner decision 2026-12-10: a spoken lesson stop in front of each of the 11 MATH-GAPS practice stops; flag MGL_W1, code src/js/52z-mgl.js).
+
+Every line below is in the app word for word; tools/test.js "MGL" checks that every lesson line is in this file.
+Captions show symbols; the voice says them as words ("= sign" is said "equals sign", "3 + 4 = 7" is said "3 plus 4 equals 7", "25%" is said "25 percent").
+Words in {braces} are numbers or names the lesson fills in. The start card and praise are the existing lesson engine's, not new.
+Explore (owner feedback 2026-12-10): every Explore shows a real problem with one clear job, the builder says live under its drawing what
+has been built, and the pet says the lesson's own Explore lines (no generic "Try this first" line).
+
+Grade 1-2 lessons (eqs1, eqs2) use the little pet; grade 3 and up use the grade 3-6 lesson (Check me with a reason made from word tiles).
+
+## eqs1: Same on Both Sides (grade 1; the lesson stop in front of the practice stop eqs1, world m_candy, after sub2)
+
+- Big idea: The = sign means both sides are the same amount.
+- At home: Ask {name}: "Is 3 + 4 = 5 + 2 true?"
+- Warm-up (Remember):
+  - Do you remember this?
+- Explore:
+  - The left side has {a} + {b}.
+  - Put counters on the right until the balance is level.
+- Name it:
+  - {a} + {b} = {c} + {s}.
+  - Both sides have {n}.
+  - The = sign means both sides are the same amount.
+- Together:
+  - Make both sides the same.
+  - The balance is level. What goes in the box?
+  - No balance now. Keep both sides the same.
+- Check me (the pet):
+  - My turn. Check me!
+  - I say {ans}. Am I right?
+- Show me:
+  - The candy shop has a balance. Make both sides the same.
+  - One more for the candy shop.
+- The pet's mistakes: eqNext, eqAll
+- Reasons (the pet fixes its mistake):
+  - eqNext: Equals means the same amount. It does not mean the answer.
+  - eqAll: Do not add every number. Make both sides the same.
+- On screen:
+  - Put counters on the right.
+  - {a} + {b} = 1 + ? (Explore)
+  - Put counters on the right until the balance is level.
+- Under the builder, live (what the child has built):
+  - Left {l}, right {r}.
+  - Left {l}, right {r}. Level!
+- Questions:
+  - {a} + {b} = {c} + ? (said: "{a} plus {b} equals {c} plus what number?")
+  - The missing number can be in any place: {c} + ? = {a} + {b}.
+- Hints:
+  - The left side makes {v}. The right side has {c} already. How many more?
+  - Work out the side you know. Then make the other side the same.
+- Nudge:
+  - Not level yet. Try again.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Counters
+
+## eqs2: Balance It (grade 2; the lesson stop in front of the practice stop eqs2, world m_space, after eo2)
+
+- Big idea: The = sign means both sides are the same amount.
+- At home: Ask {name}: "What number makes 9 + 6 = 10 + ? true?"
+- Warm-up (Remember):
+  - Do you remember this?
+- Explore:
+  - The left side has {a} + {b}.
+  - Put counters on the right until the balance is level.
+- Name it:
+  - {a} + {b} = {c} + {s}.
+  - Both sides have {n}.
+  - The = sign means both sides are the same amount.
+- Together:
+  - Make both sides the same.
+  - The balance is level. What goes in the box?
+  - No balance now. Keep both sides the same.
+- Check me (the pet):
+  - My turn. Check me!
+  - I say {ans}. Am I right?
+- Show me:
+  - The space station has a balance. Keep both sides the same.
+  - One more for the space station.
+- The pet's mistakes: eqNext, eqAll
+- Reasons (the pet fixes its mistake):
+  - eqNext: Equals means the same amount. It does not mean the answer.
+  - eqAll: Do not add every number. Make both sides the same.
+- On screen:
+  - Put counters on the right.
+  - {a} + {b} = 1 + ? (Explore)
+  - Put counters on the right until the balance is level.
+- Under the builder, live (what the child has built):
+  - Left {l}, right {r}.
+  - Left {l}, right {r}. Level!
+- Questions:
+  - {a} + {b} = {c} + ? (said: "{a} plus {b} equals {c} plus what number?")
+  - The missing number can be in any place: {c} + ? = {a} + {b}.
+  - A take-away side too: {x} − {y} = {c} + ?
+- Hints:
+  - The left side makes {v}. The right side has {c} already. How many more?
+  - Work out the side you know. Then make the other side the same.
+- Nudge:
+  - Not level yet. Try again.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Counters
+
+## eqs3: Balance Times Facts (grade 3; the lesson stop in front of the practice stop eqs3, world m_mult, after dfact4)
+
+- Big idea: The = sign means both sides make the same amount.
+- At home: Ask {name}: "3 × 8 = 6 × ? What number goes in the box?"
+- Warm-up (Remember):
+  - Remember this one?
+- Explore:
+  - The left side is 3 × 4.
+  - Change the number in the box until the balance is level.
+- Name it:
+  - {a} × {b} = {c} × {d}.
+  - Both sides make {n}.
+  - The = sign means both sides make the same amount.
+- Together:
+  - Make the balance level.
+  - The balance is level. What goes in the box?
+  - No balance now. Make both sides equal.
+- Check me (the pet):
+  - My turn. Check my work.
+  - I think it is {ans}. Am I right?
+- Show me:
+  - The mountain shop weighs packs on a balance. Make both sides equal.
+  - One more pack to weigh.
+- The pet's mistakes: eqNext, fact
+- Reasons (the pet fixes its mistake):
+  - eqNext: That is what the left side makes. The box is only part of the right side.
+  - fact: That fact is one off. Multiply back to check.
+- On screen:
+  - Put counters on the right.
+  - {a} + {b} = 1 + ? (Explore)
+  - Put counters on the right until the balance is level.
+  - Change the number in the box.
+  - 3 × 4 = 2 × ? (Explore)
+  - Change the number in the box until the balance is level.
+- Under the builder, live (what the child has built):
+  - Left {l}, right {r}.
+  - Left {l}, right {r}. Level!
+  - {a} × {b} = {l}. {c} × {s} = {r}.
+  - {a} × {b} = {l}. {c} × {s} = {r}. Level!
+- Questions:
+  - {a} + {b} = {c} + ? (said: "{a} plus {b} equals {c} plus what number?")
+  - The missing number can be in any place: {c} + ? = {a} + {b}.
+  - {a} × {b} = {c} × ? (said: "{a} times {b} equals {c} times what number?")
+- Hints:
+  - The left side makes {v}. The right side has {c} already. How many more?
+  - Work out the side you know. Then make the other side the same.
+  - {a} × {b} = {v}. {c} × which number makes {v}?
+  - Count by {b}s, {a} times.
+- Nudge:
+  - Not level yet. Try again.
+  - Not level yet. Try again.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Counters
+  - Box
+
+## tmul1: Times as Many (grade 3; the lesson stop in front of the practice stop tmul1, world m_mult, after mbig1)
+
+- Big idea: Times as many means equal groups of the same size.
+- At home: Ask {name}: "Sam has 4 shells. Ana has 3 times as many. How many does Ana have?"
+- Warm-up (Remember):
+  - Remember this one?
+- Explore:
+  - Sam has 3 shells. Ana has 4 times as many.
+  - Make Ana's bar: 4 boxes, each the same as Sam's box.
+- Name it:
+  - {k} boxes of {u} make {n}.
+  - Times as many means equal groups of the same size.
+- Together:
+  - Build the bar for the story.
+  - Use the bar picture. Find the missing amount.
+  - No picture now. Think of the bars.
+- Check me (the pet):
+  - My turn. Check my work.
+  - I think it is {ans}. Am I right?
+- Show me:
+  - The mountain store packs things in equal boxes. Solve the story.
+  - One more story for the store.
+- The pet's mistakes: tmMore, tmSwap
+- Reasons (the pet fixes its mistake):
+  - tmMore: Times as many is not a few more. It is equal groups.
+  - tmSwap: Look at who has more first. That one has the long bar.
+- On screen:
+  - Sam has 3 shells. Ana has 4 times as many.
+  - Make Ana's bar: 4 boxes of 3.
+  - {Sam} has {u} shells. {Ana} has {k} times as many. Make {Ana}'s bar.
+- Under the builder, live (what the child has built):
+  - {Ana}: {s} boxes of {u} = {n}
+- Questions:
+  - {Sam} has {u} shells. {Ana} has {k} times as many. How many shells does {Ana} have?
+  - {Ana} has {B} shells. That is {k} times as many as {Sam} has. How many shells does {Sam} have?
+  - {Ana} has {B} shells. {Sam} has {u} shells. How many times as many shells does {Ana} have? (answer box: "? times")
+  - (things: shells, stickers, marbles, stamps, cards; names: Ana and Sam, Mia and Leo, Zoe and Ben, Ivy and Kai)
+- Hints:
+  - {k} times as many means {k} boxes, each the same as {Sam}'s box.
+  - {Ana} has {k} groups of {u}. {k} × {u} = ?
+  - {B} is {k} equal groups. {Sam} has one group. {B} ÷ {k} = ?
+  - How many groups of {u} make {B}? {B} ÷ {u} = ?
+  - Count by {b}s, {a} times.
+- Nudge:
+  - Ana needs 4 boxes, each the same as Sam's box.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Boxes
+
+## tmul2: Times as Many Stories (grade 4; the lesson stop in front of the practice stop tmul2, world m_factory, after dbig1)
+
+- Big idea: Times as many means equal groups of the same size.
+- At home: Ask {name}: "Mia has 24 cards. That is 6 times as many as Leo. How many does Leo have?"
+- Warm-up (Remember):
+  - Remember this one?
+- Explore:
+  - Sam has 3 shells. Ana has 4 times as many.
+  - Make Ana's bar: 4 boxes, each the same as Sam's box.
+- Name it:
+  - {k} boxes of {u} make {n}.
+  - Times as many means equal groups of the same size.
+- Together:
+  - Build the bar for the story.
+  - Use the bar picture. Find the missing amount.
+  - No picture now. Think of the bars.
+- Check me (the pet):
+  - My turn. Check my work.
+  - I think it is {ans}. Am I right?
+- Show me:
+  - The factory makes parts in equal batches. Solve the story.
+  - One more story for the factory.
+- The pet's mistakes: tmMore, tmSwap
+- Reasons (the pet fixes its mistake):
+  - tmMore: Times as many is not a few more. It is equal groups.
+  - tmSwap: Look at who has more first. That one has the long bar.
+- On screen:
+  - Sam has 3 shells. Ana has 4 times as many.
+  - Make Ana's bar: 4 boxes of 3.
+  - {Sam} has {u} shells. {Ana} has {k} times as many. Make {Ana}'s bar.
+- Under the builder, live (what the child has built):
+  - {Ana}: {s} boxes of {u} = {n}
+- Questions:
+  - {Sam} has {u} shells. {Ana} has {k} times as many. How many shells does {Ana} have?
+  - {Ana} has {B} shells. That is {k} times as many as {Sam} has. How many shells does {Sam} have?
+  - {Ana} has {B} shells. {Sam} has {u} shells. How many times as many shells does {Ana} have? (answer box: "? times")
+  - (things: shells, stickers, marbles, stamps, cards; names: Ana and Sam, Mia and Leo, Zoe and Ben, Ivy and Kai)
+- Hints:
+  - {k} times as many means {k} boxes, each the same as {Sam}'s box.
+  - {Ana} has {k} groups of {u}. {k} × {u} = ?
+  - {B} is {k} equal groups. {Sam} has one group. {B} ÷ {k} = ?
+  - How many groups of {u} make {B}? {B} ÷ {u} = ?
+  - Count by {b}s, {a} times.
+- Nudge:
+  - Ana needs 4 boxes, each the same as Sam's box.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Boxes
+
+## amod1: Area Models (grade 4; the lesson stop in front of the practice stop amod1, world m_factory, after mbig3)
+
+- Big idea: Split the number into parts. Multiply each part, then add.
+- At home: Ask {name}: "How can you split 34 to work out 34 × 6?"
+- Warm-up (Remember):
+  - Remember this one?
+- Explore:
+  - Let's work out 23 × {b}.
+  - Split 23 into tens and ones.
+- Name it:
+  - {tp} × {b} = {p1}. {o} × {b} = {p2}.
+  - {p1} + {p2} = {n}.
+  - Split the number into parts. Multiply each part, then add.
+- Together:
+  - Build the area model. Split the top number.
+  - What goes in the box?
+  - No picture now. Split it in your head.
+- Check me (the pet):
+  - My turn. Check my work.
+  - I think it is {ans}. Am I right?
+- Show me:
+  - The factory builds big orders. Multiply with an area model.
+  - One more order to work out.
+- The pet's mistakes: tens0, part
+- Reasons (the pet fixes its mistake):
+  - tens0: I worked a tens part as ones. A tens part ends in zero.
+  - part: I left out a part. Add every part together.
+- On screen:
+  - 23 × {b} (Explore)
+  - Split 23 into tens and ones.
+  - Split {a} into tens and ones.
+- Under the builder, live (what the child has built):
+  - So far 0. We need {a}.
+  - So far {tens}. We need {a}.
+  - So far {tens} + {ones} = {s}. We need {a}.
+  - {p1} + {p2} = {n} (every part, once the parts make the number)
+- Questions:
+  - {a} × {b} (said: "Split {a} into tens and ones. {a} times {b}.")
+  - Use the area model. {a} × {b} = ?
+  - {a} × {b} = ?
+  - {tens} × {b} = ? (the tens part of the model)
+- Hints:
+  - {a} is {n} tens and {m} ones.
+  - Split {a} into {tens} + {ones}. Multiply each part by {b}. Then add.
+  - Count by {b}s, {a} times.
+  - {t} × {b} = {p}. {tens} is tens, so put back the zero.
+- Nudge:
+  - The tens and the ones must make 23. Try again.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Tens
+  - Ones
+
+## amod2: Area Models 2 by 2 (grade 4; the lesson stop in front of the practice stop amod2, world m_factory, after mbig4)
+
+- Big idea: Split both numbers into parts. Multiply each part, then add all four.
+- At home: Ask {name}: "What four parts make 23 × 14?"
+- Warm-up (Remember):
+  - Remember this one?
+- Explore:
+  - Let's work out 23 × {b}.
+  - Split 23 into tens and ones.
+- Name it:
+  - {tp} × {b} = {p1}. {o} × {b} = {p2}.
+  - {p1} + {p2} = {n}.
+  - Split the number into parts. Multiply each part, then add.
+- Together:
+  - Build the area model. Split the top number.
+  - Find the part. Tap it.
+  - No picture now. Split it in your head.
+- Check me (the pet):
+  - My turn. Check my work.
+  - I think it is {ans}. Am I right?
+- Show me:
+  - The factory needs bigger orders. Multiply both numbers.
+  - One more big order.
+- The pet's mistakes: part, tens0
+- Reasons (the pet fixes its mistake):
+  - tens0: I worked a tens part as ones. A tens part ends in zero.
+  - part: I left out a part. Add every part together.
+- On screen:
+  - 23 × {b} (Explore)
+  - Split 23 into tens and ones.
+  - Split {a} into tens and ones.
+  - Tap the part that is {x} × {y}.
+- Under the builder, live (what the child has built):
+  - So far 0. We need {a}.
+  - So far {tens}. We need {a}.
+  - So far {tens} + {ones} = {s}. We need {a}.
+  - {p1} + {p2} = {n} (every part, once the parts make the number)
+- Questions:
+  - {a} × {b} (said: "Split {a} into tens and ones. {a} times {b}.")
+  - Use the area model. {a} × {b} = ?
+  - {a} × {b} = ?
+- Hints:
+  - {a} is {n} tens and {m} ones.
+  - Split {a} into {tens} + {ones}. Multiply each part by {b}. Then add.
+  - Count by {b}s, {a} times.
+  - Find {x} along the top and {y} down the side.
+- Nudge:
+  - The tens and the ones must make 23. Try again.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Tens
+  - Ones
+
+## hgrid1: Hundred Grids (grade 4; the lesson stop in front of the practice stop hgrid1, world m_desert, after dec1)
+
+- Big idea: Each row is one tenth. Each small square is one hundredth.
+- At home: Ask {name}: "Which is more, 0.4 or 0.35? How do you know?"
+- Explore:
+  - Each row is a tenth. Each small square is a hundredth.
+  - Shade 0.23 on the grid.
+- Name it:
+  - {t} rows and {h} squares make {d}.
+  - Each row is one tenth. Each small square is one hundredth.
+- Together:
+  - Shade the grid to show the decimal.
+  - Look at the grid. Write the decimal.
+  - No grid now. Picture the rows and squares.
+- Check me (the pet):
+  - My turn. Check my work.
+  - I think it is {ans}. Am I right?
+- Show me:
+  - The desert map uses hundred grids. Write each decimal.
+  - One more decimal for the map.
+- The pet's mistakes: dzero, place
+- Reasons (the pet fixes its mistake):
+  - dzero: Tenths come first after the point. Hundredths come next.
+  - place: That is the number of squares. A decimal needs its point.
+- On screen:
+  - 0.23 (Explore)
+  - Shade 0.23 on the grid.
+  - Shade {d}.
+- Under the builder, live (what the child has built):
+  - {t} tenths and {h} hundredths = {d}
+- Questions:
+  - The whole grid is 1. What decimal is shaded?
+  - Write {n} hundredths as a decimal.
+- Hints:
+  - Each row is one tenth. Each small square is one hundredth.
+  - Hundredths need two places after the point.
+- Nudge:
+  - Not 0.23 yet. Count the rows and the squares.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Tenths
+  - Hundredths
+
+## hgrid2: Percent Grids (grade 6; the lesson stop in front of the practice stop hgrid2, world m_sky, after ratio4)
+
+- Big idea: Percent means out of a hundred.
+- At home: Ask {name}: "Is 3/4 the same as 75%? How do you know?"
+- Explore:
+  - The grid has 100 squares.
+  - Shade 23% of the grid.
+- Name it:
+  - {p} squares out of 100 is {p}%.
+  - Percent means out of a hundred.
+- Together:
+  - Shade the grid to show the percent.
+  - Look at the grid. Write the percent.
+  - No grid now. Make it out of a hundred.
+- Check me (the pet):
+  - My turn. Check my work.
+  - I think it is {ans}. Am I right?
+- Show me:
+  - Sky City lights some windows. Find each percent.
+  - One more for Sky City.
+- The pet's mistakes: pctLeft, pctCat
+- Reasons (the pet fixes its mistake):
+  - pctLeft: That is the part left over. Count the part asked for.
+  - pctCat: Not two numbers stuck together. Make it out of a hundred.
+- On screen:
+  - 23% (Explore)
+  - Shade 23% of the grid.
+  - Shade {p}% of the grid.
+- Under the builder, live (what the child has built):
+  - {n} squares out of 100 = {n}%
+- Questions:
+  - What percent of the grid is shaded?
+  - What percent of the grid is not shaded?
+  - {n}/{d} of a grid is shaded. What percent is that?
+- Hints:
+  - The grid has 100 squares. Each row is 10.
+  - The whole grid is 100%. Count the white squares.
+  - Count the shaded squares: full rows of 10 first.
+  - Make the bottom 100: {d} × ? = 100. Multiply the top by the same number.
+- Nudge:
+  - Not 23% yet. Count the squares.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Rows of 10
+  - Squares
+
+## dnl1: Double Number Lines (grade 6; the lesson stop in front of the practice stop dnl1, world m_sky, after int2)
+
+- Big idea: Both lines take the same jumps. Multiply both lines by the same number.
+- At home: Ask {name}: "2 cups use 3 lemons. How many lemons for 8 cups?"
+- Explore:
+  - 2 cups of lemonade use 3 lemons. How many lemons for 6 cups?
+  - Add jumps until the top line shows 6 cups.
+- Name it:
+  - {k} jumps: {top} on top, {bot} below.
+  - Both lines take the same jumps. Multiply both lines by the same number.
+- Together:
+  - Build the double number line.
+  - Use the double number line. Find the box.
+  - No line now. Count the jumps in your head.
+- Check me (the pet):
+  - My turn. Check my work.
+  - I think it is {ans}. Am I right?
+- Show me:
+  - Sky City runs a lemonade stand. Use equal jumps.
+  - One more for the stand.
+- The pet's mistakes: addRat, ratSwap
+- Reasons (the pet fixes its mistake):
+  - addRat: I added the same amount. Both lines grow by multiplying.
+  - ratSwap: I read the wrong line. Use the line the question asks about.
+- On screen:
+  - 2 cups of lemonade use 3 lemons.
+  - How many lemons for 6 cups? Add jumps until the top line shows 6.
+  - {story} Add jumps until the top line shows {n}.
+- Under the builder, live (what the child has built):
+  - {k} jumps: cups {x}, lemons {y} (the line names of the story)
+- Questions:
+  - {story} How many {lemons} go with {n} {cups}?
+  - (stories: "{a} cups of lemonade use {b} lemons.", "A runner does {a} laps in {b} minutes.", "{a} boxes hold {b} muffins.", "{a} tickets cost {b} dollars.")
+  - (line names: cups, lemons, laps, minutes, boxes, muffins, tickets, dollars)
+- Hints:
+  - Each jump adds {a} on top and {b} below. {k} jumps: {k} × {b}.
+  - Each jump adds {a} on the top line.
+- Nudge:
+  - Look at the top line. Stop at 6 cups.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Jumps
+
+## dnl2: Percent Number Lines (grade 6; the lesson stop in front of the practice stop dnl2, world m_galaxy, after data5)
+
+- Big idea: The whole is 100%. Equal jumps on one line are equal jumps on the other.
+- At home: Ask {name}: "What is 25% of 40? Can you draw it?"
+- Explore:
+  - 100% is 20. What is 50% of 20?
+  - Add jumps until the top line shows 50%.
+- Name it:
+  - {p}% of {w} is {v}.
+  - The whole is 100%. Equal jumps on one line are equal jumps on the other.
+- Together:
+  - Build the percent line.
+  - Use the line. Find the amount.
+  - No line now. Find the percent of the number.
+- Check me (the pet):
+  - My turn. Check my work.
+  - I think it is {ans}. Am I right?
+- Show me:
+  - Galaxy Core tracks its fuel in percents. Find each amount.
+  - One more fuel check.
+- The pet's mistakes: pctNum, pctLeft
+- Reasons (the pet fixes its mistake):
+  - pctNum: That is the percent, not the amount. Read the bottom line.
+  - pctLeft: That is the part left over. Start from zero.
+- On screen:
+  - 100% is 20. What is 50% of 20?
+  - Add jumps until the top line shows 50%.
+  - 100% is {W}. Add jumps to reach {p}%.
+- Under the builder, live (what the child has built):
+  - {k} jumps: {p}% is {v}
+- Questions:
+  - What is {p}% of {W}?
+  - (line names: percent, amount)
+- Hints:
+  - 100% is {W}. One jump is {W} ÷ {n}. Then count {k} jumps.
+  - Each jump is {s}%.
+- Nudge:
+  - Look at the top line. Stop at 50%.
+- Stepper labels (buttons say "less: X" and "more: X"):
+  - Jumps
+
+## New mistake codes
+
+- eqNext (reads = as "the answer comes next" and writes the total of one side)
+  - The pet's repair line: Equals means the same amount. It does not mean the answer.
+  - Word tiles for the reason: Both sides are the same amount
+  - Notebook note for grown-ups: sometimes reads = as "the answer comes next"
+- eqAll (adds every number in the equation)
+  - The pet's repair line: Do not add every number. Make both sides the same.
+  - Word tiles for the reason: Make both sides the same
+  - Notebook note for grown-ups: sometimes adds every number in an equation
+- tmSwap (mixes up who has more in a "times as many" story)
+  - The pet's repair line: Find who has more first. That one has the long bar.
+  - Word tiles for the reason: Find who has more
+  - Notebook note for grown-ups: sometimes mixes up who has more in a "times as many" story
+- tmMore (reads "3 times as many" as "3 more")
+  - The pet's repair line: Times as many means equal groups, not a few more.
+  - Word tiles for the reason: Times means equal groups
+  - Notebook note for grown-ups: sometimes reads "3 times as many" as "3 more"
+- pctLeft (gives the part that is left over instead of the part asked for)
+  - The pet's repair line: That is the part left over. Count the part asked for.
+  - Word tiles for the reason: Count the part asked for
+  - Notebook note for grown-ups: sometimes gives the part left over instead of the part asked for
