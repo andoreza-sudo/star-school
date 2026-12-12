@@ -373,7 +373,7 @@ const LS = {
     // fix2 v194: LS.job1 (the job the start card just said) counts only when this start comes from that card; a start from anywhere
     // else (the card was left by Home, then a lesson started another way) must not drop the first line's sentence
     if (!$('#lsopen')) LS.job1 = '';
-    warmVoices();
+    if (/^(es|disc)$/.test(LESSONS[id].p)) warmVoices(); // SYNC-1: a math or reading lesson no longer wakes the Spanish voice (a phone then held its next English line)
     LS.show();
   },
   // LS-STOP: the start card of a lesson stop: what it pays now, "Let's learn" and "I already know this!" (a lesson left part way goes on)

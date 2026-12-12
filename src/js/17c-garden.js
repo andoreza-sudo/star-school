@@ -658,7 +658,7 @@ function gtOpen(from, k) {
   partsLoad(parts).then(bad => {
     if (at && !at.isConnected) return;
     if (bad) return dataMissing([bad]);
-    if (typeof d15Want == 'function' && (d15Want('disc') || d15Want('es')) && deep15Apply()) D15F = 1; // the Discovery Garden stops
+    if (typeof d15Want == 'function' && (d15Want('disc') || d15Want('es')) && typeof deep15Apply == 'function' && deep15Apply()) D15F = 1; // the Discovery Garden stops
     gdCss();
     const o = gdGet(), set = gtSet(mastDay() * 31 + o.n * 7 + 1, k);
     GTS = { from: from || 'care', set, n: 0, ph: 'spot', taught: [] };
