@@ -27,7 +27,7 @@ const esHas=t=>!!esFiles(t);
 // something is talking or waiting to: a recording, our queue, or the speech engine
 function speakBusy(){if(ESA.cur||ESA.q.length||ESA.tts>0)return true;try{return !!(speechSynthesis.speaking||speechSynthesis.pending)}catch(e){return false}}
 // stop everything: the speech engine, the recording, and what was queued (say without q, and the Say it! microphone)
-function hush(){ESA.gen++;ESA.q=[];ESA.tts=0;ESA.tc=null;try{if(ESA.us.length||speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){} /* SYNC-1: no cancel() when idle */const c=ESA.cur;ESA.cur=null;
+function hush(){ESA.gen++;ESA.q=[];ESA.tts=0;ESA.tc=null;try{speechSynthesis.cancel()}catch(e){}const c=ESA.cur;ESA.cur=null;
   if(ESA.au){ESA.au.onended=ESA.au.onerror=null;ESA.au._vis=0;try{ESA.au.pause()}catch(e){}}if(c&&c.btn)c.btn.classList.remove('talking')}
 // the next queued line, once nothing plays
 function esaPump(){if(ESA.cur||ESA.tts>0)return;const n=ESA.q.shift();if(!n)return;if(n.a)esaPlay(n);else ttsSay(...n.s)}
@@ -110,7 +110,7 @@ function tchSay(t,btn,q,slow){const rs=tchRuns(t),M=tchM(t);if(!rs)return false;
   rs.forEach((r,i)=>{if(!r.r)return say(r.join(' '),btn,null,1,slow);const it={a:r.map(x=>[M.lines[x],0]),i:0,t:r.join(' '),ts:r.slice(),btn,slow,tch:1,m:M};
     if((q||i)&&speakBusy())ESA.q.push(it);else esaPlay(it)});return true}
 // slow (R-01s): a number under 1 slows the voice down (a hint replays a Spanish word at .75 of the normal speed)
-function say(t,btn,lang,q,slow){const es=lang=='es',fs=es?esFiles(t):null;if(!ESA.now){ESA.now=1;queueMicrotask(()=>{ESA.now=0})}
+function say(t,btn,lang,q,slow){const es=lang=='es',fs=es?esFiles(t):null;if(!ESA.now){ESA.now=1;Promise.resolve().then(()=>{ESA.now=0})}
   if(!q&&cheerBusy()){q=1;ESA.q=[]} // EN-PRAISE: a cheer is not cut off: the new line waits for it (what was queued goes, as with hush)
   if(!es&&tchSay(t,btn,q,slow))return; // TEACH-4: a recorded teacher line
   if(!es&&enSay(t,btn,q,slow))return; // EN-PRAISE: a recorded cheer (or the grown-up's clip)
@@ -162,7 +162,7 @@ let fbT;function fb(t,cls='',ms=1000){const c=String(cls||'');
     :/\bstreak\b/.test(c)?['streak','flame']:/\bzap\b/.test(c)?['good','bolt']:['good','check'];
   UI.toast(t,k[0],ms,k[1])}
 function bump(sel){const e=typeof sel=='string'?$(sel):sel;if(!e)return;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
-function anim(e,c){if(!e)return;e.classList.remove('jump','sad');void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),550)}
+function anim(e,c){if(!e)return;const l=e.classList;if(l.contains('jump')||l.contains('sad')){l.remove('jump','sad');void e.offsetWidth}l.add(c);/* SYNC-1: a layout only to restart one */setTimeout(()=>e.classList.remove(c),550)}
 function flyStar(from){const to=$('#starc');if(!to)return;const r=from?from.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0},t=to.getBoundingClientRect();
   const x=r.left+r.width/2,y=r.top+r.height/2,e=document.createElement('div');e.className='fly';e.innerHTML=ico('star',48);e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform=`translate(${t.left+20-x}px,${t.top+16-y}px) scale(.5)`;e.style.opacity=.4}));
