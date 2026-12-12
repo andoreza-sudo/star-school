@@ -7867,12 +7867,14 @@ run('number puzzles P3-10',()=>{
       return get;
     };
     const tgtSols={B:{},C:{},D:{}};
+    const tgtFirst={n:0,all:0}; // owner report 2026-12-12: band B's answer pair was always the first two tiles
     each('target',(p,band,lv,d,w)=>{
       if(p.ops!==OPS[band])bad(w+': signs '+p.ops);
       if(p.nums.length!==TILES[band])return bad(w+': '+p.nums.length+' tiles');
       const hi={B:15,C:10,D:13}[band];
       if(p.nums.some(x=>x<1||x>hi||x%1))bad(w+': tile outside 1-'+hi+': '+p.nums);
       if(band==='B'){if(p.use!==2||new Set(p.nums).size!==5||p.target<5||p.target>20)bad(w+': '+JSON.stringify(p))}
+      if(band==='B'){tgtFirst.all++;if([...p.ops].some(o=>calc(p.nums[0],o,p.nums[1])===p.target||calc(p.nums[1],o,p.nums[0])===p.target))tgtFirst.n++}
       else if(band==='C'){if(p.use!==0||p.target<5||p.target>50)bad(w+': '+JSON.stringify(p))}
       else if(p.use!==0||(lv<=6?p.target!==24:(p.target<10||p.target>100)))bad(w+': target '+p.target);
       const get=reach(p.nums,p.ops.split(''));
@@ -7913,6 +7915,7 @@ run('number puzzles P3-10',()=>{
         }
       }
     });
+    if(!(tgtFirst.all>=20&&tgtFirst.n<tgtFirst.all*0.6))bad('target B: the first two tiles make the target in '+tgtFirst.n+' of '+tgtFirst.all+' puzzles (the answer should sit anywhere)');
     // difficulty inside a band: level 1 puzzles have more different solutions than level 12 ones
     const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
     for(const band of 'BCD')if(!(avg(tgtSols[band][1])>avg(tgtSols[band][12])))bad('target '+band+': level 1 should have more solutions than level 12 ('+avg(tgtSols[band][1])+' vs '+avg(tgtSols[band][12])+')');
