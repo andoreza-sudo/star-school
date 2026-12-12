@@ -13,13 +13,9 @@ function esQFix(q){if(!q||!(q.lang=='es'||q.dl)||esVoice()!='no')return;let miss
   // P2-35: a dialogue line (.dl-b) already shows its text beside the button, so the button just goes; an English question keeps "Hear it"
   $$('[data-sayes]').forEach(b=>{if(esHas(b.dataset.sayes))return;miss=1;if(b.classList.contains('dl-b')){b.remove();return}const d=document.createElement('div');d.className='esbig';d.textContent=b.dataset.sayes;b.replaceWith(d)});
   const k=$('#spk');if(k&&q.lang=='es'&&!(q.say&&esHas(q.say))){k.style.display='none';if(q.say)miss=1}if(miss)esNote()}
-/* ES-AUDIO: recorded Spanish. ES_AUDIO (src/data/d-es-audio.js, made by tools/es-audio.js) maps every Spanish line the app can say
-   (esKey: NFC, trimmed, spaces collapsed) to a recording, audio/es/<file>.ogg (Opus), in the voice of Leo or Eve. say(t, btn, 'es')
-   plays it with one shared <audio> element, so the tablet's speech engine never has to switch language (seconds of silence on a tablet
-   with no offline Spanish voice), and a tablet with no Spanish voice at all still hears it. A line with no recording, a browser that
-   cannot play Opus, or a file that does not load or play: the tablet's voice, exactly as before (with no Spanish voice: the note).
-   English is always the tablet's voice. A queued line (say's q) waits for the speech or recording before it and starts on its end
-   event, so English then Spanish (or Spanish then English) runs back to back. ESA.off (tests) turns the recordings off. */
+/* ES-AUDIO: ES_AUDIO (d-es-audio.js, tools/es-audio.js) maps each Spanish line (esKey) to audio/es/<file>.ogg (Opus, Leo or Eve), played
+   on one shared <audio> (no engine language switch). No recording, no Opus, a file that fails: the tablet's voice (none: the note).
+   A queued line (say's q) starts on the end event of the one before it. ESA.off (tests) turns the recordings off. */
 const esKey=t=>String(t).normalize('NFC').replace(/\s+/g,' ').trim();
 const ESA={off:false,ok:null,au:null,cur:null,q:[],gen:0,tts:0,us:[],bad:{},poll:0,t0:0};
 function esaOk(){if(ESA.ok==null){try{ESA.ok=typeof Audio!='undefined'&&!!new Audio().canPlayType('audio/ogg; codecs="opus"')}catch(e){ESA.ok=false}}return ESA.ok}
@@ -57,15 +53,10 @@ function esaFail(it,g,f){if(ESA.cur!==it||g!==ESA.gen)return;ESA.bad[f[0]]=1;ESA
 function storyPlay(dir,f,t,rate,fail){if(!esaOk()||ESA.bad[f])return null;hush();const it={a:[[f,0]],i:0,t:String(t),ts:[String(t)],m:{dir,ext:''},rate,fail,story:1};esaPlay(it);return it}
 const storyMs=it=>ESA.cur===it&&ESA.au?ESA.au.currentTime*1000:-1;
 const storyGone=it=>!it.done&&ESA.cur!==it&&!ESA.q.includes(it);
-/* EN-PRAISE: recorded English encouragement. EN_AUDIO (src/data/d-en-audio.js, made by tools/en-audio.js) maps every fixed praise,
-   try-again and well-done line say() speaks ("Great job!", "Almost!", "You got 7 stars!", "New record!") to six recordings, one per
-   voice (three female, three male: EN_AUDIO.voices). say(t) in English plays the line in one voice, chosen so the same voice never
-   says two cheers in a row; a line queued (q) right behind a cheer, or within 0.8 s of its end, keeps that voice, so "Great job!" then
-   "5 in a row!" is one speaker. A line whose first sentences are recorded ("New record! 120 meters!") plays those, then the rest with
-   the tablet's voice. The grown-up's own clips (44-clips.js) win: a line of kind cheer / oops / done plays their clip when they have
-   one of that kind. Cheer voices (Grown-ups, S.cheerV per child): 'mix' (default, all six), 'f', 'm', or 'tts' (the tablet's voice).
-   A missing file, a browser that cannot play Opus, or a file that fails: the tablet's voice. A cheer is never cut off: a new line
-   waits for it to end. ENA.off (tests) turns the recordings off. */
+/* EN-PRAISE: EN_AUDIO (d-en-audio.js, tools/en-audio.js) maps each fixed praise, try-again and well-done line to six recordings (EN_AUDIO.voices,
+   3 female, 3 male); never the same voice twice in a row, but a line queued behind a cheer (or within 0.8 s) keeps its voice. A line whose
+   first sentences are recorded plays those, then the tablet's voice. The grown-up's clips (44-clips.js) of that kind win. S.cheerV: 'mix',
+   'f', 'm', 'tts'. A file that fails: the tablet's voice. A cheer is never cut off: a new line waits for it. ENA.off (tests): off. */
 const ENA={off:false,last:-1,seq:-1,t:0};
 function cheerMode(){const m=typeof S!='undefined'&&S?S.cheerV:'';return m=='f'||m=='m'||m=='tts'?m:'mix'}
 // the voices the choice allows (indexes into EN_AUDIO.voices); none for the tablet's voice, or where the recordings cannot play
@@ -81,6 +72,9 @@ function enPlan(t){if(t==null||typeof EN_AUDIO=='undefined')return null;const m=
 function enPick(seq){const vs=enVoices();if(!vs.length)return -1;if(seq&&vs.includes(ENA.seq))return ENA.seq;
   const c=vs.length>1?vs.filter(i=>i!==ENA.last):vs,v=c[Math.floor(Math.random()*c.length)];ENA.last=ENA.seq=v;return v}
 const cheerBusy=()=>!!((ESA.cur&&ESA.cur.en)||(ESA.tc&&ESA.tts>0));
+// SYNC-1: view() stops the old screen's lines, said or queued (a cheer plays on); one asked in view's task (ESA.now) is the new screen's
+function spkView(){if(ESA.now)return;if(cheerBusy())ESA.q=[];else if(speakBusy())hush()}
+const spkHas=t=>[ESA.cur,...ESA.q].some(x=>x&&(x.t||x.s&&x.s[0])==t)||ESA.us.some(u=>u.text==t);
 // say() in English: true when the line was taken (a clip, a recording, or a cheer in the tablet's voice)
 function enSay(t,btn,q,slow){const pl=enPlan(t);if(!pl)return false;
   if(pl.kind&&typeof hasClips=='function'&&hasClips(pl.kind)&&playClip(pl.kind))return true;
@@ -116,7 +110,7 @@ function tchSay(t,btn,q,slow){const rs=tchRuns(t),M=tchM(t);if(!rs)return false;
   rs.forEach((r,i)=>{if(!r.r)return say(r.join(' '),btn,null,1,slow);const it={a:r.map(x=>[M.lines[x],0]),i:0,t:r.join(' '),ts:r.slice(),btn,slow,tch:1,m:M};
     if((q||i)&&speakBusy())ESA.q.push(it);else esaPlay(it)});return true}
 // slow (R-01s): a number under 1 slows the voice down (a hint replays a Spanish word at .75 of the normal speed)
-function say(t,btn,lang,q,slow){const es=lang=='es',fs=es?esFiles(t):null;
+function say(t,btn,lang,q,slow){const es=lang=='es',fs=es?esFiles(t):null;if(!ESA.now){ESA.now=1;Promise.resolve().then(()=>{ESA.now=0})}
   if(!q&&cheerBusy()){q=1;ESA.q=[]} // EN-PRAISE: a cheer is not cut off: the new line waits for it (what was queued goes, as with hush)
   if(!es&&tchSay(t,btn,q,slow))return; // TEACH-4: a recorded teacher line
   if(!es&&enSay(t,btn,q,slow))return; // EN-PRAISE: a recorded cheer (or the grown-up's clip)
@@ -159,7 +153,7 @@ function ttsPoll(){if(ESA.poll)return;ESA.poll=1;const w=()=>{ESA.poll=0;if(ESA.
    fbSay(t, cls, ms): a toast that tells the child why a tap did nothing ("Finish the stop before this one!", "Need 3 more coins!",
    no game time): shown as before, and said at once for a non-reader. */
 const nrOn=()=>typeof S!='undefined'&&!!S&&!!S.voice&&typeof gradeCfg=='function'&&gradeCfg().auto!='tap';
-function nrSay(t,sel,ms=500){if(!t||!nrOn())return false;setTimeout(()=>{if(nrOn()&&(!sel||$(sel)))say(String(t),null,null,1)},ms);return true}
+function nrSay(t,sel,ms=500){if(!t||!nrOn())return false;setTimeout(()=>{if(nrOn()&&(!sel||$(sel))&&!spkHas(String(t)))say(String(t),null,null,1)},ms);return true}
 function fbSay(t,cls='warn',ms){fb(t,cls,ms);if(t&&nrOn())say(String(t))}
 // P4-10: feedback is the P4-04 toast (UI.toast in 14-ui.js). cls picks its look: '' right (green, tick), 'warn' / 'bad' try again (amber),
 // 'again' amber with the replay arrow, 'info' / 'pl-fb' neutral (blue, bulb), 'streak' (flame), 'zap' (bolt). The #fb element is no longer used.
@@ -168,7 +162,7 @@ let fbT;function fb(t,cls='',ms=1000){const c=String(cls||'');
     :/\bstreak\b/.test(c)?['streak','flame']:/\bzap\b/.test(c)?['good','bolt']:['good','check'];
   UI.toast(t,k[0],ms,k[1])}
 function bump(sel){const e=typeof sel=='string'?$(sel):sel;if(!e)return;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
-function anim(e,c){if(!e)return;e.classList.remove('jump','sad');void e.offsetWidth;e.classList.add(c);setTimeout(()=>e.classList.remove(c),550)}
+function anim(e,c){if(!e)return;const l=e.classList;if(l.contains('jump')||l.contains('sad')){l.remove('jump','sad');void e.offsetWidth}l.add(c);/* SYNC-1: a layout only to restart one */setTimeout(()=>e.classList.remove(c),550)}
 function flyStar(from){const to=$('#starc');if(!to)return;const r=from?from.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0},t=to.getBoundingClientRect();
   const x=r.left+r.width/2,y=r.top+r.height/2,e=document.createElement('div');e.className='fly';e.innerHTML=ico('star',48);e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transform=`translate(${t.left+20-x}px,${t.top+16-y}px) scale(.5)`;e.style.opacity=.4}));

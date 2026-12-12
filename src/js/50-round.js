@@ -188,7 +188,7 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   if(G.boss&&typeof bossStage=='function')bossStage(); // LESSON-STAGE: the boss on a stage (39u-stage.js, part hints)
   mastShow(q); // P1-08: Challenge tag, hint before the first try, answer clock
   if(G.chk&&typeof CHK!='undefined')CHK.show(q); // CHECK-IN: no Help button (51b-checkin.js)
-  fit();if(document.fonts)document.fonts.ready.then(fit);
+  fit();if(document.fonts&&document.fonts.status!='loaded')document.fonts.ready.then(fit); // SYNC-1: fonts in: no second fit
   if(q.auto==='must'||q.pk||(q.auto&&S.voice)||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>say(q.say,null,q.lang=='es'?'es':null),400)
   else autoRead(q)}
 /* LEARN-FIX-1: in grades 1 to 3, a prompt not read out at the start is read once when the child has not answered after AUTOREAD ms

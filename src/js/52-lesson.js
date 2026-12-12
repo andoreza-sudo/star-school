@@ -370,7 +370,7 @@ const LS = {
     // fix2 v194: LS.job1 (the job the start card just said) counts only when this start comes from that card; a start from anywhere
     // else (the card was left by Home, then a lesson started another way) must not drop the first line's sentence
     if (!$('#lsopen')) LS.job1 = '';
-    warmVoices();
+    if (/^(es|disc)$/.test(LESSONS[id].p)) warmVoices(); // SYNC-1: a math or reading lesson no longer wakes the Spanish voice (a phone then held its next English line)
     LS.show();
   },
   // LS-STOP: the start card of a lesson stop: what it pays now, "Let's learn" and "I already know this!" (a lesson left part way goes on)
@@ -488,8 +488,8 @@ const LS = {
   calm: () => document.documentElement.classList.contains('calm') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
   // the pet's face (LESSON-STAGE: and its reaction, the pet's own jump or wobble, anim in 12-speech.js; none in calm mode)
   mood(m, act) {
-    const a = $('#lsart');
-    if (a) a.innerHTML = petRigHTML(Math.max(S.stars, GROW[1]), m);
+    const a = $('#lsart'), k = m + Math.max(S.stars, GROW[1]);
+    if (a && a.dataset.m !== k) { a.innerHTML = petRigHTML(Math.max(S.stars, GROW[1]), m); a.dataset.m = k; } // SYNC-1: the same face is not drawn again
     if (a && act && !LS.calm()) anim(a, act);
   },
   show() {

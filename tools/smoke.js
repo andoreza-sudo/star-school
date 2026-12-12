@@ -19104,6 +19104,102 @@ async function main() {
       if (bad.length) fail('PET-TEACH:\n  ' + [...new Set(bad)].slice(0, 25).join('\n  '));
       else step('PET-TEACH: a tulip offers Teach; reading, Spanish and Discover sessions by touch, one subject each (' + notes.join(', ') + '): one wrong row of 3, a right row shakes, one right fix of the choices, a wrong fix put out, the reason shown and said, Spanish rows (the pet\'s wrong one too) said in the Spanish voice with a speaker button, the fixed row said, the plants grew; off: math only; 48 px targets, no sideways scroll, 16 px text; no console errors, no network requests');
     }
+    // SYNC-1 (owner report 2026-12-12, Play app on an Android phone, 1st grade math: "The first voice did not match what was on the
+    // screen", "a lot of lag"): a 1st grader with the voice on, at a phone's size (393x851, 2x) under a 4x CPU throttle, real clock, a
+    // tablet voice that starts 300 ms late as Android's does (faked; recorded clips play for real). A line asked on one screen never
+    // starts after the next screen is up, and one still sounding stops within 300 ms (a cheer plays on, EN-PRAISE): Home's greeting
+    // when the child taps Math at once, the map's "Tap the glowing stop" when they tap the stop at once. The map's line is said once. The taps of a
+    // practice round answer in time (the Event Timing API: p90 under 300 ms; 72 ms on the 4-CPU box, max 272)
+    if (seg('SYNC-1')) {
+      const bad = [], at = 'SYNC-1 ', notes = [];
+      const fake = () => { // a speech engine like Android's: 300 ms to start, then 13 letters a second; sounds logged with their screen
+        const L = window.__sy = { log: [], g: 0, asked: {} }, now = () => Math.round(performance.now());
+        const lg = (ev, text) => (L.cur && L.cur(), L.log.push({ t: now(), ev, text: String(text || ''), g: L.g, a: L.asked[text], ch: typeof cheerBusy == 'function' && cheerBusy() }));
+        const E = { q: [], cur: null, tm: 0 };
+        const next = () => { if (E.cur || !E.q.length) return; const u = E.cur = E.q.shift();
+          E.tm = setTimeout(() => { if (u.volume > 0) lg('start', u.text); u.onstart && u.onstart({});
+            E.tm = setTimeout(() => { if (u.volume > 0) lg('stop', u.text); E.cur = null; u.onend && u.onend({}); next(); }, u.volume > 0 ? Math.max(350, u.text.length * 77) : 30); }, 300); };
+        const vs = [{ name: 'Fake EN', lang: 'en-US', localService: true, default: true, voiceURI: 'en' }, { name: 'Fake ES', lang: 'es-MX', localService: true, voiceURI: 'es' }];
+        Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak(u) { E.q.push(u); next(); },
+          cancel() { const c = E.cur; E.q = []; E.cur = null; clearTimeout(E.tm); if (c) { if (c.volume > 0) lg('stop', c.text); c.onend && c.onend({}); } },
+          pause() {}, resume() {}, getVoices: () => vs, get speaking() { return !!E.cur; }, get pending() { return !!E.q.length; },
+          addEventListener() {}, removeEventListener() {} } });
+        window.SpeechSynthesisUtterance = class { constructor(t) { this.text = String(t); this.rate = 1; this.pitch = 1; this.volume = 1; this.lang = ''; } };
+        const P = HTMLMediaElement.prototype, op = P.play;
+        P.play = function () { if (!this.__sy) { this.__sy = 1; const t = () => this.dataset.say || this.src.split('/').pop();
+          this.addEventListener('playing', () => lg('start', t())); this.addEventListener('pause', () => lg('stop', t())); this.addEventListener('ended', () => lg('stop', t())); }
+          return op.apply(this, arguments); };
+        L.ev = {}; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.interactionId) L.ev[e.interactionId] = Math.max(L.ev[e.interactionId] || 0, Math.round(e.duration)); }).observe({ type: 'event', durationThreshold: 16 }); } catch (e) {}
+        // after the app's code: a new screen (view() puts new content in #app) is the next generation; each line asked is tagged with the
+        // screen it was asked on (takeRecords: a line asked in view's own task is the new screen's)
+        addEventListener('DOMContentLoaded', () => { const s = say, nx = () => { L.g++; L.log.push({ t: now(), ev: 'view', g: L.g }); },
+            mo = L.mo = new MutationObserver(() => nx()), cur = () => { if (mo.takeRecords().length) nx(); };
+          mo.observe(document.getElementById('app'), { childList: true }); L.cur = cur;
+          say = function (t) { cur(); const k = String(t); if (t != null && !(k in L.asked && L.asked[k] < L.g)) L.asked[k] = L.g; return s.apply(this, arguments); }; });
+      };
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [fake, null] });
+      const pg = ph.page, cdp = await ph.ctx.newCDPSession(pg);
+      const sy = () => pg.evaluate(() => window.__sy.log.slice());
+      const soundOf = g => pg.waitForFunction(g => window.__sy.log.some(e => e.ev == 'start' && e.a === g), g, { timeout: 15000 });
+      // a sound from an older screen that starts after a screen change, or still sounds 300 ms after it (a cheer may: EN-PRAISE)
+      const stale = (log, g0, where) => {
+        const v = log.find(e => e.ev == 'view' && e.g > g0); if (!v) return bad.push(at + where + ': the screen did not change');
+        const on = {};
+        for (const e of log) {
+          if (e.t > v.t + 4000) break;
+          if (e.ev == 'start') { if (e.t > v.t && e.a != null && e.a < v.g && !e.ch) bad.push(at + where + ': "' + e.text + '" (asked on the old screen) started ' + (e.t - v.t) + ' ms after the new screen'); on[e.text] = e; }
+          if (e.ev == 'stop') { const s = on[e.text]; delete on[e.text]; if (s && !s.ch && s.t <= v.t && e.t > v.t + 300 && s.a != null && s.a < v.g) bad.push(at + where + ': "' + e.text + '" kept sounding ' + (e.t - v.t) + ' ms into the new screen'); }
+        }
+        for (const s of Object.values(on)) if (!s.ch && s.t <= v.t && s.a != null && s.a < v.g) bad.push(at + where + ': "' + s.text + '" was still sounding 4 s into the new screen');
+      };
+      try {
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="1"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(() => { S.voice = true; save(); home(); });
+        // 1. Home's greeting is sounding; the child taps Math at once
+        let g0 = await pg.evaluate(() => window.__sy.g);
+        await soundOf(g0);
+        await pg.click('.game[data-p="math"]');
+        await pg.waitForSelector('#map .node', { timeout: 20000, state: 'attached' });
+        await pg.waitForTimeout(5000);
+        stale(await sy(), g0, 'Home to the map');
+        // 2. the map's line is sounding; the child taps the first stop (its lesson marked learned) at once: a practice round
+        await lsLearnAt(pg, 'cur');
+        const i = await pg.evaluate(() => curNode('math'));
+        await pg.evaluate(i => document.querySelector(`.node[data-n="${i}"]`).scrollIntoView({ block: 'center' }), i);
+        await pg.waitForFunction(() => window.__sy.log.some(e => e.ev == 'start' && /^Tap the glowing stop/.test(e.text)), null, { timeout: 15000 });
+        g0 = await pg.evaluate(() => { window.__sy.ev = {}; return window.__sy.g; });
+        await pg.click(`.node[data-n="${i}"]`);
+        await pg.waitForSelector('#prompt', { timeout: 20000 });
+        await pg.waitForTimeout(3000);
+        let log = await sy();
+        stale(log, g0, 'the map to the first question');
+        const tap = log.filter(e => e.ev == 'start' && /^Tap the glowing stop/.test(e.text)).length;
+        if (tap !== 1) bad.push(at + 'the map\'s "Tap the glowing stop to play!" started ' + tap + ' times (once)');
+        for (let k = 0; k < 30; k++) {
+          const st = await pg.evaluate(() => document.querySelector('#fin, #chest') ? 'fin' : (G && G.q && !G.lock ? 'ask' : 'none'));
+          if (st === 'fin') break;
+          if (st === 'none') { await pg.waitForTimeout(150); continue; }
+          await pg.evaluate(() => { window.__q = G.q; });
+          await pg.waitForTimeout(600);
+          await answer(pg);
+          await pg.waitForFunction(() => document.querySelector('#fin, #chest') || (G && G.q !== window.__q), null, { timeout: 20000 });
+        }
+        const ev = Object.values(await pg.evaluate(() => window.__sy.ev)).sort((a, b) => a - b), pc = p => ev[Math.min(ev.length - 1, Math.floor(ev.length * p))];
+        notes.push('tap latency over ' + ev.length + ' taps: median ' + pc(.5) + ' ms, p90 ' + pc(.9) + ', max ' + ev[ev.length - 1]);
+        if (ev.length < 5) bad.push(at + 'only ' + ev.length + ' taps were timed'); else if (pc(.9) > 300) bad.push(at + 'taps answer slowly: ' + notes[notes.length - 1]);
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {});
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('SYNC-1 speech in step with the screen, 1st grade math on a phone:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('SYNC-1: 1st grade math on a phone at 4x CPU: Home\'s greeting and the map\'s line stop when the child moves on, no old line starts on the new screen, the map\'s line is said once; ' + notes.join('; '));
+    }
+    // end SYNC-1
 
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');

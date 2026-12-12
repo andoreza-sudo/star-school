@@ -1,5 +1,5 @@
-/* Whistlestop petage v231. BUILT by tools/build.py from 17b-pet-age.js, 17c-garden.js, d-esx-petage.js, d-teachx-petage.js: never edit by hand.
-   index.html v231 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v231.js. */
+/* Whistlestop petage v232. BUILT by tools/build.py from 17b-pet-age.js, 17c-garden.js, d-esx-petage.js, d-teachx-petage.js: never edit by hand.
+   index.html v232 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v232.js. */
 /* ---------- pet age: the pet grows up with the grade (17-pets-svg.js petAge, petSVG) ----------
    PET_AGED[kind] = [older kid (age 1, grades 3-4), grown-up (age 2, grades 5-6)]: a body plan of its own per age, drawn on the same rig
    (named groups, faces, anchors, --pc-* roles, no filters), in the grown stage's coordinates; the star stage only scales it about the
@@ -932,7 +932,7 @@ function gtOpen(from, k) {
   partsLoad(parts).then(bad => {
     if (at && !at.isConnected) return;
     if (bad) return dataMissing([bad]);
-    if (typeof d15Want == 'function' && (d15Want('disc') || d15Want('es')) && deep15Apply()) D15F = 1; // the Discovery Garden stops
+    if (typeof d15Want == 'function' && (d15Want('disc') || d15Want('es')) && typeof deep15Apply == 'function' && deep15Apply()) D15F = 1; // the Discovery Garden stops
     gdCss();
     const o = gdGet(), set = gtSet(mastDay() * 31 + o.n * 7 + 1, k);
     GTS = { from: from || 'care', set, n: 0, ph: 'spot', taught: [] };
@@ -1151,4 +1151,4 @@ function gtEnd(top) {
 "What should it say?":"eaa69abec17a",
 "Your garden grew.":"d3738a17fab6"});
 
-var PETAGE_VER='v231'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var PETAGE_VER='v232'; // last line: the whole file ran (checked by dataReady() before the app starts)
