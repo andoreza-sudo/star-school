@@ -32,7 +32,7 @@ const ALLOWED = [
 // 8x clock, then the round moves on) does not: it reads at the right moment instead, in the page (arm(), armShow(), a wait that
 // returns what it saw: tools/smoke.js, CHK-FAST), so it holds on a busy CPU (KINDS2, P6-01, TEACH-1 were TIMED for that before).
 const TIMED = ['P1-05', 'P3-08', 'G-02', 'G-RALLY2', 'G-HC2', 'G-HC3', 'P4-17', 'G-BB2', 'ES-AUDIO', 'G-04b', 'S-SPK2',
-  'GL-01', 'GL-02', 'G-MV-HILL', 'G-MV-RALLY', 'G-MV-HOP', 'RC1-UPD']; // RC1-UPD (v188): a slow network's 3 s wait, real time
+  'GL-01', 'GL-02', 'G-MV-HILL', 'G-MV-RALLY', 'G-MV-HOP', 'RC1-UPD', 'SYNC-1']; // RC1-UPD (v188): a slow network's 3 s wait, real time; SYNC-1: speech timing and tap latency at a 4x throttle
 
 // seconds per segment, measured (tools/smoke.js with SMOKE_SEG_TIMES) on the 4-CPU box with the shards of tools/check.sh running
 const WEIGHTS = {
@@ -49,7 +49,7 @@ const WEIGHTS = {
   'P5-10': 64, 'P6-05': 15, 'ES-AUDIO': 3, 'EN-PRAISE': 5, 'P6-02': 6, 'G-04b': 106, 'S-SPK': 59, 'S-SPK2': 47, 'G-FEEL2': 7,
   'P6-01': 2, 'GL-01': 32, 'GL-02': 54, 'CHECK-IN': 27, 'KINDS2-A': 26, 'KINDS2-B': 21, 'KINDS2-C': 46, 'KINDS2-D': 29,
   'TEACH-1': 37, 'TEACH-2': 6, 'STK-2': 6, 'TEACH-2b': 57, 'TEACH-3': 54, 'PLAY-01': 12,
-  'ANGFIT': 12,
+  'ANGFIT': 12, 'SYNC-1': 36,
 };
 
 // Reads smoke.js: { ids (segments in source order), lines (id -> source lines), problems }
