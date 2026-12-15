@@ -644,7 +644,7 @@ const LS = {
       + (why ? `<li class="ls-gt0">${ico('ticket', 18)}<span>${esc(why)}</span></li>` : '');
     // LESSON-STAGE: the stop's world behind, the pet cheering on it, the card beside it (side by side on a wide screen, so the buttons
     // fit a 1024 x 600 tablet); the stars and the ticket in one row, the ticket landing in the bank chip is the game-time moment
-    view(`${LS.scene(st.id)}<div class="top tbar s-${p} ls-top">${NAV.house('lshome')}<div class="ttl">${ico('doc', 30)}<span>${esc(L.t)}</span></div>${UI.chip('ticket', fmtT(rec.bank0), {aria: 'Game time in the bank', id: 'lsbank'})}</div>
+    view(`${LS.scene(st.id)}<div class="top tbar s-${p} ls-top">${NAV.house('lshome')}<div class="ttl">${ico('doc', 30)}<span>${esc(L.t)}</span></div>${UI.chip('ticket', fmtT(LS.ptDay(rec.bank0)), {aria: 'Game time in the bank', id: 'lsbank'})}</div>
     <div class="scroll ls-end" id="lsend"><div class="ls-art ls-big" id="lsart" aria-hidden="true"></div><div class="ls-endc">
      <div class="ls-h"><h1>${esc(line)}</h1>${UI.ibtn('speak', 'Hear it again', {size: 'sm', id: 'lshear2', cls: 'ls-hear'})}</div><p class="ls-idea">${ico('hint', 26)}<span>${esc(L.idea)}</span></p>
      ${rec.pass || PT.sec ? `<div class="ls-win">${rec.pass ? LS.jobPic(st.id, 'ls-jp') + UI.stars(rec.stars, 3, 34) : ''}${PT.sec ? `<div class="ls-tk" id="lstk" aria-hidden="true">${ico('ticket', 28)}<span>+${fmtT(PT.sec)}</span></div>` : ''}</div>` : ''}
@@ -675,13 +675,15 @@ const LS = {
   },
   // LS-STOP: the moment the minutes are earned: the ticket lands in the bank chip, which counts up (at once in calm mode or with
   // reduced motion), with a sound
+  // play-test 1: the bank chip shows what can be played today, as Home and the Game Room do (it showed 53:12 by a 30-minute limit)
+  ptDay(v) { const c = ptCfg(), u = pt().used; return c.max ? Math.max(0, Math.min(v, c.max * 60 - u)) : v; },
   land(rec) {
     const k = $('#lstk'), b = $('#lsbank'), calm = LS.calm();
     setTimeout(() => {
       if (!$('#lsend')) return;
       if (k) { k.classList.add('land'); setTimeout(() => k.remove(), calm ? 0 : 700); }
       SFX.coin(0); setTimeout(() => SFX.coin(3), 140); setTimeout(() => SFX.coin(7), 280);
-      const a = rec.bank0, z = rec.bank1, n = calm ? 1 : 10;
+      const a = LS.ptDay(rec.bank0), z = LS.ptDay(rec.bank1), n = calm ? 1 : 10;
       for (let j = 1; j <= n; j++) setTimeout(() => { if ($('#lsend')) UI.setChip(b, fmtT(Math.round(a + (z - a) * j / n))); }, calm ? 0 : j * 70);
       if (b) b.setAttribute('aria-label', `Game time in the bank: ${fmtT(z)}`);
     }, calm ? 200 : 900);

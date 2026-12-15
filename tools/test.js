@@ -30555,6 +30555,7 @@ run('PT1: play-test round 1 content (lessons: one problem per Together picture, 
     o.h5=help(5,'<p>7 + 8</p>');o.h5p=help(5,'<svg></svg>');o.h0=help(0,'<p>7 + 8</p>');
     const st=LS.make('arr2',{seed:3});st.slip=true;LS.keep(st);o.keep=S.les&&S.les.x;o.res=LS.resume(S.les,0).slip;
     o.place=[hmPlaceName(-1),hmPlaceName(-2),hmPlaceName(-3)];
+    S.pt={bank:3192,day:today(),used:60};o.day=typeof LS.ptDay=='function'?[LS.ptDay(3192),LS.ptDay(300)]:null;
     return JSON.stringify(o)})()`));
   if(o.fop.length)p.push('Unlike Denominators: the Together picture changes the problem the shading just showed: '+o.fop.slice(0,3).join('; '));
   if(!o.fopName.length||o.fopName.some(t=>/out of/.test(t)))p.push('Unlike Denominators Name it says the shaded parts as a second problem: '+o.fopName.join(' / '));
@@ -30571,6 +30572,7 @@ run('PT1: play-test round 1 content (lessons: one problem per Together picture, 
   if(o.keep!==1||o.res!==true)p.push('the slip is not saved and resumed: '+JSON.stringify([o.keep,o.res]));
   if(!/perfect: sc >= n && !st\.slip/.test(fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8')))p.push('LS.record: a lesson with a wrong answer still counts as a perfect round');
   if(o.place.join()!=='tenths,hundredths,thousandths')p.push('hint place names of decimals: '+o.place);
+  if(!o.day||o.day.join()!=='1740,300'||!/fmtT\(LS\.ptDay\(rec\.bank0\)\)/.test(fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8')))p.push('a lesson\'s end shows the whole bank (53:12) by a 30-minute day, not the time to play today as Home does: '+o.day);
   if(!/\.hfr>i\.dm\{background:none\}/.test(fs.readFileSync(path.join(SRC,'css/39-steps.css'),'utf8')))p.push('a step hint\'s number to come (.hfr>i.dm) is drawn as a box that looks like the answer box (a 5th grader typed for it)');
   return{problems:p,note:'fop3 12 seeds, ratio1 20, int1 40'};
 });
