@@ -30565,6 +30565,7 @@ run('PT1: play-test round 1 content (lessons: one problem per Together picture, 
   if(o.keep!==1||o.res!==true)p.push('the slip is not saved and resumed: '+JSON.stringify([o.keep,o.res]));
   if(!/perfect: sc >= n && !st\.slip/.test(fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8')))p.push('LS.record: a lesson with a wrong answer still counts as a perfect round');
   if(o.place.join()!=='tenths,hundredths,thousandths')p.push('hint place names of decimals: '+o.place);
+  if(!/\.hfr>i\.dm\{background:none\}/.test(fs.readFileSync(path.join(SRC,'css/39-steps.css'),'utf8')))p.push('a step hint\'s number to come (.hfr>i.dm) is drawn as a box that looks like the answer box (a 5th grader typed for it)');
   return{problems:p,note:'fop3 12 seeds, ratio1 20, int1 40'};
 });
 
