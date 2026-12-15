@@ -10941,12 +10941,13 @@ run('Discover science K-2 P2-36: banks validate, tags, one right answer, hints, 
     }
     if(LATEST!==11)bad('this chunk adds no migration; LATEST is '+LATEST); // TEACH-5S: migration 9 raised LATEST to 10; LS-STOP: migration 6 (lesson stops) raised LATEST from 6 to 7; TEACH-3b: migration 7 to 8; READ-SHAPES: migration 8 to 9; this chunk still adds none; TEACH-6M: migration 10 raised LATEST to 11
     // Home shows the card
+    // owner decision 2026-12-15: stop totals the same on every screen: 18 on the map plus the 21 the parts deep15 and disc46 add (was 0 of 18)
     load(null);S.name='Kid';
     const h=hmPaths(),m=h.match(/<button class="hm-path game s-disc" data-p="disc">[\s\S]*?<\/button>/);
     if(!m)bad('Home has no Discover card');
     else{
       if(!/class="hm-svg"/.test(m[0]))bad('Discover card has no drawing');
-      if(!/>Discover</.test(m[0])||!/Start here!/.test(m[0])||!/0 of 18 stops/.test(m[0]))bad('Discover card text: '+m[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' '));
+      if(!/>Discover</.test(m[0])||!/Start here!/.test(m[0])||!/0 of 39 stops/.test(m[0]))bad('Discover card text: '+m[0].replace(/<[^>]+>/g,' ').replace(/\s+/g,' '));
     }
     return {items,questions,checked};
   };
@@ -22482,7 +22483,9 @@ const K2_FIXD={big3:.2,big4:.2,big5:.2,big6:.2,sub4:.2,sub5:.2,sub6:.2,sub7:.2,s
 // 752f27cab24d, 3f329ad2111f, 87d6fc297420, 75d9c8acc2f0, 3ed8cb858090, cc81bee475ae, 37312d1ea683, 07bd22d61a8a): "trade" for carry, borrow
 // and regroup (the tests' child is in K) and the new order of operations hint (LWX, 03b-learnw.js). With LEARN_W1 off each gives its old hash
 // again (diffed: only the hint's words, hint.s and the step lines and captions, changed)
-const K2_OFF_D={big3:'d12e11debb8b',big4:'dbf6bb48f066',big5:'17f94cf2c28f',big6:'5ce8440e74e5',sub4:'4cad53a22210',sub5:'bcc307bb56b5',
+// owner decision 2026-12-15: big1's whole hundreds moved to big4: big4 re-pinned (was dbf6bb48f066); about 1 in 5 of its questions is whole
+// hundreds (700 + 200) and the extra draw moves the rest of each seed
+const K2_OFF_D={big3:'d12e11debb8b',big4:'3db7442807fe',big5:'17f94cf2c28f',big6:'5ce8440e74e5',sub4:'4cad53a22210',sub5:'bcc307bb56b5',
   sub6:'08416e78b52f',sub7:'250e2e3cde95',sub8:'065bc5a8dbe3',mbig2:'ffe9818ccc01',mbig3:'ef6c4a91812f',mbig4:'34f31f6d7d31',mbig5:'eba20cbe3d65',
   dbig1:'461a3960184c',dbig2:'a68933808fbd',dbig3:'5ba20233e7a6',dec3:'eb018f5486f3',dec4:'b3db2346047d',fop1:'e97e0ae92a60',fop3:'605a9fe1b8e7',
   ooo1:'843a7fd04a39',alg1:'57608e756aef',alg2:'a93fce988824',alg3:'fabe2af83806',miss1:'29d6c89e718e',miss2:'728e96437f83',frac6:'ba17f505b115'};
@@ -31131,6 +31134,88 @@ run('PT2-CHALLENGE: a Challenge item comes only from a stop the child can alread
     if(!n)bad.push('no Challenge from an open stop with an open harder one');
     return [...new Set(bad)].slice(0,8)});
   return{problems:r};
+});
+
+// ---- round 3 B: owner decisions 2026-12-15 ----
+run('R3B-TOTALS: stop totals the same on every screen: STOPX current, stopN before the lazy parts = the maps once every part is in (owner decision 2026-12-15)',()=>{
+  const bad=[],X=require('./stopx.js');
+  if(fs.readFileSync(X.FILE,'utf8')!==X.build())bad.push('src/data/d-stopx.js is not current: run node tools/stopx.js --write');
+  for(const[f,re]of[['46-home.js',/\[np, nt\] = stopN\(k\)/],['41-nav.js',/\[np, nt\] = stopN\(k\)/],['80-grown.js',/\[n,t\]=stopN\(p\)/],['82-report.js',/\[done, stops\] = stopN\(p\)/]])
+    if(!re.test(fs.readFileSync(path.join(SRC,'js',f),'utf8')))bad.push(f+' should count with stopN');
+  for(const g of [-1,0,1,2,4,6])for(const ul of [false,true]){
+    const r=giveRun(function(){const out={};S.grade=G0;S.unlockAll=UL;S.maps.math.eqs1=2;S.maps.read.wsent3=1;S.maps.read.blend2=1;S.maps.disc=S.maps.disc||{};S.maps.disc.sci_wx1=1;S.maps.disc.sci_enr1=1;
+      S.maps.es.es_toy1=1;S.maps.es.esvow1=G0>=1?1:0;esRefit();
+      const pre={};for(const p in PATHS)pre[p]=stopN(p).join('/');
+      mgApply();swApply();deep15Apply();D15F=1;disc46Apply();D46F=1;esRefit();
+      for(const p in PATHS){const post=NODES[p].filter((n,i)=>passed(p,i)).length+'/'+NODES[p].length,x=STOPX(p).filter(k=>!NODES[p].some(n=>nid(n)==k));
+        if(pre[p]!==post)out[p]='before the parts '+pre[p]+', after '+post;if(x.length)out[p+' ids']='STOPX ids not on the map: '+x.join(' ')}
+      // Las Vocales and the blending stops are added at start (their parts load then): their ids must be in STOPX too
+      for(const[p,re]of[['es',/^es(vow|let|mas)\d/],['read',/^blend\d/]]){const m=NODES[p].map(nid).filter(k=>re.test(k)).filter(k=>!STOPX(p).includes(k));if(m.length)out[p+' start']='on the map, not in STOPX: '+m.join(' ')}
+      return out},'const G0='+g+',UL='+ul+';');
+    for(const k in r)bad.push('grade '+g+(ul?' unlock all':'')+' '+k+': '+r[k]);
+  }
+  return{problems:bad};
+});
+
+run('R3B-REVIEW: review asks again exactly the question missed (tricky fixture), and the item keeps the seed that gives it (owner decision 2026-12-15)',()=>{
+  const fxr=fs.readFileSync(path.join(__dirname,'fixtures','tricky.json'),'utf8'),before=JSON.parse(fxr),bad=[],info=[];
+  const src=[];for(const sk in before.prog)for(const m of Object.values(before.prog[sk].miss||{}))if(m&&m.n>0&&m.q&&m.q.kind)src.push(m.q);
+  const r=giveRun(function(){const out=[];loadSave(R3B_RAW);migrate();
+    for(const it of REV.get()){const o=SRCQ.find(q=>String(q.label).slice(0,60)===it.label);const q=revQ(it),q2=revQ(it);
+      const exact=q.rs&&revLabel(q.label)===it.label;
+      out.push({key:revKey(it),fact:revFact(it,q),exact,same2:!!q2.rs===!!q.rs&&(!q.rs||q2.label===q.label),seed:it.seed,ans:o&&String(o.ans),qans:String(q.ans),label:q.label})}
+    return out},'const R3B_RAW='+JSON.stringify(fxr)+',SRCQ='+JSON.stringify(src)+';');
+  // the fixture's one fact that today's generators can no longer ask: Missing Number 1 makes 10 only since RELA-YOUNG (the item stays
+  // and gets a fresh question of its stop, as revQ documents). Old label formats ("3 + 4", "9 - 5") are not facts under revFact.
+  const GONE=['miss|1|? + 2 = 5'];
+  let ex=0;
+  for(const x of r){
+    if(!x.same2)bad.push(x.key+': asked twice, not the same way');
+    if(!x.fact){if(x.exact)bad.push(x.key+': not a single fact, yet asked again exactly (R-01b)');continue}
+    if(GONE.includes(x.key)){if(x.exact)info.push(x.key+' is back');continue}
+    if(!x.exact)bad.push(x.key+': a missed fact should come back exactly (got '+x.label+')');
+    else if(x.ans.replace(/^(el|la) /,'')!==x.qans.replace(/^(el|la) /,''))bad.push(x.key+': the answer was '+x.ans+', now '+x.qans);
+    else if(!Number.isInteger(x.seed))bad.push(x.key+': the seed that gives it was not kept');
+    else ex++;
+  }
+  if(ex<10)bad.push('only '+ex+' facts asked again exactly');
+  return{problems:bad,note:ex+' missed facts asked again exactly, '+r.filter(x=>!x.fact).length+' other items fresh (R-01b)'+(info.length?'; '+info.join(', '):'')};
+});
+
+run('R3B-HINT: a hint the app shows on its own (support, an easier question) does not count half; Help does (owner decision 2026-12-15)',()=>{
+  const bad=[],D=global.document;
+  try{
+    const HINT_EL={innerHTML:'',insertAdjacentHTML(){}};global.HINT_EL=HINT_EL;global.document=Object.assign({},D,{querySelector:s=>s=='#hint'||s=='.qarea'?HINT_EL:null});
+    const r=giveRun(function(){setGrade(1);const i=NODES.math.findIndex(n=>n.sk=='add'&&n.lv==1),o=[];
+      G=newG({path:'math',node:i,sk:'add',lv:1});G.mode='support';G.done=6;G.mq=new Map();G.q=genQ('add',1,3);G.hq=false;G.retry=false;
+      mastShow(G.q);o.push(['support',mastHint(G.q),HINT_EL.innerHTML.length>0,G.hq]);
+      G.mode='';G.done=6;G.ease='down';G.q=genQ('add',1,4);G.mq.set(G.q,'easy');G.hq=false;HINT_EL.innerHTML='';mastShow(G.q);o.push(['easy',mastHint(G.q),HINT_EL.innerHTML.length>0,G.hq]);
+      return o},'');
+    if(JSON.stringify(r)!=='[["support",true,true,false],["easy",true,true,false]]')bad.push('a hint shown on its own (shown, counted): '+JSON.stringify(r));
+  }finally{global.document=D}
+  const rd=fs.readFileSync(path.join(SRC,'js/50-round.js'),'utf8');
+  if(!/\$\('#hb'\)\.onclick=\(\)=>\{if\(G\.tries==0&&!G\.retry\)G\.hq=true;/.test(rd))bad.push('Help before the first try should still count half (G.hq in #hb)');
+  if(!/if\(G\.hq\)G\.helped=\(G\.helped\|\|0\)\+1/.test(rd))bad.push('G.helped should still count G.hq');
+  return{problems:bad};
+});
+
+run('R3B-CONTENT: 1st grade Tens & Hundreds adds whole tens only, 3-Digit Adding has the whole hundreds; no "most details" in 2nd grade; no sound button on Home (owner decision 2026-12-15)',()=>{
+  const bad=[];
+  const r=giveRun(function(){const o={b1:[],b4h:0,b4:0,e2:0,e3:0};setGrade(1);
+    for(let s=1;s<=400;s++){const q=genQ('big',1,s);const m=/^(\d+) \+ (\d+)/.exec(q.label);if(m&&(+m[1]>=100||+m[2]>=100))o.b1.push(q.label);
+      const q4=genQ('big',4,s);o.b4++;if(/^[1-9]00 \+ [1-9]00 = \?$/.test(q4.label))o.b4h++}
+    // the lesson's items (Together, Check me, Show): whole tens only
+    if(typeof LESSONS!='undefined'&&LESSONS.big1&&LESSONS.big1.q)for(let s=1;s<=300;s++){const rr=mulberry32(s);for(const st of [0,1,2]){const q=LESSONS.big1.q(st,rr);if(q&&q.ab&&(q.ab[0]%100==0||q.ab[1]%100==0))o.b1.push('lesson '+q.ab.join(' '))}}
+    setGrade(2);for(let s=1;s<=400;s++){const a=genQ('wsent',2,s),b=genQ('wsent',5,s);if(/^details most/.test(a.label))o.e2++;if(/^details most/.test(b.label))o.e3++}
+    return o},'try{partLoad}catch(e){};if(typeof swApply=="function")swApply();');
+  if(r.b1.length)bad.push('1st grade Tens & Hundreds asks hundreds: '+r.b1.slice(0,5).join(', '));
+  if(!(r.b4h>r.b4*.1&&r.b4h<r.b4*.35))bad.push('3-Digit Adding: '+r.b4h+' of '+r.b4+' whole hundreds (want about 1 in 5)');
+  if(r.e2)bad.push('Sentence Workshop 2nd grade still asks "Which sentence has the most details?" ('+r.e2+' of 400)');
+  if(!r.e3)bad.push('Sentence Workshop 3rd grade should still ask "Which sentence has the most details?"');
+  const h=fs.readFileSync(path.join(SRC,'js/46-home.js'),'utf8'),pk=fs.readFileSync(path.join(SRC,'js/46p-prekh.js'),'utf8'),gw=fs.readFileSync(path.join(SRC,'js/80-grown.js'),'utf8');
+  if(/id: 'snd'|#snd/.test(h)||/id: 'snd'|#snd/.test(pk))bad.push('Home still has the sound button');
+  if(!/UI\.sw\('Sound effects',S\.sound,'snd'\)/.test(gw))bad.push('Grown-ups should keep its Sound effects switch');
+  return{problems:bad,note:r.b4h+' of '+r.b4+' 3-Digit Adding questions are whole hundreds; Sentence Workshop 3rd grade "most details" '+r.e3+' of 400'};
 });
 
 Promise.all(PENDING).then(()=>{

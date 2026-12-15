@@ -85,9 +85,8 @@ const REP = {
     m.by = Object.keys(m.cur.by).map(a => ({a, label: REP.AREA[a] || REP.AREA.other, sec: m.cur.by[a]})).sort((x, y) => y.sec - x.sec);
     // where the child is working, per path
     m.paths = Object.keys(PATHS).map(p => {
-      const stops = NODES[p].filter(n => n.sk != 'boss').length;
-      let done = 0;
-      try {done = NODES[p].filter((n, i) => n.sk != 'boss' && passed(p, i)).length} catch (e) {}
+      let done = 0, stops = NODES[p].length; // as every screen (owner 2026-12-15)
+      try {[done, stops] = stopN(p)} catch (e) {}
       const o = {p, label: REP.AREA[p] || PATHS[p].n, stops, done, byLevel: !!PATHS[p].byLevel, g: null, world: ''};
       if (!o.byLevel) o.g = REP.working(p);
       try {
