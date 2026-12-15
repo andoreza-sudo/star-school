@@ -401,8 +401,9 @@ function lsPvStop(id, t, kind, bugs) {
   const pl = id == 'cmp2' ? 2 : 3;
   const b10 = (st, n, o) => lsDq(D, st, Object.assign({kind: 'make', model: 'b10', m: {places: pl}, eq: 'value', ans: n}, o));
   D.q = (st, r) => {
-    if (kind == 'tens') { // Tens & Hundreds: add whole tens, or whole hundreds
-      const u = r() < .5 ? 10 : 100, x = lsRi(r, 1, 8), y = lsRi(r, 1, 9 - x), a = x * u, b = y * u, c = a + b, sl = {n: c, a, b}, ab = [a, b, '+'], bug = {ten: [x + y]};
+    if (kind == 'tens') { // Tens & Hundreds: add whole tens
+      // owner decision 2026-12-15: 1st grade adds whole tens only (30 + 40); whole hundreds are 3-Digit Adding's (big4, 2nd grade). The draw stays
+      const u = (r(), 10), x = lsRi(r, 1, 8), y = lsRi(r, 1, 9 - x), a = x * u, b = y * u, c = a + b, sl = {n: c, a, b}, ab = [a, b, '+'], bug = {ten: [x + y]};
       const hint = {k: 'text', s: `${qN(x, u == 10 ? 'ten' : 'hundred')} and ${y} more ${qW(y, u == 10 ? 'ten' : 'hundred')}.`}; // WORDS-MATH W23: "1 hundred and 3 more hundreds."
       if (st == 0) return b10(0, c, {ab, sl, bug, hint, html: lsEq(`${a} + ${b}`) + lsCap('Make the answer with blocks.'), say: `${a} plus ${b}. Make the answer with blocks.`});
       if (st == 1) return lsDq(D, 1, {kind: 'num', ans: c, ab, sl, bug, hint, html: `<div class="pkq">${VIZ.base10(a)} ${VIZ.base10(b)}</div>` + lsEq(`${a} + ${b} = ${SLOT}`), say: `${a} plus ${b} equals what?`});

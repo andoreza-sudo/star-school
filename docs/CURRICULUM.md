@@ -149,7 +149,7 @@ Existing skills and what their levels mean today (frozen):
 | `add` | 1 sums to 10; 2 +9, +8, +10 and doubles; 3 all single-digit facts |
 | `miss` | 1 missing addend to 10; 2 to 18 |
 | `sub` | 1 within 10; 2 within 18; 3 two-digit no borrowing; 4 two-digit with borrowing |
-| `big` | 1 add tens or hundreds; 2 two-digit no carry; 3 two-digit with carry; 4 three-digit no carry |
+| `big` | 1 add whole tens (30 + 40), 1st grade; 2 two-digit no carry; 3 two-digit with carry; 4 three-digit no carry, about 1 in 5 whole hundreds (700 + 200), 2nd grade (owner decision 2026-12-15: the hundreds moved from 1 to 4) |
 | `eo` | 1 even/odd 0-20; 2 21-99 |
 | `cnt` | 1 by 1s and 10s; 2 by 2s, 5s, 10s; 3 mixed, larger starts |
 | `story` | 1 add to 10; 2 add/subtract to 18; 3 slightly larger |

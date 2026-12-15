@@ -270,7 +270,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   let stars=0,newPass=false,wDone=false;
   let testOk=false,prize=null;
   const n1=!!p&&ni>=0&&ni+1<NODES[p].length,was1=n1&&unlocked(p,ni+1); // sample fix: was the next stop open before this round?
-  const hp=(g.helped||0)/2; // R-01b: a right first try with the hint showing (support mode, an easier question, or Help) counts half for the pass and stars
+  const hp=(g.helped||0)/2; // R-01b: a right first try after Help counts half for the pass and stars
   if(g.test){testOk=sc-hp>=9;if(testOk){NODES[p].forEach((n,i)=>{if(n.wi==g.test.wi&&getSt(p,i)<2)setSt(p,i,2)});newPass=true;
     (S.skip=S.skip||{})[worldId(p,g.test.wi)]=1}} // a tested-out world stays finished even if stops are added to it later
   else if(!g.mix){if(g.boss)stars=g.won?(g.asked<=7?3:g.asked<=8?2:1):0;else{P(g.sk).r++;const ss=Math.min(n,sc-hp+(g.forgive||0));stars=ss>=n?3:ss>=starNeed(n,.8)?2:ss>=starNeed(n,.7)?1:0} // P1-08: wrong challenge answers do not cost stars

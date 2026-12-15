@@ -294,11 +294,11 @@ function hmDaily() {
 // One big illustrated card per path, then the Game Room.
 function hmPaths() {
   const cards = Object.keys(PATHS).map(k => {
-    const N = NODES[k], np = N.filter((n, i) => passed(k, i)).length, done = np == N.length;
+    const N = NODES[k], [np, nt] = stopN(k), done = np >= nt;
     const sub = done ? 'All done! Play any stop.' : np ? `Next: ${N[curNode(k)].t}` : 'Start here!';
     return `<button class="hm-path game s-${k}" data-p="${k}"><span class="hm-art">${hmArt(k)}</span>` +
       `<span class="hm-pi"><span class="hm-pt">${esc(placeName(k))}</span>` +
-      `<span class="hm-pm">${UI.meter(np / N.length, { label: `${np} of ${N.length} stops` })}<b>${np}/${N.length}</b></span>` +
+      `<span class="hm-pm">${UI.meter(np / nt, { label: `${np} of ${nt} stops` })}<b>${np}/${nt}</b></span>` +
       `<span class="hm-pn">${esc(sub)}</span></span><span class="hm-go">${ico(done ? 'trophy' : 'play', 28)}</span></button>`;
   }).join('');
   const left = ptLeft();
@@ -342,7 +342,6 @@ function home(first){
   if(gradeOf()<1&&!PKH_X){if(typeof PKH=='undefined'){const at=$('#app').firstElementChild;partLoad('prekh').then(ok=>{PKH_X=!ok;if(!at||at.isConnected)home(first)});return}if(gradeOf()<0)return PKH.home(first)}
   const inst = installEvt && !isApp() ? UI.btn('Install', { kind: 'primary', size: 'sm', icon: 'plus', id: 'inst' }) : '';
   view(`<div class="top tbar hm-top">${UI.logo('hm-logo')}<div class="sp"></div>${inst}
-    ${UI.ibtn(S.sound ? 'sound-on' : 'sound-off', S.sound ? 'Sound is on' : 'Sound is off', { id: 'snd', size: 'sm' })}
     ${PRF.homeBtn()}${NAV.gateHTML()}</div>
   <div class="scroll hm" id="hs">${hmSaveWarn()}${hmGift()}<div class="hm-cols">
    <div class="hm-col">${spkStarHTML()}${hmHero()}${hmPlace()}<h2 class="hm-h">${ico('target', 26)}<span>Today's missions</span></h2>${hmMissions()}<h2 class="hm-h">${ico('calendar', 26)}<span>Today</span></h2>${hmToday()}${hmDaily()}</div>
@@ -355,7 +354,6 @@ function home(first){
   if($('#hmgift')&&S.voice)setTimeout(()=>{const g=$('#hmgift');if(g)say(g.textContent.trim())},$('#svw')?4000:700);
   if($('#svw')){$('#svwspk').onclick=e=>say(SAVE_LINE,e.currentTarget);if(S.voice)setTimeout(()=>{if($('#svw'))say(SAVE_LINE)},600)}
   placeBannerBind();revCardBind();hmMissionsBind();PRF.homeBind();askBind();
-  $('#snd').onclick=()=>{S.sound=!S.sound;S.music=S.sound;save();home()};
   $('#stkb').onclick=()=>{SFX.whoosh();streakCal(0)};
   $('#book').onclick=book;if($('#shop'))$('#shop').onclick=shop;$('#mix').onclick=()=>{SFX.whoosh();startMix()};if($('#race'))$('#race').onclick=raceMenu;if($('#flu'))$('#flu').onclick=()=>{SFX.whoosh();partThen('sprint',()=>fluMenu())};if($('#care'))$('#care').onclick=care;$('#groom').onclick=()=>{SFX.whoosh();gameRoom()};if($('#btcard'))$('#btcard').onclick=()=>{SFX.whoosh();BT.hub()};
   if($('#hmday'))$('#hmday').onclick=()=>{SFX.whoosh();const d=BT.dailyInfo();if(d&&!d.done)BT.start(d.id,d.band,d.level);else BT.hub()};

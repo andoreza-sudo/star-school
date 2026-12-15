@@ -978,10 +978,10 @@ function factHint(a,op,b,c,blank){
     `Think addition: ${b} plus what makes ${a}? Jump from ${b} to 10, then to ${a}. Add the jumps.`);
 }
 function genBig(lv){let a,b,s;
-  if(lv==1){const m=10,x=R(1,8),y=R(1,9-x);a=x*m;b=y*m; // RELA-YOUNG: 1st grade: tens only
-    const u=m==10?'ten':'hundred';s=`Think: ${qN(x,u)} + ${qN(y,u)}.`}
+  if(lv==1){const x=R(1,8),y=R(1,9-x);a=x*10;b=y*10;s=`Think: ${qN(x,'ten')} + ${qN(y,'ten')}.`} // RELA-YOUNG: 1st grade: tens only
   else if(lv==2){const a1=R(0,8),b1=R(0,9-a1),a2=R(1,8),b2=R(1,9-a2);a=a2*10+a1;b=b2*10+b1;s=`Ones first: ${a1} + ${b1}. Then tens: ${a2} + ${b2}.`}
-  else if(lv==4){const x=[R(1,8),R(0,9),R(0,9)],y=[R(1,9-x[0]),R(0,9-x[1]),R(0,9-x[2])];a=x[0]*100+x[1]*10+x[2];b=y[0]*100+y[1]*10+y[2];s='Add each column: ones, then tens, then hundreds.'}
+  else if(lv==4){const x=[R(1,8),R(0,9),R(0,9)],y=[R(1,9-x[0]),R(0,9-x[1]),R(0,9-x[2])];a=x[0]*100+x[1]*10+x[2];b=y[0]*100+y[1]*10+y[2];s='Add each column: ones, then tens, then hundreds.'
+    if(R(1,5)<2){a=x[0]*100;b=y[0]*100;s=`Think: ${qN(x[0],'hundred')} + ${qN(y[0],'hundred')}.`}} // owner 2026-12-15: whole hundreds
   else{const a1=R(2,9),b1=R(10-a1,9),a2=R(1,7),b2=R(1,8-a2);a=a2*10+a1;b=b2*10+b1;s=`Ones first: ${a1} + ${b1} = ${a1+b1}. ${LWX.add1((a1+b1)%10)}`}
   return mathQ(a,'+',b,a+b,'c',true,{hint:{k:'text',s}})}
 // RELA-YOUNG: K sees pairs of dots (the hint's picture)
@@ -4105,7 +4105,7 @@ function grown(){let armed=false;gwCss();
   const rows=[...new Set(Object.values(NODES).flat().map(n=>n.sk))].filter(id=>SK[id]).map(id=>{const p=P(id),s=SK[id],acc=p.t?Math.round(p.c/p.t*100)+'%':'–';
     const tricky=Object.values(p.miss).sort((a,b)=>b.tot-a.tot).slice(0,3).map(m=>esc(m.q.label)).join('<br>');
     return`<tr><td>${ico(icoSk(id),'1.2em','ic-'+s.area)} ${s.t}</td><td class="n">${p.r}</td><td class="n">${acc}</td><td class="tr">${tricky}</td></tr>`}).join('');
-  const paths=Object.keys(PATHS).map(p=>{const n=NODES[p].filter((x,i)=>passed(p,i)).length,t=NODES[p].length;
+  const paths=Object.keys(PATHS).map(p=>{const[n,t]=stopN(p);
     return`<div class="gw-path s-${p}"><span class="gw-pi">${ico(UI.SUBJ_ICON[p]||'map',22)}</span><span class="gw-pn">${esc(placeName(p))}</span>`+
       `${UI.meter(t?n/t:0,{p,label:`${placeName(p)}: ${n} of ${t} stops`})}<b>${n}/${t}</b></div>`}).join('');
   const canRec=!!(navigator.mediaDevices&&window.MediaRecorder),pc=ptCfg(),bank=pt(),gt=ptGate(),warn=t=>`<p class="gw-warn">${ico('warning',22)}<span>${t}</span></p>`;
@@ -4599,9 +4599,8 @@ const REP = {
     m.by = Object.keys(m.cur.by).map(a => ({a, label: REP.AREA[a] || REP.AREA.other, sec: m.cur.by[a]})).sort((x, y) => y.sec - x.sec);
     // where the child is working, per path
     m.paths = Object.keys(PATHS).map(p => {
-      const stops = NODES[p].filter(n => n.sk != 'boss').length;
-      let done = 0;
-      try {done = NODES[p].filter((n, i) => n.sk != 'boss' && passed(p, i)).length} catch (e) {}
+      let done = 0, stops = NODES[p].length; // as every screen (owner 2026-12-15)
+      try {[done, stops] = stopN(p)} catch (e) {}
       const o = {p, label: REP.AREA[p] || PATHS[p].n, stops, done, byLevel: !!PATHS[p].byLevel, g: null, world: ''};
       if (!o.byLevel) o.g = REP.working(p);
       try {

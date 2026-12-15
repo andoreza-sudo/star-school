@@ -79,6 +79,9 @@ for(const p in PATHS)buildNodes(p);
 const nid=n=>n.sk=='boss'?'boss_'+n.wid:n.sk+n.lv;
 const getSt=(p,i)=>S.maps[p][nid(NODES[p][i])]||0,setSt=(p,i,v)=>{S.maps[p][nid(NODES[p][i])]=v};
 const passed=(p,i)=>getSt(p,i)>0;
+// [passed, in all] stops of path p on every screen (owner 2026-12-15): with those a lazy part adds later (STOPX, d-stopx.js)
+function stopN(p){const N=NODES[p],h=new Set(N.map(nid)),m=S.maps[p]||{},x=STOPX(p).filter(k=>!h.has(k));
+  return[N.filter((n,i)=>passed(p,i)).length+x.filter(k=>m[k]>0).length,N.length+x.length]}
 const worldDone=(p,wi)=>{const[a,b]=WR[p][wi];for(let i=a;i<=b;i++)if(!passed(p,i))return false;return true};
 
 /* ---------- grades and world gating (P1-05; ROADMAP 3.1, 3.2) ----------

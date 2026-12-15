@@ -533,7 +533,7 @@ const PC = {
     const seen = {};
     for (const p in PATHS) {
       let n = 0;
-      try {n = NODES[p].filter((x, i) => x.sk != 'boss' && passed(p, i)).length} catch (e) {}
+      try {n = stopN(p)[0]} catch (e) {} // as every screen (owner 2026-12-15)
       d.areas.push({p, label: REP.AREA[p] || PATHS[p].n, n});
       for (const s of mastStops(p)) {
         const nd = NODES[p][s.i], r = s.rec && typeof s.rec == 'object' ? s.rec : null;

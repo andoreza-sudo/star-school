@@ -7280,9 +7280,9 @@ const NAV = {
 function learnHub() {
   NAV.mapFrom = 'learn';
   const cards = Object.keys(PATHS).map(k => {
-    const N = NODES[k], np = N.filter((n, i) => passed(k, i)).length, done = np == N.length;
+    const N = NODES[k], [np, nt] = stopN(k), done = np >= nt;
     return GFX.card({ cls: 'game lh-path', attrs: `data-p="${k}"`, p: k, icon: UI.SUBJ_ICON[k] || 'map', title: placeName(k),
-      sub: `<span>${np} of ${N.length} stops. ${esc(done ? 'All done! Play any stop.' : np ? 'Next: ' + N[curNode(k)].t : 'Start here!')}</span>`, go: done ? 'trophy' : 'play' });
+      sub: `<span>${np} of ${nt} stops. ${esc(done ? 'All done! Play any stop.' : np ? 'Next: ' + N[curNode(k)].t : 'Start here!')}</span>`, go: done ? 'trophy' : 'play' });
   }).join('');
   const more = GFX.card({ id: 'lhmix', p: 'disc', icon: 'review', title: 'Mixed Practice', sub: MIS.none() ? 'A bit of every subject!' : 'A bit of everything you learned' }) + // OWNER-1127: nothing learned yet
     (FLU.on() ? GFX.card({ id: 'lhflu', p: 'math', icon: 'bolt', title: 'Fact Sprint', sub: 'Quick facts, beat your best' }) : '') +
@@ -7399,6 +7399,9 @@ for(const p in PATHS)buildNodes(p);
 const nid=n=>n.sk=='boss'?'boss_'+n.wid:n.sk+n.lv;
 const getSt=(p,i)=>S.maps[p][nid(NODES[p][i])]||0,setSt=(p,i,v)=>{S.maps[p][nid(NODES[p][i])]=v};
 const passed=(p,i)=>getSt(p,i)>0;
+// [passed, in all] stops of path p on every screen (owner 2026-12-15): with those a lazy part adds later (STOPX, d-stopx.js)
+function stopN(p){const N=NODES[p],h=new Set(N.map(nid)),m=S.maps[p]||{},x=STOPX(p).filter(k=>!h.has(k));
+  return[N.filter((n,i)=>passed(p,i)).length+x.filter(k=>m[k]>0).length,N.length+x.length]}
 const worldDone=(p,wi)=>{const[a,b]=WR[p][wi];for(let i=a;i<=b;i++)if(!passed(p,i))return false;return true};
 
 /* ---------- grades and world gating (P1-05; ROADMAP 3.1, 3.2) ----------
@@ -8331,11 +8334,11 @@ function hmDaily() {
 // One big illustrated card per path, then the Game Room.
 function hmPaths() {
   const cards = Object.keys(PATHS).map(k => {
-    const N = NODES[k], np = N.filter((n, i) => passed(k, i)).length, done = np == N.length;
+    const N = NODES[k], [np, nt] = stopN(k), done = np >= nt;
     const sub = done ? 'All done! Play any stop.' : np ? `Next: ${N[curNode(k)].t}` : 'Start here!';
     return `<button class="hm-path game s-${k}" data-p="${k}"><span class="hm-art">${hmArt(k)}</span>` +
       `<span class="hm-pi"><span class="hm-pt">${esc(placeName(k))}</span>` +
-      `<span class="hm-pm">${UI.meter(np / N.length, { label: `${np} of ${N.length} stops` })}<b>${np}/${N.length}</b></span>` +
+      `<span class="hm-pm">${UI.meter(np / nt, { label: `${np} of ${nt} stops` })}<b>${np}/${nt}</b></span>` +
       `<span class="hm-pn">${esc(sub)}</span></span><span class="hm-go">${ico(done ? 'trophy' : 'play', 28)}</span></button>`;
   }).join('');
   const left = ptLeft();
@@ -8379,7 +8382,6 @@ function home(first){
   if(gradeOf()<1&&!PKH_X){if(typeof PKH=='undefined'){const at=$('#app').firstElementChild;partLoad('prekh').then(ok=>{PKH_X=!ok;if(!at||at.isConnected)home(first)});return}if(gradeOf()<0)return PKH.home(first)}
   const inst = installEvt && !isApp() ? UI.btn('Install', { kind: 'primary', size: 'sm', icon: 'plus', id: 'inst' }) : '';
   view(`<div class="top tbar hm-top">${UI.logo('hm-logo')}<div class="sp"></div>${inst}
-    ${UI.ibtn(S.sound ? 'sound-on' : 'sound-off', S.sound ? 'Sound is on' : 'Sound is off', { id: 'snd', size: 'sm' })}
     ${PRF.homeBtn()}${NAV.gateHTML()}</div>
   <div class="scroll hm" id="hs">${hmSaveWarn()}${hmGift()}<div class="hm-cols">
    <div class="hm-col">${spkStarHTML()}${hmHero()}${hmPlace()}<h2 class="hm-h">${ico('target', 26)}<span>Today's missions</span></h2>${hmMissions()}<h2 class="hm-h">${ico('calendar', 26)}<span>Today</span></h2>${hmToday()}${hmDaily()}</div>
@@ -8392,7 +8394,6 @@ function home(first){
   if($('#hmgift')&&S.voice)setTimeout(()=>{const g=$('#hmgift');if(g)say(g.textContent.trim())},$('#svw')?4000:700);
   if($('#svw')){$('#svwspk').onclick=e=>say(SAVE_LINE,e.currentTarget);if(S.voice)setTimeout(()=>{if($('#svw'))say(SAVE_LINE)},600)}
   placeBannerBind();revCardBind();hmMissionsBind();PRF.homeBind();askBind();
-  $('#snd').onclick=()=>{S.sound=!S.sound;S.music=S.sound;save();home()};
   $('#stkb').onclick=()=>{SFX.whoosh();streakCal(0)};
   $('#book').onclick=book;if($('#shop'))$('#shop').onclick=shop;$('#mix').onclick=()=>{SFX.whoosh();startMix()};if($('#race'))$('#race').onclick=raceMenu;if($('#flu'))$('#flu').onclick=()=>{SFX.whoosh();partThen('sprint',()=>fluMenu())};if($('#care'))$('#care').onclick=care;$('#groom').onclick=()=>{SFX.whoosh();gameRoom()};if($('#btcard'))$('#btcard').onclick=()=>{SFX.whoosh();BT.hub()};
   if($('#hmday'))$('#hmday').onclick=()=>{SFX.whoosh();const d=BT.dailyInfo();if(d&&!d.done)BT.start(d.id,d.band,d.level);else BT.hub()};
@@ -10083,7 +10084,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   let stars=0,newPass=false,wDone=false;
   let testOk=false,prize=null;
   const n1=!!p&&ni>=0&&ni+1<NODES[p].length,was1=n1&&unlocked(p,ni+1); // sample fix: was the next stop open before this round?
-  const hp=(g.helped||0)/2; // R-01b: a right first try with the hint showing (support mode, an easier question, or Help) counts half for the pass and stars
+  const hp=(g.helped||0)/2; // R-01b: a right first try after Help counts half for the pass and stars
   if(g.test){testOk=sc-hp>=9;if(testOk){NODES[p].forEach((n,i)=>{if(n.wi==g.test.wi&&getSt(p,i)<2)setSt(p,i,2)});newPass=true;
     (S.skip=S.skip||{})[worldId(p,g.test.wi)]=1}} // a tested-out world stays finished even if stops are added to it later
   else if(!g.mix){if(g.boss)stars=g.won?(g.asked<=7?3:g.asked<=8?2:1):0;else{P(g.sk).r++;const ss=Math.min(n,sc-hp+(g.forgive||0));stars=ss>=n?3:ss>=starNeed(n,.8)?2:ss>=starNeed(n,.7)?1:0} // P1-08: wrong challenge answers do not cost stars
@@ -10257,7 +10258,7 @@ const petShown = () => !OLD14.noPet();
      same answers give the same questions' stops (tests rely on it).
    Hooks in 50-round.js: makeQ() calls mastQ() first, check() calls mastTry(q, ok, ms, helped) on a first try, renderQ() calls
    mastShow(q) last, finish() adds G.forgive to the score for the star rating.
-   R-01b, answers given with the hint showing (G.hq: support mode, an easier question with its hint, or Help before the first try):
+   R-01b, answers given with the hint showing (G.hq: Help before the first try; not a hint shown on its own, owner 2026-12-15):
    a right one counts 0.5 in the mastery record (mastAdd) and half toward the stop's pass and stars (G.helped; finish() takes
    helped / 2 off the score for the rating and for test out). Coins, stars collected in the round, praise and adaptation are
    unchanged, and the 7-of-10 pass threshold is unchanged. */
@@ -10356,7 +10357,7 @@ function mastQ(){
   return q;
 }
 /* check hook, on the first try at a question (not a retry). ms defaults to the time since mastShow. helped: the hint was showing
-   before this first try (support mode, an easier question, or the Help button); a right answer then counts half (R-01b). */
+   before this first try (the Help button); a right answer then counts half (R-01b). */
 function mastTry(q,ok,ms,helped){
   if(!G||G.nomast)return;
   if(ms==null)ms=Date.now()-(G.qt||Date.now());
@@ -10385,7 +10386,7 @@ function mastShow(q){
   }
   if(mastHint(q)){
     const h=$('#hint'),s=hintHTML(q);
-    if(h&&s){h.innerHTML=s;G.hq=true}
+    if(h&&s)h.innerHTML=s; // not G.hq: owner 2026-12-15
     if(tag=='easy')petSay("Here's a hint!");
   }
 }
@@ -10996,8 +10997,8 @@ function gameRoom(){partsThen(GAME_PARTS,()=>GH.hub())}
 /* ---------- spaced review engine (P5-02) ----------
    Leitner boxes over missed questions. Saved data: S.rev = [{sk, lv, seed, label, box, due, n, bk?}], at most REV.CAP items.
      sk, lv  skill and level of the question (genQ coordinates)
-     seed    genQ seed: genQ(sk, lv, seed) rebuilds the question. Absent on items moved from saves older than v38 (no seed was
-             kept then): the first rebuild looks for a seed with the same label and stores it (null when none was found).
+     seed    genQ seed: genQ(sk, lv, seed) rebuilds the question. When it does not (none kept before v38, a generator changed
+             since), the first rebuild looks for a seed with the same label and keeps it (null: none found; owner 2026-12-15).
      bk      bank questions only: the q.bk spec; bankRebuild(bk) rebuilds the question (bank choice in live play is not by seed)
      label   q.label, at most REV.LABEL characters: identifies the fact, and checks that a rebuilt question is still the same one
      box     0..4. A miss puts the item in box 0 (new or not). A right first try while it is due moves it up one box; a right
@@ -11035,7 +11036,7 @@ const REV={
   CAP:150,          // most items kept
   LABEL:60,         // characters of the label kept
   NMAX:99,          // n stops counting here
-  FIND:120,         // seeds tried when an old item has no seed
+  FIND:1000,        // seeds tried, once, when an item's seed does not give its question (owner decision 2026-12-15; was 120)
   SLOTS_PATH:[3,7], // done counts where a due item of the path is asked (the old "review an older stop" slots)
   SLOTS_OWN:[1,5],  // done counts where a due item of the round's own stop is asked (was a 30% chance at any question)
   day:()=>mastDay(),
@@ -11130,26 +11131,21 @@ function revFact(it,q){
   }
   return REV_WORD.test(l);
 }
-// the exact question again when it is a single fact (revFact), else (or when the generator has changed) a fresh one of the same
+// the exact question again when it is a single fact (revFact), else (or when no seed gives it now) a fresh one of the same
 // skill and level, with another label when one comes within a few tries
 function revQ(it){
   if(!it||!revOk(it))return null;
-  let q=null;
+  let q=null;const es=/^es_/.test(it.sk),lv=es&&it.lv==2&&/ \(listen\)$/.test(it.label)?1:it.lv, // v196: a Pre-K / K "Listen" item is its seed's level 1 question (esRead)
+    same=t=>!!t&&(revLabel(t.label)===it.label||es&&revNoArt(revLabel(t.label))===revNoArt(it.label)); // R-01s: el / la added since
   try{
     if(it.bk)q=bankRebuild(it.bk);
-    else if(Number.isInteger(it.seed))q=genQ(it.sk,it.lv,it.seed);
-    else if(!('seed' in it)&&!SK[it.sk].bank){
-      // an item from a save older than v38: look for a seed that gives the same label, once
-      it.seed=null;
-      for(let s=1;s<=REV.FIND;s++){const t=genQ(it.sk,it.lv,s);if(revLabel(t.label)===it.label){it.seed=s;q=t;break}}
-    }
+    else if(Number.isInteger(it.seed))q=genQ(it.sk,lv,it.seed);
+    // owner decision 2026-12-15: no seed, or its seed gives another question now (an old save, a generator changed since): look once
+    // for a seed that gives the question missed and keep it (null: none), so review asks what was missed
+    if(!same(q)&&!it.bk&&it.seed!==null&&!SK[it.sk].bank){q=null;it.seed=null;for(let s=1;s<=REV.FIND;s++){const t=genQ(it.sk,lv,s);if(same(t)){it.seed=s;q=t;break}}}
   }catch(e){q=null}
-  // R-01s: the first Spanish units gained el / la ("pato (read)" is now "el pato (read)"): a Spanish item rebuilt from its seed whose
-  // label differs only by that article is the same question, and the item takes the new label (so a new miss finds it)
-  if(q&&/^es_/.test(it.sk)&&revLabel(q.label)!==it.label&&revNoArt(revLabel(q.label))===revNoArt(it.label))it.label=revLabel(q.label);
-  // review v196: a Pre-K / K "Listen" question was the level 1 question of its level 2 seed (esRead in genQ); rebuild it the same way
-  if(q&&it.lv==2&&/^es_/.test(it.sk)&&/ \(listen\)$/.test(it.label)&&revLabel(q.label)!==it.label){try{const t=genQ(it.sk,1,it.seed);if(revLabel(t.label)===it.label)q=t}catch(e){}}
-  if(!q||revLabel(q.label)!==it.label||!revFact(it,q)){
+  if(same(q))it.label=revLabel(q.label); // R-01s: the item takes the new label (so a new miss finds it)
+  if(!same(q)||!revFact(it,q)){
     q=null;
     for(let t=0;t<8&&(!q||revLabel(q.label)===it.label);t++)q=genQ(it.sk,it.lv);
   }else{q.rs=1;const c=q.choices;

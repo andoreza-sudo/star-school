@@ -171,7 +171,7 @@ function swE(it) {
       html: swSub(SWW.eTap(k, one)), say: `${full.s} ${SWW.eTap(k, one)}`, hint: {k: 'text', s: SWW.eHint[k]},
       after: SWW.eTells(swPhrase(parts, k), k), label: swLab('detail tap ' + k, lab)};
   }
-  if (r < 0.6) { // the most details
+  if (r < 0.6 && it[0] > 2) { // the most details (owner decision 2026-12-15: not for 2nd grade, where the longest sentence was always the answer)
     const one = swMake(parts, [pick(ks)]).s, q = {kind: 'choice', cls: 'wide', html: swSub(SWW.eMost), say: SWW.eMost,
       choices: shuffle([base, one, full.s]).map(x => ({v: x, l: x})), ans: full.s, hint: {k: 'text', s: SWW.eHintMost}, after: full.s,
       label: swLab('details most', lab)};

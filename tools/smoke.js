@@ -1332,6 +1332,11 @@ async function main() {
         TEACH.off = true;
         const i = NODES.math.findIndex(n => n.sk == 'eo' && n.lv == 1);
         S.maps.math[nid(NODES.math[i])] = 0; // play it as a new stop so the star result is visible
+        // owner decision 2026-12-15: P1-08 setup: PT2-B14 takes Challenge items only from an unlocked harder stop, so the harder stop
+        // (Even/Odd to 99) is opened first, by passing the stop before it, and the round still checks real Challenge items
+        const h = NODES.math.indexOf(harder(NODES.math[i]));
+        if (h > 0 && !unlocked('math', h)) { const b = NODES.math[h - 1]; if (!S.maps.math[nid(b)]) S.maps.math[nid(b)] = 1; }
+        if (h < 0 || !unlocked('math', h)) throw new Error('P1-08: the harder stop ' + h + ' could not be opened');
         start('math', i);
         return i;
       });
@@ -1487,7 +1492,7 @@ async function main() {
 
     // P5-02 spaced review: the tricky fixture (a v53 save whose 21 tricky misses are whole stored questions) is migrated on load
     //     (no question html left, stars and coins kept); home still offers Mixed Practice; a stop round asks due items at
-    //     questions 2 and 4 with the "Remember this one?" tag and a right answer moves them to box 1, due tomorrow; Tricky Mix
+    //     questions 2 and 4, the "Remember this one?" tag on the exact repeats only, and a right answer moves them to box 1, due tomorrow; Tricky Mix
     //     plays 7 rebuilt items and books every one as fixed
     if (seg('P5-02')) {
       const ra = await openApp(browser, { fixture: 'tricky' });
@@ -1505,7 +1510,7 @@ async function main() {
       await rp.evaluate(() => {
         const orig = renderQ;
         window.__rq = [];
-        renderQ = function () { orig(); __rq.push({ rvk: G.q.rvk || '', retry: !!G.retry, tag: (document.querySelector('.rtag') || {}).offsetHeight || 0 }); };
+        renderQ = function () { orig(); __rq.push({ rvk: G.q.rvk || '', retry: !!G.retry, rs: !!G.q.rs, label: G.q.label, tag: (document.querySelector('.rtag') || {}).offsetHeight || 0 }); };
         const i = NODES.math.findIndex(n => n.sk == 'sub' && n.lv == 1);
         start('math', i);
       });
@@ -1513,15 +1518,20 @@ async function main() {
       await playRound(rp, 'P5-02 stop round');
       const r1 = await rp.evaluate(() => {
         const d = REV.day(), asked = __rq.filter(x => x.rvk && !x.retry);
-        return { first: __rq.slice(0, 4).map(x => !!x.rvk), tags: asked.map(x => x.tag),
+        // owner decision 2026-12-15: an exact repeat (q.rs) is the very question missed, its item's label
+        return { first: __rq.slice(0, 4).map(x => !!x.rvk), tags: asked.map(x => x.tag), rs: asked.map(x => x.rs),
+          same: asked.filter(x => x.rs).every(x => { const it = REV.get().find(y => revKey(y) === x.rvk); return !it || revLabel(x.label) === it.label; }),
           moved: asked.map(x => { const it = REV.get().find(y => revKey(y) === x.rvk); return it ? [it.box, it.due - d] : null; }),
           due: dueItems().length, box1: REV.get().filter(x => x.box == 1).length, stars: S.stars >= 85 };
       });
-      if (JSON.stringify(r1.first) !== '[false,true,false,true]' || r1.tags.some(h => h < 20) || r1.moved.some(m => !m || m[0] !== 1 || m[1] !== 1)
+      // owner decision 2026-12-15 (PT2-B11: "Remember this one?" only on the question seen): the tag on the exact repeats (q.rs) only, not on
+      // every review item (a review item that is not a single fact comes back as a fresh question of its stop, R-01b); at least one repeat
+      if (JSON.stringify(r1.first) !== '[false,true,false,true]' || r1.tags.some((h, i) => r1.rs[i] ? h < 20 : h > 0) || !r1.rs.some(Boolean) || !r1.same
+        || r1.moved.some(m => !m || m[0] !== 1 || m[1] !== 1)
         // a normal question that happens to equal a due item also books it (right answer = fixed), so count what actually moved
         || r1.due !== 21 - r1.box1 || r1.box1 < r1.moved.length || !r1.stars)
         fail('review in a stop round: ' + JSON.stringify(r1));
-      else step(`stop round: questions 2 and 4 were due review items with the tag (${r1.moved.length} in all), each now in box 1, due tomorrow`);
+      else step(`stop round: questions 2 and 4 were due review items (${r1.moved.length} in all; ${r1.rs.filter(Boolean).length} the very question missed, with the tag), each now in box 1, due tomorrow`);
       // Tricky Mix from home: 7 rebuilt items, all right on the first try = 7 fixed
       await rp.evaluate(() => home());
       await rp.waitForSelector('#mix');
@@ -2477,13 +2487,11 @@ async function main() {
       }
       const daily = await hp.evaluate(() => { G.dead = true; home(); document.querySelector('#rev').click(); return !!G.daily; });
       if (!daily) fail('P4-08 #rev did not start the daily review');
-      // sound toggle redraws Home with the other icon; the pet still reacts to a tap
+      // owner decision 2026-12-15: no sound button on Home (it muted the whole app with no word); Sound effects is in Grown-ups only.
+      // (was: the sound toggle redraws Home with the other icon); the pet still reacts to a tap
       await hp.evaluate(() => { G.dead = true; home(); });
-      const s0 = await hp.evaluate(() => [S.sound, !!document.querySelector('#snd use[href="#i-sound-on"]')]);
-      await hp.click('#snd');
-      const s1 = await hp.evaluate(() => [S.sound, !!document.querySelector('#snd use[href="#i-sound-on"]')]);
+      if (await hp.evaluate(() => !!document.querySelector('#snd'))) fail('P4-08: Home still has the sound button');
       await hp.evaluate(() => { S.sound = false; S.music = false; save(); home(); });
-      if (s0[0] === s1[0] || s0[1] !== s0[0] || s1[1] !== s1[0]) fail('P4-08 sound button: ' + JSON.stringify([s0, s1]));
       // the jump class lasts 550 ms of app time, so record the anim() call instead of racing the timer
       await hp.evaluate(() => { const o = anim; window.__hmAnim = []; anim = (e, c) => { __hmAnim.push(c); o(e, c); }; });
       await hp.click('#pet');
