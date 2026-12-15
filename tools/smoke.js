@@ -19710,6 +19710,72 @@ async function main() {
       else step('PT2-B: on a phone a long hint keeps the question in view, the balance keypad shows, the Game Room keeps its line (' + notes.join('; ') + ')');
     }
 
+    if (seg('R4-B')) {
+      // R4-B (owner decision 2026-12-16), round-3 play-test fixes on a phone (Pixel 5: 393x727): 5, today's game time full (the map's
+      // lesson stop has no "+5 min", a round's and a lesson's end say "Game time is full for today.", said to a non-reader); 4b, the
+      // Decimal Desert test-out asks one question per stop and its hundred grid is big enough to count; 7, Mixed Practice only from
+      // stops the child opened (no Discover never opened, at most 3 Spanish)
+      const bad = [], notes = [], FULL = 'Game time is full for today.';
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 727 });
+      try {
+        const pg = ph.page, full = () => pg.evaluate(() => { ptCfg().max = 30; const p = pt(); p.used = 123; p.bank = 3042; save(); });
+        // 5: the map's lesson stop
+        await pg.evaluate(() => { setGrade(1); S.voice = false; }); await full();
+        await pg.evaluate(() => pathMap('math'));
+        await pg.waitForSelector('.lsn:not(.lock)', { timeout: 15000 });
+        const mp = await pg.evaluate(() => ({ tk: document.querySelectorAll('.lsn-tk').length, lab: [...document.querySelectorAll('.lsn')].map(b => b.getAttribute('aria-label')).filter(l => /game time/.test(l)) }));
+        if (mp.tk || mp.lab.length) bad.push('map at the cap: ' + JSON.stringify(mp)); else notes.push('map: no "+5 min"');
+        // 5: a round's end at the cap, a K child (a non-reader hears the line)
+        await pg.evaluate(async () => { setGrade(0); S.voice = true; window.__said = []; window.say = t => { window.__said.push(String(t)); };
+          start('math', curNode('math')); await new Promise(r => setTimeout(r, 300)); G.score = G.n; G.done = G.n; G.best = G.n; finish();
+          await new Promise(r => setTimeout(r, 200)); const c = document.querySelector('#chest'); if (c) c.click(); });
+        await pg.waitForFunction(t => document.querySelector('#fin') && document.querySelector('#fin').innerText.includes(t) && window.__said.includes(t), FULL, { timeout: 15000 }).catch(() => {});
+        const re = await pg.evaluate(t => ({ shown: document.querySelector('#fin').innerText.includes(t), min: /of game time!/.test(document.querySelector('#fin').innerText), said: window.__said.includes(t) }), FULL);
+        if (!re.shown || re.min || !re.said) bad.push('round end at the cap: ' + JSON.stringify(re)); else notes.push('round end shows and says it');
+        // 5: a lesson not passed at the cap: the line, no "Pass Show to earn"
+        const le = await pg.evaluate(async () => { setGrade(1); S.voice = false; await partLoad('teach'); await partLoad('teach12'); await partLoad('teachrd');
+          S.les = null; LS.start(nid(NODES.math[curNode('math')]), { learn: 1 }); await new Promise(r => setTimeout(r, 500)); LS.end(); await new Promise(r => setTimeout(r, 300));
+          const e = document.querySelector('#lsend'); return e ? e.innerText : ''; });
+        if (!le.includes(FULL) || /Pass Show/.test(le)) bad.push('lesson end at the cap: ' + le.replace(/\s+/g, ' ').slice(0, 160)); else notes.push('lesson end shows it');
+        // 4b: the Decimal Desert test-out: one question per stop, k - 1 to pass
+        await pg.evaluate(() => { setGrade(4); S.voice = false; window.say = () => {}; pathMap('math'); });
+        await pg.evaluate(() => testOut('math', PATHS.math.worlds.findIndex(w => w.n == 'Decimal Desert')));
+        await pg.waitForSelector('#tgo', { timeout: 10000 });
+        const card = await pg.evaluate(() => document.querySelector('.rw-card').innerText.replace(/\s+/g, ' '));
+        await pg.click('#tgo');
+        await pg.waitForFunction(() => typeof G != 'undefined' && G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+        const to = await pg.evaluate(() => { const wi = G.test.wi, ns = NODES.math.filter(n => n.wi == wi && n.sk != 'boss').map(n => n.sk + n.lv), asked = new Set(G.pool.concat(G.q ? [G.q] : []).map(q => q.sk + q.lv));
+          return { n: G.n, k: G.test.k, stops: ns.length, miss: ns.filter(x => !asked.has(x)) }; });
+        if (to.n !== to.stops || to.k !== to.stops || to.miss.length || !card.includes(`${to.stops} questions`) || !card.includes(`Get ${to.stops - 1} right`)) bad.push('Decimal Desert test-out: ' + JSON.stringify(to) + ' ' + card);
+        else notes.push(`Decimal Desert test-out: ${to.n} questions, every stop`);
+        // 4b: its hundred grid on the phone
+        const gw = await pg.evaluate(async () => { await new Promise(r => setTimeout(r, 1500)); // the test-out's first question has settled
+          // the hundred-grid item of dec 1 (35-gen-math-upper.js), as it makes it
+          const q = { kind: 'num', pad: 'dec', eq: 'value', sk: 'dec', lv: 1, ans: '0.47', label: 'dec1 grid 47 of 100', say: 'The whole grid is 1. What decimal is shaded?',
+            html: `${VIZ.areaGrid(10, 10, { n: 47 })}<div class="sub">The whole grid is 1. What decimal is shaded?</div><div class="eq">${SLOT}</div>` };
+          G.q = q; renderQ(); await new Promise(r => setTimeout(r, 400)); const v = document.querySelector('#prompt .viz-area'), qa = document.querySelector('.qarea');
+          return { w: v.getBoundingClientRect().width, over: qa.scrollHeight - qa.clientHeight }; });
+        if (gw.w < 135 || gw.over > 2) bad.push('hundred grid on a phone: ' + JSON.stringify(gw)); else notes.push(`hundred grid ${Math.round(gw.w)} px`);
+        // and Hundred Grids' own grid (mgGrid, part mgap: 63 px in the 4th grader's test-out)
+        const mg = await pg.evaluate(async () => { await partLoad('mgap');
+          G.q = { kind: 'num', pad: 'dec', eq: 'value', sk: 'dec', lv: 1, ans: '0.47', label: 'hgrid name 47', say: 'The whole grid is 1. What decimal is shaded?',
+            html: `${mgGrid(47)}<div class="sub">The whole grid is 1. What decimal is shaded?</div><div class="eq">${SLOT}</div>` };
+          renderQ(); await new Promise(r => setTimeout(r, 400)); const v = document.querySelector('#prompt .viz-area'), qa = document.querySelector('.qarea');
+          return { w: v.getBoundingClientRect().width, over: qa.scrollHeight - qa.clientHeight }; });
+        if (mg.w < 135 || mg.over > 2) bad.push('Hundred Grids grid on a phone: ' + JSON.stringify(mg)); else notes.push(`Hundred Grids grid ${Math.round(mg.w)} px`);
+        // 7: Mixed Practice of a 1st grader who played Spanish (midway) and never opened Discover (G.pool: the 9 after the first, 10 times)
+        const mx = await pg.evaluate(() => { setGrade(1); G = null; const out = { disc: 0, es: 0, n: 0 };
+          for (let k = 0; k < 10; k++) { startMix(); for (const q of G.pool) { const s = mastStop(q.sk, q.lv); out.n++; if (s && s.p == 'disc') out.disc++; if (s && s.p == 'es') out.es++; } }
+          home(); return out; });
+        if (mx.disc || mx.es > 30 || mx.n < 90) bad.push('Mixed Practice: ' + JSON.stringify(mx)); else notes.push(`Mixed Practice: ${mx.es} Spanish of ${mx.n}, no Discover`);
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R4-B round-3 fixes 5, 4b, 7 (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R4-B: ' + notes.join('; '));
+    }
+
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');
   } catch (e) {

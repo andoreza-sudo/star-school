@@ -18,35 +18,19 @@ function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>st
   if(rd){G.pool=rd;G.n=rd.length}
   if(p=='es')spkProbe(); // S-SPK: is there a microphone (asked once per session)
   next()}
-// Tricky Mix / Mixed Practice: up to 7 due review items, then reached stops (no boss). R-01b: 50% recent (the last MIX_RECENT on each
-// path), 30% weak (3+ tries under 80%, or 1 star), 20% older; an empty group gives its share to recent.
-const MIX_W={recent:.5,weak:.3,old:.2},MIX_RECENT=10;
-// play-test 1 (a 5th grader got 1 + 1): stops of the child's grade and the one below, or from the world they started in (mixAt; review items too)
-const mixAt=(p,n)=>{const w=PATHS[p].worlds;return PATHS[p].byLevel||w[n.wi].g>=Math.min(gradeOf()-1,w[startWorld(p)].g)};
-const revAt=it=>{let f=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){if(mixAt(p,n))return 1;f=1}return!f};
-function mixGroups(){const out={recent:[],weak:[],old:[]};
-  for(const p in NODES){const c=curNode(p),ps=[];
-    NODES[p].forEach((n,i)=>{if(n.sk!='boss'&&SK[n.sk]&&i<=c&&unlocked(p,i)&&mixAt(p,n))ps.push([n,i])});
-    ps.forEach(([n,i],j)=>{if(j>=ps.length-MIX_RECENT)return out.recent.push(n);const r=mastRec(nid(n));out[r&&r.n>=3&&r.p<.8||getSt(p,i)==1?'weak':'old'].push(n)})}
-  if(!out.recent.length)out.recent.push(NODES.math[curNode('math')]);
-  return out}
-function mixPick(gr){const x=rnd(),k=x<MIX_W.recent?'recent':x<MIX_W.recent+MIX_W.weak?'weak':'old';return pick(gr[k].length?gr[k]:gr.recent)}
-function mixQs(){const qs=allMiss().filter(revAt).slice(0,7).map(revQ).filter(Boolean),gr=mixGroups(); // P5-02: rebuilt from review items
-  qs.push(...spcMix()); // SPACED-9: then up to 2 stops' check-ins that are due, within the day's cap (59-review.js)
-  while(qs.length<10){const n=mixPick(gr),q=qNew(n.sk,n.lv,qs);qs.push(q)}
-  return qs}
+// Tricky Mix / Mixed Practice: mixQs and its stops (mixGroups, mixAt, revAt) are in 50c-mixto.js (part comp, which startMix and
+// startReview wait for; R4-B moved them off the start-up path)
 function startMix(){if(compWait(startMix))return;G=newG({mix:true,pool:runCap(shuffle(mixQs())),sk:'mix'});next()} // MIX-8 (b): the same 10, never three of one kind in a row where they allow it
 const back=()=>G&&G.path?pathMap(G.path):home();
-function worldPool(p,wi,k){const ns=NODES[p].filter(n=>n.wi==wi&&n.sk!='boss'),a=[];while(a.length<k){const n=pick(ns);a.push(qNew(n.sk,n.lv,a))}return a}
+// R4-B (round-3 fix 4b): the world's stops in a shuffled order, each once before any comes again, so k questions ask k different stops
+// (a test-out asks every stop it skips: toAsk in 50c-mixto.js); was a random stop per question
+function worldPool(p,wi,k){const ns=shuffle(NODES[p].filter(n=>n.wi==wi&&n.sk!='boss')),a=[];while(a.length<k){const n=ns[a.length%ns.length];a.push(qNew(n.sk,n.lv,a))}return a}
 function bossIntro(p,i){const n=NODES[p][i],[e,name]=n.boss;
   view(RW.bossIn(p,name,e,n.prize)); // P4-11 (18-reward-art.js)
   SFX.rattle();setTimeout(SFX.rattle,500);if(S.voice)say(`Oh no! ${name} appears! Answer questions to zap ${name}!`);
   $('#nope').onclick=()=>pathMap(p);$('#fight').onclick=()=>{SFX.whoosh();G=newG({path:p,node:i,sk:'boss',boss:{e:RW.boss(name,'idle')||e,name},hp:7,pool:worldPool(p,n.wi,10)});next()}}
-function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;const w=PATHS[p].worlds[wi],o=document.createElement('div');o.className='ovl rw-ovl';
-  o.innerHTML=`<div class="rw-card" role="dialog" aria-modal="true"><div class="rw-disc">${ico('bolt',52)}</div><h2>Test out of ${esc(w.n)}?</h2>
-   <p>10 questions from this whole world. Get <b>9 right</b> and you skip all of its stops!</p><div class="rw-acts">${UI.btn("Let's do it!",{kind:'primary',size:'lg',wide:true,icon:'bolt',id:'tgo'})}${UI.btn('Not now',{kind:'ghost',wide:true,id:'tno'})}</div></div>`;
-  document.body.appendChild(o);o.querySelector('#tno').onclick=()=>o.remove();
-  o.querySelector('#tgo').onclick=()=>{o.remove();SFX.whoosh();const bi=NODES[p].findIndex(n=>n.sk=='boss'&&n.wi==wi);G=newG({path:p,node:bi,sk:'test',test:{wi},pool:worldPool(p,wi,10)});next()}}
+// a world's test-out: the card that asks first and the round are toAsk (50c-mixto.js, part comp, which compWait loads)
+function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;toAsk(p,wi)}
 /* MIX-8 (BEST-APP roadmap 8, "Break up practice"; docs/drafts/MIX8.md). No new words: every line shown or said is one the round had.
    (b) the run cap is a reordering. pickQ already redraws the stop's own questions so a third of one kind in a row is rare (KINDS2);
      a review question (q.review: a due item at a review slot, or the older stop at question 4 or 8) is never redrawn, so when it
@@ -268,10 +252,10 @@ const starNeed=(n,f)=>Math.min(Math.max(1,n-1),Math.ceil(n*f-1e-9));
 function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // CHECK-IN: its own end card (51b-checkin.js)
   const g=G,sc=g.score,n=g.n,best=g.best,before=S.stars,d=day(),p=g.path,ni=g.node,nd=p?NODES[p][ni]:null;
   let stars=0,newPass=false,wDone=false;
-  let testOk=false,prize=null;
+  let testOk=false,prize=null;const tk=g.test?(g.test.k||10)-1:9; // R4-B: a test-out asks k questions (toAsk, 50c-mixto.js) and passes at k - 1 right
   const n1=!!p&&ni>=0&&ni+1<NODES[p].length,was1=n1&&unlocked(p,ni+1); // sample fix: was the next stop open before this round?
   const hp=(g.helped||0)/2; // R-01b: a right first try after Help counts half for the pass and stars
-  if(g.test){testOk=sc-hp>=9;if(testOk){NODES[p].forEach((n,i)=>{if(n.wi==g.test.wi&&getSt(p,i)<2)setSt(p,i,2)});newPass=true;
+  if(g.test){testOk=sc-hp>=tk;if(testOk){NODES[p].forEach((n,i)=>{if(n.wi==g.test.wi&&getSt(p,i)<2)setSt(p,i,2)});newPass=true;
     (S.skip=S.skip||{})[worldId(p,g.test.wi)]=1}} // a tested-out world stays finished even if stops are added to it later
   else if(!g.mix){if(g.boss)stars=g.won?(g.asked<=7?3:g.asked<=8?2:1):0;else{P(g.sk).r++;const ss=Math.min(n,sc-hp+(g.forgive||0));stars=ss>=n?3:ss>=starNeed(n,.8)?2:ss>=starNeed(n,.7)?1:0} // P1-08: wrong challenge answers do not cost stars
     const prev=getSt(p,ni);g.prevSt=prev;setSt(p,ni,Math.max(prev,stars));newPass=!prev&&stars>0;
@@ -299,7 +283,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   setTimeout(SFX.rattle,300);let rn=1;const rt=setInterval(()=>{if(!$('#chest')||rn>=4)return clearInterval(rt);rn++;SFX.rattle()},1200);
   let opened=false;
   $('#chest').onclick=()=>{if(opened)return;opened=true;clearInterval(rt);SFX.open();reveal()};
-  function reveal(){const f=$('#fin');
+  function reveal(){const f=$('#fin'),gf=ptFull()&&PT_FULL; // R4-B (round-3 fix 5): what is earned now cannot be played today
     const nextI=!g.mix&&ni+1<NODES[p].length&&unlocked(p,ni+1)?ni+1:-1;
     const low=!g.mix&&!g.test&&stars==0;
     // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took
@@ -307,8 +291,8 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     const line=sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
     // a low score is met kindly, with the next step right under the score (it was the last message line before)
-    const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=9); // R-01b: say why when the hints are what kept it from passing
-    const tip=g.test&&!testOk?(half?'So close! Answers with the hint showing count half. Get 9 right on your own to test out.':'So close! Get 9 right to test out. Or play the stops one by one.'):!g.mix&&!g.test&&!g.boss&&stars==0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
+    const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=tk); // R-01b: say why when the hints are what kept it from passing
+    const tip=g.test&&!testOk?(half?`So close! Answers with the hint showing count half. Get ${tk} right on your own to test out.`:`So close! Get ${tk} right to test out. Or play the stops one by one.`):!g.mix&&!g.test&&!g.boss&&stars==0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
     f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
     RW.burst(f.querySelector('.rw-chest-o'),sc>=7?28:14);
     const live=()=>f.isConnected;let t=0;
@@ -321,13 +305,13 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
       if($('#nxt'))$('#nxt').onclick=()=>{SFX.whoosh();open(p,nextI)};
       if($('#again'))$('#again').onclick=()=>{SFX.whoosh();g.mix?(g.daily?startReview():startMix()):g.test?testOut(p,g.test.wi):open(p,ni)};$('#ehome').onclick=()=>{SFX.whoosh();home()};
       if(grew)setTimeout(()=>growShow(before),300);else if(!playClip('done')&&S.voice)say((sc==1?'You got 1 star!':`You got ${sc} stars!`)+(unl?' You unlocked the next stop!':''))
-      if(tip&&!grew)nrSay(tip,'#fin',0)},t); // AUDIO-12: a non-reader also hears why the next stop did not open (the tip under the score)
+      const t0=tip;{const tip=[t0,gf].filter(Boolean).join(' ');if(tip&&!grew)nrSay(tip,'#fin',0)}},t); // R4-B: and that game time is full for today // AUDIO-12: a non-reader also hears why the next stop did not open (the tip under the score)
     t+=300;
     // what the child earned (game time with its reasons, coins), then one card per message: [where, html, sound, burst]
     const why=`<ul class="rw-pl">${PT.lines.map(([v,l])=>`<li${v<0?' class="neg"':''}>${ico(v<0?'replay':RW.ptIcon(l),18)}<span>${v<0?'−':'+'}${fmtM(Math.abs(v))} ${esc(l)}</span></li>`).join('')}</ul>`+
       (PT.mast&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>New stops earn way more game time!</span></div>`:PT.rep>=1?`<div class="rw-ph">${ico('hint',20)}<span>Try a different stop to earn more!</span></div>`:'');
     const msgs=[['earn',RW.row('ticket','ticket',`+${fmtM(ptSec)} of game time!${ptSec<PT.sec?'':why}`),'coin'],['earn',RW.row('coin','coin',(np?OLD14.F(OLDW.coins,{n:coins}):`+${coins} coins for the pet shop!`).replace(/^\+1 coins/,'+1 coin'))/* owner decision 2026-12-10: "+1 coin" for one coin */,null]];
-    if(PT.sec&&!ptSec)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);
+    if(PT.sec&&!ptSec)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: the line in place of a "+N min" the child cannot play today
     if(best>=3)M('flame',`Best streak: ${best} in a row!`,null);
     if(unl&&nextI>=0)M('map',`Next stop unlocked: ${esc(NODES[p][nextI].t)}!`,'fanfare','win');
     const ck=!g.mix&&!g.boss&&!g.test&&typeof CHK!='undefined'&&CHK.ready(p,ni);if(ck)M('medal',CHK.offerHTML(),'chime','win'); // CHECK-IN: the stop is ready for one
