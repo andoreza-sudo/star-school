@@ -10983,7 +10983,11 @@ run('logic UI P3-07',()=>{
       if(!(p.k>=3*(lv-1)&&p.k<=3*lv-1))bad(w+': bank entry '+p.k+' is not one of level '+lv+"'s three");
       seenK[band].add(p.k);
       const e=PUZ.logic[band][p.k],h=head(e),n=h.names.length;
-      if(p.n!==n||p.K!==h.cats.length||J(p.sol)!==J(h.sol)||J(p.items)!==J(h.items)||J(p.cats)!==J(h.cats))bad(w+': the puzzle is not bank entry '+p.k);
+      // owner decision 2026-12-15: answer-giveaway fixes (GIVE-13): band B shows each category's pictures in a seeded order, so the bank
+      // entry is compared through that order (inv[c][bank index] = shown index); the same pictures, the solution and clues moved with them
+      const inv=h.items.map((it,c)=>band==='B'&&p.items[c]?it.map(x=>p.items[c].indexOf(x)):it.map((x,i)=>i));
+      const nw=(c,i)=>c?inv[c-1][i]:i,mq=q=>q[0]==='or'?[q[0],q[1],nw(q[1],q[2]),q[3],nw(q[3],q[4]),nw(q[3],q[5])]:[q[0],q[1],nw(q[1],q[2]),q[3],nw(q[3],q[4])];
+      if(p.n!==n||p.K!==h.cats.length||J(p.sol)!==J(h.sol.map((x,c)=>x.map(i=>inv[c][i])))||J(p.items.map(x=>[...x].sort()))!==J(h.items.map(x=>[...x].sort()))||J(p.cats)!==J(h.cats))bad(w+': the puzzle is not bank entry '+p.k);
       if(p.O!==(band==='D'?2:0))bad(w+': ordered category '+p.O);
       // names: from the generator's list, different first letters, band B at most 4 letters
       if(p.names.length!==n||new Set(p.names.map(x=>x[0])).size!==n||!p.names.every(x=>NAMES_GEN.includes(x))||(band==='B'&&p.names.some(x=>x.length>4)))bad(w+': names '+p.names);
@@ -10991,7 +10995,7 @@ run('logic UI P3-07',()=>{
       const map=Object.fromEntries(h.names.map((x,i)=>[x,p.names[i]]));
       e.slice(1).forEach((q,qi)=>{
         const mine=q[q.length-1].replace(/[A-Za-z]+/g,t=>map[t]||t),got=p.cl[qi];
-        if(J(got.slice(0,-1))!==J(q.slice(0,-1)))bad(w+': clue '+(qi+1)+' structure changed');
+        if(J(got.slice(0,-1))!==J(mq(q)))bad(w+': clue '+(qi+1)+' structure changed');
         if(got[got.length-1]!==mine)bad(w+': clue '+(qi+1)+' "'+got[got.length-1]+'" should be "'+mine+'"');
         const kids=[];if(q[1]===0)kids.push(q[2]);if(q[0]!=='or'&&q[3]===0)kids.push(q[4]);if(q[0]==='or'&&q[3]===0)kids.push(q[4],q[5]);
         for(const k of kids)if(!new RegExp('\\b'+p.names[k]+'\\b').test(got[got.length-1]))bad(w+': clue '+(qi+1)+' does not name '+p.names[k]);
