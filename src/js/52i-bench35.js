@@ -160,9 +160,10 @@ function lsStepsItem(st, D, nums) {
   if (st.chkN && !cands.length) return null; // fix179: an extra Check me turn needs a slip these numbers allow
   const petOk = LS.petRight(st) || !cands.length;
   let mis = null;
-  if (!petOk) {
-    const pref = codes.map(c => cands.filter(m => lsFixCode(D, m) == c)).find(a => a.length) || cands;
-    mis = pref[Math.floor(st.r() * pref.length)];
+  if (!petOk) { // GIVE-04: any code these numbers allow (the first one was always picked, so the slip sat on one step), then any step of it
+    const by = codes.map(c => cands.filter(m => lsFixCode(D, m) == c)).filter(a => a.length), pref = by.length ? by[Math.floor(st.r() * by.length)] : cands;
+    const at = [...new Set(pref.map(m => m[0]))], i = at[Math.floor(st.r() * at.length)], ms = pref.filter(m => m[0] == i);
+    mis = ms[Math.floor(st.r() * ms.length)];
   }
   const lines = mis ? f.build({i: mis[0], k: mis[1]}) : ok, pv = lsLast(lines), sl = D.fix.sl(nums);
   const q = lsQ(L.sk, L.lv, 2, {pk: false, kind: 'tap', ans: String(mis ? mis[0] : 0), label: `${L.sk}${L.lv} fix ${f.lab}`, sl, vsay: D.fix.vsay,
