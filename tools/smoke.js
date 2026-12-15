@@ -10979,7 +10979,8 @@ async function main() {
       await dp.waitForTimeout(900);
       let it = await showItem('sci_life', 'what covers a bird');
       await dp.waitForTimeout(700);
-      if (it.kind !== 'mark' || !(await said()).some(t => /covers a bird\. A bird has soft feathers\.$/.test(t))) bad.push('K-2 mark: the sentence is not read: ' + JSON.stringify([it, await said()]));
+      // owner decision 2026-12-15: giveaway wording (GIVE-W C): the approved sentence is "A bird has soft feathers to keep it warm."
+      if (it.kind !== 'mark' || !(await said()).some(t => /covers a bird\. A bird has soft feathers to keep it warm\.$/.test(t))) bad.push('K-2 mark: the sentence is not read: ' + JSON.stringify([it, await said()]));
       await dp.click('.mkt[data-i="0"]');
       if ((await said()).pop() !== 'A' || await locked() || !(await dp.evaluate(() => document.querySelector('.mkt[data-i="0"]').getAttribute('aria-pressed') === 'true'))) bad.push('K-2 mark: a tapped word is not said, or the tap answered: ' + JSON.stringify(await said()));
       await dp.click('.mkt[data-i="0"]');
@@ -18773,9 +18774,13 @@ async function main() {
             const hp = await pg.evaluate(() => __pl.join(' | '));
             if (!hp.includes(q.w + '@') || !hp.endsWith(q.s + '@audio/esvow/')) bad.push(at + sk + ': the hint and its Hear it played: ' + hp);
             await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 }).catch(() => {});
+            await pg.evaluate(() => { window.__esq = G.q; });
             await kit.touch(`.ch[data-i="${await idx(true)}"]`);
             if (!(await rightNow(q, false))) bad.push(at + sk + ': hear the word: the right letter after a miss was not taken: ' + q.label);
             await vwait(pg, 2400);
+            // PLAY-1 (owner decision 2026-12-15: play-test round 1): the round goes on once the line after a right answer has been said
+            // (sayThen, cap 9 s), no longer at a fixed 2.6 s: wait for that next question, so it does not replace the one shown below
+            await pg.waitForFunction(() => G && G.q !== window.__esq && !G.lock, null, { timeout: 15000 }).catch(() => {});
             q = await show('b');
             await pg.waitForSelector('.choices.esv-ch .ch');
             await looks(sk + ' see the letter');

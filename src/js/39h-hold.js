@@ -29,8 +29,8 @@ if (typeof document != 'undefined' && document.addEventListener && !HOLD.on) {
   }, true);
 }
 // play-test 1: a key typed while a hint card has scrolled the question away brings the answer box back into view (a 5th grader typed
-// into the hidden answer, thinking the hint's boxes were for it)
+// into the hidden answer, thinking the hint's boxes were for it). Not Check (.go): the hint it opens scrolls into view (hintIn)
 if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('click', e => {
-  const s = e.target.closest && e.target.closest('.qpad .key') && document.querySelector('#slot');
+  const s = e.target.closest && e.target.closest('.qpad .key:not(.go)') && document.querySelector('#slot');
   if (s) s.scrollIntoView({block: 'nearest'});
 });
