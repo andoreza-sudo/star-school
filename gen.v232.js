@@ -1685,7 +1685,8 @@ const CT = {
     }).join('');
     return `<svg class="pks pkbig" viewBox="0 0 40 40" role="img" aria-label="shape"><polygon class="pkf pkdim" points="${P.map(p => p.join(',')).join(' ')}"/>${ls}</svg>`;
   },
-  // a row of n unit cubes with an object lying above it (meas 2); o.nums writes 1..n in the cubes (the hint)
+  // a row of n unit cubes with an object lying above it (meas 2); o.nums writes 1 in the first cube (the hint; owner decision 2026-12-15:
+  // giveaway wording: was 1..n in every cube, so the last number was the answer)
   cubes(n, obj, o = {}) {
     const s = 24, P = 8, w = n * s, H = 76;
     let b = '';
@@ -1696,7 +1697,7 @@ const CT = {
     b += `<path class="vgd" d="M${P} 36V44M${P + w} 36V44"/>`;
     for (let i = 0; i < n; i++) {
       b += `<rect class="vwg" x="${P + i * s}" y="44" width="${s}" height="${s}" rx="3"/>`;
-      if (o.nums) b += `<text class="vcn" x="${P + i * s + s / 2}" y="62">${i + 1}</text>`;
+      if (o.nums && !i) b += `<text class="vcn" x="${P + i * s + s / 2}" y="62">${i + 1}</text>`;
     }
     return CT.root('cub', w + 2 * P, H, b, 'unit cubes');
   },
@@ -1787,13 +1788,13 @@ function genAdd6() {
   return mathQ(n, '-', u, n - u, 'c', false, T(`The tens stay the same. Take away from the ones: ${a} - ${u}.`));
 }
 
+const CT_MEAS = 'Touch the first cube and say 1. Touch each cube under it and keep counting.'; // owner decision 2026-12-15: giveaway wording
 // meas 2: an object above a row of unit cubes, 1 to 12 cubes long. Level 1 is reserved for P2-02 (K) and asks the same until it ships.
 function genMeas2(lv) {
   const n = R(1, 12), obj = n >= 2 && coin() ? 'pencil' : 'strip', name = obj == 'pencil' ? 'pencil' : 'paper strip';
   return {kind: 'num', html: `${CT.cubes(n, obj)}<div class="sub">How many cubes long is the ${name}?</div>${SLOT}`,
     say: `How many cubes long is the ${name}?`, ans: String(n), label: `meas ${name} ${n} cubes`,
-    hint: {k: 'html', html: `<div class="pkhint">${CT.cubes(n, obj, {nums: true})}<div class="sub">Count the cubes under it, one by one.</div></div>`,
-      w: 'Count the cubes under it, one by one.'}};
+    hint: {k: 'html', html: `<div class="pkhint">${CT.cubes(n, obj, {nums: true})}<div class="sub">${CT_MEAS}</div></div>`, w: CT_MEAS}};
 }
 
 // data 1: picture graph, 3 categories, values 1-8 (all different), one symbol = 1; five question forms
@@ -2155,30 +2156,31 @@ const FRUIT=['🍎','🍓','🍪','⭐','🐟','🌸','🍩','🐞'];
 function genMult(lv){const g=R(2,lv==1?4:5),n=lv==1?pick([2,5,10]):R(2,5),e=pick(FRUIT);
   return{kind:'num',html:`<div class="groups">${Array.from({length:g},()=>`<span class="grp" style="--c:${n>5?5:n}">${`<i style="font-style:normal">${e}</i>`.repeat(n)}</span>`).join('')}</div><div class="eq" style="font-size:.7em">${g} groups of ${n} = ${SLOT}</div>`,
     say:`${g} groups of ${n}. How many in all?`,ans:String(g*n),hint:{k:'text',s:`Count by ${n}s: ${[1,2].map(i=>i*n).join(', ')}, ...`},label:`${g} × ${n}`}}
+// owner decision 2026-12-15: giveaway wording (a wrong choice uses story words too; cat, van and bus kept as they were)
 const STORIES=[[
- ['Sam has a red ball. He kicks it to Pam.','Who did Sam kick the ball to?','Pam',['Mom','Dad']],
+ ['Sam has a red ball. He kicks it to Pam.','Who did Sam kick the ball to?','Pam',['Sam','Mom']],
  ['The cat sat on the mat. The cat is fat and black.','What color is the cat?','black',['red','white']],
- ['I have a big dog. My dog likes to run and jump.','What does the dog like to do?','run and jump',['eat and sleep','swim and dig']],
+ ['I have a big dog. My dog likes to run and jump.','What does the dog like to do?','run and jump',['sit and jump','eat and run']],
  ['Ben got a pet fish. He named it Bob.','What is the fish named?','Bob',['Ben','Max']],
- ['Mom made a cake. It was for my birthday.','Why did Mom make a cake?','for a birthday',['for the dog','for school']],
- ['We went to the park. I went down the big slide.','Where did they go?','the park',['the store','the zoo']],
- ['The sun is hot. Let us play in the pool!','Where will they play?','in the pool',['in the snow','in the house']],
- ['A frog sat on a log. It jumped into the pond.','Where did the frog jump?','into the pond',['into a tree','onto a bus']],
+ ['Mom made a cake. It was for my birthday.','Why did Mom make a cake?','for a birthday',['for the dog','for Mom and Dad']],
+ ['We went to the park. I went down the big slide.','Where did they go?','the park',['the big store','the zoo']],
+ ['The sun is hot. Let us play in the pool!','Where will they play?','in the pool',['in the hot sand','in the snow']],
+ ['A frog sat on a log. It jumped into the pond.','Where did the frog jump?','into the pond',['on a log','into the sand']],
  ['Liz has three red pens and one blue pen.','How many red pens does Liz have?','three',['one','four']],
  ['It is raining. I need my boots and a hat.','What is the weather like?','rainy',['sunny','snowy']],
  ['The duck is in the van. The van goes fast!','What is in the van?','a duck',['a pig','a cat']],
- ['Tim fed the hen. The hen gave him an egg.','What did the hen give Tim?','an egg',['a nut','a bug']]],[
- ['Mia wanted to bake cookies. She got flour, sugar, and eggs. When the cookies were done, she gave one to her little brother.','Who got a cookie from Mia?','her little brother',['her mom','her teacher']],
- ['The class went on a trip to the farm. They saw cows, pigs, and a horse. Jake liked the pigs best because they were muddy.','Why did Jake like the pigs?','they were muddy',['they were big','they ran fast']],
- ['Ana planted a seed in a pot. She gave it water every day. After two weeks, a little green sprout came up.','What did Ana do every day?','gave it water',['sang to it','dug it up']],
- ['It was snowing outside. Leo put on his coat, hat, and mittens. Then he built a big snowman with a carrot nose.','What was the snowman\'s nose?','a carrot',['a stick','a rock']],
- ['Grandpa took Emma fishing at the lake. They sat in the boat for a long time. At last, Emma caught a fish!','Where did they go fishing?','at the lake',['at the sea','in a pool']],
- ['Max lost his blue sock. He looked under the bed and in the closet. He found it in the dog\'s bed!','Where was the sock?','in the dog\'s bed',['under the bed','in the closet']],
+ ['Tim fed the hen. The hen gave him an egg.','What did the hen give Tim?','an egg',['the hen','a nut']]],[
+ ['Mia wanted to bake cookies. She got flour, sugar, and eggs. When the cookies were done, she gave one to her little brother.','Who got a cookie from Mia?','her little brother',['her brother\'s friend','her mom and dad']],
+ ['The class went on a trip to the farm. They saw cows, pigs, and a horse. Jake liked the pigs best because they were muddy.','Why did Jake like the pigs?','they were muddy',['they were clean','they saw cows']],
+ ['Ana planted a seed in a pot. She gave it water every day. After two weeks, a little green sprout came up.','What did Ana do every day?','gave it water',['planted a seed','sang to it']],
+ ['It was snowing outside. Leo put on his coat, hat, and mittens. Then he built a big snowman with a carrot nose.','What was the snowman\'s nose?','a carrot',['his mittens','a stick']],
+ ['Grandpa took Emma fishing at the lake. They sat in the boat for a long time. At last, Emma caught a fish!','Where did they go fishing?','at the lake',['at the sea','at Grandpa\'s house']],
+ ['Max lost his blue sock. He looked under the bed and in the closet. He found it in the dog\'s bed!','Where was the sock?','in the dog\'s bed',['in the dog\'s bowl','under the bed']],
  ['The bus was late. The kids waited and waited. When it came, they were glad to get out of the cold.','How did the kids feel when the bus came?','glad',['sad','angry']],
- ['Owls sleep in the day and hunt at night. They have big eyes to help them see in the dark.','When do owls hunt?','at night',['in the morning','at lunch']],
- ['Sara and her dad made a bird house. They painted it yellow. The next day, two birds moved in.','What color was the bird house?','yellow',['red','blue']],
- ['Kim had a loose tooth. She wiggled it all day. At dinner, it fell out when she bit an apple!','When did the tooth fall out?','at dinner',['at school','in bed']],
- ['Bees fly from flower to flower. They take nectar back to the hive. They use it to make honey.','What do bees make?','honey',['milk','juice']],
+ ['Owls sleep in the day and hunt at night. They have big eyes to help them see in the dark.','When do owls hunt?','at night',['in the day','in the morning']],
+ ['Sara and her dad made a bird house out of brown wood. They painted it yellow. The next day, two birds moved in.','What color was the bird house?','yellow',['brown','purple']],
+ ['Kim had a loose tooth. She wiggled it all day. At dinner, it fell out when she bit an apple!','When did the tooth fall out?','at dinner',['all day','at school']],
+ ['Bees fly from flower to flower. They take nectar back to the hive. They use it to make honey.','What do bees make?','honey',['nectar','milk']],
  ['Noah had five crayons. He gave two to his friend. Then he drew a picture with the rest.','How many crayons did Noah keep?','three',['five','two']]]];
 function genComp(lv){const [t,qq,a,d]=pick(STORIES[Math.min(lv,2)-1]);
   return{kind:'choice',cls:'wide',html:`<p class="story">${words(t)}</p><p class="story" style="color:#1d4ed8">${words(qq)}</p>`,say:t+' '+qq,auto:true,ans:a,
@@ -2433,7 +2435,7 @@ function genArr(lv) {
   if (coin()) { // swapped fact: r rows of c dots, r × c = c × ?
     return {kind: 'num', html: `${VIZ.array(r, c)}<div class="eq" style="font-size:.7em">${r} × ${c} = ${c} × ${SLOT}</div>`,
       say: `${r} times ${c} equals ${c} times what?`, ans: String(r), label: `${r} × ${c} = ${c} × ?`,
-      hint: {k: 'text', s: `Turn the array on its side. ${c} rows of ${r}. How many dots in each row now?`}};
+      hint: {k: 'text', s: `Turn the array on its side. Now there are ${c} rows. How many dots are in each row?`}}; // owner decision 2026-12-15: giveaway wording
   }
   const sent = [`${r} × ${c} = ${r * c}`, `${r} + ${c} = ${r + c}`, `${r + 1} × ${c} = ${(r + 1) * c}`, `${r} × ${r} = ${r * r}`];
   const seen = new Set(), ch = [];
@@ -2674,6 +2676,7 @@ const ffOthers = (cand, ans, n) => {
 // round 1: nearest 10 (2- and 3-digit); round 2: nearest 100 (3- and 4-digit). The hint is a number line between the two neighbours.
 // R-01m: the rule names exactly halfway (135 rounds up to 140), so following the hint always gives the answer
 const FF_HALF = 'Halfway or more? Round up. Less than halfway? Round down.';
+const ffRndH = (n, lv) => `Which two numbers that end in ${lv == 1 ? '0' : '00'} is ${n} between? Find the number halfway between them. ${FF_HALF}`;
 function ffRound(lv) {
   const p = lv == 1 ? 10 : 100;
   let n;
@@ -2682,9 +2685,8 @@ function ffRound(lv) {
   const lo = Math.floor(n / p) * p, hi = lo + p, ans = Math.floor((n + p / 2) / p) * p;
   return {kind: 'num', html: `<div class="sub">Round ${ffComma(n)} to the nearest ${p}.</div><div class="eq">${SLOT}</div>`,
     say: `Round ${n} to the nearest ${p}.`, ans: String(ans), label: `round ${n} to ${p}`,
-    hint: {k: 'html', html: `${VIZ.numLine({min: lo, max: hi, step: p / 10, labels: [lo, hi], marks: [n]})}`
-      + `<div>${ffComma(n)} is between ${ffComma(lo)} and ${ffComma(hi)}. Halfway is ${ffComma(lo + p / 2)}. ${FF_HALF}</div>`,
-      w: `${n} is between ${lo} and ${hi}. Halfway is ${lo + p / 2}. ${FF_HALF}`}};
+    // owner decision 2026-12-15: giveaway wording: the hint names neither answer (the line keeps the mark for n, no end labels)
+    hint: {k: 'html', html: `${VIZ.numLine({min: lo, max: hi, step: p / 10, labels: [], marks: [n]})}<div>${ffRndH(ffComma(n), lv)}</div>`, w: ffRndH(n, lv)}};
 }
 
 // sub 6: 3-digit - 3-digit, regrouping in one or two places, no zeros in the top number (vertical)
