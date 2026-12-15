@@ -30572,6 +30572,7 @@ run('PT1: play-test round 1 content (lessons: one problem per Together picture, 
   if(o.keep!==1||o.res!==true)p.push('the slip is not saved and resumed: '+JSON.stringify([o.keep,o.res]));
   if(!/perfect: sc >= n && !st\.slip/.test(fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8')))p.push('LS.record: a lesson with a wrong answer still counts as a perfect round');
   if(o.place.join()!=='tenths,hundredths,thousandths')p.push('hint place names of decimals: '+o.place);
+  {const ice=(fs.readFileSync(path.join(SRC,'js/39z-prekart.js'),'utf8').match(/\n  A\.ice = [\s\S]*?;\n/)||[''])[0];if((ice.match(/C\('w'/g)||[]).length<3||!/E\('c1', 32, 57/.test(ice))p.push('the ice cube is drawn like a box (no air bubbles, no puddle): Unscramble ICE was read as BOX')}
   if(!o.day||o.day.join()!=='1740,300'||!/fmtT\(LS\.ptDay\(rec\.bank0\)\)/.test(fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8')))p.push('a lesson\'s end shows the whole bank (53:12) by a 30-minute day, not the time to play today as Home does: '+o.day);
   if(!/\.hfr>i\.dm\{background:none\}/.test(fs.readFileSync(path.join(SRC,'css/39-steps.css'),'utf8')))p.push('a step hint\'s number to come (.hfr>i.dm) is drawn as a box that looks like the answer box (a 5th grader typed for it)');
   return{problems:p,note:'fop3 12 seeds, ratio1 20, int1 40'};
