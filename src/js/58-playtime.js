@@ -19,7 +19,7 @@ function ptGate(){const c=ptCfg(),p=pt(),need=c.need*60,open=p.open===today();
   let done=need;if(!met){try{const e=ACT.entry(today());done=e?e.sec:0}catch(e){done=0}if(done>=need)p.met={day:today(),min:c.need}}
   return{need,done:Math.min(done,need),more:Math.max(0,need-done),open,locked:done<need&&!open}}
 function ptLeft(){const p=pt(),c=ptCfg();if(c.pause||ptGate().locked)return 0;const cap=c.max?c.max*60-p.used:1e9;return Math.max(0,Math.min(p.bank,cap))}
-function ptEarn(sec){pt().bank+=sec;save()}
+function ptEarn(s){const p=pt(),c=ptCfg(),b=p.bank;p.bank+=s;save();return c.max?Math.max(0,Math.min(s,c.max*60-p.used-b)):s}
 /* LEARN-FIX-1: a story read to the end (the questions answered, 52x-story7.js) pays STORY_PAY seconds of game time and a sticker once
    per story a day (S.day.st7: the ids paid today) and puts a bookmark on its shelf card (S.st7bm {id: 1}, kept). The stories themselves never
    write the save; they call this. Returns the award ({s, isNew}) or null (already paid today). */

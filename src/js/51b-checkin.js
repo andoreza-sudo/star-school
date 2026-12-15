@@ -122,7 +122,7 @@ const CHK = {
       const mi = MIS.done({ k: 'round', p, mix: false, test: false, boss: false, daily: false, perfect: sc >= n, n: d.r });
       mis = MIS.pay(mi);
       gt = ptCalc(g, sc, n, 0, getSt(p, i), false, false, nd, { mission: mi.bonus }).sec;
-      ptEarn(gt);
+      gt = ptEarn(gt);
     } catch (e) { logErr('check-in round: ' + e.message); } // the badge card never fails over the day's bookkeeping
     save();
     const nx = ok ? CHK.nextStop(p, i) : -1;

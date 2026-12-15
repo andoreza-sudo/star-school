@@ -31023,6 +31023,29 @@ run('PT2-REMEMBER: "Remember this one?" only on a question the child has seen',(
   return{problems:p};
 });
 
+run('PT2-CAP: past the daily game-time limit no end card claims time the child cannot play today (round-2 B12)',()=>{
+  // ptEarn banks all of it (the bank carries to tomorrow) and returns what today's playable time grows by
+  const r=giveRun(function(){const p=pt(),o=[];ptCfg().max=30;p.used=0;p.bank=1500;o.push(ptEarn(300));o.push(ptEarn(300),p.bank);
+    p.bank=1650;o.push(ptEarn(300));p.used=1800;p.bank=0;o.push(ptEarn(60),p.bank);ptCfg().max=0;o.push(ptEarn(90));return o});
+  const bad=[],src=f=>fs.readFileSync(path.join(SRC,'js',f),'utf8');
+  if(JSON.stringify(r)!=='[300,0,2100,150,0,60,90]')bad.push('ptEarn should return the playable gain (full, 0 at the limit but banked, part, 0 once 30 min are played, all with no limit): '+JSON.stringify(r));
+  if(!/ptSec=ptEarn\(PT\.sec\)/.test(src('50-round.js'))||!/if\(PT\.sec&&!ptSec\)msgs\.shift\(\)/.test(src('50-round.js'))||!/\$\{ptSec<PT\.sec\?'':why\}/.test(src('50-round.js')))bad.push('round end');
+  const ls=src('52-lesson.js');if(!/PT\.seen = PT\.sec && ptEarn\(PT\.sec\)/.test(ls)||!/\(PT\.seen < PT\.sec \? \[\] : PT\.lines\)/.test(ls)||/fmtT\(PT\.sec\)/.test(ls)||/PT\.sec \? T2\.paid/.test(ls))bad.push('lesson end');
+  if(!/gt = ptEarn\(gt\)/.test(src('51b-checkin.js')))bad.push('check-in');
+  if(!/r\.seen < r\.earned \? ''/.test(src('57-fluency.js')))bad.push('sprint');
+  if(!/const pv=ps&&ptEarn\(ps\)/.test(src('54-race.js'))||!/\$\{pv<ps\?'':/.test(src('54-race.js')))bad.push('race');
+  if(!/sec = ptEarn\(sec\)/.test(src('74-teasers.js'))||!/pt: sec < PT\.sec \? null : PT/.test(src('74-teasers.js')))bad.push('puzzle');
+  return{problems:bad};
+});
+
+run('PT2-TESTOUT: a test-out or Show item is never one just asked in the lesson (round-2 B13, Exponents "(3 + 5)² − 5" twice)',()=>{
+  const r=giveRun(function(){const bad=[];setGrade(6);
+    for(const id of ['ooo2','alg1','alg2','tenf2'])for(let s=1;s<=400;s++){S.know={};S.les=null;const st=LS.make(id,{seed:s,day:100,know:1}),seen=[];
+      for(let n=0;n<4&&!st.done;n++){const it=LS.cur(st);if(!it||!it.one)break;const b=LSB[st.b];if(it.q.label&&seen.includes(it.q.label))bad.push(id+' seed '+s+' '+b+' asks again: '+it.q.label);seen.push(it.q.label);LS.answer(st,it.q.ans);LS.next(st)}}
+    return [...new Set(bad)].slice(0,8)});
+  return{problems:r};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

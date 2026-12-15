@@ -101,11 +101,11 @@ function fluPlay(set, mode) {
     actFlu(sec); // P5-05
     const rec = r.rec && (!timed || right > 0); // no fireworks for a first 60 s run of zero
     const earned = FLU.earn(S.flu, set, today(), rec, right, mode);
-    if (earned) ptEarn(earned);
+    const seen = earned && ptEarn(earned); // PT2 (B12): less than earned once the daily limit is reached (the rest stays in the bank)
     const mis = MIS.pay(MIS.done({k: 'sprint'})); // P5-08
     save();
     rec ? (SFX.fanfare(), confetti(40)) : SFX.chime();
-    fluEnd({set, mode, key, timed, sec, right, rec, earned, mis});
+    fluEnd({set, mode, key, timed, sec, right, rec, earned, seen, mis});
   };
 
   // Clock counts only while the page is visible. It starts after a short "ready" beat.
@@ -148,7 +148,7 @@ function fluEnd(r) {
   const title = r.timed ? `${r.right} in 60 seconds!` : `20 facts in ${r.sec} s!`;
   const sp = fluSpark(FLU.week(e, lower), lower);
   const o = GFX.endCard({ rec: r.rec, title, best: `Your best: ${lower ? bestNow + ' s' : bestNow}`, extra: (sp ? `<div class="gx-week">${sp}</div>` : '') + (r.mis || ''),
-    earn: r.earned ? `${ico('ticket', 28)}<span>+${r.earned / 60} min of game time</span>` : '<span>Free practice, no game time</span>',
+    earn: r.seen < r.earned ? '' : r.earned ? `${ico('ticket', 28)}<span>+${r.earned / 60} min of game time</span>` : '<span>Free practice, no game time</span>',
     btns: NAV.end3({again: 'frepeat', home: 'fhome'}) }); // NAV-01
   document.body.appendChild(o);
   if (S.voice) say(r.rec ? 'New record!' : 'Good job!');
