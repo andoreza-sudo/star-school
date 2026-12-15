@@ -1,4 +1,4 @@
-/* Whistlestop teach12 v232. BUILT by tools/build.py from 52e-words.js, 52f-bench.js, 52g-drafted.js, d-teach-audio.js: never edit by hand.
+/* Whistlestop teach12 v232. BUILT by tools/build.py from 52e-words.js, 52f-bench.js, 52f-wording.js, 52g-drafted.js, d-teach-audio.js: never edit by hand.
    index.html v232 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v232.js. */
 /* ---------- TEACH-2b: the words of the drafted lessons the owner has reviewed (part teach12) ----------
    BUILT by tools/build.py from docs/drafts/<stop>.md ("status: reviewed ...") for the scripts that name them (lsDraft, 52g-drafted.js):
@@ -165,6 +165,24 @@ Object.assign(LSGOAL, {
   eqgrp: (q, v) => (Array.isArray(v) ? v[0] >= 2 && v[1] >= 2 : +v >= 4),
   moved: (q, v) => String(Array.isArray(v) ? K2MM[q.model].val(q, v) : v) !== String(K2MM[q.model].val(q, K2MM[q.model].s0(q))),
 });
+/* ---------- owner decision 2026-12-15: round-2 wording (play-test rounds 1 and 2) ----------
+   The lines the owner approved on 2026-12-15, word for word (WORDING-voice.md 1 and 2, WORDING-content.md draft 1). They are in teach12,
+   the part every lesson loads right after teach (lsParts, 42b-lstop.js), because teach is at its 150 KB line. Until this part is in,
+   each hook falls back to the line it had before (52-lesson.js).
+     again   Show's one retry (LS.rtItem): the missed item asked again opens with it, in place of "show me" (showMe)
+     hintGo  a lesson retry with no picture, older tones only (LS.answer): a pointer to the hint on the screen, said only when the item
+             has a hint (shown with the retry); the little one has none: it always says its help line, as before
+     notYet  the end card of a lesson not passed (LS.end), its title and first line, in place of "Great learning today!", while its
+             next stop is still shut (LS.record's next); with the next stop open (a stop passed before) it stays "Great learning today!"
+   The little one's "again" and "notYet" are recorded in the teacher voice (node tools/en-audio.js --teach, owner approval 2026-12-15);
+   the older ages' new sentences are the tablet's voice (NO_REC in tools/en-audio.js); a sentence they share with the little one's
+   lines ("Let's try that part again.", "Try again.") plays its recording, as every recorded sentence does (REC-ALL). */
+Object.assign(LS_TONE.little, {again: "Let's try that part again. Show me!", hintGo: ''});
+Object.assign(LS_TONE.kid, {again: "Let's try that part again. You've got this.", hintGo: 'Look at the hint. Try again.'});
+Object.assign(LS_TONE.teen, {again: 'One more go at that part.', hintGo: 'Read the hint, then try again.'});
+Object.assign(LS_TONE2.little, {notYet: "Good try! Let's learn it once more to open the next stop."});
+Object.assign(LS_TONE2.kid, {notYet: 'Good try. One more run opens the next stop.'});
+Object.assign(LS_TONE2.teen, {notYet: 'Close. Run it once more to unlock the next stop.'});
 /* ---------- TEACH-2b: the grade 1 and 2 math lessons whose words were drafted (part teach12, after teach; TEACH-PLAN-2 batch 2) ----------
    A drafted lesson is two halves. The CODE is here: the stop, the questions at each stage (build, picture, symbols) with every number
    chosen by code, the open task of Explore, the picture of Name it, the misconception codes the pet may show, and a warm-up on the
@@ -603,7 +621,7 @@ if (typeof mglReg == 'function') mglReg(); // MGL: the math gap lessons (part mg
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1635 lines. */
+   one speaker. Keys are esKey(text). 1640 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -985,6 +1003,8 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Go back to ten first.":"75005ca94707",
 "Going back to feet, divide.":"1fc91fa52495",
 "Good catch.":"da25991b1d62",
+"Good try!":"39c4d7319e8e",
+"Good try! Let's learn it once more to open the next stop.":"aab8ffcd1164",
 "Great learning today!":"9091e8bd5fd0",
 "Guess which ones will grow bigger.":"ca6f5b7b7e14",
 "Guess which ones will melt in the hot sun.":"ac2d35ad52d7",
@@ -1115,6 +1135,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Let's count up by the small unit size.":"550f29d49016",
 "Let's fill the missing spot in this row.":"6a5d3b68af02",
 "Let's go on an adventure!":"8db0567a9ed4",
+"Let's learn it once more to open the next stop.":"290359c3529a",
 "Let's learn it together!":"8a649386b85e",
 "Let's learn together and fill our notebook!":"ad8277b1c44d",
 "Let's learn together.":"83b5f76ddc12",
@@ -1124,6 +1145,8 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Let's put little letters under their big partners.":"0200316fc3ae",
 "Let's sort the pictures by the first sound of each word.":"f1171f682e79",
 "Let's sort the pictures.":"313f557ec80d",
+"Let's try that part again.":"6ea6e61aeca6",
+"Let's try that part again. Show me!":"fffb0a9b4d80",
 "Light for its size floats.":"7fc3082de1af",
 "Light or heavy for its size?":"ef76da692f8d",
 "Line up the places.":"aafb0fe626a3",
