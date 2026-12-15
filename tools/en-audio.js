@@ -91,7 +91,11 @@ const TEACH_GROUPS = [
 // sentences the speech to text check rejected in every take (6 recordings each, 2026-11-24): the voice says "lengths" as "links" and
 // "Rate story" as "Great story", so they stay the tablet's voice
 // REC-12 (2026-11-26): "Mmm!" (the pet eating, AUDIO12.md Tier 1 line 48) was heard as nothing in all 6 takes, so it stays the tablet's voice
-const NO_REC = new Set(['Add their lengths.', 'Add the lengths.', 'Rate story: build the table.', 'Mmm!']);
+// owner decision 2026-12-15: round-2 wording (src/js/52f-wording.js): the owner approved recording only the little one's two new lines
+// (again, notYet); the older ages' new sentences stay the tablet's voice
+const NO_REC = new Set(['Add their lengths.', 'Add the lengths.', 'Rate story: build the table.', 'Mmm!',
+  "You've got this.", 'One more go at that part.', 'Look at the hint.', 'Read the hint, then try again.', 'Good try.', 'One more run opens the next stop.', 'Close.',
+  'Run it once more to unlock the next stop.']);
 /* REC-12 (owner approval 2026-11-26, docs/drafts/AUDIO12.md section 3): the lines a child who cannot read yet hears most, in the pet's
    teacher voice. Exactly the 89 lines of "Tier 1" and the 2 lines of "New wording" (said only to a non-reader, 12-speech.js nrSay), no
    more: Tier 2 waits for budget. All are the little pet's (speed 0.95): they are said to Pre-K to 1st grade.

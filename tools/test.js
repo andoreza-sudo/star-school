@@ -30913,6 +30913,45 @@ run('R2-A: play-test round 2 regression fixes: a counting frame judged once quie
   return{problems:p,note:d?'quiet before a build is judged: '+d.soon+' ms (2 of 13: '+(d.early?'judged':'not judged')+' at 5 s); dec3 Together '+o.sub+' subtractions, '+o.add+' additions; Show '+o.show+' sums':''};
 });
 
+// ---- owner decision 2026-12-15: round-2 wording (src/js/52f-wording.js, part teach12): Show's retry line, the end card of a lesson not
+// passed, the older tones' line for a retry with no picture, word for word as approved; the little one's two lines recorded, the older
+// ages' the tablet's voice; dec3's subtraction Together line
+run('R3-A: round-2 wording (owner decision 2026-12-15): Show retry line, not-yet end card, no-picture retry line, dec3 subtraction',()=>{
+  const p=[],R=teachApp(),EA=require('./en-audio.js'),E=require('./es-audio.js'),vm=require('vm');
+  const WANT={again:{little:"Let's try that part again. Show me!",kid:"Let's try that part again. You've got this.",teen:'One more go at that part.'},
+    notYet:{little:"Good try! Let's learn it once more to open the next stop.",kid:'Good try. One more run opens the next stop.',teen:'Close. Run it once more to unlock the next stop.'},
+    hintGo:{little:'',kid:'Look at the hint. Try again.',teen:'Read the hint, then try again.'}};
+  const o=JSON.parse(R(`(()=>{const o={tone:{},rt:{},help:{}},G={little:1,kid:3,teen:5};
+    for(const a in G){o.tone[a]={again:LS_TONE[a].again,notYet:LS_TONE2[a].notYet,hintGo:LS_TONE[a].hintGo};S.grade=G[a];
+      const st=LS.make('add4',{seed:9,day:100,learn:1});o.rt[a]=LS.rtItem(st).lines;
+      const help=(hint,html)=>{const st=LS.make('arr2',{seed:3});st.b=LSB.indexOf('tog');st.items=[{m:'ask',help:1,q:{kind:'num',ans:'5',html,hint,sl:{}}}];st.i=0;return LS.answer(st,'4').lines};
+      o.help[a]={hint:help({k:'text',s:'Count the tens.'},'<p>7 + 8</p>'),none:help(null,'<p>7 + 8</p>'),pic:help({k:'text',s:'Count the tens.'},'<svg></svg>')}}
+    S.grade=0;return JSON.stringify(o)})()`));
+  for(const k in WANT)for(const a in WANT[k])if(o.tone[a][k]!==WANT[k][a])p.push(a+'.'+k+' is "'+o.tone[a][k]+'", the owner approved "'+WANT[k][a]+'"');
+  for(const a in WANT.again)if(JSON.stringify(o.rt[a])!==JSON.stringify([WANT.again[a]]))p.push(a+': Show\'s retry item opens with '+JSON.stringify(o.rt[a]));
+  const help={little:'Look! Let me help.',kid:'Here is a picture to help.',teen:'Picture it first.'};
+  for(const a in help){const h=o.help[a];
+    if(JSON.stringify(h.pic)!==JSON.stringify([help[a]]))p.push(a+': a retry with a picture says '+JSON.stringify(h.pic));
+    // the little one keeps its help line with or without a picture (no new line for it)
+    const want=a=='little'?[help[a]]:[WANT.hintGo[a]];
+    if(JSON.stringify(h.hint)!==JSON.stringify(want))p.push(a+': a retry with a hint and no picture says '+JSON.stringify(h.hint)+', want '+JSON.stringify(want));
+    if(a!='little'&&h.none.length)p.push(a+': a retry with no hint points to one: '+JSON.stringify(h.none))}
+  // the end card: notYet only for a lesson not passed while its next stop is still shut; a pass and a re-run of a passed stop keep their lines
+  const ls=fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8');
+  if(!ls.includes(`const line = rec.pass ? (st.to ? 'You already knew it!' : 'You learned it!') : rec.next < 0 && T2n.notYet || 'Great learning today!'`))p.push('LS.end does not title a lesson not passed with notYet');
+  if(!ls.includes('lines: [lsTone().again || lsTone().showMe]'))p.push('LS.rtItem does not open with T.again');
+  // recordings: the little one's two lines (and their sentences) are in the teacher voice; the older ages' new sentences are not
+  const ctx=E.loadApp(),M=vm.runInContext('EN_TEACH.lines',ctx);
+  for(const t of [WANT.again.little,"Let's try that part again.",WANT.notYet.little,'Good try!',"Let's learn it once more to open the next stop."])if(!M[E.esKey(t)])p.push('not recorded: '+t);
+  for(const t of ["You've got this.",'One more go at that part.','Good try.','One more run opens the next stop.','Close.','Run it once more to unlock the next stop.','Look at the hint.','Read the hint, then try again.'])
+    if(M[E.esKey(t)])p.push('recorded without the owner\'s approval (older ages): '+t);
+  // dec3: a subtraction's Together line, word for word
+  const d=JSON.parse(R(`(()=>{S.grade=5;const o=[];for(let s=1;s<40;s++){const st=LS.make('dec3',{seed:s,day:100,learn:1});LS.beat(st,LSB.indexOf('tog'));const it=LS.cur(st);if(/−/.test(it.q.html))o.push(it.lines.join(' '))}S.grade=0;return JSON.stringify(o)})()`));
+  if(!d.length)p.push('dec3: no subtraction in Together');
+  for(const t of d)if(!/(^|\. )Take these away\. Line up the points first\.$/.test(t)){p.push('dec3 subtraction Together line: '+t);break}
+  return{problems:p,note:'dec3: '+d.length+' subtractions'};
+});
+
 // ---- play-test round 2 (B6): Snack Stand. Testers: customers left 1-6 s after their order was said (the heart drained while it was
 // said), "Almost!" was followed half a second later by "Oh no! I waited too long.", and a food tapped between customers landed on the
 // next customer's plate.

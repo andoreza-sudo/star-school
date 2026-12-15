@@ -1107,8 +1107,9 @@ function ls3DOp(id, t, g, mul, idea, home) {
     if (mul) bug = {dpt: [k2Clean(c * 10), k2Clean(c / 10)], slip: [k2Clean(c + y)]};
     else { const W = Number.isInteger(x) ? x : y, P = k2Dp(Number.isInteger(x) ? y : x), wn = W / Math.pow(10, P), X = Number.isInteger(x) ? wn : x, Y = Number.isInteger(x) ? y : wn; bug = {point: [k2Clean(op == '+' ? X + Y : X - Y)].filter(v => v >= 0), slip: [k2Clean(c + 1), k2Clean(c - 1)]}; }
     const hint = {k: 'text', s: mul ? 'Multiply without the points. Then count the digits after both points.' : 'Line up the points. A whole number has its point at the end.'};
-    // R2-A (play-test round 2: 13 − 1.68 was introduced "We add these."): a subtraction's Together line says the approved "Take these away."
-    // (recorded; sub4's) in its place (q.tw, 52-lesson.js togItem). Show's two lines are mixing amounts ("How much in all?"): Show asks sums
+    // owner decision 2026-12-15: round-2 wording: a subtraction's Together line is "Take these away. Line up the points first." (play-test
+    // round 2: 13 − 1.68 was introduced "We add these."; "Take these away." is sub4's, recorded) via q.tw (52-lesson.js togItem). Show's
+    // two lines are mixing amounts ("How much in all?"): Show asks sums
     const o = op == '−' ? {sl, bug, hint, tw: ['We add these.', 'Take these away.']} : {sl, bug, hint};
     if (st == 0) {
       if (mul) { const X = +String(x).replace('.', ''), Y = +String(y).replace('.', ''); return lsDq(D, 0, Object.assign(o, {kind: 'num', ans: X * Y, bug: {}, html: lsEq(`${x} × ${y}`) + lsCap('First, multiply without the points:') + lsEq(`${X} × ${Y} = ${SLOT}`),

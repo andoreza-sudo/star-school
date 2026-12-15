@@ -1,7 +1,7 @@
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1635 lines. */
+   one speaker. Keys are esKey(text). 1640 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -383,6 +383,8 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Go back to ten first.":"75005ca94707",
 "Going back to feet, divide.":"1fc91fa52495",
 "Good catch.":"da25991b1d62",
+"Good try!":"39c4d7319e8e",
+"Good try! Let's learn it once more to open the next stop.":"aab8ffcd1164",
 "Great learning today!":"9091e8bd5fd0",
 "Guess which ones will grow bigger.":"ca6f5b7b7e14",
 "Guess which ones will melt in the hot sun.":"ac2d35ad52d7",
@@ -513,6 +515,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Let's count up by the small unit size.":"550f29d49016",
 "Let's fill the missing spot in this row.":"6a5d3b68af02",
 "Let's go on an adventure!":"8db0567a9ed4",
+"Let's learn it once more to open the next stop.":"290359c3529a",
 "Let's learn it together!":"8a649386b85e",
 "Let's learn together and fill our notebook!":"ad8277b1c44d",
 "Let's learn together.":"83b5f76ddc12",
@@ -522,6 +525,8 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Let's put little letters under their big partners.":"0200316fc3ae",
 "Let's sort the pictures by the first sound of each word.":"f1171f682e79",
 "Let's sort the pictures.":"313f557ec80d",
+"Let's try that part again.":"6ea6e61aeca6",
+"Let's try that part again. Show me!":"fffb0a9b4d80",
 "Light for its size floats.":"7fc3082de1af",
 "Light or heavy for its size?":"ef76da692f8d",
 "Line up the places.":"aafb0fe626a3",

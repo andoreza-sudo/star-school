@@ -283,7 +283,7 @@ const LS = {
       it.tries = 1;
       // PLAY-1 (owner decision 2026-12-15: play-test round 1): the first miss in Show (Pre-K: Your turn) is not the lesson's end: the answer
       // with its picture, then one fresh item (it.rt; once a lesson, st.sr), whose answer (st.rt) stands for the miss in the pass (LS.passed).
-      // st.post stays the first tries: the measure. T.again: a line waiting for the owner (WORDING-voice.md); until then the "show me" line
+      // st.post stays the first tries: the measure. T.again: owner decision 2026-12-15: round-2 wording (52f-wording.js; else showMe)
       if (it.rt) { st.rt = ok; return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [T.tryMore]).concat(lk)}; }
       (B == 'pre' ? st.pre : st.post).push(ok);
       if (B == 'show' && !ok && !st.sr) { st.sr = 1; st.items.splice(st.i + 1, 0, LS.rtItem(st)); }
@@ -294,8 +294,9 @@ const LS = {
     if (ok) return {ok, act: 'next', lines: (it.tries ? [T.fixed] : yay()).concat(lk), mood: 'happy'};
     it.tries = (it.tries || 0) + 1;
     if (it.tog) st.drop = true;
-    // play-test 1: the older tones' help line names a picture ("Picture it first."): not said when no picture shows
-    if (it.tries <= it.help) return {ok, act: 'retry', lines: T === LS_TONE.little || it.mdl || /<svg/.test(it.q.html + (it.q.hint && it.q.hint.html || '')) ? [T.help] : []};
+    // play-test 1: the older tones' help line names a picture ("Picture it first."): not said when no picture shows. owner decision
+    // 2026-12-15: round-2 wording: then T.hintGo points to the hint, when the item has one
+    if (it.tries <= it.help) return {ok, act: 'retry', lines: T === LS_TONE.little || it.mdl || /<svg/.test(it.q.html + (it.q.hint && it.q.hint.html || '')) ? [T.help] : it.q.hint && T.hintGo ? [T.hintGo] : []};
     return {ok, act: 'reveal', lines: (it.win ? [T.win] : [T.tryMore]).concat(lk)};
   },
   // PLAY-1: Show's retry item, and the pass: both Show items right on the first try, or one of them missed and its retry right
@@ -675,7 +676,7 @@ const LS = {
     const st = LS.st, rec = LS.record(st), T = lsTone(), T2n = lsTone2(), L = st.L, p = L.p || 'math'; // TEACH-4: a reading lesson goes back to the reading map
     LS.st = null;
     LS.t0 = 0;
-    const line = rec.pass ? (st.to ? 'You already knew it!' : 'You learned it!') : T2n.notYet || 'Great learning today!', T2 = T2n, PT = rec.PT; // PLAY-1: notYet, a line for a lesson not passed, waits for the owner (WORDING-voice.md)
+    const line = rec.pass ? (st.to ? 'You already knew it!' : 'You learned it!') : rec.next < 0 && T2n.notYet || 'Great learning today!', T2 = T2n, PT = rec.PT; // owner decision 2026-12-15: round-2 wording: notYet, not passed (52f-wording.js), while the next stop is shut
     // LS-STOP: the game time: each paid line as "+5:00 game time", or why there is none; a ticket that lands in the bank chip
     const why = LS.why(st.id, PT.pay);
     // PT2 (B12): past the daily limit no "+5:00" the child cannot play today: the lines only when all of it counts, the ticket shows what does
