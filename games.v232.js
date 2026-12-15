@@ -199,6 +199,9 @@ const GH = {
 
   /* ---- the hub: a fairground scene with the game-time ticket, a drawn card per game, how to earn more ---- */
   hub() {
+    // PT2 (B16): the first visit opens the hub from "Getting the games ready..." (partsThen), after the tap's task: what the tap said
+    // (the Games tab's name) plays on, as it does on a later visit, when the hub opens inside the tap (view() keeps a line said in its task)
+    if ($('#partwait') && !ESA.now) { ESA.now = 1; Promise.resolve().then(() => { ESA.now = 0; }); }
     const left = ptLeft(), on = left > 0;
     GH.cur = null;
     const card = g => {

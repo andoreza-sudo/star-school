@@ -19,7 +19,7 @@
      PLACE.*      pure state machine: takes the world list, a seed and the number right per testlet; no S, no DOM, no Math.random.
                   The same seed and answers always give the same questions and the same result (tests rely on it).
      place*()     a thin screen on the question kinds (KIND render/bind): no stars, no buzz, no hints, one try per question,
-                  a neutral "Got it!" and progress dots. Nothing is saved until the last testlet is answered; quitting
+                  a neutral pop and progress dots (no "Got it!" since play-test round 2). Nothing is saved until the last testlet is answered; quitting
                   (the X, or leaving the screen) changes nothing.
    Saved (only by placeApply, at the end): S.place[path] = {world, date, asked, right, g} (world id, today(), questions asked,
    right answers, the grade it was taken at) and S.skip[worldId] = 1 for the worlds below the result. It only ever adds: no star,
@@ -69,13 +69,18 @@ const PLACE={
     return s;
   },
   // Work out the result: s.at = the world to start at, s.skip = worlds to mark skipped, s.all = every world passed.
+  // Play-test round 2 (a 4th grader missed 2 of 8 in the highest world passed, at 6 of 8, then the quiz ended and that world was
+  // skipped): the highest world passed with 2 or more questions missed (a pass on its second testlet) is not skipped; the map starts
+  // there (s.edge = 1).
   finish(s){
     s.done=true;
     const ws=Object.keys(s.rec).map(Number),hi=Math.max(-1,...ws.filter(w=>s.rec[w].v=='pass'));
-    s.all=hi>=s.n-1;
-    s.at=hi>=0?Math.min(hi+1,s.n-1):Math.min(...ws);
+    const edge=hi>=0&&s.rec[hi].r<=PLACE.TL*s.rec[hi].t-2;
+    s.all=hi>=s.n-1&&!edge;
+    s.at=hi<0?Math.min(...ws):edge?hi:Math.min(hi+1,s.n-1);
+    s.edge=edge?1:0;
     s.skip=[];
-    for(let i=0;i<=hi;i++)s.skip.push(i);
+    for(let i=0;i<(edge?hi:hi+1);i++)s.skip.push(i);
     return s;
   },
   // Run a whole quiz with an answer function ans(world index, item) -> true/false. Used by the tests.
@@ -144,16 +149,23 @@ function placeQ(){if(NAV.held&&PL){PL.pend=true;return} // NAV-01: the next ques
   $$('.w').forEach(s=>s.onclick=()=>{say(s.dataset.w);SFX.pop(1)});
   K.bind(q,PL,placeSubmit);esQFix(q);
   fit();if(document.fonts)document.fonts.ready.then(fit);
-  if(q.auto==='must'||(q.auto&&S.voice)||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>{if(PL===me&&me.q===q)say(q.say,null,q.lang=='es'?'es':null)},400);
+  // play-test round 2 (questions silent unless "Hear it"): read out as a Practice question is (placeSaid, the rule of newQ in 50-round.js)
+  if(placeSaid(q))setTimeout(()=>{if(PL===me&&me.q===q&&!me.lock)say(q.say,null,q.lang=='es'?'es':null)},400);
 }
-// One try per question. Right or not, the child hears the same neutral "Got it!"; nothing is saved here.
+// Is a question read out at once? The same rule as a Practice question (newQ, 50-round.js): a "must", a Pre-K picture, grades 1 to 3
+// with "Read questions out loud" on, or a band whose questions are all read
+function placeSaid(q,gr=gradeOf()){
+  return q.auto==='must'||!!q.pk||!!((q.auto||q.say&&gr>0&&gr<4)&&S.voice)||!!(q.say&&gradeCfg().auto==='all');
+}
+// One try per question. Right or not, the same neutral pop and the next dot; nothing is saved here. Play-test round 2: no "Got it!",
+// "Thanks!" or "Okay!" any more (a child read them as "right" after a wrong answer); the dot and the pop say the answer is in.
 function placeSubmit(v,el){
   if(!PL||PL.lock)return;
   const me=PL,q=PL.q,K=KIND[q.kind];
   PL.lock=true;
   if(K.same?K.same(q,v):String(v)===String(q.ans))PL.right++;
   if(el)el.classList.add('pl-pick');
-  SFX.pop(2);fb(pick(['Got it!','Thanks!','Okay!']),'pl-fb'); // brand blue, not the green of a right answer
+  SFX.pop(2);
   const d=$$('.pl-dot')[PL.qi];if(d)d.className='pl-dot on';
   setTimeout(()=>{
     if(PL!==me)return; // quit or left meanwhile
@@ -283,11 +295,11 @@ function fluPlay(set, mode) {
     actFlu(sec); // P5-05
     const rec = r.rec && (!timed || right > 0); // no fireworks for a first 60 s run of zero
     const earned = FLU.earn(S.flu, set, today(), rec, right, mode);
-    if (earned) ptEarn(earned);
+    const seen = earned && ptEarn(earned); // PT2 (B12): less than earned once the daily limit is reached (the rest stays in the bank)
     const mis = MIS.pay(MIS.done({k: 'sprint'})); // P5-08
     save();
     rec ? (SFX.fanfare(), confetti(40)) : SFX.chime();
-    fluEnd({set, mode, key, timed, sec, right, rec, earned, mis});
+    fluEnd({set, mode, key, timed, sec, right, rec, earned, seen, mis});
   };
 
   // Clock counts only while the page is visible. It starts after a short "ready" beat.
@@ -330,7 +342,7 @@ function fluEnd(r) {
   const title = r.timed ? `${r.right} in 60 seconds!` : `20 facts in ${r.sec} s!`;
   const sp = fluSpark(FLU.week(e, lower), lower);
   const o = GFX.endCard({ rec: r.rec, title, best: `Your best: ${lower ? bestNow + ' s' : bestNow}`, extra: (sp ? `<div class="gx-week">${sp}</div>` : '') + (r.mis || ''),
-    earn: r.earned ? `${ico('ticket', 28)}<span>+${r.earned / 60} min of game time</span>` : '<span>Free practice, no game time</span>',
+    earn: r.seen < r.earned ? '' : r.earned ? `${ico('ticket', 28)}<span>+${r.earned / 60} min of game time</span>` : '<span>Free practice, no game time</span>',
     btns: NAV.end3({again: 'frepeat', home: 'fhome'}) }); // NAV-01
   document.body.appendChild(o);
   if (S.voice) say(r.rec ? 'New record!' : 'Good job!');

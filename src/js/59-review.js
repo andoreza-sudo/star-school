@@ -157,6 +157,8 @@ function revQ(it){
   if(!q||revLabel(q.label)!==it.label||!revFact(it,q)){
     q=null;
     for(let t=0;t<8&&(!q||revLabel(q.label)===it.label);t++)q=genQ(it.sk,it.lv);
+  }else{q.rs=1;const c=q.choices;
+    if(q.kind=='choice'&&c&&c.length>2){const k=1+(Math.random()*(c.length-1)|0);q.choices=c.slice(k).concat(c.slice(0,k))}
   }
   q.sk=it.sk;
   q.lv=it.lv;

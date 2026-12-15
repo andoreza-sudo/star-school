@@ -318,11 +318,11 @@ const BT = {
     const paid = BT.rate(0, res.mistakes, d && d.allow);
     const PT = ptCalc({ bt: { band, stars, paid, hints: res.hints | 0, first, daily, room: BT.room() } }, 0, 0, 0, 0, false, false, null,
       { mission: mi.bonus });
-    const sec = PT.sec, want = PT.want;
+    let sec = PT.sec, want = PT.want;
     if (sec > 0) {
       const e = BT.st().earn && BT.st().earn.day === today() ? BT.st().earn : (BT.st().earn = { day: today(), sec: 0 });
       e.sec += sec;
-      ptEarn(sec);
+      sec = ptEarn(sec);
     }
     S.coins += coins;
     // badges: the solve count, the Puzzle of the Day streak (yesterday's daily + today's = one more day in a row), then every badge
@@ -339,7 +339,7 @@ const BT = {
     const mis = MIS.pay(mi); // P5-08
     delete BT.st().cur;
     save();
-    return { stars, first, improved, added, unlocked, sec, capped: sec < want, pt: PT, coins, daily, round, mis, before, grew: stage(S.stars) > stage(before), badges };
+    return { stars, first, improved, added, unlocked, sec, capped: sec < want, pt: sec < PT.sec ? null : PT, coins, daily, round, mis, before, grew: stage(S.stars) > stage(before), badges };
   },
 
   /* ---------- the screen in play ---------- */

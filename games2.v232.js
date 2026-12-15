@@ -812,7 +812,7 @@ function snStep(st, dt) {
     if (st.done) return;
   }
   // patience (Busy) drains only while nobody is paying at the till
-  if (st.mode == 'busy' && !st.pay && !st.np) for (const c of st.at) if (c.state == 'wait' && c.pat > 0) {
+  if (st.mode == 'busy' && !st.pay && !st.np) for (const c of st.at) if (c.state == 'wait' && c.pat > 0 && !c.hold) {
     c.pat = Math.max(0, c.pat - dt);
     if (!c.pat) st.ev.push(['tired', c]);
   }
@@ -847,6 +847,8 @@ function snStep(st, dt) {
     st.ev.push(['closed']);
   }
 }
+// nobody at the counter is waiting for food (between customers)
+const snIdle = st => !st.at.some(c => c.state == 'wait');
 // put a food on the plate (pancakes go on the grill first); false when it cannot go anywhere
 function snAdd(st, id) {
   if (!SN_ING[id] || st.pay) return false;
@@ -2187,6 +2189,8 @@ function snPlate() {
 }
 function snAddFood(id) {
   if (!SN || SN.st.pay) return;
+  // play-test round 2: nobody waits (between customers): the tap is ignored, so it never lands on the next customer's plate
+  if (id != 'pancake' && snIdle(SN.st)) return;
   const ok = snAdd(SN.st, id);
   if (ok == 'step') {
     // a recipe goes step by step: say which step comes next and make its picture bounce
@@ -2488,6 +2492,13 @@ function snTill() {
   draw();
   if (S.voice) say(`The snack is ${p.price} coins. I pay ${p.paid}. How much change?`);
 }
+/* play-test round 2 (testers: customers left 1-6 s after the order was said): a customer's heart (c.pat) starts once their order
+   has been said. snTick sets c.hold when it says the order; snStep drains no patience and hides no order while it is set; this ends
+   it when the voice is quiet, or after SN_HOLD s of the day's clock (an engine that never says it has ended). c.hq: the time held. */
+const SN_HOLD = 15;
+function snHoldEnd(st, busy) {
+  for (const c of st.at) if (c.hold && (!busy || c.state != 'wait' || (c.hq || 0) >= SN_HOLD)) c.hold = 0;
+}
 function snTick() {
   if (!SN) return;
   const now = snNow();
@@ -2495,6 +2506,7 @@ function snTick() {
   SN.last = now;
   if (SN.paused || GH.held || document.hidden || !$('#sn')) return;
   const st = SN.st;
+  snHoldEnd(st, typeof speakBusy == 'function' && speakBusy());
   snStep(st, dt);
   let line = false;
   for (const [k, c] of st.ev) {
@@ -2508,7 +2520,10 @@ function snTick() {
           snTabs();
         }
       }
-      if (S.voice) say(SN_HI[c.i % SN_HI.length] + ' ' + snSayC(c));
+      if (S.voice) {
+        say(SN_HI[c.i % SN_HI.length] + ' ' + snSayC(c));
+        c.hold = 1; // play-test round 2: the heart waits while the order is said (snHoldEnd)
+      }
     }
     if (k == 'leave') { line = true; snPlate(); }
     if (k == 'tired') line = true;
