@@ -30531,6 +30531,137 @@ run('ESLET: Letras y Sonidos and Más Letras, the Spanish letter sounds for 1st 
   return{problems:p,note:note.join('; ')};
 });
 
+// ---- GIVE: answer giveaways (owner decision 2026-12-15: answer-giveaway fixes; the audit of 2026-12-12). Each check measures a
+// shortcut that wins without the skill (a tap that is always right, the answer always the middle value, one answer much more often
+// than the others) and fails on the code before the fix. No words changed: numbers, choices, slots and steps are re-picked only.
+const giveRun=(body,pre='')=>eval(js+';S.name="Ava";S.buddy="Ben";G={built:[]};'+pre+';('+body.toString()+')()');
+const GIVE_FIX=[['big',3],['big',4],['big',5],['big',6],['sub',4],['sub',5],['sub',6],['sub',7],['sub',8],['mbig',2],['mbig',3],['mbig',4],['mbig',5],
+  ['dbig',1],['dbig',2],['dbig',3],['dec',3],['dec',4],['fop',1],['fop',3],['ooo',1],['alg',1],['alg',2],['alg',3]];
+// the most a blind "always this step" may win: two steps 80% (alg 2: undoing with the same operation only fits + and some ×, 73%),
+// three or more 60%; fop 3's first step ("3 and 4 both go into 12") and dec 4's last in Teach the pet hold no mistake a child can see
+const giveTop=k=>k<=2?.8:.6;
+run('giveaway: find the mistake, the closing So line is no step to tap and the wrong step is spread GIVE-01',()=>{
+  const r=giveRun(function(){const bad=[],add=m=>{if(bad.length<30&&!bad.includes(m))bad.push(m)},rows={};
+    for(const [id,lv] of GIVE_FIX)for(let s=1;s<=1500;s++){const q=genQ(id,lv,s);if(q.kind!='tap'||!/^fix: /.test(q.label))continue;
+      const vs=[...new Set([...q.html.matchAll(/data-v="([^"]*)"/g)].map(m=>m[1]))],k=vs.length,w=id+lv+' k='+k,r=rows[w]||(rows[w]={n:0,acc:Array(k).fill(0)});r.n++;
+      vs.forEach((v,j)=>{if(KIND.tap.same(q,v))r.acc[j]++});
+      const L=[...q.html.matchAll(/<div class="(?:tp )?fxl[^"]*"[^>]*>(?:<[bi][^>]*>\d*<\/[bi]>)<span>([^<]*)<\/span><\/div>/g)].map(m=>m[1]),last=L.length-1;
+      if(L.length<3)add(w+': '+L.length+' lines in '+q.label);
+      if(/^So /.test(L[last])&&(vs.includes(String(last))||KIND.tap.same(q,String(last))))add(w+': the closing So line can be tapped: '+q.label);
+      if(q.alt)add(w+': q.alt '+JSON.stringify(q.alt));
+      if(k<2)add(w+': one step to tap: '+q.label)}
+    const note=[];
+    for(const [w,r] of Object.entries(rows)){if(r.n<40)continue;const k=r.acc.length,top=Math.max(...r.acc)/r.n;note.push(w+' '+r.acc.map(x=>Math.round(100*x/r.n)).join('/'));
+      if(top>giveTop(k))add(w+': "always tap step '+(r.acc.indexOf(Math.max(...r.acc))+1)+'" is right '+Math.round(100*top)+'% (n='+r.n+')')}
+    return{bad,note:note.join(', ')}},'const giveTop='+giveTop);
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: Teach the pet steps, the So line is not tapped and the pet\'s wrong step is spread GIVE-02',()=>{
+  const r=giveRun(function(){const bad=[],add=m=>{if(bad.length<30&&!bad.includes(m))bad.push(m)},rows={};
+    for(const n of NODES.math){if(n.sk=='boss')continue;for(let s=1;s<=200;s++){let pr;try{pr=gtProblem(n.sk,n.lv,(s*977+13)>>>0)}catch(e){add(n.sk+n.lv+': '+e.message);continue}
+      if(!pr||pr.mode!='steps')continue;const L=pr.lines.length,so=/^So /.test(pr.lines[L-1]),k=so?L-1:L,w=n.sk+n.lv+' k='+k,r=rows[w]||(rows[w]={n:0,i:Array(k).fill(0)});r.n++;
+      if(so&&pr.i==L-1)add(w+': the mistake is on the So line');else r.i[pr.i]++;
+      if(so&&pr.so!==L-1)add(w+': the So line is a step to tap');
+      if(pr.alt&&pr.alt.length)add(w+': another line is taken as the mistake too: '+pr.alt)}}
+    const note=[];
+    for(const [w,r] of Object.entries(rows)){if(r.n<40)continue;const k=r.i.length,top=Math.max(...r.i)/r.n;note.push(w+' '+r.i.map(x=>Math.round(100*x/r.n)).join('/'));
+      if(top>giveTop(k))add(w+': the pet\'s mistake is on step '+(r.i.indexOf(Math.max(...r.i))+1)+' '+Math.round(100*top)+'% (n='+r.n+')')}
+    return{bad,note:note.join(', ')}},'const giveTop='+giveTop);
+  return{problems:r.bad,note:r.note};
+});
+// the answer's rank among three numbers (0 smallest, 2 biggest): each about a third, none over 45%
+const giveRank=(o,a)=>[...o].sort((x,y)=>x-y).indexOf(a);
+run('giveaway: Sound Blending "How many sounds?", the answer is not always the middle box GIVE-03',()=>{
+  const r=giveRun(function(){const rk=[0,0,0];let n=0,run=0,best=0,prev=-1;blApply();
+    for(let lv=1;lv<=5;lv++)for(let s=1;s<=3000;s++){const q=genQ('blend',lv,s);if(q.blm!='c')continue;n++;const o=q.choices.map(c=>+c.v),a=giveRank(o,+q.ans);rk[a]++;
+      run=a==prev?run+1:1;prev=a;best=Math.max(best,run);if(o.some(x=>x<1)||!o.includes(+q.ans))return{bad:['a box count below 1, or no right one: '+o]}}
+    const bad=[];if(n<1000)bad.push('only '+n+' count questions');if(Math.max(...rk)/n>.45)bad.push('answer rank small/middle/big '+rk.map(x=>Math.round(100*x/n)).join('/')+'% (n='+n+')');
+    if(best>12)bad.push('the answer is in the same place '+best+' times in a row');
+    return{bad,note:'rank '+rk.map(x=>Math.round(100*x/n)).join('/')+'%, longest run '+best}},'const giveRank='+giveRank);
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: lessons grades 3-5, Check me, the pet\'s slip is not always on one step GIVE-04',()=>{
+  const r=giveRun(function(){const rows={},bad=[];
+    for(const id in LESSONS){const D=LS_DRAFTED[id];if(!D||!D.fix||D.band!='35')continue;
+      for(let s=1;s<=100;s++){const st=LS.make(id,{seed:s*7919+13,day:100,learn:s%2==0});let c=0;while(!st.done&&c++<80){const it=LS.cur(st);if(!it)break;
+        if(it.m=='judge'&&it.steps&&!it.petOk){const r=rows[id]||(rows[id]={n:0,a:{}});r.n++;r.a[it.q.ans]=(r.a[it.q.ans]||0)+1}
+        let a;try{a=it.m=='say'?'ok':it.m=='judge'?(it.petOk?'1':'0'):lsRight(it.q)}catch(e){a='0'}let res;try{res=LS.answer(st,a)}catch(e){break}
+        if(!res||res.act!='retry')LS.next(st);else{try{LS.answer(st,lsRight(it.q));LS.next(st)}catch(e){break}}}}}
+    // dbig2 (Divide with Leftovers) is left as it is: its codes (remBig, drop) fit one step only, the last division (a remainder too big)
+    const note=[];for(const [id,r] of Object.entries(rows)){const top=Math.max(...Object.values(r.a))/r.n;note.push(id+' '+Math.round(100*top)+'%');
+      if(r.n>=30&&top>.8&&id!='dbig2')bad.push(id+': the pet\'s slip is on one step '+Math.round(100*top)+'% (n='+r.n+')')}
+    if(Object.keys(rows).length<15)bad.push('only '+Object.keys(rows).length+' lessons with worked steps');
+    return{bad,note:note.join(', ')}});
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: Star Rally boost gates, the answer is smallest, middle or biggest alike GIVE-05',()=>{
+  const r=giveRun(function(){const rk=[0,0,0],bad=[];let n=0;
+    for(const g of [0,1,2,3,5]){const rr=mulberry32(99+g);for(let i=0;i<3000;i++){const q=rlQuiz(g,rr);n++;rk[giveRank(q.opts,q.a)]++;
+      if(q.opts.length!=3||new Set(q.opts).size!=3||q.opts.some(x=>x<0)||!q.opts.includes(q.a))bad.push('grade '+g+': '+q.q+' '+q.opts)}}
+    if(Math.max(...rk)/n>.45)bad.push('answer rank small/middle/big '+rk.map(x=>Math.round(100*x/n)).join('/')+'% (n='+n+')');
+    return{bad:bad.slice(0,20),note:'rank '+rk.map(x=>Math.round(100*x/n)).join('/')+'%'}},'const giveRank='+giveRank);
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: time lessons, the clock\'s time is not always the middle choice GIVE-06',()=>{
+  const r=giveRun(function(){const bad=[],note=[];
+    for(const id of ['time1','time2','time3','time4','time5']){const sl=[0,0,0];let n=0;
+      for(let s=1;s<=1500;s++){const q=LESSONS[id].q(1,mulberry32(s));if(q.kind!='choice')continue;n++;const i=q.choices.findIndex(c=>c.v==q.ans);
+        if(q.choices.length!=3||i<0||new Set(q.choices.map(c=>c.v)).size!=3){bad.push(id+': choices '+q.choices.map(c=>c.v));break}sl[i]++}
+      note.push(id+' '+sl.map(x=>Math.round(100*x/n)).join('/'));if(Math.max(...sl)/n>.45)bad.push(id+': answer place '+sl.map(x=>Math.round(100*x/n)).join('/')+'% (n='+n+')')}
+    return{bad,note:note.join(', ')}});
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: Math Gap area model and hundred grid, not the longest one, not the middle one GIVE-07 GIVE-08',()=>{
+  const r=giveRun(function(){const bad=[],note=[];mgApply();
+    for(const lv of [1,2]){let n=0,long=0;for(let s=1;s<=3000;s++){const q=genQ('amod',lv,s);if(q.kind!='choice'||!/amod expr/.test(q.label))continue;n++;
+      const L=q.choices.map(c=>String(c.l).length),mx=Math.max(...L),a=q.choices.findIndex(c=>c.v==q.ans);if(L[a]==mx&&L.filter(x=>x==mx).length==1)long++;
+      if(q.choices.length<3||a<0)bad.push('amod '+lv+': '+q.label);
+      for(const c of q.choices)if(c.v!=q.ans&&!/^[\d ×+]+$/.test(c.v))bad.push('amod '+lv+': not an expression: '+c.v)}
+     note.push('amod '+lv+' uniquely longest '+Math.round(100*long/n)+'%');if(n<300||long/n>.4)bad.push('amod '+lv+': the right one is the only longest '+Math.round(100*long/n)+'% (n='+n+')')}
+    const rk=[0,0,0];let n=0;for(let s=1;s<=6000;s++){const q=genQ('hgrid',1,s);if(q.kind!='choice'||!/hgrid same/.test(q.label))continue;n++;const o=q.choices.map(c=>+c.v);
+      if(new Set(o).size!=3)bad.push('hgrid 1: '+o);rk[giveRank(o,+q.ans)]++}
+    note.push('hgrid same rank '+rk.map(x=>Math.round(100*x/n)).join('/'));if(n<300||Math.max(...rk)/n>.45)bad.push('hgrid 1: answer rank '+rk.map(x=>Math.round(100*x/n)).join('/')+'% (n='+n+')');
+    return{bad:bad.slice(0,20),note:note.join(', ')}},'const giveRank='+giveRank);
+  return{problems:r.bad,note:r.note};
+});
+// share of each answer over the questions f(s) gives (null: not one of them)
+const giveShare=(f,N)=>{const a={};let n=0;for(let s=1;s<=N;s++){const v=f(s);if(v==null)continue;n++;a[v]=(a[v]||0)+1}return{n,a,p:k=>(a[k]||0)/n}};
+run('giveaway: two-way answers near half each: integers <, Spanish gusta, Pre-K "the same?" GIVE-09 GIVE-10 GIVE-12',()=>{
+  const r=giveRun(function(){const bad=[],note=[];
+    const t=[['int 1 compare "<"',giveShare(s=>{const q=genQ('int',1,s);return /int1 cmp/.test(q.label)?q.ans:null},8000),'<'],
+      ['es_gusta 2 "gustan"',giveShare(s=>{const q=genQ('es_gusta',2,s);return q.kind=='choice'?q.ans:null},4000),'gustan'],
+      ['pk_more 2 "yes"',giveShare(s=>{const q=genQ('pk_more',2,s);return q.kind=='choice'?q.ans:null},20000),'yes']];
+    for(const [w,x,k] of t){note.push(w+' '+Math.round(100*x.p(k))+'% of '+x.n);if(x.n<400||x.p(k)<.4||x.p(k)>.6)bad.push(w+' is right '+Math.round(100*x.p(k))+'% (n='+x.n+'), want 40-60%')}
+    return{bad,note:note.join(', ')}},'const giveShare='+giveShare);
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: "=" is an answer too: Fractions 4 and the compare lessons GIVE-11',()=>{
+  const r=giveRun(function(){const bad=[],note=[];
+    const t=[['frac 4',giveShare(s=>{const q=genQ('frac',4,s);return q.kind=='choice'&&q.choices.some(c=>c.v=='=')?q.ans:null},6000)]];
+    for(const id of ['cmp1','cmp2','cmp3','frac4','frac6','dec2'])t.push([id,giveShare(s=>{const q=LESSONS[id].q(1+s%2,mulberry32(s));
+      return q.kind=='choice'&&q.choices.some(c=>c.v=='=')?q.ans:null},2000)]);
+    for(const [w,x] of t){note.push(w+' '+Math.round(100*x.p('='))+'%');if(x.n<400||x.p('=')<.1||x.p('=')>.35)bad.push(w+': "=" right '+Math.round(100*x.p('='))+'% (n='+x.n+'), want 10-35%')}
+    // an equal pair is never asked as "Type the bigger number" (stage 3)
+    for(const id of ['cmp1','cmp2','cmp3','frac4','frac6','dec2'])for(let s=1;s<=400;s++){const q=LESSONS[id].q(3,mulberry32(s));if(q.kind=='choice')continue;
+      const m=/Which is bigger, (.+) or (.+)\?/.exec(q.say);if(m&&m[1]==m[2])bad.push(id+': '+q.say)}
+    return{bad,note:note.join(', ')}},'const giveShare='+giveShare);
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: Logic Grid band B, the answer is not the diagonal, the order is seeded GIVE-13',()=>{
+  const r=giveRun(function(){const bad=[],T=BT.types.logic;let d=0,n=0;
+    for(let lv=1;lv<=12;lv++){let dl=0;for(let s=0;s<200;s++){const p=T.make('B',lv,mulberry32(s*37+lv));n++;if(p.sol.every(r=>r.every((x,i)=>x===i))){d++;dl++}
+      if(JSON.stringify(T.make('B',lv,mulberry32(s*37+lv)))!==JSON.stringify(p))bad.push('B'+lv+' seed '+s+': not the same puzzle again');
+      // the same bank puzzle: its items as a set, its clues' words, its solution read by words
+      // the same bank puzzle: its items as a set, its solution read by words, each clue's sentence and the words its numbers name
+      const q=LG.build('B',p.k,p.names),byW=x=>x.sol.map(s=>s.map((i,kid)=>x.names[kid]+'='+x.items[0][i]).sort().join()).join('|'),
+        w=(x,c,i)=>c?x.items[c-1][i]:x.names[i],cw=x=>JSON.stringify(x.cl.map(c=>c[0]=='or'?[c[0],w(x,c[1],c[2]),w(x,c[3],c[4]),w(x,c[3],c[5]),c[6]]:[c[0],w(x,c[1],c[2]),w(x,c[3],c[4]),c[5]]));
+      if(q.items[0].slice().sort().join()!==p.items[0].slice().sort().join()||cw(q)!==cw(p)||byW(q)!==byW(p))bad.push('B'+lv+' seed '+s+': not the bank puzzle in another order')}
+      if(dl/200>.45)bad.push('B'+lv+': the diagonal is the answer '+Math.round(dl/2)+'%')}
+    if(d/n>.3)bad.push('band B: the diagonal is the answer '+Math.round(100*d/n)+'% (6 orders: 17% by chance)');
+    return{bad:bad.slice(0,20),note:'diagonal '+Math.round(100*d/n)+'% of '+n}});
+  return{problems:r.bad,note:r.note};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){
