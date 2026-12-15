@@ -1651,7 +1651,7 @@ function genMeas() {
   });
 }
 
-// the older skills with levels added here: each wrapper sends the new level to the code above and the old ones to the old generator
+// older skills with levels added here: new levels go to the code above, old ones to the old generator
 const genPkCountK = lv => (lv >= 3 ? genSgCount() : genPkCount(lv));
 const genPkNumK = lv => (lv >= 3 ? genSgNum() : genPkNum(lv));
 const genPkMoreK = lv => (lv >= 2 ? genSgMore() : genPkMore());
@@ -1843,7 +1843,7 @@ function genShape(lv) {
     ans: String(CT.NS[name]), label: `${word} of ${name}`, hint};
 }
 
-// frac 1: circles and rectangles cut in 2 or 4 parts, equal or not. "Which shows halves?" "Which shows fourths?" "Is it cut into equal parts?"
+// frac 1: circles and rectangles in 2 or 4 parts, equal or not: "Which shows halves?" "...fourths?" "Is it cut into equal parts?"
 function genFrac1() {
   const shape = coin() ? 'circle' : 'rect', form = pick(['halves', 'fourths', 'equal']);
   if (form == 'equal') {
@@ -1883,7 +1883,7 @@ const BAY = {
   },
 };
 
-// pv 2: base-ten picture with flats, rods and units (100-999; zero tens or ones in 30% of the items) -> number; or "What is the value of the 5 in 352?"
+// pv 2: flats, rods and units (100-999; zero tens or ones in 30%) -> number; or "What is the value of the 5 in 352?"
 function genBayPv2() {
   if (rnd() < 0.55) {
     const h = R(1, 9), z = rnd() < 0.3 ? pick(['t', 'o', 'to']) : '';
@@ -1955,7 +1955,7 @@ function genBaySub5() {
   return mathQ(a, '-', b, a - b, 'c', true, {hint, label: `${a} - ${b} = ?`});
 }
 
-// time 4: analog clock to the nearest 5 minutes -> the digital time (hands swapped, next hour and 5-minute neighbour as distractors)
+// time 4: a clock to the nearest 5 minutes -> digital time (wrong: hands swapped, next hour, 5-minute neighbour)
 function genBayTime4() {
   const h = R(1, 12), m = rnd() < 0.75 ? pick([5, 10, 20, 25, 35, 40, 50, 55]) : pick([0, 15, 30, 45]);
   const hh = x => ((x + 11) % 12) + 1, ans = tstr(h, m);
@@ -3789,7 +3789,7 @@ function raceMenu(){S.race=S.race||{};
     side:`<span class="gx-best">${ico('trophy',22)}<b>${S.race[k]||0}</b></span>`})).join('')}</div></div>`);
   NAV.bar('learn');$('#back').onclick=()=>NAV.back();$$('[data-r]').forEach(b=>b.onclick=()=>race(b.dataset.r))}
 function raceQ(cat){
-  // play-test 1: by grade (a 6th grader raced 68 one-digit sums), harder as the score climbs: 2nd + − of 2 to 9, 3rd also × ÷ to 5, 4th to 10, 5th to 12
+  // play-test 1: by grade, harder as the score climbs: 2nd + − of 2 to 9; 3rd also × ÷ to 5, 4th to 10, 5th to 12
   const g=gradeOf(),k=RC?RC.score/8|0:0,E=(h,a)=>({kind:'num',html:`<div class="eq">${h} = ${SLOT}</div>`,ans:String(a),say:''});
   if(cat=='math'&&g>=2){const t=Math.min(12,(g==3?5:g==4?10:12)+k),x=R(2,g>2&&coin()?t:9),y=R(2,g>2?t:9),m=g>2&&coin();
     return coin()?(m?E(`${x} × ${y}`,x*y):E(`${x} + ${y}`,x+y)):m?E(`${x*y} ÷ ${x}`,y):E(`${x+y} − ${x}`,y)}
@@ -4080,28 +4080,26 @@ function feedbackCard(){
     (PLAY.on?`<a class="btn soft sm" id="fb-play" href="${FB_PLAY}" target="_blank" rel="noopener">${ico('star')}<span>Review on Google Play</span></a>`:'')+`</p>`,
     {sub:`Ideas, problems or a kind word: write to ${FB_MAIL}.`});
 }
-// G-FEEL1: 4x4 Hill Climb driving help (S.garage.as: 'auto' or 0-3; src/js/62-hill.js, which loads with the Game Room). Read here
-// without the game's code and without changing the save: an old Easy driving switch on is Most help, off is No help, never set is Auto.
+// G-FEEL1: Hill Climb driving help (S.garage.as: 'auto' or 0-3; 62-hill.js), read without its code or a save change: an old Easy
+// switch on is Most help, off No help, never set Auto.
 const HCAS_NAMES={auto:'Auto',3:'Most help',2:'Some help',1:'Little help',0:'No help'};
 function hcAsGrown(){const g=S.garage&&typeof S.garage=='object'&&!Array.isArray(S.garage)?S.garage:{};
   return g.as==='auto'||[0,1,2,3].includes(g.as)?g.as:g.easy===true?3:g.easy===false?0:'auto'}
-// G-FEEL2: Star Rally boost gates (S.rally.gates: 'on' or 'off' once a grown-up or the child chooses; absent: on from 1st grade).
-// An old S.rally.quiz true (turned on before v169) stays on; an old false was only the default then, so it is not a choice. Read
-// here and by 63-game-race.js without changing the save.
+// G-FEEL2: Star Rally boost gates (S.rally.gates 'on'/'off' once chosen; absent: on from 1st grade). An old S.rally.quiz true (before
+// v169) stays on; an old false was only the default. Read here and by 63-game-race.js without changing the save.
 function rlGatesOn(){const r=S.rally&&typeof S.rally=='object'&&!Array.isArray(S.rally)?S.rally:{};
   return r.gates==='on'?true:r.gates==='off'?false:r.quiz===true||+S.grade>=1}
 const CHEER_NAMES={mix:'Mixed',f:'Female',m:'Male',tts:'Tablet voice'}; // EN-PRAISE: the Cheer voices choice (S.cheerV, cheerMode() in 12-speech.js)
-// PERS-01: the Story themes card (persCard, 39p-pers.js in the lazy part hints) replaces the hidden #gw-pers placeholder once that part is
-// in (loading it if a round has not); it stays hidden when no interest is reviewed (PERSW empty).
+// PERS-01: the Story themes card (persCard, 39p-pers.js, part hints) replaces the hidden #gw-pers once that part is in (loaded here if
+// need be); hidden when no interest is reviewed (PERSW empty).
 function persGrown(){const go=()=>{if(typeof persCard=='function')persCard($('#gw-pers'))};
   if(typeof persCard=='function')go();else if(typeof partLoad=='function')partLoad('hints').then(go,()=>{})}
-// RENAME (v191): the old web address shows how to take progress to the new one, app.whistlestoplearning.com (owner decision 2026-11-20).
-// Storage is per address, so a backup carries it; Load a backup needs setup and a PIN first on a fresh install.
+// RENAME (v191, owner decision 2026-11-20): the old address shows how to take progress to app.whistlestoplearning.com (storage is
+// per address: a backup carries it; Load a backup needs setup and a PIN first).
 const MOVED_LINE='We moved to app.whistlestoplearning.com, and the app is now called Whistlestop. To keep progress: 1. Tap Save a backup (or Save all children) under Backup below. 2. Open app.whistlestoplearning.com in Chrome and finish setting up there first (any name and grade: the backup replaces it). 3. Open Grown-ups there, choose a PIN, tap Load a backup, pick the file and tap Yes, replace (each further child: Add as a new child). 4. When the progress is there, remove the old icon (the one that opens this address) from the home screen: press and hold it, then Uninstall or Remove.';
 function gwMoved(h=location.hostname){return h==='andoreza-sudo.github.io'?`<p class="gw-note" id="gw-moved" role="status">${ico('info',22)}<span>${MOVED_LINE}</span></p>`:''}
-// ROOM-CSS (v204): the Grown-ups screens' CSS (36-report.css, 36b-grown.css) is in the lazy part gate. Every way in is the Grown-ups PIN
-// (NAV.quiz), which loads gate first, so it is in; a call that finds it missing (the PIN's old-question fallback) asks for it: the
-// screen as drawn takes its styles when the part has loaded
+// ROOM-CSS (v204): the Grown-ups CSS is in the lazy part gate, which the PIN (NAV.quiz) loads first; a call that finds it missing
+// (the PIN's old-question fallback) loads it, and the screen takes its styles when it lands
 function gwCss(){if(typeof partReady=='function'&&!partReady('gate'))partLoad('gate')}
 function grown(){let armed=false;gwCss();
   const rows=[...new Set(Object.values(NODES).flat().map(n=>n.sk))].filter(id=>SK[id]).map(id=>{const p=P(id),s=SK[id],acc=p.t?Math.round(p.c/p.t*100)+'%':'–';
@@ -4210,7 +4208,7 @@ function grown(){let armed=false;gwCss();
   $('#esspk').onchange=e=>{S.esSpk=e.target.checked;save()}; // S-SPK: per child (absent = on)
   $('#fps').onchange=e=>{S.fps=e.target.checked;save();fpsSet(S.fps)};$('#hc3d').onchange=e=>{S.hcGl=e.target.checked;if(typeof HC_GLOFF!='undefined')HC_GLOFF=false;save()}; // GL-01 (on again: 3D again, even after it was too slow this visit)
   spkLisBind();spkCornerBind(); // S-SPK2
-  // EN-PRAISE: who says "Great job!" (per child): the recorded voices, mixed, female or male, or the tablet's voice; a tap plays a sample
+  // EN-PRAISE: who says "Great job!" (per child): recorded (mixed, female, male) or the tablet's voice; a tap plays a sample
   $$('[data-cheer]').forEach(b=>b.onclick=()=>{S.cheerV=b.dataset.cheer;save();$$('[data-cheer]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});say(pick(CHEERS))});
   $('#test').onclick=e=>say(`Hello ${S.name}! I can read to you.`,e.currentTarget);
   $$('[data-play]').forEach(b=>b.onclick=()=>{const c=CLIPS.find(x=>x.id==b.dataset.play);if(c)new Audio(c.url).play().catch(()=>{})});
@@ -4219,7 +4217,7 @@ function grown(){let armed=false;gwCss();
   $('#pn-change').onclick=()=>partLoad('gate').then(ok=>{if(ok)PIN.change()}); // RC-1: the Grown-ups PIN (41b-pin.js, part gate)
   $('#reset').onclick=e=>{if(!armed){armed=true;e.currentTarget.querySelector('span').textContent=PRF.many()?'Tap again to erase '+(S.name||'this child'):'Tap again to erase ALL progress';return}
     NAV.quiz(eraseAll)}} // RC-1: the Grown-ups PIN again, right before erasing
-// Erase everything (Start over), after the second tap and the grown-up question. RC-1: the erased save is kept for "Undo erase" (BAK.keepErased)
+// Erase everything (Start over): second tap, grown-up question. RC-1: the save kept for "Undo erase" (BAK.keepErased)
 async function eraseAll(){
     if(PRF.many()){const bad=await PRF.wipe();if(bad)return fb(bad,'warn');PRF.setWho(PRF.cur);reloadSaved();return} // P5-10: only this child
     const raw=JSON.stringify(S);SAVE_HOLD=true;try{localStorage.removeItem(SKEY)}catch(x){}BAK.keepErased(SKEY,raw);

@@ -522,7 +522,7 @@ function genMeas() {
   });
 }
 
-// the older skills with levels added here: each wrapper sends the new level to the code above and the old ones to the old generator
+// older skills with levels added here: new levels go to the code above, old ones to the old generator
 const genPkCountK = lv => (lv >= 3 ? genSgCount() : genPkCount(lv));
 const genPkNumK = lv => (lv >= 3 ? genSgNum() : genPkNum(lv));
 const genPkMoreK = lv => (lv >= 2 ? genSgMore() : genPkMore());
@@ -714,7 +714,7 @@ function genShape(lv) {
     ans: String(CT.NS[name]), label: `${word} of ${name}`, hint};
 }
 
-// frac 1: circles and rectangles cut in 2 or 4 parts, equal or not. "Which shows halves?" "Which shows fourths?" "Is it cut into equal parts?"
+// frac 1: circles and rectangles in 2 or 4 parts, equal or not: "Which shows halves?" "...fourths?" "Is it cut into equal parts?"
 function genFrac1() {
   const shape = coin() ? 'circle' : 'rect', form = pick(['halves', 'fourths', 'equal']);
   if (form == 'equal') {
@@ -754,7 +754,7 @@ const BAY = {
   },
 };
 
-// pv 2: base-ten picture with flats, rods and units (100-999; zero tens or ones in 30% of the items) -> number; or "What is the value of the 5 in 352?"
+// pv 2: flats, rods and units (100-999; zero tens or ones in 30%) -> number; or "What is the value of the 5 in 352?"
 function genBayPv2() {
   if (rnd() < 0.55) {
     const h = R(1, 9), z = rnd() < 0.3 ? pick(['t', 'o', 'to']) : '';
@@ -826,7 +826,7 @@ function genBaySub5() {
   return mathQ(a, '-', b, a - b, 'c', true, {hint, label: `${a} - ${b} = ?`});
 }
 
-// time 4: analog clock to the nearest 5 minutes -> the digital time (hands swapped, next hour and 5-minute neighbour as distractors)
+// time 4: a clock to the nearest 5 minutes -> digital time (wrong: hands swapped, next hour, 5-minute neighbour)
 function genBayTime4() {
   const h = R(1, 12), m = rnd() < 0.75 ? pick([5, 10, 20, 25, 35, 40, 50, 55]) : pick([0, 15, 30, 45]);
   const hh = x => ((x + 11) % 12) + 1, ans = tstr(h, m);

@@ -14,7 +14,7 @@ function raceMenu(){S.race=S.race||{};
     side:`<span class="gx-best">${ico('trophy',22)}<b>${S.race[k]||0}</b></span>`})).join('')}</div></div>`);
   NAV.bar('learn');$('#back').onclick=()=>NAV.back();$$('[data-r]').forEach(b=>b.onclick=()=>race(b.dataset.r))}
 function raceQ(cat){
-  // play-test 1: by grade (a 6th grader raced 68 one-digit sums), harder as the score climbs: 2nd + − of 2 to 9, 3rd also × ÷ to 5, 4th to 10, 5th to 12
+  // play-test 1: by grade, harder as the score climbs: 2nd + − of 2 to 9; 3rd also × ÷ to 5, 4th to 10, 5th to 12
   const g=gradeOf(),k=RC?RC.score/8|0:0,E=(h,a)=>({kind:'num',html:`<div class="eq">${h} = ${SLOT}</div>`,ans:String(a),say:''});
   if(cat=='math'&&g>=2){const t=Math.min(12,(g==3?5:g==4?10:12)+k),x=R(2,g>2&&coin()?t:9),y=R(2,g>2?t:9),m=g>2&&coin();
     return coin()?(m?E(`${x} × ${y}`,x*y):E(`${x} + ${y}`,x+y)):m?E(`${x*y} ÷ ${x}`,y):E(`${x+y} − ${x}`,y)}
