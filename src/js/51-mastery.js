@@ -116,7 +116,7 @@ function mastPick(g){
   }
   if(g.done<MAST.AT)return null;
   if(g.mode===undefined)g.mode=mastMode(g.fr||[],gradeOf());
-  if(g.mode=='challenge'){const h=harder(nd);return h?{sk:h.sk,lv:h.lv,tag:'ch'}:null}
+  if(g.mode=='challenge'){const h=harder(nd);return h&&unlocked(nd.p,NODES[nd.p].indexOf(h))?{sk:h.sk,lv:h.lv,tag:'ch'}:null}
   if(g.mode=='support'&&(g.done-MAST.AT)%2==0){const e=easier(nd);return e?{sk:e.sk,lv:e.lv,tag:'sup'}:null}
   return null;
 }

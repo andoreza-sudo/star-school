@@ -1464,7 +1464,8 @@ run('mastery: records, states, harder/easier, challenge from question 6, support
     for(const g of [-1,0,1,3]){
       load(null);S.grade=g;
       for(const [p,i] of stops){
-        const nd=NODES[p][i],own=nid(nd),h=harder(nd),o=sim(p,i,()=>[true,2500]);
+        // owner decision pending: round-2 challenge fix (B14): a Challenge comes only from a harder stop the child can open; a locked one = no harder stop
+        const nd=NODES[p][i],own=nid(nd),h0=harder(nd),h=h0&&unlocked(p,NODES[p].indexOf(h0))?h0:null,o=sim(p,i,()=>[true,2500]);
         o.forEach((x,k)=>{
           if(k<MAST.AT&&(x.k!==own||x.tag))bad(p+' '+own+' g'+g+' q'+(k+1)+': '+x.k+' '+x.tag+' before question 6');
           if(k>=MAST.AT&&h&&(x.k!==nid(h)||x.tag!=='ch'))bad(p+' '+own+' g'+g+' q'+(k+1)+': expected challenge '+nid(h)+', got '+x.k+' '+x.tag);
@@ -31042,6 +31043,18 @@ run('PT2-TESTOUT: a test-out or Show item is never one just asked in the lesson 
   const r=giveRun(function(){const bad=[];setGrade(6);
     for(const id of ['ooo2','alg1','alg2','tenf2'])for(let s=1;s<=400;s++){S.know={};S.les=null;const st=LS.make(id,{seed:s,day:100,know:1}),seen=[];
       for(let n=0;n<4&&!st.done;n++){const it=LS.cur(st);if(!it||!it.one)break;const b=LSB[st.b];if(it.q.label&&seen.includes(it.q.label))bad.push(id+' seed '+s+' '+b+' asks again: '+it.q.label);seen.push(it.q.label);LS.answer(st,it.q.ans);LS.next(st)}}
+    return [...new Set(bad)].slice(0,8)});
+  return{problems:r};
+});
+
+run('PT2-CHALLENGE: a Challenge item comes only from a stop the child can already open (round-2 B14)',()=>{
+  if(!/const h=harder\(nd\);return h&&unlocked\(nd\.p,NODES\[nd\.p\]\.indexOf\(h\)\)\?/.test(fs.readFileSync(path.join(SRC,'js/51-mastery.js'),'utf8')))return{problems:['mastPick: a Challenge only from an open stop']};
+  const r=giveRun(function(){const bad=[];let n=0;
+    for(const g of [1,4,6]){setGrade(g);S.unlockAll=false;S.prog={};
+      for(const p of Object.keys(NODES))NODES[p].forEach((nd,i)=>{if(!unlocked(p,i))return;const k=mastPick({path:p,node:i,done:9,mode:'challenge'}),h=harder(nd);if(!h)return;if(k)n++;
+        if(k&&!unlocked(p,NODES[p].indexOf(h)))bad.push('grade '+g+' '+p+': '+nd.t+' -> locked '+h.t)});
+    }
+    if(!n)bad.push('no Challenge from an open stop with an open harder one');
     return [...new Set(bad)].slice(0,8)});
   return{problems:r};
 });
