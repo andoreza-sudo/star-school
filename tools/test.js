@@ -2825,8 +2825,11 @@ run('fractions P2-06: frac 2-8 maths per level, hints, say, labels, 3,000 sample
       else if(L==4){
         const [a,b]=[m[0].split('/').map(Number),m[1].split('/').map(Number)];
         const sameD=a[1]===b[1],sameN=a[0]===b[0];
-        if(sameD===sameN||a[0]===b[0]&&a[1]===b[1]||!(a[1]<=8&&b[1]<=8&&a[0]<a[1]&&b[0]<b[1]))bad.push(w+': need same bottom or same top '+q.label);
-        if(q.ans!==sym(a[0],a[1],b[0],b[1])||q.ans==='=')bad.push(w+': symbol '+q.label+' -> '+q.ans);
+        // owner decision 2026-12-15: answer-giveaway fixes: "=" is an answer too, so the same fraction twice is allowed (was: never "=")
+        const same=a[0]===b[0]&&a[1]===b[1];
+        if((!same&&sameD===sameN)||!(a[1]<=8&&b[1]<=8&&a[0]<a[1]&&b[0]<b[1]))bad.push(w+': need same bottom or same top '+q.label);
+        if(q.ans!==sym(a[0],a[1],b[0],b[1])||(q.ans==='=')!==same)bad.push(w+': symbol '+q.label+' -> '+q.ans);
+        if(same)share.l4eq=(share.l4eq||0)+1;
         const svs=[...q.html.matchAll(/<svg[^]*?<\\/svg>/g)].map(x=>x[0]);
         if(svs.length!==2||shaded(svs[0])!==a[0]||parts(svs[0])!==a[1]||shaded(svs[1])!==b[0]||parts(svs[1])!==b[1])bad.push(w+': bars '+q.label);
         if(q.choices.map(c=>c.v).join('')!=='<=>')bad.push(w+': symbol choices');
@@ -2880,6 +2883,7 @@ run('fractions P2-06: frac 2-8 maths per level, hints, say, labels, 3,000 sample
   }
   // both variants appear at the levels that mix them; level 4 uses both rules; level 6 has some equal pairs but mostly < and >
   if(!(share.l4.d>N*.35&&share.l4.n>N*.35))bad.push('level 4 mix '+JSON.stringify(share.l4));
+  if(!(share.l4eq>N*.1&&share.l4eq<N*.3))bad.push('level 4 equal share '+share.l4eq); // owner decision 2026-12-15: answer-giveaway fixes
   if(!(share.l5.num>N*.4&&share.l5.which>N*.3))bad.push('level 5 mix '+JSON.stringify(share.l5));
   if(!(share.l6['=']>N*.05&&share.l6['=']<N*.3))bad.push('level 6 equal share '+JSON.stringify(share.l6));
   if(!(share.l8.mix>N*.35&&share.l8.imp>N*.35))bad.push('level 8 mix '+JSON.stringify(share.l8));
@@ -17262,21 +17266,24 @@ run('math audit fixes AUDIT-MATH',()=>{
     {const by={},stops=[];for(const id in SK)for(let lv=1;lv<=SK[id].max;lv++)if(skArea(id,lv)=='math'&&!skLvEmpty(id,lv))stops.push([id,lv]);
      let alt=0,noalt=0;
      for(const [id,lv] of stops)for(let s=1;s<=1200;s++){const q=genQ(id,lv,s);if(q.kind!='tap'||!/^fix: /.test(q.label))continue;const w=id+' '+lv+' seed '+s;by[id]=(by[id]||0)+1;
-       const L=[...q.html.matchAll(/data-v="(\d+)"[^>]*>(?:<b[^>]*>\d+<\/b>)?<span>([\s\S]*?)<\/span><\/div>/g)].map(m=>strip(m[2]).replace(/&lt;/g,'<').replace(/&gt;/g,'>')),a=+q.ans,last=L.length-1;
+       // owner decision 2026-12-15: answer-giveaway fixes: a closing "So" line is drawn with no data-v (class fxso), so it is matched too and can never be tapped
+       const L=[...q.html.matchAll(/(?:data-v="(\d+)"[^>]*>(?:<b[^>]*>\d+<\/b>)?|class="fxl fxso"><i[^>]*><\/i>)<span>([\s\S]*?)<\/span><\/div>/g)].map(m=>strip(m[2]).replace(/&lt;/g,'<').replace(/&gt;/g,'>')),a=+q.ans,last=L.length-1;
        if(L.length<3||!(a>=0&&a<=last)){add(w+': '+L.length+' lines, answer '+q.ans);continue}
        const f=L.map(face),tap=v=>KIND.tap.same(q,String(v));
        if(f[a]===true)add(w+': the keyed line is true as written: '+L[a]);
        L.forEach((t,j)=>{if(j!=a&&j!=last&&f[j]===false)add(w+': a second step is false as written: '+t)});
        if(!f.includes(false)&&f[a]!==null)add(w+': no line is wrong: '+L.join(' / '));
        if(!tap(a))add(w+': the keyed step is not taken');
-       L.forEach((t,j)=>{if(j==a)return;const want=j==last&&f[j]===false;if(tap(j)!==want)add(w+': a tap on "'+t+'" is '+(want?'refused':'taken as right'))});
-       if(a!=last&&f[last]===false)alt++;else noalt++;
+       // owner decision 2026-12-15: answer-giveaway fixes: only the keyed step is right (no alt), and the So line is never the keyed step
+       L.forEach((t,j)=>{if(j!=a&&tap(j))add(w+': a tap on "'+t+'" is taken as right')});
+       const so=/class="fxl fxso"/.test(q.html);if(so){alt++;if(a==last||!/^So /.test(L[last]))add(w+': the So line is keyed or not last')}else noalt++;
+       if(q.alt)add(w+': still a second right tap '+q.alt);
        if(kindProblems(q).length)add(w+': '+kindProblems(q).join('; '));
        const sm=/^Step (\d+)\. It should say: /.exec(q.ansSay||'');if(!sm||+sm[1]!=a+1)add(w+': spoken answer '+q.ansSay)}
      // the worked example whose every line was right (74 − 49 with the ones flipped: 9 − 4 = 5) is a plain question or another mistake now
      for(const [id,lv,s] of [['sub',4,55],['sub',7,444],['sub',8,9],['sub',6,198]]){const q=genQ(id,lv,s);if(q.kind=='tap'&&/ flip /.test(q.label))add(id+' '+lv+' seed '+s+': still the flipped digits: '+q.label)}
      for(const id of ['big','sub','mbig','dbig','dec','fop','ooo','alg'])if(!(by[id]>=150))add('find the mistake: only '+(by[id]||0)+' items for '+id);
-     if(!alt||!noalt)add('find the mistake: closing lines taken '+alt+', not taken '+noalt);note.fix=Object.values(by).reduce((x,y)=>x+y,0);note.soTaken=alt}
+     if(!alt||!noalt)add('find the mistake: with a So line '+alt+', without '+noalt);note.fix=Object.values(by).reduce((x,y)=>x+y,0);note.soLines=alt}
     // the small ones
     for(let s=1;s<=4000;s++){const q=genQ('shape',1,s);if(q.ans=='rectangle'&&q.choices.some(c=>c.v=='square'))add('shape 1 seed '+s+': a square beside "Tap the rectangle"');
       if(q.choices.length!=3||new Set(q.choices.map(c=>c.v)).size!=3)add('shape 1 seed '+s+': choices '+q.choices.map(c=>c.v))}
@@ -22315,7 +22322,7 @@ const K2_LINE={cnt1:.4,cnt4:.4,round1:.5,round2:.5,round3:.5,round4:.5,frac3:.5,
 // owner decision 2026-12-04 (learning words approved): tenf1 re-pinned (was a5b30b2f84ca): the empty ten frame's hint is LW1.tenf0; with
 // LEARN_W1 off it gives a5b30b2f84ca again (diffed: only hint.w and the hint's text changed, on the 16 seeds with 0 counters)
 const K2_OFF0={cnt1:'f08a5be4a531',cnt4:'4f68bb54f1ad',round1:'765adf356ccb',round2:'f7aff9bb37e3',round3:'b05dfd2c8661',round4:'2a7fdbfbde37',
-  frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'c003dd306e0c',int2:'9a9929656881',tenf1:'62ca621c8981',
+  frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'6e4ef1dce646',int2:'9a9929656881',tenf1:'62ca621c8981',
   tenf2:'09150b8c2953',tenf3:'0e2009bdefeb',pk_count3:'adc8acdfb356',add4:'9103432c0f67',pv1:'fd3c65b75233',pv2:'e6baef1a2e76',big1:'464826d510ee',
   coins1:'386991574633',coins2:'f439e04cd3e9',coins3:'92270200e77f',coins5:'454e0312d331',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
   time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'5b4f6969ed25',mult1:'e148ee775a9b',mult2:'2b17fd246572',
@@ -22348,6 +22355,7 @@ const k2BC=(kind,plan,exempt,extra,off)=>eval(js+`;(()=>{const out={bad:[],rows:
       out.rows.push(id+' '+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+' '+Math.round(v/4)+'%').join(' '))}
     // K2.off: the stops ask exactly the af3d449 questions (the format draw is the last one and is skipped)
     // AUDIT-MATH M5: frac2's hash is new (was 1cc20152a9de): its typed questions gained eq 'value' (any equal fraction is right), nothing else
+    // owner decision 2026-12-15: answer-giveaway fixes: int1's hash is new (was c003dd306e0c): the compare question puts < and > half each
     // owner decision 2026-12-04: learning review phase 1: dec4's hash is new (was 892d5ed2d323): decimal x decimal is tenths x tenths only, so every
     // product stops at hundredths (5.NBT.7)
     K2.off=true;
@@ -22456,8 +22464,11 @@ run('KINDS2-D find the mistake and why: samples, worked examples, kind mix, K2.o
     // wrong one written), words a child can read
     for(const id in PLAN){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/);
       for(let s=1;s<=300;s++){const q=genQ(sk,+lv,s);if(q.kind!=='tap')continue;
-        const lines=[...q.html.matchAll(/<div class="tp fxl" data-v="(\\d+)"><b class="fxn" aria-hidden="true">\\d+<\\/b><span>([^<]*)<\\/span><\\/div>/g)];
-        if(lines.length<3||lines.length>5||lines.some((m,i)=>+m[1]!==i))bad(id+': '+lines.length+' steps in '+q.label);
+        // owner decision 2026-12-15: answer-giveaway fixes: a closing "So" line is shown but is no step to tap (class fxso, no data-v), so
+        // 2 to 5 tap steps, and 3 to 5 lines with the So line
+        const lines=[...q.html.matchAll(/<div class="tp fxl" data-v="(\\d+)"><b class="fxn" aria-hidden="true">\\d+<\\/b><span>([^<]*)<\\/span><\\/div>/g)],so=(q.html.match(/class="fxl fxso"/g)||[]).length;
+        if(lines.length<2||lines.length+so<3||lines.length+so>5||so>1||lines.some((m,i)=>+m[1]!==i))bad(id+': '+lines.length+' steps in '+q.label);
+        if(so&&!/class="fxl fxso"><i class="fxn fxn0" aria-hidden="true"><\\/i><span>So /.test(q.html))bad(id+': the So line '+q.label);
         if(!/^fix: /.test(q.label)||!/^Step \\d\\. It should say: .+\\.$/.test(q.ansSay||''))bad(id+': label or ansSay: '+q.label+' / '+q.ansSay);
         const w=lines[+q.ans];if(!w||q.ansSay.includes('say: '+k2Speak(w[2])+'.'))bad(id+': the step said on reveal is the wrong one: '+q.label);
         if(q.ansSay.slice(0,6)!=='Step '+(+q.ans+1))bad(id+': ansSay names another step: '+q.label);
@@ -22468,10 +22479,12 @@ run('KINDS2-D find the mistake and why: samples, worked examples, kind mix, K2.o
     // as written and the only false line was the closing one, so the forgotten carry is not asked any more (nor a forgotten trade, the
     // flipped digits, the added bottoms, + before ×). The sample is a slip in the ones now: the tens go on from the right carry, the
     // closing line carries the mistake forward and a tap on it is right too (q.alt).
+    // owner decision 2026-12-15: answer-giveaway fixes: the So line is shown with no tap (fxso, no data-v) and there is no q.alt: only the
+    // ones step is right
     {let q=null,carry=0;for(let s=1;s<=2000;s++){RNG=mulberry32(s);const t=k2FixAdd({label:'38 + 47 = ?',hint:{k:'text',s:'x'}});if(t&&/carry/.test(t.label))carry++;if(t&&!q&&/up 1$/.test(t.label))q=t}
      if(carry)bad('38 + 47: the forgotten carry is asked ('+carry+' of 2000)');
-     if(!q||q.ans!=='0'||!/Ones: 8 \\+ 7 = 16</.test(q.html)||!/Tens: 3 \\+ 4 \\+ 1 = 8</.test(q.html)||!/So 38 \\+ 47 = 86</.test(q.html)||!/8 plus 7 is 15/.test(q.ansSay)||JSON.stringify(q.alt)!=='["2"]'
-       ||!KIND.tap.same(q,'0')||!KIND.tap.same(q,'2')||KIND.tap.same(q,'1'))bad('38 + 47 ones up: '+(q&&q.html+' '+JSON.stringify(q.alt)))}
+     if(!q||q.ans!=='0'||!/Ones: 8 \\+ 7 = 16</.test(q.html)||!/Tens: 3 \\+ 4 \\+ 1 = 8</.test(q.html)||!/So 38 \\+ 47 = 86</.test(q.html)||!/8 plus 7 is 15/.test(q.ansSay)||q.alt!==undefined||/data-v="2"/.test(q.html)||!/class="fxl fxso"><i[^>]*><\\/i><span>So 38/.test(q.html)
+       ||!KIND.tap.same(q,'0')||KIND.tap.same(q,'2')||KIND.tap.same(q,'1'))bad('38 + 47 ones up: '+(q&&q.html+' '+JSON.stringify(q.alt)))}
     // a mistake that does not change a step is never offered: 31 + 25 has no carry
     {const L=[];for(let s=1;s<=200;s++){RNG=mulberry32(s);const t=k2FixAdd({label:'31 + 25 = ?',hint:{k:'text',s:'x'}});if(t)L.push(t.label)}
      if(L.some(l=>/carry/.test(l))||!L.length)bad('31 + 25: a carry mistake with no carry')}
@@ -30030,7 +30043,9 @@ run('GARDEN: the knowledge garden from saves, the sanitizer, drooping, Teach the
           if(L[last]===O[last])bad.push(n.sk+n.lv+' seed '+s+': the pet\'s answer is right all the same');
           if(O.some(t=>k2FixFace(t)===false))bad.push(n.sk+n.lv+' seed '+s+': a right step is false as written: '+O.join(' | '));
           if(pr.slip&&k2FixFace(L[i])!==false)bad.push(n.sk+n.lv+' seed '+s+': a slip that looks right: '+L[i]);
-          for(const j of pr.alt)if(!(j>i&&k2FixFace(L[j])===false))bad.push(n.sk+n.lv+' seed '+s+': alt tap '+j);
+          // owner decision 2026-12-15: answer-giveaway fixes: no other tap is right (pr.alt is gone); a closing "So" line is pr.so, never the mistake
+          if(pr.alt)bad.push(n.sk+n.lv+' seed '+s+': alt taps '+pr.alt);
+          if(/^So /.test(L[last])!==(pr.so===last)||pr.so===i)bad.push(n.sk+n.lv+' seed '+s+': the So line '+pr.so);
         }else{sheets++;
           const rows=pr.rows;if(rows.length!==3||rows.filter(r=>!r.ok).length!==1||rows[pr.i].ok)bad.push(n.sk+n.lv+' seed '+s+': the sheet');
           for(const r of rows)if(gtTrue(r.line)!==r.ok)bad.push(n.sk+n.lv+' seed '+s+': "'+r.line+'" should be '+(r.ok?'right':'wrong'));
