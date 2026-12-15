@@ -245,7 +245,9 @@ const SCREENS = {
   'make-equal': k2Screen('frac', 5, 'make'),
   // KINDS2-D: find the mistake (kind tap: the steps of a worked example), fresh and after a wrong step; why (the sentence above the hint
   // after the misconception value of a real sub 4 question)
-  'fix-question': { run: k2Start('big', 3, 'tap'), act: answerAct },
+  // owner decision 2026-12-15: answer-giveaway fixes: big 3 -> big 4. The closing "So" line is no step to tap now, so a 2-digit sum has
+  // two steps, a two-way question with one try (twoWay, 50-round.js); the wrong-then-right act needs three
+  'fix-question': { run: k2Start('big', 4, 'tap'), act: answerAct },
   // LETTER-SOUNDS: First Sounds (Kindergarten) after a miss: the hint carries "Hear it", the answer's letter sound
   'sound-miss': { run: async p => { await k2Start('sound', 1, 'choice')(p); await p.evaluate(() => { window.say = window.__a11y.say; const e = [...document.querySelectorAll('.inp .ch')].find(x => G.q.choices[x.dataset.i].v !== String(G.q.ans)); e.click(); }); await p.waitForTimeout(1400);
     if (!(await p.$('#hint button[data-lsnd]'))) throw new Error('sound-miss: no Hear it in the hint'); } },
