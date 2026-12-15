@@ -368,6 +368,7 @@ const LS = {
   start(id, o = {}) {
     if (!LESSONS[id]) return;
     if (lsPkG() != null && typeof pkWire != 'function' && typeof partThen == 'function') return partThen('hints', () => LS.start(id, o)); // PREK-LESSON (39y-prek.js)
+    if (typeof partLoad == 'function') partLoad('hints').catch(() => {}); // play-test 1: hold + or − (39h-hold.js), every grade
     const day0 = lsDay(), pl = planToday(S, day0, LESSONS[id].p || 'math') || {}, // TEACH-4: Remember from the lesson's own subject
       les = S.les && S.les.n === id ? S.les : null;
     LS.st = LS.make(id, les ? LS.resume(les, day0)

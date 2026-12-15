@@ -3456,13 +3456,11 @@ function stepsDecDiv(a, b) {
    Kind fields (the KIND contract is in 49-kinds.js):
      sort   bins [{v, l, h}] 2 or 3; items [{v, l, h, b, say, al, lang}] 3 to 6 in the order shown, b is a bin's v;
             ans = the items' b values in item order joined by '|'; ansSay or binSay optional. Tap a chip, then a bin (or drag it);
-            tap a placed chip to send it back. Check submits the bins' values in item order (an array).
+            tap a placed chip to send it back (with a chip picked: to its bin, play-test 1). Check submits the bins' values in item order (an array).
      mark   words [token, ...] (punctuation stays on its word), at most 14 tokens and 90 characters; ans = token indexes as strings,
             sorted with kindSort; one: true when one word is right (a tap submits [i]); html holds the instruction only.
    Kind state lives on st (G in a round, PL in placement): st.sortAt (bin index per item or null), st.sortSel, st.sortOk (locked right
-   after a first miss), st.sortDrag; st.mkSel, st.mkOk. Every handler ignores taps while st.lock is set.
-   Hooks for the later batches: KIND.line and KIND.make register here the same way; a stop gets another format by a K2GEN entry
-   (share, converter); a bank form by BANKF and BANKNEW; the why feedback goes in check() (50-round.js) on the first miss. */
+   after a first miss), st.sortDrag; st.mkSel, st.mkOk. Every handler ignores taps while st.lock is set. */
 
 // K2.off: true makes every generator and bank exactly what it was before KINDS2 (no format draw, tap items as a choice, no new
 // bank forms). tools/test.js turns it on around the old seed hashes, which shows that the existing draws are unchanged.
@@ -3569,6 +3567,7 @@ KIND.sort = {
       return;
     }
     if (st.lock || st.sortOk.includes(i)) return;
+    if (st.sortAt[i] != null && st.sortSel != null) return K.tapBin(q, st, st.sortAt[i]);
     if (st.sortAt[i] != null) { // a placed chip goes back to the tray
       st.sortAt[i] = null;
       st.sortSel = null;

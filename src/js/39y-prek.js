@@ -243,6 +243,8 @@ function pkFrame() {
   const small = 40 * g.clientWidth / vb.width < 96 - .5; // a square is 40 units of VIZ.tenFrame; layout size (a screen-in scale does not count)
   w.classList.toggle('pkbig', small);
   if (v) v.classList.toggle('mm-notap', small);
+  // play-test 1: "Tap the ten frame": squares too small to aim at, so a tap anywhere on the frame puts one in (the + button)
+  if (v) v.onclick = small ? () => { const b = w.querySelector('.mmc .mmb[data-d="1"]'); if (b) b.click(); } : null;
   if (small && UI.kidOn()) w.querySelectorAll('.mmc .mmb').forEach(b => { b.dataset.kid = b.getAttribute('aria-label'); });
 }
 if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pkf) {
