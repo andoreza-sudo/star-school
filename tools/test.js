@@ -31272,7 +31272,7 @@ run('R4-B-FULL: once today\'s game time is full, no "+5 min" on the map or the l
   if(r.why[1]!=='Game time is full for today.')bad.push('the line: '+r.why[1]);
   const rd=src('50-round.js'),ls=src('52-lesson.js'),ck=src('51b-checkin.js');
   if(!/function reveal\(\)\{const f=\$\('#fin'\),gf=ptFull\(\)&&PT_FULL;/.test(rd)||!/if\(gf\)M\('ticket',gf,null\)/.test(rd)||!/const t0=tip;\{const tip=\[t0,gf\]\.filter\(Boolean\)\.join\(' '\);if\(tip&&!grew\)nrSay\(tip,'#fin',0\)\}/.test(rd))bad.push('round end: the line shown and said to a non-reader');
-  if(!/const why = LS\.why\(st\.id, PT\.pay\), full = ptFull\(\) && PT_FULL;/.test(ls)||!/esc\(full \|\| why\)/.test(ls)||!/\$\{full \? full \+ ' ' : ''\}\$\{T\.bye/.test(ls))bad.push('lesson end: the line in place of why, and said');
+  if(!/const why = LS\.why\(st\.id, PT\.pay\), full = ptFull\(\) && PT_FULL;/.test(ls)||!/esc\(full \|\| why\)/.test(ls)||!/\$\{full \? full \+ ' ' : ''\}\$\{(rec\.pass \? )?T\.bye/.test(ls))bad.push('lesson end: the line in place of why, and said'); // round4 merge: R4-A's pass/fail closing follows
   if(!/const gf = ptFull\(\) && PT_FULL;/.test(ck)||!/\(gf \? RW\.row\('ticket', 'ticket', gf\) : ''\)/.test(ck)||!/gf && nrOn\(\) \? ' ' \+ gf/.test(ck))bad.push('check-in end');
   return{problems:bad,note:'K tester 50:42 banked, 2:03 used: 27:57 to play today, full'};
 });
