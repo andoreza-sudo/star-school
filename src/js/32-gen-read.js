@@ -65,30 +65,31 @@ const FRUIT=['🍎','🍓','🍪','⭐','🐟','🌸','🍩','🐞'];
 function genMult(lv){const g=R(2,lv==1?4:5),n=lv==1?pick([2,5,10]):R(2,5),e=pick(FRUIT);
   return{kind:'num',html:`<div class="groups">${Array.from({length:g},()=>`<span class="grp" style="--c:${n>5?5:n}">${`<i style="font-style:normal">${e}</i>`.repeat(n)}</span>`).join('')}</div><div class="eq" style="font-size:.7em">${g} groups of ${n} = ${SLOT}</div>`,
     say:`${g} groups of ${n}. How many in all?`,ans:String(g*n),hint:{k:'text',s:`Count by ${n}s: ${[1,2].map(i=>i*n).join(', ')}, ...`},label:`${g} × ${n}`}}
+// owner decision 2026-12-15: giveaway wording (a wrong choice uses story words too; cat, van and bus kept as they were)
 const STORIES=[[
- ['Sam has a red ball. He kicks it to Pam.','Who did Sam kick the ball to?','Pam',['Mom','Dad']],
+ ['Sam has a red ball. He kicks it to Pam.','Who did Sam kick the ball to?','Pam',['Sam','Mom']],
  ['The cat sat on the mat. The cat is fat and black.','What color is the cat?','black',['red','white']],
- ['I have a big dog. My dog likes to run and jump.','What does the dog like to do?','run and jump',['eat and sleep','swim and dig']],
+ ['I have a big dog. My dog likes to run and jump.','What does the dog like to do?','run and jump',['sit and jump','eat and run']],
  ['Ben got a pet fish. He named it Bob.','What is the fish named?','Bob',['Ben','Max']],
- ['Mom made a cake. It was for my birthday.','Why did Mom make a cake?','for a birthday',['for the dog','for school']],
- ['We went to the park. I went down the big slide.','Where did they go?','the park',['the store','the zoo']],
- ['The sun is hot. Let us play in the pool!','Where will they play?','in the pool',['in the snow','in the house']],
- ['A frog sat on a log. It jumped into the pond.','Where did the frog jump?','into the pond',['into a tree','onto a bus']],
+ ['Mom made a cake. It was for my birthday.','Why did Mom make a cake?','for a birthday',['for the dog','for Mom and Dad']],
+ ['We went to the park. I went down the big slide.','Where did they go?','the park',['the big store','the zoo']],
+ ['The sun is hot. Let us play in the pool!','Where will they play?','in the pool',['in the hot sand','in the snow']],
+ ['A frog sat on a log. It jumped into the pond.','Where did the frog jump?','into the pond',['on a log','into the sand']],
  ['Liz has three red pens and one blue pen.','How many red pens does Liz have?','three',['one','four']],
  ['It is raining. I need my boots and a hat.','What is the weather like?','rainy',['sunny','snowy']],
  ['The duck is in the van. The van goes fast!','What is in the van?','a duck',['a pig','a cat']],
- ['Tim fed the hen. The hen gave him an egg.','What did the hen give Tim?','an egg',['a nut','a bug']]],[
- ['Mia wanted to bake cookies. She got flour, sugar, and eggs. When the cookies were done, she gave one to her little brother.','Who got a cookie from Mia?','her little brother',['her mom','her teacher']],
- ['The class went on a trip to the farm. They saw cows, pigs, and a horse. Jake liked the pigs best because they were muddy.','Why did Jake like the pigs?','they were muddy',['they were big','they ran fast']],
- ['Ana planted a seed in a pot. She gave it water every day. After two weeks, a little green sprout came up.','What did Ana do every day?','gave it water',['sang to it','dug it up']],
- ['It was snowing outside. Leo put on his coat, hat, and mittens. Then he built a big snowman with a carrot nose.','What was the snowman\'s nose?','a carrot',['a stick','a rock']],
- ['Grandpa took Emma fishing at the lake. They sat in the boat for a long time. At last, Emma caught a fish!','Where did they go fishing?','at the lake',['at the sea','in a pool']],
- ['Max lost his blue sock. He looked under the bed and in the closet. He found it in the dog\'s bed!','Where was the sock?','in the dog\'s bed',['under the bed','in the closet']],
+ ['Tim fed the hen. The hen gave him an egg.','What did the hen give Tim?','an egg',['the hen','a nut']]],[
+ ['Mia wanted to bake cookies. She got flour, sugar, and eggs. When the cookies were done, she gave one to her little brother.','Who got a cookie from Mia?','her little brother',['her brother\'s friend','her mom and dad']],
+ ['The class went on a trip to the farm. They saw cows, pigs, and a horse. Jake liked the pigs best because they were muddy.','Why did Jake like the pigs?','they were muddy',['they were clean','they saw cows']],
+ ['Ana planted a seed in a pot. She gave it water every day. After two weeks, a little green sprout came up.','What did Ana do every day?','gave it water',['planted a seed','sang to it']],
+ ['It was snowing outside. Leo put on his coat, hat, and mittens. Then he built a big snowman with a carrot nose.','What was the snowman\'s nose?','a carrot',['his mittens','a stick']],
+ ['Grandpa took Emma fishing at the lake. They sat in the boat for a long time. At last, Emma caught a fish!','Where did they go fishing?','at the lake',['at the sea','at Grandpa\'s house']],
+ ['Max lost his blue sock. He looked under the bed and in the closet. He found it in the dog\'s bed!','Where was the sock?','in the dog\'s bed',['in the dog\'s bowl','under the bed']],
  ['The bus was late. The kids waited and waited. When it came, they were glad to get out of the cold.','How did the kids feel when the bus came?','glad',['sad','angry']],
- ['Owls sleep in the day and hunt at night. They have big eyes to help them see in the dark.','When do owls hunt?','at night',['in the morning','at lunch']],
- ['Sara and her dad made a bird house. They painted it yellow. The next day, two birds moved in.','What color was the bird house?','yellow',['red','blue']],
- ['Kim had a loose tooth. She wiggled it all day. At dinner, it fell out when she bit an apple!','When did the tooth fall out?','at dinner',['at school','in bed']],
- ['Bees fly from flower to flower. They take nectar back to the hive. They use it to make honey.','What do bees make?','honey',['milk','juice']],
+ ['Owls sleep in the day and hunt at night. They have big eyes to help them see in the dark.','When do owls hunt?','at night',['in the day','in the morning']],
+ ['Sara and her dad made a bird house out of brown wood. They painted it yellow. The next day, two birds moved in.','What color was the bird house?','yellow',['brown','purple']],
+ ['Kim had a loose tooth. She wiggled it all day. At dinner, it fell out when she bit an apple!','When did the tooth fall out?','at dinner',['all day','at school']],
+ ['Bees fly from flower to flower. They take nectar back to the hive. They use it to make honey.','What do bees make?','honey',['nectar','milk']],
  ['Noah had five crayons. He gave two to his friend. Then he drew a picture with the rest.','How many crayons did Noah keep?','three',['five','two']]]];
 function genComp(lv){const [t,qq,a,d]=pick(STORIES[Math.min(lv,2)-1]);
   return{kind:'choice',cls:'wide',html:`<p class="story">${words(t)}</p><p class="story" style="color:#1d4ed8">${words(qq)}</p>`,say:t+' '+qq,auto:true,ans:a,
