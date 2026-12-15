@@ -4180,7 +4180,9 @@ const LG = (() => {
     }
   }
   const pushStep = (st, s) => { if (s.length) { st.h.push(s); if (st.h.length > 60) st.h.shift(); } };
-  const won = (p, st) => { const x = ctx(p); return range(x.N).every(c => (val(st, c) == 1) == (solv(x, c) == 1)); };
+  // play-test 1: with three things, the first two grids decide the third (it was busywork to tick): solved when those two are right and
+  // no mark in the third is wrong (finish fills it in)
+  const won = (p, st) => { const x = ctx(p); return range(x.N).every(c => (c < 2 * x.nn ? (val(st, c) == 1) == (solv(x, c) == 1) : !val(st, c) || val(st, c) == solv(x, c))); };
   // a tap on square c: blank -> cross -> tick -> blank. {ign} or {ok, now, won}
   function tap(p, st, c) {
     if (st.hn.includes(c)) return { ign: 'hint' };
@@ -4527,7 +4529,7 @@ const LG = (() => {
     function finish() {
       done = true;
       marks = { line: [], cell: [], q: -1 };
-      for (let c = 0; c < N; c++) if (st.v[c] == '0') setC(st, c, '2', '1');
+      for (let c = 0; c < N; c++) if (st.v[c] == '0') setC(st, c, solv(ctx(p), c) == 1 ? '1' : '2', '1');
       draw();
       root.classList.add('win');
       const sum = summary(p);

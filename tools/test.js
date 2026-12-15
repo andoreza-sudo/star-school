@@ -11015,7 +11015,12 @@ run('logic UI P3-07',()=>{
         if(s.length!==1||s[0]!==J(p.sol))bad(w+': '+s.length+' solutions');
         const st=LG.fresh(p),mv=T.solve(p);
         for(const c of mv){LG.tap(p,st,c);if(st.v[c]==='2')LG.tap(p,st,c)}
-        if(!LG.won(p,st)||mv.length!==x.B.length*p.n)bad(w+': solve() taps do not win ('+mv.length+' ticks)');
+        // owner decision 2026-12-15: play-test round 1: with three things the first two grids win (the third is filled in): 2n to 3n ticks
+        if(!LG.won(p,st)||mv.length<Math.min(x.B.length,2)*p.n||mv.length>x.B.length*p.n)bad(w+': solve() taps do not win ('+mv.length+' ticks)');
+        // play-test 1: the third grid is not busywork: the first two right win; a wrong tick in the third does not
+        if(x.B.length===3){const t=LG.fresh(p),tick=c=>{LG.tap(p,t,c);if(t.v[c]==='2')LG.tap(p,t,c)};for(let c=0;c<2*x.nn;c++)if(LG.solv(x,c)===1)tick(c);
+          if(!LG.won(p,t))bad(w+': the first two grids right do not win (the third grid is busywork)');
+          const c2=range(x.nn).map(i=>2*x.nn+i).find(c=>LG.solv(x,c)!==1&&t.v[c]==='0');if(c2!=null){tick(c2);if(LG.won(p,t))bad(w+': a wrong tick in the third grid wins')}}
       }
       const st=LG.fresh(p);st.ac=ac;
       let steps=0;
@@ -19830,7 +19835,8 @@ run('Brain Teasers and practice fixes R-01b',()=>{
      const pc=x=>Math.round(100*x/N);
      if(pc(o.near)<65||pc(o.pk)>20||pc(o.recent)<70)add('Mixed Practice for a 3rd grader: '+J(o));
      // with weak stops: about 30% from them
-     const wk=NODES.math.filter((n,i)=>i<40&&n.sk!='boss').slice(0,6).map(nid);setup(wk);gr=mixGroups();const ws=new Set(gr.weak);let wn=0;
+     // owner decision 2026-12-15: play-test round 1: Mixed Practice draws only the child's grade and the one below, so the weak stops are 2nd grade ones (were the first 40)
+     const wk=NODES.math.filter((n,i)=>i<90&&n.sk!='boss'&&grd(n)>=2).slice(0,6).map(nid);setup(wk);gr=mixGroups();const ws=new Set(gr.weak);let wn=0;
      for(let i=0;i<N;i++)if(ws.has(mixPick(gr)))wn++;
      if(Math.abs(pc(wn)-30)>4)add('weak stops get '+pc(wn)+'% (want about 30%)');
      setup([]);if(mixQs().length!==10)add('mixQs does not give 10 questions');
