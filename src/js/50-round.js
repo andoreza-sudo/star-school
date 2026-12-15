@@ -189,15 +189,8 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   mastShow(q); // P1-08: Challenge tag, hint before the first try, answer clock
   if(G.chk&&typeof CHK!='undefined')CHK.show(q); // CHECK-IN: no Help button (51b-checkin.js)
   fit();if(document.fonts&&document.fonts.status!='loaded')document.fonts.ready.then(fit); // SYNC-1: fonts in: no second fit
-  if(q.auto==='must'||q.pk||(q.auto&&S.voice)||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>say(q.say,null,q.lang=='es'?'es':null),400)
-  else autoRead(q)}
-/* LEARN-FIX-1: in grades 1 to 3, a prompt not read out at the start is read once when the child has not answered after AUTOREAD ms
-   (no tap yet, the same question still on screen, nothing else being said). Only with "Read questions out loud" on (S.voice), as the
-   prompts read at the start; the words are the prompt's own (q.say). */
-const AUTOREAD=6000;
-function autoRead(q){const g=gradeOf();if(!(g>=1&&g<=3)||!S.voice||!q.say||!G)return;const gg=G;
-  setTimeout(()=>{if(G!==gg||G.q!==q||G.dead||G.lock||G.tries||NAV.held||!$('#prompt'))return;try{if(speakBusy())return}catch(e){}
-    say(q.say,null,q.lang=='es'?'es':null)},AUTOREAD)}
+  // PLAY-1 (owner decision 2026-12-15): grades 1-3 with "Read questions out loud" on hear the prompt at once (was after 6 s); say() waits for a cheer
+  if(q.auto==='must'||q.pk||(q.auto||q.say&&gr>0&&gr<4)&&S.voice||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>{if(G&&G.q===q&&!G.lock)say(q.say,null,q.lang=='es'?'es':null)},400)}
 /* LEARN-FIX-1: the × and ÷ symbols in words, the first LW1N times each is seen in grades 2 and 3 (S.symN {x, d}; only with LEARN_W1) */
 const LW1N=20;
 function symCap(q){if(!LEARN_W1)return'';const g=gradeOf();if(!(g>=2&&g<=3)||!q||G.boss)return'';
@@ -239,7 +232,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
       if(!q.after&&!playClip('cheer')&&S.voice){const w=pick(['Amazing','Wow','Incredible','Super']);say(enCheerOn()?`${G.streak} in a row! ${w}!`:`${G.streak} in a row! ${w}, ${S.name}!`)}wait+=300} // EN-PRAISE: recorded, without the name
     else if(G.boss){fb(pick(['Zap!','Pow!','Bam!','Zing!']),'zap');petSay(pick(['Ouch!','Hey!','Oof!','No fair!']))}
     else{const pr=LEARN_W1&&!first?pick([LW1.tricky,LW1.fixed]):pick(CHEERS);fb(pr);petSay(pick(PET_YAY));const cs=q.after&&hasClips('cheer')?false:cheerSay('cheer',pr,.3);if(cs=='clip')wait+=400;else if(cs&&q.after)wait+=700} // EN-PRAISE: said in a recorded voice (q.after waits for it); LEARN-FIX-1: right after a miss, praise for sticking with it
-    if(q.after)say(q.after,null,q.afterLang);save();setTimeout(next,wait+(q.aw|0));return} // WHY-LAB: q.aw
+    if(q.after)say(q.after,null,q.afterLang);save();sayThen(next,wait+(q.aw|0));return} // WHY-LAB: q.aw; PLAY-1: the why is not cut
   G.tries++;if(!G.retry||MIX8.off)G.streak=0;qStreak(); // MIX-8: a retry never touches the in-row count
   SFX.wrong();petAn('sad');if(G.boss){anim($('#bossE'),'jump');setTimeout(SFX.giggle,250)}const pr=$('#prompt');pr.classList.remove('shake');void pr.offsetWidth;pr.classList.add('shake');
   if(el){el.classList.add('wrong');el.disabled=true}
@@ -258,7 +251,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
   qProg();
   fb("Here's the answer",'info');petSay("We'll get it next time!");say(q.after||K.spoken(q),null,q.afterLang);
   const lsL=S.voice&&typeof hintLsnd=='function'?hintLsnd(q):''; // LETTER-SOUNDS: Letter Sounds: then the answer's letter sound (its Hear it button is in the hint)
-  const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();setTimeout(next,2600+(q.aw|0)+lsW)}
+  const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();sayThen(next,2600+(q.aw|0)+lsW)}
 
 function bossHit(){const b=$('#bossE'),f=$('#hpf'),h=$('#hpn');if(f)f.style.transform=`scaleX(${G.hp/7})`;if(h){h.innerHTML=GFX.hearts(G.hp);h.setAttribute('aria-label',G.hp+' hearts')}
   if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'zap')}SFX.hit()}
