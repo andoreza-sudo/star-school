@@ -30568,6 +30568,24 @@ run('PT1: play-test round 1 content (lessons: one problem per Together picture, 
   return{problems:p,note:'fop3 12 seeds, ratio1 20, int1 40'};
 });
 
+run('PT1-MIX: play-test round 1, Mixed Practice draws from the child\'s grade and the one below, review items too; the Fact Race by grade',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};for(const p in NODES)S.maps[p]=S.maps[p]||{};
+    for(const g of [1,3,4,5,6]){S.grade=g;const gr=mixGroups(),all=[...gr.recent,...gr.weak,...gr.old];
+      o['m'+g]=all.filter(n=>!PATHS[n.p].byLevel&&PATHS[n.p].worlds[n.wi].g<g-1).map(n=>n.p+':'+nid(n)).slice(0,6);
+      const n0=g==1?NODES.math.find(n=>n.sk!='boss'&&PATHS.math.worlds[n.wi].g==0):NODES.math[0];o['r'+g]=typeof revAt=='function'?!!revAt({sk:n0.sk,lv:n0.lv}):true;
+      const r=[];RC=null;for(let i=0;i<60;i++)r.push(raceQ('math').html.replace(/<[^>]+>/g,'').trim());o['f'+g]=r}
+    return JSON.stringify(o)})()`));
+  for(const g of [3,4,5,6]){
+    if(o['m'+g].length)p.push(g+'th grade Mixed Practice draws stops two or more grades below: '+o['m'+g].join(', '));
+    if(o['r'+g])p.push(g+'th grade Mixed Practice keeps a review item of the first Pre-K stop');
+    const one=o['f'+g].filter(t=>/^\d \+ \d =/.test(t)&&/(^0 |\+ [01] )/.test(t));if(one.length)p.push(g+'th grade Fact Race: '+one.slice(0,3).join(', '));
+    if(!o['f'+g].some(t=>/[×÷]/.test(t)))p.push(g+'th grade Fact Race has no times or division facts')}
+  if(!o.r1)p.push('1st grade Mixed Practice lost its review of a K stop (the grade below)');
+  if(o.f1.some(t=>/[×÷]/.test(t)))p.push('1st grade Fact Race got times facts');
+  return{problems:p,note:'grades 1, 3-6; 60 race facts each'};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){
