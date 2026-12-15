@@ -316,9 +316,7 @@ function spcTry(q,ok,helped){
 // Home card "Today's review: N due" and the round behind it. The round asks the due items (most urgent first, up to 10) and
 // nothing else, so it can be shorter than 10; with nothing due it is never started empty (Mixed Practice runs instead).
 const REVIEW_N=10;
-function reviewQs(){
-  return dueItems(REVIEW_N).map(revQ).filter(Boolean);
-}
+// reviewQs (the questions): 50c-mixto.js, part comp, which startReview waits for (R4-B: it drops the items of stops never opened first)
 function startReview(){
   if(compWait(startReview))return; // START-DIET: the reading passages first (part comp, 50-round.js)
   const qs=reviewQs();

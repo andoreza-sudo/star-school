@@ -1,0 +1,7 @@
+/* R4-B (round-3 fix 4b): the hundred grid of "What decimal is shaded?" on a phone: Decimal place value's (VIZ.areaGrid(10, 10), a 246 x
+   246 picture) and Hundred Grids' (mgGrid, 58m-mgap.js, 126 x 126). The question's fit (fitK, 50-round.js) shrank it with the words to
+   63-96 px, cells of 6-9 px, too small to count (a 4th grader's Decimal Desert test-out). Beside the words it keeps 14 px cells at least
+   (part comp, which every round loads first). Tablets keep the picture above the words. */
+@media (max-width:599px){
+.qs .prompt:has(>.viz-area:is([viewBox="0 0 246 246"],[aria-label="grid of 100 squares"]):first-child){display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;text-align:left}
+.qs .prompt>.viz-area:is([viewBox="0 0 246 246"],[aria-label="grid of 100 squares"]):first-child{grid-row:1/span 2;width:max(140px,calc(var(--k,1)*215px));max-width:46vw;margin:0}}

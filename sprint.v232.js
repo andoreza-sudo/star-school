@@ -12,6 +12,10 @@
        R-01b: the first pass of a quiz is confirmed: until a world has passed, 3 right also asks one more testlet (6 of 8 passes);
        4 of 4 passes at once. The quiz still stops at 20 questions, so a child far above the start world is placed a little lower
        more often (harmless: they can test out); a struggling child is placed too high far less often.
+       R4-B (round-3 fix 4a): every world, not only the first passed, asks one more testlet after 2 or 3 of 4; 7 of 8 passes and
+       moves up; 6 of 8 asks a third testlet, where 10 of 12 passes and fewer ends the quiz there (the map starts at that world:
+       finish's edge). A child who misses about one question a world is placed at the first world where the misses repeat, not
+       many worlds up; 4 of 4 every time still climbs (5 worlds at most in the 20 questions).
      - stops when a "not yet" world sits directly above a passed world, at either end of the path, or after 5 testlets (20 questions)
      - result: the map starts at the lowest world not passed (the one above the highest passed world). The worlds below it get
        S.skip[worldId] = 1: a check mark, no stars, still playable. With no world passed it starts at the lowest world asked.
@@ -55,15 +59,18 @@ const PLACE={
     const w=s.wi,rec=s.rec[w]||(s.rec[w]={t:0,r:0});
     rec.t++;rec.r+=right;s.k++;s.asked+=PLACE.TL;s.right+=right;
     let v=null;
-    // R-01b: the quiz's first pass must be confirmed. While no world has passed yet, 3 of 4 is not enough (a lucky guess or two
-    // moved a struggling child up): it asks one more testlet here like 2 of 4 does, and 4 of 4 still passes at once.
-    const first=!Object.values(s.rec).some(x=>x.v=='pass'),need1=first?PLACE.TL:3;
-    if(rec.t==1)v=right>=need1?'pass':right<=1?'fail':null; // 2 right (3 on the first pass): one more testlet here
-    else v=rec.r>=6?'pass':'fail';                          // two testlets: pass at 6 of 8
+    // R-01b: the quiz's first pass must be confirmed: 3 of 4 is not enough (a lucky guess or two moved a struggling child up).
+    // R4-B (owner decision 2026-12-16, round-3 fix 4a: a 4th grader who missed rounding, a 6-digit sum, a fraction compare and perimeter,
+    // about one in each world, was placed 11 worlds up at Decimal Desert, as after a first pass 3 of 4 passed at once): in every world,
+    // 2 or 3 of 4 asks one more testlet; 7 of 8 (one slip, then a clean testlet) passes; 6 of 8 asks a third, and 10 of 12 passes. Fewer
+    // than that over three testlets passes with misses: the quiz ends and the map starts there (finish: edge), that world not skipped.
+    if(rec.t==1)v=right>=PLACE.TL?'pass':right<=1?'fail':null; // 2 or 3 right: one more testlet here
+    else if(rec.t==2)v=rec.r>=7?'pass':rec.r==6?null:'fail';   // 6 of 8: a third testlet
+    else v='pass';                                             // three testlets: 10 of 12 moves up, fewer ends here
     if(v)rec.v=v;
     const R=s.rec;
     let stop=s.k>=PLACE.MAX;
-    if(v=='pass'){if(w+1>=s.n||(R[w+1]&&R[w+1].v=='fail'))stop=true;else if(!stop)s.wi=w+1}
+    if(v=='pass'){if(rec.r<PLACE.TL*rec.t-2||w+1>=s.n||(R[w+1]&&R[w+1].v=='fail'))stop=true;else if(!stop)s.wi=w+1} // R4-B: under 10 of 12 ends here
     if(v=='fail'){if(w==0||(R[w-1]&&R[w-1].v=='pass'))stop=true;else if(!stop)s.wi=w-1}
     if(stop)PLACE.finish(s);
     return s;

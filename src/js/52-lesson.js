@@ -678,10 +678,10 @@ const LS = {
     LS.t0 = 0;
     const line = rec.pass ? (st.to ? 'You already knew it!' : 'You learned it!') : rec.next < 0 && T2n.notYet || 'Great learning today!', T2 = T2n, PT = rec.PT; // owner decision 2026-12-15: round-2 wording: notYet, not passed (52f-wording.js), while the next stop is shut
     // LS-STOP: the game time: each paid line as "+5:00 game time", or why there is none; a ticket that lands in the bank chip
-    const why = LS.why(st.id, PT.pay);
+    const why = LS.why(st.id, PT.pay), full = ptFull() && PT_FULL; // R4-B: game time full (58-playtime.js)
     // PT2 (B12): past the daily limit no "+5:00" the child cannot play today: the lines only when all of it counts, the ticket shows what does
     const gt = (PT.seen < PT.sec ? [] : PT.lines).map(([v, l]) => `<li class="ls-gt">${ico('ticket', 18)}<span><b>+${fmtT(v)} game time</b> ${esc(l)}</span></li>`).join('')
-      + (why ? `<li class="ls-gt0">${ico('ticket', 18)}<span>${esc(why)}</span></li>` : '');
+      + (full || why ? `<li class="ls-gt0">${ico('ticket', 18)}<span>${esc(full || why)}</span></li>` : '');
     // LESSON-STAGE: the stop's world behind, the pet cheering on it, the card beside it (side by side on a wide screen, so the buttons
     // fit a 1024 x 600 tablet); the stars and the ticket in one row, the ticket landing in the bank chip is the game-time moment
     view(`${LS.scene(st.id)}<div class="top tbar s-${p} ls-top">${NAV.house('lshome')}<div class="ttl">${ico('doc', 30)}<span>${esc(L.t)}</span></div>${UI.chip('ticket', fmtT(LS.ptDay(rec.bank0)), {aria: 'Game time in the bank', id: 'lsbank'})}</div>
@@ -700,7 +700,7 @@ const LS = {
     $('#lsnb').onclick = () => { SFX.whoosh(); NB.open(() => pathMap(p)); };
     SFX.fanfare();
     if (rec.pass) confetti(24);
-    const said = (L.spk || (x => x))(`${line} ${L.idea} ${PT.seen ? T2.paid + ' ' : ''}${T.bye(lsName())}`); // MGL: L.spk
+    const said = (L.spk || (x => x))(`${line} ${L.idea} ${PT.seen ? T2.paid + ' ' : ''}${full ? full + ' ' : ''}${T.bye(lsName())}`); // MGL: L.spk
     $('#lshear2').onclick = () => lsSay(said, p);
     UI.hear();
     if (LS.voice()) lsSay(said, p);

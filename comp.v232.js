@@ -1,6 +1,6 @@
-/* Whistlestop comp v232. BUILT by tools/build.py from 39z-sentw.css, 37d-compchk.js, 39z-sentw.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
+/* Whistlestop comp v232. BUILT by tools/build.py from 39z-sentw.css, 50c-mixto.css, 37d-compchk.js, 39z-sentw.js, 50c-mixto.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
    index.html v232 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v232.js. */
-(function(){var s=document.createElement('style');s.id='css-comp';s.textContent="/* SENT-W (part comp; APPGAPS: was hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */\n.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;\n  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}\n.sw-src p{margin:0}\n/* v224: a long joined part (\"she gave a great speech to the whole school.\") wraps inside a 380 px screen instead of running off both\n   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */\n.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}\n.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+(function(){var s=document.createElement('style');s.id='css-comp';s.textContent="/* SENT-W (part comp; APPGAPS: was hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */\n.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;\n  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}\n.sw-src p{margin:0}\n/* v224: a long joined part (\"she gave a great speech to the whole school.\") wraps inside a 380 px screen instead of running off both\n   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */\n.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}\n.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}\n/* R4-B (round-3 fix 4b): the hundred grid of \"What decimal is shaded?\" on a phone: Decimal place value's (VIZ.areaGrid(10, 10), a 246 x\n   246 picture) and Hundred Grids' (mgGrid, 58m-mgap.js, 126 x 126). The question's fit (fitK, 50-round.js) shrank it with the words to\n   63-96 px, cells of 6-9 px, too small to count (a 4th grader's Decimal Desert test-out). Beside the words it keeps 14 px cells at least\n   (part comp, which every round loads first). Tablets keep the picture above the words. */\n@media (max-width:599px){\n.qs .prompt:has(>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child){display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;text-align:left}\n.qs .prompt>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child{grid-row:1/span 2;width:max(140px,calc(var(--k,1)*215px));max-width:46vw;margin:0}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- comprehension validator (P2-25), moved out of 37-comp.js by START-DIET (owner decision 2026-12-08: start-up diet) ----------
    Only tools/test.js (P2-25 to P2-29) and tools/learnw2-check.js call it, never the app: it is in the lazy part comp with the passages
    (d-comp.js), off the start-up path. Unchanged code. */
@@ -379,6 +379,67 @@ function swApply() {
   if (g) G.node = NODES.read.findIndex(n => nid(n) == nid(g));
   return true;
 }
+/* ---------- R4-B (owner decision 2026-12-16, round-3 fixes 7 and 4b): Mixed Practice, Daily Review and a world's test-out ----------
+   Part comp (tools/build.py), which every way into a round loads first (compWait, 50-round.js: startMix, startReview, testOut), so
+   none of this is on the start-up path (start-up had about 200 bytes left). Moved here from 50-round.js, then changed:
+   - Mixed Practice and Daily Review use only stops the child has opened (mixOpen): played a round of it (S.maps keeps its key, 0
+     after a round not passed), passed it (a lesson, a test-out), tried its lesson (S.know), or a world skipped by Find my level or a
+     test-out. The first stop of a subject that is only open (Spanish or Discover never played: 1st and 3rd grade got Discover at
+     0/39, 6th grade the locked Food stop) is not one. With too little opened in math and reading, the first open stops of the
+     child's start world in math and reading come in (mixGroups). At most MIX_SIDE of the 10 are Spanish or Discover while math or
+     reading has a stop to give (a 6th grader got 10 of 10 Spanish).
+   - A review item of a stop the child never opened (Mixed Practice served such stops before this fix, and a miss there made one)
+     is dropped (revJunk), so Daily Review never asks it and Home stops counting it.
+   - A world's test-out asks every stop it skips: k = the world's stops, 10 at least (worldPool gives each stop once before any
+     comes again), and passes at k - 1 right (finish, 50-round.js). Decimal Desert (14 stops) asked 10 and skipped all 14. */
+
+// Tricky Mix / Mixed Practice: up to 7 due review items, then reached stops (no boss). R-01b: 50% recent (the last MIX_RECENT on each
+// path), 30% weak (3+ tries under 80%, or 1 star), 20% older; an empty group gives its share to recent.
+const MIX_W={recent:.5,weak:.3,old:.2},MIX_RECENT=10,MIX_SIDE=3,MIX_CORE=['math','read'];
+// play-test 1 (a 5th grader got 1 + 1): stops of the child's grade and the one below, or from the world they started in (mixAt; review items too)
+const mixAt=(p,n)=>{const w=PATHS[p].worlds;return PATHS[p].byLevel||w[n.wi].g>=Math.min(gradeOf()-1,w[startWorld(p)].g)};
+// R4-B: a stop the child has opened (see the head)
+const mixOpen=(p,n)=>{const k=nid(n);return k in (S.maps[p]||{})||!!(S.know&&S.know[k])||worldSkipped(p,n.wi)};
+// a review item's stop is in the band and opened (an item of no stop at all, a demo skill, is kept as before)
+const revAt=it=>{let f=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){if(mixAt(p,n)&&mixOpen(p,n))return 1;f=1}return!f};
+// Spanish or Discover (the subjects Mixed Practice gives at most MIX_SIDE of)
+const mixSide=x=>{const s=mastStop(x.sk,x.lv);return!!s&&!MIX_CORE.includes(s.p)};
+// R4-B: drops the review items of stops the child never opened (any stop of theirs opened keeps it); returns how many
+function revJunk(){const a=REV.get(),n0=a.length;
+  for(let i=a.length-1;i>=0;i--){const it=a[i];let f=0,o=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){f=1;if(mixOpen(p,n))o=1}
+    if(f&&!o)a.splice(i,1)}
+  if(a.length<n0)save();return n0-a.length}
+// ps: only these paths (MIX_CORE: math and reading); the stops are opened ones (mixOpen) up to the map's own stop
+function mixGroups(ps){const out={recent:[],weak:[],old:[]};let core=0;
+  for(const p in NODES){if(ps&&!ps.includes(p))continue;const c=curNode(p),st=[];
+    NODES[p].forEach((n,i)=>{if(n.sk!='boss'&&SK[n.sk]&&i<=c&&unlocked(p,i)&&mixAt(p,n)&&mixOpen(p,n))st.push([n,i])});
+    if(MIX_CORE.includes(p))core+=st.length;
+    st.forEach(([n,i],j)=>{if(j>=st.length-MIX_RECENT)return out.recent.push(n);const r=mastRec(nid(n));out[r&&r.n>=3&&r.p<.8||getSt(p,i)==1?'weak':'old'].push(n)})}
+  // too little opened in math and reading (fewer than 2 stops): the first open stops of the start world in each (a new child: its first stops)
+  if(core<2)for(const p of MIX_CORE){if(!NODES[p]||ps&&!ps.includes(p))continue;const[a,b]=WR[p][startWorld(p)];let k=0;
+    for(let i=a;i<=b&&k<2;i++){const n=NODES[p][i];if(n.sk!='boss'&&SK[n.sk]&&unlocked(p,i)&&!out.recent.includes(n)){out.recent.push(n);k++}}}
+  if(!out.recent.length&&!out.weak.length&&!out.old.length)out.recent.push(NODES.math[curNode('math')]);
+  return out}
+function mixPick(gr){const x=rnd(),k=x<MIX_W.recent?'recent':x<MIX_W.recent+MIX_W.weak?'weak':'old';return pick(gr[k].length?gr[k]:gr.recent.length?gr.recent:gr.weak.length?gr.weak:gr.old)}
+function mixQs(){revJunk();const gr=mixGroups(),cg=mixGroups(MIX_CORE),core=[...cg.recent,...cg.weak,...cg.old].length?cg:null,qs=[];let sd=0;
+  // R4-B: a Spanish or Discover question past MIX_SIDE is left out while math or reading has a stop to give
+  const put=q=>{if(!q)return 0;const s=mixSide(q);if(s&&core&&sd>=MIX_SIDE)return 0;sd+=s;qs.push(q);return 1};
+  let r=0;for(const it of allMiss().filter(revAt)){if(r>=7)break;r+=put(revQ(it))} // P5-02: rebuilt from review items
+  for(const q of spcMix()){sd+=mixSide(q);qs.push(q)} // SPACED-9: then up to 2 stops' check-ins that are due, within the day's cap (59-review.js)
+  for(let t=0;qs.length<10;t++){const n=mixPick(core&&sd>=MIX_SIDE?core:gr),q=qNew(n.sk,n.lv,qs);if(!put(q)&&t>60)qs.push(q)}
+  return qs}
+// Daily Review (startReview, 59-review.js): the due items, most urgent first, once the items of stops never opened are dropped. Not
+// filtered by grade band as Mixed Practice is: every item left is a miss of the child's own at a stop they opened, and an item the
+// review skipped would stay due for ever (Home's "1 due", the review mission never done)
+function reviewQs(){revJunk();return dueItems(REVIEW_N).map(revQ).filter(Boolean)}
+
+// a world's test-out: k questions, one per stop at least (see the head)
+const toN=(p,wi)=>Math.max(10,NODES[p].filter(n=>n.wi==wi&&n.sk!='boss').length);
+function toAsk(p,wi){const w=PATHS[p].worlds[wi],k=toN(p,wi),o=document.createElement('div');o.className='ovl rw-ovl';
+  o.innerHTML=`<div class="rw-card" role="dialog" aria-modal="true"><div class="rw-disc">${ico('bolt',52)}</div><h2>Test out of ${esc(w.n)}?</h2>
+   <p>${k} questions from this whole world. Get <b>${k-1} right</b> and you skip all of its stops!</p><div class="rw-acts">${UI.btn("Let's do it!",{kind:'primary',size:'lg',wide:true,icon:'bolt',id:'tgo'})}${UI.btn('Not now',{kind:'ghost',wide:true,id:'tno'})}</div></div>`;
+  document.body.appendChild(o);o.querySelector('#tno').onclick=()=>o.remove();
+  o.querySelector('#tgo').onclick=()=>{o.remove();SFX.whoosh();const bi=NODES[p].findIndex(n=>n.sk=='boss'&&n.wi==wi);G=newG({path:p,node:bi,sk:'test',test:{wi,k},n:k,pool:worldPool(p,wi,k)});next()}}
 /* Comprehension passages (P2-25: 2nd grade). Format and how to add a grade: header of src/js/37-comp.js.
    Fiction (type 'f') is the comp skill, level 3; nonfiction (type 'n') is the info skill, level 1. Original text, no brands, no real people.
    Append new grades below; never reorder or insert (saved review items remember a passage by its position). */
