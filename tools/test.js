@@ -23564,7 +23564,8 @@ run('teach: grade 3-5 lessons run, Check me, your problem, word tiles TEACH-3',(
         const e=L.exp(rr);if(!lsOk(e.q,lsRight(e.q)))bad.push(id+': Explore does not take a right build');
         (L.w.beats.explore||[]).forEach(t=>fill(t,e.q.sl,'explore'));
         const re=e.react(lsRight(e.q)),nm=L.name(Object.assign({},re.ctx),rr);
-        if(nm.lines.length!==L.w.beats.name.length)bad.push(id+' '+words+': Name it lost a line '+JSON.stringify(re.ctx));
+        // owner decision 2026-12-15: play-test round 1: fop3 (Unlike Denominators) names only its idea; its shading lines read as a second problem
+        if(nm.lines.length!==L.w.beats.name.length&&id!=='fop3')bad.push(id+' '+words+': Name it lost a line '+JSON.stringify(re.ctx));
         if(/undefined|NaN/.test(nm.html+re.lines.join(' ')+nm.lines.join(' ')+e.q.say))bad.push(id+': Explore or Name it: '+re.lines+' '+nm.lines);
         if(!/\\S/.test(NB.pic(id,re.ctx)))bad.push(id+': no notebook picture')}
       if(num<n*.5)bad.push(id+': a code of the lesson predicts a wrong answer on only '+num+' of '+n+' questions');
@@ -24350,7 +24351,8 @@ run('teach: reading and Pre-K lessons run, Check me, the pet reads cat as cap TE
         const e=L.exp(rr);if(!lsOk(e.q,lsRight(e.q)))bad.push(id+': Explore does not take a right build or sort');for(const x of kindProblems(e.q))if(!/start state is the answer/.test(x))bad.push(id+' Explore: '+x);
         (L.w.beats.explore||[]).forEach(t=>fill(t,e.q.sl,'explore'));if(e.q.kind=='sort'&&e.q.items.some(c=>c.h&&/class="art/.test(c.l))&&!(e.lines||[]).some(t=>e.q.items.every(c=>t.toLowerCase().includes(String(c.say||c.v).toLowerCase()))))bad.push(id+': the sort does not name its pictures');
         const re=e.react(lsRight(e.q)),nm=L.name(Object.assign({},re.ctx),rr);
-        if(nm.lines.length!==L.w.beats.name.length)bad.push(id+' '+words+': Name it lost a line '+JSON.stringify(re.ctx));
+        // owner decision 2026-12-15: play-test round 1: fop3 (Unlike Denominators) names only its idea; its shading lines read as a second problem
+        if(nm.lines.length!==L.w.beats.name.length&&id!=='fop3')bad.push(id+' '+words+': Name it lost a line '+JSON.stringify(re.ctx));
         if(/undefined|NaN/.test(nm.html+re.lines.join(' ')+nm.lines.join(' ')+e.q.say))bad.push(id+': Explore or Name it: '+re.lines+' '+nm.lines);
         if(!/\\S/.test(NB.pic(id,re.ctx)))bad.push(id+': no notebook picture')}
       // owner decision 2026-12-05: Pre-K/K for non-readers: no diamond in Pre-K, so Find the Shape's look-alike code fits only a square (a rectangle)
@@ -30529,6 +30531,41 @@ run('ESLET: Letras y Sonidos and Más Letras, the Spanish letter sounds for 1st 
     note.push('lazy load ok');
   }catch(e){bad('the lazy load could not be run: '+String(e.stack||e).split('\n').slice(0,12).join(' | '))}
   return{problems:p,note:note.join('; ')};
+});
+
+run('PT1: play-test round 1 content (lessons: one problem per Together picture, Name it matches, reasons by direction, Show fits its line, no picture line without a picture, perfect only without a slip; hints: decimal places)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').trim();
+    o.fop=[];for(let s=1;s<=12;s++){const r=mulberry32(s);const a=LESSONS.fop3.q(0,r),b=LESSONS.fop3.q(1,r);if(JSON.stringify(a.sl)!==JSON.stringify(b.sl))o.fop.push(s+': '+JSON.stringify(a.sl)+' then '+JSON.stringify(b.sl))}
+    o.fopName=LESSONS.fop3.name({a:2,b:4,x:6,sum:4,y:3},mulberry32(1)).lines;
+    const b1=LESSONS.big1.name({n:13,top:0,tens:1,ones:3},mulberry32(1));o.big1=b1.lines.join(' ')+' | '+strip(b1.html);
+    const e=LESSONS.big3.exp(mulberry32(4)),v=lsRight(e.q),re=e.react(v);o.big3=re.lines.join(' ');o.big3s=re.ctx.s;
+    o.ratio=[];for(let s=1;s<=20;s++){const L=LESSONS.ratio1,r=mulberry32(s);o.ratio.push((L.showQ?L.showQ(r):L.q(L.test,r)).say)};
+    o.int=[];for(let s=1;s<=40;s++)o.int.push(LESSONS.int1.q(0,mulberry32(s)).ans);
+    o.alg=strip(LESSONS.alg1.name({x:5,sum:13}).html)+' '+(LESSONS.alg1.name({x:5,sum:13}).html===LESSONS.alg1.name({x:15,sum:23}).html);
+    const judge=(pv,ans)=>{const st=LS.make('arr2',{seed:3});st.b=LSB.indexOf('chk');st.items=[{m:'judge',petOk:false,code:'skip',pv:String(pv),q:{ans,sl:{}},after:()=>[]}];st.i=0;return LS.answer(st,'0').lines.join(' ')};
+    o.few=judge(8,12);o.many=judge(16,12);
+    const help=(g,html)=>{S.grade=g;const st=LS.make('arr2',{seed:3});st.b=LSB.indexOf('tog');st.items=[{m:'ask',help:1,q:{kind:'num',ans:'5',html,sl:{}}}];st.i=0;const a=LS.answer(st,'4');S.grade=0;return a.lines.concat(st.slip?['SLIP']:[])};
+    o.h5=help(5,'<p>7 + 8</p>');o.h5p=help(5,'<svg></svg>');o.h0=help(0,'<p>7 + 8</p>');
+    const st=LS.make('arr2',{seed:3});st.slip=true;LS.keep(st);o.keep=S.les&&S.les.x;o.res=LS.resume(S.les,0).slip;
+    o.place=[hmPlaceName(-1),hmPlaceName(-2),hmPlaceName(-3)];
+    return JSON.stringify(o)})()`));
+  if(o.fop.length)p.push('Unlike Denominators: the Together picture changes the problem the shading just showed: '+o.fop.slice(0,3).join('; '));
+  if(!o.fopName.length||o.fopName.some(t=>/out of/.test(t)))p.push('Unlike Denominators Name it says the shaded parts as a second problem: '+o.fopName.join(' / '));
+  if(!/You made 13\b/.test(o.big1)||/234/.test(o.big1)||!/10 \+ 3 = 13/.test(o.big1))p.push('Tens & Hundreds Name it: the child made 13 but the picture or sum is of another number: '+o.big1);
+  if(!Array.isArray(o.big3s))p.push('big3 Name it does not keep the built blocks (it redraws the sum, not "'+o.big3+'")');
+  if(o.ratio.some(t=>!/red beads/.test(t)))p.push('ratio1 Show is not the bead shop its line names: '+o.ratio.find(t=>!/red beads/.test(t)));
+  if(o.int.some(n=>n>=0))p.push('int1 stage 0 says "below zero" but places a positive number: '+o.int.filter(n=>n>=0).slice(0,4));
+  if(!/x = 20 − 8 = 12/.test(o.alg)||!/true$/.test(o.alg))p.push('alg1 Name it draws the child\'s try, not x = 12, over the solution');
+  if(!/too few/.test(o.few)||/too many/.test(o.few))p.push('Check me: an answer too small got the "too many" reason: '+o.few);
+  if(!/too many/.test(o.many))p.push('Check me: an answer too big did not get the "too many" reason: '+o.many);
+  if(o.h5.filter(x=>x!=='SLIP').length)p.push('5th grade: "'+o.h5[0]+'" said with no picture on the screen');
+  if(!o.h5p.filter(x=>x!=='SLIP').length||!o.h0.filter(x=>x!=='SLIP').length)p.push('the help line is gone where a picture shows or for the little ones: '+JSON.stringify([o.h5p,o.h0]));
+  if(!o.h5.includes('SLIP'))p.push('a wrong lesson answer is not kept as a slip (the perfect-round mission)');
+  if(o.keep!==1||o.res!==true)p.push('the slip is not saved and resumed: '+JSON.stringify([o.keep,o.res]));
+  if(!/perfect: sc >= n && !st\.slip/.test(fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8')))p.push('LS.record: a lesson with a wrong answer still counts as a perfect round');
+  if(o.place.join()!=='tenths,hundredths,thousandths')p.push('hint place names of decimals: '+o.place);
+  return{problems:p,note:'fop3 12 seeds, ratio1 20, int1 40'};
 });
 
 Promise.all(PENDING).then(()=>{

@@ -25,7 +25,8 @@
 const hmF = x => String(+(+x).toFixed(9)); // a number as text, without float noise (0.1 + 0.2 -> "0.3")
 const hmInt = s => +String(s).replace(/,/g, '');
 const hmDig = n => String(n).split('').reverse().map(Number); // ones first
-const hmPlaceName = i => ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'][i] || 'next';
+// play-test 1: the decimal places too (pvAt gives -1 tenths, -2 hundredths, -3 thousandths: "The 6 is in the next." lacked hundredths)
+const hmPlaceName = i => (i < 0 ? ['tenths', 'hundredths', 'thousandths'][-i - 1] : ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'][i]) || 'next';
 const hmGcd = (a, b) => (b ? hmGcd(b, a % b) : Math.abs(a));
 // column by column: fn(top digit, bottom digit, place) for each place, ones first
 function hmCols(a, b, fn) {
