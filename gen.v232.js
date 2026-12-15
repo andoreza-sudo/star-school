@@ -3890,7 +3890,7 @@ function care(){const c=careTick();save();const pn=esc(petN()),sc=sceneOf(),arri
   if(arrive)nrSay(pcMood(c,petN()),'.pc',600); // AUDIO-12: the line over the pet, for a non-reader (12-speech.js)
   const pet=$('#pet');
   const done=()=>{c.t=Date.now();if(Math.min(c.food,c.clean,c.fun)>=80&&c.gift!==today()){c.gift=today();S.coins+=5;
-    setTimeout(()=>{SFX.fanfare();RW.burst(document.body,28);UI.toast(`${petN()} gave you 5 coins!`,'good',2000,'gift')},900)}save();setTimeout(care,1300)};
+    setTimeout(()=>{SFX.fanfare();RW.burst(document.body,28);UI.toast(`${petN()} gave you 5 coins!`,'good',2000,'gift')},900)}save();sayThen(()=>{if(pet.isConnected)care()},1300)}; // PLAY-1: the pet's line is not cut
   $$('[data-f]').forEach(b=>b.onclick=()=>{const[e,cost,v]=SNACKS[+b.dataset.f];if(c.food>=100){fbSay(`${petN()} is full!`);anim(pet,'sad');return}
     if(S.coins<cost){SFX.wrong();anim(b,'sad');fbSay(`Need ${cost-S.coins} more coins!`);return}
     S.coins-=cost;c.food=Math.min(100,c.food+v);SFX.chomp();anim(pet,'jump');careFx('food');if(S.voice)say(pick(['Yum yum!','Delicious!','Thank you!','Mmm!']));done()});

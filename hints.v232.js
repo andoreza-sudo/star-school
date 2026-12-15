@@ -1,4 +1,4 @@
-/* Whistlestop hints v232. BUILT by tools/build.py from 39p-pers.css, 39r-ask.css, 39u-stage.css, 39v-qpet.css, 39w-learnw2.css, 39x-prek.css, 39z-pkx.css, 39m-mist.js, 39n-hintw.js, 39p-pers.js, 39q-persw.js, 39r-ask.js, 39s-askw.js, 39u-stage.js, 39v-qpet.js, 39w-learnw2.js, 39x-prekw.js, 39y-prek.js, 39z-pkx.js, 39z-pkxw.js, 39z-prekart.js, d-learnw2.js, d-teachx-hints.js: never edit by hand.
+/* Whistlestop hints v232. BUILT by tools/build.py from 39p-pers.css, 39r-ask.css, 39u-stage.css, 39v-qpet.css, 39w-learnw2.css, 39x-prek.css, 39z-pkx.css, 39m-mist.js, 39n-hintw.js, 39p-pers.js, 39q-persw.js, 39r-ask.js, 39s-askw.js, 39u-stage.js, 39v-qpet.js, 39w-learnw2.js, 39x-prekw.js, 39y-prek.js, 39z-pkx.js, 39z-pkxw.js, 39z-prekart.js, 39z-vox.js, d-learnw2.js, d-teachx-hints.js: never edit by hand.
    index.html v232 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v232.js. */
 (function(){var s=document.createElement('style');s.id='css-hints';s.textContent="/* PERS-01: the Story themes picker (39p-pers.js, part hints). Tokens only. */\n.pp-card{background:var(--surface);border-radius:var(--r-card);border:2px solid var(--line);padding:var(--s-4);max-width:620px;margin:0 auto}\n.pp-h{font-family:var(--font-display);font-size:var(--fs-5);margin:0 0 var(--s-1);text-align:center}\n.pp-sub{margin:0 0 var(--s-3);text-align:center;color:var(--ink-2);font-size:var(--fs-3)}\n.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--s-2)}\n.btn.pp-c{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-1);min-height:116px;\n  padding:var(--s-2);border-radius:var(--r-btn);background:var(--surface-2);border:3px solid var(--line);font-size:var(--fs-3);color:var(--ink)}\n.btn.pp-c.on{border-color:var(--brand);background:var(--brand-tint);box-shadow:0 4px 0 var(--brand-shade)}\n.pp-pic{display:flex;align-items:center;justify-content:center;width:56px;height:56px}\n.pp-emo{line-height:1}\n.pp-ok{position:absolute;top:6px;right:6px;color:var(--brand);opacity:0}\n.btn.pp-c.on .pp-ok{opacity:1}\n.pp-ex{margin:var(--s-3) 0 0;padding:var(--s-3);border-radius:var(--r-card);background:var(--paper);font-size:var(--fs-3);line-height:var(--lh-3);min-height:3em}\n.pp-exl{font-weight:700;color:var(--ink-2)}\n.pp-btns{display:flex;justify-content:center;margin-top:var(--s-3)}\n@media (max-width:420px){.pp-card{padding:var(--s-3)}.pp-grid{grid-template-columns:repeat(2,1fr)}.btn.pp-c{min-height:104px}}\n/* ASK-01: the \"Ask the pet\" sheet (askOpen, 39r-ask.js, part hints). Tokens only; every question a 48 px button with its words.\n   The pet and the title in a row with Close, \"Hear the questions again\" (48 px), the answer in a speech bubble under the pet, then the\n   questions (two columns when wide), each with its own 32 px icon on the left. ASK-READ: the question being read aloud is lit\n   (.ak-now: a thick ring, no movement, so reduced motion needs nothing more). */\n.ak-top{display:flex;align-items:center;gap:var(--s-3)}\n.ak-pet{flex:none;font-size:32px;line-height:1}\n.ak-pet .pet-svg{width:1.95em;height:1.95em}\n.sheet .ak-top h2{flex:1;min-width:0;margin:0;text-align:left;font-size:var(--fs-5);line-height:var(--lh-5)}\n.sheet .ak-bub{position:relative;margin:var(--s-3) 0 var(--s-4);padding:var(--s-3) var(--s-4);border-radius:var(--r-card);background:var(--brand-tint);\n  color:var(--ink);text-align:left;font-size:var(--fs-3);line-height:var(--lh-3);min-height:2.9em}\n.ak-bub::before{content:'';position:absolute;left:var(--s-6);top:calc(-1 * var(--s-2));border:var(--s-2) solid transparent;border-top:0;border-bottom-color:var(--brand-tint)}\n.ak-qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--s-2)}\n.btn.ak-q{justify-content:flex-start;gap:var(--s-2);min-height:var(--tap);padding:var(--s-2) var(--s-3);text-align:left;font-size:var(--fs-3);line-height:var(--lh-3)}\n.btn.ak-q .ic{flex:none;width:32px;height:32px;color:var(--brand)}\n.ak-tools{margin-top:var(--s-3);text-align:left}\n.btn.ak-q.ak-now{background:var(--brand-tint);box-shadow:0 0 0 4px var(--brand)}\n.btn.ak-q[aria-pressed=\"true\"]{background:var(--brand-tint);box-shadow:0 0 0 3px var(--brand) inset}\n@media (max-height:640px){.sheet .ak-bub{margin:var(--s-2) 0 var(--s-3)}}\n/* LESSON-STAGE (owner, 2026-11-23): the boss round's stage (39u-stage.js, part hints): a window onto the stop's world at the top of\n   the prompt card, the boss big on its ground (the round's .bossE, its hit and knock-out animations as before), the pet facing it.\n   Calm mode and reduced motion stop the motion as everywhere (20-base.css). Tokens only. */\n.qs .qarea>.bstage{margin-top:0}\n.bstage{position:relative;flex:none;align-self:stretch;height:clamp(150px,30vh,210px);margin:calc(var(--s-3) * -1) calc(var(--s-3) * -1) 0;\n  border-radius:var(--r-card) var(--r-card) var(--r-chip) var(--r-chip);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;gap:12%;\n  padding:0 var(--s-4) var(--s-2)}\n.bstage>.wband{border-radius:0;box-shadow:none;top:0}\n.bstage .bs-pet{position:relative;top:auto;z-index:1;font-size:clamp(64px,14vh,96px);transform:scaleX(1)}\n.bstage .bs-pet .petwrap,.bstage .bs-pet .pet-svg{display:block;width:1.2em;height:1.2em;margin:0}\n.bstage .bs-boss{position:relative;z-index:1;line-height:0}\n.bstage .bossE{font-size:clamp(84px,19vh,124px)}\n.bstage .bossE .bubble{top:auto;bottom:100%;left:50%!important;right:auto!important;transform:translateX(-50%);line-height:1.2;font-size:var(--fs-3)}\n/* a phone held upright: the number pad takes the bottom half, so the stage stays small enough for the question, Hear it and Help\n   (fix2 v194: phones only, max-width 480px: a 600x960 tablet held upright keeps the full stage) */\n@media (max-aspect-ratio:3/4) and (max-width:480px){.bstage{height:clamp(96px,16vh,150px)}.bstage>.wband{top:auto!important;bottom:0}.bstage .bs-pet{font-size:clamp(48px,8vh,72px)}.bstage .bossE{font-size:clamp(60px,10.5vh,96px)}}\n@media (max-height:520px){.bstage{height:140px}.bstage .bs-pet{font-size:64px}.bstage .bossE{font-size:80px}}\n/* RELB-PET (review fix 7): the pet in a Practice card's bottom corner (39v-qpet.js, part hints), on a small mound of the round's world.\n   No taps, no idle loop (the jump and wobble of a reaction only; calm mode and reduced motion stop those as everywhere). Tokens only. */\n.qs .qarea>.qpet{position:absolute;left:var(--s-3);bottom:var(--s-2);width:var(--qp,clamp(64px,19vh,116px));height:var(--qp,clamp(64px,19vh,116px));\n  margin:0;pointer-events:none;z-index:0}\n.qs .qarea>.qpet+*{margin-top:auto} /* first in the card (the centring's auto margins stay on the question) */\n.qs .qarea>.qpet.qp-r{left:auto;right:var(--s-3)}\n.qs .qarea>.qpet.qp-off{visibility:hidden}\n.qp-gr{position:absolute;left:4%;right:4%;bottom:0;height:22%;border-radius:50%;background:var(--qp-g,var(--surface-2));box-shadow:inset 0 -4px 0 var(--qp-g2,var(--line))}\n.qp-pet{position:absolute;left:0;right:0;bottom:7%;height:86%;display:block}\n.qp-pet .petwrap,.qp-pet .pet-svg{display:block;width:100%;height:100%;margin:0}\n.qpet .pg-fig,.qpet .pg-shadow,.qpet .pg-eyes,.qpet .pg-tail{animation:none}\n@media (orientation:portrait){.qs .qarea>.qpet{--qp:clamp(56px,10vh,96px)}}\n@media (max-width:480px){.qs .qarea>.qpet{--qp:64px;left:var(--s-2);bottom:var(--s-1)}.qs .qarea>.qpet.qp-r{left:auto;right:var(--s-2)}}\n/* LEARN-2 (part hints): heart words in sound boxes, one joined row of boxes; the heart over the part to learn by heart */\n.choices.hwb{display:flex;justify-content:center;align-items:stretch;gap:0;flex-wrap:nowrap;max-width:560px}\n.choices.hwb .ch{flex:0 1 auto;min-width:68px;min-height:96px;padding:26px 12px 10px;font-size:clamp(34px,6vh,48px);border-radius:0;margin-left:-3px}\n.choices.hwb .ch:first-child{margin-left:0;border-radius:var(--r-card) 0 0 var(--r-card)}\n.choices.hwb .ch:last-child{border-radius:0 var(--r-card) var(--r-card) 0}\n.choices.hwb .ch:only-child{border-radius:var(--r-card)}\n.hw-ht{position:absolute;top:4px;left:50%;transform:translateX(-50%);color:var(--danger);line-height:0}\n.hw-ht .ic{fill:currentColor}\n/* Discover: a small bar graph above the question (html, fixed sizes: the prompt fit does not shrink it) */\n.bpic.lw2c{display:flex;flex-direction:column;align-items:center}\n.bpic.lw2c .sub{margin:0 0 4px}\n.lw2g{display:flex;justify-content:center}\n.lw2b{display:flex;flex-direction:column;align-items:center;width:clamp(72px,20vw,88px)}\n.lw2p{height:clamp(60px,8vh,96px);width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-top:24px;\n  box-sizing:content-box;border-bottom:3px solid var(--ink-2)}\n.lw2p b{font-size:18px;line-height:22px;color:var(--ink)}\n.lw2p i{display:block;flex-shrink:0;width:60%;background:var(--math);border:2px solid var(--math-shade);border-bottom:0;border-radius:6px 6px 0 0;box-sizing:border-box}\n.lw2b span{font-size:16px;font-weight:700;line-height:20px;color:var(--ink);padding-top:4px;white-space:nowrap}\n/* PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Pre-K (.pkm) or K (.kkm) round or lesson screen (39y-prek.js).\n   No Check (a build on a model is judged on its own), the ten frame's cells take the taps (no +/-), main targets 96 px. */\n.pkm #mcheck,.kkm #mcheck{display:none}\n.pkm .mm-frame .mmc,.kkm .mm-frame .mmc{display:none}\n.pkm .mm-frame .mmv .viz,.kkm .mm-frame .mmv .viz{width:min(100%,560px);max-width:100%;height:auto}\n.pkm .choices .ch{min-height:96px;min-width:96px}\n.kkm .choices .ch,:is(.pkm,.kkm) .choices.bpass .choice.ch,:is(.pkm,.kkm) .choices.pics.dlg .choice.ch{min-height:96px;min-width:96px} /* POLISH: K's answer buttons too (were 48-79 px high), and the story answers */\n.pkm .tiles .lt{min-width:96px;min-height:96px;font-size:var(--fs-6,44px)}\n.pkm .ls5-clapb,.kkm .ls5-clapb{min-height:96px;min-width:160px}\n.pkm .ls5-cbs .mmb,.kkm .ls5-cbs .mmb{min-height:96px;min-width:96px}.pkm .mmb.ls5-clapb,.kkm .mmb.ls5-clapb{min-width:160px} /* PREK-FIX: over 52q-teach5r.css when teachrd loads after hints */\n.qs.pkm .btn.pkspk,.qs.kkm .btn.pkspk,.ls-play .btn.pkhear{width:96px;height:96px;min-width:96px;min-height:96px;padding:0;border-radius:50%}\n.qs.pkm .btn.pkspk .ic,.qs.kkm .btn.pkspk .ic,.ls-play .btn.pkhear .ic{width:52px;height:52px}\n/* PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): a ten frame whose squares are under 96 px (pkFrame, 39y-prek.js) is a picture;\n   its two buttons, 96 px, put in and take away */\n.pkm .mm-frame.pkbig .mmc,.kkm .mm-frame.pkbig .mmc{display:flex;justify-content:center;gap:var(--s-4)}\n.pkbig .mmc .mmb{min-width:96px;min-height:96px}\n.pkbig .mmc .mmb .ic{width:44px;height:44px}\n.pkbig .mmv.mm-notap{cursor:default}\n.mmv.mm-notap [data-c]{pointer-events:none}\n/* GRID-FIX: a Pre-K/K picture question that does not fit a phone's card (hint open): Hear it and Help beside the picture (pkBeside, 39y-prek.js) */\n.qs .bpic.pkbeside{flex-direction:row;align-items:center;gap:var(--s-3)}\n.bpic.pkbeside>:first-child{min-width:0;flex:0 1 auto}\n.bpic.pkbeside>.tools{flex:none;flex-wrap:nowrap}\n.qs:is(.pkm,.kkm) .prompt .bpic .dpic{max-height:calc(min(40vh,17rem)*var(--k,1))} /* GRID-FIX: a Discover drawing shrinks with the question (fit()) as the grid does */\n@media (orientation:portrait) and (max-height:900px){.qs:is(.pkm,.kkm) .qarea:has(.bpic) .hint:not(:empty){font-size:var(--fs-3)}} /* GRID-FIX: on a phone the hint under a picture at 18 px (was up to 22), so more of these cards fit */\n/* GRID-FIX 2: on a phone K's one-per-row Discover answers are 96 px too (38-bank.css's compact Discover rule made them 48 px) */\n@media (orientation:portrait) and (max-height:900px){.qs.s-disc:is(.pkm,.kkm) .choices.wide{grid-template-columns:1fr 1fr}\n  .qs.s-disc:is(.pkm,.kkm) .choices.wide .choice.ch{min-height:96px;font-size:var(--fs-3);padding:var(--s-2);white-space:normal;overflow-wrap:break-word;hyphens:manual}}\n/* GRID-FIX 3: a Pre-K/K question line never under 16 px; fit() shrinks the picture (a picture word, .bem) instead */\n.qs:is(.pkm,.kkm) .prompt .bq{font-size:max(.55em,var(--fs-2))}\n.qs:is(.pkm,.kkm) .prompt .bpic.bem{font-size:calc(clamp(72px,min(24vh,32vw),140px)*var(--k,1))}\n/* APPGAPS: a Pre-K/K card that still scrolls with one wide answer a row takes two a row when every answer fits at 18 px (pkTwo, 39y-prek.js) */\n.qs:is(.pkm,.kkm) .choices.wide.pk2{grid-template-columns:1fr 1fr}\n.qs:is(.pkm,.kkm) .choices.wide.pk2 .choice.ch{min-height:96px;font-size:var(--fs-3);padding:var(--s-2);white-space:normal;overflow-wrap:normal;hyphens:manual}\n/* CARDS360: a Pre-K/K card with picture answers that still scrolls on a phone draws the answers' pictures smaller (pkPicFit, 39y-prek.js);\n   the answers stay 96 px or more, their word 18 px (42-question.css) */\n.qs:is(.pkm,.kkm) .choices.pics.bpics.pksm .choice.ch{font-size:var(--pkf);min-height:96px}\n/* PREK-NEW (39z-pkx.js, part hints): the Feelings and Little Scientist scenes and picture choices. A tap adds .go to the scene and the\n   true result shows: transform and opacity only; reduced motion and html.calm end them at once (20-base.css). */\n.pkx-sc{display:block;width:min(100%,440px);height:auto;max-height:42vh;margin:0 auto;border-radius:var(--r-btn);overflow:hidden}\n.pkx-sc .pkx-b,.pkx-sc .pkx-h,.pkx-sc .pkx-st{opacity:0;transition:opacity .6s var(--ease)}\n.pkx-sc.go .pkx-b,.pkx-sc.go .pkx-h,.pkx-sc.go .pkx-st{opacity:1}\n.pkx-sc .pkx-a{transition:opacity .6s var(--ease)}\n.pkx-sc.go .pkx-a{opacity:0}\n.pkx-sc .pkx-st{transform:translateY(8px);transition:opacity .8s var(--ease) .3s,transform 1.2s var(--ease) .3s}\n.pkx-sc.go .pkx-st{transform:none}\n.pkx-sc .pkx-ob{transition:transform 1.1s var(--ease)}\n.pkx-sc.go .pkx-ob{transform:translateY(var(--dy))}\n.pkx-sc .pkx-th{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.2s var(--ease)}\n.pkx-sc.go .pkx-th{transform:scaleY(var(--th))}\n.pkx-sc .pkx-gr{transform-box:fill-box;transform-origin:50% 100%;transition:transform .9s var(--ease)}\n.pkx-sc.go .pkx-gr{transform:scale(1.16)}\n.pkx-sc .pkx-dim{transition:opacity .9s var(--ease)}\n.pkx-sc.go .pkx-dim{opacity:.45}\n.pkx-sc .pkx-bm{transform-box:view-box;transform-origin:120px 52px;transition:transform 1.1s var(--ease)}\n.pkx-sc.go .pkx-bm{transform:rotate(var(--rot))}\n.pkx-sc .pkx-pl,.pkx-sc .pkx-pr{transition:transform 1.1s var(--ease)}\n.pkx-sc.go .pkx-pl,.pkx-sc.go .pkx-pr{transform:translate(var(--dx,0px),var(--d))}\n.choices.pkx-ch .choice.ch{min-width:120px;min-height:96px}\n.choices.pkx-ch .pkx-pic{display:block;width:1.9em;height:auto;max-width:100%;max-height:19vh}\n.choices.pkx-ch .pkx-mini{width:2.7em}\n.pkx-hint .pkx-pic{display:block;width:96px;height:auto;margin:0 auto}\n.pkx-hint .pkx-mini{width:150px}\n.qs .choices.pics.pkx-ch{width:min(100%,600px)}\n.qs .choices.pics.pkx-ch{grid-template-columns:repeat(2,minmax(0,1fr))}\n/* POLISH (owner decision 2026-12-08: PREK-NEW on phones): the two kind-or-fair pictures were 152 px wide at 380 x 780; on a phone they\n   take the row's whole width (into the gutters), with a thin edge, rounded like their buttons: 177 px */\n@media (max-width:480px){\n  .qs .choices.pics.pkx-ch:has(.pkx-mini){gap:6px;width:calc(100% + 20px);max-width:none;margin-inline:-10px}\n  .qs .choices.pics.pkx-ch .choice.ch:has(.pkx-mini){padding:2px}\n  .choices.pkx-ch .pkx-mini{width:100%;max-height:none;border-radius:calc(var(--r-btn) - 2px)}\n}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- HINT-01: a hint for each common mistake, in every Practice question (part hints since v182: loaded when a Practice round starts) ----------
@@ -1491,7 +1491,9 @@ try { if (typeof location != 'undefined' && learnW1Preview(location, typeof PLAY
             are hidden); a Next is replaced by going on after the line (52-lesson.js). A big Hear it again button. After PKX.NUDGE ms
             with no tap the question is said once more (pkIdle; only where it would be said on its own). Undo says its name on touch.
    Styles: src/css/39x-prek.css (.pkm Pre-K, .kkm K, on the round's .play and the lesson's #lsplay). */
-const PKX = {N: [5, 6], IDLE: 2500, NUDGE: 8000, BAD: /^(sort|mark|line|order|multi|spell|match|num)$/, t: 0, n: 0, el: null, go: null};
+// PLAY-1 (owner decision 2026-12-15: play-test round 1): IDLE 2500 -> 5000 (a 4-year-old counts slowly and looks up); the nudge waits for
+// QUIET ms with nothing said too (it came 0.5 s after a long line ended)
+const PKX = {N: [5, 6], IDLE: 5000, NUDGE: 8000, QUIET: 4000, BAD: /^(sort|mark|line|order|multi|spell|match|num)$/, t: 0, n: 0, el: null, go: null};
 // the child's chosen grade when it is Pre-K (-1) or K (0), else null
 const pkGr = () => (typeof S != 'undefined' && S && (S.grade === -1 || S.grade === 0) ? S.grade : null);
 // a question the child can answer with one tap (or taps on a model that is judged on its own)
@@ -1596,16 +1598,19 @@ function pkIdle(el, again) {
   clearTimeout(PKX.n);
   PKX.el = again ? el : null;
   PKX.go = again;
-  if (again) PKX.n = setTimeout(pkNudge, PKX.NUDGE);
+  PKX.s = PKX.q = Date.now();
+  if (again) PKX.n = setTimeout(pkNudge, 500);
 }
+// polled every 500 ms: PKX.s the screen or last tap, PKX.q the last time something was being said
 function pkNudge() {
-  const el = PKX.el;
+  const el = PKX.el, now = Date.now();
   if (!el || !el.isConnected) return (PKX.el = null);
-  try { if (speakBusy() || typeof NAV != 'undefined' && NAV.held) { PKX.n = setTimeout(pkNudge, 1500); return; } } catch (e) {}
+  try { if (speakBusy() || typeof NAV != 'undefined' && NAV.held) PKX.q = now; } catch (e) {}
+  if (now - PKX.s < PKX.NUDGE || now - PKX.q < PKX.QUIET) { PKX.n = setTimeout(pkNudge, 500); return; }
   PKX.el = null;
   PKX.go();
 }
-if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', () => { if (PKX.el && PKX.el.isConnected) { clearTimeout(PKX.n); PKX.n = setTimeout(pkNudge, PKX.NUDGE); } }, true);
+if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', () => { if (PKX.el && PKX.el.isConnected) PKX.s = Date.now(); }, true);
 // ---- the hooks (once; this part can be read again in tests) ----
 if (typeof gradeCfg == 'function' && !gradeCfg.pk) {
   const g0 = gradeCfg;
@@ -2363,6 +2368,82 @@ if (typeof genBank == 'function' && !genBank.pk) {
   const g0 = genBank;
   genBank = function () { pkCpOn(); return g0.apply(this, arguments); };
   genBank.pk = 1;
+}
+/* ---------- PLAY-1 (owner decision 2026-12-15: play-test round 1): what the voice says, part hints ----------
+   Loaded with every round (hintsWarm, 50-round.js) and lesson (LS.start). No new words: only text already on screen, said again.
+   spkN (12-speech.js) is the text the tablet's voice is given: a decimal as its digits, as dsSayDec does ("4.25": "4 point 2 5"), a
+   fraction as the app's fraction words (fcSay: "2/4": "2 fourths"; past twelfths "7 over 15"), no "…" read out, and a sentence that
+   says again what the line already said is left out (vxDup: a sentence said twice, or a question asked again in other words).
+   vxSay: the hint or the try-again toast now on screen, said in the tablet's voice after what is being said (the mistake's own line, the
+   pet's help line), once per question: Practice in Pre-K to 3rd grade (as the questions are read: gradeCfg 'all', or "Read
+   questions out loud" on; 4th to 6th grade tap Hear it), every lesson that speaks (LS.voice). A hint that says itself (its h.w, a step
+   hint, a Spanish word) is not said twice; a lesson hint with counting words (h.w) says them, as Practice does.
+   A tap on the answer area while the question is read stops the reading (a cheer plays on; the question queued behind it goes). */
+const VX = {said: new WeakMap(), t: 0, tg: 0, STOP: /^(what|does|do|is|equal|equals|the)$/, SKIP: /^(Try again!|Let's try this one again!)$/};
+// the words of a sentence that make it the same question again, in any order ("341,518" is "341518")
+const vxKey = s => String(s).toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').match(/[\p{L}\p{N}]+/gu) || [];
+function vxDup(t) {
+  const ps = enSplit(String(t)), seen = new Set(), o = [];
+  for (const p of ps) {
+    const w = vxKey(p).filter(x => !VX.STOP.test(x)), k = w.sort().join(' ');
+    if (w.length >= 2 && seen.has(k)) continue;
+    seen.add(k);
+    o.push(p);
+  }
+  return o.length == ps.length ? t : o.join(' ');
+}
+spkN = t => vxDup(String(t).replace(/(^|[^$\d.])(\d+)\.(\d+)/g, (m, p, a, b) => p + a + ' point ' + b.split('').join(' '))
+  .replace(/(^|[^\d/])(\d+)\/(\d+)(?![\d/])/g, (m, p, n, d) => p + (+d > 1 && +d < 13 && typeof fcSay == 'function' ? fcSay(+n, +d) : n + ' over ' + d))
+  .replace(/…|\.\.\./g, ' ').replace(/\s+/g, ' ').trim());
+// the screen's question now: {q, key (said once per key), ls (a lesson)} or null
+function vxCtx() {
+  if (typeof LS != 'undefined' && LS.st && LS.u && !LS.u.lock && $('#lsplay')) { const it = LS.cur(LS.st); return it && it.q && LS.voice() ? {q: it.q, key: it, ls: 1} : null; }
+  if (typeof G == 'undefined' || !G || !G.q || G.lock || G.dead || !$('.play.qs:not(.ls-play)')) return null;
+  return gradeOf() <= 3 && (S.voice || gradeCfg().auto == 'all') ? {q: G.q, key: G.q} : null;
+}
+// the hint's own words as shown: not its pictures, buttons, the mistake's line (said by itself, 39m-mist.js) or emoji
+function vxText(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('.hm,.emh,button,svg,[aria-hidden="true"],.a11y-h').forEach(e => e.remove());
+  c.querySelectorAll('div,p,li,br').forEach(e => e.after(' '));
+  const t = c.textContent.replace(/\p{Extended_Pictographic}|️/gu, '').replace(/\s+/g, ' ').trim();
+  return /\p{L}{2}/u.test(t) ? t : '';
+}
+function vxSay() {
+  const x = vxCtx(), tg = VX.tg;
+  VX.tg = 0;
+  if (!x) return;
+  const q = x.q, h = q.hint, el = $('#hint'), said = VX.said.get(x.key) || new Set(), out = [];
+  VX.said.set(x.key, said);
+  const add = (t, lang, slow) => { t = t && String(t).trim(); if (t && !said.has(t) && !spkHas(t)) { said.add(t); out.push([t, lang, slow]); } };
+  const tt = $('#toast');
+  if (tg && tt && tt.classList.contains('on') && tt.classList.contains('try')) { const t = tt.textContent.trim(); if (!VX.SKIP.test(t)) add(t); }
+  if (el && el.firstChild && h) {
+    if (x.ls && h.w) add(h.w, h.k == 'say' ? h.lang : null, h.slow); // a lesson: the counting words or the word, as Practice says them
+    else if (x.ls || !(h.w || /^(say|next|steps|trace)$/.test(h.k))) add(vxText(el));
+  }
+  for (const [t, lang, slow] of out) say(t, null, lang, 1, slow);
+}
+// a hint or a toast drawn on a question screen: said once the lines it comes with have started (the mistake's line at 250 ms)
+function vxObs(ms) {
+  const h = document.getElementById('hint');
+  for (const m of ms) {
+    const t = m.target, k = t.id == 'toast' ? 2 : h && (t === h || h.contains(t)) ? 1 : 0;
+    if (!k) continue;
+    if (k == 2) VX.tg = 1;
+    clearTimeout(VX.t);
+    VX.t = setTimeout(vxSay, 350);
+  }
+}
+if (typeof document != 'undefined' && document.addEventListener && !VX.on) {
+  VX.on = 1;
+  if (typeof MutationObserver != 'undefined' && document.body) new MutationObserver(vxObs).observe(document.body, {childList: true, subtree: true});
+  // Practice: a tap on the answer area stops the question being read (the child is answering)
+  document.addEventListener('pointerdown', e => {
+    const t = e.target;
+    if (!t.closest || !t.closest('.play.qs:not(.ls-play) .inp') || typeof G == 'undefined' || !G || G.lock) return;
+    if (cheerBusy()) ESA.q = []; else if (speakBusy()) hush();
+  }, true);
 }
 /* ---------- LEARN-2: the learning review phase 2 words (part hints). Used only with LEARN_W2 (39w-learnw2.js has the rules). ----------
    Waiting for the owner: every sentence below is child-facing. Never reorder: append (saved review items keep positions). */
