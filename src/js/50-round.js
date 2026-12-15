@@ -119,15 +119,13 @@ function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01:
   else if(G.missed.length){G.q=G.missed.shift();G.retry=true}
   else return finish();
   renderQ()}
-// CH-FIT: a choice whose long word does not fit its button ("Composite" at 380 px) shrinks the font of its row of choices (not below
-// 60%); the buttons keep their size (taps >= 48 px). Measured on the label (a Range): a centered flex button hides the overflow.
+// CH-FIT: a long word that does not fit its button shrinks its row's font (60% at least); the buttons keep their size.
 function fitCh(){for(const g of document.querySelectorAll('.choices')){const bs=[...g.querySelectorAll('.choice.ch')];if(!bs.length)continue;
   bs.forEach(b=>b.style.fontSize='');let k=1;
   for(const b of bs){if(b.scrollWidth<=b.clientWidth+1)continue;const cs=getComputedStyle(b),av=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     const r=document.createRange();r.selectNodeContents(b);const w=r.getBoundingClientRect().width;if(w>av+1)k=Math.min(k,av/w)}
   if(k<1){const f=Math.max(.6,k*.97);bs.forEach(b=>b.style.fontSize=(parseFloat(getComputedStyle(b).fontSize)*f).toFixed(1)+'px')}}}
-// P4-17: the step loop forces a layout per step, so an overflowing question tries the smallest --k first: still over (a boss's stage
-// at 1024x600), it stops there at once; it fits, the loop finds the largest --k that fits.
+// P4-17: an overflowing question tries the smallest --k first (still over: stop); else the largest --k that fits.
 const FIT_KMIN=(()=>{let k=1;while(k>.42)k-=.05;return k})();
 function fit(){fit0();if(typeof qpFit=='function')qpFit()} // RELB-PET: the pet in the card (39v-qpet.js, part hints)
 function fit0(){fitCh();const qa=$('.qarea'),pr=$('#prompt');if(!qa||!pr)return;
@@ -139,8 +137,7 @@ function fitK(pr,over){let k=1;pr.style.setProperty('--k',1);if(!over())return;
   pr.style.setProperty('--k',FIT_KMIN);if(over())return;pr.style.setProperty('--k',1);
   while(k>.42&&over()){k-=.05;pr.style.setProperty('--k',k)}}
 let rsT;addEventListener('resize',()=>{fit();clearTimeout(rsT);rsT=setTimeout(()=>{if($('#map'))drawMap(MAPP)},150)});
-// R-01m: after a miss opens the hint, scroll the prompt card so the whole hint shows above the answer pad (on a phone the card
-// scrolls, and the hint sat below its fold). The Help button already does this (smoothly) in renderQ.
+// R-01m: after a miss opens the hint, the prompt card scrolls so the whole hint shows (as Help does in renderQ).
 const petAn=c=>{anim($('#runner'),c);if(typeof qpRe=='function')qpRe(c)}
 function hintIn(){const h=$('#hint');if(h&&h.firstChild)h.scrollIntoView({block:'nearest'})}
 function petSay(t){const b=$('#bub');if(!b)return;b.textContent=t;const far=G&&G.done/G.n>.5;b.style.left=far?'auto':'0';b.style.right=far?'0':'auto';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('on');b._t=setTimeout(()=>b.textContent='',500)},1400)}

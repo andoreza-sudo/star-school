@@ -30586,6 +30586,19 @@ run('PT1-MIX: play-test round 1, Mixed Practice draws from the child\'s grade an
   return{problems:p,note:'grades 1, 3-6; 60 race facts each'};
 });
 
+run('PT1-BONUS: play-test round 1, the bonus balloons by grade (no even and odd before 2nd grade, K sums to 5), "1 balloon", one speed in lanes',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};for(const g of [0,1,2]){S.grade=g;const t=[];for(let i=0;i<80;i++){const r=balloonRule('math');t.push(r.txt)}o[g]=t}return JSON.stringify(o)})()`));
+  if(o[0].some(t=>/EVEN|ODD/.test(t))||o[1].some(t=>/EVEN|ODD/.test(t)))p.push('K or 1st grade bonus pops even and odd numbers (a 2nd grade skill): '+o[0].concat(o[1]).find(t=>/EVEN|ODD/.test(t)));
+  const big=o[0].map(t=>+((t.match(/Pop every (\d+)!/)||[])[1]||0)).filter(n=>n>5);if(big.length)p.push('K bonus sums over 5: '+big.slice(0,4));
+  if(o[0].some(t=>/BIGGER than (10|20|50)/.test(t)))p.push('K bonus: bigger than 10, 20 or 50');
+  if(!o[2].some(t=>/EVEN|ODD/.test(t)))p.push('2nd grade bonus lost even and odd');
+  const s=fs.readFileSync(path.join(SRC,'js/52-balloons.js'),'utf8');
+  if(!/You popped \$\{popped\} balloon\$\{popped===1\?'':'s'\}!/.test(s))p.push('the end line says "You popped 1 balloons!"');
+  if(/R\(50,75\)/.test(s)||!/BL\.ln/.test(s))p.push('balloons rise at different speeds from any place (they overlap): one speed, a lane not used by the last two');
+  return{problems:p,note:'80 rules each for K, 1st, 2nd'};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

@@ -3,10 +3,11 @@ let BL=null;
 function stopBalloons(){if(BL){cancelAnimationFrame(BL.raf);clearInterval(BL.tick);BL=null}}
 const FAM={at:['cat','bat','hat','mat','rat','sat'],ig:['pig','big','dig','wig','fig'],un:['sun','bun','run','fun'],op:['hop','top','mop','pop'],en:['hen','ten','pen','men'],ug:['bug','hug','rug','mug']};
 function balloonRule(area){if(area=='boss'||area=='test')area='math';
-  if(area=='math'){const r=pick(['even','odd','sum','big']);
+  // play-test 1: by grade (K got even and odd to 30, a 2nd grade skill): Pre-K and K sums to 5, bigger than 5; 1st sums to 18, bigger than 10 to 50
+  const g=gradeOf(),k=g<1;if(area=='math'){const r=pick(g<2?['sum','big']:['even','odd','sum','big']);
     if(r=='even'||r=='odd')return{txt:`Pop the ${r.toUpperCase()} numbers!`,say:`Pop the ${r} numbers!`,gen:()=>{const n=R(1,30);return[n,r=='even'?n%2==0:n%2==1]}};
-    if(r=='sum'){const a=R(2,9),b=R(1,9),t=a+b;return{txt:`Pop every ${t}!  (${a} + ${b})`,say:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,R(2,18)].filter(x=>x!=t&&x>=0));return[n,n==t]}}}
-    const x=pick([10,20,50]);return{txt:`Pop numbers BIGGER than ${x}!`,say:`Pop the numbers bigger than ${x}!`,gen:()=>{const n=R(Math.max(0,x-15),x+30);return[n==x?n+1:n,(n==x?n+1:n)>x]}}}
+    if(r=='sum'){const a=k?R(1,3):R(2,9),b=k?R(1,2):R(1,9),t=a+b;return{txt:`Pop every ${t}!  (${a} + ${b})`,say:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,R(2,18)].filter(x=>x!=t&&x>=0));return[n,n==t]}}}
+    const x=k?5:pick([10,20,50]);return{txt:`Pop numbers BIGGER than ${x}!`,say:`Pop the numbers bigger than ${x}!`,gen:()=>{const n=k?R(0,10):R(Math.max(0,x-15),x+30);return[n==x?n+1:n,(n==x?n+1:n)>x]}}}
   if(area=='es'){if(Math.random()<.5){const cs=SPN.color.slice(0,6),c=pick(cs);
       return{txt:`Pop the “${c[0]}” balloons!`,es:c[0],say:`Pop the ${c[0]} balloons!`,gen:()=>{const x=Math.random()<.45?c:pick(cs.filter(y=>y!==c));return['',x===c,x[2].slice(2)]}}}
     const it=pick(SPN.num);return{txt:`Pop every “${it[0]}”!`,es:it[0],say:`Pop every ${it[0]}!`,gen:()=>{const x=Math.random()<.45?it:pick(SPN.num.filter(y=>y!==it));return[x[2].slice(2),x===it]}}}
@@ -20,10 +21,12 @@ function balloons(area,g){const rule=balloonRule(area);let popped=0,left=30;
   const sayRule=()=>{if(rule.es){say(rule.es,null,'es')}else say(rule.say)};
   $('#rule').onclick=sayRule;setTimeout(sayRule,200);
   const bf=$('#bf'),cols=['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899','#14b8a6'];let last=0,spawnT=0;
-  BL={raf:0,tick:0,list:[],held:false};
+  BL={raf:0,tick:0,list:[],held:false,ln:[]};
   NAV.wire('quit',{hold:on=>{if(BL)BL.held=on},leave:stopBalloons}); // NAV-01: the coins popped are already saved
   function spawn(){const[lab,ok,col]=rule.gen(),e=document.createElement('button');e.className='bal';e.style.setProperty('--c',col||pick(cols));e.textContent=lab;
-    const W=bf.clientWidth;e.style.left=R(4,Math.max(5,W-94))+'px';const b={e,ok,y:bf.clientHeight+10,v:(bf.clientHeight+130)/R(50,75)*10,dead:false};e.style.top=b.y+'px';
+    // play-test 1 (balloons overlapped): one speed, and a lane not used by the last two
+    const W=bf.clientWidth,n=Math.max(1,(W-8)/92|0),fr=[...Array(n).keys()].filter(i=>!BL.ln.includes(i)),ln=pick(fr.length?fr:[0]);BL.ln=[ln,...BL.ln].slice(0,Math.min(2,n-1));
+    e.style.left=4+(n>1?ln*(W-96)/(n-1):0)+'px';const b={e,ok,y:bf.clientHeight+10,v:(bf.clientHeight+130)/6.2,dead:false};e.style.top=b.y+'px';
     e.onpointerdown=ev=>{ev.preventDefault();if(b.dead)return;
       if(b.ok){b.dead=true;popped++;S.coins++;save();SFX.pop(R(2,6));setTimeout(()=>SFX.coin(R(0,4)),60);const r=e.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'coin');e.remove();UI.setChip($('#bpop'),popped)}
       else{SFX.wrong();anim(e,'sad')}};
@@ -36,7 +39,7 @@ function balloons(area,g){const rule=balloonRule(area);let popped=0,left=30;
     if(left<=0){stopBalloons();bf.innerHTML='';SFX.fanfare();confetti(24);
       const o=GFX.endCard({icon:'balloon',title:`You popped ${popped}!`,best:'',earn:`${ico('coin',28,'ic-coin')}<span>+${popped} coin${popped===1?'':'s'}</span>`,
         btns:NAV.end3({next:'bnext',home:'bhome'})}); // NAV-01: no Play again (it is a bonus); Next goes on learning
-      document.body.appendChild(o);if(S.voice)say(`You popped ${popped} balloons!`);
+      document.body.appendChild(o);if(S.voice)say(`You popped ${popped} balloon${popped===1?'':'s'}!`);
       $('#bhome').onclick=()=>{o.remove();home()};
       $('#bnext').onclick=()=>{o.remove();if(g.mix||!g.path)return startMix();const p=g.path,i=g.node+1<NODES[p].length&&unlocked(p,g.node+1)&&!passed(p,g.node+1)?g.node+1:g.node;
         if(i==g.node&&g.test)testOut(p,g.test.wi);else open(p,i)}}},1000)}
