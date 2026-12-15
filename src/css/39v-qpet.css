@@ -11,3 +11,8 @@
 .qpet .pg-fig,.qpet .pg-shadow,.qpet .pg-eyes,.qpet .pg-tail{animation:none}
 @media (orientation:portrait){.qs .qarea>.qpet{--qp:clamp(56px,10vh,96px)}}
 @media (max-width:480px){.qs .qarea>.qpet{--qp:64px;left:var(--s-2);bottom:var(--s-1)}.qs .qarea>.qpet.qp-r{left:auto;right:var(--s-2)}}
+/* play-test round 2 (B10, grades 3-5: a long hint scrolled the question and its number out of the card, in Practice, warm-ups and
+   lessons): the hint takes the room left under the question and scrolls inside itself (at least 96 px of it shows); the question
+   and the answer box stay in view. In part hints, which every Practice round and lesson loads */
+.qs .qarea>.qhint{flex:0 1 auto;min-height:min(96px,100%);display:flex;flex-direction:column}
+.qs .qarea>.qhint>.hint{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}

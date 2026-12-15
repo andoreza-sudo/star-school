@@ -19406,6 +19406,52 @@ async function main() {
       else step('PT1: a sort chip goes into the box tapped, the K ten frame takes a tap, a held + goes on, a lesson hint at reading size with the question in view (' + notes.join('; ') + ')');
     }
 
+    if (seg('PT2-B')) {
+      // play-test round 2 (2026-12-15), section B, on a phone (Pixel 5: 393x727 inside the browser): a long hint after a miss keeps the
+      // question in view (B10: Practice place value, a 4th grade lesson's Together item)
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 727 });
+      try {
+        const pg = ph.page;
+        const seen = () => pg.evaluate(() => { const qa = document.querySelector('.qs .qarea'), p = document.querySelector('#prompt'), h = document.querySelector('#hint');
+          const A = qa.getBoundingClientRect(), P = p.getBoundingClientRect(), H = h.getBoundingClientRect();
+          return { hint: !!h.firstChild, prompt: P.top >= A.top - 1 && P.bottom <= A.bottom + 1, hintIn: H.height >= 60 && H.top < A.bottom - 40, top: qa.scrollTop }; });
+        // Practice: "What is the value of the 7 in 7.035?" and "9 + 0.6 + 0.04 = ?", a wrong answer
+        for (const re of ['^value of', '\\+ 0\\.']) {
+          const at = await pg.evaluate(async re => { setGrade(5); S.voice = false; window.say = () => {}; await partLoad('hints');
+            const ni = NODES.math.findIndex(n => n.sk == 'pv' && n.lv == 5); start('math', ni); await new Promise(r => setTimeout(r, 200));
+            let q; for (let s = 1; s < 400; s++) { q = genQ('pv', 5, s); if (new RegExp(re).test(q.label)) break; }
+            G.q = q; renderQ(); await new Promise(r => setTimeout(r, 150));
+            if (q.kind == 'choice') [...document.querySelectorAll('.ch')].find(b => q.choices[b.dataset.i].v != q.ans).click(); else check('1');
+            return q.label; }, re);
+          await pg.waitForFunction(() => document.querySelector('#hint') && document.querySelector('#hint').firstChild, null, { timeout: 8000 });
+          await vwait(pg, 600);
+          const r = await seen();
+          if (!r.prompt || !r.hintIn) bad.push('Practice "' + at + '": after a miss the question ' + (r.prompt ? 'is in view' : 'is scrolled out of the card') + ', the hint ' + (r.hintIn ? 'shows' : 'does not show'));
+          notes.push(at);
+        }
+        // a 4th grade lesson (Unlike Fractions), Together: the two-bar item, a miss
+        let lr = null;
+        for (let k = 0; k < 6 && !lr; k++) {
+          const at = await pg.evaluate(async () => { setGrade(4); await partLoad('teach'); await partLoad('teach12'); await partLoad('teach35');
+            S.les = null; LS.start('frac6', { learn: 1 }); await new Promise(r => setTimeout(r, 300)); LS.beat(LS.st, LSB.indexOf('tog')); LS.show();
+            await new Promise(r => setTimeout(r, 300)); const q = LS.cur(LS.st).q; if (q.kind != 'make') return null; LS.submit('0/1'); return q.label; });
+          if (!at) continue;
+          await pg.waitForFunction(() => document.querySelector('#hint') && document.querySelector('#hint').firstChild, null, { timeout: 8000 });
+          await vwait(pg, 600);
+          lr = Object.assign({ at }, await seen());
+        }
+        if (!lr) bad.push('no Unlike Fractions Together item with bars');
+        else if (!lr.prompt || !lr.hintIn) bad.push('lesson "' + lr.at + '": after a miss the question ' + (lr.prompt ? 'is in view' : 'is scrolled out') + ', the hint ' + (lr.hintIn ? 'shows' : 'does not show'));
+        else notes.push('lesson ' + lr.at);
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('PT2-B play-test round 2, section B:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('PT2-B: a long hint keeps the question in view on a phone (' + notes.join('; ') + ')');
+    }
+
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');
   } catch (e) {
