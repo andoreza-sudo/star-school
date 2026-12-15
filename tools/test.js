@@ -30866,6 +30866,41 @@ run('PT1-SNACK: play-test round 1, Snack Stand: more patience for Pre-K to 1st (
   return{problems:p,note:'K first place patience '+k+' s, 5th grade no help '+f+' s'};
 });
 
+run('R2-A: play-test round 2 regression fixes: a counting frame judged once quiet (sooner when built, never just started), a subtraction\'s own Together line, a coin item said once',()=>{
+  const p=[],R=teachApp();
+  // 1. Pre-K/K builds (39y-prek.js pkDue): 2 of 13 is never judged in the first 5 s of quiet; 13, 12 or 14 of 13 all wait the same
+  //    (reaching the answer is not told), and less than the 5 s that made a right build sit in silence
+  const d=JSON.parse(R(`(()=>{if(typeof pkDue!='function')return JSON.stringify(null);const q={kind:'make',model:'frame',m:{total:20,fixed:0},ans:'13'},q5={kind:'make',model:'frame',m:{total:10,fixed:0},ans:'1'};
+    const due=(q,v,ms)=>pkDue(q,[v],[0],ms);let soon=0;for(let ms=0;ms<=6000;ms+=100)if(due(q,13,ms)){soon=ms;break}
+    return JSON.stringify({early:due(q,2,5000),late:due(q,2,9000),soon,same:[12,14].every(v=>due(q,v,soon)&&!due(q,v,soon-100)),one:[due(q5,1,soon),due(q5,1,soon-100)]})})()`));
+  if(!d)p.push('pkDue (39y-prek.js) is missing: a build is judged on a fixed 5 s timer after the last tap');
+  else{if(d.early)p.push('2 of 13 counters is judged after 5 s of quiet (the child has just started)');
+    if(!d.late)p.push('2 of 13 counters is never judged');
+    if(!d.soon||d.soon>3000)p.push('a right build of 13 waits '+d.soon+' ms of quiet (want 1 to 3 s; it was 5 s)');
+    if(!d.same)p.push('a short or over build does not wait as long as a right one (it would tell the child when to stop)');
+    if(!d.one[0]||d.one[1])p.push('Make 1: 1 counter in is not judged after the same quiet '+JSON.stringify(d.one))}
+  // 2. Add/Subtract Decimals (dec3): a subtraction's first Together line is not "We add these." (play-test round 2: 13 − 1.68); an
+  //    addition's is; Show's lines are about mixing amounts ("How much in all?"), so Show asks sums
+  const o=JSON.parse(R(`(()=>{S.grade=5;const o={sub:0,add:0,bad:[],show:0,showSub:[]};for(let s=1;s<80;s++){const st=LS.make('dec3',{seed:s,day:100,learn:1});LS.beat(st,LSB.indexOf('tog'));const it=LS.cur(st),t=it.lines.join(' ');
+      if(/−/.test(it.q.html)){o.sub++;if(/We add these/.test(t)||!/Take these away\\./.test(t))o.bad.push(t)}else{o.add++;if(!/We add these\\./.test(t))o.bad.push(t)}
+      LS.beat(st,LSB.indexOf('show'));for(const x of st.items){o.show++;if(/−/.test(x.q.html))o.showSub.push(x.q.label)}
+      const rt=LS.rtItem(st);if(/−/.test(rt.q.html))o.showSub.push('retry '+rt.q.label)}return JSON.stringify(o)})()`));
+  if(!o.sub||!o.add)p.push('dec3: Together drew no subtraction or no addition ('+o.sub+'/'+o.add+')');
+  for(const t of o.bad.slice(0,3))p.push('dec3 Together line does not fit its sign: '+t);
+  if(o.showSub.length)p.push('dec3 Show asks a subtraction under "How much in all?": '+o.showSub.slice(0,3).join(', '));
+  if(!R(`typeof EN_TEACH!='undefined'&&!!EN_TEACH.lines[esKey('Take these away.')]`))p.push('"Take these away." is not a recorded, approved line');
+  // 3. coins (Dimes Too ...): the first Together item says its script line ("Put 22 cents in the purse. ...") and not the question's own
+  //    words again ("Make 22 cents. Tap the coins ...": play-test round 2, every coin item); an item with no script line keeps q.say
+  const c=JSON.parse(R(`(()=>{S.grade=2;const o=[];for(const id of ['coins1','coins2','coins3','coins4'])for(let s=1;s<6;s++){const st=LS.make(id,{seed:s,day:100,learn:1});LS.beat(st,LSB.indexOf('tog'));const it=LS.cur(st);
+      const t=LS.told(it).join(' ');if(it.q.kind=='make')o.push([id,/Put \\d+ cents in the purse/.test(t),t.includes(it.q.say)])}
+    const L=LESSONS.coins1,w=L.w;L.w=null;const st=LS.make('coins1',{seed:2,day:100,learn:1});LS.beat(st,LSB.indexOf('tog'));const it=LS.cur(st);L.w=w;
+    return JSON.stringify({o,bare:LS.told(it).includes(it.q.say)})})()`));
+  if(!c.o.length)p.push('coins: no build item in Together');
+  for(const [id,line,dup] of c.o){if(!line)p.push(id+': the Together line is not said');if(dup)p.push(id+': the coin item says its task twice (the line, then q.say)')}
+  if(!c.bare)p.push('coins: an item with no script line lost its question words');
+  return{problems:p,note:d?'quiet before a build is judged: '+d.soon+' ms (2 of 13: '+(d.early?'judged':'not judged')+' at 5 s); dec3 Together '+o.sub+' subtractions, '+o.add+' additions; Show '+o.show+' sums':''};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

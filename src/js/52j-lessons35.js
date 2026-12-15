@@ -680,7 +680,9 @@ function ls3DOp(id, t, g, mul, idea, home) {
     if (mul) bug = {dpt: [k2Clean(c * 10), k2Clean(c / 10)], slip: [k2Clean(c + y)]};
     else { const W = Number.isInteger(x) ? x : y, P = k2Dp(Number.isInteger(x) ? y : x), wn = W / Math.pow(10, P), X = Number.isInteger(x) ? wn : x, Y = Number.isInteger(x) ? y : wn; bug = {point: [k2Clean(op == '+' ? X + Y : X - Y)].filter(v => v >= 0), slip: [k2Clean(c + 1), k2Clean(c - 1)]}; }
     const hint = {k: 'text', s: mul ? 'Multiply without the points. Then count the digits after both points.' : 'Line up the points. A whole number has its point at the end.'};
-    const o = {sl, bug, hint};
+    // R2-A (play-test round 2: 13 − 1.68 was introduced "We add these."): a subtraction's Together line says the approved "Take these away."
+    // (recorded; sub4's) in its place (q.tw, 52-lesson.js togItem). Show's two lines are mixing amounts ("How much in all?"): Show asks sums
+    const o = op == '−' ? {sl, bug, hint, tw: ['We add these.', 'Take these away.']} : {sl, bug, hint};
     if (st == 0) {
       if (mul) { const X = +String(x).replace('.', ''), Y = +String(y).replace('.', ''); return lsDq(D, 0, Object.assign(o, {kind: 'num', ans: X * Y, bug: {}, html: lsEq(`${x} × ${y}`) + lsCap('First, multiply without the points:') + lsEq(`${X} × ${Y} = ${SLOT}`),
         say: `${sv(x)} times ${sv(y)}. First multiply without the points: ${X} times ${Y}.`})); }
@@ -693,6 +695,7 @@ function ls3DOp(id, t, g, mul, idea, home) {
     return ls3DQ(D, 2, c, lsEq(`${x} ${op} ${y} = ${SLOT}`), `${sv(x)} ${w} ${sv(y)} equals what?`, o);
   };
   D.warm = ls3WarmFact(D, 2, 9);
+  if (!mul) D.showQ = r => { for (let k = 0; k < 40; k++) { const q = D.q(D.test, r); if (!q.tw) return q; } return D.q(D.test, r); }; // R2-A: as the Show lines say
   D.exp = () => ({q: lsDq(D, 0, {kind: 'make', model: 'pvc', m: {pl: [0, -1, -2]}, goal: 'moved', eq: 'value', ans: 1, sl: {}, demo: [2, 4, 5],
     html: lsCap('Make any decimal on the chart!'), say: 'Make any decimal you like on the place value chart.'}), nudge: 'Change a place, then check.',
   react: v => { const n = Array.isArray(v) ? K2MM.pvc.val({m: {pl: [0, -1, -2]}}, v) : +v; return {ctx: {n}, lines: [`You made ${k2SayNum(n)}.`]}; }});

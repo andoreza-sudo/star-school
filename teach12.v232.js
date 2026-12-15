@@ -506,7 +506,7 @@ function lsCoinStop(id, t, types, max) {
     let [cs, v] = coinsOf(r);
     while (st == 0 && mmSum(mmGreedy(T25, v)) > 12) [cs, v] = coinsOf(r);
     const sl = {value: v, n: cs.length}, hint = {k: 'text', s: 'Start with the coin worth the most. Count on by what each coin is worth.'};
-    if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'coins', m: {types: T25}, eq: 'value', ans: v, sl, hint, cents: 1,
+    if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'coins', m: {types: T25}, eq: 'value', ans: v, sl, hint, cents: 1, byLine: 1, // R2-A: its Together line says the task (52-lesson.js togItem)
       html: lsEq(v + '¢') + lsCap(`Put ${v}¢ in the purse.`), say: `Make ${v} cents. Tap the coins to put them in the purse.`});
     if (st == 1) return lsDq(D, 1, {kind: 'num', ans: v, coins: cs, sl, hint, cents: 1, html: `<div class="pkq">${VIZ.coinSVG(cs)}</div>` + lsCap('How many cents?') + SLOT, say: 'How many cents are these coins worth?'});
     return lsDq(D, 2, {kind: 'num', ans: v, coins: cs, sl, hint, cents: 1, html: lsEq(cs.map(c => c >= 100 ? '$1' : c + '¢').join(' + ') + ' = ' + SLOT + '¢'),
