@@ -549,7 +549,9 @@ function ls3Fop(id, t, g, kind, bugs, idea, home) {
     }
   };
   D.q = (st, r) => {
-    const x = pick(r), {a, b, c, d, op} = x, sl = {a, b: c, x: d};
+    // play-test 1: Unlike Denominators' Together picture (stage 1) right after its shading (stage 0) keeps that problem
+    const x = kind == 'unlike' && st == 1 && r.fop ? r.fop : pick(r), {a, b, c, d, op} = x, sl = {a, b: c, x: d};
+    if (kind == 'unlike') r.fop = st == 0 ? x : null;
     let ans, bug, pic, pre = '', hint, s0q = null;
     const F1 = kind == 'whole' ? a : ls3Fr(a, b), e = `${F1} ${op} ${ls3Fr(c, d)}`, S1 = kind == 'whole' ? a : ls3Frs(a, b), se = `${S1} ${op == '+' ? 'plus' : op == '−' ? 'minus' : 'times'} ${ls3Frs(c, d)}`;
     if (kind == 'like') { const n = op == '+' ? a + c : a - c; ans = `${n}/${d}`; bug = {addBot: op == '+' ? [`${n}/${2 * d}`] : [], slip: [`${n + 1}/${d}`, `${n - 1}/${d}`].filter(v => !/^0\/|^-/.test(v))};
@@ -583,7 +585,8 @@ function ls3Fop(id, t, g, kind, bugs, idea, home) {
       react: v => { const [a, b] = Array.isArray(v) ? v : [2, 3]; return {ctx: {a, b, x: 6, sum: a + b}, lines: [`${ls3Frs(a, 6)} and ${ls3Frs(b, 6)} make ${ls3Frs(a + b, 6)}.`]}; }});
   D.name = c => {
     if (kind == 'mul') return {html: `<div class="pkq">${VIZ.areaGrid(4, 3, {n: Math.min(12, c.sum)})}</div>` + lsEq(ls3Fr(c.sum, 12)), sl: c};
-    if (kind == 'unlike') return {html: `<div class="pkq">${ls3Bars([c.a, c.b], [3, 6], {lab: true})}</div>` + lsEq(`${ls3Fr(c.a, 3)} = ${ls3Fr(c.b, 6)}`), sl: c};
+    // play-test 1: no {a} {b} {sum} here, so the two lines on adding the same parts ("You shaded 2 and 4 out of 6. 4 out of 6 in all.") are not said
+    if (kind == 'unlike') return {html: `<div class="pkq">${ls3Bars([c.a, c.b], [3, 6], {lab: true})}</div>` + lsEq(`${ls3Fr(c.a, 3)} = ${ls3Fr(c.b, 6)}`), sl: {x: c.x}};
     return {html: `<div class="pkq">${ls3Bars([c.a, c.b], [6, 6], {lab: true})}</div>` + lsEq(`${ls3Fr(c.a, 6)} + ${ls3Fr(c.b, 6)} = ${ls3Fr(c.sum, 6)}`), sl: c};
   };
   if (kind == 'like') {

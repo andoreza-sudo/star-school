@@ -3789,7 +3789,11 @@ function raceMenu(){S.race=S.race||{};
     side:`<span class="gx-best">${ico('trophy',22)}<b>${S.race[k]||0}</b></span>`})).join('')}</div></div>`);
   NAV.bar('learn');$('#back').onclick=()=>NAV.back();$$('[data-r]').forEach(b=>b.onclick=()=>race(b.dataset.r))}
 function raceQ(cat){
-  if(cat=='math'){const big=passedAny('math','add',1),sub=passedAny('math','sub',1)&&coin(),mx=big?18:10;
+  // play-test 1: by grade (a 6th grader raced 68 one-digit sums), harder as the score climbs: 2nd + − of 2 to 9, 3rd also × ÷ to 5, 4th to 10, 5th to 12
+  const g=gradeOf(),k=RC?RC.score/8|0:0,E=(h,a)=>({kind:'num',html:`<div class="eq">${h} = ${SLOT}</div>`,ans:String(a),say:''});
+  if(cat=='math'&&g>=2){const t=Math.min(12,(g==3?5:g==4?10:12)+k),x=R(2,g>2&&coin()?t:9),y=R(2,g>2?t:9),m=g>2&&coin();
+    return coin()?(m?E(`${x} × ${y}`,x*y):E(`${x} + ${y}`,x+y)):m?E(`${x*y} ÷ ${x}`,y):E(`${x+y} − ${x}`,y)}
+  if(cat=='math'){const big=k>1||passedAny('math','add',1),sub=passedAny('math','sub',1)&&coin(),mx=big?18:10;
     if(sub){const a=R(2,mx),b=R(Math.max(0,a-9),Math.min(a,9));return{kind:'num',html:`<div class="eq">${a} − ${b} = ${SLOT}</div>`,ans:String(a-b),say:''}}
     const a=R(0,Math.min(9,mx)),b=R(0,Math.min(9,mx-a));return{kind:'num',html:`<div class="eq">${a} + ${b} = ${SLOT}</div>`,ans:String(a+b),say:''}}
   if(cat=='sight'){const lv=passedAny('read','sight',3)?3:passedAny('read','sight',2)?2:1;return genQ('sight',lv)}

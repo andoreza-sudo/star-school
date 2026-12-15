@@ -171,7 +171,7 @@ function lsStepsItem(st, D, nums) {
     ansSay: mis ? `Step ${mis[0] + 1}. It should say: ${k2Speak(ok[mis[0]])}.` : ''});
   q.bug = {};
   const claim = (L.w && lsW(L.w.beats.check.filter(t => /\{ans\}/.test(t)), 0, Object.assign({}, sl, {ans: lsSayV(q, pv)}))[0]) || `I got ${lsSayV(q, pv)}.`;
-  return {m: 'judge', q, pv, petOk, code: mis ? lsFixCode(D, mis) : null, steps: 1, pw: lsStepsHtml(f.prob, lines, false), lines: [T.myTurn, claim],
+  return {m: 'judge', q, pv, ra: lsLast(ok), petOk, code: mis ? lsFixCode(D, mis) : null, steps: 1, pw: lsStepsHtml(f.prob, lines, false), lines: [T.myTurn, claim],
     after: () => [{m: 'ask', help: 1, fix: 1, q, lines: []},
       lsTilesItem(st, lsFixCode(D, mis), lsStepsHtml(f.prob, ok, false, mis[0]), [`Step ${mis[0] + 1} should say: ${k2Speak(ok[mis[0]])}.`])]};
 }

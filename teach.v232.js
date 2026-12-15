@@ -61,7 +61,7 @@ const LS = {
     const L = LESSONS[id], seed = (o.seed >>> 0) || ((Math.random() * 4294967296) >>> 0);
     const st = {id, L, seed, r: mulberry32(seed + (o.at | 0)), b: -1, items: [], i: 0, pre: (o.pre || []).slice(), post: (o.post || []).slice(0, 2), to: false, ctx: {}, chk: [],
       rem: (o.rem || []).filter(x => LESSONS[x] && x !== id), day: o.day || 0, S: o.S || S, last: -1, drop: false, done: false,
-      repair: BUGS[o.repair] ? o.repair : null, proof: !!o.proof, slide: !!o.know, caught: !!o.caught, chkN: Math.min(2, o.chkN | 0), rush: 0, pk: lsPkG(o.S || S)};
+      repair: BUGS[o.repair] ? o.repair : null, proof: !!o.proof, slide: !!o.know, caught: !!o.caught, chkN: Math.min(2, o.chkN | 0), rush: 0, pk: lsPkG(o.S || S), slip: !!o.slip};
     if (o.at && st.pre.length == 2 && st.pre.every(Boolean) && o.at <= LSB.indexOf('show')) st.to = true;
     // fix179: a test-out already missed after "I already know this!" (the child left during the slide line) goes on into the teaching beats
     const at = !o.at && st.slide && st.pre.some(x => !x) ? 1 : o.at | 0;
@@ -74,7 +74,7 @@ const LS = {
      remembering the questions. A Show or test-out item answered and then left during its line is never asked again. */
   resume(les, day) {
     const B = LSB[les.b | 0], fresh = ['pre', 'chk', 'show', 'win'].includes(B);
-    return {seed: fresh ? 0 : les.s, at: les.b | 0, pre: les.pre, post: les.post, chkN: les.m, day, rem: [], repair: les.r, proof: true, know: !!les.k, caught: !!les.c,
+    return {seed: fresh ? 0 : les.s, at: les.b | 0, pre: les.pre, post: les.post, chkN: les.m, day, rem: [], repair: les.r, proof: true, know: !!les.k, caught: !!les.c, slip: !!les.x,
       avoid: fresh && Array.isArray(les.q) ? les.q : null};
   },
   // fix179: the lesson's place in the save (S.les): the beat, its seed, the one-try answers given, how it started, the pet's mistake found
@@ -86,6 +86,7 @@ const LS = {
     if (st.repair) o.r = st.repair;
     if (st.slide) o.k = 1; // LS-STOP: how the lesson was started, and the pet's mistake found
     if (st.caught) o.c = 1;
+    if (st.slip) o.x = 1; // play-test 1: a wrong answer in the lesson (no perfect round)
     const B = LSB[st.b]; // PLAY-01: the one-try items on show now, so a resumed beat never asks them again (LS.make avoid)
     if (B == 'pre' || B == 'show') o.q = st.items.map(x => x.q && x.q.label).filter(Boolean).slice(0, 2);
     st.S.les = o;
@@ -124,7 +125,7 @@ const LS = {
     else if (B == 'chk') it = L.chk ? L.chk(st) : [LS.petItem(st)]; // TEACH-3: grades 3-5 have their own Check me (52i-bench35.js)
     else if (B == 'show') it = [0, 1].slice(st.post.length).map(k => { // fix179: a resumed Show asks only the items not yet answered
       // TEACH-2b: a drafted script frames Show as its job in the world (its Show lines), unless the child tested out
-      const q = L.q(L.test, r), w = L.w && !st.to ? lsW(L.w.beats.show, k, q.sl) : [];
+      const q = L.showQ ? L.showQ(r) : L.q(L.test, r), w = L.w && !st.to ? lsW(L.w.beats.show, k, q.sl) : []; // play-test 1: L.showQ, a Show item that fits its line
       return {m: 'ask', one: 1, q, lines: k ? (L.w && L.w.beats.show.length > 1 ? w : []) : [st.to ? T.testOut : w[0] || T.showMe]};
     });
     else if (B == 'win') it = [{m: 'ask', help: 3, win: 1, q: LS.pkq(st, L.q(0, r)), lines: [T.more]}];
@@ -253,15 +254,19 @@ const LS = {
     }
     if (it.m == 'judge') {
       const yes = String(v) === '1', ok = yes === it.petOk;
+      if (!ok) st.slip = true;
       st.chk.push(ok ? 1 : 0);
       if (!it.petOk && !yes || st.pk === 0 && ok) st.caught = true; // LS-STOP: the pet's mistake found (PREK-LESSON: K's one turn, judged right)
       if (!it.petOk) st.items.splice(st.i + 1, 0, ...(it.after ? it.after(st) : [LS.fixItem(it)])); // TEACH-3: the fix, then the reason from tiles
       // TEACH-2b: a drafted script's reason for the pet's mistake (its misconception code), after it is caught
-      const why = !it.petOk && it.code && st.L.w ? lsW((st.L.w.reasons || {})[it.code], 0, it.q.sl) : [];
+      // play-test 1: of a code's two lines, "too few" when the pet's answer is under the right one, "too many" when over (arr2: 2 x 2 = 2)
+      const rs = !it.petOk && it.code && st.L.w ? [].concat((st.L.w.reasons || {})[it.code] || []) : [], lo = +it.pv < +(it.ra != null ? it.ra : it.q.ans);
+      const why = rs.length ? lsW(rs, Math.max(0, rs.findIndex(t => !/ or /.test(t) && (lo ? /too few/ : /too many/).test(t))), it.q.sl) : [];
       return {ok, act: 'next', mood: it.petOk ? 'happy' : 'oops',
         lines: it.petOk ? [yes ? T.rightMe : T.wrongMe] : [yes ? T.fooled : T.caught].concat(why)};
     }
     const ok = lsOk(it.q, v), first = !it.tries, M = it.q.kind == 'make' && K2MM[it.q.model];
+    if (!ok) st.slip = true; // play-test 1: any wrong answer, so the "perfect round" mission is not done by this lesson
     if (first && it.rem) knowRemember(it.rem, ok, st.day, st.S);
     else if (first && !it.fix && !it.win && !it.warm) knowAdd(st.id, it.q, M && M.raw && Array.isArray(v) ? String(M.val(it.q, v)) : v, ok, st.S, st.day);
     // TEACH-5S: "look", what really happens (a Discover prediction), said once the answer is in or shown; never before a retry
@@ -276,7 +281,8 @@ const LS = {
     if (ok) return {ok, act: 'next', lines: (it.tries ? [T.fixed] : yay()).concat(lk), mood: 'happy'};
     it.tries = (it.tries || 0) + 1;
     if (it.tog) st.drop = true;
-    if (it.tries <= it.help) return {ok, act: 'retry', lines: [T.help]};
+    // play-test 1: the older tones' help line names a picture ("Picture it first."): not said when no picture shows
+    if (it.tries <= it.help) return {ok, act: 'retry', lines: T === LS_TONE.little || it.mdl || /<svg/.test(it.q.html + (it.q.hint && it.q.hint.html || '')) ? [T.help] : []};
     return {ok, act: 'reveal', lines: (it.win ? [T.win] : [T.tryMore]).concat(lk)};
   },
   // on to the next item (Together grows one item at a time), the next beat, or the end
@@ -346,7 +352,7 @@ const LS = {
     const prizes = [award()];
     actRound();
     d.r++;
-    const stk = streakTick(), mi = MIS.done({k: 'round', p, mix: false, test: false, boss: false, daily: false, perfect: sc >= n, n: d.r});
+    const stk = streakTick(), mi = MIS.done({k: 'round', p, mix: false, test: false, boss: false, daily: false, perfect: sc >= n && !st.slip, n: d.r});
     mi.won.forEach(w => prizes.push(w.st));
     if (mi.bonus) prizes.push(award());
     // PREK-LESSON: Pre-K has no Check me: its pass is its proof
@@ -365,6 +371,7 @@ const LS = {
   start(id, o = {}) {
     if (!LESSONS[id]) return;
     if (lsPkG() != null && typeof pkWire != 'function' && typeof partThen == 'function') return partThen('hints', () => LS.start(id, o)); // PREK-LESSON (39y-prek.js)
+    if (typeof partLoad == 'function') partLoad('hints').catch(() => {}); // play-test 1: hold + or − (39h-hold.js), every grade
     const day0 = lsDay(), pl = planToday(S, day0, LESSONS[id].p || 'math') || {}, // TEACH-4: Remember from the lesson's own subject
       les = S.les && S.les.n === id ? S.les : null;
     LS.st = LS.make(id, les ? LS.resume(les, day0)
@@ -640,7 +647,7 @@ const LS = {
       + (why ? `<li class="ls-gt0">${ico('ticket', 18)}<span>${esc(why)}</span></li>` : '');
     // LESSON-STAGE: the stop's world behind, the pet cheering on it, the card beside it (side by side on a wide screen, so the buttons
     // fit a 1024 x 600 tablet); the stars and the ticket in one row, the ticket landing in the bank chip is the game-time moment
-    view(`${LS.scene(st.id)}<div class="top tbar s-${p} ls-top">${NAV.house('lshome')}<div class="ttl">${ico('doc', 30)}<span>${esc(L.t)}</span></div>${UI.chip('ticket', fmtT(rec.bank0), {aria: 'Game time in the bank', id: 'lsbank'})}</div>
+    view(`${LS.scene(st.id)}<div class="top tbar s-${p} ls-top">${NAV.house('lshome')}<div class="ttl">${ico('doc', 30)}<span>${esc(L.t)}</span></div>${UI.chip('ticket', fmtT(LS.ptDay(rec.bank0)), {aria: 'Game time in the bank', id: 'lsbank'})}</div>
     <div class="scroll ls-end" id="lsend"><div class="ls-art ls-big" id="lsart" aria-hidden="true"></div><div class="ls-endc">
      <div class="ls-h"><h1>${esc(line)}</h1>${UI.ibtn('speak', 'Hear it again', {size: 'sm', id: 'lshear2', cls: 'ls-hear'})}</div><p class="ls-idea">${ico('hint', 26)}<span>${esc(L.idea)}</span></p>
      ${rec.pass || PT.sec ? `<div class="ls-win">${rec.pass ? LS.jobPic(st.id, 'ls-jp') + UI.stars(rec.stars, 3, 34) : ''}${PT.sec ? `<div class="ls-tk" id="lstk" aria-hidden="true">${ico('ticket', 28)}<span>+${fmtT(PT.sec)}</span></div>` : ''}</div>` : ''}
@@ -671,13 +678,15 @@ const LS = {
   },
   // LS-STOP: the moment the minutes are earned: the ticket lands in the bank chip, which counts up (at once in calm mode or with
   // reduced motion), with a sound
+  // play-test 1: the bank chip shows what can be played today, as Home and the Game Room do (it showed 53:12 by a 30-minute limit)
+  ptDay(v) { const c = ptCfg(), u = pt().used; return c.max ? Math.max(0, Math.min(v, c.max * 60 - u)) : v; },
   land(rec) {
     const k = $('#lstk'), b = $('#lsbank'), calm = LS.calm();
     setTimeout(() => {
       if (!$('#lsend')) return;
       if (k) { k.classList.add('land'); setTimeout(() => k.remove(), calm ? 0 : 700); }
       SFX.coin(0); setTimeout(() => SFX.coin(3), 140); setTimeout(() => SFX.coin(7), 280);
-      const a = rec.bank0, z = rec.bank1, n = calm ? 1 : 10;
+      const a = LS.ptDay(rec.bank0), z = LS.ptDay(rec.bank1), n = calm ? 1 : 10;
       for (let j = 1; j <= n; j++) setTimeout(() => { if ($('#lsend')) UI.setChip(b, fmtT(Math.round(a + (z - a) * j / n))); }, calm ? 0 : j * 70);
       if (b) b.setAttribute('aria-label', `Game time in the bank: ${fmtT(z)}`);
     }, calm ? 200 : 900);

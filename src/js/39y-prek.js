@@ -246,6 +246,11 @@ function pkFrame() {
   if (small && UI.kidOn()) w.querySelectorAll('.mmc .mmb').forEach(b => { b.dataset.kid = b.getAttribute('aria-label'); });
 }
 if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pkf) {
+  // play-test 1: "Tap the ten frame": squares too small to aim at (.mm-notap), so a tap anywhere on the frame is the + button (the keys' way)
+  if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+    const v = e.target.closest && e.target.closest('.mm-frame .mmv.mm-notap,.mm-frame2 .mmv.mm-notap'), b = v && v.parentNode.querySelector('.mmc .mmb[data-d="1"]');
+    if (b) b.click();
+  });
   const p0 = KIND.make.paint;
   KIND.make.paint = function (q) { p0.apply(this, arguments); if (pkGr() != null && /^frame2?$/.test(q.model)) pkFrame(); };
   KIND.make.pkf = 1;

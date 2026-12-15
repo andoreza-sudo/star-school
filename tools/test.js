@@ -11027,7 +11027,12 @@ run('logic UI P3-07',()=>{
         if(s.length!==1||s[0]!==J(p.sol))bad(w+': '+s.length+' solutions');
         const st=LG.fresh(p),mv=T.solve(p);
         for(const c of mv){LG.tap(p,st,c);if(st.v[c]==='2')LG.tap(p,st,c)}
-        if(!LG.won(p,st)||mv.length!==x.B.length*p.n)bad(w+': solve() taps do not win ('+mv.length+' ticks)');
+        // owner decision 2026-12-15: play-test round 1: with three things the first two grids win (the third is filled in): 2n to 3n ticks
+        if(!LG.won(p,st)||mv.length<Math.min(x.B.length,2)*p.n||mv.length>x.B.length*p.n)bad(w+': solve() taps do not win ('+mv.length+' ticks)');
+        // play-test 1: the third grid is not busywork: the first two right win; a wrong tick in the third does not
+        if(x.B.length===3){const t=LG.fresh(p),tick=c=>{LG.tap(p,t,c);if(t.v[c]==='2')LG.tap(p,t,c)};for(let c=0;c<2*x.nn;c++)if(LG.solv(x,c)===1)tick(c);
+          if(!LG.won(p,t))bad(w+': the first two grids right do not win (the third grid is busywork)');
+          const c2=range(x.nn).map(i=>2*x.nn+i).find(c=>LG.solv(x,c)!==1&&t.v[c]==='0');if(c2!=null){tick(c2);if(LG.won(p,t))bad(w+': a wrong tick in the third grid wins')}}
       }
       const st=LG.fresh(p);st.ac=ac;
       let steps=0;
@@ -19849,7 +19854,8 @@ run('Brain Teasers and practice fixes R-01b',()=>{
      const pc=x=>Math.round(100*x/N);
      if(pc(o.near)<65||pc(o.pk)>20||pc(o.recent)<70)add('Mixed Practice for a 3rd grader: '+J(o));
      // with weak stops: about 30% from them
-     const wk=NODES.math.filter((n,i)=>i<40&&n.sk!='boss').slice(0,6).map(nid);setup(wk);gr=mixGroups();const ws=new Set(gr.weak);let wn=0;
+     // owner decision 2026-12-15: play-test round 1: Mixed Practice draws only the child's grade and the one below, so the weak stops are 2nd grade ones (were the first 40)
+     const wk=NODES.math.filter((n,i)=>i<90&&n.sk!='boss'&&grd(n)>=2).slice(0,6).map(nid);setup(wk);gr=mixGroups();const ws=new Set(gr.weak);let wn=0;
      for(let i=0;i<N;i++)if(ws.has(mixPick(gr)))wn++;
      if(Math.abs(pc(wn)-30)>4)add('weak stops get '+pc(wn)+'% (want about 30%)');
      setup([]);if(mixQs().length!==10)add('mixQs does not give 10 questions');
@@ -23591,7 +23597,8 @@ run('teach: grade 3-5 lessons run, Check me, your problem, word tiles TEACH-3',(
         const e=L.exp(rr);if(!lsOk(e.q,lsRight(e.q)))bad.push(id+': Explore does not take a right build');
         (L.w.beats.explore||[]).forEach(t=>fill(t,e.q.sl,'explore'));
         const re=e.react(lsRight(e.q)),nm=L.name(Object.assign({},re.ctx),rr);
-        if(nm.lines.length!==L.w.beats.name.length)bad.push(id+' '+words+': Name it lost a line '+JSON.stringify(re.ctx));
+        // owner decision 2026-12-15: play-test round 1: fop3 (Unlike Denominators) names only its idea; its shading lines read as a second problem
+        if(nm.lines.length!==L.w.beats.name.length&&id!=='fop3')bad.push(id+' '+words+': Name it lost a line '+JSON.stringify(re.ctx));
         if(/undefined|NaN/.test(nm.html+re.lines.join(' ')+nm.lines.join(' ')+e.q.say))bad.push(id+': Explore or Name it: '+re.lines+' '+nm.lines);
         if(!/\\S/.test(NB.pic(id,re.ctx)))bad.push(id+': no notebook picture')}
       if(num<n*.5)bad.push(id+': a code of the lesson predicts a wrong answer on only '+num+' of '+n+' questions');
@@ -24377,7 +24384,8 @@ run('teach: reading and Pre-K lessons run, Check me, the pet reads cat as cap TE
         const e=L.exp(rr);if(!lsOk(e.q,lsRight(e.q)))bad.push(id+': Explore does not take a right build or sort');for(const x of kindProblems(e.q))if(!/start state is the answer/.test(x))bad.push(id+' Explore: '+x);
         (L.w.beats.explore||[]).forEach(t=>fill(t,e.q.sl,'explore'));if(e.q.kind=='sort'&&e.q.items.some(c=>c.h&&/class="art/.test(c.l))&&!(e.lines||[]).some(t=>e.q.items.every(c=>t.toLowerCase().includes(String(c.say||c.v).toLowerCase()))))bad.push(id+': the sort does not name its pictures');
         const re=e.react(lsRight(e.q)),nm=L.name(Object.assign({},re.ctx),rr);
-        if(nm.lines.length!==L.w.beats.name.length)bad.push(id+' '+words+': Name it lost a line '+JSON.stringify(re.ctx));
+        // owner decision 2026-12-15: play-test round 1: fop3 (Unlike Denominators) names only its idea; its shading lines read as a second problem
+        if(nm.lines.length!==L.w.beats.name.length&&id!=='fop3')bad.push(id+' '+words+': Name it lost a line '+JSON.stringify(re.ctx));
         if(/undefined|NaN/.test(nm.html+re.lines.join(' ')+nm.lines.join(' ')+e.q.say))bad.push(id+': Explore or Name it: '+re.lines+' '+nm.lines);
         if(!/\\S/.test(NB.pic(id,re.ctx)))bad.push(id+': no notebook picture')}
       // owner decision 2026-12-05: Pre-K/K for non-readers: no diamond in Pre-K, so Find the Shape's look-alike code fits only a square (a rectangle)
@@ -30767,6 +30775,88 @@ run('giveaway wording: Sentence Workshop "Which sentence tells ...?", no bare se
     if(n<2000||long/n>ch/n+.05)bad.push('the right choice is the only longest '+Math.round(100*long/n)+'%, chance '+Math.round(100*ch/n)+'% (n='+n+')');
     return{bad:bad.slice(0,20),note:'only longest '+Math.round(100*long/n)+'%, chance '+Math.round(100*ch/n)+'% of '+n}},'const giveLong='+giveLong);
   return{problems:r.bad,note:r.note};
+});
+
+run('PT1: play-test round 1 content (lessons: one problem per Together picture, Name it matches, reasons by direction, Show fits its line, no picture line without a picture, perfect only without a slip; hints: decimal places)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').trim();
+    o.fop=[];for(let s=1;s<=12;s++){const r=mulberry32(s);const a=LESSONS.fop3.q(0,r),b=LESSONS.fop3.q(1,r);if(JSON.stringify(a.sl)!==JSON.stringify(b.sl))o.fop.push(s+': '+JSON.stringify(a.sl)+' then '+JSON.stringify(b.sl))}
+    o.fopName=LESSONS.fop3.name({a:2,b:4,x:6,sum:4,y:3},mulberry32(1)).lines;
+    const b1=LESSONS.big1.name({n:13,top:0,tens:1,ones:3},mulberry32(1));o.big1=b1.lines.join(' ')+' | '+strip(b1.html);
+    const e=LESSONS.big3.exp(mulberry32(4)),v=lsRight(e.q),re=e.react(v);o.big3=re.lines.join(' ');o.big3s=re.ctx.s;
+    o.ratio=[];for(let s=1;s<=20;s++){const L=LESSONS.ratio1,r=mulberry32(s);o.ratio.push((L.showQ?L.showQ(r):L.q(L.test,r)).say)};
+    o.int=[];for(let s=1;s<=40;s++)o.int.push(LESSONS.int1.q(0,mulberry32(s)).ans);
+    o.alg=strip(LESSONS.alg1.name({x:5,sum:13}).html)+' '+(LESSONS.alg1.name({x:5,sum:13}).html===LESSONS.alg1.name({x:15,sum:23}).html);
+    const judge=(pv,ans)=>{const st=LS.make('arr2',{seed:3});st.b=LSB.indexOf('chk');st.items=[{m:'judge',petOk:false,code:'skip',pv:String(pv),q:{ans,sl:{}},after:()=>[]}];st.i=0;return LS.answer(st,'0').lines.join(' ')};
+    o.few=judge(8,12);o.many=judge(16,12);
+    const help=(g,html)=>{S.grade=g;const st=LS.make('arr2',{seed:3});st.b=LSB.indexOf('tog');st.items=[{m:'ask',help:1,q:{kind:'num',ans:'5',html,sl:{}}}];st.i=0;const a=LS.answer(st,'4');S.grade=0;return a.lines.concat(st.slip?['SLIP']:[])};
+    o.h5=help(5,'<p>7 + 8</p>');o.h5p=help(5,'<svg></svg>');o.h0=help(0,'<p>7 + 8</p>');
+    const st=LS.make('arr2',{seed:3});st.slip=true;LS.keep(st);o.keep=S.les&&S.les.x;o.res=LS.resume(S.les,0).slip;
+    o.place=[hmPlaceName(-1),hmPlaceName(-2),hmPlaceName(-3)];
+    S.pt={bank:3192,day:today(),used:60};o.day=typeof LS.ptDay=='function'?[LS.ptDay(3192),LS.ptDay(300)]:null;
+    return JSON.stringify(o)})()`));
+  if(o.fop.length)p.push('Unlike Denominators: the Together picture changes the problem the shading just showed: '+o.fop.slice(0,3).join('; '));
+  if(!o.fopName.length||o.fopName.some(t=>/out of/.test(t)))p.push('Unlike Denominators Name it says the shaded parts as a second problem: '+o.fopName.join(' / '));
+  if(!/You made 13\b/.test(o.big1)||/234/.test(o.big1)||!/10 \+ 3 = 13/.test(o.big1))p.push('Tens & Hundreds Name it: the child made 13 but the picture or sum is of another number: '+o.big1);
+  if(!Array.isArray(o.big3s))p.push('big3 Name it does not keep the built blocks (it redraws the sum, not "'+o.big3+'")');
+  if(o.ratio.some(t=>!/red beads/.test(t)))p.push('ratio1 Show is not the bead shop its line names: '+o.ratio.find(t=>!/red beads/.test(t)));
+  if(o.int.some(n=>n>=0))p.push('int1 stage 0 says "below zero" but places a positive number: '+o.int.filter(n=>n>=0).slice(0,4));
+  if(!/x = 20 − 8 = 12/.test(o.alg)||!/true$/.test(o.alg))p.push('alg1 Name it draws the child\'s try, not x = 12, over the solution');
+  if(!/too few/.test(o.few)||/too many/.test(o.few))p.push('Check me: an answer too small got the "too many" reason: '+o.few);
+  if(!/too many/.test(o.many))p.push('Check me: an answer too big did not get the "too many" reason: '+o.many);
+  if(o.h5.filter(x=>x!=='SLIP').length)p.push('5th grade: "'+o.h5[0]+'" said with no picture on the screen');
+  if(!o.h5p.filter(x=>x!=='SLIP').length||!o.h0.filter(x=>x!=='SLIP').length)p.push('the help line is gone where a picture shows or for the little ones: '+JSON.stringify([o.h5p,o.h0]));
+  if(!o.h5.includes('SLIP'))p.push('a wrong lesson answer is not kept as a slip (the perfect-round mission)');
+  if(o.keep!==1||o.res!==true)p.push('the slip is not saved and resumed: '+JSON.stringify([o.keep,o.res]));
+  if(!/perfect: sc >= n && !st\.slip/.test(fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8')))p.push('LS.record: a lesson with a wrong answer still counts as a perfect round');
+  if(o.place.join()!=='tenths,hundredths,thousandths')p.push('hint place names of decimals: '+o.place);
+  {const ice=(fs.readFileSync(path.join(SRC,'js/39z-prekart.js'),'utf8').match(/\n  A\.ice = [\s\S]*?;\n/)||[''])[0];if((ice.match(/C\('w'/g)||[]).length<3||!/E\('c1', 32, 57/.test(ice))p.push('the ice cube is drawn like a box (no air bubbles, no puddle): Unscramble ICE was read as BOX')}
+  if(!o.day||o.day.join()!=='1740,300'||!/fmtT\(LS\.ptDay\(rec\.bank0\)\)/.test(fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8')))p.push('a lesson\'s end shows the whole bank (53:12) by a 30-minute day, not the time to play today as Home does: '+o.day);
+  if(!/\.hfr>i\.dm\{background:none\}/.test(fs.readFileSync(path.join(SRC,'css/39-steps.css'),'utf8')))p.push('a step hint\'s number to come (.hfr>i.dm) is drawn as a box that looks like the answer box (a 5th grader typed for it)');
+  return{problems:p,note:'fop3 12 seeds, ratio1 20, int1 40'};
+});
+
+run('PT1-MIX: play-test round 1, Mixed Practice draws from the child\'s grade and the one below, review items too; the Fact Race by grade',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};for(const p in NODES)S.maps[p]=S.maps[p]||{};
+    for(const g of [1,3,4,5,6]){S.grade=g;const gr=mixGroups(),all=[...gr.recent,...gr.weak,...gr.old];
+      o['m'+g]=all.filter(n=>!PATHS[n.p].byLevel&&PATHS[n.p].worlds[n.wi].g<g-1).map(n=>n.p+':'+nid(n)).slice(0,6);
+      const n0=g==1?NODES.math.find(n=>n.sk!='boss'&&PATHS.math.worlds[n.wi].g==0):NODES.math[0];o['r'+g]=typeof revAt=='function'?!!revAt({sk:n0.sk,lv:n0.lv}):true;
+      const r=[];RC=null;for(let i=0;i<60;i++)r.push(raceQ('math').html.replace(/<[^>]+>/g,'').trim());o['f'+g]=r}
+    return JSON.stringify(o)})()`));
+  for(const g of [3,4,5,6]){
+    if(o['m'+g].length)p.push(g+'th grade Mixed Practice draws stops two or more grades below: '+o['m'+g].join(', '));
+    if(o['r'+g])p.push(g+'th grade Mixed Practice keeps a review item of the first Pre-K stop');
+    const one=o['f'+g].filter(t=>/^\d \+ \d =/.test(t)&&/(^0 |\+ [01] )/.test(t));if(one.length)p.push(g+'th grade Fact Race: '+one.slice(0,3).join(', '));
+    if(!o['f'+g].some(t=>/[×÷]/.test(t)))p.push(g+'th grade Fact Race has no times or division facts')}
+  if(!o.r1)p.push('1st grade Mixed Practice lost its review of a K stop (the grade below)');
+  if(o.f1.some(t=>/[×÷]/.test(t)))p.push('1st grade Fact Race got times facts');
+  return{problems:p,note:'grades 1, 3-6; 60 race facts each'};
+});
+
+run('PT1-BONUS: play-test round 1, the bonus balloons by grade (no even and odd before 2nd grade, K sums to 5), "1 balloon", one speed in lanes',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};for(const g of [0,1,2]){S.grade=g;const t=[];for(let i=0;i<80;i++){const r=balloonRule('math');t.push(r.txt)}o[g]=t}return JSON.stringify(o)})()`));
+  if(o[0].some(t=>/EVEN|ODD/.test(t))||o[1].some(t=>/EVEN|ODD/.test(t)))p.push('K or 1st grade bonus pops even and odd numbers (a 2nd grade skill): '+o[0].concat(o[1]).find(t=>/EVEN|ODD/.test(t)));
+  const big=o[0].map(t=>+((t.match(/Pop every (\d+)!/)||[])[1]||0)).filter(n=>n>5);if(big.length)p.push('K bonus sums over 5: '+big.slice(0,4));
+  if(o[0].some(t=>/BIGGER than (10|20|50)/.test(t)))p.push('K bonus: bigger than 10, 20 or 50');
+  if(!o[2].some(t=>/EVEN|ODD/.test(t)))p.push('2nd grade bonus lost even and odd');
+  const s=fs.readFileSync(path.join(SRC,'js/52-balloons.js'),'utf8');
+  if(!/You popped \$\{popped\} balloon\$\{popped===1\?'':'s'\}!/.test(s))p.push('the end line says "You popped 1 balloons!"');
+  if(/R\(50,75\)/.test(s)||!/BL\.ln/.test(s))p.push('balloons rise at different speeds from any place (they overlap): one speed, a lane not used by the last two');
+  return{problems:p,note:'80 rules each for K, 1st, 2nd'};
+});
+
+run('PT1-SNACK: play-test round 1, Snack Stand: more patience for Pre-K to 1st (owner decision 2026-12-15), the plate cleared after a customer leaves sad',()=>{
+  const p=[],SB=require('./snack-bots.js'),A=SB.A;
+  const pat=(g,as)=>{let m=1e9;for(let s=1;s<=6;s++)for(const c of SB.newDay({seed:s,L:0,as,grade:g,mode:'calm'}).list)m=Math.min(m,c.pat);return Math.round(m*10)/10};
+  const k=pat(0,3),f=pat(5,0);
+  if(k<20)p.push('K, first place, most help: a customer waits only '+k+' s (a 5 s spoken order, then 10 to 15 s)');
+  // a child who puts the first food on the plate and never serves: once the customer leaves sad and nobody waits, the plate is empty
+  const st=SB.newDay({seed:2,L:0,as:3,grade:0,mode:'calm'});let left=null;
+  SB.play(st,(s,ev)=>{for(const [e,c] of ev){if(e=='arrive'&&!s.plate.length)A.snAdd(s,c.order[0]);if(e=='leave'&&left==null)left=s.plate.length}},60);
+  if(left==null)p.push('no customer left in 60 s');else if(left)p.push('a customer left sad and their food stayed on the plate for the next one ('+left+')');
+  return{problems:p,note:'K first place patience '+k+' s, 5th grade no help '+f+' s'};
 });
 
 Promise.all(PENDING).then(()=>{

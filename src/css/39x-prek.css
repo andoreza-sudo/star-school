@@ -35,3 +35,5 @@
 /* CARDS360: a Pre-K/K card with picture answers that still scrolls on a phone draws the answers' pictures smaller (pkPicFit, 39y-prek.js);
    the answers stay 96 px or more, their word 18 px (42-question.css) */
 .qs:is(.pkm,.kkm) .choices.pics.bpics.pksm .choice.ch{font-size:var(--pkf);min-height:96px}
+/* play-test 1: from 1st grade a hint's words are at reading size (44 px hid the question and cut the hint off); Pre-K and K keep it big */
+.qs:not(.pkm):not(.kkm) .pkhint{font-size:clamp(20px,3.2vh,26px)}

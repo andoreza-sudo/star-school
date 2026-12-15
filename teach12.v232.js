@@ -188,7 +188,7 @@ function lsDraft(id, D) {
 function lsEnable(id, W) {
   const D = LS_DRAFTED[id];
   if (!D || !W || !W.beats) return null;
-  const B = W.beats, L = {sk: D.sk, lv: D.lv, t: D.t, test: D.test, bugs: D.bugs, petSt: D.petSt, w: W, idea: W.idea, home: W.home, q: D.q, warm: D.warm,
+  const B = W.beats, L = {sk: D.sk, lv: D.lv, t: D.t, test: D.test, bugs: D.bugs, petSt: D.petSt, w: W, idea: W.idea, home: W.home, q: D.q, warm: D.warm, showQ: D.showQ,
     exp: r => {
       // the draft's Explore lines: the last is the task as said with the model (q.say), any before it are said first
       const e = D.exp(r), t = [].concat(B.explore || []).map(x => lsFill(x, e.q.sl)).filter(Boolean);
@@ -253,9 +253,10 @@ function lsAddStop(id, t, pl, carry, bugs) {
     const [a, b] = pick(r), c = a + b;
     return {q: lsDq(D, 0, {kind: 'make', model: 'b10r', m: {places: pl, target: c}, goal: 'value', eq: 'value', ans: c, sl: {a, b},
       html: lsEq(`${a} + ${b}`) + lsCap(`Put in ${a}, then ${b}.`), say: `Put in blocks for ${a} and ${b}.`}), nudge: `Put in ${a} and ${b}, then check.`,
-    react: v => { const s = Array.isArray(v) ? v : lsDigits(v, pl); return {ctx: {a, b, sum: c, tens: s[pl - 2], ones: s[pl - 1]}, lines: [`${a} and ${b} make ${c}.`]}; }};
+    react: v => { const s = Array.isArray(v) ? v : lsDigits(v, pl); return {ctx: {a, b, sum: c, tens: s[pl - 2], ones: s[pl - 1], s: s.slice()}, lines: [`${a} and ${b} make ${c}.`]}; }};
   };
-  D.name = c => ({html: `<div class="pkq">${lsBlocks(lsDigits(c.sum, pl))}</div>` + lsEq(`${c.a} + ${c.b} = ${c.sum}`), sl: c});
+  // play-test 1: the blocks as the child left them (8 tens and 14 ones), as its line says ("We have 8 tens and 14 ones.")
+  D.name = c => ({html: `<div class="pkq">${lsBlocks(Array.isArray(c.s) && c.s.length == pl ? c.s : lsDigits(c.sum, pl))}</div>` + lsEq(`${c.a} + ${c.b} = ${c.sum}`), sl: c});
   return D;
 }
 
@@ -443,7 +444,8 @@ function lsPvStop(id, t, kind, bugs) {
   D.warm = lsWarmB10(D, 11, 99);
   D.exp = () => ({q: b10(0, 999, {goal: 'any', sl: {}, html: lsCap('Make any number with blocks!'), say: 'Make any number you like with flats, rods and cubes!', demo: '234'}),
     react: v => { const [h, te, o] = lsDigits(+v, 3); return {ctx: {n: +v, top: h, tens: te, ones: o}, lines: [`You made ${+v}.`]}; }});
-  D.name = c => { const n = c.n >= 100 ? c.n : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(`${h * 100} + ${te * 10} + ${o} = ${n}`), sl: {n, top: h, tens: te, ones: o}}; };
+  // play-test 1: the number the child made, never 234 in its place (Explore said "You made 13", then Name it "You made 234")
+  D.name = c => { const n = c.n > 0 ? c.n : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: te, ones: o}}; };
   return D;
 }
 

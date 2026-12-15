@@ -8,11 +8,9 @@ function hintsWarm(){
 }
 var ASK_LM=null; // ASK-01: the first wrong try of the last Practice question missed: {q, v, k (the child's save key)}
 const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0, the round's start (the score card's time)
-// START-DIET (owner decision 2026-12-08: start-up diet): the reading passages (d-comp.js) are the lazy part comp. Any round may ask one (a
-// passage stop, or a due review item at a review slot), so every way into a round waits for it (open() in 46-home.js, startMix, startReview,
-// testOut, CHK.start, a lesson's Practice; start() itself still builds the round at once): compWait(go) is false when it is in (go now); else
-// it loads it (no waiting screen, as partThen in 90-app.js) and runs go once it is in if the same kind of screen still shows (a map that drew
-// itself again as another part landed counts: the tap is not lost); Try again if it cannot load. Every map loads it on open: a tap rarely waits
+// START-DIET (owner decision 2026-12-08): the reading passages (d-comp.js) are the lazy part comp; every way into a round waits for it
+// (open(), startMix, startReview, testOut, CHK.start, a lesson's Practice): compWait(go) is false when it is in, else loads it and runs go
+// if the same kind of screen still shows; Try again if it cannot load.
 const compWait=go=>{if(COMP.length||typeof partReady!='function'||partReady('comp'))return false;const k=()=>{const e=$('#app').firstElementChild;return e?e.className:''},at=k();
   partLoad('comp').then(ok=>{if(k()!==at)return;if(ok)go();else dataMissing(['comp'])});return true};
 function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>start(p,i));const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
@@ -20,20 +18,20 @@ function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>st
   if(rd){G.pool=rd;G.n=rd.length}
   if(p=='es')spkProbe(); // S-SPK: is there a microphone (asked once per session)
   next()}
-// The 10 questions of Tricky Mix / Mixed Practice: up to 7 due review items, then stops the child has reached (never a boss stop).
-// R-01b: the stops are weighted toward what is recent and what is weak (it was an even pick over everything reached, so a 3rd
-// grader got 38% Pre-K and K questions): each question is drawn from "recent" (the last MIX_RECENT stops reached on each path)
-// 50% of the time, "weak" (other reached stops tried 3+ times with first-try accuracy under 80%, or passed with 1 star) 30%, and
-// "older" (the rest) 20%. A group with nothing in it gives its share to recent.
+// Tricky Mix / Mixed Practice: up to 7 due review items, then reached stops (no boss). R-01b: 50% recent (the last MIX_RECENT on each
+// path), 30% weak (3+ tries under 80%, or 1 star), 20% older; an empty group gives its share to recent.
 const MIX_W={recent:.5,weak:.3,old:.2},MIX_RECENT=10;
+// play-test 1 (a 5th grader got 1 + 1): stops of the child's grade and the one below, or from the world they started in (mixAt; review items too)
+const mixAt=(p,n)=>{const w=PATHS[p].worlds;return PATHS[p].byLevel||w[n.wi].g>=Math.min(gradeOf()-1,w[startWorld(p)].g)};
+const revAt=it=>{let f=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){if(mixAt(p,n))return 1;f=1}return!f};
 function mixGroups(){const out={recent:[],weak:[],old:[]};
   for(const p in NODES){const c=curNode(p),ps=[];
-    NODES[p].forEach((n,i)=>{if(n.sk!='boss'&&SK[n.sk]&&i<=c&&unlocked(p,i))ps.push([n,i])});
+    NODES[p].forEach((n,i)=>{if(n.sk!='boss'&&SK[n.sk]&&i<=c&&unlocked(p,i)&&mixAt(p,n))ps.push([n,i])});
     ps.forEach(([n,i],j)=>{if(j>=ps.length-MIX_RECENT)return out.recent.push(n);const r=mastRec(nid(n));out[r&&r.n>=3&&r.p<.8||getSt(p,i)==1?'weak':'old'].push(n)})}
-  if(!out.recent.length)out.recent.push(NODES.math[0]);
+  if(!out.recent.length)out.recent.push(NODES.math[curNode('math')]);
   return out}
 function mixPick(gr){const x=rnd(),k=x<MIX_W.recent?'recent':x<MIX_W.recent+MIX_W.weak?'weak':'old';return pick(gr[k].length?gr[k]:gr.recent)}
-function mixQs(){const qs=allMiss().slice(0,7).map(revQ).filter(Boolean),gr=mixGroups(); // P5-02: rebuilt from review items
+function mixQs(){const qs=allMiss().filter(revAt).slice(0,7).map(revQ).filter(Boolean),gr=mixGroups(); // P5-02: rebuilt from review items
   qs.push(...spcMix()); // SPACED-9: then up to 2 stops' check-ins that are due, within the day's cap (59-review.js)
   while(qs.length<10){const n=mixPick(gr),q=qNew(n.sk,n.lv,qs);qs.push(q)}
   return qs}
@@ -121,15 +119,13 @@ function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01:
   else if(G.missed.length){G.q=G.missed.shift();G.retry=true}
   else return finish();
   renderQ()}
-// CH-FIT: a choice whose long word does not fit its button ("Composite" at 380 px) shrinks the font of its row of choices (not below
-// 60%); the buttons keep their size (taps >= 48 px). Measured on the label (a Range): a centered flex button hides the overflow.
+// CH-FIT: a long word that does not fit its button shrinks its row's font (60% at least); the buttons keep their size.
 function fitCh(){for(const g of document.querySelectorAll('.choices')){const bs=[...g.querySelectorAll('.choice.ch')];if(!bs.length)continue;
   bs.forEach(b=>b.style.fontSize='');let k=1;
   for(const b of bs){if(b.scrollWidth<=b.clientWidth+1)continue;const cs=getComputedStyle(b),av=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     const r=document.createRange();r.selectNodeContents(b);const w=r.getBoundingClientRect().width;if(w>av+1)k=Math.min(k,av/w)}
   if(k<1){const f=Math.max(.6,k*.97);bs.forEach(b=>b.style.fontSize=(parseFloat(getComputedStyle(b).fontSize)*f).toFixed(1)+'px')}}}
-// P4-17: the step loop forces a layout per step, so an overflowing question tries the smallest --k first: still over (a boss's stage
-// at 1024x600), it stops there at once; it fits, the loop finds the largest --k that fits.
+// P4-17: an overflowing question tries the smallest --k first (still over: stop); else the largest --k that fits.
 const FIT_KMIN=(()=>{let k=1;while(k>.42)k-=.05;return k})();
 function fit(){fit0();if(typeof qpFit=='function')qpFit()} // RELB-PET: the pet in the card (39v-qpet.js, part hints)
 function fit0(){fitCh();const qa=$('.qarea'),pr=$('#prompt');if(!qa||!pr)return;
@@ -141,8 +137,7 @@ function fitK(pr,over){let k=1;pr.style.setProperty('--k',1);if(!over())return;
   pr.style.setProperty('--k',FIT_KMIN);if(over())return;pr.style.setProperty('--k',1);
   while(k>.42&&over()){k-=.05;pr.style.setProperty('--k',k)}}
 let rsT;addEventListener('resize',()=>{fit();clearTimeout(rsT);rsT=setTimeout(()=>{if($('#map'))drawMap(MAPP)},150)});
-// R-01m: after a miss opens the hint, scroll the prompt card so the whole hint shows above the answer pad (on a phone the card
-// scrolls, and the hint sat below its fold). The Help button already does this (smoothly) in renderQ.
+// R-01m: after a miss opens the hint, the prompt card scrolls so the whole hint shows (as Help does in renderQ).
 const petAn=c=>{anim($('#runner'),c);if(typeof qpRe=='function')qpRe(c)}
 function hintIn(){const h=$('#hint');if(h&&h.firstChild)h.scrollIntoView({block:'nearest'})}
 function petSay(t){const b=$('#bub');if(!b)return;b.textContent=t;const far=G&&G.done/G.n>.5;b.style.left=far?'auto':'0';b.style.right=far?'0':'auto';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('on');b._t=setTimeout(()=>b.textContent='',500)},1400)}

@@ -19202,6 +19202,78 @@ async function main() {
     }
     // end SYNC-1
 
+    if (seg('PT1')) {
+      // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in
+      // that box (it knocked the old one out and left the new one in the tray); K "Tap the ten frame": with squares too small to aim at,
+      // a tap on the frame puts one in; a held + on a model's stepper goes on (a 6-digit number took 30 taps), and a plain tap is one step
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 851 });
+      try {
+        const pg = ph.page;
+        const find = (g, pred) => pg.evaluate(async ([g, src]) => {
+          const f = (0, eval)('(' + src + ')'); setGrade(g); S.unlockAll = true; window.say = () => {}; await partLoad('hints');
+          for (const p of ['math', 'read', 'disc']) { buildNodes(p); for (let i = 0; i < NODES[p].length; i++) for (let s = 1; s <= 12; s++) {
+            const n = NODES[p][i]; let q = null; try { q = genQ(n.sk, n.lv, s); } catch (e) { break; } if (q && f(q)) { start(p, i); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 150)); return p + ':' + n.sk + ' ' + q.label; } } }
+          return null;
+        }, [g, pred.toString()]);
+        const at = await find(2, q => q.kind == 'sort' && q.items.length >= 3 && q.items[0].b == q.items[1].b);
+        if (!at) bad.push('no 2nd grade sort question found');
+        else {
+          await pg.click('.schip[data-i="0"]'); await pg.click('.sbt[data-b="' + await pg.evaluate(() => G.q.bins.findIndex(b => String(b.v) == String(G.q.items[0].b))) + '"]');
+          await pg.click('.schip[data-i="1"]'); await pg.click('.schip[data-i="0"]');
+          const r = await pg.evaluate(() => ({ at: G.sortAt.slice(0, 2), sel: G.sortSel }));
+          if (r.at[0] == null || r.at[1] !== r.at[0] || r.sel != null) bad.push('sort (' + at + '): a tap on a placed chip with another picked: ' + JSON.stringify(r) + ' (both in the box)');
+          notes.push('sort ' + at);
+        }
+        const k = await find(0, q => q.kind == 'make' && q.model == 'frame' && !(q.m.fixed || q.m.from) && q.m.total >= 20);
+        if (!k) bad.push('no K ten-frame question found');
+        else {
+          const r = await pg.evaluate(async () => { const v = document.querySelector('.mmv'), b = v.getBoundingClientRect(), a = G.mm[0];
+            const el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 50)); return { small: v.classList.contains('mm-notap'), a, b: G.mm[0] }; });
+          if (!r.small) notes.push('K frame squares are big enough to tap (' + k + ')');
+          else if (r.b !== r.a + 1) bad.push('K "Tap the ten frame" (' + k + '): a tap on the frame put in ' + (r.b - r.a) + ' counters (1)');
+          const box = await pg.$eval('.mmv', e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+          const a = await pg.evaluate(() => G.mm[0]); await pg.mouse.click(box[0], box[1]); const b2 = await pg.evaluate(() => G.mm[0]);
+          if (r.small && b2 !== a + 1) bad.push('K frame: a real tap put in ' + (b2 - a));
+          notes.push('K frame ' + k + (r.small ? ' (small: a tap puts one in)' : ''));
+        }
+        const h = await find(2, q => q.kind == 'make' && /^(b10|pvc|array)$/.test(q.model));
+        if (!h) bad.push('no 2nd grade place-value or array model found');
+        else {
+          const sel = '.mmb[data-d="1"]', v0 = await pg.evaluate(() => G.mm.join());
+          await pg.click(sel); const v1 = await pg.evaluate(() => G.mm.reduce((a, x) => a + x, 0));
+          const e = await pg.$(sel), bb = await e.boundingBox();
+          await pg.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await pg.mouse.down(); await vwait(pg, 1500); await pg.mouse.up();
+          const v2 = await pg.evaluate(() => G.mm.reduce((a, x) => a + x, 0));
+          if (v1 !== 1) bad.push('a plain + tap stepped ' + v1 + ' (from ' + v0 + ')');
+          if (v2 - v1 < 4) bad.push('a + held 1.5 s stepped ' + (v2 - v1) + ' (' + h + ')');
+          notes.push(h + ': a tap 1, held 1.5 s ' + (v2 - v1));
+        }
+        // a 4th grade lesson's hint after a miss: words at reading size (44 px covered the question and cut the hint off), the question
+        // in view; a key typed with the question scrolled away brings the answer box back
+        await pg.evaluate(async () => { setGrade(4); await partLoad('teach'); await partLoad('teach12'); await partLoad('teach35');
+          LS.start('mfact5'); const st = LS.st; LS.beat(st, LSB.indexOf('show')); st.items[0].help = 1; st.items[0].one = 0; LS.show(); });
+        await pg.waitForSelector('#lsinp:not(.ls-wait) .qpad .key[data-k="1"]', { timeout: 15000 });
+        for (const k of ['1', '1', '1', 'go']) await pg.click(`.qpad .key[data-k="${k}"]`);
+        await pg.waitForFunction(() => document.querySelector('#hint .pkhint'), null, { timeout: 10000 });
+        await vwait(pg, 1200);
+        const hn = await pg.evaluate(() => { const h = document.querySelector('#hint .pkhint'), s = document.querySelector('#slot').getBoundingClientRect(), q = document.querySelector('#lsplay .qarea').getBoundingClientRect();
+          return { fs: parseFloat(getComputedStyle(h).fontSize), seen: s.top >= q.top - 1 && s.bottom <= q.bottom + 1 }; });
+        if (hn.fs > 28 || !hn.seen) bad.push('4th grade lesson hint: ' + hn.fs + ' px, the question ' + (hn.seen ? 'in view' : 'scrolled away'));
+        await pg.evaluate(() => { const q = document.querySelector('#lsplay .qarea'); q.style.maxHeight = '160px'; q.style.overflow = 'auto'; q.scrollTop = q.scrollHeight; });
+        await pg.click('.qpad .key[data-k="2"]');
+        const back = await pg.evaluate(() => { const s = document.querySelector('#slot').getBoundingClientRect(), q = document.querySelector('#lsplay .qarea').getBoundingClientRect(); return s.top >= q.top - 1 && s.bottom <= q.bottom + 1; });
+        if (!back) bad.push('a key typed with the question scrolled away under a hint: the answer box stays hidden');
+        notes.push('lesson hint ' + hn.fs + ' px');
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('PT1 play-test round 1 taps:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('PT1: a sort chip goes into the box tapped, the K ten frame takes a tap, a held + goes on, a lesson hint at reading size with the question in view (' + notes.join('; ') + ')');
+    }
+
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');
   } catch (e) {

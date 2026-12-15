@@ -623,6 +623,8 @@ function snStep(st, dt) {
   for (const c of st.at.slice()) if ((c.state == 'happy' || c.state == 'sad') && st.clock >= c.leave) {
     st.at.splice(st.at.indexOf(c), 1);
     st.ev.push(['leave', c]);
+    // play-test 1: a customer who left sad takes the plate's food away when nobody else waits (it was there for the next one)
+    if (c.state == 'sad' && !st.at.some(x => x.state == 'wait')) { st.plate = []; st.pq = []; }
     if (st.sel >= st.at.length) st.sel = 0;
     if (st.mode == 'calm') st.nextAt = st.clock + .7;
     else st.nextAt = st.at.length ? Math.max(st.nextAt, st.clock + 1.2) : st.clock + 1;
@@ -2304,7 +2306,7 @@ function snTick() {
       }
       if (S.voice) say(SN_HI[c.i % SN_HI.length] + ' ' + snSayC(c));
     }
-    if (k == 'leave') line = true;
+    if (k == 'leave') { line = true; snPlate(); }
     if (k == 'tired') line = true;
     if (st.np && (k == 'sad' || k == 'miss' || k == 'hide')) { line = true; snPlayEv(k, c); }
     if (k == 'gold') {
