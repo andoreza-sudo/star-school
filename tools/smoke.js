@@ -19444,12 +19444,34 @@ async function main() {
         if (!lr) bad.push('no Unlike Fractions Together item with bars');
         else if (!lr.prompt || !lr.hintIn) bad.push('lesson "' + lr.at + '": after a miss the question ' + (lr.prompt ? 'is in view' : 'is scrolled out') + ', the hint ' + (lr.hintIn ? 'shows' : 'does not show'));
         else notes.push('lesson ' + lr.at);
+        // B16: the Balance puzzle with three scales: every key and answer box inside the stage, above the Hint bar
+        const bal = await pg.evaluate(() => new Promise(res => { S.grade = 3; home(); BT.start('balance', 'C', 1);
+          setTimeout(() => { const st = document.querySelector('#btstage'), sb = st.getBoundingClientRect(), ks = [...document.querySelectorAll('.bn-bal .bn-pad .key, .bn-bal .bn-slot')];
+            res({ n3: !!document.querySelector('.bn-scs.n3'), n: ks.length, hid: ks.filter(k => { const r = k.getBoundingClientRect(); return r.bottom > sb.bottom + .5 || r.top < sb.top - .5; }).length }); }, 700); }));
+        if (!bal.n3 || bal.n < 14 || bal.hid) bad.push('Balance (3 scales) on a phone: ' + bal.hid + ' of ' + bal.n + ' keys and boxes not in view ' + JSON.stringify(bal));
+        else notes.push('balance keypad in view');
       } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
       for (const e of ph.errors) bad.push(e);
       for (const u of ph.network) bad.push('network request: ' + u);
       await ph.ctx.close();
+      // B16: the first visit to the Game Room (its parts not loaded yet): the Games tab's name the tap says is not cut when the hub
+      // opens after "Getting the games ready..." (view() keeps a line said in its own task, ESA.now, as on a later visit)
+      const gr = await openApp(browser, { fixture: 'midway', width: 393, height: 727 });
+      try {
+        const pg = gr.page;
+        await pg.evaluate(() => { S.voice = true; home(); window.__sv = []; const o = spkView; spkView = () => { window.__sv.push([!!document.querySelector('#partwait'), ESA.now]); o(); }; });
+        await pg.click('#navbar [data-nav="games"]');
+        await pg.waitForFunction(() => typeof GH != 'undefined' && !document.querySelector('#partwait') && document.querySelector('.gh-top'), null, { timeout: 20000 });
+        const sv = await pg.evaluate(() => window.__sv);
+        const after = sv.filter(x => x[0]);
+        if (!after.length || after.some(x => !x[1])) bad.push('Game Room first visit: the hub, opened after the wait, stops the tap\'s line ' + JSON.stringify(sv));
+        else notes.push('Game Room first visit keeps its line');
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of gr.errors) bad.push(e);
+      for (const u of gr.network) bad.push('network request: ' + u);
+      await gr.ctx.close();
       if (bad.length) fail('PT2-B play-test round 2, section B:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
-      else step('PT2-B: a long hint keeps the question in view on a phone (' + notes.join('; ') + ')');
+      else step('PT2-B: on a phone a long hint keeps the question in view, the balance keypad shows, the Game Room keeps its line (' + notes.join('; ') + ')');
     }
 
     for (const u of network) fail('network request: ' + u);

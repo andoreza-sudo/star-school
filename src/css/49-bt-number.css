@@ -45,6 +45,13 @@
 .bn-bal .bn-board{gap:var(--s-2)}
 .bn-bal .bn-pad .key{min-height:var(--tap)}
 .bn-bal .bn-slot{height:var(--tap)}
+/* PT2 (B16): on a phone (Pixel 5, 393 x 727) three scales pushed the keypad under the Hint bar: the scales shrink with the screen's
+   height, and on a shorter screen still (a phone held upright) the answer boxes and keypad stay at the bottom of the stage while the scales scroll */
+@media (max-width:559px){
+  .bn-scs.n3 .bn-sc{max-width:min(300px,max(230px,calc(107vh - 525px)))}
+  .bn-scs.n2 .bn-sc{max-width:min(340px,max(250px,calc(100vh - 290px)))}
+  .bn-bal .bn-ctl{position:sticky;bottom:0;z-index:1;background:var(--paper);box-shadow:0 0 12px 8px var(--paper)}
+}
 .bn-sv{display:block;width:100%;height:auto;overflow:visible;font-family:var(--font-display);font-weight:700;text-anchor:middle;stroke-linecap:round}
 /* the stand and base (grey, its right side in shade), the wooden arm (gloss on top, shade below), the brass-grey pin */
 .bn-stand{fill:var(--ill-grey-2)}
