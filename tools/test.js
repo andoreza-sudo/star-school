@@ -1262,10 +1262,18 @@ run('placement: state machine rules, scripted answers, simulated students, never
     {const{st,path}=run1(FAKE,3,[4,4,1]);want('up, up, not yet',[path,st.done,st.at,st.skip,st.asked],[[6,7,8],true,8,[0,1,2,3,4,5,6,7],12])}
     {const{st,path}=run1(FAKE,3,[0,1,4]);want('down, down, pass',[path,st.done,st.at,st.skip.length],[[6,5,4],true,5,5])}
     // R-01b: the quiz's first pass is confirmed: 3 of 4 asks one more testlet there (6 of 8 passes); 4 of 4 passes at once (above)
-    {const{st,path}=run1(FAKE,3,[0,1,3,3]);want('down, down, 3 of 4 confirmed by 6 of 8',[path,st.done,st.at,st.skip.length],[[6,5,4,4],true,5,5])}
+    // owner decision pending: round-2 placement fix (B7): the highest world passed with 2 or more missed (6 of 8) is not skipped; the
+    // map starts there (was: at 5, 5 skipped)
+    {const{st,path}=run1(FAKE,3,[0,1,3,3]);want('down, down, 3 of 4 confirmed by 6 of 8',[path,st.done,st.at,st.skip.length],[[6,5,4,4],true,4,4])}
     {const{st,path}=run1(FAKE,3,[3,2]);want('a first 3 of 4 then 2: 5 of 8 is not yet',[path,st.rec[6].v,st.wi],[[6,6],'fail',5])}
     {const{st,path}=run1(FAKE,3,[4,3,1]);want('after a pass, 3 of 4 passes as before',[path,st.done,st.at],[[6,7,8],true,8])}
-    {const{st,path}=run1(FAKE,3,[2,4,0]);want('2 right repeats, 6 of 8 passes',[path,st.done,st.at,st.rec[6].t],[[6,6,7],true,7,2])}
+    // owner decision pending: round-2 placement fix (B7): world 6 passed at 6 of 8, then 7 not yet: the map starts at 6 (was 7)
+    {const{st,path}=run1(FAKE,3,[2,4,0]);want('2 right repeats, 6 of 8 passes',[path,st.done,st.at,st.rec[6].t],[[6,6,7],true,6,2])}
+    // play-test round 2 (B7): passed 4 of 4, then 6 of 8 with the 20 questions used up: the 6 of 8 world is where the map starts, not
+    // the one above it; a clean pass (4 of 4, or 3 of 4 after a pass) still moves the start above it
+    {const{st}=run1(FAKE,3,[4,4,4,2,4]);want('B7: the last world passed at 6 of 8 is not skipped',[st.done,st.at,st.skip.length,st.edge],[true,9,9,1])}
+    {const{st}=run1(FAKE,3,[3,4,1]);want('B7: 7 of 8 (one slip) still skips it',[st.done,st.at,st.edge],[true,7,0])}
+    {const{st}=run1(FAKE,3,[4,3,1]);want('B7: 3 of 4 after a pass still skips it',[st.done,st.at,st.edge],[true,8,0])}
     {const{st,path}=run1(FAKE,3,[2,3,4]);want('2 then 5 of 8 is not yet, then a pass below stops',[path,st.done,st.at,st.skip.length],[[6,6,5],true,6,6])}
     {const{st}=run1(FAKE,3,[2,3,2]);want('5 of 8 fails, going down',[st.rec[6].v,st.wi],['fail',5])}
     {const{st,path}=run1(FAKE,3,[4,4,4,4,4,4]);want('5 testlets max',[path.length,st.done,st.at,st.asked],[5,true,11,20])}
@@ -1286,7 +1294,9 @@ run('placement: state machine rules, scripted answers, simulated students, never
           if(st.asked>20||st.k>5)bad('more than 20 questions');
           if(!(st.at>=0&&st.at<ws.length))bad('bad result world '+st.at);
           st.skip.forEach((w,i)=>{if(w!==i||w>st.at||(w==st.at&&!st.all))bad('skip list '+JSON.stringify(st.skip)+' at '+st.at)});
-          for(const w in st.rec){const r=st.rec[w];if(r.v=='pass'&&+w>=st.at&&!st.all)bad('a passed world is at or above the result')}
+          // B7 (play-test round 2): the highest world passed with 2 or more missed is the result itself (st.edge)
+          for(const w in st.rec){const r=st.rec[w];if(r.v=='pass'&&+w>=st.at&&!st.all&&!(st.edge&&+w==st.at))bad('a passed world is at or above the result')}
+          if(st.edge&&!(st.rec[st.at]&&st.rec[st.at].v=='pass'&&st.rec[st.at].r<=4*st.rec[st.at].t-2))bad('edge: the result should be a world passed with 2 missed')
           return;
         }
         if(st.k>=5)return bad('not done after 5 testlets');
@@ -30907,6 +30917,31 @@ run('PT2-SNACK: play-test round 2, Snack Stand: the heart starts after the order
         while(!st.at.some(x=>x.state=='wait')&&!st.done){if(!snIdle(st))bad.push('snIdle false between customers');snStep(st,.1)}
         if(!st.done&&snIdle(st))bad.push('snIdle: the next customer waits');
         if(!st.done&&st.plate.length)bad.push('the next customer found food on the plate')}}
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:p};
+});
+
+// ---- play-test round 2 (B7): Find my level. A 4th grader was told "Got it!", "Okay!" or "Thanks!" after wrong answers, and the
+// questions were silent unless "Hear it" was tapped. (The skipped world is in the placement check above: B7.)
+run('PT2-PLACE: play-test round 2, Find my level: no "Got it!" after an answer, questions read out as in Practice',()=>{
+  const p=[],pl=fs.readFileSync(path.join(SRC,'js/45-placement.js'),'utf8').replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,'');
+  const sub=(pl.split('function placeSubmit(')[1]||'').split('\nfunction ')[0];
+  if(!sub)p.push('placeSubmit not found');
+  if(/Got it|Thanks!|Okay!|\bfb\(/.test(sub))p.push('placeSubmit still shows a "Got it!" kind of line after every answer');
+  if(!/if\(placeSaid\(q\)\)setTimeout/.test(pl))p.push('placeQ should read the question by placeSaid');
+  const T=function(){
+    const bad=[],v0=S.voice,g0=S.grade;
+    try{
+      for(const [g,voice,q,want] of [[3,true,{say:'What is 6 times 6?'},true],[1,true,{say:'x'},true],[3,false,{say:'x'},false],[5,true,{say:'x'},false],
+        [5,true,{say:'x',auto:true},true],[5,false,{say:'x',auto:'must'},true]]){
+        S.voice=voice;setGrade(g);
+        // Practice's own rule (newQ in 50-round.js), as written there
+        const gr=gradeOf(),prac=!!(q.auto==='must'||q.pk||(q.auto||q.say&&gr>0&&gr<4)&&S.voice||(q.say&&gradeCfg().auto==='all'));
+        if(placeSaid(q)!==prac||prac!==want)bad.push('grade '+g+(voice?' voice on':' voice off')+' '+JSON.stringify(q)+': placement '+placeSaid(q)+', practice '+prac+', want '+want);
+      }
+    }finally{S.voice=v0;setGrade(g0)}
     return bad;
   };
   p.push(...(()=>eval(js+';('+T.toString()+')()'))());
