@@ -192,7 +192,8 @@ function fracCompare() {
   let n1, d1, n2, d2, hint;
   if (coin()) { // same denominator
     d1 = d2 = R(3, 8); n1 = R(1, d1 - 1);
-    do n2 = R(1, d1 - 1); while (n2 == n1);
+    if (rnd() < .4) n2 = n1; // GIVE-11: the same fraction twice, about 1 in 5: "=" is an answer too (it never was)
+    else do n2 = R(1, d1 - 1); while (n2 == n1);
     hint = {k: 'text', s: 'The parts are the same size. Which fraction has more parts shaded?'};
   } else { // same numerator: more parts means smaller parts
     n1 = n2 = R(1, 5);

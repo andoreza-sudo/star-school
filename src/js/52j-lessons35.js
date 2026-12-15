@@ -462,7 +462,9 @@ Show: two pairs; they type the bigger fraction, no help, inside a small job in t
 function ls3FCmp(id, t, g, unlike, idea, home) {
   const D = ls3(id, t, g, {test: 3, petSt: 1, bugs: ['bigden', 'small'], brief: LS3_BRIEF_FCMP, idea, home, fb: '{a} of {x} and {b} of {y}.',
     slots: {remember: [], explore: [], name: ['a', 'b', 'x', 'y'], together: [], check: ['ans'], show: []}});
-  const pick = r => {
+  // GIVE-11: about 1 in 5 asks a pair that is equal ("=" was never right): the same fraction (same parts), or (unlike) one cut finer
+  const pick = (r, eq) => {
+    if (eq && r() < .2) { const a = lsRi(r, 1, 3), b = lsRi(r, a + 1, unlike ? 6 : 8), k = unlike ? lsRi(r, 2, Math.floor(12 / b)) : 1; return [a, b, a * k, b * k]; }
     for (;;) {
       let a, b, c, d;
       if (unlike) { b = lsRi(r, 2, 6); d = b * lsRi(r, 2, 2) <= 12 && r() < .5 ? b * 2 : lsRi(r, 3, 12); a = lsRi(r, 1, b - 1); c = lsRi(r, 1, d - 1); if (a == c || b == d) continue; }
@@ -473,7 +475,7 @@ function ls3FCmp(id, t, g, unlike, idea, home) {
     }
   };
   D.q = (st, r) => {
-    const [a, b, c, d] = pick(r), ans = a * d > b * c ? '>' : '<', big = ans == '>' ? `${a}/${b}` : `${c}/${d}`, small = ans == '>' ? `${c}/${d}` : `${a}/${b}`;
+    const [a, b, c, d] = pick(r, st != 3), ans = a * d > b * c ? '>' : a * d < b * c ? '<' : '=', big = ans == '>' ? `${a}/${b}` : `${c}/${d}`, small = ans == '>' ? `${c}/${d}` : `${a}/${b}`;
     const bd = b > d ? '>' : '<', sl = {}, hint = {k: 'html', html: `<div class="pkhint">${ls3Bars([a, c], [b, d], {lab: true})}<div>Compare how much of each bar is shaded.</div></div>`, w: 'Compare how much of each bar is shaded.'};
     const f1 = ls3Fr(a, b), f2 = ls3Fr(c, d), s1 = ls3Frs(a, b), s2 = ls3Frs(c, d);
     if (st == 3) return ls3FQ(D, 2, big, lsEq(`${f1} or ${f2}?`) + lsCap('Type the bigger fraction.') + lsEq(SLOT_FRAC), `Which is bigger, ${s1} or ${s2}? Type the bigger fraction.`,
@@ -481,8 +483,8 @@ function ls3FCmp(id, t, g, unlike, idea, home) {
     if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'bars2', m: {d: [b, d], ans: [a, c], lab: false}, goal: 'two', eq: 'value', ans, sl, bug: {}, hint,
       html: lsEq(`${f1} and ${f2}`) + lsCap('Shade the top bar, then the bottom bar.'), say: `Shade ${s1} on the top bar and ${s2} on the bottom bar.`});
     return lsPick(D.sk, D.lv, st, ans, (st == 1 ? `<div class="pkq">${ls3Bars([a, c], [b, d], {lab: true})}</div>` : '') + lsEq(`${f1} ${SLOT} ${f2}`) + lsCap('Greater, less, or equal?'),
-      `Is ${s1} greater than, less than, or equal to ${s2}?`, [['<'], ['='], ['>']], {pk: false, sl, hint, bug: {bigden: b != d ? [bd] : [], small: [ans == '>' ? '<' : '>']},
-        vsay: v => `${s1} ${LS_SIGN[v] || v} ${s2}`, after: `${s1} is ${ans == '>' ? 'greater than' : 'less than'} ${s2}.`});
+      `Is ${s1} greater than, less than, or equal to ${s2}?`, [['<'], ['='], ['>']], {pk: false, sl, hint, bug: {bigden: b != d ? [bd] : [], small: ans == '=' ? [] : [ans == '>' ? '<' : '>']},
+        vsay: v => `${s1} ${LS_SIGN[v] || v} ${s2}`, after: `${s1} is ${ans == '>' ? 'greater than' : ans == '<' ? 'less than' : 'equal to'} ${s2}.`});
   };
   D.warm = r => { const d = lsRi(r, 3, 6), n = lsRi(r, 1, d - 1); return ls3FQ(D, 0, `${n}/${d}`, `<div class="pkq">${VIZ.fracBar(n, d)}</div>` + lsCap('What fraction is shaded?') + lsEq(SLOT_FRAC),
     'What fraction of the bar is shaded?', {sl: {}, hint: {k: 'text', s: 'All the parts on the bottom, the shaded parts on top.'}}); };
@@ -632,15 +634,17 @@ Show: two pairs; they type the bigger decimal, no help, inside a small job in th
 function ls3DCmp(id, t, g, idea, home) {
   const D = ls3(id, t, g, {test: 3, petSt: 1, bugs: ['longer', 'small'], brief: LS3_BRIEF_DCMP, idea, home, fb: 'Your number is {n}.',
     slots: {remember: [], explore: [], name: ['n'], together: [], check: ['ans'], show: []}});
-  const pick = r => { for (;;) { const a = lsRi(r, 1, 9) / 10, b = lsRi(r, 11, 99) / 100; if (Math.abs(a - b) < 1e-9 || b % .1 < 1e-9) continue; return r() < .5 ? [a, b] : [b, a]; } };
+  // GIVE-11: about 1 in 5 asks tenths against the same hundredths (0.5 and 0.50: "=" was never right); y is then a string
+  const pick = (r, eq) => { if (eq && r() < .2) { const a = lsRi(r, 1, 9) / 10; return r() < .5 ? [a, a.toFixed(2)] : [a.toFixed(2), a]; }
+    for (;;) { const a = lsRi(r, 1, 9) / 10, b = lsRi(r, 11, 99) / 100; if (Math.abs(a - b) < 1e-9 || b % .1 < 1e-9) continue; return r() < .5 ? [a, b] : [b, a]; } };
   D.q = (st, r) => {
-    const [x, y] = pick(r), ans = x > y ? '>' : '<', big = String(Math.max(x, y)), lg = String(x).length > String(y).length ? '>' : '<', sl = {}, hint = {k: 'text', s: 'Compare the tenths first. 0.5 is the same as 0.50.'};
+    const [x, y] = pick(r, st != 3), ans = +x > +y ? '>' : +x < +y ? '<' : '=', big = String(Math.max(x, y)), lg = String(x).length > String(y).length ? '>' : '<', sl = {}, hint = {k: 'text', s: 'Compare the tenths first. 0.5 is the same as 0.50.'};
     if (st == 3) return ls3DQ(D, 2, big, lsEq(`${x} or ${y}?`) + lsCap('Type the bigger number.') + SLOT, `Which is bigger, ${k2SayNum(x)} or ${k2SayNum(y)}? Type it.`,
       {sl, hint, bug: {longer: lg != ans ? [String(Math.min(x, y))] : [], small: [String(Math.min(x, y))]}});
-    const pic = st == 0 ? VIZ.numLine({min: 0, max: 1, step: .1, labels: [0, .5, 1], marks: [x, y]}) : st == 1 ? lsPvChart(x, [0, -1, -2], {rows: [x, y]}) : '';
+    const pic = st == 0 ? VIZ.numLine({min: 0, max: 1, step: .1, labels: [0, .5, 1], marks: [+x, +y]}) : st == 1 ? lsPvChart(+x, [0, -1, -2], {rows: [+x, +y]}) : '';
     return lsPick(D.sk, D.lv, st, ans, (pic ? `<div class="pkq">${pic}</div>` : '') + lsEq(`${x} ${SLOT} ${y}`) + lsCap('Greater, less, or equal?'),
-      `Is ${k2SayNum(x)} greater than, less than, or equal to ${k2SayNum(y)}?`, [['<'], ['='], ['>']], {pk: false, sl, hint, bug: {longer: [lg], small: [ans == '>' ? '<' : '>']},
-        vsay: v => `${k2SayNum(x)} ${LS_SIGN[v] || v} ${k2SayNum(y)}`, after: `${k2SayNum(x)} is ${ans == '>' ? 'greater than' : 'less than'} ${k2SayNum(y)}.`});
+      `Is ${k2SayNum(x)} greater than, less than, or equal to ${k2SayNum(y)}?`, [['<'], ['='], ['>']], {pk: false, sl, hint, bug: {longer: [lg], small: ans == '=' ? [] : [ans == '>' ? '<' : '>']},
+        vsay: v => `${k2SayNum(x)} ${LS_SIGN[v] || v} ${k2SayNum(y)}`, after: `${k2SayNum(x)} is ${ans == '>' ? 'greater than' : ans == '<' ? 'less than' : 'equal to'} ${k2SayNum(y)}.`});
   };
   D.warm = r => { const d = lsRi(r, 3, 6), n = lsRi(r, 1, d - 1); return ls3FQ(D, 0, `${n}/${d}`, `<div class="pkq">${VIZ.fracBar(n, d)}</div>` + lsCap('What fraction is shaded?') + lsEq(SLOT_FRAC),
     'What fraction of the bar is shaded?', {sl: {}, hint: {k: 'text', s: 'All the parts on the bottom, the shaded parts on top.'}}); };
@@ -787,7 +791,7 @@ function ls3Time(id, t, g, idea, home) {
     if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'hands', m: {one: true}, eq: 'exact', ans, ansSay: mmTimeSay(h, m), hm: [h, m], sl, hint, bug: {},
       html: lsEq(ans) + lsCap('Set the clock.'), say: `Show ${mmTimeSay(h, m)} on the clock.`});
     if (st == 1) {
-      const ch = [...new Set([ans, `${h}:${String((m + 5) % 60).padStart(2, '0')}`, `${h}:${String((m + 55) % 60).padStart(2, '0')}`])];
+      const o = [[5, 10], [5, 55], [55, 50]][Math.floor(r() * 3)], ch = [...new Set([ans, ...o.map(x => `${h}:${String((m + x) % 60).padStart(2, '0')}`)])]; // GIVE-06: 5 minutes off on one side or both
       return lsPick(D.sk, D.lv, 1, ans, `<div class="pkq">${VIZ.clock(h, m)}</div>` + lsCap('What time is it?') + SLOT, 'What time does the clock show?', ch.sort().map(x => [x]),
         {hm: [h, m], sl: {}, hint, pk: false, bug: {minute: ch.filter(x => x != ans)}, vsay: v => mmTimeSay(...String(v).split(':').map(Number)), after: `It is ${mmTimeSay(h, m)}.`});
     }
