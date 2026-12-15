@@ -392,6 +392,10 @@ const SCREENS = {
   // v218: the proof question is in its passage now; the screen checks its own parts (the prompt, the 4 sentence choices) without the passage
   // panel (q.ctx), whose tap-to-hear words every passage question has and no screen here checks (a closed panel still measures as shown)
   'proof-question': qScreen(async () => { await partLoad('comp'); /* owner decision 2026-12-08: start-up diet: the passages are part comp */ LEARN_W1 = true; S.grade = 3; const q = compRound('comp', 4).find(x => /bproof/.test(x.cls || '')); delete q.ctx; G = newG({ sk: 'comp', lv: 4, mix: true, n: 1, pool: [q] }); next(); }),
+  // owner decision 2026-12-15: giveaway wording: grammar 1's tap the word (new sentences) and Push, Pull & Stuff's "floats. Why?"
+  // (new wrong reasons)
+  'caps-mark': k2Screen('gram', 1, 'mark'),
+  'teach5s-disc-floatwhy': { run: async p => teach5Beat(p, 'sci_phys1', 'tog', 0) },
   // LEARN-2 (LEARN_W2 as if approved; the part hints loaded, lw2On): the heart word step (sight 1, "said"), a new passage question (g4f06,
   // without its panel, as proof-question), a K-2 Discover predict item (read aloud) and a grade 3-4 chart item
   'learn2-heart': qScreen(async () => { LEARN_W2 = true; await partsLoad(['hints']); lw2On(); S.grade = 0; let q; for (let s = 1; s < 3000 && !q; s++) { const t = genQ('sight', 1, s); if (t.label == 'heart “said”') q = t; } G = newG({ sk: 'sight', lv: 1, mix: true, n: 1, pool: [q] }); next(); }),

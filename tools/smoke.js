@@ -9332,7 +9332,8 @@ async function main() {
           viz: h.querySelectorAll('svg.viz').length, text: h.innerText.replace(/\s+/g, ' ').trim(), sw: document.documentElement.scrollWidth };
       });
       const visible = m => !m.empty && m.top >= m.cardTop - 1 && m.bottom <= m.cardBottom + 1 && m.bottom <= m.padTop && m.sw <= 380;
-      for (const [sk, lv, seed, want] of [['round', 1, 3, /Halfway is 135\. Halfway or more\? Round up\./], ['add', 2, 8, /9 is 10 take away 1\./]]) {
+      // owner decision 2026-12-15: giveaway wording: the rounding hint names neither ten (was /Halfway is 135\. Halfway or more\? Round up\./)
+      for (const [sk, lv, seed, want] of [['round', 1, 3, /end in 0 is 135 between\? Find the number halfway between them\. Halfway or more\? Round up\./], ['add', 2, 8, /9 is 10 take away 1\./]]) {
         // a wrong answer on the pad
         await show(sk, lv, seed);
         await pg.waitForTimeout(300);
