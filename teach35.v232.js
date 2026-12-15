@@ -866,6 +866,9 @@ function ls3FName(id, t, g, line, idea, home) {
     return ls3FQ(D, 2, ans, lsCap(line ? `The line from 0 to 1 has ${d} equal jumps. The dot is ${j} from 0.` : `${n} of ${d} equal parts are shaded.`) + lsEq(SLOT_FRAC),
       line ? `${d} equal jumps from 0 to 1. What fraction is ${j} from 0?` : `${n} of ${d} equal parts are shaded. What fraction is that?`, {sl, bug, hint, eq: 'value'});
   };
+  // play-test round 2 (B8): Show is the picture item, as its line says ("Name each fraction you see."); the told-in-words item (stage
+  // 2, "3 of 5 equal parts are shaded.") gave the answer away there
+  D.showQ = r => D.q(1, r);
   D.warm = ls3WarmFact(D, 2, 5);
   D.exp = () => line ? {q: lsLine(D.sk, D.lv, 0, '0.25', {min: 0, max: 1, step: 1 / 4, den: 4, labels: [0, 1]}, lsCap('Put the pin anywhere on the line.'), 'Put the pin anywhere on the line.',
     {pk: false, goal: 'pin', start: '0.5', snap: 1 / 4, sl: {bottom: 4}, demo: '0.75'}), nudge: 'Slide the pin, then check.',

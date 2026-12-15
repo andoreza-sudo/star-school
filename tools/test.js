@@ -24767,7 +24767,8 @@ run('lesson stops: the skip, the proof, no pay for a failed Show LS-STOP',()=>{
     // owner decision 2026-12-05: Pre-K/K for non-readers: the extra turns are from 1st grade (K has one turn, Pre-K none), so as a 1st grader
     S.grade=1;
     {let st,s=1;for(;s<200;s++){st=LS.make('tenf2',{seed:s,day:100,proof:true});st.pre=[1,0];LS.beat(st,LSB.indexOf('chk'));if(LS.cur(st).petOk)break}
-      LS.answer(st,'1');LS.next(st);if(LSB[st.b]!=='chk'||LS.cur(st).petOk||LS.cur(st).lines[0]!==LS_TONE2.little.findIt)bad.push('a right pet marked right: no turn with a mistake to find');
+      // owner decision pending: round-2 giveaway fix (B8): the extra turn no longer starts with LS_TONE2.findIt (it gave the answer away)
+      LS.answer(st,'1');LS.next(st);if(LSB[st.b]!=='chk'||LS.cur(st).petOk||(LS.cur(st).lines||[]).some(t=>Object.values(LS_TONE2).some(a=>a.findIt===t)))bad.push('a right pet marked right: no turn with a mistake to find, or it starts with "Find my mistake!"');
       LS.answer(st,'0');if(!st.caught)bad.push('the mistake found is not counted')}
     {let ok=0;for(let s=1;s<60;s++){const st=LS.make('tenf2',{seed:s,day:100,proof:true});st.pre=[1,0];LS.beat(st,LSB.indexOf('chk'));let n=0;
       while(LSB[st.b]=='chk'&&n++<30){const it=LS.cur(st);LS.answer(st,it.m=='judge'?'1':lsRight(it.q));LS.next(st)}if(!st.caught&&st.chkN==2&&LSB[st.b]=='show')ok++}
@@ -30945,6 +30946,80 @@ run('PT2-PLACE: play-test round 2, Find my level: no "Got it!" after an answer, 
     return bad;
   };
   p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:p};
+});
+
+// ---- play-test round 2 (B8): answer giveaways found by the testers ----
+run('giveaway: Check me, the extra turn does not announce "Find my mistake!" before "Am I right?" GIVE-PT2a',()=>{
+  const r=giveRun(function(){const bad=[],FI=new Set(Object.values(LS_TONE2).map(a=>a.findIt));let n=0,ex=0;
+    for(const g of [1,3,6]){setGrade(g);
+      for(const id of Object.keys(LESSONS).filter(id=>(LESSONS[id].p||'math')=='math').slice(0,40))for(let s=1;s<=6;s++){let st;try{st=LS.make(id,{seed:s*977+g,day:100,proof:true})}catch(e){continue}
+        st.pre=[1,0];try{LS.beat(st,LSB.indexOf('chk'))}catch(e){continue}let c=0;
+        while(LSB[st.b]=='chk'&&!st.done&&c++<20){const it=LS.cur(st);if(!it)break;n++;if(st.chkN)ex++;
+          if((it.lines||[]).some(t=>FI.has(t)))bad.push(id+' grade '+g+': "'+(it.lines||[]).find(t=>FI.has(t))+'" before the item');
+          // the child always says "right": a wrong pet is never caught, so the extra turns come
+          let a;try{a=it.m=='judge'?'1':lsRight(it.q)}catch(e){a='1'}try{LS.answer(st,a)}catch(e){break}LS.next(st)}}}
+    if(ex<50)bad.push('only '+ex+' extra Check me turns seen');
+    return{bad:[...new Set(bad)].slice(0,20),note:n+' Check me items, '+ex+' extra turns'}});
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: fraction lessons, Show is the picture, not "3 of 5 equal parts are shaded." GIVE-PT2b',()=>{
+  const r=giveRun(function(){const bad=[];let n=0;setGrade(3);
+    for(const id of ['frac2','frac3']){const L=LESSONS[id];if(!L){bad.push(id+' missing');continue}
+      for(let s=1;s<=60;s++){const st=LS.make(id,{seed:s*31+7,day:100,proof:true});LS.beat(st,LSB.indexOf('show'));
+        for(const it of st.items){if(!it.q)continue;n++;const t=(it.q.html||'')+' '+(it.q.say||'');
+          if(/equal parts are shaded|equal jumps/.test(t))bad.push(id+': Show says the answer in words: '+String(it.q.say).slice(0,70));
+          if(!/<svg/.test(it.q.html||''))bad.push(id+': a Show item with no picture')}}
+      const st=LS.make(id,{seed:5,day:100,proof:true});st.post=[false];st.sr=1;const rt=LS.rtItem(st);if(/equal parts are shaded|equal jumps/.test(rt.q.say||''))bad.push(id+': the Show retry says the answer in words')}
+    return{bad:[...new Set(bad)].slice(0,10),note:n+' Show items'}});
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: Better buy, Deal A and Deal B each right about half the time, no long runs GIVE-PT2c',()=>{
+  const r=giveRun(function(){const bad=[];let a=0,n=0,run=0,best=0,prev='';
+    for(let s=1;s<=20000;s++){const q=genQ('ratio',2,s);if(!/ratio2 buy/.test(q.label))continue;n++;if(q.ans=='a')a++;run=q.ans==prev?run+1:1;prev=q.ans;best=Math.max(best,run)}
+    if(n<2000||a/n<.4||a/n>.6)bad.push('Deal A right '+Math.round(100*a/n)+'% (n='+n+'), want 40-60%');
+    if(best>14)bad.push('the same deal right '+best+' times in a row');
+    return{bad,note:'Deal A right '+Math.round(100*a/n)+'% of '+n+', longest run '+best}});
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: Pre-K Find the Shape, the shape asked is not always in one place, nor always the triangle GIVE-PT2d',()=>{
+  const r=giveRun(function(){const bad=[],pos=[0,0,0],tgt={};let n=0,tl=0,tri=0;setGrade(-1);
+    for(let s=1;s<=400;s++){const st=LS.make('shape1',{seed:s*7919+1,day:100,learn:1});let c=0;
+      while(!st.done&&c++<60){const it=LS.cur(st);if(!it)break;
+        if(it.q&&it.q.kind=='choice'&&/ tap /.test(it.q.label||'')){const i=it.q.choices.findIndex(x=>x.v==it.q.ans);n++;pos[i]++;tgt[it.q.ans]=(tgt[it.q.ans]||0)+1;
+          if(it.q.ans=='triangle'){tri++;if(i==0)tl++}}
+        let a;try{a=it.m=='judge'?(it.petOk?'1':'0'):lsRight(it.q)}catch(e){a='0'}try{LS.answer(st,a)}catch(e){break}LS.next(st)}}
+    if(n<500||Math.max(...pos)/n>.45)bad.push('answer place '+pos.map(x=>Math.round(100*x/n)).join('/')+'% (n='+n+')');
+    if(Object.keys(tgt).length<4||Math.max(...Object.values(tgt))/n>.45)bad.push('shapes asked '+JSON.stringify(tgt));
+    if(tri&&tl/tri>.5)bad.push('the triangle is on the left '+Math.round(100*tl/tri)+'% of the times it is asked');
+    return{bad,note:'answer place '+pos.map(x=>Math.round(100*x/n)).join('/')+'% of '+n+'; triangle left '+Math.round(100*tl/(tri||1))+'% of '+tri}});
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway: Spanish quiz, a question asked again ("Remember this one?") has its answer in another place GIVE-PT2e',()=>{
+  const r=giveRun(function(){const bad=[];let n=0,same=0;const pos=[0,0,0];setGrade(-1);
+    for(const sk of ['es_greet','es_color','es_animal'])for(let s=1;s<=300;s++){const q0=genQ(sk,1,s);if(q0.kind!='choice')continue;
+      const it={sk,lv:1,seed:s,label:revLabel(q0.label),box:0,due:0,n:1},q=revQ(it);if(!q.rs)continue;n++;
+      const i0=q0.choices.findIndex(c=>c.v==q0.ans),i=q.choices.findIndex(c=>c.v==q.ans);pos[i]++;if(i==i0)same++;
+      if(q.choices.map(c=>c.v).sort().join()!==q0.choices.map(c=>c.v).sort().join())bad.push(sk+' '+s+': other choices on the review')}
+    if(n<500)bad.push('only '+n+' exact reviews');
+    if(same)bad.push('the answer in the same place on '+same+' of '+n+' reviews');
+    if(Math.max(...pos)/n>.45)bad.push('review answer place '+pos.map(x=>Math.round(100*x/n)).join('/')+'%');
+    return{bad:bad.slice(0,10),note:n+' reviews, answer place '+pos.map(x=>Math.round(100*x/n)).join('/')+'%'}});
+  return{problems:r.bad,note:r.note};
+});
+// ---- play-test round 2 (B11): "Remember this one?" only on the very question the child saw (a missed fact asked again exactly),
+// never on a fresh question of the same stop, an older stop's question or a check-in of a skipped stop
+run('PT2-REMEMBER: "Remember this one?" only on a question the child has seen',()=>{
+  const p=[],rd=fs.readFileSync(path.join(SRC,'js/50-round.js'),'utf8');
+  if(!/\$\{q\.review&&q\.rs\?UI\.tag\('Remember this one\?'/.test(rd))p.push('renderQ should tag only q.rs (the very question seen)');
+  const r=giveRun(function(){const bad=[];setGrade(2);
+    // a fact asked again exactly: q.rs; a fresh question of the stop (not a fact): none
+    const f=genQ('add',1,7),it={sk:'add',lv:1,seed:7,label:revLabel(f.label),box:0,due:0,n:1},q=revQ(it);
+    if(revFact(it,f)&&(!q.rs||q.label!==f.label))bad.push('a missed fact asked again should be the same question, q.rs ('+f.label+')');
+    let nf=0;for(let s=1;s<=60;s++){const w=genQ('story',1,s),i2={sk:'story',lv:1,seed:s,label:revLabel(w.label),box:0,due:0,n:1};if(revFact(i2,w))continue;const q2=revQ(i2);nf++;if(q2.rs)bad.push('a fresh question is tagged as seen: '+q2.label)}
+    if(!nf)bad.push('no non-fact review asked');
+    return{bad:[...new Set(bad)].slice(0,10)}});
+  p.push(...r.bad);
   return{problems:p};
 });
 

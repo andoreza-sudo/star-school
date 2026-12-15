@@ -316,7 +316,9 @@ const LS = {
     if (B == 'chk' && st.proof && !st.caught && st.chkN < 2 && st.pk == null) { // PREK-LESSON: K has one turn (no "Find my mistake!")
       st.chkN++;
       const it = st.L.chk ? st.L.chk(st) : [LS.petItem(st)];
-      if (it.length && it[0].m == 'judge' && !it[0].petOk) { it[0].lines = [lsTone2().findIt].concat(it[0].lines || []); st.items = it; st.i = 0; return st; }
+      // play-test round 2 (B8): the turn no longer starts with "Find my mistake!" / "Find my slip." (it told the child the answer
+      // before "Am I right?"); the line stays in LS_TONE2 for its recording
+      if (it.length && it[0].m == 'judge' && !it[0].petOk) { st.items = it; st.i = 0; return st; }
     }
     if (B == 'show' && (st.pk < 0 || LS.passed(st)) || B == 'win') { // PREK-LESSON: Pre-K ends after Your turn
       st.done = true;
