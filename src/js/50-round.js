@@ -232,7 +232,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
       if(!q.after&&!playClip('cheer')&&S.voice){const w=pick(['Amazing','Wow','Incredible','Super']);say(enCheerOn()?`${G.streak} in a row! ${w}!`:`${G.streak} in a row! ${w}, ${S.name}!`)}wait+=300} // EN-PRAISE: recorded, without the name
     else if(G.boss){fb(pick(['Zap!','Pow!','Bam!','Zing!']),'zap');petSay(pick(['Ouch!','Hey!','Oof!','No fair!']))}
     else{const pr=LEARN_W1&&!first?pick([LW1.tricky,LW1.fixed]):pick(CHEERS);fb(pr);petSay(pick(PET_YAY));const cs=q.after&&hasClips('cheer')?false:cheerSay('cheer',pr,.3);if(cs=='clip')wait+=400;else if(cs&&q.after)wait+=700} // EN-PRAISE: said in a recorded voice (q.after waits for it); LEARN-FIX-1: right after a miss, praise for sticking with it
-    if(q.after)say(q.after,null,q.afterLang);save();sayThen(next,wait+(q.aw|0));return} // WHY-LAB: q.aw; PLAY-1: the why is not cut
+    if(q.after)say(q.after,null,q.afterLang);save();const g=G;sayThen(()=>G===g&&next(),wait+(q.aw|0));return} // WHY-LAB: q.aw; PLAY-1: the why is not cut
   G.tries++;if(!G.retry||MIX8.off)G.streak=0;qStreak(); // MIX-8: a retry never touches the in-row count
   SFX.wrong();petAn('sad');if(G.boss){anim($('#bossE'),'jump');setTimeout(SFX.giggle,250)}const pr=$('#prompt');pr.classList.remove('shake');void pr.offsetWidth;pr.classList.add('shake');
   if(el){el.classList.add('wrong');el.disabled=true}
@@ -251,7 +251,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
   qProg();
   fb("Here's the answer",'info');petSay("We'll get it next time!");say(q.after||K.spoken(q),null,q.afterLang);
   const lsL=S.voice&&typeof hintLsnd=='function'?hintLsnd(q):''; // LETTER-SOUNDS: Letter Sounds: then the answer's letter sound (its Hear it button is in the hint)
-  const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();sayThen(next,2600+(q.aw|0)+lsW)}
+  const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();const g=G;sayThen(()=>G===g&&next(),2600+(q.aw|0)+lsW)}
 
 function bossHit(){const b=$('#bossE'),f=$('#hpf'),h=$('#hpn');if(f)f.style.transform=`scaleX(${G.hp/7})`;if(h){h.innerHTML=GFX.hearts(G.hp);h.setAttribute('aria-label',G.hp+' hearts')}
   if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'zap')}SFX.hit()}

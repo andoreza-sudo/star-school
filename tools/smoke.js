@@ -14347,7 +14347,9 @@ async function main() {
           if (off.w < 48 || off.h < 48 || !off.in || off.hit || !/^Learn Make Ten with /.test(off.label) || off.plan !== 'tenf2' || !off.css) bad.push(at + 'the offer: ' + JSON.stringify(off));
           await pg.evaluate(() => { LS.WAKE = 400; });
           // CHK-FAST: the controls as the lesson screen shows (LS.WAKE is 50 ms of real time at the 8x clock)
-          await armShow(pg, '#lsplay', () => !!document.querySelector('#lsinp.ls-wait'));
+          // owner decision 2026-12-15: play-test round 1 (PLAY-1): the controls are live as the lesson screen shows (no faded
+          // .ls-wait while the line is said; a tap stops the line), so the first snapshot now expects no .ls-wait (it expected one)
+          await armShow(pg, '#lsplay', () => !document.querySelector('#lsinp.ls-wait') && !!document.querySelector('#lsinp'));
           await pg.click('.ls-go');
           // LS-STOP: the offer is the lesson stop on the path, which opens the lesson's start card; "I already know this!" gives the
           // show-me items (the first one missed below, so the lesson slides into teaching at once: one show-me item, not two)
@@ -14355,7 +14357,7 @@ async function main() {
           await pg.click('#lsknow');
           await pg.waitForSelector('#lsplay', { timeout: 5000 });
           const [wait0] = await snaps(pg);
-          if (!wait0) bad.push(at + 'the controls are awake before the line is said');
+          if (!wait0) bad.push(at + 'the controls are not live as the lesson screen shows');
           // 2. Make Ten through every beat
           const path = [], beats = [];
           let missedTog = false, sawHelp = false, petTurn = '';
@@ -15260,6 +15262,9 @@ async function main() {
               // the flash card hides its word, and shows it again
               if (id == 'sight1' && /^tog:ask:choice/.test(b) && await pg.evaluate(() => !!document.querySelector('.ls5-flash'))) {
                 // fixRev (v184): the fade starts when the controls wake (data-wake), not when the card is drawn
+                // PLAY-1 (owner decision 2026-12-15: play-test round 1): the controls are live while the line is said, so "woke"
+                // (the line ended, or a tap) is no longer the end of .ls-wait; wait for the card's own wake mark (up to 15 s)
+                await pg.waitForFunction(() => { const c = document.querySelector('.ls5-flash'); return !c || c.classList.contains('go'); }, null, { timeout: 15000 }).catch(() => {});
                 const fw = await pg.evaluate(() => { const c = document.querySelector('.ls5-flash'); return { go: c.classList.contains('go'), wake: c.dataset.wake, waiting: !!document.querySelector('#lsinp.ls-wait') }; });
                 if (!fw.go || fw.wake !== 'go' || fw.waiting) bad.push(at + 'the flash card after the controls woke: ' + JSON.stringify(fw));
                 const gone = await pg.waitForFunction(() => +getComputedStyle(document.querySelector('.ls5-flash')).opacity < .05, null, { timeout: 15000 }).then(() => true).catch(() => false);
