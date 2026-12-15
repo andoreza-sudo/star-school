@@ -1389,8 +1389,8 @@ function k2DecShade(q0) {
 // Column sums keep every other step right; chains go on from the wrong number, so only one step is wrong. The answer is the wrong
 // step's index, and the spoken answer reads the right step.
 // tap gets the same() the newer kinds have: the engine's own comparison (the tapped data-v is the answer)
-// AUDIT-MATH M3: q.alt lists other taps that are right too: the closing "So ..." line of a worked example, when the mistake before it
-// makes that line false as written (So 46 − 29 = 27). The keyed step stays q.ans: it is the one marked and read out.
+// AUDIT-MATH M3 put the closing "So ..." line in q.alt (right too when false as written); GIVE-01: that line is no step to tap now
+// (it was false whenever a step before it was, so a tap on it was always right). same() still reads a q.alt.
 if (!KIND.tap.same) KIND.tap.same = (q, v) => String(v) === String(q.ans) || (Array.isArray(q.alt) && q.alt.map(String).includes(String(v)));
 const K2WHO = ['Sam', 'Mia', 'Leo', 'Ana', 'Kai', 'Zoe', 'Ben', 'Ivy'];
 const K2PL = ['Ones', 'Tens', 'Hundreds', 'Thousands'];
@@ -1448,26 +1448,34 @@ function k2FixFace(line) {
   }
   return res;
 }
+// GIVE-01: one of cands ([step, kind] or, with at, any object) on a step drawn evenly first (a step with more kinds of mistake was
+// picked more often: fop 1 always step 2), then one of that step's (so a likely mistake listed twice stays likelier); r: a random source
+function k2Slot(cands, r = rnd, at = m => m[0]) {
+  const st = [...new Set(cands.map(at))], i = st[Math.floor(r() * st.length)], c = cands.filter(m => at(m) === i);
+  return c[Math.floor(r() * c.length)];
+}
 function k2FixQ(q0, f) {
   const ok = f.build(null);
   if (!ok || ok.length < 3 || ok.length > 5) return null;
   // AUDIT-MATH M3: what a child can check on the line alone. A mistake is kept only when (1) its own line is not true arithmetic as
   // written (a forgotten carry shows "2 + 4 = 6", which is true: not asked), (2) no other step line is false as written, and (3) the
   // worked answer is not the right one all the same. The last line may carry the mistake forward ("So 46 − 29 = 27"): that is the
-  // design, and when it is false as written a tap on it counts as right too (q.alt).
-  const last = ok.length - 1;
+  // design. GIVE-01: a closing "So ..." line is shown as a plain line, not a step to tap, and never holds the mistake; the step
+  // with the mistake is drawn evenly from the steps that can hold one (k2Slot), then its mistake as before
+  const last = ok.length - 1, so = /^So /.test(ok[last]);
   const cands = f.muts.filter(([i, k]) => {
+    if (so && i == last) return false;
     const b = f.build({i, k});
     if (!(b && b.length == ok.length && b[i] !== ok[i] && b.every((t, j) => j >= i || t === ok[j]))) return false;
     if (k2FixFace(b[i]) === true || (i != last && b[last] === ok[last])) return false;
     return b.every((t, j) => j == i || j == last || k2FixFace(t) !== false);
   });
   if (!cands.length) return null;
-  const [i, k] = pick(cands), lines = f.build({i, k}), who = pick(K2WHO);
-  const alt = i != last && k2FixFace(lines[last]) === false ? {alt: [String(last)]} : {};
-  return k2New(q0, {q: Object.assign({kind: 'tap', ans: String(i)}, alt), label: `fix: ${f.lab} ${k} ${i + 1}`,
+  const [i, k] = k2Slot(cands), lines = f.build({i, k}), who = pick(K2WHO);
+  return k2New(q0, {q: {kind: 'tap', ans: String(i)}, label: `fix: ${f.lab} ${k} ${i + 1}`,
     html: k2Sub(`${who} worked it out. One step has a mistake. Tap it.`) + `<div class="eq">${esc(f.prob)}</div><div class="fxs">`
-      + lines.map((t, j) => `<div class="tp fxl" data-v="${j}"><b class="fxn" aria-hidden="true">${j + 1}</b><span>${esc(t)}</span></div>`).join('') + '</div>',
+      + lines.map((t, j) => (so && j == last ? '<div class="fxl fxso"><i class="fxn fxn0" aria-hidden="true"></i>' : `<div class="tp fxl" data-v="${j}"><b class="fxn" aria-hidden="true">${j + 1}</b>`)
+        + `<span>${esc(t)}</span></div>`).join('') + '</div>',
     say: `${who} worked out ${k2Speak(f.prob)}. One step has a mistake. Find it and tap it.`,
     ansSay: `Step ${i + 1}. It should say: ${k2Speak(ok[i])}.`, hint: f.hint});
 }
@@ -1656,7 +1664,10 @@ function k2FixFop(q0) {
   if (m) {
     const [a, d, op, c] = [+m[1], +m[2], m[3], +m[4]];
     if (+m[5] != d) return null;
-    const build = mis => {
+    // GIVE-01: the two steps in either order (by the numbers, so build() is the same every call): the tops step was always step 2
+    const P = j => ((a + c + d) % 2 && j < 2 ? 1 - j : j);
+    const build = mis0 => {
+      const mis = mis0 && {i: P(mis0.i), k: mis0.k};
       let bot = d, top = op == '+' ? a + c : a - c;
       let l0 = `Same size parts: the bottom stays ${d}`;
       if (mis && mis.i == 0) { // the bottoms added too
@@ -1666,10 +1677,11 @@ function k2FixFop(q0) {
       }
       if (mis && mis.i == 1) top += mis.k == 'up' ? 1 : -1;
       if (top < 0) return null;
-      return [l0, `${op == '+' ? 'Add' : 'Take away'} the tops: ${a} ${op} ${c} = ${top}`, `So ${a}/${d} ${op} ${c}/${d} = ${top}/${bot}`];
+      const L = [l0, `${op == '+' ? 'Add' : 'Take away'} the tops: ${a} ${op} ${c} = ${top}`, `So ${a}/${d} ${op} ${c}/${d} = ${top}/${bot}`];
+      return [L[P(0)], L[P(1)], L[2]];
     };
     return k2FixQ(q0, {prob: `${a}/${d} ${op} ${c}/${d}`, lab: `${a}/${d}${op == '+' ? '+' : '-'}${c}/${d}`, build,
-      muts: [[0, 'bottoms'], [0, 'bottoms'], [1, 'up'], [1, 'down']], hint: 'The parts are the same size, so the bottom number stays. Work with the tops.'});
+      muts: [[P(0), 'bottoms'], [P(0), 'bottoms'], [P(1), 'up'], [P(1), 'down']], hint: 'The parts are the same size, so the bottom number stays. Work with the tops.'});
   }
   m = /^fop3 (\d+)\/(\d+) ([+−]) (\d+)\/(\d+)( simplest)?$/.exec(q0.label);
   if (!m) return null;
