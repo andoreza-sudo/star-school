@@ -31214,7 +31214,7 @@ run('R3B-CONTENT: 1st grade Tens & Hundreds adds whole tens only, 3-Digit Adding
   if(!r.e3)bad.push('Sentence Workshop 3rd grade should still ask "Which sentence has the most details?"');
   const h=fs.readFileSync(path.join(SRC,'js/46-home.js'),'utf8'),pk=fs.readFileSync(path.join(SRC,'js/46p-prekh.js'),'utf8'),gw=fs.readFileSync(path.join(SRC,'js/80-grown.js'),'utf8');
   if(/id: 'snd'|#snd/.test(h)||/id: 'snd'|#snd/.test(pk))bad.push('Home still has the sound button');
-  if(!/UI\.sw\('Sound effects',S\.sound,'snd'\)/.test(gw))bad.push('Grown-ups should keep its Sound effects switch');
+  if(!/UI\.sw\('Sound effects and recorded voices',S\.sound,'snd'\)/.test(gw))/* owner wording 2026-12-15: the label names the recorded voices it also mutes */bad.push('Grown-ups should keep its Sound effects switch');
   return{problems:bad,note:r.b4h+' of '+r.b4+' 3-Digit Adding questions are whole hundreds; Sentence Workshop 3rd grade "most details" '+r.e3+' of 400'};
 });
 

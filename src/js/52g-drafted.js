@@ -279,7 +279,8 @@ function lsPvStop(id, t, kind, bugs) {
   D.exp = () => ({q: b10(0, 999, {goal: 'any', sl: {}, html: lsCap('Make any number with blocks!'), say: 'Make any number you like with flats, rods and cubes!', demo: '234'}),
     react: v => { const [h, te, o] = lsDigits(+v, 3); return {ctx: {n: +v, top: h, tens: te, ones: o}, lines: [`You made ${+v}.`]}; }});
   // play-test 1: the number the child made, never 234 in its place (Explore said "You made 13", then Name it "You made 234")
-  D.name = c => { const n = c.n > 0 ? c.n : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: te, ones: o}}; };
+  // owner wording 2026-12-15 (Add Tens): big1 says "It has {tens} tens and {ones} ones." with no hundreds, so {tens} is every ten in the number (234: 23 tens)
+  D.name = c => { const n = c.n > 0 ? c.n : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: kind == 'tens' ? Math.floor(n / 10) : te, ones: o}}; };
   return D;
 }
 
@@ -403,7 +404,7 @@ function lsGrpStop(id, t, kind) {
 
 // ---- the lessons, in map order (Candy Canyon, Clock Tower, Ocean Reef: 1st grade; Space Station, Treasure Bay: 2nd grade) ----
 lsDraft('add2', lsFactStop('add2', '+9 & Doubles', 'nine', ['off1', 'given']));
-lsDraft('big1', lsPvStop('big1', 'Tens & Hundreds', 'tens', ['ten', 'given']));
+lsDraft('big1', lsPvStop('big1', 'Add Tens', 'tens', ['ten', 'given']));
 lsDraft('cnt2', lsGrpStop('cnt2', 'Count by 2s & 5s', 'cnt'));
 lsDraft('miss2', lsFactStop('miss2', 'Missing to 18', 'miss', ['op', 'given']));
 lsDraft('sub2', lsFactStop('sub2', 'Take Away to 18', 'sub', ['op', 'off1']));

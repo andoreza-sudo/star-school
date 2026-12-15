@@ -1,7 +1,7 @@
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1640 lines. */
+   one speaker. Keys are esKey(text). 1641 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -12,7 +12,6 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A fraction from before.":"a0c3e1b44116",
 "A fraction is a point on the line.":"476ac58acf9b",
 "A full frame is ten. Count the ten first.":"4942db0f4b89",
-"A hundred is ten tens.":"34bb6fd17186",
 "A new prize!":"a1a07323f65e",
 "A number is its hundreds plus its tens plus its ones.":"8eeae8adc8bc",
 "A number next to x means times: put the number in, multiply, then add.":"5c103dd0a12a",
@@ -177,7 +176,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Correct.":"461c2db4a4cc",
 "Count all the shaded parts.":"3cac1dabaac6",
 "Count back.":"8fb5f3960048",
-"Count by tens, or by hundreds.":"e4cad72b9ca9",
+"Count by tens.":"14784f24c4c4",
 "Count by the marks in your head.":"8ccf24cac9e8",
 "Count by the marks to make it show the amount.":"e485be42c0db",
 "Count by the scale as you go.":"c10cf67a0f22",
@@ -205,7 +204,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Count the ones, then the tens.":"1a6837856b5a",
 "Count the pieces in the picture.":"0a71d1a56726",
 "Count the pieces.":"331308980206",
-"Count the rods or the flats.":"dcf4803d9c9b",
+"Count the rods.":"ae54edd2820d",
 "Count the squares inside this one.":"b890936479a7",
 "Count the squares, or the cubes, layer by layer.":"54cd2e075e72",
 "Count the steps of the hop.":"5518f51b6ee4",
@@ -1133,8 +1132,10 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Telling ends with a period.":"7921c9c30a1f",
 "Ten counters are in the frame.":"b6186ed0b47c",
 "Ten more or ten less changes the tens digit.":"12c690c92bca",
+"Ten ones make a ten.":"416d40a152fc",
 "Ten ones make a ten. Carry it over.":"24df29582747",
 "Ten squares make one whole.":"d97ba0253154",
+"Tens add like ones.":"01b505c227dc",
 "Tens first.":"f37d451be927",
 "Test a rule on every row.":"89ffd900b9c1",
 "Thank you!":"de1b2f3452c3",
@@ -1401,7 +1402,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Think about the leftovers.":"64d4647adf00",
 "Think about the whole angle first.":"acb5cf4bba4b",
 "Think back to the story. Was it there?":"3a1d87108bd2",
-"Think in tens or hundreds, just like ones.":"40a65ae2ba5a",
+"Think in tens, just like ones.":"32eee08aeeb5",
 "Think of a square corner.":"f765a664e7b8",
 "Think of the bars.":"8e66824b5e23",
 "Think: how many hundredths is that bar?":"9b1c8a33e3d8",

@@ -9,7 +9,7 @@ const LSW = {
   "add5": {"idea":"Look for a ten, then add the last number.","beats":{"remember":["Do you remember this? Let's make ten."],"explore":["Fill the double frame. Use both colors. Any way you like!"],"name":["You made {a} and {b}.","{a} and {b} make {sum}.","Look for a ten, then add the last number."],"together":["Put in {a}, then {b}, then {k}.","Look at the frame. How many in all?","Add {a}, {b} and {k}. Look for a ten."],"check":["My turn. Check me!","I think it is {ans}. Am I right?"],"show":["The clock tower needs bells. How many in all?"]},"reasons":{"given":["I left a number out. Add them all!"],"off1":["I was one off. Count each one once."]},"home":"Ask {name}: \"What is 4 and 6 and 3?\""},
   "add6": {"idea":"Ten more or ten less changes the tens digit.","beats":{"remember":["Do you remember this? Rods are tens, cubes are ones."],"explore":["Put in a rod, or take one away. Any way you like!"],"name":["You had {a}. Now you have {sum}.","Ten more or ten less changes the tens digit."],"together":["Start with {a}. Change it by {b}.","Look at the blocks. Which digit changes?","Do it in your head. Watch the tens."],"check":["My turn. Check me!","I think it is {ans}. Am I right?"],"show":["The clock tower needs flags. Work them out in your head."]},"reasons":{"ten":["I counted the rod as one. A rod is ten!"],"op":["I did the wrong one. Look at the sign."]},"home":"Ask {name}: \"What is 45 plus 10? And 45 minus 10?\""},
   "arr1": {"idea":"Rows of the same size make an array.","beats":{"remember":["Do you remember skip counting? Count by {k}s."],"explore":["Make any rows of dots you like."],"name":["You made {a} rows of {b}.","{a} rows of {b} is {sum} in all.","Rows of the same size make an array."],"together":["Make {a} rows of {b}. Rows go across.","Skip count the rows. How many in all?","Times means rows of. Skip count the rows."],"check":["My turn. Check me!","I think it is {ans}. Am I right?"],"show":["The boat needs flags in rows. How many flags?"]},"reasons":{"given":["I said a number I could see. Count every dot!"],"off1":["I was one off. Skip count each row."]},"home":"Ask {name}: \"How many shells in 4 rows of 5?\""},
-  "big1": {"idea":"A hundred is ten tens.","beats":{"remember":["Do you remember this? Rods are tens, cubes are ones."],"explore":["Make any number you like with the blocks."],"name":["You made {n}.","It has {top} hundreds, {tens} tens and {ones} ones.","A hundred is ten tens."],"together":["Add {a} and {b}. Count the rods or the flats.","Look at the blocks. Count by tens, or by hundreds.","Think in tens or hundreds, just like ones."],"check":["My turn. Check me!","I think it is {ans}. Am I right?"],"show":["The canyon trail needs steps. Add them up!"]},"reasons":{"ten":["I counted the tens like ones. A rod is ten!"],"given":["I said a number I could see. Add them both."]},"home":"Ask {name}: \"How many tens make one hundred?\""},
+  "big1": {"idea":"Ten ones make a ten. Tens add like ones.","beats":{"remember":["Do you remember this? Rods are tens, cubes are ones."],"explore":["Make any number you like with the blocks."],"name":["You made {n}.","It has {tens} tens and {ones} ones.","Ten ones make a ten. Tens add like ones."],"together":["Add {a} and {b}. Count the rods.","Look at the blocks. Count by tens.","Think in tens, just like ones."],"check":["My turn. Check me!","I think it is {ans}. Am I right?"],"show":["The canyon trail needs steps. Add them up!"]},"reasons":{"ten":["I counted the tens like ones. A rod is ten!"],"given":["I said a number I could see. Add them both."]},"home":"Ask {name}: \"What is 30 plus 40?\""},
   "big2": {"idea":"Add the ones, then add the tens.","beats":{"remember":["Do you remember this? Rods are tens, cubes are ones."],"explore":["Put in blocks for {a} and {b}. Any way you like!"],"name":["You put in {tens} tens and {ones} ones.","Together they make {sum}.","Add the ones, then add the tens."],"together":["Let's add {a} and {b} with blocks.","Count the ones, then the tens.","Add the ones column, then the tens column."],"check":["My turn. Check me!","I think it is {ans}. Am I right?"],"show":["The reef needs shells and rocks. Add them up!"]},"reasons":{"op":["I took away. Look at the sign: we add!"],"swap":["I swapped the tens and the ones. Tens go first."]},"home":"Ask {name}: \"What is 23 plus 14?\""},
   "big3": {"idea":"When the sum is ten or more we carry a ten.","beats":{"remember":["Do you remember this? Show me a ten and some ones."],"explore":["Look at these. Build them with blocks.","Put them together. Make a new pile for each ten."],"name":["We have {tens} tens and {ones} ones.","When the ones make ten we carry a ten."],"together":["Add these. The ones sum is more than {n}.","Write the ones. Carry the ten to the next column.","Add the tens. Do not forget the carried ten."],"check":["My turn. Check me!","I added and got {ans}. Am I right?"],"show":["The space station needs supplies. Add these loads.","Now add these big loads. Show me!"]},"reasons":{"nocarry":["Look again. I forgot to carry the ten from the ones."],"cat":["Oops. I wrote both column totals side by side."]},"home":"Ask {name}: \"What is 38 plus 47?\""},
   "big4": {"idea":"Add the ones, then the tens, then the hundreds.","beats":{"remember":["Do you remember this? Rods are tens, cubes are ones."],"explore":["Put in blocks for {a} and {b}. Any way you like!"],"name":["You put in {tens} tens and {ones} ones.","Together they make {sum}.","Add the ones, then the tens, then the hundreds."],"together":["Add {a} and {b} with the blocks.","Look at the blocks. Add each place.","Add in columns: ones, tens, then hundreds."],"check":["My turn. Check me!","I think it is {ans}. Am I right?"],"show":["The space station needs power cells. Add them up!"]},"reasons":{"op":["I took away. Look at the sign: we add!"],"given":["I said a number I could see. Add them both."]},"home":"Ask {name}: \"What is 124 plus 135?\""},
@@ -464,7 +464,8 @@ function lsPvStop(id, t, kind, bugs) {
   D.exp = () => ({q: b10(0, 999, {goal: 'any', sl: {}, html: lsCap('Make any number with blocks!'), say: 'Make any number you like with flats, rods and cubes!', demo: '234'}),
     react: v => { const [h, te, o] = lsDigits(+v, 3); return {ctx: {n: +v, top: h, tens: te, ones: o}, lines: [`You made ${+v}.`]}; }});
   // play-test 1: the number the child made, never 234 in its place (Explore said "You made 13", then Name it "You made 234")
-  D.name = c => { const n = c.n > 0 ? c.n : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: te, ones: o}}; };
+  // owner wording 2026-12-15 (Add Tens): big1 says "It has {tens} tens and {ones} ones." with no hundreds, so {tens} is every ten in the number (234: 23 tens)
+  D.name = c => { const n = c.n > 0 ? c.n : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: kind == 'tens' ? Math.floor(n / 10) : te, ones: o}}; };
   return D;
 }
 
@@ -588,7 +589,7 @@ function lsGrpStop(id, t, kind) {
 
 // ---- the lessons, in map order (Candy Canyon, Clock Tower, Ocean Reef: 1st grade; Space Station, Treasure Bay: 2nd grade) ----
 lsDraft('add2', lsFactStop('add2', '+9 & Doubles', 'nine', ['off1', 'given']));
-lsDraft('big1', lsPvStop('big1', 'Tens & Hundreds', 'tens', ['ten', 'given']));
+lsDraft('big1', lsPvStop('big1', 'Add Tens', 'tens', ['ten', 'given']));
 lsDraft('cnt2', lsGrpStop('cnt2', 'Count by 2s & 5s', 'cnt'));
 lsDraft('miss2', lsFactStop('miss2', 'Missing to 18', 'miss', ['op', 'given']));
 lsDraft('sub2', lsFactStop('sub2', 'Take Away to 18', 'sub', ['op', 'off1']));
@@ -622,7 +623,7 @@ if (typeof mglReg == 'function') mglReg(); // MGL: the math gap lessons (part mg
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1640 lines. */
+   one speaker. Keys are esKey(text). 1641 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -633,7 +634,6 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A fraction from before.":"a0c3e1b44116",
 "A fraction is a point on the line.":"476ac58acf9b",
 "A full frame is ten. Count the ten first.":"4942db0f4b89",
-"A hundred is ten tens.":"34bb6fd17186",
 "A new prize!":"a1a07323f65e",
 "A number is its hundreds plus its tens plus its ones.":"8eeae8adc8bc",
 "A number next to x means times: put the number in, multiply, then add.":"5c103dd0a12a",
@@ -798,7 +798,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Correct.":"461c2db4a4cc",
 "Count all the shaded parts.":"3cac1dabaac6",
 "Count back.":"8fb5f3960048",
-"Count by tens, or by hundreds.":"e4cad72b9ca9",
+"Count by tens.":"14784f24c4c4",
 "Count by the marks in your head.":"8ccf24cac9e8",
 "Count by the marks to make it show the amount.":"e485be42c0db",
 "Count by the scale as you go.":"c10cf67a0f22",
@@ -826,7 +826,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Count the ones, then the tens.":"1a6837856b5a",
 "Count the pieces in the picture.":"0a71d1a56726",
 "Count the pieces.":"331308980206",
-"Count the rods or the flats.":"dcf4803d9c9b",
+"Count the rods.":"ae54edd2820d",
 "Count the squares inside this one.":"b890936479a7",
 "Count the squares, or the cubes, layer by layer.":"54cd2e075e72",
 "Count the steps of the hop.":"5518f51b6ee4",
@@ -1754,8 +1754,10 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Telling ends with a period.":"7921c9c30a1f",
 "Ten counters are in the frame.":"b6186ed0b47c",
 "Ten more or ten less changes the tens digit.":"12c690c92bca",
+"Ten ones make a ten.":"416d40a152fc",
 "Ten ones make a ten. Carry it over.":"24df29582747",
 "Ten squares make one whole.":"d97ba0253154",
+"Tens add like ones.":"01b505c227dc",
 "Tens first.":"f37d451be927",
 "Test a rule on every row.":"89ffd900b9c1",
 "Thank you!":"de1b2f3452c3",
@@ -2022,7 +2024,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Think about the leftovers.":"64d4647adf00",
 "Think about the whole angle first.":"acb5cf4bba4b",
 "Think back to the story. Was it there?":"3a1d87108bd2",
-"Think in tens or hundreds, just like ones.":"40a65ae2ba5a",
+"Think in tens, just like ones.":"32eee08aeeb5",
 "Think of a square corner.":"f765a664e7b8",
 "Think of the bars.":"8e66824b5e23",
 "Think: how many hundredths is that bar?":"9b1c8a33e3d8",

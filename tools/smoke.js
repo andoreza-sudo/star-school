@@ -5112,7 +5112,7 @@ async function main() {
           const c = document.querySelector('.game[data-p="disc"]'), r = c.getBoundingClientRect();
           return { h: r.height, art: !!c.querySelector('.hm-svg'), txt: c.textContent.replace(/\s+/g, ' ') };
         });
-        if (card.h < 48 || !card.art || !/Discover/.test(card.txt) || !/0\/18/.test(card.txt)) fail(`${tag}: Home card ${JSON.stringify(card)}`);
+        if (card.h < 48 || !card.art || !/Discover/.test(card.txt) || !/0\/39/.test(card.txt)) fail(`${tag}: Home card ${JSON.stringify(card)}`); // owner decision 2026-12-15: the same stop totals everywhere (stopN, d-stopx.js): Discover has 39 stops, as in test.js P2-36
         await dp.click('.game[data-p="disc"]');
         await dp.waitForSelector('.node[data-n="0"]');
         // DEEP-15 (owner approved 2026-11-27): the part adds Discovery Garden (g 1, 6 stops and its boss) after Nature Trail and the map is

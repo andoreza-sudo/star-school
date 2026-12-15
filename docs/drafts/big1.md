@@ -1,6 +1,7 @@
-# Draft: Tens & Hundreds (big1)
+# Draft: Add Tens (big1)
 
 status: reviewed owner 2026-11-18
+wording: owner 2026-12-15 (1st grade adds whole tens only: title Add Tens, no hundreds in the lines)
 made: 2026-11-17 by tools/author.js --draft (xAI API)
 edited: 2026-11-17 by Claude after reading every line (words only; see "After reading")
 
@@ -11,8 +12,8 @@ edited: 2026-11-17 by Claude after reading every line (words only; see "After re
 ## Read-through
 
 ```text
-Tens & Hundreds (big1), grade 1, the little pet
-Idea: A hundred is ten tens.
+Add Tens (big1), grade 1, the little pet
+Idea: Ten ones make a ten. Tens add like ones.
 
 Remember:
   - Do you remember this? Rods are tens, cubes are ones.
@@ -20,12 +21,12 @@ Explore:
   - Make any number you like with the blocks.
 Name it:
   - You made {n}.
-  - It has {top} hundreds, {tens} tens and {ones} ones.
-  - A hundred is ten tens.
+  - It has {tens} tens and {ones} ones.
+  - Ten ones make a ten. Tens add like ones.
 Together:
-  - Add {a} and {b}. Count the rods or the flats.
-  - Look at the blocks. Count by tens, or by hundreds.
-  - Think in tens or hundreds, just like ones.
+  - Add {a} and {b}. Count the rods.
+  - Look at the blocks. Count by tens.
+  - Think in tens, just like ones.
 Check me:
   - My turn. Check me!
   - I think it is {ans}. Am I right?
@@ -34,7 +35,7 @@ Show:
 Reasons the pet gives when it is caught:
   ten: I counted the tens like ones. A rod is ten!
   given: I said a number I could see. Add them both.
-Tonight's question: Ask {name}: "How many tens make one hundred?"
+Tonight's question: Ask {name}: "What is 30 plus 40?"
 About 3.3 minutes.
 ```
 
@@ -52,10 +53,10 @@ About 3.3 minutes.
 ```json
 {
  "id": "big1",
- "t": "Tens & Hundreds",
+ "t": "Add Tens",
  "grade": 1,
  "age": "little",
- "idea": "A hundred is ten tens.",
+ "idea": "Ten ones make a ten. Tens add like ones.",
  "beats": {
   "remember": [
    "Do you remember this? Rods are tens, cubes are ones."
@@ -65,13 +66,13 @@ About 3.3 minutes.
   ],
   "name": [
    "You made {n}.",
-   "It has {top} hundreds, {tens} tens and {ones} ones.",
-   "A hundred is ten tens."
+   "It has {tens} tens and {ones} ones.",
+   "Ten ones make a ten. Tens add like ones."
   ],
   "together": [
-   "Add {a} and {b}. Count the rods or the flats.",
-   "Look at the blocks. Count by tens, or by hundreds.",
-   "Think in tens or hundreds, just like ones."
+   "Add {a} and {b}. Count the rods.",
+   "Look at the blocks. Count by tens.",
+   "Think in tens, just like ones."
   ],
   "check": [
    "My turn. Check me!",
@@ -89,7 +90,7 @@ About 3.3 minutes.
    "I said a number I could see. Add them both."
   ]
  },
- "home": "Ask {name}: \"How many tens make one hundred?\""
+ "home": "Ask {name}: \"What is 30 plus 40?\""
 }
 ```
 

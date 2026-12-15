@@ -1,4 +1,4 @@
-/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 159 lines. */
+/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 160 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "A sentence starts with a capital letter.":"ba23de65df4c",
@@ -12,6 +12,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Count back.":"8fb5f3960048",
 "Count on.":"d75a172bf124",
 "Count the dots.":"dc3c191195bb",
+"Count the rods.":"ae54edd2820d",
 "Count with me.":"cfc99091d370",
 "Crack crack!":"0fae1a9e6b4a",
 "Delicious!":"79369f2c760a",
