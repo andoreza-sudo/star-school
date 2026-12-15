@@ -90,7 +90,7 @@ const LS = {
     if (st.sr) o.sr = 1; // PLAY-1: Show's one retry is used, and its answer
     if (st.rt != null) o.rt = st.rt ? 1 : 0;
     const B = LSB[st.b]; // PLAY-01: the one-try items on show now, so a resumed beat never asks them again (LS.make avoid)
-    if (B == 'pre' || B == 'show') o.q = st.items.map(x => x.q && x.q.label).filter(Boolean).slice(0, 2);
+    if (B == 'pre' || B == 'show') o.q = [...new Set(st.items.map(x => x.q && x.q.label).filter(Boolean))].slice(0, 2);
     st.S.les = o;
   },
   cur: st => (st.done ? null : st.items[st.i] || null),
@@ -282,11 +282,11 @@ const LS = {
     if (it.one) {
       it.tries = 1;
       // PLAY-1 (owner decision 2026-12-15: play-test round 1): the first miss in Show (Pre-K: Your turn) is not the lesson's end: the answer
-      // with its picture, then one fresh item (it.rt; once a lesson, st.sr), whose answer (st.rt) stands for the miss in the pass (LS.passed).
+      // with its picture, then it again (it.rt, R4-A; once a lesson, st.sr), whose answer (st.rt) stands for the miss in the pass (LS.passed).
       // st.post stays the first tries: the measure. T.again: owner decision 2026-12-15: round-2 wording (52f-wording.js; else showMe)
       if (it.rt) { st.rt = ok; return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [T.tryMore]).concat(lk)}; }
       (B == 'pre' ? st.pre : st.post).push(ok);
-      if (B == 'show' && !ok && !st.sr) { st.sr = 1; st.items.splice(st.i + 1, 0, LS.rtItem(st)); }
+      if (B == 'show' && !ok && !st.sr) { st.sr = 1; st.items.splice(st.i + 1, 0, LS.rtItem(st, it)); }
       // LS-STOP: "I already know this!" and a miss: no more show-me items, straight into the lesson (no reveal, no penalty)
       if (B == 'pre' && !ok && st.slide) { st.items.length = st.i + 1; return {ok, act: 'next', slide: true, lines: [lsTone2().slide]}; }
       return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [T.tryMore]).concat(lk)};
@@ -700,7 +700,7 @@ const LS = {
     $('#lsnb').onclick = () => { SFX.whoosh(); NB.open(() => pathMap(p)); };
     SFX.fanfare();
     if (rec.pass) confetti(24);
-    const said = (L.spk || (x => x))(`${line} ${L.idea} ${PT.seen ? T2.paid + ' ' : ''}${T.bye(lsName())}`); // MGL: L.spk
+    const said = (L.spk || (x => x))(`${line} ${L.idea} ${PT.seen ? T2.paid + ' ' : ''}${rec.pass ? T.bye(lsName()) : T2.byeNo || ''}`); // MGL: L.spk; R4-A: byeNo
     $('#lshear2').onclick = () => lsSay(said, p);
     UI.hear();
     if (LS.voice()) lsSay(said, p);

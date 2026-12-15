@@ -29131,9 +29131,10 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
   if(!/if \(lsPkG\(\) != null && typeof pkWire != 'function' && typeof partThen == 'function'\) return partThen\('hints'/.test(ls))p.push('LS.start should wait for the part hints for a Pre-K or K child');
   if(!/\|\| lsPkG\(\) < 0\) return LS\.start\(id, \{learn: 1\}\);/.test(ls))p.push('LS.open: Pre-K should start the lesson with no start card');
   if(!/if \(it\.m == 'say' && pk\) input = '';/.test(ls))p.push('LS.show: Pre-K and K should have no Next');
-  // 3. no Check, 96 px main targets (39x-prek.css)
+  // 3. a big Done check, 96 px main targets (39x-prek.css). owner decision 2026-12-16 (round-3 fix 3): the Check of a build is no
+  //    longer hidden (it was judged on a timer); it is a 96 px round Done check, the only thing that judges a build (R4-A-DONE)
   const css=rd('css/39x-prek.css').replace(/\/\*[\s\S]*?\*\//g,'');
-  for(const [re,m] of [[/\.pkm #mcheck,\.kkm #mcheck\{display:none\}/,'the Check of a build on a model is hidden'],[/\.pkm \.mm-frame \.mmc,\.kkm \.mm-frame \.mmc\{display:none\}/,'the ten frame takes taps on its cells (no +/-)'],
+  for(const [re,m] of [[/\.pkm #mcheck,\.kkm #mcheck\{width:96px;height:96px;min-width:96px;min-height:96px;[^}]*border-radius:50%/,'the Done check of a build on a model is a 96 px round button'],[/\.pkm \.mm-frame \.mmc,\.kkm \.mm-frame \.mmc\{display:none\}/,'the ten frame takes taps on its cells (no +/-)'],
     [/\.pkm \.choices \.ch\{min-height:96px;min-width:96px\}/,'Pre-K choices 96 px'],[/\.pkm \.tiles \.lt\{min-width:96px;min-height:96px/,'Pre-K tiles 96 px'],[/\.qs\.pkm \.btn\.pkspk,\.qs\.kkm \.btn\.pkspk,\.ls-play \.btn\.pkhear\{width:96px;height:96px/,'the big Hear it again, 96 px']])
     if(!re.test(css))p.push('39x-prek.css: '+m);
   const T=function(){
@@ -30883,17 +30884,10 @@ run('PT1-SNACK: play-test round 1, Snack Stand: more patience for Pre-K to 1st (
 
 run('R2-A: play-test round 2 regression fixes: a counting frame judged once quiet (sooner when built, never just started), a subtraction\'s own Together line, a coin item said once',()=>{
   const p=[],R=teachApp();
-  // 1. Pre-K/K builds (39y-prek.js pkDue): 2 of 13 is never judged in the first 5 s of quiet; 13, 12 or 14 of 13 all wait the same
-  //    (reaching the answer is not told), and less than the 5 s that made a right build sit in silence
-  const d=JSON.parse(R(`(()=>{if(typeof pkDue!='function')return JSON.stringify(null);const q={kind:'make',model:'frame',m:{total:20,fixed:0},ans:'13'},q5={kind:'make',model:'frame',m:{total:10,fixed:0},ans:'1'};
-    const due=(q,v,ms)=>pkDue(q,[v],[0],ms);let soon=0;for(let ms=0;ms<=6000;ms+=100)if(due(q,13,ms)){soon=ms;break}
-    return JSON.stringify({early:due(q,2,5000),late:due(q,2,9000),soon,same:[12,14].every(v=>due(q,v,soon)&&!due(q,v,soon-100)),one:[due(q5,1,soon),due(q5,1,soon-100)]})})()`));
-  if(!d)p.push('pkDue (39y-prek.js) is missing: a build is judged on a fixed 5 s timer after the last tap');
-  else{if(d.early)p.push('2 of 13 counters is judged after 5 s of quiet (the child has just started)');
-    if(!d.late)p.push('2 of 13 counters is never judged');
-    if(!d.soon||d.soon>3000)p.push('a right build of 13 waits '+d.soon+' ms of quiet (want 1 to 3 s; it was 5 s)');
-    if(!d.same)p.push('a short or over build does not wait as long as a right one (it would tell the child when to stop)');
-    if(!d.one[0]||d.one[1])p.push('Make 1: 1 counter in is not judged after the same quiet '+JSON.stringify(d.one))}
+  // 1. Pre-K/K builds: owner decision 2026-12-16 (round-3 fix 3): no build is judged on a timer any more (was pkDue: judged after
+  //    2.5 s of quiet, so a child who paused was marked wrong); only the Done check judges it (R4-A-DONE). Here: the timer is gone
+  const d=R(`typeof pkDue=='undefined'&&!('SOON' in PKX)&&!('LATE' in PKX)`);
+  if(!d)p.push('pkDue or PKX.SOON/LATE (39y-prek.js) is back: a build would be judged on a timer (owner decision 2026-12-16: only Done judges it)');
   // 2. Add/Subtract Decimals (dec3): a subtraction's first Together line is not "We add these." (play-test round 2: 13 − 1.68); an
   //    addition's is; Show's lines are about mixing amounts ("How much in all?"), so Show asks sums
   const o=JSON.parse(R(`(()=>{S.grade=5;const o={sub:0,add:0,bad:[],show:0,showSub:[]};for(let s=1;s<80;s++){const st=LS.make('dec3',{seed:s,day:100,learn:1});LS.beat(st,LSB.indexOf('tog'));const it=LS.cur(st),t=it.lines.join(' ');
@@ -30913,7 +30907,7 @@ run('R2-A: play-test round 2 regression fixes: a counting frame judged once quie
   if(!c.o.length)p.push('coins: no build item in Together');
   for(const [id,line,dup] of c.o){if(!line)p.push(id+': the Together line is not said');if(dup)p.push(id+': the coin item says its task twice (the line, then q.say)')}
   if(!c.bare)p.push('coins: an item with no script line lost its question words');
-  return{problems:p,note:d?'quiet before a build is judged: '+d.soon+' ms (2 of 13: '+(d.early?'judged':'not judged')+' at 5 s); dec3 Together '+o.sub+' subtractions, '+o.add+' additions; Show '+o.show+' sums':''};
+  return{problems:p,note:d?'no build timer (Done judges); dec3 Together '+o.sub+' subtractions, '+o.add+' additions; Show '+o.show+' sums':''};
 });
 
 // ---- owner decision 2026-12-15: round-2 wording (src/js/52f-wording.js, part teach12): Show's retry line, the end card of a lesson not
@@ -30953,6 +30947,71 @@ run('R3-A: round-2 wording (owner decision 2026-12-15): Show retry line, not-yet
   if(!d.length)p.push('dec3: no subtraction in Together');
   for(const t of d)if(!/(^|\. )Take these away\. Line up the points first\.$/.test(t)){p.push('dec3 subtraction Together line: '+t);break}
   return{problems:p,note:'dec3: '+d.length+' subtractions'};
+});
+
+// ---- R4-A (owner decision 2026-12-16, round-3 fixes 2 and 6; 52f-wording.js, part teach12): Show's retry ("Let's try that part
+// again") asks the very item missed (the same numbers, picture and choices; a choice list in a new order), never another item or
+// another operation; two answers to tap get another item of the same sign, opened with "show me"; a lesson not passed closes with
+// "You can do it!" (an existing line), not the pass's "Great learning, Mia!"
+run('R4-A-RETRY: Show\'s retry is the item missed, in every lesson (Pre-K Make N stays Make N; a subtraction stays that subtraction)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={n:0,same:0,bad:[],line:[],moved:0,shuf:0,kept:[],said:0,pk:[],sub:[],two:null};
+    const wrong=q=>q.kind=='choice'?(q.choices.find(c=>String(c.v)!==String(q.ans))||{}).v:q.kind=='make'&&q.model=='frame2'?[0,0]:String((+k2Val(q.ans)||0)+1);
+    for(const id in LESSONS){const L=LESSONS[id];S.grade=L.g==null?0:Math.max(-1,Math.min(6,L.g));
+      for(let sd=1;sd<=6;sd++){S.know={};const st=LS.make(id,{seed:sd,day:100,learn:1,proof:true});st.caught=true;LS.beat(st,LSB.indexOf('show'));
+        const it=LS.cur(st);if(!it||!it.one||!it.q)continue;if(typeof pkItemQ=='function'&&st.pk!=null&&st.pk<=0)pkItemQ(it.q,st.pk);
+        const q=it.q,w=wrong(q);let res;try{res=LS.answer(st,w)}catch(e){continue}if(res.ok)continue;
+        LS.next(st);const rt=LS.cur(st);o.n++;
+        if(!rt||!rt.rt){o.bad.push(id+' seed '+sd+': no retry');continue}
+        const set=x=>(x.choices||[]).map(c=>String(c.v)).sort().join('|');
+        if(rt.q.label!==q.label||rt.q.ans!==q.ans||rt.q.html!==q.html||set(rt.q)!==set(q)||rt.q.kind!==q.kind||JSON.stringify(rt.q.m||null)!==JSON.stringify(q.m||null))o.bad.push(id+' seed '+sd+': missed '+q.label+', retry '+rt.q.label);else o.same++;
+        if(JSON.stringify(rt.lines)!==JSON.stringify([lsTone().again]))o.line.push(id+': '+JSON.stringify(rt.lines));
+        const same=rt.q.choices&&rt.q.choices.map(c=>c.v).join()===q.choices.map(c=>c.v).join();if(q.choices&&q.choices.length>2&&!/\\bsyms\\b/.test(q.cls||'')&&lsSaysAll(q)){o.said++;if(!same)o.line.push(id+': the choices its words name in order were shuffled')}
+        else if(q.choices&&q.choices.length>2&&!/\\bsyms\\b/.test(q.cls||'')){o.shuf++;if(rt.q.choices.map(c=>c.v).join()!==q.choices.map(c=>c.v).join())o.moved++;else o.kept.push(id+': '+String(q.say||'').slice(0,60)+' / '+q.choices.map(c=>c.l).join(','))}
+        if(id=='pk_count1'&&sd<=6)o.pk.push(q.label+' > '+rt.q.label);
+        if(/−/.test(q.html))o.sub.push([q.label,rt.q.label,/−/.test(rt.q.html)])}}
+    // two answers to tap: another item, the same kind and sign, opened with "show me" (a second tap could only be right)
+    S.grade=3;const L0=LESSONS.arr2,sq=L0.showQ;let k=0;
+    L0.showQ=r=>{k++;const a=3+((r()*5)|0),b=a+1+((r()*3)|0),add=k%3==0;return{kind:'choice',label:'two '+a+(add?'+':'−')+b,ans:String(b-a),html:'<p>'+b+(add?' + ':' − ')+a+'</p>',choices:[{l:String(b-a),v:String(b-a)},{l:String(b),v:String(b)}],say:'What is it?'}};
+    try{const st=LS.make('arr2',{seed:3,day:100,learn:1,proof:true});st.caught=true;LS.beat(st,LSB.indexOf('show'));const it=LS.cur(st),q=it.q;
+      LS.answer(st,q.choices.find(c=>c.v!==q.ans).v);LS.next(st);const rt=LS.cur(st);
+      o.two={was:q.label,now:rt.q.label,sub:/−/.test(rt.q.html),lines:rt.lines,showMe:lsTone().showMe}}finally{L0.showQ=sq}
+    S.grade=0;return JSON.stringify(o)})()`));
+  for(const b of o.bad.slice(0,12))p.push('the retry is not the item missed: '+b);
+  for(const b of o.line.slice(0,5))p.push('the retry of the item missed does not open with "again": '+b);
+  if(o.n<300)p.push('only '+o.n+' Show misses checked');
+  if(o.shuf&&o.moved<o.shuf*.95)p.push('a choice list comes back in the same order in '+(o.shuf-o.moved)+' of '+o.shuf+' retries: '+[...new Set(o.kept)].slice(0,8).join(' | '));
+  if(!o.pk.length||o.pk.some(x=>{const [a,b]=x.split(' > ');return a!==b}))p.push('Pre-K Count Together (pk_count1): '+JSON.stringify(o.pk));
+  for(const [a,b,sub] of o.sub)if(a!==b||!sub)p.push('a missed subtraction '+a+' is retried as '+b);
+  const t=o.two;
+  if(!t||t.was===t.now||!t.sub||JSON.stringify(t.lines)!==JSON.stringify([t.showMe]))p.push('two answers to tap: the retry should be another subtraction, opened with "show me": '+JSON.stringify(t));
+  return{problems:p,note:o.n+' Show misses, '+o.same+' retried as the same item; '+o.moved+' of '+o.shuf+' choice lists in a new order ('+o.said+' kept: the words name them in order); '+o.sub.length+' subtractions; Pre-K '+o.pk.slice(0,3).join(', ')};
+});
+run('R4-A-DONE: a Pre-K/K build is judged only by its Done check (96 px, named Done), never on a timer (owner decision 2026-12-16, round-3 fix 3)',()=>{
+  const p=[],css=fs.readFileSync(path.join(SRC,'css/39x-prek.css'),'utf8'),pk=fs.readFileSync(path.join(SRC,'js/39y-prek.js'),'utf8');
+  if(/\.pkm #mcheck,\.kkm #mcheck\{display:none\}/.test(css))p.push('the Done check is hidden on Pre-K/K screens');
+  const m=css.match(/\.pkm #mcheck,\.kkm #mcheck\{([^}]*)\}/),r=m&&m[1]||'';
+  if(!/(^|;)width:96px/.test(r)||!/height:96px/.test(r)||!/border-radius:50%/.test(r))p.push('the Done check is not a 96 px round button: '+r);
+  if(/\.click\(\)/.test(pk.slice(pk.indexOf('KIND.make.draw = function'),pk.indexOf('KIND.make.pk = 1'))))p.push('the make draw hook still clicks the check by itself');
+  if(!/ck\.setAttribute\('aria-label', 'Done'\)/.test(pk))p.push('the Done check has no accessible name Done');
+  const R=teachApp(),o=JSON.parse(R(`JSON.stringify({due:typeof pkDue,done:PKX.DONE,bad:lsToneBad(PKX.DONE,'little')})`));
+  if(o.due!=='undefined')p.push('pkDue (the build timer) is still there');
+  if(o.done!=='All done? Tap the check!')p.push('the Done nudge line is '+JSON.stringify(o.done)+' (WORDING-r4A.md: "All done? Tap the check!")');
+  for(const b of o.bad)p.push('PKX.DONE: '+b);
+  return{problems:p,note:'nudge: '+o.done};
+});
+run('R4-A-END: a lesson not passed closes with "You can do it!", a pass keeps its closing (owner decision 2026-12-16, round-3 fix 6)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`JSON.stringify({no:Object.fromEntries(Object.keys(LS_TONE2).map(a=>[a,LS_TONE2[a].byeNo])),bye:Object.fromEntries(Object.keys(LS_TONE).map(a=>[a,LS_TONE[a].bye('Mia')])),
+    oops:PET_OOPS.includes('You can do it!'),rec:!!EN_AUDIO.lines[esKey('You can do it!')],bad:Object.keys(LS_TONE2).flatMap(a=>lsToneBad(LS_TONE2[a].byeNo,a))})`));
+  for(const a of ['little','kid','teen'])if(o.no[a]!=='You can do it!')p.push(a+': a lesson not passed closes with '+JSON.stringify(o.no[a]));
+  const want={little:'Great learning, Mia!',kid:'Good work today, Mia.',teen:'Good session, Mia.'};
+  for(const a in want)if(o.bye[a]!==want[a])p.push(a+': the pass closing changed: '+o.bye[a]);
+  if(!o.oops||!o.rec)p.push('"You can do it!" is not one of the app own lines (PET_OOPS) with its recordings (EN_AUDIO)');
+  for(const b of o.bad)p.push('byeNo: '+b);
+  const ls=fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8');
+  if(!ls.includes("${rec.pass ? T.bye(lsName()) : T2.byeNo || ''}"))p.push('LS.end does not close a lesson not passed with byeNo');
+  return{problems:p,note:'not passed: "'+o.no.little+'"'};
 });
 
 // ---- play-test round 2 (B6): Snack Stand. Testers: customers left 1-6 s after their order was said (the heart drained while it was

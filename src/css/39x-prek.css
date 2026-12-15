@@ -1,6 +1,11 @@
 /* PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Pre-K (.pkm) or K (.kkm) round or lesson screen (39y-prek.js).
-   No Check (a build on a model is judged on its own), the ten frame's cells take the taps (no +/-), main targets 96 px. */
-.pkm #mcheck,.kkm #mcheck{display:none}
+   A big Done check (R4-A; was: no Check, a build judged on its own), the ten frame's cells take the taps (no +/-), main targets 96 px. */
+/* R4-A (owner decision 2026-12-16, round-3 fix 3): the Check is a big round Done check (96 px), well below the +/- buttons, and the build
+   is judged only when it is tapped (39y-prek.js); its word is hidden (aria-label Done) */
+.pkm #mcheck,.kkm #mcheck{width:96px;height:96px;min-width:96px;min-height:96px;padding:0;border-radius:50%;margin:var(--s-5) auto 0;justify-content:center;align-items:center}
+:is(.pkm,.kkm) #mcheck>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:is(.pkm,.kkm) #mcheck .ic{width:56px;height:56px}
+:is(.pkm,.kkm) #mcheck:disabled{opacity:.45}
 .pkm .mm-frame .mmc,.kkm .mm-frame .mmc{display:none}
 .pkm .mm-frame .mmv .viz,.kkm .mm-frame .mmv .viz{width:min(100%,560px);max-width:100%;height:auto}
 .pkm .choices .ch{min-height:96px;min-width:96px}

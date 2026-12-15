@@ -19343,8 +19343,8 @@ async function main() {
     // end PLAY-1
     // R2-A (owner decision pending: round-2 regression fix; play-test round 2, docs: the findings' section A): on a phone (393x851, 2x,
     // real clock, the SYNC-1 fake Android voice). 1. A K counting frame: 2 of 13 counters is not judged in the first 6 s of quiet; each
-    // tap says the count (not "Put one in"); the right count is judged within 4.6 s of the last tap (it was 5 s of silence after the
-    // tap, then the line). 2. A K lesson's Show: a miss, then a tap 0.8 s after the next item shows (where the answer just shown was) is
+    // tap says the count (not "Put one in"); the right count is judged at once on Done (owner decision 2026-12-16, round-3 fix 3: was
+    // within 4.6 s of the last tap, on a timer). 2. A K lesson's Show: a miss, then a tap 0.8 s after the next item shows (where the answer just shown was) is
     // not taken as its answer; the retry answered right and the other item right: "You learned it!". 3. A 2nd grade Practice miss with a
     // mistake line: one hint said, not two. 4. A line is not said twice in a row: "You made 1 point 3 5." (dec3 Explore, then Name it)
     // and the greeting (the start card, then the first item after "I already know this!").
@@ -19376,11 +19376,16 @@ async function main() {
           const e1 = await pg.evaluate(() => { const it = LS.cur(LS.st); return { tries: it.tries | 0, lock: LS.u.lock, mm: LS.u.mm[0] }; });
           if (e1.tries || e1.lock) bad.push(at + fr.id + ': 2 of ' + fr.n + ' counters was judged within 6 s');
           for (let k = 2; k < fr.n; k++) { await plus(); await pg.waitForTimeout(k < fr.n - 1 ? 700 : 0); }
+          // owner decision 2026-12-16 (round-3 fix 3): a build is judged only when Done (#mcheck) is tapped, never on a timer (it was
+          // judged after 2.5 s of quiet); the right count is judged at once after the tap
+          await pg.waitForTimeout(3500);
+          if (await pg.evaluate(() => LS.u.lock || !!LS.cur(LS.st).tries)) bad.push(at + fr.id + ': the right count was judged without Done');
+          await pg.click('#mcheck');
           const t2 = await now();
           const j = await pg.waitForFunction(() => { const it = LS.cur(LS.st); return LS.u.lock || it.tries ? { at: performance.now(), lock: LS.u.lock, tries: it.tries | 0 } : null; }, null, { timeout: 15000, polling: 50 }).then(h => h.jsonValue()).catch(() => null);
           const s1 = await said(t1);
           if (!j) bad.push(at + fr.id + ': the right count of ' + fr.n + ' was never judged');
-          else { if (j.tries || !j.lock) bad.push(at + fr.id + ': the right count was not taken as right ' + JSON.stringify(j)); if (j.at - t2 > 4600) bad.push(at + fr.id + ': the right count was judged ' + Math.round(j.at - t2) + ' ms after the last tap'); notes.push(fr.id + ' make ' + fr.n + ': judged ' + Math.round(j.at - t2) + ' ms after the last tap'); }
+          else { if (j.tries || !j.lock) bad.push(at + fr.id + ': the right count was not taken as right ' + JSON.stringify(j)); if (j.at - t2 > 1500) bad.push(at + fr.id + ': the right count was judged ' + Math.round(j.at - t2) + ' ms after Done'); notes.push(fr.id + ' make ' + fr.n + ': judged ' + Math.round(j.at - t2) + ' ms after Done'); }
           if (s1.includes('Put one in')) bad.push(at + fr.id + ': a tap on the frame says "Put one in"');
           if (!s1.includes(String(fr.n)) || !s1.includes('1')) bad.push(at + fr.id + ': the taps do not say the count (said: ' + JSON.stringify(s1.slice(0, 12)) + ')');
         }
@@ -19470,9 +19475,100 @@ async function main() {
       for (const u of ph.network) bad.push(at + 'network request: ' + u);
       await ph.ctx.close();
       if (bad.length) fail('R2A play-test round 2 regression fixes:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
-      else step('R2A: K counting frame judged soon after the right count, never at 2 of 13, taps say the count; Show retry not lost to a stray tap; one Practice hint; no line twice in a row; ' + notes.join('; '));
+      else step('R2A: K counting frame judged on Done (never by a timer), never at 2 of 13, taps say the count; Show retry not lost to a stray tap; one Practice hint; no line twice in a row; ' + notes.join('; '));
     }
     // end R2A
+
+    // R4-A (owner decision 2026-12-16, round-3 fixes 2, 3, 6), on a phone (393x851, 2x, real clock, the SYNC-1 fake Android voice):
+    // 1. Pre-K Your turn on a ten frame: the big Done check (at least 64 px, named Done, apart from + and -) shows; a half-built frame
+    //    is not judged after 6 s; left 8 s it says "All done? Tap the check!" once; Done judges it (a miss); the retry, "Let's try that
+    //    part again. Show me!", is the same Make N. 2. A K practice round's build: Done judges it, nothing else. 3. A lesson not passed
+    //    says "You can do it!" at its end, not "Great learning, Ava!"; a pass keeps "Great learning, Ava!".
+    if (seg('R4A')) {
+      const bad = [], at = 'R4A ', notes = [];
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      const pg = ph.page;
+      const said = t0 => pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+      const now = () => pg.evaluate(() => performance.now());
+      const plus = async () => { const s = await pg.evaluate(() => { const b = document.querySelector('.mmc .mmb[data-d="1"]'); if (b && b.offsetWidth) return '.mmc .mmb[data-d="1"]';
+        const st = typeof LS != 'undefined' && LS.st && document.querySelector('#lsplay') ? LS.u : G, q = st === G ? G.q : LS.cur(LS.st).q; return `.mmv [data-c="${(q.m.fixed || 0) + st.mm[0]}"]`; }); await pg.click(s); };
+      try {
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="-1"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(async () => { S.voice = true; save(); await partsLoad(['teach', 'teach12', 'teachrd', 'hints']); });
+        // 1. Pre-K Your turn
+        const fr = await pg.evaluate(() => { for (const id of LS_IDS) for (let sd = 1; sd < 12; sd++) { S.know = {}; const st = LS.make(id, { seed: sd, day: lsDay(), learn: 1, proof: true }); if (st.pk !== -1) continue;
+          for (let n = 0; n < 30 && !st.done && LSB[st.b] != 'show'; n++) { const it = LS.cur(st); LS.answer(st, it.m == 'judge' ? '0' : it.m == 'say' ? 'ok' : lsRight(it.q)); LS.next(st); }
+          const q = !st.done && LS.cur(st).q; if (q && q.kind == 'make' && q.model == 'frame' && !q.m.fixed && !q.s0 && +q.ans >= 3) { LS.st = st; LS.show(); return { id, n: +q.ans, label: q.label }; } } return null; });
+        if (!fr) bad.push(at + 'no Pre-K Your turn item to build on a ten frame');
+        else {
+          await pg.waitForFunction(() => window.__sy.log.some(e => e.ev == 'start' && e.g == window.__sy.g), null, { timeout: 15000 });
+          await pg.waitForTimeout(1500);
+          const d = await pg.evaluate(() => { const b = document.querySelector('#mcheck'), r = b && b.getBoundingClientRect(), c = [...document.querySelectorAll('.mmc .mmb, .mmv')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect());
+            return b ? { w: r.width, h: r.height, name: b.getAttribute('aria-label'), off: b.disabled, gap: Math.min(...c.map(o => r.top - o.bottom)) } : null; });
+          if (!d) bad.push(at + 'no Done check'); else {
+            if (d.w < 64 || d.h < 64) bad.push(at + 'the Done check is ' + Math.round(d.w) + 'x' + Math.round(d.h) + ' px');
+            if (d.name !== 'Done') bad.push(at + 'the Done check is named ' + JSON.stringify(d.name));
+            if (!d.off) bad.push(at + 'Done is on before anything is built');
+            if (!(d.gap >= 16)) bad.push(at + 'Done is not apart from the frame and its buttons (' + d.gap + ' px)');
+            notes.push('Done ' + Math.round(d.w) + ' px, ' + Math.round(d.gap) + ' px below the frame');
+          }
+          await plus(); await pg.waitForTimeout(700); await plus();
+          const t1 = await now();
+          await pg.waitForTimeout(6000);
+          const e1 = await pg.evaluate(() => ({ tries: LS.cur(LS.st).tries | 0, lock: LS.u.lock, off: document.querySelector('#mcheck').disabled }));
+          if (e1.tries || e1.lock) bad.push(at + fr.id + ': 2 of ' + fr.n + ' was judged without Done');
+          if (e1.off) bad.push(at + 'Done is off after a build');
+          await pg.waitForTimeout(8000);
+          const s1 = await said(t1), nd = s1.filter(t => t == 'All done? Tap the check!').length;
+          if (nd != 1) bad.push(at + 'a build left without Done: "All done? Tap the check!" said ' + nd + ' times (' + JSON.stringify(s1) + ')');
+          if (await pg.evaluate(() => LS.u.lock || !!LS.cur(LS.st).tries)) bad.push(at + fr.id + ': judged without Done after 14 s');
+          const n0 = await pg.evaluate(() => LS.seq);
+          await pg.click('#mcheck');
+          await pg.waitForFunction(n => LS.seq > n && LS.cur(LS.st) && LS.cur(LS.st).rt && !LS.u.lock, n0, { timeout: 30000 }).catch(() => {});
+          const r = await pg.evaluate(() => { const it = LS.cur(LS.st); return it ? { rt: !!it.rt, label: it.q.label, lines: it.lines, post: LS.st.post } : null; });
+          if (!r || !r.rt) bad.push(at + 'Done on a short build gives no retry ' + JSON.stringify(r));
+          else {
+            if (r.label !== fr.label) bad.push(at + 'missed ' + fr.label + ', the retry asks ' + r.label);
+            if (JSON.stringify(r.lines) !== JSON.stringify(["Let's try that part again. Show me!"])) bad.push(at + 'the retry opens with ' + JSON.stringify(r.lines));
+            if (JSON.stringify(r.post) !== '[false]') bad.push(at + 'the miss is not recorded ' + JSON.stringify(r.post));
+            notes.push('missed ' + fr.label + ', retry ' + r.label);
+          }
+        }
+        // 2. a K practice round's build: no timer, Done judges it
+        await pg.evaluate(() => { LS.st = null; S.grade = 0; S.unlockAll = true; start('math', NODES.math.findIndex(n => n.sk == 'tenf' && n.lv == 2)); });
+        await pg.waitForSelector('.play.qs.kkm', { timeout: 15000 });
+        await pg.evaluate(() => { for (let i = 0; i < 60 && !(G.q.kind == 'make' && G.q.model == 'frame'); i++) { G.q = pickQ('tenf', 2); renderQ(); } });
+        if (!(await pg.evaluate(() => G.q.kind == 'make' && G.q.model == 'frame'))) bad.push(at + 'no K practice ten frame');
+        else {
+          await pg.waitForTimeout(1500);
+          await plus();
+          await pg.waitForTimeout(5000);
+          if (await pg.evaluate(() => !!G.lock || G.tries > 0)) bad.push(at + 'a K practice build was judged without Done');
+          await pg.click('#mcheck');
+          await pg.waitForTimeout(400);
+          if (!(await pg.evaluate(() => !!G.lock || G.tries > 0 || !!document.querySelector('.mmw.wrong,.mmw.right')))) bad.push(at + 'Done does not judge a K practice build');
+          notes.push('K practice: judged on Done only');
+        }
+        // 3. the end of a lesson not passed, and of a pass (Pre-K)
+        const end = async pass => { await pg.evaluate(() => { G = null; home(); }); await pg.waitForTimeout(600); const t0 = await now();
+          await pg.evaluate(pass => { S.grade = -1; S.know = {}; delete S.les; const st = LS.make('pk_count1', { seed: 4, day: lsDay(), learn: 1, proof: true }); st.caught = true;
+            st.post = pass ? [true, true] : [false, false]; st.sr = 1; st.rt = false; st.done = true; LS.st = st; LS.end(); }, pass);
+          await pg.waitForTimeout(9000); return { h1: await pg.evaluate(() => document.querySelector('#lsend h1').textContent), said: (await said(t0)).join(' ') }; };
+        const f = await end(false), w = await end(true);
+        if (!/You can do it!/.test(f.said) || /Great learning, Ava!/.test(f.said)) bad.push(at + 'a lesson not passed ("' + f.h1 + '") closes: ' + f.said);
+        if (!/Great learning, Ava!/.test(w.said) || /You can do it!/.test(w.said)) bad.push(at + 'a passed lesson ("' + w.h1 + '") closes: ' + w.said);
+        notes.push('not passed: "' + f.said.slice(-40) + '"');
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R4A round-3 fixes (retry, Done, closing):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R4A: Pre-K/K builds judged on a big Done check only (a nudge once), the missed item retried as itself, a lesson not passed closes with "You can do it!"; ' + notes.join('; '));
+    }
+    // end R4A
 
     if (seg('PT1')) {
       // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in
