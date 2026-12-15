@@ -556,7 +556,8 @@ const CT = {
     }).join('');
     return `<svg class="pks pkbig" viewBox="0 0 40 40" role="img" aria-label="shape"><polygon class="pkf pkdim" points="${P.map(p => p.join(',')).join(' ')}"/>${ls}</svg>`;
   },
-  // a row of n unit cubes with an object lying above it (meas 2); o.nums writes 1..n in the cubes (the hint)
+  // a row of n unit cubes with an object lying above it (meas 2); o.nums writes 1 in the first cube (the hint; owner decision 2026-12-15:
+  // giveaway wording: was 1..n in every cube, so the last number was the answer)
   cubes(n, obj, o = {}) {
     const s = 24, P = 8, w = n * s, H = 76;
     let b = '';
@@ -567,7 +568,7 @@ const CT = {
     b += `<path class="vgd" d="M${P} 36V44M${P + w} 36V44"/>`;
     for (let i = 0; i < n; i++) {
       b += `<rect class="vwg" x="${P + i * s}" y="44" width="${s}" height="${s}" rx="3"/>`;
-      if (o.nums) b += `<text class="vcn" x="${P + i * s + s / 2}" y="62">${i + 1}</text>`;
+      if (o.nums && !i) b += `<text class="vcn" x="${P + i * s + s / 2}" y="62">${i + 1}</text>`;
     }
     return CT.root('cub', w + 2 * P, H, b, 'unit cubes');
   },
@@ -658,13 +659,13 @@ function genAdd6() {
   return mathQ(n, '-', u, n - u, 'c', false, T(`The tens stay the same. Take away from the ones: ${a} - ${u}.`));
 }
 
+const CT_MEAS = 'Touch the first cube and say 1. Touch each cube under it and keep counting.'; // owner decision 2026-12-15: giveaway wording
 // meas 2: an object above a row of unit cubes, 1 to 12 cubes long. Level 1 is reserved for P2-02 (K) and asks the same until it ships.
 function genMeas2(lv) {
   const n = R(1, 12), obj = n >= 2 && coin() ? 'pencil' : 'strip', name = obj == 'pencil' ? 'pencil' : 'paper strip';
   return {kind: 'num', html: `${CT.cubes(n, obj)}<div class="sub">How many cubes long is the ${name}?</div>${SLOT}`,
     say: `How many cubes long is the ${name}?`, ans: String(n), label: `meas ${name} ${n} cubes`,
-    hint: {k: 'html', html: `<div class="pkhint">${CT.cubes(n, obj, {nums: true})}<div class="sub">Count the cubes under it, one by one.</div></div>`,
-      w: 'Count the cubes under it, one by one.'}};
+    hint: {k: 'html', html: `<div class="pkhint">${CT.cubes(n, obj, {nums: true})}<div class="sub">${CT_MEAS}</div></div>`, w: CT_MEAS}};
 }
 
 // data 1: picture graph, 3 categories, values 1-8 (all different), one symbol = 1; five question forms

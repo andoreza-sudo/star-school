@@ -75,7 +75,7 @@ function genArr(lv) {
   if (coin()) { // swapped fact: r rows of c dots, r × c = c × ?
     return {kind: 'num', html: `${VIZ.array(r, c)}<div class="eq" style="font-size:.7em">${r} × ${c} = ${c} × ${SLOT}</div>`,
       say: `${r} times ${c} equals ${c} times what?`, ans: String(r), label: `${r} × ${c} = ${c} × ?`,
-      hint: {k: 'text', s: `Turn the array on its side. ${c} rows of ${r}. How many dots in each row now?`}};
+      hint: {k: 'text', s: `Turn the array on its side. Now there are ${c} rows. How many dots are in each row?`}}; // owner decision 2026-12-15: giveaway wording
   }
   const sent = [`${r} × ${c} = ${r * c}`, `${r} + ${c} = ${r + c}`, `${r + 1} × ${c} = ${(r + 1) * c}`, `${r} × ${r} = ${r * r}`];
   const seen = new Set(), ch = [];
@@ -316,6 +316,7 @@ const ffOthers = (cand, ans, n) => {
 // round 1: nearest 10 (2- and 3-digit); round 2: nearest 100 (3- and 4-digit). The hint is a number line between the two neighbours.
 // R-01m: the rule names exactly halfway (135 rounds up to 140), so following the hint always gives the answer
 const FF_HALF = 'Halfway or more? Round up. Less than halfway? Round down.';
+const ffRndH = (n, lv) => `Which two numbers that end in ${lv == 1 ? '0' : '00'} is ${n} between? Find the number halfway between them. ${FF_HALF}`;
 function ffRound(lv) {
   const p = lv == 1 ? 10 : 100;
   let n;
@@ -324,9 +325,8 @@ function ffRound(lv) {
   const lo = Math.floor(n / p) * p, hi = lo + p, ans = Math.floor((n + p / 2) / p) * p;
   return {kind: 'num', html: `<div class="sub">Round ${ffComma(n)} to the nearest ${p}.</div><div class="eq">${SLOT}</div>`,
     say: `Round ${n} to the nearest ${p}.`, ans: String(ans), label: `round ${n} to ${p}`,
-    hint: {k: 'html', html: `${VIZ.numLine({min: lo, max: hi, step: p / 10, labels: [lo, hi], marks: [n]})}`
-      + `<div>${ffComma(n)} is between ${ffComma(lo)} and ${ffComma(hi)}. Halfway is ${ffComma(lo + p / 2)}. ${FF_HALF}</div>`,
-      w: `${n} is between ${lo} and ${hi}. Halfway is ${lo + p / 2}. ${FF_HALF}`}};
+    // owner decision 2026-12-15: giveaway wording: the hint names neither answer (the line keeps the mark for n, no end labels)
+    hint: {k: 'html', html: `${VIZ.numLine({min: lo, max: hi, step: p / 10, labels: [], marks: [n]})}<div>${ffRndH(ffComma(n), lv)}</div>`, w: ffRndH(n, lv)}};
 }
 
 // sub 6: 3-digit - 3-digit, regrouping in one or two places, no zeros in the top number (vertical)
