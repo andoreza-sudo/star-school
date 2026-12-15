@@ -281,7 +281,7 @@ function genSgNum() {
 function genSgMore() {
   const [cn, ob] = pick(PK_PLATES), same = rnd() < 0.15, ask = same ? 'same' : coin() ? 'more' : 'fewer';
   let a = R(1, 10), b;
-  if (same) b = rnd() < 2 / 3 ? a : (a == 10 || (a > 1 && coin()) ? a - 1 : a + 1);
+  if (same) b = rnd() < .5 ? a : (a == 10 || (a > 1 && coin()) ? a - 1 : a + 1); // GIVE-12: yes and no half each (was 2/3 yes)
   else { b = R(1, 10); if (b == a) b = a == 10 ? 9 : a + 1; }
   const plate = (n, v) => `<div class="pkplate sgpl" ${v ? `data-v="${v}" ` : ''}aria-label="${cn}"><div class="pkpl sgp10">${PK.row(n, ob)}</div></div>`;
   const pairs = Array.from({ length: Math.max(a, b) }, (_, i) => `<div class="sgpr${i >= Math.min(a, b) ? ' sgx' : ''}">`
