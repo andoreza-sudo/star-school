@@ -54,8 +54,7 @@ const LS = {
       let st = null;
       for (let k = 0; k < 12; k++) {
         st = LS.make(id, Object.assign({}, o, {avoid: null, seed: ((Math.random() * 4294967295) >>> 0) + 1}));
-        const it = LS.cur(st);
-        if (!it || !it.q || !o.avoid.includes(it.q.label)) break;
+        if (!st.items.some(x => x.q && o.avoid.includes(x.q.label))) break; // PLAY-1: every item of the beat (Show's retry comes first)
       }
       return st;
     }
