@@ -23,7 +23,7 @@ const kd4m = (topic, q, hint, sent, a) => ({form: 'mark', topic, q, hint, sent, 
 KD4('sci_life', 1, [
   kd4s('habitat', 'Sort the animals: fly or swim?', 'Does it have wings, or fins?', {fly: ['bird', 'owl', 'butterfly'], swim: ['fish', 'whale']}),
   kd4s('plants', 'Sort them: plant or animal?', 'A plant stays in one place and grows from a seed.', {plant: ['tree', 'daisy', 'sunflower'], animal: ['frog', 'hen']}),
-  kd4m('covers', 'Tap the word that tells what covers a bird.', 'Think about a bird you have touched or seen.', 'A bird has soft feathers.', 'feathers'),
+  kd4m('covers', 'Tap the word that tells what covers a bird.', 'Think about a bird you have touched or seen.', 'A bird has soft feathers to keep it warm.', 'feathers'), // owner decision 2026-12-15: giveaway wording
 ], true);
 KD4('sci_life', 2, [
   kd4s('classify', 'Count the legs: six legs or eight legs?', 'An insect and a spider have different numbers of legs.', {'six legs': ['ant', 'bee', 'ladybug'], 'eight legs': ['spider', 'scorpion']}),
@@ -40,7 +40,7 @@ KD4('sci_life', 3, [
 KD4('sci_earth', 1, [
   kd4s('weather', 'Sort the weather: wet or not wet?', 'Does anything fall from the sky?', {wet: ['rain', 'snow'], 'not wet': ['sun', 'wind']}),
   kd4s('seasons', 'Sort the clothes: hot day or cold day?', 'What would you wear to stay cool, or to stay warm?', {'hot day': ['shorts', 'sandals'], 'cold day': ['coat', 'mittens', 'scarf']}),
-  kd4m('seasons', 'Tap the word that names a season.', 'There are four seasons in a year.', 'We swim at the lake in summer.', 'summer'),
+  kd4m('seasons', 'Tap the word that names a season.', 'There are four seasons in a year.', 'In the summer, we swim at the lake.', 'summer'), // owner decision 2026-12-15: giveaway wording
 ], true);
 KD4('sci_earth', 2, [
   kd4s('watercycle', 'Sort the forms of water: ice, liquid or gas?', 'Ice is hard. A liquid pours. A gas is in the air.', {ice: ['snow', 'hail'], liquid: ['rain', 'puddle'], gas: ['water vapor']}),
@@ -67,7 +67,7 @@ KD4('sci_phys', 2, [
 KD4('sci_phys', 3, [
   kd4s('gravity', 'Sort the forces: touching or at a distance?', 'Some forces need to touch. Others reach across the air.', {touching: ['pushing a door', 'friction', 'kicking a ball'], 'at a distance': ['gravity', 'a magnet pulling a nail']}),
   kd4s('mixtures', 'Sort them: element or compound?', 'An element has one kind of atom. A compound joins two or more kinds.', {element: ['gold', 'oxygen'], compound: ['water', 'salt', 'carbon dioxide']}),
-  kd4m('transfer', 'Tap the way heat moves through a solid.', 'Heat can travel along a metal spoon in hot soup.', 'Heat moves through a metal spoon by conduction.', 'conduction'),
+  kd4m('transfer', 'Tap the way heat moves through a solid.', 'Heat can travel along a metal spoon in hot soup.', 'Heat moves by conduction through a metal spoon.', 'conduction'), // owner decision 2026-12-15: giveaway wording
 ]);
 
 // ---- Maps & World ----

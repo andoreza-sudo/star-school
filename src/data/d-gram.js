@@ -39,13 +39,13 @@ GR(1,'endmarks','A telling sentence ends with a period. A question ends with a q
  ...['Wow, I won the race','Hooray, it is my birthday','Ouch, that is hot','Yay, we are going to the zoo','Look out, a big bee','Oh no, I dropped my snack','Wow, what a big dog','Hooray, the sun is out']
    .map(s=>['Which end mark? '+s+' ___','!','.','?'])]),
 GR(1,'caps','Names of people, the days of the week and the word I start with a capital letter. Look for one written small.','tap',[
- ['Tap the word that needs a capital letter.','The girl is mia.','mia'],
+ ['Tap the word that needs a capital letter.','I play with mia every day.','mia'], // owner decision 2026-12-15: giveaway wording
  ['Tap the word that needs a capital letter.','My friend ben runs.','ben'],
- ['Tap the word that needs a capital letter.','We go on monday.','monday'],
+ ['Tap the word that needs a capital letter.','On monday we go to the park.','monday'], // owner decision 2026-12-15: giveaway wording
  ['Tap the word that needs a capital letter.','Today is friday.','friday'],
- ['Tap the word that needs a capital letter.','My cat is luna.','luna'],
+ ['Tap the word that needs a capital letter.','My cat luna likes to nap.','luna'], // owner decision 2026-12-15: giveaway wording
  ['Tap the word that needs a capital letter.','Then i went home.','i'],
- ['Tap the word that needs a capital letter.','We saw sam.','sam'],
+ ['Tap the word that needs a capital letter.','We saw sam at the park.','sam'], // owner decision 2026-12-15: giveaway wording
  ['Tap the word that needs a capital letter.','Her name is ana.','ana']]),
 // ---- level 2: nouns, verbs, adjectives (grade 2) ----
 (()=>{
@@ -384,9 +384,9 @@ GR(5,'agreement','Find the subject. Is it one or more than one? The verb has to 
   ['Tap the verb that does not match its subject.','The cake taste sweet.','taste'],
   ['Tap the verb that does not match its subject.','We was at the park all day.','was']]),
 GR(6,'confusable','Say the sentence out loud. Try "they are", "it is", "you are" or "who is" in place of a word that sounds the same.','tap',[
-  ['Tap the word that is used the wrong way.','Their going to the zoo today.','Their'],
+  ['Tap the word that is used the wrong way.','I think their going to the zoo today.','their'], // owner decision 2026-12-15: giveaway wording
   ['Tap the word that is used the wrong way.',"The dog wagged it's tail.","it's"],
-  ['Tap the word that is used the wrong way.','Your the fastest runner in class.','Your'],
+  ['Tap the word that is used the wrong way.','Everyone says your the fastest runner.','your'], // owner decision 2026-12-15: giveaway wording
   ['Tap the word that is used the wrong way.','I left my coat over their.','their'],
   ['Tap the word that is used the wrong way.','We ate to many cookies.','to'],
   ['Tap the word that is used the wrong way.','Whose going to the party?','Whose']]),
