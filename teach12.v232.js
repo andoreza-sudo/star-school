@@ -413,14 +413,15 @@ function lsPvStop(id, t, kind, bugs) {
       if (r() < .4) b = +String(a).split('').reverse().join('') || b; // the same digits the other way round: the place matters
       if (b < lo || a == b) b = a < hi ? a + lsRi(r, 1, 9) : a - 1;
       if (b > hi) b = a - 1;
-      const sl = {n: Math.max(a, b), a, b}, ans = a > b ? '>' : '<', hint = {k: 'text', s: 'Look at the biggest place first.'};
+      if (st != 3 && r() < .2) b = a; // GIVE-11: the same number about 1 in 5 ("=" was never right)
+      const sl = {n: Math.max(a, b), a, b}, ans = a > b ? '>' : a < b ? '<' : '=', hint = {k: 'text', s: 'Look at the biggest place first.'};
       if (st == 3) return lsDq(D, 2, {kind: 'num', ans: Math.max(a, b), sl, hint, bug: {small: [Math.min(a, b)]}, html: lsEq(`${a} or ${b}?`) + lsCap('Type the bigger number.') + SLOT,
         say: `Which is bigger, ${a} or ${b}? Type the bigger number.`});
       if (st == 0) { const m = lsRi(r, lo + 5, hi - 20); return b10(0, m + 1, {goal: 'gt', target: m, sl: {n: m, a: m, b: m}, bug: {given: [m]}, hint: {k: 'text', s: 'Put in one more cube, or more.'},
         html: lsEq(m) + lsCap(`Make a number bigger than ${m}.`), say: `Make any number bigger than ${m}.`}); }
       const html = (st == 1 ? `<div class="pkq">${VIZ.base10(a)} ${VIZ.base10(b)}</div>` : '') + lsEq(`${a} ${SLOT} ${b}`) + lsCap('Bigger, smaller, or the same?');
-      return lsPick(D.sk, D.lv, st, ans, html, `Is ${a} greater than, less than, or equal to ${b}?`, [['<'], ['='], ['>']], {sl, hint, pk: false, bug: {small: [ans == '>' ? '<' : '>']},
-        after: `${a} is ${ans == '>' ? 'greater than' : 'less than'} ${b}`});
+      return lsPick(D.sk, D.lv, st, ans, html, `Is ${a} greater than, less than, or equal to ${b}?`, [['<'], ['='], ['>']], {sl, hint, pk: false, bug: {small: ans == '=' ? [] : [ans == '>' ? '<' : '>']},
+        after: `${a} is ${ans == '>' ? 'greater than' : ans == '<' ? 'less than' : 'equal to'} ${b}`});
     }
     // AUDIT-MATH M2: "what is the 2 worth?" needs its digit once in the number (not 922): the symbols item of Place Value to 999 draws
     // again until the hundreds digit, and the tens digit when it is not 0, each appear once (every other draw is as before)
@@ -460,7 +461,10 @@ function lsTimeStop(id, t, mins, warm) {
       w: 'The short hand shows the hour. The long hand shows the minutes.'};
     if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'hands', m: {one: false}, eq: 'exact', ans, ansSay: mmTimeSay(h, m), hm, sl, hint, html: lsEq(ans) + lsCap('Set the clock.'), say: `Show ${mmTimeSay(h, m)} on the clock.`});
     if (st == 1) {
-      const ch = [...new Set([ans, BUGS.hands.f({hm})[0], `${h % 12 + 1}:${mm}`, `${(h + 10) % 12 + 1}:${mm}`].filter(Boolean))].slice(0, 3);
+      // GIVE-06: the two wrong times are picked so that the answer is first, second or third (sorted) alike
+      const H = d => `${(h + 11 + d) % 12 + 1}:${mm}`, hb = BUGS.hands.f({hm})[0], t = Math.floor(r() * 3);
+      const sets = [[hb, H(1)], [hb, H(-1)], [H(1), H(-1)], [H(1), H(2)], [H(-1), H(-2)]].map(x => [...new Set([ans, ...x.filter(Boolean)])].sort()).filter(x => x.length == 3);
+      const ch = sets.find(x => x.indexOf(ans) == t) || sets[0];
       return lsPick(D.sk, D.lv, 1, ans, `<div class="pkq">${VIZ.clock(h, m)}</div>` + lsCap('What time is it?') + SLOT, 'What time does the clock show?',
         ch.sort().map(x => [x]), {hm, sl, hint, pk: false, after: `It is ${mmTimeSay(h, m)}.`});
     }

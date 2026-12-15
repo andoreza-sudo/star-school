@@ -1410,7 +1410,7 @@ function genSgNum() {
 function genSgMore() {
   const [cn, ob] = pick(PK_PLATES), same = rnd() < 0.15, ask = same ? 'same' : coin() ? 'more' : 'fewer';
   let a = R(1, 10), b;
-  if (same) b = rnd() < 2 / 3 ? a : (a == 10 || (a > 1 && coin()) ? a - 1 : a + 1);
+  if (same) b = rnd() < .5 ? a : (a == 10 || (a > 1 && coin()) ? a - 1 : a + 1); // GIVE-12: yes and no half each (was 2/3 yes)
   else { b = R(1, 10); if (b == a) b = a == 10 ? 9 : a + 1; }
   const plate = (n, v) => `<div class="pkplate sgpl" ${v ? `data-v="${v}" ` : ''}aria-label="${cn}"><div class="pkpl sgp10">${PK.row(n, ob)}</div></div>`;
   const pairs = Array.from({ length: Math.max(a, b) }, (_, i) => `<div class="sgpr${i >= Math.min(a, b) ? ' sgx' : ''}">`
@@ -2550,7 +2550,8 @@ function fracCompare() {
   let n1, d1, n2, d2, hint;
   if (coin()) { // same denominator
     d1 = d2 = R(3, 8); n1 = R(1, d1 - 1);
-    do n2 = R(1, d1 - 1); while (n2 == n1);
+    if (rnd() < .4) n2 = n1; // GIVE-11: the same fraction twice, about 1 in 5: "=" is an answer too (it never was)
+    else do n2 = R(1, d1 - 1); while (n2 == n1);
     hint = {k: 'text', s: 'The parts are the same size. Which fraction has more parts shaded?'};
   } else { // same numerator: more parts means smaller parts
     n1 = n2 = R(1, 5);
@@ -3098,7 +3099,7 @@ function genEsGusta(lv){const L=ES_GRAM.likes;
     return{kind:'choice',cls:'pics',...gSay(sp),html:`<div class="sent">${esc(sp)}</div>${gSub('Tap the picture that matches.')}`,ans:key(it,face),
       choices:opts.map(([x,f])=>({l:gFace(f,picFor('',x[3])),v:key(x,f),h:1})),
       hint:{k:'text',s:'Is there a “no” at the start of the sentence? Then the person does not like it. Check the face and the picture.'},label:`${sp} (picture)`}}
-  const it=pick(L),pl=it[4]=='pl'||it[4]=='an'||(it[4]!='sg'&&R(0,1)==1),neg=R(0,9)<3,np=pl?gPlArt(it[0])+' '+it[2]:it[0]+' '+it[1],a=pl?'gustan':'gusta',
+  const pl=R(0,1)==1,it=pick(L.filter(x=>pl?x[4]!='sg':x[4]!='pl'&&x[4]!='an')),neg=R(0,9)<3,np=pl?gPlArt(it[0])+' '+it[2]:it[0]+' '+it[1],a=pl?'gustan':'gusta',
     sp=`${neg?'No me':'Me'} ${a} ${np}.`;
   return{kind:'choice',cls:'wide',lang:'es',auto:'must',say:np,after:sp,afterLang:'es',
     html:`<div class="emo">${picFor('',it[3])}${pl?picFor('',it[3]):''}</div><div class="sent">${neg?'No me':'Me'} ${SLOT} ${esc(np)}.</div>${gSub('Which word fits?')}`,

@@ -811,8 +811,16 @@ function mgAmod(lv) {
         [`${String(x1)[0]} × ${b} + ${x2} × ${b}`, `The part is ${x1}, not ${String(x1)[0]}. Keep its zero.`],
         [`${x1} × ${b} + ${x2}`, `Multiply every part by ${b}.`]];
     }
+    // GIVE-07: the right one was always the longest. Two wrong ones as long as it (a + for a ×: the parts added, not multiplied) and
+    // one of the others: the right one is no longer the one to spot by its length
+    const val = e => e.split(' + ').reduce((u, p) => u + p.split(' × ').reduce((x, y) => x * y, 1), 0), xs = good.split(' × ').length - 1, same = [];
+    for (const k of shuffle([...Array(xs).keys(), -1])) {
+      let j = 0;
+      const e = good.replace(/ × /g, m => (k < 0 || j++ == k ? ' + ' : m));
+      if (same.length < 2 && e != good && val(e) != a * b) same.push([e]);
+    }
     const seen = new Set([good]), w = {}, ch = [{v: good, l: good}];
-    for (const [x, y] of bad) if (!seen.has(x)) { seen.add(x); w[x] = y; ch.push({v: x, l: x}); }
+    for (const [x, y] of same.concat(shuffle(bad))) if (!seen.has(x) && ch.length < 4) { seen.add(x); if (y) w[x] = y; ch.push({v: x, l: x}); }
     const q = {kind: 'choice', cls: 'wide', choices: shuffle(ch), ans: good, html: `<div class="sub">Which one shows the parts of ${eq}?</div>${mgArea(cols, lv == 1 ? rows : [b], lv == 1 ? P.map(r2 => r2.map(() => '')) : [cols.map(() => '')])}`,
       say: `Which one shows the parts of ${mgSay(eq)}?`,
       hint: mgHint([['', 'Split it:', `${a} splits into ${cols.join(' + ')}.`], ['', 'Each part:', `Multiply each part by ${b}, then add.`]]),
@@ -898,13 +906,15 @@ function mgHgrid1() {
     return mgWhy(q, {[t]: `${t} is only the tenths digit. Count every shaded square.`});
   }
   if (r < .75) { // the same amount, both ways
-    const t = R(1, 9), d = mgDec(10 * t), same = d + '0', near = '0.0' + t, oh = 10 * t + (t == 9 ? 1 : t + 1), oth = mgDec(oh), back = coin();
-    const [ask, ans] = back ? [same, d] : [d, same];
-    const q = {kind: 'choice', cls: 'wide', choices: shuffle([ans, near, oth].map(v => ({v, l: v}))), ans,
+    // GIVE-08: the other amounts above, below or one each side of the answer (it was always the middle one)
+    const t = R(1, 9), d = mgDec(10 * t), same = d + '0', near = '0.0' + t, oh = 10 * t + (t == 9 ? 1 : t + 1), oth = mgDec(oh), back = coin(), k = R(0, 2);
+    const [ask, ans] = back ? [same, d] : [d, same], o2 = k ? 9 * t - 1 : t == 9 ? 95 : 11 * t + 11, oth2 = mgDec(o2), ws = k == 1 ? [near, oth] : [k ? near : oth, oth2];
+    const q = {kind: 'choice', cls: 'wide', choices: shuffle([ans, ...ws].map(v => ({v, l: v}))), ans,
       html: `${mgGrid(10 * t)}<div class="sub">Which decimal is the same amount as ${ask}?</div>`, say: `Which decimal is the same amount as ${ask}?`,
       hint: mgHint([['', 'Look at the grid:', `${ask} is ${qN(t, 'row')} of 10 squares.`], ['', 'Count squares:', back ? 'How many tenths is that?' : 'How many hundredths is that?']]),
       label: `hgrid same ${ask}`};
-    return mgWhy(q, {[near]: `${near} is only ${qN(t, 'small square')}. ${ask} is ${qN(t, 'whole row')}.`, [oth]: `${oth} is ${oh} hundredths. ${ask} is ${10 * t} hundredths.`});
+    return mgWhy(q, {[near]: `${near} is only ${qN(t, 'small square')}. ${ask} is ${qN(t, 'whole row')}.`, [oth]: `${oth} is ${oh} hundredths. ${ask} is ${10 * t} hundredths.`,
+      [oth2]: `${oth2} is ${o2} hundredths. ${ask} is ${10 * t} hundredths.`});
   }
   if (r < .88) { // name the shaded decimal
     const n = pickN(), d = mgDec(n);

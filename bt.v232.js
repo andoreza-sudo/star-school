@@ -4006,8 +4006,26 @@ const LG = (() => {
   function make(band, level, rnd) {
     const L = Math.max(1, Math.min(12, +level || 1)), list = PUZ.logic[band];
     const k = Math.min(list.length - 1, 3 * (L - 1) + Math.floor(rnd() * 3));
-    const n = decode(list[k]).names.length;
-    return build(band, k, pickNames(rnd, n, band == 'B' ? 4 : 9));
+    const n = decode(list[k]).names.length, p = build(band, k, pickNames(rnd, n, band == 'B' ? 4 : 9));
+    return band == 'B' ? order(p, rnd) : p;
+  }
+  // GIVE-13: band B's pictures in a seeded order (the bank's answer was often first name - first picture and so on, the diagonal).
+  // Only the order changes: items, the solution and the clues' item numbers move together; the sentences stay. A puzzle saved
+  // before keeps its own order (the whole puzzle is saved).
+  function order(p, rnd) {
+    const inv = p.items.map((it, c) => {
+      const o = range(it.length);
+      if (c + 1 == p.O) return o;
+      for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+      const v = [];
+      o.forEach((x, i) => { v[x] = i; });
+      return v; // inv[old index] = new index
+    });
+    const nw = (c, i) => (c ? inv[c - 1][i] : i);
+    const items = p.items.map((it, c) => { const a = []; it.forEach((w, i) => { a[inv[c][i]] = w; }); return a; });
+    const cl = p.cl.map(q => (q[0] == 'or' ? [q[0], q[1], nw(q[1], q[2]), q[3], nw(q[3], q[4]), nw(q[3], q[5]), q[6]]
+      : [q[0], q[1], nw(q[1], q[2]), q[3], nw(q[3], q[4]), q[5]]));
+    return Object.assign({}, p, { items, sol: p.sol.map((s, c) => s.map(i => inv[c][i])), cl });
   }
 
   /* ---------- geometry: blocks (0,1), (0,2), (1,2); square = block * n*n + row * n + column ---------- */

@@ -1389,8 +1389,7 @@ function k2DecShade(q0) {
 // Column sums keep every other step right; chains go on from the wrong number, so only one step is wrong. The answer is the wrong
 // step's index, and the spoken answer reads the right step.
 // tap gets the same() the newer kinds have: the engine's own comparison (the tapped data-v is the answer)
-// AUDIT-MATH M3 put the closing "So ..." line in q.alt (right too when false as written); GIVE-01: that line is no step to tap now
-// (it was false whenever a step before it was, so a tap on it was always right). same() still reads a q.alt.
+// q.alt: other taps that are right too (GIVE-01: no longer the closing "So" line, which is no step to tap)
 if (!KIND.tap.same) KIND.tap.same = (q, v) => String(v) === String(q.ans) || (Array.isArray(q.alt) && q.alt.map(String).includes(String(v)));
 const K2WHO = ['Sam', 'Mia', 'Leo', 'Ana', 'Kai', 'Zoe', 'Ben', 'Ivy'];
 const K2PL = ['Ones', 'Tens', 'Hundreds', 'Thousands'];
@@ -1448,8 +1447,7 @@ function k2FixFace(line) {
   }
   return res;
 }
-// GIVE-01: one of cands ([step, kind] or, with at, any object) on a step drawn evenly first (a step with more kinds of mistake was
-// picked more often: fop 1 always step 2), then one of that step's (so a likely mistake listed twice stays likelier); r: a random source
+// GIVE-01: one of cands ([step, kind]; at reads the step), the step drawn evenly first, then one of its
 function k2Slot(cands, r = rnd, at = m => m[0]) {
   const st = [...new Set(cands.map(at))], i = st[Math.floor(r() * st.length)], c = cands.filter(m => at(m) === i);
   return c[Math.floor(r() * c.length)];
@@ -1457,11 +1455,9 @@ function k2Slot(cands, r = rnd, at = m => m[0]) {
 function k2FixQ(q0, f) {
   const ok = f.build(null);
   if (!ok || ok.length < 3 || ok.length > 5) return null;
-  // AUDIT-MATH M3: what a child can check on the line alone. A mistake is kept only when (1) its own line is not true arithmetic as
-  // written (a forgotten carry shows "2 + 4 = 6", which is true: not asked), (2) no other step line is false as written, and (3) the
-  // worked answer is not the right one all the same. The last line may carry the mistake forward ("So 46 − 29 = 27"): that is the
-  // design. GIVE-01: a closing "So ..." line is shown as a plain line, not a step to tap, and never holds the mistake; the step
-  // with the mistake is drawn evenly from the steps that can hold one (k2Slot), then its mistake as before
+  // AUDIT-MATH M3: what a child can check on the line alone. A mistake is kept only when (1) its line is false as written (a forgotten
+  // carry, "2 + 4 = 6", is not asked), (2) no other step is false, (3) the worked answer is wrong. The last line may carry it forward.
+  // GIVE-01: a closing "So" line is a plain line (not tapped, never the mistake: a tap on it was always right)
   const last = ok.length - 1, so = /^So /.test(ok[last]);
   const cands = f.muts.filter(([i, k]) => {
     if (so && i == last) return false;
@@ -1664,7 +1660,7 @@ function k2FixFop(q0) {
   if (m) {
     const [a, d, op, c] = [+m[1], +m[2], m[3], +m[4]];
     if (+m[5] != d) return null;
-    // GIVE-01: the two steps in either order (by the numbers, so build() is the same every call): the tops step was always step 2
+    // GIVE-01: the two steps in either order, by the numbers (the tops were always step 2)
     const P = j => ((a + c + d) % 2 && j < 2 ? 1 - j : j);
     const build = mis0 => {
       const mis = mis0 && {i: P(mis0.i), k: mis0.k};

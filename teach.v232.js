@@ -1360,7 +1360,8 @@ const LESSONS = {
   cmp1: {sk: 'cmp', lv: 1, t: 'Bigger or Smaller', test: 3, idea: 'Bigger numbers sit further along the number line.', bugs: ['small'],
     q(st, r) {
       let a = lsRi(r, 2, 19), b = lsRi(r, 2, 19);
-      if (a == b && r() < .7) b = b < 19 ? b + 1 : b - 1;
+      if (r() < .2) b = a; // GIVE-11: the same number about 1 in 5 ("=" was right 1 in 60)
+      else if (a == b) b = b < 19 ? b + 1 : b - 1;
       const ans = a > b ? '>' : a < b ? '<' : '=', bug = {small: ans == '=' ? [] : [ans == '>' ? '<' : '>']};
       const hint = {k: 'html', html: `<div class="pkhint">${VIZ.numLine({min: 0, max: 20, labels: [0, 5, 10, 15, 20], marks: [a, b]})}<div>Further along is bigger.</div></div>`, w: 'The number further along the line is bigger.'};
       if (st == 3) {
