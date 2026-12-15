@@ -3449,7 +3449,8 @@ run('Clock Tower (P2-03): CURRICULUM M-1 levels, answers by rule, 3,000 samples 
        const cubes=(q.html.match(/class="vwg"/g)||[]).length;
        if(String(cubes)!==q.ans||cubes<1||cubes>12)b('meas2 cubes '+cubes+' ans '+q.ans);
        if(q.kind!=='num')b('meas2 kind');
-       if((q.hint.html.match(/class="vcn"/g)||[]).length!==cubes)b('meas2 hint should number every cube');
+       // owner decision 2026-12-15: giveaway wording: the hint writes 1 on the first cube only (it numbered every cube, so the last number was the answer)
+       if((q.hint.html.match(/class="vcn"[^>]*>1</g)||[]).length!==1||(q.hint.html.match(/class="vcn"/g)||[]).length!==1)b('meas2 hint should number the first cube only');
        seen.add(+q.ans);
      }
      if(seen.size!==12)b('meas2: lengths seen '+seen.size+' of 12')}
@@ -4351,7 +4352,8 @@ run('Fraction Forest P2-07: stops in CURRICULUM order, 3,000 samples per new lev
           if(lv==1&&!((n>=11&&n<=99)||(n>=101&&n<=999)))add(W+'size '+n);
           if(lv==2&&!(n>=101&&n<=9949))add(W+'size '+n);
           tally(String(n).length);if(n%p==p/2)tally('half');
-          const lo=n-n%p;if(!q.hint.html.startsWith(VIZ.numLine({min:lo,max:lo+p,step:p/10,labels:[lo,lo+p],marks:[n]})))add(W+'hint line');
+          // owner decision 2026-12-15: giveaway wording: the hint's line has no end labels (was labels:[lo,lo+p]: both possible answers)
+          const lo=n-n%p;if(!q.hint.html.startsWith(VIZ.numLine({min:lo,max:lo+p,step:p/10,labels:[],marks:[n]})))add(W+'hint line');
         }
         // ---------------- sub 6 and 7 (and 5 until P2-04)
         if(sk=='sub'&&lv>=5){
@@ -4651,14 +4653,16 @@ run('grammar P2-20: gram 1-5 bank, 3000 questions per level, one right answer, h
           const ans=String(it.a);
           if(ans.length>2&&/^[a-z']+$/i.test(ans)&&new RegExp('\\b'+ans+'\\b','i').test(it.hint))bad(w2+it.q+': the hint holds the answer '+ans);
         }
-        if(it.form=='tap'&&bankWords(it.sent).length>4)bad(w2+it.sent+': more than 4 words to tap');
+        // owner decision 2026-12-15: giveaway wording: level 1's capital-letter sentences are 6 or 7 words, so the word to tap is not always
+        // last (the cap was 4 words; live, KINDS2 makes them a mark question; with K2.off each word is a choice, 7 at most)
+        if(it.form=='tap'&&bankWords(it.sent).length>(lv==1?7:4))bad(w2+it.sent+': more than '+(lv==1?7:4)+' words to tap');
       }
       const seen=new Set(),labels={};
       for(let i=0;i<3000;i++){
         const q=genQ('gram',lv,i+1),w3=w2+q.label+': ';
         const pr=kindProblems(q);if(pr.length)bad(w3+pr.join('; '));
         const vs=q.choices.map(c=>String(c.v));
-        if(vs.length<2||vs.length>4)bad(w3+vs.length+' choices');
+        if(vs.length<2||vs.length>(lv==1&&/bwords/.test(q.cls||'')?7:4))bad(w3+vs.length+' choices'); // owner decision 2026-12-15: giveaway wording (was 4: level 1 tap sentences)
         if(new Set(vs).size!==vs.length)bad(w3+'two choices alike');
         if(vs.filter(v=>v===String(q.ans)).length!==1)bad(w3+'not exactly one right choice');
         if(!q.hint||q.hint.k!=='text'||!q.hint.s||q.hint.s.length<20||q.hint.s.length>140)bad(w3+'hint');
@@ -17072,11 +17076,13 @@ run('math review fixes R-01m',()=>{
       let half=0;
       for(let s=1;s<=4000;s++){
         const q=genQ('round',lv,s),w=q.hint.w,n=+q.label.match(/^round (\d+) to/)[1];
-        const m=w.match(/^(\d+) is between (\d+) and (\d+)\. Halfway is (\d+)\. Halfway or more\? Round up\. Less than halfway\? Round down\.$/);
-        if(!m||+m[1]!==n){add('round '+lv+' seed '+s+': hint '+w);continue}
-        const want=n>=+m[4]?+m[3]:+m[2];
+        // owner decision 2026-12-15: giveaway wording: the hint asks for the two numbers and the one halfway (it named them: "n is between
+        // lo and hi. Halfway is h."), so the rule is applied to the numbers the child finds; the number line keeps n's mark, no end labels
+        const m=w.match(/^Which two numbers that end in (0|00) is (\d+) between\? Find the number halfway between them\. Halfway or more\? Round up\. Less than halfway\? Round down\.$/);
+        if(!m||+m[2]!==n||m[1]!==(lv==1?'0':'00')||/<text/.test(q.hint.html)||!/<circle/.test(q.hint.html)){add('round '+lv+' seed '+s+': hint '+w);continue}
+        const P=lv==1?10:100,lo=Math.floor(n/P)*P,want=n>=lo+P/2?lo+P:lo;
         if(String(want)!==q.ans)add('round '+lv+' seed '+s+': the hint leads to '+want+', the answer is '+q.ans);
-        if(n==+m[4])half++;
+        if(n==lo+P/2)half++;
         if(/past halfway/.test(strip(q.hint.html)))add('round '+lv+': "past halfway" in the hint');
       }
       if(!half)add('round '+lv+': no exactly-halfway number in 4,000 seeds');
@@ -17566,10 +17572,12 @@ run('reading review fixes R-01r',()=>{
     // "hour" in place of "would") re-pinned; with LEARN_W1 off they give the old hashes again (diffed: only those words changed)
     // owner decision 2026-12-05 (round 2 words approved): sight2 (was 5833688bee63), sight3 (was 03216fa7fca5) and sight5 (was 7b324e4e7522)
     // re-pinned for the heart steps (LEARN_W2); with LEARN_W2 off they give the old hashes again (diffed: only the questions of heart words differ)
-    const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:3e657252ee5a comp1:1fb0940c60e3 '+
-      'comp2:acfa177fed10 comp3:1152d58029da comp4:bfd8a77b0656 comp5:3c064be2d179 comp7:9ead20baae65 info1:c3c35d9c1753 info3:25ad998d9e5b '+
+    // owner decision 2026-12-15: giveaway wording: comp1 (was 1fb0940c60e3), comp2 (was acfa177fed10: the approved wrong choices, the bird
+    // house of brown wood) and gram1 (was 51ea83d72579: four approved capital-letter sentences) re-pinned
+    const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:3e657252ee5a comp1:8398705da670 '+
+      'comp2:b2ad9b187eb1 comp3:1152d58029da comp4:bfd8a77b0656 comp5:3c064be2d179 comp7:9ead20baae65 info1:c3c35d9c1753 info3:25ad998d9e5b '+
       'info4:8edd1307198b sight2:89ed8e6c5483 sight3:b10b36449a9e sight5:767a9ae5f802 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:06a31dd5bb11 '+
-      'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:dcdbdde3da9c gram1:51ea83d72579 gram3:2ee838affdca gram5:527ce4c221df '+
+      'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:dcdbdde3da9c gram1:9d11f88e2d72 gram3:2ee838affdca gram5:527ce4c221df '+
       'gram6:ef46db97c3e0 gram7:4d0a9714bf4a vocab1:d3e03636c01b vocab2:305b1d815e94 vocab3:0ab31b6d0199 vocab4:971ab777e762 vocab7:7a8f9ffae5f2 '+
       'vocab8:99776c775830 vocab9:5b066dfff98f vocab10:f71b4034d6f0').split(' ').map(x=>x.split(':'));
     const artKeep=Object.assign({},ART);for(const k in ART)delete ART[k];
@@ -22325,11 +22333,13 @@ const K2_LINE={cnt1:.4,cnt4:.4,round1:.5,round2:.5,round3:.5,round4:.5,frac3:.5,
 // RELC-WORDS kept, KINDS2-B and KINDS2-C give the old hashes again.
 // owner decision 2026-12-04 (learning words approved): tenf1 re-pinned (was a5b30b2f84ca): the empty ten frame's hint is LW1.tenf0; with
 // LEARN_W1 off it gives a5b30b2f84ca again (diffed: only hint.w and the hint's text changed, on the 16 seeds with 0 counters)
-const K2_OFF0={cnt1:'f08a5be4a531',cnt4:'4f68bb54f1ad',round1:'765adf356ccb',round2:'f7aff9bb37e3',round3:'b05dfd2c8661',round4:'2a7fdbfbde37',
+// owner decision 2026-12-15: giveaway wording: round1 (was 765adf356ccb), round2 (was f7aff9bb37e3) and arr2 (was 5b4f6969ed25)
+// re-pinned: the approved first hints (rounding asks for the two numbers, no end labels on its line; arr 2's "Now there are c rows")
+const K2_OFF0={cnt1:'f08a5be4a531',cnt4:'4f68bb54f1ad',round1:'b8d09a9cdf86',round2:'a1dc08efad0a',round3:'b05dfd2c8661',round4:'2a7fdbfbde37',
   frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'6e4ef1dce646',int2:'9a9929656881',tenf1:'62ca621c8981',
   tenf2:'09150b8c2953',tenf3:'0e2009bdefeb',pk_count3:'adc8acdfb356',add4:'9103432c0f67',pv1:'fd3c65b75233',pv2:'e6baef1a2e76',big1:'464826d510ee',
   coins1:'386991574633',coins2:'f439e04cd3e9',coins3:'92270200e77f',coins5:'454e0312d331',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
-  time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'5b4f6969ed25',mult1:'e148ee775a9b',mult2:'2b17fd246572',
+  time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'78a79c20a391',mult1:'e148ee775a9b',mult2:'2b17fd246572',
   mfact1:'797010ed3912',mfact2:'5162d2f352dc',mfact3:'4d55a80c04f3',frac1:'7719e14f0399',frac2:'d26b15de7a3c',geo2:'e96d9e5b3d06'};
 // one check body for both batches: the kind's samples, its stops' mix (share near the plan, no kind over 65% unless exempt), every new
 // question valid, K2.off gives the af3d449 questions, and the review round trip (seed path)
@@ -30678,6 +30688,84 @@ run('giveaway: Logic Grid band B, the answer is not the diagonal, the order is s
       if(dl/200>.45)bad.push('B'+lv+': the diagonal is the answer '+Math.round(dl/2)+'%')}
     if(d/n>.3)bad.push('band B: the diagonal is the answer '+Math.round(100*d/n)+'% (6 orders: 17% by chance)');
     return{bad:bad.slice(0,20),note:'diagonal '+Math.round(100*d/n)+'% of '+n}});
+  return{problems:r.bad,note:r.note};
+});
+
+// ---- GIVE wording (owner decision 2026-12-15: giveaway wording; the approved draft of 2026-12-15 with three swaps: the cat's colour,
+// the van and the bus feelings keep their old wrong choices; Sentence Workshop by code only). Each check fails on 3d294a8c.
+const giveLong=(L,a)=>L[a]===Math.max(...L)&&L.filter(x=>x===L[a]).length==1; // choice a is the only longest
+run('giveaway wording: Story Time 1-2, the right choice is not the only one with story words, nor the longest GIVE-14',()=>{
+  const r=giveRun(function(){const bad=[],note=[],STOP=new Set('a an the to of in on at for and is it was he she they his her my we i did do what who where when why how many with from up'.split(' '));
+    const has=(t,w)=>new RegExp('(^|[^\\p{L}\\p{N}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}\\p{N}])','iu').test(t);
+    const cw=(t,x)=>x.toLowerCase().replace(/'s\b/g,'').split(/[^a-z']+/).filter(w=>w&&!STOP.has(w)).some(w=>has(t,w));
+    for(const lv of [1,2]){const L=STORIES[lv-1];let only=0,long=0;
+      for(const [t,q,a,d] of L){const p=t+' '+q;if(cw(p,a)&&!d.some(x=>cw(p,x)))only++;if(giveLong([a,...d].map(x=>x.length),0))long++;
+        if(d.length!=2||new Set([a,...d]).size!=3)bad.push('comp '+lv+': '+q+' choices '+[a,...d])}
+      // left as they were: the cat's colour, the van (level 1), the bus feelings (level 2); a number answer ("three") is the longest
+      note.push('L'+lv+' only with story words '+only+'/'+L.length+', longest '+long+'/'+L.length);
+      if(only>3-lv)bad.push('comp '+lv+': the right choice is the only one with a word of the story '+only+' of '+L.length+' (was '+(lv==1?8:9)+')');
+      if(long>3-lv)bad.push('comp '+lv+': the right choice is the only longest '+long+' of '+L.length+' (was '+(lv==1?5:8)+')')}
+    for(let s=1;s<=300;s++){const q=genQ('comp',1+s%2,s);if(q.choices.length!=3||!q.choices.some(c=>c.v===q.ans))bad.push('comp seed '+s+': '+q.label)}
+    return{bad,note:note.join(', ')}},'const giveLong='+giveLong);
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway wording: the proof question, the evidence sentence is not the longest most of the time GIVE-15',()=>{
+  const r=giveRun(function(){const bad=[];let n=0,long=0;
+    for(const sk in PASS)for(const p of PASS[sk])for(let s=1;s<=40;s++){const pf=compProof(p,(s*2654435761)>>>0);if(!pf)continue;const q=pf.f({});n++;
+      const a=q.choices.findIndex(c=>c.v===q.ans);if(q.choices.length!=4||a<0){bad.push(p.title+': '+q.label);continue}
+      if(giveLong(q.choices.map(c=>c.l.length),a))long++}
+    // was 63% (the 3 others from the shorter half of the passage); 25% is chance with 4 choices
+    if(n<1000||long/n>.35)bad.push('the evidence sentence is the only longest '+Math.round(100*long/n)+'% of '+n+' proof questions, want 35% at most');
+    return{bad:bad.slice(0,20),note:'evidence only longest '+Math.round(100*long/n)+'% of '+n}},'const giveLong='+giveLong);
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway wording: first hints say no answer: mbig 1, arr 2, meas 2, round 1-2 GIVE-16',()=>{
+  const r=giveRun(function(){const bad=[],add=m=>{if(bad.length<20)bad.push(m)},cnt={},strip=x=>String(x||'').replace(/<[^>]*>/g,' ');
+    const nums=t=>(String(t).replace(/(\d),(\d)/g,'$1$2').match(/\d+/g)||[]).map(Number),tell=(w,q,x)=>{cnt[w]=(cnt[w]||0)+1;if(x)add(w+': the hint says '+x+': '+q.label)};
+    for(let s=1;s<=1500;s++){
+      let q=genQ('mbig',1,s);const m=/^(\d+) × (\d+)/.exec(q.label),h=q.hint.s;const [a,b]=[+m[1],+m[2]],sm=Math.min(a,b),bg=Math.max(a,b),t=bg/(bg%100?10:100);
+      tell('mbig 1',q,nums(h).includes(+q.ans)?q.ans:t>1&&nums(h).includes(sm*t)?sm*t+' ('+sm+' × '+t+')':null);
+      q=genQ('arr',2,s);if(/= \d+ × \?$/.test(q.label))tell('arr 2',q,nums(q.hint.s).includes(+q.ans)?q.ans:null);
+      q=genQ('meas',2,s);if(+q.ans>=2)tell('meas 2',q,nums(strip(q.hint.html)).includes(+q.ans)?q.ans:null);
+      for(const lv of [1,2]){q=genQ('round',lv,s);const n=+/^round (\d+)/.exec(q.label)[1],o=[...nums(q.hint.w),...nums(strip(q.hint.html))].filter(x=>x!==n&&x!==0);
+        tell('round '+lv,q,o.length?o.join(' '):null)}}
+    for(const w of ['mbig 1','arr 2','meas 2','round 1','round 2'])if(!(cnt[w]>300))add(w+': only '+(cnt[w]||0)+' questions');
+    return{bad,note:Object.entries(cnt).map(([w,n])=>w+' '+n).join(', ')}});
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway wording: tap the word, the word is not always last (or first): Discover, grammar 1 and 6 GIVE-17',()=>{
+  const r=giveRun(function(){const bad=[],note=[],at=it=>{const q=k2MarkItem(it,''),i=+q.ans[0];return i==q.words.length-1?'last':i==0?'first':'mid'};
+    const tally=(w,its)=>{const t={first:0,mid:0,last:0};for(const it of its)t[at(it)]++;note.push(w+' '+t.first+'/'+t.mid+'/'+t.last);return t};
+    const g1=tally('gram 1 caps',BANK.gram.filter(x=>x.lv==1&&x.form=='tap')),g6=tally('gram 6 confusable',BANK.gram.filter(x=>x.lv==6&&x.topic=='confusable'&&x.sent));
+    if(g1.last>2||g1.first)bad.push('gram 1: the word to tap is last in '+g1.last+' and first in '+g1.first+' (was last in 6 of 8)');
+    if(g6.first>1)bad.push('gram 6: the word to tap is first in '+g6.first+' (was 3 of 6)');
+    for(const [id,lv,a] of [['sci_life',1,'feathers'],['sci_earth',1,'summer'],['sci_phys',3,'conduction']]){const its=BANK[id].filter(x=>x.form=='mark'&&x.lv==lv&&x.a===a);
+      if(its.length!=1)bad.push(id+' '+lv+': '+its.length+' mark items for '+a);for(const it of its)if(at(it)!='mid')bad.push(id+' '+lv+': '+a+' is the '+at(it)+' word of "'+it.sent+'"')}
+    return{bad,note:note.join(', ')+' (first/middle/last)'}});
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway wording: Push, Pull & Stuff "floats / sinks. Why?", the right reason is not the longest GIVE-18',()=>{
+  const r=giveRun(function(){const bad=[];let n=0,long=0;
+    for(let s=1;s<=150;s++){const st=LS.make('sci_phys1',{seed:s*7919+13,day:100,learn:s%2==0});let c=0;while(!st.done&&c++<80){const it=LS.cur(st);if(!it)break;
+      const q=it.q;if(q&&/ why \w+ (floats|sinks)$/.test(q.label||'')){n++;const L=q.choices.map(x=>String(x.l).length),a=q.choices.findIndex(x=>x.v===q.ans);
+        if(a<0||q.choices.length!=3)bad.push(q.label+': '+q.choices.map(x=>x.v));else if(giveLong(L,a))long++}
+      let a;try{a=it.m=='say'?'ok':it.m=='judge'?(it.petOk?'1':'0'):lsRight(it.q)}catch(e){a='0'}let res;try{res=LS.answer(st,a)}catch(e){break}
+      if(!res||res.act!='retry')LS.next(st);else{try{LS.answer(st,lsRight(it.q));LS.next(st)}catch(e){break}}}}
+    if(n<30||long)bad.push('the right reason is the only longest '+long+' of '+n+' times (was every time)');
+    return{bad:bad.slice(0,20),note:'right reason only longest '+long+' of '+n}},'const giveLong='+giveLong);
+  return{problems:r.bad,note:r.note};
+});
+run('giveaway wording: Sentence Workshop "Which sentence tells ...?", no bare sentence to rule out, longest near chance GIVE-19',()=>{
+  const r=giveRun(function(){const bad=[];let n=0,long=0,ch=0,bare=0;
+    for(const it of SWD.e){const parts=swParse(it[1]),k=swSlots(parts).length,base=swMake(parts,[]).s;
+      for(let i=0;i<60;i++){const q=swE(it);if(q.kind!='choice'||!/^detail \w+:/.test(q.label))continue;n++;const a=q.choices.findIndex(c=>c.v===q.ans);
+        if(a<0||q.choices.length!=Math.min(3,k))bad.push(q.label+': '+q.choices.length+' choices, '+k+' details');
+        if(k>=2&&q.choices.some(c=>c.v===base))bare++;ch+=1/q.choices.length;if(giveLong(q.choices.map(c=>c.l.length),a))long++}}
+    // was: the bare sentence (always the shortest) beside two others whenever a sentence has two details; the right one the only longest
+    // 48% at 2nd grade where chance was 33%
+    if(bare)bad.push('the sentence with no detail is a choice '+bare+' times for a sentence with two details or more');
+    if(n<2000||long/n>ch/n+.05)bad.push('the right choice is the only longest '+Math.round(100*long/n)+'%, chance '+Math.round(100*ch/n)+'% (n='+n+')');
+    return{bad:bad.slice(0,20),note:'only longest '+Math.round(100*long/n)+'%, chance '+Math.round(100*ch/n)+'% of '+n}},'const giveLong='+giveLong);
   return{problems:r.bad,note:r.note};
 });
 
