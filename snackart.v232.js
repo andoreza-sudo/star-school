@@ -1201,12 +1201,13 @@ function snPlayNew(st, o) {
   return st;
 }
 // is this customer's order hidden now (remember it, or tap the customer to look again)?
-const snPlayHid = (st, c) => !!(st.np && c.hideAt && c.state == 'wait' && st.clock - c.came > c.hideAt && !(c.pk > st.clock));
+const snPlayHid = (st, c) => !!(st.np && c.hideAt && c.state == 'wait' && !c.hold && st.clock - c.came - (c.hq || 0) > c.hideAt && !(c.pk > st.clock));
 // each step (snStep): hearts empty while nobody is paying; an empty heart sends the customer away sad; orders hide
 function snPlayStep(st, dt) {
   if (st.pay) return;
   for (const c of st.at) {
     if (c.state != 'wait') continue;
+    if (c.hold) { c.hq = (c.hq || 0) + dt; continue; } // the order is still being said (snHoldEnd, 65-game-snack.js)
     c.pat = Math.max(0, c.pat - dt);
     const h = snPlayHid(st, c);
     if (h !== !!c.hid) { c.hid = h; st.ev.push(['hide', c]); }
@@ -1233,10 +1234,13 @@ function snPlayMiss(st, k, c, x = {}) {
     st.ev.push(['closed']);
   }
 }
-// a wrong plate: a smile, and the customer's heart drops (never below 3 s for it alone); the order shows again for a moment
+// a wrong plate: a smile, and the customer's heart drops; the order shows again for a moment. Play-test round 2 ("Almost!" then
+// "I waited too long" half a second later): after a wrong plate at least SN_RETRY s are left (never more than the whole heart):
+// the 2.6 s the try-again note shows, then time to put a thing on the plate and serve again
+const SN_RETRY = 5;
 function snPlayWrong(st, c, d) {
   snPlayMiss(st, 'wrong', c, { plate: st.plate.slice(), missing: d.missing.slice(), extra: d.extra.slice() });
-  c.pat = Math.max(Math.min(c.pat, 3), c.pat - c.patMax * .25);
+  c.pat = Math.max(Math.min(c.patMax, SN_RETRY), c.pat - c.patMax * .25);
   c.pk = st.clock + 2.5;
 }
 // a right plate: fast service when the heart is at least half full

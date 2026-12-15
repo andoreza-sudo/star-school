@@ -30866,6 +30866,53 @@ run('PT1-SNACK: play-test round 1, Snack Stand: more patience for Pre-K to 1st (
   return{problems:p,note:'K first place patience '+k+' s, 5th grade no help '+f+' s'};
 });
 
+// ---- play-test round 2 (B6): Snack Stand. Testers: customers left 1-6 s after their order was said (the heart drained while it was
+// said), "Almost!" was followed half a second later by "Oh no! I waited too long.", and a food tapped between customers landed on the
+// next customer's plate.
+run('PT2-SNACK: play-test round 2, Snack Stand: the heart starts after the order is said, time after a wrong plate, no food between customers',()=>{
+  const p=[],sn=fs.readFileSync(path.join(SRC,'js/65-game-snack.js'),'utf8');
+  if(!/say\(SN_HI\[c\.i % SN_HI\.length\] \+ ' ' \+ snSayC\(c\)\);\n\s*c\.hold = 1;/.test(sn))p.push('snTick should hold the heart (c.hold) when it says the order');
+  if(!/snHoldEnd\(st, typeof speakBusy == 'function' && speakBusy\(\)\);\n\s*snStep\(st, dt\);/.test(sn))p.push('snTick should end the hold (snHoldEnd) when the voice is quiet, before each step');
+  if(!/if \(id != 'pancake' && snIdle\(SN\.st\)\) return;\n\s*const ok = snAdd\(SN\.st, id\);/.test(sn))p.push('snAddFood should ignore a tap between customers quietly (snIdle)');
+  const T=function(){
+    const bad=[];
+    const day=(g,as,L=0,seed=3)=>{S.grade=g;const st=snNew({seed,place:SN_PLACES[L].id,mode:'calm',as,grade:g});while(!st.at.length)snStep(st,.1);return st};
+    // the order takes 4 s to say: the heart stays full while it is said, then the whole heart is left
+    for(const [g,as] of [[0,3],[3,1],[5,0]]){
+      const st=day(g,as),c=st.at[0];c.hold=1;const full=c.pat;
+      for(let t=0;t<40;t++){snHoldEnd(st,true);snStep(st,.1)}
+      if(c.pat!==full)bad.push('grade '+g+': the heart drained while the order was said ('+full+' -> '+c.pat+')');
+      snHoldEnd(st,false);let w=0;while(c.state=='wait'&&w<200){snStep(st,.1);w+=.1}
+      if(Math.abs(w-full)>.25)bad.push('grade '+g+': after the order was said the customer waited '+w.toFixed(1)+' s, the heart is '+full+' s');
+      // a voice engine that never ends: the hold ends after SN_HOLD s
+      const s2=day(g,as,0,5),c2=s2.at[0];c2.hold=1;for(let t=0;t<SN_HOLD*10+5;t++){snHoldEnd(s2,true);snStep(s2,.1)}
+      if(c2.hold)bad.push('grade '+g+': the hold should end after SN_HOLD s even while the voice seems busy');
+    }
+    // an order that hides counts from the end of the order, not from the arrival
+    {const st=day(5,0,6,9),c=st.at[0];if(c.hideAt>0){c.hold=1;for(let t=0;t<Math.ceil(c.hideAt*10)+10;t++){snHoldEnd(st,true);snStep(st,.1)}
+      if(snPlayHid(st,c))bad.push('an order hid while it was still being said');}}
+    // a wrong plate with half a second of heart left: never "I waited too long" while the try-again note shows (2.6 s)
+    for(const [g,as] of [[0,3],[3,1],[5,0]]){
+      const st=day(g,as),c=st.at[0];c.pat=.5;
+      const other=Object.keys(SN_ING).find(k=>!c.order.includes(k)&&k!='icecube'&&k!='pancake');st.plate=[other];
+      const r=snServe(st);if(r.ok!==false){bad.push('the wrong plate test plate fit');continue}
+      if(st.done)continue;
+      let sad=-1;for(let t=0;t<60&&sad<0;t++){snStep(st,.1);if(st.ev.some(e=>e[0]=='sad'))sad=t/10;st.ev.length=0}
+      if(sad>=0&&sad<4)bad.push('grade '+g+': "Almost!" then "I waited too long" '+sad.toFixed(1)+' s later');
+    }
+    // a food tapped while nobody waits (the last customer walking off) does not go on the plate
+    {const st=day(0,3),c=st.at[0];st.plate=c.order.slice();const r=snServe(st);
+      if(!r.ok)bad.push('the right plate test did not fit');
+      else{if(!snIdle(st))bad.push('snIdle: nobody waits while the last customer walks off');
+        while(!st.at.some(x=>x.state=='wait')&&!st.done){if(!snIdle(st))bad.push('snIdle false between customers');snStep(st,.1)}
+        if(!st.done&&snIdle(st))bad.push('snIdle: the next customer waits');
+        if(!st.done&&st.plate.length)bad.push('the next customer found food on the plate')}}
+    return bad;
+  };
+  p.push(...(()=>eval(js+';('+T.toString()+')()'))());
+  return{problems:p};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){
