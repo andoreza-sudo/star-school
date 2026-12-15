@@ -23058,12 +23058,16 @@ run('teach: lessons, beats, test-out, Check me, measure TEACH-1',()=>{
     // one right and one wrong: no test-out; a missed Show item ends with the win item, and the lesson still ends
     {const st=LS.make('add4',{seed:9,day:100});LS.answer(st,LS.cur(st).q.ans);LS.next(st);LS.answer(st,'0');LS.next(st);
       if(st.to||LSB[st.b]==='show')bad.push('test-out with one miss');
-      LS.beat(st,LSB.indexOf('show'));LS.answer(st,'0');LS.next(st);LS.answer(st,LS.cur(st).q.ans);LS.next(st);
+      // owner decision 2026-12-15: play-test round 1: a missed Show item gets one retry (LS.rtItem); missed again, the lesson ends on the win item
+      LS.beat(st,LSB.indexOf('show'));LS.answer(st,'0');LS.next(st);if(!LS.cur(st).rt)bad.push('a missed Show item gets no retry');LS.answer(st,'0');LS.next(st);LS.answer(st,LS.cur(st).q.ans);LS.next(st);
       if(LSB[st.b]!=='win'||st.done)bad.push('a missed Show item does not end on the win item');
       const w=LS.cur(st);for(let k=0;k<5&&!st.done;k++){const res=LS.answer(st,'0');if(res.act!=='retry')LS.next(st)}
       if(!st.done)bad.push('the win item never ends');
       S.know={};S.lm=[];const f=LS.finish(st);if(f.pass||S.know.add4.s!==1)bad.push('a missed Show is learned');
       if(JSON.stringify(S.lm[0])!==JSON.stringify(['add4',100,1,2,1,2,0]))bad.push('measure: '+JSON.stringify(S.lm))}
+    // owner decision 2026-12-15: play-test round 1: one slip in Show, its retry right: the lesson passes (the measure keeps the first tries)
+    {S.know={};S.lm=[];const st=LS.make('add4',{seed:9,day:100,learn:1});LS.beat(st,LSB.indexOf('show'));LS.answer(st,'0');LS.next(st);LS.answer(st,LS.cur(st).q.ans);LS.next(st);LS.answer(st,LS.cur(st).q.ans);LS.next(st);
+      const f=LS.finish(st);if(!st.done||!f.pass||JSON.stringify(S.lm[0].slice(4,6))!=='[1,2]')bad.push('a slip in Show with its retry right: done '+st.done+', pass '+f.pass+', measure '+JSON.stringify(S.lm[0]))}
     // 5. the stop record, as finish() writes a round (50-round.js): stars on the map, skill tries, stars and coins, the day's rounds,
     //    game time; a lesson left part way is kept in S.les and resumes at its beat; Remember moves the memory box
     {loadSave(null);S.grade=0;const i=NODES.math.findIndex(n=>nid(n)==='tenf2');for(let j=0;j<i;j++)setSt('math',j,2);
@@ -24761,7 +24765,8 @@ run('lesson stops: the skip, the proof, no pay for a failed Show LS-STOP',()=>{
     S.grade=0;
     // 5. a failed Show pays no pass (a good try at most), a guessed pass pays nothing, a proven pass pays; repeating pays less
     const day=STRK.idx(today()),fin=(id,o,post,f)=>{const st=LS.make(id,Object.assign({seed:7,day},o));if(f)f(st);LS.beat(st,LSB.indexOf('show'));
-      for(const ok of post){const q=LS.cur(st).q;LS.answer(st,ok?q.ans:String(+q.ans+1));LS.next(st)}while(!st.done){const it=LS.cur(st);LS.answer(st,lsRight(it.q));LS.next(st)}return LS.record(st)};
+      // owner decision 2026-12-15: play-test round 1: a missed Show item's retry (it.rt) is missed too, so a failed Show stays failed
+      for(const ok of post){const q=LS.cur(st).q;LS.answer(st,ok?q.ans:String(+q.ans+1));LS.next(st);const r=LS.cur(st);if(!ok&&r&&r.rt){LS.answer(st,String(+r.q.ans+1));LS.next(st)}}while(!st.done){const it=LS.cur(st);LS.answer(st,lsRight(it.q));LS.next(st)}return LS.record(st)};
     const a=fin('add4',{proof:true},[true,false],st=>{st.caught=true});if(a.pass||a.PT.pay.kind!=='try'||a.PT.sec!==60)bad.push('a failed Show after a good try: '+JSON.stringify(a.PT));
     const b=fin('add4',{proof:true},[false,false],st=>{st.caught=true});if(b.PT.sec!==0)bad.push('a second failed Show the same day pays');
     const c=fin('add1',{proof:true},[true,false],st=>{st.caught=true;st.rush=3});if(c.PT.sec!==0)bad.push('a rushed failed Show pays');
@@ -24817,7 +24822,9 @@ run('lesson stops: every pet turn, the extra turns, resume, a part that does not
     {let diff=0;for(let s=1;s<=20;s++){S.know={};delete S.les;const st=LS.make('tenf2',{seed:s,day:100,proof:true});st.caught=true;LS.beat(st,LSB.indexOf('show'));
       const seen=st.items.map(x=>x.q.label),q=LS.cur(st).q;LS.answer(st,q.ans=='0'?'1':String(+q.ans+1));LS.keep(st);
       const les=JSON.parse(JSON.stringify(S.les));if(JSON.stringify(les.post)!=='[false]'||les.b!==LSB.indexOf('show')||!les.c){bad.push('Show answer not kept: '+JSON.stringify(les));break}
-      const o=LS.resume(les,100),st2=LS.make('tenf2',o);if(LSB[st2.b]!=='show'||st2.items.length!==1||JSON.stringify(st2.post)!=='[false]'||st2.seed===st.seed||!st2.caught){bad.push('Show resumed: '+[LSB[st2.b],st2.items.length,st2.post,st2.seed===st.seed]);break}
+      // owner decision 2026-12-15: play-test round 1: the miss's retry (LS.rtItem) comes back first, then the other item; it is missed here
+      const o=LS.resume(les,100),st2=LS.make('tenf2',o);if(LSB[st2.b]!=='show'||st2.items.length!==2||!st2.items[0].rt||JSON.stringify(st2.post)!=='[false]'||st2.seed===st.seed||!st2.caught){bad.push('Show resumed: '+[LSB[st2.b],st2.items.length,st2.post,st2.seed===st.seed]);break}
+      LS.answer(st2,String(+LS.cur(st2).q.ans+1));LS.next(st2);
       if(!seen.includes(LS.cur(st2).q.label))diff++;
       LS.answer(st2,LS.cur(st2).q.ans);LS.keep(st2);const st3=LS.make('tenf2',LS.resume(JSON.parse(JSON.stringify(S.les)),100));
       if(LSB[st3.b]!=='win'||JSON.stringify(st3.post)!=='[false,true]')bad.push('Show answered and left: resumed at '+LSB[st3.b]+' '+st3.post)}
@@ -29132,7 +29139,7 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
     S.grade=-1;let scr=0,nn=0;
     for(const id of pk)for(let seed=1;seed<=12;seed++)for(const miss of [0,1]){const {st,out}=sim(id,seed,miss),bs=out.map(x=>x.B).join();scr=Math.max(scr,out.length);nn++;
       if(!st.done)bad.push('Pre-K '+id+' seed '+seed+': did not end');
-      if(bs!=='name,tog,tog,show,show')bad.push('Pre-K '+id+' seed '+seed+(miss?' (misses)':'')+': '+bs);
+      if(bs!==(miss?'name,tog,tog,show,show,show':'name,tog,tog,show,show'))bad.push('Pre-K '+id+' seed '+seed+(miss?' (misses)':'')+': '+bs); // owner decision 2026-12-15: play-test round 1: a miss in Your turn gets one retry
       for(const {B,it} of out){const q=it.q;if(it.m=='judge'||it.m=='open')bad.push('Pre-K '+id+': a '+it.m+' item');if(!q)continue;
         if(DRAG.test(q.kind))bad.push('Pre-K '+id+' '+B+': kind '+q.kind);
         if(q.kind=='choice'&&q.choices.length>3)bad.push('Pre-K '+id+' '+B+': '+q.choices.length+' choices');

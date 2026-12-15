@@ -15,7 +15,7 @@
    The state machine (LS.make, LS.cur, LS.answer, LS.next, LS.finish, LS.record) has no DOM: tools/test.js runs it in Node with
    simulated children. The screen (LS.start, LS.show, LS.submit, LS.end) renders the items with KIND like placement does (PL) and
    never touches the round (G, check, next, finish). Nothing in a lesson needs reading: every line is spoken by say() (tablet voice
-   or a recording) for Pre-K to 1st, captions are short, and the answer controls wake when the line has been said (cap 6 s).
+   or a recording) for Pre-K to 1st, captions are short, and the answer controls take taps at once; a tap stops the line (PLAY-1).
    Saved: S.know, S.lm, S.lr, S.les (52b-know.js); the stop record the same way finish() writes it (LS.record).
    LS-STOP (owner, 2026-11-18): a lesson is a stop on the map (42b-lstop.js) and opens on a start card (LS.open) with two ways in:
      "Let's learn" (o.learn): no show-me items, straight into the teaching beats;
@@ -32,6 +32,7 @@ const LS = {
   TOG: 3,        // Together items
   PET_OK: .25,   // how often the pet is right in Check me
   WAKE: 6000,    // the answer controls wake at the latest this long after a spoken line starts
+  SAY: 15000,    // PLAY-1 (owner decision 2026-12-15): a result line (the pet's why, the answer) is waited for this long at most before going on (was WAKE: it cut the why)
   RUSH: 800,     // LS-STOP: an answer this soon after the controls woke is a rushed one (two or more: not a good try)
   /* fix179 (owner, 2026-11-18: practice is still required): the stars a passed lesson gives its practice stop (S.maps, LS.record). 0: a
      passed lesson OPENS its practice stop (lsGate reads the lesson's own record, S.know[nid].s >= 2) but does not pass it; the child
@@ -50,15 +51,15 @@ const LS = {
       let st = null;
       for (let k = 0; k < 12; k++) {
         st = LS.make(id, Object.assign({}, o, {avoid: null, seed: ((Math.random() * 4294967295) >>> 0) + 1}));
-        const it = LS.cur(st);
-        if (!it || !it.q || !o.avoid.includes(it.q.label)) break;
+        if (!st.items.some(x => x.q && o.avoid.includes(x.q.label))) break; // PLAY-1: every item of the beat (Show's retry comes first)
       }
       return st;
     }
     const L = LESSONS[id], seed = (o.seed >>> 0) || ((Math.random() * 4294967296) >>> 0);
     const st = {id, L, seed, r: mulberry32(seed + (o.at | 0)), b: -1, items: [], i: 0, pre: (o.pre || []).slice(), post: (o.post || []).slice(0, 2), to: false, ctx: {}, chk: [],
       rem: (o.rem || []).filter(x => LESSONS[x] && x !== id), day: o.day || 0, S: o.S || S, last: -1, drop: false, done: false,
-      repair: BUGS[o.repair] ? o.repair : null, proof: !!o.proof, slide: !!o.know, caught: !!o.caught, chkN: Math.min(2, o.chkN | 0), rush: 0, pk: lsPkG(o.S || S), slip: !!o.slip};
+      repair: BUGS[o.repair] ? o.repair : null, proof: !!o.proof, slide: !!o.know, caught: !!o.caught, chkN: Math.min(2, o.chkN | 0), rush: 0, pk: lsPkG(o.S || S), slip: !!o.slip,
+      sr: !!o.sr, rt: o.rt == null ? null : !!o.rt};
     if (o.at && st.pre.length == 2 && st.pre.every(Boolean) && o.at <= LSB.indexOf('show')) st.to = true;
     // fix179: a test-out already missed after "I already know this!" (the child left during the slide line) goes on into the teaching beats
     const at = !o.at && st.slide && st.pre.some(x => !x) ? 1 : o.at | 0;
@@ -72,7 +73,7 @@ const LS = {
   resume(les, day) {
     const B = LSB[les.b | 0], fresh = ['pre', 'chk', 'show', 'win'].includes(B);
     return {seed: fresh ? 0 : les.s, at: les.b | 0, pre: les.pre, post: les.post, chkN: les.m, day, rem: [], repair: les.r, proof: true, know: !!les.k, caught: !!les.c, slip: !!les.x,
-      avoid: fresh && Array.isArray(les.q) ? les.q : null};
+      sr: !!les.sr, rt: les.rt, avoid: fresh && Array.isArray(les.q) ? les.q : null};
   },
   // fix179: the lesson's place in the save (S.les): the beat, its seed, the one-try answers given, how it started, the pet's mistake found
   keep(st) {
@@ -84,6 +85,8 @@ const LS = {
     if (st.slide) o.k = 1; // LS-STOP: how the lesson was started, and the pet's mistake found
     if (st.caught) o.c = 1;
     if (st.slip) o.x = 1; // play-test 1: a wrong answer in the lesson (no perfect round)
+    if (st.sr) o.sr = 1; // PLAY-1: Show's one retry is used, and its answer
+    if (st.rt != null) o.rt = st.rt ? 1 : 0;
     const B = LSB[st.b]; // PLAY-01: the one-try items on show now, so a resumed beat never asks them again (LS.make avoid)
     if (B == 'pre' || B == 'show') o.q = st.items.map(x => x.q && x.q.label).filter(Boolean).slice(0, 2);
     st.S.les = o;
@@ -125,6 +128,7 @@ const LS = {
       const q = L.showQ ? L.showQ(r) : L.q(L.test, r), w = L.w && !st.to ? lsW(L.w.beats.show, k, q.sl) : []; // play-test 1: L.showQ, a Show item that fits its line
       return {m: 'ask', one: 1, q, lines: k ? (L.w && L.w.beats.show.length > 1 ? w : []) : [st.to ? T.testOut : w[0] || T.showMe]};
     });
+    if (B == 'show' && st.sr && st.rt == null && st.post.includes(false)) it.unshift(LS.rtItem(st)); // PLAY-1: a retry left part way
     else if (B == 'win') it = [{m: 'ask', help: 3, win: 1, q: LS.pkq(st, L.q(0, r)), lines: [T.more]}];
     st.items = it;
     return it.length ? st : LS.after(st);
@@ -270,7 +274,12 @@ const LS = {
     const lk = it.q.look ? [it.q.look] : [];
     if (it.one) {
       it.tries = 1;
+      // PLAY-1 (owner decision 2026-12-15: play-test round 1): the first miss in Show (Pre-K: Your turn) is not the lesson's end: the answer
+      // with its picture, then one fresh item (it.rt; once a lesson, st.sr), whose answer (st.rt) stands for the miss in the pass (LS.passed).
+      // st.post stays the first tries: the measure. T.again: a line waiting for the owner (WORDING-voice.md); until then the "show me" line
+      if (it.rt) { st.rt = ok; return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [T.tryMore]).concat(lk)}; }
       (B == 'pre' ? st.pre : st.post).push(ok);
+      if (B == 'show' && !ok && !st.sr) { st.sr = 1; st.items.splice(st.i + 1, 0, LS.rtItem(st)); }
       // LS-STOP: "I already know this!" and a miss: no more show-me items, straight into the lesson (no reveal, no penalty)
       if (B == 'pre' && !ok && st.slide) { st.items.length = st.i + 1; return {ok, act: 'next', slide: true, lines: [lsTone2().slide]}; }
       return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [T.tryMore]).concat(lk)};
@@ -282,6 +291,9 @@ const LS = {
     if (it.tries <= it.help) return {ok, act: 'retry', lines: T === LS_TONE.little || it.mdl || /<svg/.test(it.q.html + (it.q.hint && it.q.hint.html || '')) ? [T.help] : []};
     return {ok, act: 'reveal', lines: (it.win ? [T.win] : [T.tryMore]).concat(lk)};
   },
+  // PLAY-1: Show's retry item, and the pass: both Show items right on the first try, or one of them missed and its retry right
+  rtItem: st => ({m: 'ask', one: 1, rt: 1, q: st.L.showQ ? st.L.showQ(st.r) : st.L.q(st.L.test, st.r), lines: [lsTone().again || lsTone().showMe]}),
+  passed: st => st.post.length == 2 && (st.post.every(Boolean) || st.rt === true && st.post.filter(Boolean).length == 1),
   // on to the next item (Together grows one item at a time), the next beat, or the end
   next(st) {
     if (st.done) return st;
@@ -306,7 +318,7 @@ const LS = {
       const it = st.L.chk ? st.L.chk(st) : [LS.petItem(st)];
       if (it.length && it[0].m == 'judge' && !it[0].petOk) { it[0].lines = [lsTone2().findIt].concat(it[0].lines || []); st.items = it; st.i = 0; return st; }
     }
-    if (B == 'show' && (st.pk < 0 || st.post.length == 2 && st.post.every(Boolean)) || B == 'win') { // PREK-LESSON: Pre-K ends after Your turn
+    if (B == 'show' && (st.pk < 0 || LS.passed(st)) || B == 'win') { // PREK-LESSON: Pre-K ends after Your turn
       st.done = true;
       return st;
     }
@@ -314,7 +326,7 @@ const LS = {
   },
   // the learner record and the measure (52b-know.js); returns {pass, sc}
   finish(st) {
-    const S0 = st.S, k = lsKnow(st.id, S0), pass = st.post.length == 2 && st.post.every(Boolean);
+    const S0 = st.S, k = lsKnow(st.id, S0), pass = LS.passed(st);
     // TEACH-2: a lesson again on a stop already learned (a review, or a repair) is remembering it: Show moves its memory box
     if (k.s >= 2 && st.post.length) knowRemember(st.id, pass, st.day, S0);
     k.n++;
@@ -377,6 +389,7 @@ const LS = {
     // fix2 v194: LS.job1 (the job the start card just said) counts only when this start comes from that card; a start from anywhere
     // else (the card was left by Home, then a lesson started another way) must not drop the first line's sentence
     if (!$('#lsopen')) LS.job1 = '';
+    if (typeof hintsWarm == 'function') hintsWarm(); // PLAY-1: the voice fixes and the hints said (39z-vox.js) are in part hints
     if (/^(es|disc)$/.test(LESSONS[id].p)) warmVoices(); // SYNC-1: a math or reading lesson no longer wakes the Spanish voice (a phone then held its next English line)
     LS.show();
   },
@@ -460,10 +473,11 @@ const LS = {
   },
   voice: () => !!S.voice || gradeCfg().auto != 'tap',
   // say lines (and show cap, or the lines, in the pet's bubble); then() once they have been said
-  talk(lines, then, cap0) {
+  talk(lines, then, cap0, mx) {
     let t = lines.filter(Boolean).join(' ');
     const b = $('#lsbub'), me = LS.st, L0 = me && me.L, c0 = lsPlain(cap0 || t), c = L0 && L0.cap ? L0.cap(c0) : c0;
     if (L0 && L0.spk) t = L0.spk(t); // MGL: a lesson's own caption wording (L.cap) and its symbols said as words (L.spk: "= sign", "equals sign")
+    if (typeof vxDup == 'function') t = vxDup(t); // PLAY-1: a sentence the line already said is not said again (39z-vox.js, part hints)
     // fix v194: the start card has just said the job (LS.job1): the first line after it does not say that sentence again (the bubble keeps it)
     if (LS.job1 && t.startsWith(LS.job1)) t = t.slice(LS.job1.length).trim();
     LS.job1 = '';
@@ -474,7 +488,7 @@ const LS = {
     else if (t && LS.voice()) say(t);
     if (!then) return;
     // the controls wake once the line has been said (TEACH-PLAN-2 system H): poll the speech, at most WAKE ms (no voice: a short pause)
-    const t0 = Date.now(), cap = t && LS.voice() && canSpeak() ? LS.WAKE : 600;
+    const t0 = Date.now(), cap = t && LS.voice() && canSpeak() ? mx || LS.WAKE : 600;
     let done = 0;
     const go = now => {
       if (LS.st !== me || done) return;
@@ -509,7 +523,9 @@ const LS = {
     LS.seq++; // screens shown (tests wait for the next one)
     if (st.pk != null && it.q && it.m != 'judge' && typeof pkItemQ == 'function') pkItemQ(it.q, st.pk); // PREK-LESSON: a numeral to tap, at most 3 for Pre-K
     const q = it.q, B = LSB[st.b], T = lsTone(), sp = st.L.p || 'math', pk = st.pk != null;
-    LS.u = {lock: true, typed: '', built: [], tries: 0};
+    // PLAY-1 (owner decision 2026-12-15: play-test round 1): the controls take taps at once (they looked ready and dropped digits); a tap
+    // on them stops the pet's line. u.w: the rushed clock starts when the screen shows, or when the line ends (wake)
+    LS.u = {lock: false, typed: '', built: [], tries: 0, w: Date.now()};
     const at = LS.pips(st).findIndex(x => x[0] == B), pips = LS.track(st, B, at);
     const prompt = LS.prompt(it);
     let input = '';
@@ -527,15 +543,15 @@ const LS = {
      <div class="ls-pet${it.m == 'judge' ? ' ls-turn' : ''}"><div class="ls-art" id="lsart" aria-hidden="true"></div><div class="ls-bub" id="lsbub" role="status"><span></span></div>
       ${UI.ibtn('speak', 'Hear it again', {size: pk ? 'lg' : 'sm', id: 'lshear', cls: pk ? 'ls-hear pkhear' : 'ls-hear'})}</div>
      <div class="prompt" id="prompt">${prompt}</div><div class="qhint"><div id="hint" class="hint"></div></div></div>
-    <div class="inp ls-wait" id="lsinp">${input}</div></div>`);
+    <div class="inp" id="lsinp">${input}</div></div>`);
     LS.mood(it.m == 'judge' ? 'idle' : 'happy');
     NAV.wire('quit', {leave: () => { LS.st = null; save(); }});
     const lines = LS.told(it);
     $('#lshear').onclick = () => LS.talk(it.m == 'say' ? it.lines : lines.length ? lines : [q.say]);
     UI.hear();
     // fixRev (v184): what must start only once the child can answer (the flash card's fade) carries data-wake, the class to add then
-    let wake = () => { const w = $('#lsinp'); if (w) w.classList.remove('ls-wait'); for (const e of $$('#lsplay [data-wake]')) e.classList.add(e.dataset.wake);
-      if (LS.u) { LS.u.lock = false; LS.u.w = Date.now(); } };
+    let woke = 0, wake = tap => { if (woke++) return; for (const e of $$('#lsplay [data-wake]')) e.classList.add(e.dataset.wake);
+      if (LS.u && !tap && !LS.u.lock) LS.u.w = Date.now(); };
     const said = () => { if (LS.st === st && LS.cur(st) === it && LS.u && !LS.u.lock) { LS.u.lock = true; LS.tick(); LS.go(LS.answer(st, 'ok')); } };
     if (it.m == 'say' && pk) { const w0 = wake; wake = () => { w0(); setTimeout(said, it.nx ? 2500 : 900); }; } // PREK-LESSON: on after the line
     else if (it.m == 'say') $('#lsnext').onclick = () => { if (!LS.u.lock) { LS.tick(); LS.go(LS.answer(st, 'ok')); } };
@@ -545,6 +561,7 @@ const LS = {
       if (q.kind == 'make' && q.s0) { LS.u.mm = q.s0.slice(); LS.u.mm0 = q.s0.slice(); KIND.make.draw(q, LS.u); }
     }
     if (pk && typeof pkWire == 'function') pkWire($('#lsplay'), st.pk, it.m == 'ask' || it.m == 'open' ? () => { if (LS.st === st && LS.cur(st) === it && LS.u && !LS.u.lock) LS.talk(lines.length ? lines : [q.say]); } : null);
+    $('#lsinp').addEventListener('pointerdown', () => { if (!woke && LS.st === st) { hush(); wake(1); } }, true);
     fit();
     LS.talk(lines, wake, it.m == 'say' ? it.lines[it.lines.length - 1] : (it.lines || []).filter(Boolean).join(' ') || q.say);
     if (it.snd && LS.voice() && typeof letterSound == 'function') letterSound(it.snd, null, 1); // LETTER-SOUNDS: after the lines (the controls wake after it)
@@ -631,13 +648,13 @@ const LS = {
       LS.next(me);
       LS.show();
     };
-    LS.talk((res.lines || []).concat(extra ? [extra] : []), () => setTimeout(on, res.ok ? 500 : 1400));
+    LS.talk((res.lines || []).concat(extra ? [extra] : []), () => setTimeout(on, res.ok ? 500 : 1400), null, LS.SAY);
   },
   end() {
-    const st = LS.st, rec = LS.record(st), T = lsTone(), L = st.L, p = L.p || 'math'; // TEACH-4: a reading lesson goes back to the reading map
+    const st = LS.st, rec = LS.record(st), T = lsTone(), T2n = lsTone2(), L = st.L, p = L.p || 'math'; // TEACH-4: a reading lesson goes back to the reading map
     LS.st = null;
     LS.t0 = 0;
-    const line = rec.pass ? (st.to ? 'You already knew it!' : 'You learned it!') : 'Great learning today!', T2 = lsTone2(), PT = rec.PT;
+    const line = rec.pass ? (st.to ? 'You already knew it!' : 'You learned it!') : T2n.notYet || 'Great learning today!', T2 = T2n, PT = rec.PT; // PLAY-1: notYet, a line for a lesson not passed, waits for the owner (WORDING-voice.md)
     // LS-STOP: the game time: each paid line as "+5:00 game time", or why there is none; a ticket that lands in the bank chip
     const why = LS.why(st.id, PT.pay);
     const gt = PT.lines.map(([v, l]) => `<li class="ls-gt">${ico('ticket', 18)}<span><b>+${fmtT(v)} game time</b> ${esc(l)}</span></li>`).join('')

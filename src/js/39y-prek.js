@@ -12,7 +12,9 @@
             are hidden); a Next is replaced by going on after the line (52-lesson.js). A big Hear it again button. After PKX.NUDGE ms
             with no tap the question is said once more (pkIdle; only where it would be said on its own). Undo says its name on touch.
    Styles: src/css/39x-prek.css (.pkm Pre-K, .kkm K, on the round's .play and the lesson's #lsplay). */
-const PKX = {N: [5, 6], IDLE: 2500, NUDGE: 8000, BAD: /^(sort|mark|line|order|multi|spell|match|num)$/, t: 0, n: 0, el: null, go: null};
+// PLAY-1 (owner decision 2026-12-15: play-test round 1): IDLE 2500 -> 5000 (a 4-year-old counts slowly and looks up); the nudge waits for
+// QUIET ms with nothing said too (it came 0.5 s after a long line ended)
+const PKX = {N: [5, 6], IDLE: 5000, NUDGE: 8000, QUIET: 4000, BAD: /^(sort|mark|line|order|multi|spell|match|num)$/, t: 0, n: 0, el: null, go: null};
 // the child's chosen grade when it is Pre-K (-1) or K (0), else null
 const pkGr = () => (typeof S != 'undefined' && S && (S.grade === -1 || S.grade === 0) ? S.grade : null);
 // a question the child can answer with one tap (or taps on a model that is judged on its own)
@@ -117,16 +119,19 @@ function pkIdle(el, again) {
   clearTimeout(PKX.n);
   PKX.el = again ? el : null;
   PKX.go = again;
-  if (again) PKX.n = setTimeout(pkNudge, PKX.NUDGE);
+  PKX.s = PKX.q = Date.now();
+  if (again) PKX.n = setTimeout(pkNudge, 500);
 }
+// polled every 500 ms: PKX.s the screen or last tap, PKX.q the last time something was being said
 function pkNudge() {
-  const el = PKX.el;
+  const el = PKX.el, now = Date.now();
   if (!el || !el.isConnected) return (PKX.el = null);
-  try { if (speakBusy() || typeof NAV != 'undefined' && NAV.held) { PKX.n = setTimeout(pkNudge, 1500); return; } } catch (e) {}
+  try { if (speakBusy() || typeof NAV != 'undefined' && NAV.held) PKX.q = now; } catch (e) {}
+  if (now - PKX.s < PKX.NUDGE || now - PKX.q < PKX.QUIET) { PKX.n = setTimeout(pkNudge, 500); return; }
   PKX.el = null;
   PKX.go();
 }
-if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', () => { if (PKX.el && PKX.el.isConnected) { clearTimeout(PKX.n); PKX.n = setTimeout(pkNudge, PKX.NUDGE); } }, true);
+if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', () => { if (PKX.el && PKX.el.isConnected) PKX.s = Date.now(); }, true);
 // ---- the hooks (once; this part can be read again in tests) ----
 if (typeof gradeCfg == 'function' && !gradeCfg.pk) {
   const g0 = gradeCfg;

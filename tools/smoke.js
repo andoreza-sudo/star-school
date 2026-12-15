@@ -378,6 +378,33 @@ async function mmTap(page, i, d) {
   await page.click(`.mmv [data-c="${c}"]`);
 }
 async function nextGo(page) { if (await page.$('#lsnext')) await page.click('#lsnext'); }
+// SYNC-1's fake Android voice, run in the page before the app (PLAY-1 uses it too): 300 ms to start, then 13 letters a second;
+// sounds logged with their screen
+function syFake() { // a speech engine like Android's: 300 ms to start, then 13 letters a second; sounds logged with their screen
+    const L = window.__sy = { log: [], g: 0, asked: {} }, now = () => Math.round(performance.now());
+    const lg = (ev, text) => (L.cur && L.cur(), L.log.push({ t: now(), ev, text: String(text || ''), g: L.g, a: L.asked[text], ch: typeof cheerBusy == 'function' && cheerBusy() }));
+    const E = { q: [], cur: null, tm: 0 };
+    const next = () => { if (E.cur || !E.q.length) return; const u = E.cur = E.q.shift();
+      E.tm = setTimeout(() => { if (u.volume > 0) lg('start', u.text); u.onstart && u.onstart({});
+        E.tm = setTimeout(() => { if (u.volume > 0) lg('stop', u.text); E.cur = null; u.onend && u.onend({}); next(); }, u.volume > 0 ? Math.max(350, u.text.length * 77) : 30); }, 300); };
+    const vs = [{ name: 'Fake EN', lang: 'en-US', localService: true, default: true, voiceURI: 'en' }, { name: 'Fake ES', lang: 'es-MX', localService: true, voiceURI: 'es' }];
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak(u) { E.q.push(u); next(); },
+      cancel() { const c = E.cur; E.q = []; E.cur = null; clearTimeout(E.tm); if (c) { if (c.volume > 0) lg('stop', c.text); c.onend && c.onend({}); } },
+      pause() {}, resume() {}, getVoices: () => vs, get speaking() { return !!E.cur; }, get pending() { return !!E.q.length; },
+      addEventListener() {}, removeEventListener() {} } });
+    window.SpeechSynthesisUtterance = class { constructor(t) { this.text = String(t); this.rate = 1; this.pitch = 1; this.volume = 1; this.lang = ''; } };
+    const P = HTMLMediaElement.prototype, op = P.play;
+    P.play = function () { if (!this.__sy) { this.__sy = 1; const t = () => this.dataset.say || this.src.split('/').pop();
+      this.addEventListener('playing', () => lg('start', t())); this.addEventListener('pause', () => lg('stop', t())); this.addEventListener('ended', () => lg('stop', t())); }
+      return op.apply(this, arguments); };
+    L.ev = {}; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.interactionId) L.ev[e.interactionId] = Math.max(L.ev[e.interactionId] || 0, Math.round(e.duration)); }).observe({ type: 'event', durationThreshold: 16 }); } catch (e) {}
+    // after the app's code: a new screen (view() puts new content in #app) is the next generation; each line asked is tagged with the
+    // screen it was asked on (takeRecords: a line asked in view's own task is the new screen's)
+    addEventListener('DOMContentLoaded', () => { const s = say, nx = () => { L.g++; L.log.push({ t: now(), ev: 'view', g: L.g }); },
+        mo = L.mo = new MutationObserver(() => nx()), cur = () => { if (mo.takeRecords().length) nx(); };
+      mo.observe(document.getElementById('app'), { childList: true }); L.cur = cur;
+      say = function (t) { cur(); const k = String(t); if (t != null && !(k in L.asked && L.asked[k] < L.g)) L.asked[k] = L.g; return s.apply(this, arguments); }; });
+  }
 async function answer(page) {
   const q = await page.evaluate(() => ({ kind: G.q.kind, ans: String(G.q.ans), word: G.q.word, alt: G.q.alt, one: !!G.q.one,
     vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null }));
@@ -14321,7 +14348,9 @@ async function main() {
           if (off.w < 48 || off.h < 48 || !off.in || off.hit || !/^Learn Make Ten with /.test(off.label) || off.plan !== 'tenf2' || !off.css) bad.push(at + 'the offer: ' + JSON.stringify(off));
           await pg.evaluate(() => { LS.WAKE = 400; });
           // CHK-FAST: the controls as the lesson screen shows (LS.WAKE is 50 ms of real time at the 8x clock)
-          await armShow(pg, '#lsplay', () => !!document.querySelector('#lsinp.ls-wait'));
+          // owner decision 2026-12-15: play-test round 1 (PLAY-1): the controls are live as the lesson screen shows (no faded
+          // .ls-wait while the line is said; a tap stops the line), so the first snapshot now expects no .ls-wait (it expected one)
+          await armShow(pg, '#lsplay', () => !document.querySelector('#lsinp.ls-wait') && !!document.querySelector('#lsinp'));
           await pg.click('.ls-go');
           // LS-STOP: the offer is the lesson stop on the path, which opens the lesson's start card; "I already know this!" gives the
           // show-me items (the first one missed below, so the lesson slides into teaching at once: one show-me item, not two)
@@ -14329,7 +14358,7 @@ async function main() {
           await pg.click('#lsknow');
           await pg.waitForSelector('#lsplay', { timeout: 5000 });
           const [wait0] = await snaps(pg);
-          if (!wait0) bad.push(at + 'the controls are awake before the line is said');
+          if (!wait0) bad.push(at + 'the controls are not live as the lesson screen shows');
           // 2. Make Ten through every beat
           const path = [], beats = [];
           let missedTog = false, sawHelp = false, petTurn = '';
@@ -15234,6 +15263,9 @@ async function main() {
               // the flash card hides its word, and shows it again
               if (id == 'sight1' && /^tog:ask:choice/.test(b) && await pg.evaluate(() => !!document.querySelector('.ls5-flash'))) {
                 // fixRev (v184): the fade starts when the controls wake (data-wake), not when the card is drawn
+                // PLAY-1 (owner decision 2026-12-15: play-test round 1): the controls are live while the line is said, so "woke"
+                // (the line ended, or a tap) is no longer the end of .ls-wait; wait for the card's own wake mark (up to 15 s)
+                await pg.waitForFunction(() => { const c = document.querySelector('.ls5-flash'); return !c || c.classList.contains('go'); }, null, { timeout: 15000 }).catch(() => {});
                 const fw = await pg.evaluate(() => { const c = document.querySelector('.ls5-flash'); return { go: c.classList.contains('go'), wake: c.dataset.wake, waiting: !!document.querySelector('#lsinp.ls-wait') }; });
                 if (!fw.go || fw.wake !== 'go' || fw.waiting) bad.push(at + 'the flash card after the controls woke: ' + JSON.stringify(fw));
                 const gone = await pg.waitForFunction(() => +getComputedStyle(document.querySelector('.ls5-flash')).opacity < .05, null, { timeout: 15000 }).then(() => true).catch(() => false);
@@ -19113,32 +19145,7 @@ async function main() {
     // practice round answer in time (the Event Timing API: p90 under 300 ms; 72 ms on the 4-CPU box, max 272)
     if (seg('SYNC-1')) {
       const bad = [], at = 'SYNC-1 ', notes = [];
-      const fake = () => { // a speech engine like Android's: 300 ms to start, then 13 letters a second; sounds logged with their screen
-        const L = window.__sy = { log: [], g: 0, asked: {} }, now = () => Math.round(performance.now());
-        const lg = (ev, text) => (L.cur && L.cur(), L.log.push({ t: now(), ev, text: String(text || ''), g: L.g, a: L.asked[text], ch: typeof cheerBusy == 'function' && cheerBusy() }));
-        const E = { q: [], cur: null, tm: 0 };
-        const next = () => { if (E.cur || !E.q.length) return; const u = E.cur = E.q.shift();
-          E.tm = setTimeout(() => { if (u.volume > 0) lg('start', u.text); u.onstart && u.onstart({});
-            E.tm = setTimeout(() => { if (u.volume > 0) lg('stop', u.text); E.cur = null; u.onend && u.onend({}); next(); }, u.volume > 0 ? Math.max(350, u.text.length * 77) : 30); }, 300); };
-        const vs = [{ name: 'Fake EN', lang: 'en-US', localService: true, default: true, voiceURI: 'en' }, { name: 'Fake ES', lang: 'es-MX', localService: true, voiceURI: 'es' }];
-        Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak(u) { E.q.push(u); next(); },
-          cancel() { const c = E.cur; E.q = []; E.cur = null; clearTimeout(E.tm); if (c) { if (c.volume > 0) lg('stop', c.text); c.onend && c.onend({}); } },
-          pause() {}, resume() {}, getVoices: () => vs, get speaking() { return !!E.cur; }, get pending() { return !!E.q.length; },
-          addEventListener() {}, removeEventListener() {} } });
-        window.SpeechSynthesisUtterance = class { constructor(t) { this.text = String(t); this.rate = 1; this.pitch = 1; this.volume = 1; this.lang = ''; } };
-        const P = HTMLMediaElement.prototype, op = P.play;
-        P.play = function () { if (!this.__sy) { this.__sy = 1; const t = () => this.dataset.say || this.src.split('/').pop();
-          this.addEventListener('playing', () => lg('start', t())); this.addEventListener('pause', () => lg('stop', t())); this.addEventListener('ended', () => lg('stop', t())); }
-          return op.apply(this, arguments); };
-        L.ev = {}; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.interactionId) L.ev[e.interactionId] = Math.max(L.ev[e.interactionId] || 0, Math.round(e.duration)); }).observe({ type: 'event', durationThreshold: 16 }); } catch (e) {}
-        // after the app's code: a new screen (view() puts new content in #app) is the next generation; each line asked is tagged with the
-        // screen it was asked on (takeRecords: a line asked in view's own task is the new screen's)
-        addEventListener('DOMContentLoaded', () => { const s = say, nx = () => { L.g++; L.log.push({ t: now(), ev: 'view', g: L.g }); },
-            mo = L.mo = new MutationObserver(() => nx()), cur = () => { if (mo.takeRecords().length) nx(); };
-          mo.observe(document.getElementById('app'), { childList: true }); L.cur = cur;
-          say = function (t) { cur(); const k = String(t); if (t != null && !(k in L.asked && L.asked[k] < L.g)) L.asked[k] = L.g; return s.apply(this, arguments); }; });
-      };
-      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [fake, null] });
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
       const pg = ph.page, cdp = await ph.ctx.newCDPSession(pg);
       const sy = () => pg.evaluate(() => window.__sy.log.slice());
       const soundOf = g => pg.waitForFunction(g => window.__sy.log.some(e => e.ev == 'start' && e.a === g), g, { timeout: 15000 });
@@ -19201,6 +19208,126 @@ async function main() {
       else step('SYNC-1: 1st grade math on a phone at 4x CPU: Home\'s greeting and the map\'s line stop when the child moves on, no old line starts on the new screen, the map\'s line is said once; ' + notes.join('; '));
     }
     // end SYNC-1
+    // PLAY-1 (owner decision 2026-12-15: play-test round 1): the voice fixes on a phone (393x851, 2x, 4x CPU, the SYNC-1 fake Android voice,
+    // recorded cheers for real). 1. A 1st grader's Practice question is read at once (its line starts within 1.2 s of the screen, or of
+    // the cheer's end when a cheer still plays), never over a cheer (no two sounds at once), and a tap on the answer stops the reading.
+    // 2. A lesson's controls take a tap while the pet talks (the digit is typed) and the tap stops the line within 300 ms. 3. A wrong
+    // answer's hint text (in Practice and in a lesson) is said after the lines it comes with. 4. No "No voice here" after a quick tap.
+    if (seg('PLAY-1')) {
+      const bad = [], at = 'PLAY-1 ', notes = [];
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      const pg = ph.page, cdp = await ph.ctx.newCDPSession(pg);
+      const sy = () => pg.evaluate(() => window.__sy.log.slice());
+      // two sounds at once (60 ms of slack for a stop logged after the next start)
+      const overlaps = log => { const on = new Map(), o = []; for (const e of log) { if (e.ev == 'start') { for (const [t, s] of on) if (e.t - s.t > 0 && t !== e.text) { const st = log.find(x => x.ev == 'stop' && x.text == t && x.t >= e.t - 60 && x.t <= e.t + 60); if (!st) o.push('"' + t + '" and "' + e.text + '"'); } on.set(e.text, e); } if (e.ev == 'stop') on.delete(e.text); } return o; };
+      try {
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="1"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(() => { S.voice = true; save(); });
+        await pg.click('.game[data-p="math"]');
+        await lsLearnAt(pg, 'cur');
+        const i = await pg.evaluate(() => curNode('math'));
+        await pg.evaluate(i => document.querySelector(`.node[data-n="${i}"]`).scrollIntoView({ block: 'center' }), i);
+        await pg.click(`.node[data-n="${i}"]`);
+        await pg.waitForSelector('#prompt', { timeout: 20000 });
+        // 1. six questions: read at once, after the cheer, the reading stopped by the answer
+        const lat = [], wait = [];
+        for (let k = 0; k < 6; k++) {
+          await pg.waitForFunction(() => G && G.q && !G.lock && document.querySelector('#prompt'), null, { timeout: 20000 });
+          const q = await pg.evaluate(() => { window.__q = G.q; const v = window.__sy.log.filter(e => e.ev == 'view').pop(); return { say: G.q.say, t: v ? v.t : 0, g: window.__sy.g }; });
+          if (!q.say) { await answer(pg); continue; }
+          const sayN = await pg.evaluate(t => typeof spkN == 'function' ? spkN(t) : t, q.say);
+          const got = await pg.waitForFunction(t => window.__sy.log.find(e => e.ev == 'start' && e.text == t), sayN, { timeout: 8000 }).then(h => h.jsonValue()).catch(() => null);
+          if (!got) { bad.push(at + 'question ' + (k + 1) + ' "' + q.say + '" was not read within 8 s'); await answer(pg); continue; }
+          const log = await sy(), ch = log.filter(e => e.ev == 'stop' && e.ch && e.t >= q.t - 50 && e.t <= got.t).pop(), from = Math.max(q.t, ch ? ch.t : 0);
+          lat.push(got.t - q.t); wait.push(got.t - from);
+          if (got.t - from > 1200) bad.push(at + 'question ' + (k + 1) + ' read ' + (got.t - from) + ' ms after ' + (ch ? 'the cheer ended' : 'the screen'));
+          await pg.waitForTimeout(400);
+          const t0 = await pg.evaluate(() => performance.now());
+          await answer(pg);
+          const cut = await pg.waitForFunction(([t, t0]) => window.__sy.log.find(e => e.ev == 'stop' && e.text == t && e.t >= t0 - 5), [sayN, t0], { timeout: 3000 }).then(h => h.jsonValue()).catch(() => null);
+          if (!cut) bad.push(at + 'question ' + (k + 1) + ': the reading went on after the answer');
+          else if (cut.t - t0 > 400) bad.push(at + 'question ' + (k + 1) + ': the reading stopped ' + Math.round(cut.t - t0) + ' ms after the answer');
+          await pg.waitForFunction(() => document.querySelector('#fin, #chest') || (G && G.q !== window.__q), null, { timeout: 20000 });
+          if (await pg.$('#fin, #chest')) break;
+        }
+        await pg.waitForTimeout(2500);
+        for (const o of overlaps(await sy())) bad.push(at + 'two sounds at once: ' + o);
+        notes.push('read ' + lat.join('/') + ' ms after the screen (' + wait.join('/') + ' after the screen or cheer)');
+        if (lat.length < 3) bad.push(at + 'only ' + lat.length + ' questions were read');
+        // 3a. a Practice hint said: a question whose hint is text only, answered wrong
+        const hq = await pg.evaluate(() => { if (!G || G.dead || !document.querySelector('#prompt')) return 'no round';
+          for (const sk of Object.keys(SK)) for (let lv = 1; lv <= 3; lv++) { let q; try { q = genQ(sk, lv); } catch (e) { continue; }
+            if (q && q.kind == 'num' && q.hint && q.hint.k == 'text' && !q.hint.w && q.hint.s && /^\d+$/.test(q.ans)) { G.q = q; G.retry = false; renderQ(); return q.hint.s; } }
+          return 'none'; });
+        if (hq == 'none' || hq == 'no round') notes.push('Practice hint: ' + hq);
+        else {
+          await pg.waitForTimeout(1500);
+          const t0 = await pg.evaluate(() => { const t = performance.now(); check(String(+G.q.ans + 1)); return t; });
+          const want = await pg.evaluate(t => typeof spkN == 'function' ? spkN(t) : t, hq);
+          const h = await pg.waitForFunction(([t, t0]) => window.__sy.log.find(e => e.ev == 'start' && e.text == t && e.t > t0), [want, t0], { timeout: 8000 }).then(h => h.jsonValue()).catch(() => null);
+          if (!h) bad.push(at + 'the Practice hint "' + hq + '" was shown, not said'); else notes.push('Practice hint said ' + Math.round(h.t - t0) + ' ms after the miss');
+        }
+        // 4. Hear it, then an answer within 150 ms: no "No voice here" (the cancelled line is not a missing voice)
+        const nv = await pg.evaluate(() => { if (!G || G.dead || !document.querySelector('#prompt')) return false; G.q = genQ(G.q.sk, G.q.lv); G.retry = false; renderQ();
+          window.__nv = 0; const o = noVoice; noVoice = function () { window.__nv++; return o.apply(this, arguments); }; return true; });
+        if (!nv) notes.push('no question for the quick answer'); else {
+          await pg.waitForTimeout(1500);
+          await pg.evaluate(() => { document.querySelector('#spk').click(); setTimeout(() => check(String(G.q.ans)), 120); });
+          await pg.waitForTimeout(3500);
+          const tt = await pg.evaluate(() => window.__nv);
+          if (tt) bad.push(at + 'a quick answer after Hear it showed "No voice here"'); else notes.push('no "No voice here" after a quick answer');
+        }
+        await pg.evaluate(() => { home(); });
+        await pg.waitForTimeout(500);
+        // 2. a lesson: a tap on the keypad while the pet talks is typed, and stops the line
+        const ls = await pg.evaluate(async () => { await partsLoad(['teach', 'teach12', 'hints']); S.know = {};
+          for (const id of Object.keys(LESSONS)) { const L = LESSONS[id]; if (L.g !== 1 || L.p && L.p != 'math') continue;
+            const st = LS.make(id, { seed: 5, day: lsDay(), learn: 1 }); LS.beat(st, LSB.indexOf('show')); const it = LS.cur(st);
+            if (it && it.q && it.q.kind == 'num' && /^\d+$/.test(it.q.ans)) { LS.st = st; LS.show(); return { id, ans: it.q.ans, n: LS.seq }; } }
+          return null; });
+        if (!ls) bad.push(at + 'no grade 1 lesson with a number pad to try');
+        else {
+          await pg.waitForFunction(() => window.__sy.log.some(e => e.ev == 'start' && e.g == window.__sy.g), null, { timeout: 15000 });
+          const r = await pg.evaluate(() => { const b = document.querySelector('.k[data-k="1"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, t: performance.now() }; });
+          await pg.mouse.click(r.x, r.y);
+          await pg.waitForTimeout(600);
+          const s = await pg.evaluate(t0 => ({ typed: LS.u && LS.u.typed, stop: (window.__sy.log.find(e => e.ev == 'stop' && e.t >= t0) || {}).t, t0, on: (() => { try { return speechSynthesis.speaking; } catch (e) { return null; } })() }), r.t);
+          if (s.typed !== '1') bad.push(at + 'lesson ' + ls.id + ': a tap on 1 while the pet talks was not typed (' + JSON.stringify(s.typed) + ')');
+          if (!s.stop || s.stop - s.t0 > 300) bad.push(at + 'lesson ' + ls.id + ': the pet\'s line did not stop within 300 ms of the tap');
+          notes.push('lesson ' + ls.id + ': tap typed ' + JSON.stringify(s.typed) + ', line stopped ' + (s.stop ? Math.round(s.stop - s.t0) + ' ms' : 'never') + ' after it');
+        }
+        // 3b. a lesson hint said: a Together item answered wrong
+        const lh = await pg.evaluate(async () => { S.know = {};
+          for (const id of Object.keys(LESSONS)) { const L = LESSONS[id]; if (L.g !== 1 || L.p && L.p != 'math') continue;
+            for (const b of ['rem', 'tog']) for (let sd = 1; sd < 6; sd++) { const st = LS.make(id, { seed: sd, day: lsDay(), learn: 1 }); LS.beat(st, LSB.indexOf(b)); const it = LS.cur(st);
+              if (it && it.help && it.q && /^(num|choice)$/.test(it.q.kind) && it.q.hint && /^\d+$/.test(it.q.ans)) { LS.st = st; LS.show(); return { id, b, k: it.q.hint.k, w: it.q.hint.w || '' }; } } }
+          return null; });
+        if (!lh) notes.push('no grade 1 Together item with a hint to try');
+        else {
+          await pg.waitForTimeout(800);
+          const t0 = await pg.evaluate(() => { const t = performance.now(), q = LS.cur(LS.st).q; LS.submit(q.kind == 'choice' ? q.choices.find(c => String(c.v) !== String(q.ans)).v : String(+q.ans + 1)); return t; });
+          await pg.waitForTimeout(9000);
+          const r = await pg.evaluate(t0 => { const h = document.querySelector('#hint'), txt = h ? h.textContent.replace(/\s+/g, ' ') : '', q = LS.st && LS.cur(LS.st) && LS.cur(LS.st).q;
+            const said = window.__sy.log.filter(e => e.ev == 'start' && e.t > t0).map(e => e.text);
+            return { txt, said, w: q && q.hint && q.hint.w || '' }; }, t0);
+          const norm = x => x.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
+          const hit = r.said.some(x => x.length > 6 && (norm(r.txt).includes(norm(x)) || r.w && norm(x) == norm(r.w)) && !/let me help/i.test(x));
+          if (!hit) bad.push(at + 'lesson ' + lh.id + ': the hint "' + (r.w || r.txt).slice(0, 80) + '" was not said (said: ' + JSON.stringify(r.said) + ')');
+          else notes.push('lesson ' + lh.id + ' (' + lh.b + ') hint said');
+        }
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {});
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('PLAY-1 voice fixes, 1st grade on a phone:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('PLAY-1: 1st grade on a phone at 4x CPU: Practice questions read at once, after the cheer, never over it, stopped by the answer; lesson keys live while the pet talks; hints said; ' + notes.join('; '));
+    }
+    // end PLAY-1
 
     if (seg('PT1')) {
       // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in
