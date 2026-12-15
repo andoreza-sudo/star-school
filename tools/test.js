@@ -30599,6 +30599,18 @@ run('PT1-BONUS: play-test round 1, the bonus balloons by grade (no even and odd 
   return{problems:p,note:'80 rules each for K, 1st, 2nd'};
 });
 
+run('PT1-SNACK: play-test round 1, Snack Stand: more patience for Pre-K to 1st (owner decision 2026-12-15), the plate cleared after a customer leaves sad',()=>{
+  const p=[],SB=require('./snack-bots.js'),A=SB.A;
+  const pat=(g,as)=>{let m=1e9;for(let s=1;s<=6;s++)for(const c of SB.newDay({seed:s,L:0,as,grade:g,mode:'calm'}).list)m=Math.min(m,c.pat);return Math.round(m*10)/10};
+  const k=pat(0,3),f=pat(5,0);
+  if(k<20)p.push('K, first place, most help: a customer waits only '+k+' s (a 5 s spoken order, then 10 to 15 s)');
+  // a child who puts the first food on the plate and never serves: once the customer leaves sad and nobody waits, the plate is empty
+  const st=SB.newDay({seed:2,L:0,as:3,grade:0,mode:'calm'});let left=null;
+  SB.play(st,(s,ev)=>{for(const [e,c] of ev){if(e=='arrive'&&!s.plate.length)A.snAdd(s,c.order[0]);if(e=='leave'&&left==null)left=s.plate.length}},60);
+  if(left==null)p.push('no customer left in 60 s');else if(left)p.push('a customer left sad and their food stayed on the plate for the next one ('+left+')');
+  return{problems:p,note:'K first place patience '+k+' s, 5th grade no help '+f+' s'};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

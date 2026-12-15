@@ -100,6 +100,8 @@ const SN_PF = [
 const snBand = (g = snGrade()) => Math.max(0, Math.min(5, g + 1));
 const snPF = (b, as, L, m) => SN_PF[m][b][as][L] * SN_AS[as].pat;
 const SN_PT = [5, 2.4]; // a customer's patience before snPF (s): 5 and 2.4 for each thing to put on the plate (more to count, cook or think)
+// owner decision 2026-12-15: play-test round 1 (Pre-K to 1st: customers left 10-15 s after a 5 s spoken order): patience x this by band
+const SN_YNG = [2, 2, 1.6, 1.3, 1, 1];
 const SN_BUSY = .55; // Busy: patience x (1 + this for each other place at the counter): two or three customers wait at once
 const SN_FAST = [.5, .8]; // the fast-service star: 80% of the customers served with their heart at least half full
 
@@ -153,7 +155,7 @@ function snPlayPat(st, c) {
   let w = c.order.length + c.order.filter(x => x == 'pancake').length * 1.5 + (c.steps ? 1 : 0) + (c.req ? 1 : 0);
   for (const k in c.mx || {}) w += /×/.test(c.mx[k]) ? 2 : /\+/.test(c.mx[k]) ? 1.5 : .5;
   const busy = st.mode == 'busy', f = snPF(N.band, N.as, N.L, busy ? (st.slots >= 3 ? 1 : 2) : 0) * (busy ? 1 + SN_BUSY * (st.slots - 1) : 1);
-  return Math.round((SN_PT[0] + SN_PT[1] * w) * f * 10) / 10;
+  return Math.round((SN_PT[0] + SN_PT[1] * w) * f * SN_YNG[N.band] * 10) / 10;
 }
 function snPlayHideAt(N, c) {
   const h = SN_HIDE[N.gv][N.L];
