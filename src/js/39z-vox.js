@@ -46,12 +46,42 @@ function vxSay() {
   VX.said.set(x.key, said);
   const add = (t, lang, slow) => { t = t && String(t).trim(); if (t && !said.has(t) && !spkHas(t)) { said.add(t); out.push([t, lang, slow]); } };
   const tt = $('#toast');
+  // R2-A (play-test round 2: two hints read back to back after one wrong answer): Practice says one hint for a miss: the mistake's own
+  // line (it says itself, vxHm; else its words here), else a hint that says itself (h.w, a step, a word), else the try-again toast's
+  // words, else the hint's words. A lesson says them all, as before
+  if (!x.ls && el && el.firstChild) {
+    const hm = el.querySelector('.hm'), self = h && (h.w || /^(say|next|steps|trace)$/.test(h.k));
+    if (hm) { if (!vxHm(q)) add(vxText(hm)); }
+    else if (!self) { const t = tg && tt && tt.classList.contains('on') && tt.classList.contains('try') ? tt.textContent.trim() : ''; if (t && !VX.SKIP.test(t)) add(t); else if (h) add(vxText(el)); }
+    for (const [t, lang, slow] of out) say(t, null, lang, 1, slow);
+    return;
+  }
   if (tg && tt && tt.classList.contains('on') && tt.classList.contains('try')) { const t = tt.textContent.trim(); if (!VX.SKIP.test(t)) add(t); }
   if (el && el.firstChild && h) {
     if (x.ls && h.w) add(h.w, h.k == 'say' ? h.lang : null, h.slow); // a lesson: the counting words or the word, as Practice says them
     else if (x.ls || !(h.w || /^(say|next|steps|trace)$/.test(h.k))) add(vxText(el));
   }
   for (const [t, lang, slow] of out) say(t, null, lang, 1, slow);
+}
+// R2-A: Practice, a miss whose mistake line (39m-mist.js) is said by itself (G.hm; for Pre-K to 1st, or "Read questions out loud" on)
+const vxHm = q => typeof G != 'undefined' && !!G && G.q === q && !!G.hm && G.tries == 1 && !(typeof LS != 'undefined' && LS.st && $('#lsplay'))
+  && (gradeOf() <= 1 || !!S.voice);
+// ... so the hint drawn under it does not say its own words too (h.w, its step's words: hintHTML0, 39-hints.js): that one line, asked
+// within VX.DROP ms of the hint being drawn, is not said (once)
+VX.DROP = 1000;
+if (typeof hintHTML0 == 'function' && !hintHTML0.vx) {
+  const h0 = hintHTML0;
+  hintHTML0 = function (q) {
+    const r = h0.apply(this, arguments), h = q && q.hint;
+    if (h && vxHm(q)) { const t = h.k == 'steps' ? (h.steps[Math.min(HSTEP.get(q) || 0, h.steps.length - 1)] || {}).say : h.k == 'next' ? q.word : h.w; if (t) VX.drop = {t: String(t), at: Date.now()}; }
+    return r;
+  };
+  hintHTML0.vx = 1;
+}
+if (typeof say == 'function' && !say.vx) {
+  const s0 = say;
+  say = function (t) { const d = VX.drop; if (d && String(t) === d.t) { VX.drop = null; if (Date.now() - d.at < VX.DROP) return; } return s0.apply(this, arguments); };
+  say.vx = 1;
 }
 // a hint or a toast drawn on a question screen: said once the lines it comes with have started (the mistake's line at 250 ms)
 function vxObs(ms) {

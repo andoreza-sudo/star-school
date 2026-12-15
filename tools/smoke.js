@@ -19333,6 +19333,138 @@ async function main() {
       else step('PLAY-1: 1st grade on a phone at 4x CPU: Practice questions read at once, after the cheer, never over it, stopped by the answer; lesson keys live while the pet talks; hints said; ' + notes.join('; '));
     }
     // end PLAY-1
+    // R2-A (owner decision pending: round-2 regression fix; play-test round 2, docs: the findings' section A): on a phone (393x851, 2x,
+    // real clock, the SYNC-1 fake Android voice). 1. A K counting frame: 2 of 13 counters is not judged in the first 6 s of quiet; each
+    // tap says the count (not "Put one in"); the right count is judged within 4.6 s of the last tap (it was 5 s of silence after the
+    // tap, then the line). 2. A K lesson's Show: a miss, then a tap 0.8 s after the next item shows (where the answer just shown was) is
+    // not taken as its answer; the retry answered right and the other item right: "You learned it!". 3. A 2nd grade Practice miss with a
+    // mistake line: one hint said, not two. 4. A line is not said twice in a row: "You made 1 point 3 5." (dec3 Explore, then Name it)
+    // and the greeting (the start card, then the first item after "I already know this!").
+    if (seg('R2A')) {
+      const bad = [], at = 'R2A ', notes = [];
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      const pg = ph.page;
+      const said = t0 => pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+      const now = () => pg.evaluate(() => performance.now());
+      // one counter in: the + button where it shows, else the frame's next empty square
+      const plus = async () => { const s = await pg.evaluate(() => { const b = document.querySelector('.mmc .mmb[data-d="1"]'); if (b && b.offsetWidth) return '.mmc .mmb[data-d="1"]';
+        const q = LS.cur(LS.st).q; return `.mmv [data-c="${(q.m.fixed || 0) + LS.u.mm[0]}"]`; }); await pg.click(s); };
+      try {
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="0"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(async () => { S.voice = true; save(); await partsLoad(['teach', 'teach12', 'teachrd', 'hints']); });
+        // 1. the counting frame
+        const fr = await pg.evaluate(() => { for (const id of LS_IDS) for (let sd = 1; sd < 8; sd++) { const st = LS.make(id, { seed: sd, day: lsDay(), learn: 1 }); if (st.pk !== 0) continue; LS.beat(st, LSB.indexOf('tog'));
+          const it = LS.cur(st), q = it && it.q; if (q && q.kind == 'make' && q.model == 'frame' && !q.m.fixed && !q.s0 && +q.ans >= 8) { LS.st = st; LS.show(); return { id, n: +q.ans }; } } return null; });
+        if (!fr) bad.push(at + 'no K Together item to build on a ten frame');
+        else {
+          await pg.waitForFunction(() => window.__sy.log.some(e => e.ev == 'start' && e.g == window.__sy.g), null, { timeout: 15000 });
+          await pg.waitForTimeout(1500);
+          const t1 = await now();
+          await plus(); await pg.waitForTimeout(800); await plus();
+          await pg.waitForTimeout(6000);
+          const e1 = await pg.evaluate(() => { const it = LS.cur(LS.st); return { tries: it.tries | 0, lock: LS.u.lock, mm: LS.u.mm[0] }; });
+          if (e1.tries || e1.lock) bad.push(at + fr.id + ': 2 of ' + fr.n + ' counters was judged within 6 s');
+          for (let k = 2; k < fr.n; k++) { await plus(); await pg.waitForTimeout(k < fr.n - 1 ? 700 : 0); }
+          const t2 = await now();
+          const j = await pg.waitForFunction(() => { const it = LS.cur(LS.st); return LS.u.lock || it.tries ? { at: performance.now(), lock: LS.u.lock, tries: it.tries | 0 } : null; }, null, { timeout: 15000, polling: 50 }).then(h => h.jsonValue()).catch(() => null);
+          const s1 = await said(t1);
+          if (!j) bad.push(at + fr.id + ': the right count of ' + fr.n + ' was never judged');
+          else { if (j.tries || !j.lock) bad.push(at + fr.id + ': the right count was not taken as right ' + JSON.stringify(j)); if (j.at - t2 > 4600) bad.push(at + fr.id + ': the right count was judged ' + Math.round(j.at - t2) + ' ms after the last tap'); notes.push(fr.id + ' make ' + fr.n + ': judged ' + Math.round(j.at - t2) + ' ms after the last tap'); }
+          if (s1.includes('Put one in')) bad.push(at + fr.id + ': a tap on the frame says "Put one in"');
+          if (!s1.includes(String(fr.n)) || !s1.includes('1')) bad.push(at + fr.id + ': the taps do not say the count (said: ' + JSON.stringify(s1.slice(0, 12)) + ')');
+        }
+        await pg.evaluate(() => { LS.st = null; home(); });
+        await pg.waitForTimeout(800);
+        // 2. Show: a miss, a stray tap on the retry, then right
+        const sh = await pg.evaluate(() => { for (const id of LS_IDS) for (let sd = 1; sd < 8; sd++) { S.know = {}; const st = LS.make(id, { seed: sd, day: lsDay(), learn: 1 }); if (st.pk !== 0) continue; LS.beat(st, LSB.indexOf('show'));
+          const ok = st.items.length == 2 && st.items.every(x => x.q.kind == 'choice' || x.q.kind == 'num') && st.items.every(x => (pkItemQ(x.q, 0), x.q.kind == 'choice' && x.q.choices.length >= 3));
+          if (ok) { LS.st = st; LS.show(); return { id }; } } return null; });
+        if (!sh) bad.push(at + 'no K lesson whose Show items are taps');
+        else {
+          const ch = ok => pg.evaluate(ok => { const q = LS.cur(LS.st).q, i = q.choices.findIndex(c => (String(c.v) === String(q.ans)) === ok); return `#lsinp .ch[data-i="${i}"]`; }, ok);
+          await pg.waitForTimeout(1500);
+          let n0 = await pg.evaluate(() => LS.seq);
+          await pg.click(await ch(false));
+          await pg.waitForFunction(n => LS.seq > n, n0, { timeout: 25000 });
+          const r = await pg.evaluate(() => ({ rt: !!LS.cur(LS.st).rt }));
+          if (!r.rt) bad.push(at + sh.id + ': the miss gets no retry');
+          await pg.waitForTimeout(800);
+          await pg.click(await ch(false));
+          await pg.waitForTimeout(400);
+          const s2 = await pg.evaluate(() => ({ rt: LS.st && LS.st.rt, lock: LS.u.lock, cur: !!(LS.st && LS.cur(LS.st).rt) }));
+          if (s2.rt != null || s2.lock || !s2.cur) bad.push(at + sh.id + ': a tap 0.8 s after the retry showed (on the answer just shown) was taken as its answer ' + JSON.stringify(s2));
+          await pg.waitForTimeout(2600);
+          n0 = await pg.evaluate(() => LS.seq);
+          await pg.click(await ch(true));
+          await pg.waitForFunction(n => LS.seq > n, n0, { timeout: 25000 });
+          await pg.waitForTimeout(1200);
+          if (await pg.$('#lsinp .ch')) await pg.click(await ch(true));
+          await pg.waitForSelector('#lsend', { timeout: 25000 }).catch(() => {});
+          const h1 = await pg.evaluate(() => { const h = document.querySelector('#lsend h1'); return h ? h.textContent : ''; });
+          if (h1 != 'You learned it!') bad.push(at + sh.id + ': one slip, its retry right, the other right: the lesson ends "' + h1 + '"');
+          notes.push(sh.id + ' Show: miss, stray tap let go, retry right: "' + h1 + '"');
+        }
+        // 3. one hint for one Practice miss (2nd grade, a mistake line)
+        await pg.evaluate(() => { S.grade = 2; S.voice = true; save(); home(); });
+        await pg.waitForTimeout(600);
+        await pg.click('.game[data-p="math"]');
+        await lsLearnAt(pg, 'cur');
+        const i = await pg.evaluate(() => curNode('math'));
+        await pg.evaluate(i => document.querySelector(`.node[data-n="${i}"]`).scrollIntoView({ block: 'center' }), i);
+        await pg.click(`.node[data-n="${i}"]`);
+        await pg.waitForSelector('#prompt', { timeout: 20000 }).catch(() => {});
+        const hq = await pg.evaluate(async () => { if (typeof G == 'undefined' || !G || G.dead || !document.querySelector('.play.qs:not(.ls-play) #prompt')) return null; await partsLoad(['hints']);
+          for (const sk of ['add2', 'add', 'sub2', 'dbl', 'add3', 'coins', 'sub'].concat(Object.keys(SK))) if (SK[sk]) for (let lv = 1; lv <= 4; lv++) for (let n = 0; n < 6; n++) { let q; try { q = genQ(sk, lv); } catch (e) { continue; }
+            if (!q || !q.hint || q.hint.k == 'trace' || twoWay(q) || q.kind != 'num') continue; const p = hmPredict(q).find(x => HINTW[x.c]); if (!p) continue;
+            G.q = q; G.retry = false; renderQ(); return { v: p.v, c: p.c, k: q.hint.k, w: !!q.hint.w }; }
+          return 'none'; });
+        if (!hq || hq == 'none') notes.push('Practice: no question with a mistake line (' + JSON.stringify(hq) + ')');
+        else {
+          await pg.waitForTimeout(2500);
+          const t3 = await now();
+          await pg.evaluate(v => check(v), hq.v);
+          await pg.waitForTimeout(9000);
+          // the hints on screen: the mistake's line (.hm), the hint under it, the try-again toast; one is said (a line said in pieces, a
+          // recorded sentence and the tablet voice's rest, is one)
+          const r = await pg.evaluate(t0 => { const n = x => String(spkN(x)).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), h = document.querySelector('#hint'), tt = document.querySelector('#toast');
+            const hm = h && h.querySelector('.hm'), c = h && h.cloneNode(true); if (c) c.querySelectorAll('.hm').forEach(e => e.remove());
+            const units = [hm ? hm.textContent : '', c ? c.textContent : '', tt ? tt.textContent : ''].map(n), all = window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text);
+            return { all, units: units.map(u => !!u && all.some(x => n(x).length > 6 && u.includes(n(x)))) }; }, t3);
+          const k = r.units.filter(Boolean).length;
+          if (k != 1) bad.push(at + 'Practice ' + hq.c + ' (' + hq.k + '): ' + k + ' hints said for one miss (mistake line, hint, toast: ' + r.units + '): ' + JSON.stringify(r.all));
+          notes.push('Practice miss (' + hq.c + ', hint ' + hq.k + '): ' + k + ' hint said');
+        }
+        await pg.evaluate(() => { if (typeof G != 'undefined' && G) G.dead = true; home(); });
+        await pg.waitForTimeout(600);
+        // 4. a line not said twice in a row: Explore's "You made 1 point 3 5." and Name it's first sentence; the start card's greeting
+        await pg.evaluate(async () => { S.grade = 5; save(); await partsLoad(['teach', 'teach12', 'teach35']); const st = LS.make('dec3', { seed: 3, day: lsDay(), learn: 1 }); LS.beat(st, LSB.indexOf('exp')); LS.st = st; LS.show(); });
+        await pg.waitForTimeout(1500);
+        const t4 = await now();
+        await pg.evaluate(() => { const st = LS.st; LS.u.mm = [1, 3, 5]; LS.u.mmMoved = true; LS.submit([1, 3, 5]); });
+        await pg.waitForFunction(() => LSB[LS.st.b] == 'name', null, { timeout: 25000 }).catch(() => {});
+        await pg.waitForTimeout(5000);
+        const s4 = (await said(t4)).filter(x => /You made 1 point 3 5/.test(x));
+        if (s4.length != 1) bad.push(at + 'dec3: "You made 1 point 3 5." said ' + s4.length + ' times in a row');
+        await pg.evaluate(() => { LS.st = null; S.les = null; save(); LS.open('dec3'); });
+        await pg.waitForSelector('#lsknow', { timeout: 10000 });
+        const t5 = await now();
+        await pg.waitForFunction(t0 => window.__sy.log.some(e => e.ev == 'stop' && e.t > t0 && /^Hey Ava/.test(e.text)), t5, { timeout: 8000 }).catch(() => {});
+        await pg.click('#lsknow');
+        await pg.waitForTimeout(4000);
+        const s5 = (await said(t5)).filter(x => /Hey Ava/.test(x));
+        if (s5.length != 1) bad.push(at + 'the greeting is said ' + s5.length + ' times: ' + JSON.stringify(s5));
+        notes.push('"You made 1 point 3 5." said ' + s4.length + 'x, the greeting ' + s5.length + 'x');
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R2A play-test round 2 regression fixes:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R2A: K counting frame judged soon after the right count, never at 2 of 13, taps say the count; Show retry not lost to a stray tap; one Practice hint; no line twice in a row; ' + notes.join('; '));
+    }
+    // end R2A
 
     if (seg('PT1')) {
       // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in

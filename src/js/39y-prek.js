@@ -8,13 +8,16 @@
               among 3, with the lesson's own words; a number typed on the keypad becomes a tap on one of 3 numerals (q.k0 = 'num');
               Pre-K: at most 3 pictures (pkCap: the answer and the first two others, in the order they had), at most 3 letter tiles.
             A traced number (trace) stays: tracing is the skill itself.
-   Both:    no Check: a build on a model (make) is judged after PKX.IDLE ms with no tap (the ten frame's cells take the taps, its +/-
-            are hidden); a Next is replaced by going on after the line (52-lesson.js). A big Hear it again button. After PKX.NUDGE ms
+   Both:    no Check: a build on a model (make) is judged once it has been quiet (no tap, nothing said) for PKX.SOON ms, or PKX.LATE ms
+            while it is less than half way from its start to the answer (pkDue; the ten frame's cells take the taps, its +/- are hidden);
+            a tap on a ten frame says how many counters are in it now (pkCount); a Next is replaced by going on after the line (52-lesson.js). A big Hear it again button. After PKX.NUDGE ms
             with no tap the question is said once more (pkIdle; only where it would be said on its own). Undo says its name on touch.
    Styles: src/css/39x-prek.css (.pkm Pre-K, .kkm K, on the round's .play and the lesson's #lsplay). */
 // PLAY-1 (owner decision 2026-12-15: play-test round 1): IDLE 2500 -> 5000 (a 4-year-old counts slowly and looks up); the nudge waits for
 // QUIET ms with nothing said too (it came 0.5 s after a long line ended)
-const PKX = {N: [5, 6], IDLE: 5000, NUDGE: 8000, QUIET: 4000, BAD: /^(sort|mark|line|order|multi|spell|match|num)$/, t: 0, n: 0, el: null, go: null};
+// R2-A (owner decision pending: round-2 regression fix; play-test round 2: a right build sat in 5 s of silence, a check came at 2 of 13
+// counters): IDLE 5000 is replaced by SOON 2500 / LATE 8000 quiet ms (pkDue), counted from the last tap or the last line said
+const PKX = {N: [5, 6], SOON: 2500, LATE: 8000, NUDGE: 8000, QUIET: 4000, BAD: /^(sort|mark|line|order|multi|spell|match|num)$/, t: 0, n: 0, el: null, go: null};
 // the child's chosen grade when it is Pre-K (-1) or K (0), else null
 const pkGr = () => (typeof S != 'undefined' && S && (S.grade === -1 || S.grade === 0) ? S.grade : null);
 // a question the child can answer with one tap (or taps on a model that is judged on its own)
@@ -226,14 +229,39 @@ if (typeof fit == 'function' && !fit.pkp) {
   fit = function () { f2.apply(this, arguments); if (pkPicFit() && typeof qpFit == 'function') qpFit(); };
   fit.pkp = 1;
 }
-// a build on a model: judged PKX.IDLE ms after the last tap on a Pre-K or K screen (its Check, hidden, does it)
+/* R2-A: a build on a model on a Pre-K or K screen is judged (its Check, hidden, does it) once nothing has changed and nothing has been
+   said for quiet ms: PKX.SOON, or PKX.LATE while the build is less than half way from where it started to the answer (2 of 13: the child
+   has just started). Never the moment the answer is reached (that would tell the child when to stop): a right, a short and an over
+   build wait the same, and a tap starts the wait again. q, mm (the state now), mm0 (the start state), quiet ms -> judge now? */
+function pkDue(q, mm, mm0, quiet) {
+  let early = false;
+  try {
+    const M = K2MM[q.model], v = +M.val(q, mm), v0 = +M.val(q, mm0 || M.s0(q)), a = +k2Val(q.ans);
+    if (isFinite(v) && isFinite(v0) && isFinite(a) && a != v0) early = Math.abs(v - v0) * 2 < Math.abs(a - v0);
+  } catch (e) {}
+  return quiet >= (early ? PKX.LATE : PKX.SOON);
+}
+// the counters in a ten frame now (the fixed ones too), or null for another model
+const pkCount = (q, s) => q.model == 'frame' ? (q.m.fixed || 0) + s[0] : q.model == 'frame2' ? s[0] + s[1] : null;
 if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pk) {
   const d0 = KIND.make.draw;
   KIND.make.draw = function (q, st) {
     d0.apply(this, arguments);
     const b = typeof document != 'undefined' && document.querySelector && document.querySelector('.pkm #mcheck,.kkm #mcheck');
     clearTimeout(PKX.t);
-    if (b && st && st.mmMoved) PKX.t = setTimeout(() => { if (b.isConnected && !b.disabled && st.mmMoved && !st.lock) b.click(); }, PKX.IDLE);
+    if (!b || !st || !st.mmMoved) { PKX.c = null; return; }
+    // a tap changed the build (draw with mmMoved is the child's act, 49b-kinds2.js): a ten frame says its count (R2-A: was "Put one in")
+    const n = pkCount(q, st.mm);
+    if (n != null && n !== PKX.c && UI.kidOn()) say(String(n));
+    PKX.c = n;
+    let t0 = Date.now(), q0 = t0;
+    const w = () => {
+      if (!b.isConnected || b.disabled || !st.mmMoved || st.lock) return;
+      const now = Date.now();
+      try { if (speakBusy() || typeof NAV != 'undefined' && NAV.held) q0 = now; } catch (e) {}
+      if (pkDue(q, st.mm, st.mm0, now - Math.max(t0, q0))) b.click(); else PKX.t = setTimeout(w, 250);
+    };
+    PKX.t = setTimeout(w, 250);
   };
   KIND.make.pk = 1;
 }
@@ -248,7 +276,7 @@ function pkFrame() {
   const small = 40 * g.clientWidth / vb.width < 96 - .5; // a square is 40 units of VIZ.tenFrame; layout size (a screen-in scale does not count)
   w.classList.toggle('pkbig', small);
   if (v) v.classList.toggle('mm-notap', small);
-  if (small && UI.kidOn()) w.querySelectorAll('.mmc .mmb').forEach(b => { b.dataset.kid = b.getAttribute('aria-label'); });
+  if (small && UI.kidOn()) w.querySelectorAll('.mmc .mmb:not([data-d="1"])').forEach(b => { b.dataset.kid = b.getAttribute('aria-label'); }); // R2-A: Put one in says the count (pkCount)
 }
 if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pkf) {
   // play-test 1: "Tap the ten frame": squares too small to aim at (.mm-notap), so a tap anywhere on the frame is the + button (the keys' way)

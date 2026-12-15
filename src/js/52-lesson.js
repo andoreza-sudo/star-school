@@ -32,6 +32,8 @@ const LS = {
   TOG: 3,        // Together items
   PET_OK: .25,   // how often the pet is right in Check me
   WAKE: 6000,    // the answer controls wake at the latest this long after a spoken line starts
+  GRACE: 2500,   // R2-A (owner decision pending: round-2 regression fix): after a miss's answer was shown, a tap this soon on the next item is not an answer
+  DUP: 10000,    // R2-A: a sentence said this long ago at most, at the end of the line before, is not said again at the start of a screen's line
   SAY: 15000,    // PLAY-1 (owner decision 2026-12-15): a result line (the pet's why, the answer) is waited for this long at most before going on (was WAKE: it cut the why)
   RUSH: 800,     // LS-STOP: an answer this soon after the controls woke is a rushed one (two or more: not a good try)
   /* fix179 (owner, 2026-11-18: practice is still required): the stars a passed lesson gives its practice stop (S.maps, LS.record). 0: a
@@ -153,7 +155,7 @@ const LS = {
   // short sentences, each also on screen with its own speaker); fixRev (v184): the pet's turn on a story question tells the story and
   // the question too, before the pet's claim (its last line), so a child who cannot read yet can judge by listening
   told(it) {
-    const q = it.q || {}, told = (q.tell || []).concat([q.say]), il = it.lines || [];
+    const q = it.q || {}, told = (q.tell || []).concat([q.say]).slice(0, it.noSay ? -1 : undefined), il = it.lines || []; // R2-A: it.noSay (togItem): not q.say
     return it.m == 'ask' || it.m == 'open' ? il.concat(told) : it.m == 'judge' && q.tell ? il.slice(0, -1).concat(told, il.slice(-1)) : il;
   },
   // TEACH-UX: the beat label under the dots ("Step 1 of 6 · Remember"); the show-me items and the last build are outside the six
@@ -181,8 +183,10 @@ const LS = {
     let q = pq || st.L.q(s, st.r);
     q = LS.pkq(st, q);
     // TEACH-2b: a drafted script's Together line for this item's stage (1 build, 2 picture, 3 symbols; the stage can drop after a miss),
-    // its numbers from the item
-    return {m: 'ask', help: 1, tog: 1, probe: pq ? tie : null, q, lines: (lines || []).concat(st.L.w ? lsW(st.L.w.beats.together, q.tl != null ? q.tl : q.st | 0, q.sl) : [])}; // PREK-LESSON: q.tl, the line of another stage
+    // its numbers from the item. R2-A: q.tw [a sentence, the approved one said for it on this item] (a subtraction's own line); q.byLine:
+    // the script's line already says the task, so q.say is not said after it (it.noSay; play-test round 2: every coin item said it twice)
+    const w = (st.L.w ? lsW(st.L.w.beats.together, q.tl != null ? q.tl : q.st | 0, q.sl) : []).map(t => (q.tw ? t.replace(q.tw[0], q.tw[1]) : t));
+    return {m: 'ask', help: 1, tog: 1, probe: pq ? tie : null, q, noSay: q.byLine && w.length ? 1 : 0, lines: (lines || []).concat(w)}; // PREK-LESSON: q.tl, the line of another stage
   },
   // PREK-LESSON: no sort, order or two-step match for Pre-K and K (nor a spelled letter for Pre-K): the stop's picture item instead
   pkq: (st, q) => (st.pk < 0 && /^(sort|build|order|match)$/.test(q.kind) || st.pk === 0 && /^(sort|order|match)$/.test(q.kind) ? st.L.q(1, st.r) : q),
@@ -386,6 +390,7 @@ const LS = {
     LS.st = LS.make(id, les ? LS.resume(les, day0)
       : {rem: pl.remember || [], day: day0, repair: pl.id === id && pl.code, proof: true, know: !!o.know, learn: !!o.learn});
     LS.t0 = 0;
+    LS.miss = 0;
     // fix2 v194: LS.job1 (the job the start card just said) counts only when this start comes from that card; a start from anywhere
     // else (the card was left by Home, then a lesson started another way) must not drop the first line's sentence
     if (!$('#lsopen')) LS.job1 = '';
@@ -416,7 +421,7 @@ const LS = {
     $('#lshear2').onclick = () => say(said);
     UI.hear();
     LS.job1 = '';
-    if (LS.voice()) { say(said); LS.job1 = sp(job); }
+    if (LS.voice()) { say(said); LS.job1 = sp(job); LS.prev = {s: enSplit(said).map(lsSk1), t: Date.now()}; } // R2-A: and its greeting (LS.talk)
   },
   /* LESSON-STAGE: the lesson's place: its stop's world on the map (the world band's scene, SCN.band in 43-scenes.js, drawn for the
      screen with nothing to keep clear, its horizon at about 40% of a wide screen and 30% of a tall one, the sky above it in its own top
@@ -481,6 +486,12 @@ const LS = {
     // fix v194: the start card has just said the job (LS.job1): the first line after it does not say that sentence again (the bubble keeps it)
     if (LS.job1 && t.startsWith(LS.job1)) t = t.slice(LS.job1.length).trim();
     LS.job1 = '';
+    // R2-A (play-test round 2: "You made 1 point 3 5." at the end of one step and the start of the next; "Hey Kai." on the start card and
+    // again on the first item): a screen's line does not start with a sentence the line just before it said (LS.prev, LS.DUP ms; LS.dd: a
+    // screen's own line, set by LS.show, not Hear it again); the bubble keeps it
+    if (LS.dd && LS.prev && Date.now() - LS.prev.t < LS.DUP) { const ps = enSplit(t); let i = 0; while (i < ps.length && LS.prev.s.includes(lsSk1(ps[i]))) i++; if (i) t = ps.slice(i).join(' '); }
+    LS.dd = 0;
+    if (t) LS.prev = {s: enSplit(t).map(lsSk1), t: Date.now()};
     if (b) { b.firstChild.textContent = c; b.classList.toggle('on', !!c); }
     // TEACH-4: a recorded line (EN_TEACH, 12-speech.js) plays wherever its sentence falls in the lines; the rest is the tablet's voice
     // TEACH-5S: a line with «Spanish» in it, or any line of a Spanish lesson, is said piece by piece in its own voice (lsSay)
@@ -525,7 +536,10 @@ const LS = {
     const q = it.q, B = LSB[st.b], T = lsTone(), sp = st.L.p || 'math', pk = st.pk != null;
     // PLAY-1 (owner decision 2026-12-15: play-test round 1): the controls take taps at once (they looked ready and dropped digits); a tap
     // on them stops the pet's line. u.w: the rushed clock starts when the screen shows, or when the line ends (wake)
-    LS.u = {lock: false, typed: '', built: [], tries: 0, w: Date.now()};
+    // R2-A (play-test round 2): after a miss (its answer shown, LS.go), a tap in the first LS.GRACE ms is the child still on the answer just
+    // shown (where it was), not an answer to this item: u.g, until when a submit is let go by (LS.submit) and a tap does not stop the line
+    LS.u = {lock: false, typed: '', built: [], tries: 0, w: Date.now(), g: LS.miss ? Date.now() + LS.GRACE : 0};
+    LS.miss = 0;
     const at = LS.pips(st).findIndex(x => x[0] == B), pips = LS.track(st, B, at);
     const prompt = LS.prompt(it);
     let input = '';
@@ -561,8 +575,9 @@ const LS = {
       if (q.kind == 'make' && q.s0) { LS.u.mm = q.s0.slice(); LS.u.mm0 = q.s0.slice(); KIND.make.draw(q, LS.u); }
     }
     if (pk && typeof pkWire == 'function') pkWire($('#lsplay'), st.pk, it.m == 'ask' || it.m == 'open' ? () => { if (LS.st === st && LS.cur(st) === it && LS.u && !LS.u.lock) LS.talk(lines.length ? lines : [q.say]); } : null);
-    $('#lsinp').addEventListener('pointerdown', () => { if (!woke && LS.st === st) { hush(); wake(1); } }, true);
+    $('#lsinp').addEventListener('pointerdown', () => { if (!woke && LS.st === st && !(LS.u && Date.now() < LS.u.g)) { hush(); wake(1); } }, true);
     fit();
+    LS.dd = 1; // R2-A: this screen's line (LS.talk)
     LS.talk(lines, wake, it.m == 'say' ? it.lines[it.lines.length - 1] : (it.lines || []).filter(Boolean).join(' ') || q.say);
     if (it.snd && LS.voice() && typeof letterSound == 'function') letterSound(it.snd, null, 1); // LETTER-SOUNDS: after the lines (the controls wake after it)
   },
@@ -578,7 +593,7 @@ const LS = {
   },
   judge(v) {
     const st = LS.st;
-    if (!st || LS.u.lock) return;
+    if (!st || LS.u.lock || Date.now() < LS.u.g) return; // R2-A: LS.GRACE
     LS.u.lock = true;
     LS.rushed(st);
     LS.tick();
@@ -594,7 +609,7 @@ const LS = {
   // a kind's submit (K.bind): v as the kind gives it; an open frame2 build passes its state
   submit(v, el) {
     const u = LS.u, st = LS.st, it = st && LS.cur(st);
-    if (!u || u.lock || !it) return;
+    if (!u || u.lock || !it || Date.now() < u.g) return; // R2-A: a tap still meant for the answer just shown
     const q = it.q, K = KIND[q.kind];
     if (q.kind == 'make' && (q.model == 'frame2' || K2MM[q.model].raw || q.raw)) v = u.mm.slice();
     LS.rushed(st);
@@ -642,6 +657,7 @@ const LS = {
   // say the result, then the next item once the line has been said
   go(res, extra) {
     const me = LS.st;
+    LS.miss = res.ok || res.slide ? 0 : 1; // R2-A: the next item starts with LS.GRACE
     const on = () => {
       if (LS.st !== me || !$('#lsplay')) return;
       if (NAV.held) return setTimeout(on, 400); // Go Home? is open: the lesson waits
@@ -823,6 +839,8 @@ const LS_ONES = {apples: 'apple', bags: 'bag', bars: 'bar', blocks: 'block', boa
 const lsOne = t => (t.indexOf(LS_ONE) < 0 ? t : t
   .replace(/\u00011\u0001 ([a-z]+)\b/g, (m, w) => (LS_ONES[w] ? LS_ONE + ' ' + LS_ONES[w] : m))
   .replace(/(\u00011\u0001 (?:row|group) of \S+ )make\b/g, '$1makes').replace(/\u0001/g, ''));
+// R2-A: a sentence as LS.talk compares it (case, spaces and marks aside)
+const lsSk1 = x => String(typeof spkN == 'function' ? spkN(x) : x).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''); // "1.35" as "1 point 3 5"
 const lsW = (a, k, sl) => { a = [].concat(a || []); const t = a.length ? lsFill(a[k % a.length], sl) : null; return t ? [t] : []; };
 // an answer as the pet says it: a time as words, cents with their unit
 const LS_SIGN = {'<': 'is less than', '>': 'is greater than', '=': 'is equal to'};
