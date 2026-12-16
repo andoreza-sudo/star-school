@@ -172,9 +172,9 @@ const MIS = {
   none: () => Object.keys(PATHS).every(p => !MIS.passedN(p)),
   sub(x) {
     if (MIS.pinNode(x) && x.k == 'round') return 'Picked for you today!';
-    // OWNER-1127: day one says what is true: the subject's first stop, Mixed Practice of every subject
+    // OWNER-1127: day one says what is true: the subject's first stop, Mixed Practice of math and reading (owner 2026-12-16)
     if (x.k == 'round' && NODES[x.p] && !MIS.passedN(x.p)) return 'Start your first stop!';
-    if (x.k == 'mix' && MIS.none()) return 'A bit of every subject!';
+    if (x.k == 'mix' && MIS.none()) return 'A bit of math and reading!';
     return { round: 'Make it stronger!', other: 'Visit another subject!', perfect: 'Every answer right!', more: 'Keep practicing!', sprint: 'Beat your best!', teaser: 'Think hard!',
       review: 'Practice what you learned', mix: 'A bit of everything!', speak: 'Say it out loud!' }[x.k];
   },

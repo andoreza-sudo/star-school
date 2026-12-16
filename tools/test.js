@@ -28818,7 +28818,7 @@ run('OWNER-1127: the owner\'s free-sample decisions of 2026-11-27 (PIN, Unlock c
     if(b5.open.line||b5.open.cards!==b5.open.n||!b5.open.n)p.push('B5: unlocked, the Puzzles tab changed: '+JSON.stringify(b5.open));
     // ---- B6, B7, B8: day-one words, the "more" mission ----
     const b6=JSON.parse(R(`(()=>{const o={},tile=()=>{const h=hmToday();return h.includes('Nothing to review yet')?'yet':h.includes('All caught up!')?'ok':'?'};
-      __fresh(1);S.rev=[];o.fresh=tile();o.round=MIS.sub({k:'round',p:'math'});o.mix=MIS.sub({k:'mix'});learnHub();o.learn=/A bit of every subject!/.test(__els['#app'].innerHTML);
+      __fresh(1);S.rev=[];o.fresh=tile();o.round=MIS.sub({k:'round',p:'math'});o.mix=MIS.sub({k:'mix'});learnHub();o.learn=/A bit of math and reading!/.test(__els['#app'].innerHTML);
       S.log=[{d:today(),sec:60,rounds:1,q:5,ok:5,by:{math:60}}];o.logged=tile();
       __fresh(1);S.rev=[];P('add').r=1;o.played=tile();
       __fresh(1);const i=NODES.math.findIndex(n=>n.sk!='boss');setSt('math',i,2);o.round2=MIS.sub({k:'round',p:'math'});o.read2=MIS.sub({k:'round',p:'read'});o.mix2=MIS.sub({k:'mix'});
@@ -28831,7 +28831,8 @@ run('OWNER-1127: the owner\'s free-sample decisions of 2026-11-27 (PIN, Unlock c
     if(b6.round!=='Start your first stop!'||b6.read2!=='Start your first stop!')p.push('B6: a subject with no stop passed: "'+b6.round+'" / "'+b6.read2+'"');
     if(b6.round2!=='Make it stronger!')p.push('B6: a subject with a stop passed: "'+b6.round2+'"');
     if(b6.pin!=='Picked for you today!')p.push('B6: a grown-up\'s pinned stop lost its line: "'+b6.pin+'"');
-    if(b6.mix!=='A bit of every subject!'||!b6.learn)p.push('B7: nothing learned: missions "'+b6.mix+'", Learn '+b6.learn);
+    if(b6.mix!=='A bit of math and reading!'||!b6.learn) // owner decision 2026-12-16 (round-3 fix 7): a new child's mix is math and reading
+      p.push('B7: nothing learned: missions "'+b6.mix+'", Learn '+b6.learn);
     if(b6.mix2!=='A bit of everything!'||!b6.learn2)p.push('B7: something learned: missions "'+b6.mix2+'", Learn '+b6.learn2);
     if(b6.more!=='Learn and play 2 times today'||!b6.done.includes('Mission done: Learn and play 2 times today!'))p.push('B8: the "more" mission: '+b6.more+' / '+b6.done);
     // B8: what the line promises is what is counted: a lesson and a badge check-in add to the day's rounds before the missions are booked
