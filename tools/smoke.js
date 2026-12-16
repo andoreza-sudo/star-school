@@ -1535,13 +1535,16 @@ async function main() {
       // Tricky Mix from home: 7 rebuilt items, all right on the first try = 7 fixed
       await rp.evaluate(() => home());
       await rp.waitForSelector('#mix');
+      const n0 = await rp.evaluate(() => REV.get().length);
       await rp.click('#mix');
       await rp.waitForSelector('#prompt');
       const rm = await rp.evaluate(() => G.pool.filter(q => q.rvk).length + (G.q.rvk ? 1 : 0));
       await playRound(rp, 'P5-02 tricky mix');
       const r2 = await rp.evaluate(() => ({ fixed: G.fixed || 0, due: dueItems().length, box1: REV.get().filter(x => x.box == 1).length }));
+      // owner decision 2026-12-16 (round-3 fix 7): the tricky fixture's 3 items of stops never opened are dropped when a review starts (revJunk)
+      r2.junk = n0 - await rp.evaluate(() => REV.get().length);
       // a mixed-in normal question that equals a due item also fixes it (as in the stop round above), so count what was fixed
-      if (rm !== 7 || r2.fixed < 7 || r2.due !== r1.due - r2.fixed || r2.box1 !== r1.box1 + r2.fixed) fail('tricky mix: ' + JSON.stringify({ rm, ...r2, due0: r1.due, box10: r1.box1 }));
+      if (rm !== 7 || r2.fixed < 7 || r2.junk !== 3 || r2.due !== r1.due - r2.fixed - r2.junk || r2.box1 !== r1.box1 + r2.fixed) fail('tricky mix: ' + JSON.stringify({ rm, ...r2, due0: r1.due, box10: r1.box1 }));
       else step(`Tricky Mix: ${rm} rebuilt review items, ${r2.fixed} fixed, ${r2.due} still due today`);
       await rp.evaluate(() => { G.dead = true; home(); });
       network.push(...ra.network);
@@ -1561,18 +1564,22 @@ async function main() {
       // R-01b: the tile says how many the next review asks ("10 to review"), at most 10, not the whole backlog (21)
       if (h0.btn < 48 || h0.n !== '10' || h0.over > 0 || h0.card < 48) fail('daily review card: ' + JSON.stringify(h0));
       else step(`daily review card: ${h0.n} to review (21 due), Start ${h0.btn} px high, nothing wider than the screen`);
+      const n0 = await rp.evaluate(() => REV.get().length);
       await rp.click('#rev');
       await rp.waitForSelector('#prompt');
       const g0 = await rp.evaluate(() => ({ n: G.n, daily: !!G.daily, rv: G.pool.filter(q => q.rvk).length + (G.q.rvk ? 1 : 0) }));
       if (g0.n !== 10 || !g0.daily || g0.rv !== 10) fail('daily review round: ' + JSON.stringify(g0));
       await playRound(rp, 'P5-03 daily review');
       const g1 = await rp.evaluate(() => ({ fixed: G.fixed || 0, due: dueItems().length }));
-      if (g1.fixed !== 10 || g1.due !== 11) fail('daily review result: ' + JSON.stringify(g1));
+      // owner decision 2026-12-16 (round-3 fix 7): the tricky fixture's 3 items of stops never opened are dropped when a review starts (revJunk)
+      g1.junk = n0 - await rp.evaluate(() => REV.get().length);
+      if (g1.fixed !== 10 || g1.junk !== 3 || g1.due !== 11 - g1.junk) fail('daily review result: ' + JSON.stringify(g1));
       else step(`daily review: 10 due items asked first, ${g1.fixed} fixed, ${g1.due} still due`);
       await rp.evaluate(() => { G.dead = true; home(); });
       await rp.waitForSelector('#rev');
       const h1 = await rp.evaluate(() => document.querySelector('#revn').textContent + '/' + dueItems().length);
-      if (h1 !== '10/11') fail('home after the daily review says ' + h1 + ' (shown / due)');
+      if (h1 !== '8/8') // owner decision 2026-12-16 (round-3 fix 7): 21 due less the 3 dropped, less 10 fixed
+      fail('home after the daily review says ' + h1 + ' (shown / due)');
       await rp.evaluate(() => { S.rev = []; save(); home(); });
       await rp.waitForSelector('#revcard');
       const h2 = await rp.evaluate(() => ({ btn: !!document.querySelector('#rev'), text: document.querySelector('#revcard').textContent }));
