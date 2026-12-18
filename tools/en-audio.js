@@ -145,6 +145,9 @@ TEACH_GROUPS.push(['the learning review phase 2 lines said aloud (LW2T, 39w-lear
 /* PREK-WORDS-ON (owner decision 2026-12-06, Pre-K/K words approved): the Pre-K and K maze rule (PKHW.maze, 03c-prekhw.js; 74-teasers.js
    BT.rulesOf, said on the level page's open and by Hear the rules), in the teacher voice as the other band A rules. Not here: "Watch",
    "Your turn" (the Pre-K step names, .ls-step, for screen readers only) and "Clap the Syllables" (syl1's title, shown, never said; "Clap the Parts" until the owner's decision 2026-12-07). */
+// owner decision 2026-12-18: record the round-4 lines: the game-time line (said on end cards and in the lesson closing) and the Done nudge
+TEACH_GROUPS.push(['the game time full line (PT_FULL, 58-playtime.js)', ['Game time is full for today.'], 1],
+  ['the Pre-K and K Done nudge (PKX.DONE, 39y-prek.js; in the start-up list like the other Pre-K prompts)', ['All done? Tap the check!'], 1]);
 TEACH_GROUPS.push(['the Pre-K and K home lines said aloud (PKHW, 03c-prekhw.js)', R => R('typeof PKHW=="undefined"?[]:[PKHW.maze]'), 1]);
 /* REC43 (owner decision 2026-12-10, words/recordings.md "Young-child priority"): the 43 young-child lines of Art Challenge, the Game Room
    prize card, Pre-K Feelings and Little Scientist, the knowledge garden and sound blending, word for word, in the teacher voice (luna, the

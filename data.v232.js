@@ -6174,12 +6174,13 @@ function STOPX(p){const g=gradeOf(),m=S.maps.es||{},c=PATHS.es.worlds==PATHS.es.
   read:[SENT_W1&&'wsent1 wsent2 wsent3 wsent4 wsent5 wsent6 wsent7 wsent8 wsent9 wsent10 wsent11 wsent12',BLEND_W1&&'blend1 blend2 blend3 blend4 blend5'],
   es:[DEEP15_ON&&(c?'es_nature1 es_toy1':'es_nature1 es_nature2 es_toy1 es_toy2'),ESVOW_W1&&(g<1||m.esvow1>0)&&'esvow1',ESVOW_W1&&(g>=1||m.eslet1>0)&&'eslet1',ESVOW_W1&&(g>=1||m.esmas1>0)&&'esmas1'],
   disc:[DEEP15_ON&&'sci_plant1 sci_wx1 sci_rock1 sci_mach1 civ_past1 civ_work1 boss_d_garden',DISC46_ON&&'sci_enr1 sci_lite1 sci_shape1 sci_part1 civ_gov41 civ_reg1 boss_d_canyon sci_web1 sci_deep1 sci_storm1 sci_wres1 civ_river1 civ_class1 boss_d_ridge']})[p]||[]).filter(Boolean).join(' ').split(' ').filter(Boolean)}
-/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 160 lines. */
+/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 162 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "A sentence starts with a capital letter.":"ba23de65df4c",
 "Add every side.":"e85aa34f679a",
 "Again! Again!":"06270f368914",
+"All done? Tap the check!":"b498f8038143",
 "Bubbles!":"642c9dcccc2a",
 "Check me!":"3aad6d33e964",
 "Clap each word.":"78cb83528b4c",
@@ -6210,6 +6211,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Finish a round to light your flame!":"1bab694b7df3",
 "Finish the stop before this one!":"2bb825566627",
 "Game time is almost up!":"0f17314959f1",
+"Game time is full for today.":"0cfdd426eb5e",
 "Games":"0753f60ba2b5",
 "Go Home?":"13ed94e61374",
 "Go across first, then up.":"50b1c67a0819",

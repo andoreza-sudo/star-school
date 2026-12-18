@@ -11,3 +11,6 @@ The owner approved all of this wording on 2026-12-16 ("Approve all wording").
 | "A bit of math and reading!" | Mixed Practice subtitle while nothing is learned yet (was "A bit of every subject!") | Shown |
 
 Kept as it is: "Game time is full for today." may show while the timer still shows play time left today.
+
+2026-12-18: the owner asked to record "Game time is full for today." and "All done? Tap the check!" in the teacher voice (luna, the little
+pet's speed 0.95; tools/en-audio.js TEACH_GROUPS). Both are in the start-up list EN_TEACH0 (6,916 of its 7,000 bytes).

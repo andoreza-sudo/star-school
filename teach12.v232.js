@@ -655,7 +655,7 @@ if (typeof mglReg == 'function') mglReg(); // MGL: the math gap lessons (part mg
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1641 lines. */
+   one speaker. Keys are esKey(text). 1643 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -719,6 +719,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Adding a negative number moves left too.":"9ca7eae3c139",
 "After x, s, sh or ch, we add e and s.":"2842fbe62ef0",
 "Again! Again!":"06270f368914",
+"All done? Tap the check!":"b498f8038143",
 "Am I right?":"c8bfcacf1871",
 "An opposite is as different as it can be.":"c0ad431fc9d2",
 "And you still know it!":"8f971cdef1d9",
@@ -1027,6 +1028,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Galaxy Core tracks its fuel in percents.":"0a52b8e8d6cd",
 "Game time earned.":"293f3be49241",
 "Game time is almost up!":"0f17314959f1",
+"Game time is full for today.":"0cfdd426eb5e",
 "Games":"0753f60ba2b5",
 "Give me a hard one.":"50aeb1291127",
 "Give me a problem to solve.":"39a4b75f4efb",
