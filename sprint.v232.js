@@ -16,6 +16,10 @@
        moves up; 6 of 8 asks a third testlet, where 10 of 12 passes and fewer ends the quiz there (the map starts at that world:
        finish's edge). A child who misses about one question a world is placed at the first world where the misses repeat, not
        many worlds up; 4 of 4 every time still climbs (5 worlds at most in the 20 questions).
+       R5-C3 (owner decision 2026-12-18, round-4 fix 3: testers in 2nd to 6th grade still saw Find my level skip a land where they
+       missed, and Candy Canyon got a check mark): a world is never skipped with a miss in it. A pass with any miss (7 of 8: one slip,
+       then a clean testlet; or 6 of 8 and its third testlet) ends the quiz there and the map starts at that world (finish's edge);
+       only 4 of 4 every time climbs on. The unit tests had passed because 7 of 8 skipping its world was the rule they checked.
      - stops when a "not yet" world sits directly above a passed world, at either end of the path, or after 5 testlets (20 questions)
      - result: the map starts at the lowest world not passed (the one above the highest passed world). The worlds below it get
        S.skip[worldId] = 1: a check mark, no stars, still playable. With no world passed it starts at the lowest world asked.
@@ -70,7 +74,7 @@ const PLACE={
     if(v)rec.v=v;
     const R=s.rec;
     let stop=s.k>=PLACE.MAX;
-    if(v=='pass'){if(rec.r<PLACE.TL*rec.t-2||w+1>=s.n||(R[w+1]&&R[w+1].v=='fail'))stop=true;else if(!stop)s.wi=w+1} // R4-B: under 10 of 12 ends here
+    if(v=='pass'){if(rec.r<PLACE.TL*rec.t||w+1>=s.n||(R[w+1]&&R[w+1].v=='fail'))stop=true;else if(!stop)s.wi=w+1} // R5-C3: a pass with a miss ends here (R4-B: under 10 of 12)
     if(v=='fail'){if(w==0||(R[w-1]&&R[w-1].v=='pass'))stop=true;else if(!stop)s.wi=w-1}
     if(stop)PLACE.finish(s);
     return s;
@@ -78,11 +82,12 @@ const PLACE={
   // Work out the result: s.at = the world to start at, s.skip = worlds to mark skipped, s.all = every world passed.
   // Play-test round 2 (a 4th grader missed 2 of 8 in the highest world passed, at 6 of 8, then the quiz ended and that world was
   // skipped): the highest world passed with 2 or more questions missed (a pass on its second testlet) is not skipped; the map starts
-  // there (s.edge = 1).
+  // there (s.edge = 1). R5-C3: with 1 or more missed (7 of 8 was skipped). Every world below the result was passed 4 of 4 every time
+  // or never asked (below the start world), so no skipped world holds a miss.
   finish(s){
     s.done=true;
     const ws=Object.keys(s.rec).map(Number),hi=Math.max(-1,...ws.filter(w=>s.rec[w].v=='pass'));
-    const edge=hi>=0&&s.rec[hi].r<=PLACE.TL*s.rec[hi].t-2;
+    const edge=hi>=0&&s.rec[hi].r<PLACE.TL*s.rec[hi].t;
     s.all=hi>=s.n-1&&!edge;
     s.at=hi<0?Math.min(...ws):edge?hi:Math.min(hi+1,s.n-1);
     s.edge=edge?1:0;
@@ -121,10 +126,12 @@ function placeIntro(p,from){
    <div class="rowh">${UI.btn('Start',{kind:'primary',size:'lg',icon:'play',id:'plgo'})}${UI.btn('Not now',{id:'plback'})}</div></div>`);
   if(S.voice)say(`Let's find your level! Some questions may be tricky. Just do your best!`);
   $('#plback').onclick=()=>{SFX.click();placeBack(from)};
+  // R5-C4: Start waits for the reading passages (part comp, compWait in 50-round.js) as every round does: a 6th grader's Reading quiz
+  // starts at Author Island, whose Read a Story 4 is a passage, and Start threw "passages comp has none at level 6" (nothing had loaded them)
   $('#plgo').onclick=()=>{
     SFX.whoosh();
     const seed=Math.floor(Math.random()*4294967296)>>>0;
-    placeStart(p,from,seed);
+    if(!compWait(()=>placeStart(p,from,seed)))placeStart(p,from,seed);
   };
 }
 // Start the quiz on path p with a seed (smoke and shots pass a fixed one).

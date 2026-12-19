@@ -2,13 +2,18 @@
    Part comp (tools/build.py), which every way into a round loads first (compWait, 50-round.js: startMix, startReview, testOut), so
    none of this is on the start-up path (start-up had about 200 bytes left). Moved here from 50-round.js, then changed:
    - Mixed Practice and Daily Review use only stops the child has opened (mixOpen): played a round of it (S.maps keeps its key, 0
-     after a round not passed), passed it (a lesson, a test-out), tried its lesson (S.know), or a world skipped by Find my level or a
-     test-out. The first stop of a subject that is only open (Spanish or Discover never played: 1st and 3rd grade got Discover at
-     0/39, 6th grade the locked Food stop) is not one. With too little opened in math and reading, the first open stops of the
-     child's start world in math and reading come in (mixGroups). At most MIX_SIDE of the 10 are Spanish or Discover while math or
-     reading has a stop to give (a 6th grader got 10 of 10 Spanish).
+     after a round not passed, passed it) or tried its lesson (S.know). The first stop of a subject that is only open (Spanish or
+     Discover never played: 1st and 3rd grade got Discover at 0/39, 6th grade the locked Food stop) is not one. R5-C1 (owner
+     decision 2026-12-18, round-4 fix 2): nor is a stop of a world skipped by Find my level or a test-out (the test-out's stars put
+     every stop's key in S.maps): there a stop counts only once played SPC.OWN first tries (59-review.js, as the check-ins count it)
+     or its lesson tried. Placed or tested ahead, a 2nd grader got 10 of 10 1st-grade review and a 6th grader 4 of 19 6th-grade items.
+     A path (math, reading) with fewer than 2 stops opened takes the first open stops of its start world (mixGroups), so a child
+     placed in math still gets reading at their grade.
    - A review item of a stop the child never opened (Mixed Practice served such stops before this fix, and a miss there made one)
-     is dropped (revJunk), so Daily Review never asks it and Home stops counting it.
+     is dropped (revJunk), so Daily Review never asks it and Home stops counting it. R5-C1: only Spanish and Discover items: every
+     math and reading item is a miss of the child's own in a round they played (a first Mixed Practice's start stops, a test-out, a
+     skipped world's round), and so is a Spanish or Discover miss in a skipped world (its test-out). Before, a new child's misses
+     were dropped once Find my level moved the start world, and "1 to review" opened a Mixed Practice instead (2nd grade).
    - A world's test-out asks every stop it skips: k = the world's stops, 10 at least (worldPool gives each stop once before any
      comes again), and passes at k - 1 right (finish, 50-round.js). Decimal Desert (14 stops) asked 10 and skipped all 14. */
 
@@ -17,26 +22,29 @@
 const MIX_W={recent:.5,weak:.3,old:.2},MIX_RECENT=10,MIX_SIDE=3,MIX_CORE=['math','read'];
 // play-test 1 (a 5th grader got 1 + 1): stops of the child's grade and the one below, or from the world they started in (mixAt; review items too)
 const mixAt=(p,n)=>{const w=PATHS[p].worlds;return PATHS[p].byLevel||w[n.wi].g>=Math.min(gradeOf()-1,w[startWorld(p)].g)};
-// R4-B: a stop the child has opened (see the head)
-const mixOpen=(p,n)=>{const k=nid(n);return k in (S.maps[p]||{})||!!(S.know&&S.know[k])||worldSkipped(p,n.wi)};
-// a review item's stop is in the band and opened (an item of no stop at all, a demo skill, is kept as before)
-const revAt=it=>{let f=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){if(mixAt(p,n)&&mixOpen(p,n))return 1;f=1}return!f};
+// R4-B: a stop the child has opened (see the head; R5-C1: in a skipped world, only one played SPC.OWN first tries or its lesson tried)
+const mixOpen=(p,n)=>{const k=nid(n),r=mastRec(k);return!!(S.know&&S.know[k])||(worldSkipped(p,n.wi)?!!r&&+r.n>=SPC.OWN:k in(S.maps[p]||{}))};
+// R5-C1: a review item of this stop is the child's own: any math or reading stop, else (Spanish, Discover) opened or in a skipped world
+const revMine=(p,n)=>MIX_CORE.includes(p)||mixOpen(p,n)||worldSkipped(p,n.wi);
+// a review item's stop is in the band and the item the child's own (an item of no stop at all, a demo skill, is kept as before)
+const revAt=it=>{let f=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){if(mixAt(p,n)&&revMine(p,n))return 1;f=1}return!f};
 // Spanish or Discover (the subjects Mixed Practice gives at most MIX_SIDE of)
 const mixSide=x=>{const s=mastStop(x.sk,x.lv);return!!s&&!MIX_CORE.includes(s.p)};
-// R4-B: drops the review items of stops the child never opened (any stop of theirs opened keeps it); returns how many
+// R4-B: drops the review items of stops the child never opened (R5-C1: Spanish and Discover only, revMine); returns how many
 function revJunk(){const a=REV.get(),n0=a.length;
-  for(let i=a.length-1;i>=0;i--){const it=a[i];let f=0,o=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){f=1;if(mixOpen(p,n))o=1}
+  for(let i=a.length-1;i>=0;i--){const it=a[i];let f=0,o=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){f=1;if(revMine(p,n))o=1}
     if(f&&!o)a.splice(i,1)}
   if(a.length<n0)save();return n0-a.length}
 // ps: only these paths (MIX_CORE: math and reading); the stops are opened ones (mixOpen) up to the map's own stop
-function mixGroups(ps){const out={recent:[],weak:[],old:[]};let core=0;
+function mixGroups(ps){const out={recent:[],weak:[],old:[]},core={};
   for(const p in NODES){if(ps&&!ps.includes(p))continue;const c=curNode(p),st=[];
     NODES[p].forEach((n,i)=>{if(n.sk!='boss'&&SK[n.sk]&&i<=c&&unlocked(p,i)&&mixAt(p,n)&&mixOpen(p,n))st.push([n,i])});
-    if(MIX_CORE.includes(p))core+=st.length;
+    core[p]=st.length;
     st.forEach(([n,i],j)=>{if(j>=st.length-MIX_RECENT)return out.recent.push(n);const r=mastRec(nid(n));out[r&&r.n>=3&&r.p<.8||getSt(p,i)==1?'weak':'old'].push(n)})}
-  // too little opened in math and reading (fewer than 2 stops): the first open stops of the start world in each (a new child: its first stops)
-  if(core<2)for(const p of MIX_CORE){if(!NODES[p]||ps&&!ps.includes(p))continue;const[a,b]=WR[p][startWorld(p)];let k=0;
-    for(let i=a;i<=b&&k<2;i++){const n=NODES[p][i];if(n.sk!='boss'&&SK[n.sk]&&unlocked(p,i)&&!out.recent.includes(n)){out.recent.push(n);k++}}}
+  // too little opened in math or reading (R5-C1: fewer than 2 stops in that path; was both together): the first open stops of its
+  // start world, up to 2 (a new child: the first stops of each)
+  for(const p of MIX_CORE){if(!NODES[p]||ps&&!ps.includes(p))continue;const[a,b]=WR[p][startWorld(p)];let k=core[p]||0;
+    for(let i=a;i<=b&&k<2;i++){const n=NODES[p][i];if(n.sk!='boss'&&SK[n.sk]&&unlocked(p,i)&&!out.recent.includes(n)&&!out.weak.includes(n)&&!out.old.includes(n)){out.recent.push(n);k++}}}
   if(!out.recent.length&&!out.weak.length&&!out.old.length)out.recent.push(NODES.math[curNode('math')]);
   return out}
 function mixPick(gr){const x=rnd(),k=x<MIX_W.recent?'recent':x<MIX_W.recent+MIX_W.weak?'weak':'old';return pick(gr[k].length?gr[k]:gr.recent.length?gr.recent:gr.weak.length?gr.weak:gr.old)}
@@ -48,7 +56,7 @@ function mixQs(){revJunk();const gr=mixGroups(),cg=mixGroups(MIX_CORE),core=[...
   for(let t=0;qs.length<10;t++){const n=mixPick(core&&sd>=MIX_SIDE?core:gr),q=qNew(n.sk,n.lv,qs);if(!put(q)&&t>60)qs.push(q)}
   return qs}
 // Daily Review (startReview, 59-review.js): the due items, most urgent first, once the items of stops never opened are dropped. Not
-// filtered by grade band as Mixed Practice is: every item left is a miss of the child's own at a stop they opened, and an item the
+// filtered by grade band as Mixed Practice is: every item left is a miss of the child's own (revMine), and an item the
 // review skipped would stay due for ever (Home's "1 due", the review mission never done)
 function reviewQs(){revJunk();return dueItems(REVIEW_N).map(revQ).filter(Boolean)}
 

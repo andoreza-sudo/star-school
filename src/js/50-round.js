@@ -286,9 +286,10 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   function reveal(){const f=$('#fin'),gf=ptFull()&&PT_FULL; // R4-B (round-3 fix 5): what is earned now cannot be played today
     const nextI=!g.mix&&ni+1<NODES[p].length&&unlocked(p,ni+1)?ni+1:-1;
     const low=!g.mix&&!g.test&&stars==0;
-    // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took
+    // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took. R5-C6: a
+    // failed test-out has none (it said "Fantastic work!" over "So close! Get 16 right..."), the tip says it
     const shown=g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
-    const line=sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
+    const line=g.test&&!testOk?'':sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
     // a low score is met kindly, with the next step right under the score (it was the last message line before)
     const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=tk); // R-01b: say why when the hints are what kept it from passing

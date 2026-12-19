@@ -1277,7 +1277,9 @@ run('placement: state machine rules, scripted answers, simulated students, never
     // owner decision 2026-12-16 (round-3 fix 4a): 6 of 8 is no pass yet (a third testlet would follow), so the 20 questions end with world 9
     // not passed: the map starts there all the same, not skipped, with no edge flag (was edge 1)
     {const{st}=run1(FAKE,3,[4,4,4,2,4]);want('B7: the last world, 6 of 8 when the 20 questions end, is not skipped',[st.done,st.at,st.skip.length,st.edge],[true,9,9,0])}
-    {const{st}=run1(FAKE,3,[3,4,1]);want('B7: 7 of 8 (one slip) still skips it',[st.done,st.at,st.edge],[true,7,0])}
+    // owner decision 2026-12-18 (round-4 fix 3, R5-C3): a world is never skipped with a miss: 7 of 8 (one slip) ends the quiz there
+    // and the map starts at it (was: skipped, the quiz went on, 1 of 4 above: start 7)
+    {const{st}=run1(FAKE,3,[3,4,1]);want('R5-C3: 7 of 8 (one slip) is not skipped, the map starts there',[st.done,st.at,st.edge,st.asked],[true,6,1,8])}
     // owner decision 2026-12-16 (round-3 fix 4a): 3 of 4 after a pass is no longer a pass; with 1 of 4 next, 4 of 8: not yet, it starts there (was 8)
     {const{st}=run1(FAKE,3,[4,3,1]);want('R4-B: 3 of 4 after a pass, then 1 of 4: not skipped',[st.done,st.at,st.edge],[true,7,0])}
     {const{st,path}=run1(FAKE,3,[2,3,4]);want('2 then 5 of 8 is not yet, then a pass below stops',[path,st.done,st.at,st.skip.length],[[6,6,5],true,6,6])}
@@ -1302,7 +1304,9 @@ run('placement: state machine rules, scripted answers, simulated students, never
           st.skip.forEach((w,i)=>{if(w!==i||w>st.at||(w==st.at&&!st.all))bad('skip list '+JSON.stringify(st.skip)+' at '+st.at)});
           // B7 (play-test round 2): the highest world passed with 2 or more missed is the result itself (st.edge)
           for(const w in st.rec){const r=st.rec[w];if(r.v=='pass'&&+w>=st.at&&!st.all&&!(st.edge&&+w==st.at))bad('a passed world is at or above the result')}
-          if(st.edge&&!(st.rec[st.at]&&st.rec[st.at].v=='pass'&&st.rec[st.at].r<=4*st.rec[st.at].t-2))bad('edge: the result should be a world passed with 2 missed')
+          // owner decision 2026-12-18 (round-4 fix 3, R5-C3): edge is a world passed with any miss (was: with 2 or more missed)
+          if(st.edge&&!(st.rec[st.at]&&st.rec[st.at].v=='pass'&&st.rec[st.at].r<4*st.rec[st.at].t))bad('edge: the result should be a world passed with a miss')
+          st.skip.forEach(w=>{const r=st.rec[w];if(r&&r.r<4*r.t)bad('R5-C3: skipped world '+w+' had a miss: '+JSON.stringify(r))})
           return;
         }
         if(st.k>=5)return bad('not done after 5 testlets');
@@ -1333,13 +1337,16 @@ run('placement: state machine rules, scripted answers, simulated students, never
     //    Population: grade 0..6 picked at random; L from 3 worlds below the start world to 5 above (a grade pick off by about 2).
     const R0=mulberry32(20261110),ri=(a,b)=>a+Math.floor(R0()*(b-a+1));
     const sim=(ws,g,L)=>{const st=PLACE.sim(ws,g,ri(0,1e9),wi=>R0()<(wi<L?0.95:0.2));out.maxQ=Math.max(out.maxQ,st.asked);
-      if(st.asked>20)bad('simulation asked '+st.asked);return Math.abs(st.at-Math.min(L,ws.length-1))<=1};
+      if(st.asked>20)bad('simulation asked '+st.asked);if(!out.wide&&st.at>Math.min(L,ws.length-1)+1)out.high=(out.high|0)+1;return Math.abs(st.at-Math.min(L,ws.length-1))<=1};
     for(let i=0;i<2000;i++){
       const ws=i%4==0?PATHS.math.worlds:i%4==1?PATHS.read.worlds:FAKE,g=ri(0,6),s=PLACE.first(ws,g);
       const L=ri(Math.max(0,s-3),Math.min(ws.length,s+5));
       out.sims++;if(sim(ws,g,L))out.within++;
     }
-    if(out.within<0.95*out.sims)bad('placed within one world of truth in '+out.within+' of '+out.sims+' runs (need 95%)');
+    // owner decision 2026-12-18 (round-4 fix 3, R5-C3): a world with a miss is never skipped, so a child right 95% of the time below
+    // their level stops climbing at their first slip (one testlet in 5 has one): placed within one world 83.9% (was 97.9%), the rest
+    // lower, never higher. Was: need 95% within one world. Now: 80% within one world, and more than one world too high in 1% at most.
+    if(out.within<0.80*out.sims||(out.high|0)>0.01*out.sims)bad('placed within one world of truth in '+out.within+' of '+out.sims+' runs (need 80%), too high in '+(out.high|0)+' (1% at most)');
     // for the note only: truth anywhere on the 16-world path, whatever the grade
     for(let i=0;i<2000;i++){out.wide++;if(sim(FAKE,ri(0,6),ri(0,16)))out.wideIn++}
     // 6. saving: fixtures x scripted answer patterns. Only S.place and S.skip change; nothing removed or re-locked.
@@ -1392,7 +1399,7 @@ run('placement: state machine rules, scripted answers, simulated students, never
   };
   const r=eval(js+';('+body.toString()+')()');
   const pc=x=>(x*100).toFixed(1)+'%';
-  return{problems:perrs,note:`${r.sims} simulated students within one world: ${pc(r.within/r.sims)}; anywhere on 16 worlds: ${pc(r.wideIn/r.wide)}; `+
+  return{problems:perrs,note:`${r.sims} simulated students within one world: ${pc(r.within/r.sims)}, too high ${pc((r.high|0)/r.sims)}; anywhere on 16 worlds: ${pc(r.wideIn/r.wide)}; `+
     `${r.seqs} answer sequences, most questions ${r.maxQ}`};
 });
 
@@ -16131,7 +16138,8 @@ run('game time v2 P5-09',()=>{
       eq(ptCalc({},7,10,1,1,false,false,null,{mission:true}).sec,120,'the mission after repeats is paid in full (63 s of stop + 60 s)');
       load(null);
       const dr=()=>ptCalc({mix:true,daily:true,fixed:3},8,10,0,0,false,false,null);
-      eq([dr().sec,dr().sec],[270,150],'Daily Review twice in a day');
+      // owner decision 2026-12-18 (round-4 fix 2, R5-C2): Daily Review and Mixed Practice are never cut for repeats (was [270,150])
+      eq([dr().sec,dr().sec],[270,270],'Daily Review twice in a day');
       eq(ptCalc({mix:true,fixed:2},8,10,0,0,false,false,null).sec,180,'Tricky Mix is not cut by the Daily Review');
       S.ptRep.day='1999-1-1';eq(dr().sec,270,'Daily Review pays in full again on a new day');
       // Brain Teasers by band, stars and hints, the Puzzle of the Day, the mission, the cap
@@ -19884,7 +19892,8 @@ run('Brain Teasers and practice fixes R-01b',()=>{
      if(s1.wi!==s0.wi||s1.rec[s0.wi].v)add('3 of 4 on the first testlet moved on: '+J(s1));
      // owner decision 2026-12-16 (round-3 fix 4a): 6 of 8 asks a third testlet there (was: passes and moves up); 7 of 8 passes
      const s2=PLACE.step(s1,3);if(s2.rec[s0.wi].v||s2.wi!==s0.wi||s2.done)add('6 of 8 did not ask a third testlet at the start world');
-     const s2b=PLACE.step(s1,4);if(s2b.rec[s0.wi].v!=='pass'||s2b.wi!==s0.wi+1)add('7 of 8 did not pass the start world');
+     // owner decision 2026-12-18 (round-4 fix 3, R5-C3): 7 of 8 passes and ends the quiz there, not skipped (was: moves up)
+     const s2b=PLACE.step(s1,4);if(s2b.rec[s0.wi].v!=='pass'||!s2b.done||s2b.at!==s0.wi||s2b.skip.includes(s0.wi))add('7 of 8 did not end the quiz at the start world');
      if(PLACE.step(s0,4).wi!==s0.wi+1)add('4 of 4 does not pass at once');
      // owner decision 2026-12-16 (round-3 fix 4a): after a pass, 3 of 4 asks one more testlet too (was: passes, so one miss a world climbed)
      if(PLACE.step(PLACE.step(s0,4),3).wi!==s0.wi+1)add('after a pass, 3 of 4 does not ask one more testlet');
@@ -27878,7 +27887,8 @@ run('OLDER-14: grades 4 to 6 score card and personal best, no chest, payouts as 
   for(const k in W)if(!rows.includes(W[k]))p.push(DOC+' does not list OLDW.'+k+' "'+W[k]+'"');
   const rnd=rd('src/js/50-round.js'),rw=rd('src/js/18-reward-art.js');
   // owner decision 2026-12-04: learning review phase 1: the line without the card is LW1.star with LEARN_W1, the old line without it
-  if(!/const line=sh\(9\)\?\(card\?OLDW\.top:(?:LEARN_W1\?LW1\.star:)?'You are a superstar!'\):sh\(7\)\?'Fantastic work!'/.test(rnd)||!/np\?OLD14\.F\(OLDW\.coins,\{n:coins\}\):`\+\$\{coins\} coins for the pet shop!`/.test(rnd))p.push('50-round.js: the card\'s line or coin words are not OLDW\'s');
+  // owner decision 2026-12-18 (round-4 fix 5, R5-C6): a failed test-out has no line (g.test&&!testOk?'': in front)
+  if(!/const line=g\.test&&!testOk\?'':sh\(9\)\?\(card\?OLDW\.top:(?:LEARN_W1\?LW1\.star:)?'You are a superstar!'\):sh\(7\)\?'Fantastic work!'/.test(rnd)||!/np\?OLD14\.F\(OLDW\.coins,\{n:coins\}\):`\+\$\{coins\} coins for the pet shop!`/.test(rnd))p.push('50-round.js: the card\'s line or coin words are not OLDW\'s');
   if(!/if\(card\)\{view\('<div class="center rw-fin" id="fin"><h1 id="sc"><\/h1><\/div>'\);return reveal\(\)\}/.test(rnd)||!/\$\('#chest'\)\.onclick=\(\)=>\{if\(opened\)return;opened=true;clearInterval\(rt\);SFX\.open\(\);reveal\(\)\};/.test(rnd))p.push('50-round.js: the score card and the chest tap do not share reveal()');
   const pay=rnd.slice(rnd.indexOf('function finish()'),rnd.indexOf('const card=OLD14.card('));if(/OLD14|OLDER_ON|OLDW/.test(pay))p.push('50-round.js: the older look reaches the payout code above the card');
   if(!/const art = o\.rate >= 0 \? RW\.rate\(o\.rate\) : o\.np \? '' : RW\.pet\(\);/.test(rw))p.push('18-reward-art.js: RW.done does not drop the pet only with o.np');
@@ -31288,6 +31298,9 @@ run('R4-B-MIX: Mixed Practice and Daily Review only from stops the child opened,
     fresh(3);for(let k=0;k<4;k++)setSt('math',curNode('math'),2);o.g3=tally();
     // 6th grade: 3 math stops, a Spanish round, the Hola Plaza test-out (the tester got 10 of 10 Spanish and Fiesta Island's food)
     fresh(6);for(let k=0;k<3;k++)setSt('math',curNode('math'),3);NODES.es.forEach((n,i)=>{if(n.wi==0)setSt('es',i,2)});(S.skip=S.skip||{})[worldId('es',0)]=1;
+    // owner decision 2026-12-18 (round-4 fix 2, R5-C1): a tested-out world's stop counts once played: the Spanish round played here
+    // records its first tries, as a real round does (S.mast); the other Hola Plaza stops, given their stars by the test-out, do not
+    {const e=NODES.es.find(n=>n.wi==0&&n.sk!='boss');(S.mast=S.mast||{})[nid(e)]={n:10,p:.9}}
     o.esCur=nid(NODES.es[curNode('es')]);o.g6=tally();o.g6n=mixQs().length;
     // a Spanish miss of every Hola Plaza stop due: still at most 3 of 10
     for(const n of NODES.es.filter(n=>n.wi==0))REV.get().push({sk:n.sk,lv:n.lv,label:'r'+nid(n),box:0,due:0,n:1});
@@ -31320,7 +31333,8 @@ run('R4-B-PLACE: Find my level places a child who misses about one a world at th
     const R=mulberry32(5);let up2=0;for(let k=0;k<500;k++){const st=PLACE.sim(ws,4,k*99,()=>R()<.75);if(st.at-s0>=2)up2++}o.up2=up2;return o});
   if(r.one!==r.s0)bad.push('one miss in each testlet: placed at world '+r.one+', want the start world '+r.s0);
   if(r.strong<r.s0+4)bad.push('4 of 4 every time: placed at '+r.strong+' (start '+r.s0+')');
-  if(r.slip<r.s0+3)bad.push('one slip, then all right: placed at '+r.slip+' (start '+r.s0+')');
+  // owner decision 2026-12-18 (round-4 fix 3, R5-C3): one slip, then all right: the map starts at the world of the slip (was: at least 3 up)
+  if(r.slip!==r.s0)bad.push('one slip, then all right: placed at '+r.slip+' (start '+r.s0+', where the slip was)');
   if(r.up2>175)bad.push('children right 3 in 4: '+r.up2+' of 500 placed 2 or more worlds up (was 275 before the fix)');
   return{problems:bad,note:`4th grade: one miss a testlet stays at world ${r.one} (the start), all right reaches ${r.strong}; 75% right: ${r.up2} of 500 two worlds up`};
 });
@@ -31376,6 +31390,113 @@ run('R3B-CONTENT: 1st grade Tens & Hundreds adds whole tens only, 3-Digit Adding
   if(/id: 'snd'|#snd/.test(h)||/id: 'snd'|#snd/.test(pk))bad.push('Home still has the sound button');
   if(!/UI\.sw\('Sound effects and recorded voices',S\.sound,'snd'\)/.test(gw))/* owner wording 2026-12-15: the label names the recorded voices it also mutes */bad.push('Grown-ups should keep its Sound effects switch');
   return{problems:bad,note:r.b4h+' of '+r.b4+' 3-Digit Adding questions are whole hundreds; Sentence Workshop 3rd grade "most details" '+r.e3+' of 400'};
+});
+
+// ---- R5-C (owner decision 2026-12-18, "Fix the rest"): round-4 play-test fixes C1 to C6 (Mixed Practice and Daily Review from stops
+// played, no repeat cut on them, placement never skips a land with a miss, Reading Find my level for 6th grade, the Game Room at full
+// game time, no praise on a failed test-out) ----
+// the 2nd grader's save after session 1: placement skipped Tiny Town to Candy Canyon (start Clock Tower), Ocean Reef tested out, lessons
+// Tens & Ones and Add Three, and two misses of the first Mixed Practice (a new child's: the start stops)
+const r5g2=function(){loadSave(null);for(const p in NODES)S.maps[p]=S.maps[p]||{};S.name='Noah';setGrade(2);
+  const g0=mixGroups(),mq=g0.recent.find(n=>mastStop(n.sk,n.lv).p=='math'),rq=g0.recent.find(n=>mastStop(n.sk,n.lv).p=='read');
+  const m=revMiss(genQ(mq.sk,mq.lv,11)),r=revMiss(genQ(rq.sk,rq.lv,12));
+  const ix=id=>PATHS.math.worlds.findIndex(w=>w.id==id);
+  S.skip={m_tiny:1,m_shape:1,m_meadow:1,m_candy:1};S.place={math:{world:'m_clock',date:today(),asked:20,right:17,g:2}};
+  for(const k of ['pv1','add5']){S.maps.math[k]=2;(S.know=S.know||{})[k]={s:2,n:1}}
+  NODES.math.forEach((n,i)=>{if(n.wi==ix('m_reef')&&getSt('math',i)<2)setSt('math',i,2)});S.skip.m_reef=1;
+  return{start:[nid(mq),nid(rq)],labels:[m.label,r.label]}};
+run('R5-C1: Mixed Practice and Daily Review count only stops played or learned, not lands skipped by Find my level or a test-out; a new child\'s misses stay for review (round-4 fix 2)',()=>{
+  const bad=[];
+  const r=giveRun(function(){const o={};
+    const tally=()=>{const t={read:0,n:0,g:{}};for(let k=0;k<40;k++)for(const q of mixQs()){const s=mastStop(q.sk,q.lv);t.n++;if(!s)continue;
+      const w=PATHS[s.p].worlds[NODES[s.p][s.i].wi];if(s.p=='read')t.read++;else t.g[w.id]=(t.g[w.id]||0)+1}return t};
+    // 2nd grade (round-4 tester): review items kept and asked, Mixed Practice from the two lessons, reading back in
+    o.g2=r5g2();o.due=dueItems().map(x=>x.label);o.rev=reviewQs().map(q=>q.rvk);o.due2=dueItems().map(x=>x.label);o.g2t=tally();
+    // a test-out miss (Ocean Reef, tested out) stays a review item
+    const rf=NODES.math.find(n=>PATHS.math.worlds[n.wi].id=='m_reef');revMiss(genQ(rf.sk,rf.lv,5));o.reef=revJunk();
+    // a skipped world's stop played half a round (SPC.OWN first tries) counts as opened again
+    const cd=NODES.math.find(n=>PATHS.math.worlds[n.wi].id=='m_candy'&&n.sk!='boss');o.cd0=mixOpen('math',cd);(S.mast=S.mast||{})[nid(cd)]={n:SPC.OWN,p:1};o.cd1=mixOpen('math',cd);
+    // 6th grade (round-4 tester): placed at Sky City over Volcano Lab and Crystal Caves; Ratios and Tables, Unit Rates (failed), Exponents
+    loadSave(null);for(const p in NODES)S.maps[p]=S.maps[p]||{};S.name='Sam';setGrade(6);const ws=PATHS.math.worlds,sky=ws.findIndex(w=>w.id=='m_sky');
+    S.skip={};ws.forEach((w,i)=>{if(i<sky)S.skip[w.id]=1});S.place={math:{world:'m_sky',date:today(),asked:20,right:17,g:6}};
+    for(const k of ['ratio1','ratio2','ooo2']){S.maps.math[k]=k=='ratio2'?0:2;(S.know=S.know||{})[k]={s:2,n:1}}
+    o.g6t=tally();o.g6g=Object.fromEntries(ws.map(w=>[w.id,w.g]));
+    // a Discover miss of a stop never opened (before R4-B's fix) is still dropped
+    const d=NODES.disc.find(n=>n.sk!='boss');REV.get().push({sk:d.sk,lv:d.lv,label:'pollen',box:0,due:0,n:1});o.disc=revJunk();
+    return o},'var r5g2='+r5g2.toString()+';');
+  const g2=r.g2t,m2=Object.values(g2.g).reduce((a,b)=>a+b,0);
+  if(r.due.length!==2||r.due2.length!==2||r.rev.length!==2)bad.push('2nd grade: the first Mixed Practice\'s misses '+JSON.stringify(r.g2.labels)+' should stay due and be the Daily Review: due '+JSON.stringify(r.due)+', asked '+r.rev.length+', due after '+JSON.stringify(r.due2));
+  for(const w of ['m_tiny','m_shape','m_meadow','m_candy','m_reef'])if(g2.g[w])bad.push('2nd grade: Mixed Practice asks '+g2.g[w]+' of '+g2.n+' from '+w+' (skipped or tested out, never played)');
+  if(!g2.g.m_clock)bad.push('2nd grade: no question of the two lessons played (Clock Tower)');
+  if(g2.read<g2.n*.2)bad.push('2nd grade: reading '+g2.read+' of '+g2.n+' (no reading stop opened: its start stops should come in)');
+  if(r.reef!==0)bad.push('a test-out miss was dropped from review');
+  if(r.cd0||!r.cd1)bad.push('a skipped world\'s stop: opened '+r.cd0+' before play, '+r.cd1+' after SPC.OWN first tries');
+  const g6=r.g6t,m6=Object.values(g6.g).reduce((a,b)=>a+b,0),six=Object.entries(g6.g).filter(([w])=>r.g6g[w]==6).reduce((a,[,v])=>a+v,0);
+  if(six<m6*.9)bad.push('6th grade: '+six+' of '+m6+' math questions are 6th grade (the tester got 4 of 19): '+JSON.stringify(g6.g));
+  if(!g6.read)bad.push('6th grade: no reading in Mixed Practice');
+  if(r.disc!==1)bad.push('a Discover review item of a stop never opened should still be dropped ('+r.disc+')');
+  return{problems:bad,note:`2nd grade: ${m2} math (none skipped or tested out), ${g2.read} reading of ${g2.n}; the 2 misses stay due; 6th grade: ${six} of ${m6} math at 6th grade, ${g6.read} reading`};
+});
+
+run('R5-C2: Daily Review and Mixed Practice never cost game time ("Played 3 times today" after a review and a Mixed Practice, round-4 fix 2)',()=>{
+  const bad=[];
+  const r=giveRun(function(){const o={rev:[],mix:[],stop:[]};S.ptRep=null;const n=NODES.math[0];
+    for(let k=0;k<4;k++){o.rev.push(ptCalc({mix:true,daily:true},10,10,0,0,false,false,null));o.mix.push(ptCalc({mix:true},9,10,0,0,false,false,null));
+      o.stop.push(ptCalc({path:'math',node:0,sk:n.sk},8,10,2,2,false,false,{...n,p:'math'}))}
+    return o});
+  const cut=x=>x.lines.filter(([v])=>v<0).map(([,l])=>l);
+  r.rev.forEach((x,k)=>{if(cut(x).length||x.rep)bad.push('Daily Review '+(k+1)+': '+JSON.stringify(x.lines))});
+  r.mix.forEach((x,k)=>{if(cut(x).length||x.rep)bad.push('Mixed Practice '+(k+1)+': '+JSON.stringify(x.lines))});
+  if(r.rev[3].sec!==r.rev[0].sec||r.mix[3].sec!==r.mix[0].sec)bad.push('the 4th review or Mixed Practice pays less than the first');
+  if(!cut(r.stop[1]).some(l=>/Played 2 times today/.test(l)))bad.push('the same stop again should still earn less: '+JSON.stringify(r.stop[1].lines));
+  return{problems:bad,note:`Daily Review ${r.rev[3].sec} s and Mixed Practice ${r.mix[3].sec} s the 4th time, as the first; a stop again: ${cut(r.stop[1]).join(', ')}`};
+});
+
+run('R5-C3: Find my level never skips a land where the child missed (2nd, 3rd, 5th, 6th grade testers; round-4 fix 3)',()=>{
+  const bad=[];
+  const r=giveRun(function(){const o={bad:[],n:0};
+    // the testers' answers, testlet by testlet (right of 4), and the world their misses were in
+    const runS=(p,g,seq)=>{let st=PLACE.begin(PATHS[p].worlds,g,7);const w=[];for(const x of seq){if(st.done)break;w.push(PATHS[p].worlds[st.wi].id);st=PLACE.step(st,x)}
+      return{w,at:PATHS[p].worlds[st.at].id,skip:st.skip.map(i=>PATHS[p].worlds[i].id),asked:st.asked}};
+    o.g2=runS('math',2,[3,4,2,4,4]); // Noah: 15 - 8 missed in Candy Canyon, then 4 of 4; the graph and 5 + 4 + 1 in Clock Tower
+    o.g6=runS('math',6,[3,4,4,4,4]); // Sam: 10 to the 5th missed in Volcano Lab, then 4 of 4
+    o.g4=runS('math',4,[3,4,4,4,4]); // Max: 0 x 3 missed in Multiply Mountain, then 4 of 4
+    o.g3r=runS('read',3,[4,3,4,4,4]); // Zoe: "peachs" in Word Workshop, after a clean Space Station
+    // every grade and path, real items: a child who knows every world but misses one item by chance (skill and seed from PLACE.items,
+    // as the screen makes them; the miss is whichever item the draw hits): no skipped world holds a miss
+    for(const p of ['math','read'])for(let g=0;g<=6;g++)for(let s=1;s<=60;s++){const ws=PATHS[p].worlds,R=mulberry32(s*7+g),miss={};
+      let st=PLACE.begin(ws,g,s*977);
+      while(!st.done){const its=PLACE.items(ws,st);let right=0;its.forEach(it=>{const q=genQ(it.sk,it.lv,it.seed);if(!q)return;if(R()<.1)miss[st.wi]=1;else right++});st=PLACE.step(st,right)}
+      o.n++;for(const w of st.skip)if(miss[w])o.bad.push(p+' grade '+g+' seed '+s+': skipped '+ws[w].n+' with a miss')}
+    return o});
+  if(r.g2.at!=='m_candy'||r.g2.skip.includes('m_candy'))bad.push('2nd grade (Noah): '+JSON.stringify(r.g2)+', want the map to start at Candy Canyon, not skipped');
+  if(r.g6.at!=='m_volcano'||r.g6.skip.includes('m_volcano'))bad.push('6th grade (Sam): '+JSON.stringify(r.g6)+', want Volcano Lab');
+  if(r.g4.at!=='m_mult'||r.g4.skip.includes('m_mult'))bad.push('4th grade (Max): '+JSON.stringify(r.g4)+', want Multiply Mountain');
+  if(r.g3r.at!=='r_workshop'||r.g3r.skip.includes('r_workshop')||!r.g3r.skip.includes('r_space'))bad.push('3rd grade reading (Zoe): '+JSON.stringify(r.g3r)+', want Word Workshop, Space Station skipped');
+  bad.push(...r.bad.slice(0,10));
+  return{problems:bad,note:`2nd grade tester's answers: the map starts at ${r.g2.at} after ${r.g2.asked} questions (was m_clock, Candy Canyon skipped with a miss); 6th grade ${r.g6.at}; ${r.n} quizzes with one slip by chance, no skipped land holds a miss`};
+});
+
+run('R5-C4: Reading Find my level waits for the reading passages: a 6th grader\'s Start no longer throws "passages comp has none at level 6"',()=>{
+  const bad=[],src=fs.readFileSync(path.join(SRC,'js','45-placement.js'),'utf8');
+  if(!/\$\('#plgo'\)\.onclick=\(\)=>\{[^}]*if\(!compWait\(\(\)=>placeStart\(p,from,seed\)\)\)placeStart\(p,from,seed\);/.test(src))bad.push('Start does not wait for part comp (compWait) before the first question');
+  // the first testlet of a 6th grader's reading quiz asks a passage (Author Island: Read a Story 4), which needs the comp data
+  const r=giveRun(function(){const ws=PATHS.read.worlds;let pass=0,n=0;for(let s=1;s<=40;s++){const st=PLACE.begin(ws,6,s);n++;
+    if(PLACE.items(ws,st).some(it=>it.sk=='comp'||it.sk=='info'))pass++}return{w:ws[PLACE.first(ws,6)].n,pass,n}});
+  if(!r.pass)bad.push('no 6th-grade reading quiz asks a passage: this check no longer covers the bug');
+  return{problems:bad,note:`a 6th grader starts at ${r.w}; ${r.pass} of ${r.n} first testlets ask a passage`};
+});
+
+run('R5-C5: the Game Room hides "How to earn more game time" (+5 min ...) once today\'s game time is full (round-4 fix 4)',()=>{
+  const bad=[],src=fs.readFileSync(path.join(SRC,'js','59-game-hub.js'),'utf8');
+  if(!/\$\{ptFull\(\) \? '' : `<section class="gh-earn">/.test(src))bad.push('the earn list is not behind ptFull()');
+  return{problems:bad,note:'browser check: smoke segment R5-C'};
+});
+
+run('R5-C6: a failed test-out shows no praise line ("Fantastic work!" over "So close! Get 16 right..."); a passed one keeps it',()=>{
+  const bad=[],src=fs.readFileSync(path.join(SRC,'js','50-round.js'),'utf8');
+  if(!/const line=g\.test&&!testOk\?'':sh\(9\)\?/.test(src))bad.push('the end line of a failed test-out is not empty');
+  return{problems:bad,note:'browser check: smoke segment R5-C'};
 });
 
 Promise.all(PENDING).then(()=>{
