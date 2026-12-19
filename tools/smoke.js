@@ -11875,7 +11875,8 @@ async function main() {
         else notes.push('one 503 (' + BAD + '): worker activated, ' + r1.code + ' code files, ' + h1.length + ' of ' + AF.length + ' recordings in ' + w1.s + ' s');
         // say() of that line: the file fails, the tablet's voice says it (ESA.bad marks the file)
         const s1 = await p1.evaluate(async (f) => { await partsLoad(['teach', 'teach12']); const nm = f.split('/').pop().replace(/\.ogg$/, ''), k = Object.keys(EN_TEACH.lines).find(x => EN_TEACH.lines[x] === nm);
-          ENA.off = false; S.cheerV = 'mix'; say(k); await new Promise(r => setTimeout(r, 3000)); return { k, bad: !!ESA.bad[nm] }; }, BAD);
+          // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
+          ENA.off = false; S.sound = true; S.cheerV = 'mix'; say(k); await new Promise(r => setTimeout(r, 3000)); return { k, bad: !!ESA.bad[nm] }; }, BAD);
         if (!s1.k || !s1.bad) bad.push('say() of the 503 line did not fall back to the tablet voice: ' + JSON.stringify(s1));
         else notes.push('"' + s1.k + '" fell back to the tablet voice');
         await p1.close();
@@ -11896,7 +11897,8 @@ async function main() {
           let w = null;for (let s = 1; s < 200 && !w; s++) w = genQ('sci_earth', 2, s).after || null;
           const f = EN_DISC.lines[esKey(w)], r = await fetch('audio/disc/' + f + '.ogg', { headers: { Range: 'bytes=0-99' } });
           const got = [];HTMLMediaElement.prototype.play = function () { got.push(this.getAttribute('src') || this.src); setTimeout(() => this.dispatchEvent(new Event('ended')), 200); return Promise.resolve(); };
-          ENA.off = false; S.cheerV = 'mix'; hush(); say(w); await new Promise(r => setTimeout(r, 500)); return { w, f, status: r.status, len: (await r.arrayBuffer()).byteLength, got }; });
+          // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
+          ENA.off = false; S.sound = true; S.cheerV = 'mix'; hush(); say(w); await new Promise(r => setTimeout(r, 500)); return { w, f, status: r.status, len: (await r.arrayBuffer()).byteLength, got }; });
         const disc3 = served.slice(n3).filter(u => /^audio\/disc\//.test(u));
         if (!nd || !w2.have.some(u => /^audio\/disc\//.test(u)) || s3.status !== 206 || s3.len !== 100 || disc3.length || !s3.got.some(u => u.endsWith('audio/disc/' + s3.f + '.ogg')))
           bad.push('the Discover recordings (REC-WHY): ' + JSON.stringify({ nd, s3, served: disc3.slice(0, 3) }));
@@ -17790,7 +17792,7 @@ async function main() {
           const off = await pg.evaluate(() => { STORY7_ON = 0; S.unlockAll = true; pathMap('read', 0); let n = 0; for (let wi = 0; wi < PATHS.read.worlds.length; wi++) { MAPW.read = wi; drawMap('read'); n += document.querySelectorAll('.st7n').length; } return { on: STORY7_ON, n }; });
           if (off.on !== 0 || off.n) bad.push(at + 'with the gate off: ' + JSON.stringify(off));
           // gate on: Letter Meadow's Stories stop, after Picture Words
-          await pg.evaluate(() => { STORY7_ON = 1; pathMap('read', 1); });
+          await pg.evaluate(() => { STORY7_ON = 1; S.sound = true; pathMap('read', 1); }); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
           await pg.waitForSelector('.st7n:not(.lock)', { timeout: 10000 });
           const stop = await pg.evaluate(() => { const b = document.querySelector('.st7n:not(.lock)'); b.scrollIntoView({ block: 'center' }); return b.getAttribute('aria-label'); });
           if (stop !== 'Stories: Picture Words') bad.push(at + 'the first Stories stop is ' + stop);
@@ -18086,7 +18088,7 @@ async function main() {
             setTimeout(() => { if ((el.getAttribute('src') || el.src) === src) el.dispatchEvent(new Event('ended')); }, 400);
             return Promise.resolve();
           };
-          ENA.off = false; S.voice = true; delete S.cheerV; save();
+          ENA.off = false; S.voice = true; S.sound = true; delete S.cheerV; save(); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
         });
         for (const [sid, sk, lv, gr] of [['sci_life2', 'sci_life', 2, 3], ['sci_life1', 'sci_life', 1, 0], ['sci_earth3', 'sci_earth', 3, 5], ['sci_plant1', 'sci_plant', 1, 1], ['sci_enr1', 'sci_enr', 1, 4], ['sci_web1', 'sci_web', 1, 6]]) {
           await pg.evaluate(g => setGrade(g), gr);
@@ -18190,7 +18192,7 @@ async function main() {
             setTimeout(() => { if ((el.getAttribute('src') || el.src) === src) el.dispatchEvent(new Event('ended')); }, 300);
             return Promise.resolve();
           };
-          ENA.off = false; S.voice = true; delete S.cheerV; save();
+          ENA.off = false; S.voice = true; S.sound = true; delete S.cheerV; save(); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
         });
         for (const [sid, gr, w] of [['sci_enr1', 4, 'Canyon Trail'], ['sci_web1', 6, 'Volcano Ridge'], ['sci_enr1', 4, 'tts']]) {
           await pg.evaluate(([g, w]) => { setGrade(g); if (w == 'tts') S.cheerV = 'tts'; save(); }, [gr, w]);
@@ -18641,7 +18643,7 @@ async function main() {
           const where = await pg.evaluate(() => (S.maps.es = {}, [-1, 1, 0]).map(g => { setGrade(g); const ids = NODES.es.map(nid), i = ids.indexOf('esvow1'); return i < 0 ? '-' : ids[i - 1]; }).join());
           if (where !== 'es_animal1,-,es_greet2') bad.push(at + 'the stop for Pre-K, 1st, K: ' + where);
           // the map: the stop is on it, by its name
-          await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; pathMap('es', 0); });
+          await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; S.sound = true; pathMap('es', 0); }); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
           await pg.waitForSelector('#map');
           await vwait(pg, 500);
           const nb = await pg.evaluate(() => { const i = NODES.es.findIndex(n => nid(n) == 'esvow1'), b = document.querySelector(`.node[data-n="${i}"]`); if (b) b.scrollIntoView({ block: 'center' }); return b ? b.textContent + '|' + (b.getAttribute('aria-label') || '') : null; });
@@ -18735,7 +18737,7 @@ async function main() {
           await pg.waitForFunction(() => typeof ESVF != 'undefined' && ESVF === 1, null, { timeout: 20000 });
           const where = await pg.evaluate(() => (S.maps.es = {}, [-1, 0, 1, 4]).map(g => { setGrade(g); const ids = NODES.es.map(nid), i = ids.indexOf('eslet1'); return i < 0 ? (ids.includes('esmas1') ? 'esmas alone' : '-') : ids.slice(i - 1, i + 2).join('>'); }).join(','));
           if (where !== '-,-,es_greet2>eslet1>esmas1,es_greet2>eslet1>esmas1') bad.push(at + 'the stops for Pre-K, K, 1st, 4th: ' + where);
-          await pg.evaluate(() => { setGrade(1); document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; pathMap('es', 0); });
+          await pg.evaluate(() => { setGrade(1); document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; S.sound = true; pathMap('es', 0); }); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
           await pg.waitForSelector('#map');
           await vwait(pg, 500);
           const nb = await pg.evaluate(() => ['eslet1', 'esmas1'].map(id => { const i = NODES.es.findIndex(n => nid(n) == id), b = document.querySelector(`.node[data-n="${i}"]`); if (b) b.scrollIntoView({ block: 'center' }); return b ? b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || '') : ''; }).join('|'));
