@@ -32,7 +32,7 @@ const LS = {
   TOG: 3,        // Together items
   PET_OK: .25,   // how often the pet is right in Check me
   WAKE: 6000,    // the answer controls wake at the latest this long after a spoken line starts
-  GRACE: 2500,   // R2-A (owner decision pending: round-2 regression fix): after a miss's answer was shown, a tap this soon on the next item is not an answer
+  GRACE: 2500,   // R2-A: after a miss's answer was shown, a tap this soon on the next item is not an answer
   DUP: 10000,    // R2-A: a sentence said this long ago at most, at the end of the line before, is not said again at the start of a screen's line
   SAY: 15000,    // PLAY-1 (owner decision 2026-12-15): a result line (the pet's why, the answer) is waited for this long at most before going on (was WAKE: it cut the why)
   RUSH: 800,     // LS-STOP: an answer this soon after the controls woke is a rushed one (two or more: not a good try)
@@ -542,8 +542,8 @@ const LS = {
     const q = it.q, B = LSB[st.b], T = lsTone(), sp = st.L.p || 'math', pk = st.pk != null;
     // PLAY-1 (owner decision 2026-12-15: play-test round 1): the controls take taps at once (they looked ready and dropped digits); a tap
     // on them stops the pet's line. u.w: the rushed clock starts when the screen shows, or when the line ends (wake)
-    // R2-A (play-test round 2): after a miss (its answer shown, LS.go), a tap in the first LS.GRACE ms is the child still on the answer just
-    // shown (where it was), not an answer to this item: u.g, until when a submit is let go by (LS.submit) and a tap does not stop the line
+    // R2-A: after a miss (its answer shown, LS.go), a tap in the first LS.GRACE ms is the child still on the answer just shown, not an
+    // answer to this item: u.g, until when a submit is let go by (LS.submit) and a tap does not stop the line
     LS.u = {lock: false, typed: '', built: [], tries: 0, w: Date.now(), g: LS.miss ? Date.now() + LS.GRACE : 0};
     LS.miss = 0;
     const at = LS.pips(st).findIndex(x => x[0] == B), pips = LS.track(st, B, at);
@@ -624,6 +624,7 @@ const LS = {
     u.lock = true;
     if (it.one) { LS.keep(st); save(); } // fix179: a test-out or Show answer is in the save at once (leaving during its line, or the slide line, cannot undo it)
     if (res.slide) { LS.mood('happy'); return LS.go(res); } // LS-STOP: a missed show-me item after "I already know this!": no reveal, no wrong
+    if (res.re) return LS.reask(res, el); // R5-D9 (52f-wording.js)
     if (res.ok) {
       if (el) el.classList.add('right');
       K.right(q);

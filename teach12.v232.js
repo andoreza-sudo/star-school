@@ -194,11 +194,18 @@ Object.assign(LS_TONE2.little, {byeNo: 'You can do it!'});
 Object.assign(LS_TONE2.kid, {byeNo: 'You can do it!'});
 Object.assign(LS_TONE2.teen, {byeNo: 'You can do it!'});
 const lsRt0 = LS.rtItem;
-// the question's words name every choice, in their order ("«el vaca», «la vaca» ... or «el cerdo»?"): their order stays
-const lsSaysAll = q => {
-  const t = String(q.say || ''), at = q.choices.map(x => t.search(new RegExp('(^|[^\\p{L}])' + String(x.l).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'u')));
-  return at.every((v, i) => v >= 0 && (!i || v > at[i - 1]));
-};
+// the question's words name every choice, in their order ("«el vaca», «la vaca» ... or «el cerdo»?"): their order stays.
+// R5-D2 (owner decision 2026-12-18, round-4 fix D2): a choice is named by its words, its picture's hidden name or its value (a picture's
+// label is a drawing: First Sounds' "web, bus, leaf or cow?" was shuffled and then read in the old order), in the question (q.say) or in
+// its told sentences and question together (Discover's reasons, each a sentence of q.tell)
+const lsNames = c => { const l = String(c.l), a = (l.match(/class="a11y-h">([^<]*)</) || [])[1], t = l.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, '').trim();
+  return [a, t, /\p{L}/u.test(String(c.v)) ? String(c.v) : ''].filter(Boolean); };
+const lsSaysAll = q => [String(q.say || ''), (q.tell || []).concat(q.say || '').join(' ')].some(t => {
+  let at = 0;
+  return q.choices.every(c => { let b = -1;
+    for (const x of lsNames(c)) { const m = new RegExp('(^|[^\\p{L}])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'u').exec(t.slice(at)); if (m) { const p = at + m.index + m[1].length; if (b < 0 || p < b) b = p; } }
+    return b >= 0 && (at = b + 1); });
+});
 // a question's sign: its kind and the operation signs in its words
 const lsSig = q => q.kind + [...new Set(String(q.html).replace(/<[^>]*>/g, '').match(/[+−×÷]/g) || [])].sort().join('');
 LS.rtItem = (st, m) => {
@@ -213,8 +220,72 @@ LS.rtItem = (st, m) => {
   const c = Object.assign({}, q), ch = q.choices;
   if (q.kind == 'choice' && ch && ch.length > 2 && !/\bsyms\b/.test(q.cls || '') && !lsSaysAll(q))
     for (let k = 0; k < 8 && (!k || c.choices.every((x, i) => x === ch[i])); k++) { const a = ch.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (st.r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } c.choices = a; }
-  return {m: 'ask', one: 1, rt: 1, q: c, lines: [T.again || T.showMe]};
+  return {m: 'ask', one: 1, rt: 1, same: 1, q: c, lines: [T.again || T.showMe]};
 };
+/* R5-D9 (owner decision 2026-12-18, round-4 fix 1, option A): the first miss on a Show item (Pre-K: Your turn) re-asks that very item at
+   once (same: LS.rtItem above), with no answer shown or said before it: no line but the retry's own ("Let's try that part again. Show
+   me!"). The retry missed too: then its answer and why, as a miss did before (LS.answer, 52-lesson.js: it.rt), and on; never a third
+   time. Two answers to tap (another item, not same) still show the answer first. LS.submit hands such a miss (res.re) to LS.reask.
+   R5-D1 (round-4 fix D1): the retry takes Check and the keys at once (no LS.GRACE: no answer was shown), a tap on its keys stops its
+   line, and digits tapped on the missed item's keys while the screen changes (LS.RE ms) are kept in the retry's box (LS.carry). */
+// a wrapped engine function reads as the engine's own source and then the wrapper's (tools/test.js reads the engine's source)
+const lsWrap = (f0, f) => Object.assign(f, {toString: () => Function.prototype.toString.call(f0) + '\n' + Function.prototype.toString.call(f)});
+const lsAns0 = LS.answer;
+LS.answer = (st, v) => {
+  const it = LS.cur(st), r = lsAns0(st, v), n = st.items && st.items[st.i + 1];
+  return r && !r.ok && r.act == 'reveal' && it && it.one && !it.rt && n && n.rt && n.same ? {ok: false, act: 'next', re: 1, lines: []} : r;
+};
+lsWrap(lsAns0, LS.answer);
+LS.RE = 700;
+LS.carry = '';
+LS.reask = (res, el) => {
+  const me = LS.st, it = me && LS.cur(me), inp = $('#lsinp');
+  if (el) el.classList.add('wrong');
+  SFX.pop(1);
+  LS.mood('oops', 'sad');
+  LS.carry = '';
+  if (inp && it && it.q.kind == 'num') inp.addEventListener('pointerdown', e => { const k = e.target.closest && e.target.closest('.k[data-k]');
+    if (LS.st === me && k && /^\d$/.test(k.dataset.k) && LS.carry.length < (it.q.max || 4)) LS.carry += k.dataset.k; }, true);
+  const on = () => { if (LS.st !== me || !$('#lsplay')) return; if (NAV.held) return setTimeout(on, 400); LS.next(me); LS.show(); };
+  setTimeout(on, LS.RE);
+};
+const lsShow0 = LS.show;
+LS.show = function () {
+  const c = LS.carry;
+  LS.carry = '';
+  const r = lsShow0.apply(this, arguments), st = LS.st, it = st && LS.cur(st), u = LS.u, i = $('#lsinp');
+  if (c && it && it.rt && it.same && it.q.kind == 'num' && u && !u.lock) { u.typed = c; KIND.num.draw(it.q, u, numSeps(it.q)); if (i) i.dispatchEvent(new Event('pointerdown')); }
+  return r;
+};
+lsWrap(lsShow0, LS.show);
+/* R5-D5 (owner decision 2026-12-18, round-4 fix D5): a two-part item (q.two: its first part, as Unlike Denominators' "First, shade ...")
+   always gets its second part next, of the same problem ("Both bars are cut the same now. Type the total."): in Together after a miss
+   too (a miss dropped to a new first part) and past Together's 3 items; the last build (win) after Show gets it as a second item */
+const lsTog1 = LS.togItem;
+LS.togItem = (st, lines) => {
+  const p = !lines && st.items && st.items[st.i];
+  if (!(p && p.tog && p.q && p.q.two)) return lsTog1(st, lines);
+  st.last = 0; // the next stage, 1: the second part
+  st.drop = false;
+  const k0 = knowTie;
+  knowTie = () => null; // no probe question in its place
+  try { return lsTog1(st, lines); } finally { knowTie = k0; }
+};
+lsWrap(lsTog1, LS.togItem);
+const lsNext1 = LS.next;
+LS.next = st => {
+  const it = !st.done && LSB[st.b] == 'tog' && st.i == st.items.length - 1 && st.items[st.i];
+  if (it && it.tog && it.q && it.q.two) { st.items.push(LS.togItem(st)); st.i++; return st; }
+  return lsNext1(st);
+};
+lsWrap(lsNext1, LS.next);
+const lsBeat1 = LS.beat;
+LS.beat = function (st) {
+  const r = lsBeat1.apply(this, arguments), w = !st.done && LSB[st.b] == 'win' && st.items.length == 1 && st.items[0];
+  if (w && w.win && w.q && w.q.two) { const q = st.L.q(1, st.r); st.items.push({m: 'ask', help: 3, win: 1, q, lines: st.L.w ? lsW(st.L.w.beats.together, q.tl != null ? q.tl : q.st | 0, q.sl) : []}); }
+  return r;
+};
+lsWrap(lsBeat1, LS.beat);
 /* ---------- TEACH-2b: the grade 1 and 2 math lessons whose words were drafted (part teach12, after teach; TEACH-PLAN-2 batch 2) ----------
    A drafted lesson is two halves. The CODE is here: the stop, the questions at each stage (build, picture, symbols) with every number
    chosen by code, the open task of Explore, the picture of Name it, the misconception codes the pet may show, and a warm-up on the
@@ -448,7 +519,9 @@ function lsPvStop(id, t, kind, bugs) {
     exp: 'line 1 builds a number from its parts (hundreds + tens + ones) with blocks ({n}), line 2 counts the blocks in a picture (no slots), line 3 adds the parts in symbols (no slots)'}[kind];
   const D = lsSk(id, {t, test: kind == 'cmp' ? 3 : 2, bugs, brief: LS_BRIEF_PV.replace('SLOTS', what).replace('SHOW', sh.length ? 'slots ' + sh.map(x => '{' + x + '}').join(' ') : 'no slots'),
     slots: {remember: ['n'], explore: [], name: ['n', 'top', 'tens', 'ones'], together: tg, check: ['ans'], show: sh}});
-  const pl = id == 'cmp2' ? 2 : 3;
+  // R5-D4 (owner decision 2026-12-18, round-4 fix D4): Add Tens builds with tens and ones only (no Hundreds counter, whole tens up to 90),
+  // so its approved Name it line "It has {tens} tens and {ones} ones." is always what the blocks show (1 hundred and 2 tens said "12 tens")
+  const pl = id == 'cmp2' || kind == 'tens' ? 2 : 3;
   const b10 = (st, n, o) => lsDq(D, st, Object.assign({kind: 'make', model: 'b10', m: {places: pl}, eq: 'value', ans: n}, o));
   D.q = (st, r) => {
     if (kind == 'tens') { // Tens & Hundreds: add whole tens
@@ -493,11 +566,11 @@ function lsPvStop(id, t, kind, bugs) {
       bug: {given: [d], off1: []}});
   };
   D.warm = lsWarmB10(D, 11, 99);
-  D.exp = () => ({q: b10(0, 999, {goal: 'any', sl: {}, html: lsCap('Make any number with blocks!'), say: 'Make any number you like with flats, rods and cubes!', demo: '234'}),
+  D.exp = () => ({q: b10(0, pl == 2 ? 99 : 999, {goal: 'any', sl: {}, html: lsCap('Make any number with blocks!'), say: 'Make any number you like with flats, rods and cubes!', demo: pl == 2 ? '34' : '234'}),
     react: v => { const [h, te, o] = lsDigits(+v, 3); return {ctx: {n: +v, top: h, tens: te, ones: o}, lines: [`You made ${+v}.`]}; }});
   // play-test 1: the number the child made, never 234 in its place (Explore said "You made 13", then Name it "You made 234")
   // owner wording 2026-12-15 (Add Tens): big1 says "It has {tens} tens and {ones} ones." with no hundreds, so {tens} is every ten in the number (234: 23 tens)
-  D.name = c => { const n = c.n > 0 ? c.n : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: kind == 'tens' ? Math.floor(n / 10) : te, ones: o}}; };
+  D.name = c => { const n = c.n > 0 ? c.n : pl == 2 ? 34 : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: kind == 'tens' ? Math.floor(n / 10) : te, ones: o}}; };
   return D;
 }
 

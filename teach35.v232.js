@@ -419,8 +419,9 @@ Object.assign(LSGOAL, {
   some: (q, v) => k2Val(v) > 0,
   // both bars shaded the same amount (any way: Explore)
   same: (q, v) => Array.isArray(v) && v[0] > 0 && v[0] * q.m.d[1] == v[1] * q.m.d[0],
-  // a number line pin anywhere but where it starts
-  pin: (q, v) => isFinite(+v) && String(+v) !== String(+q.start),
+  // a number line pin anywhere (Check waits until the pin has moved). R5-D6 (owner decision 2026-12-18, round-4 fix D6): any spot, a
+  // fraction too ("3/4" was not a number, and the spot it started on was refused: Fractions on a Line took only 1)
+  pin: (q, v) => isFinite(k2Val(v)),
 });
 /* ---------- TEACH-3: the grade 3 to 5 math lessons (part teach35, after teach and teach12; TEACH-PLAN-2 batch 3) ----------
    Each lesson is code (here) and words (a draft in docs/drafts/<stop>.md; until the owner reviews it, the fallback words of
@@ -990,7 +991,7 @@ function ls3Fop(id, t, g, kind, bugs, idea, home) {
       s0q = {kind: 'num', ans: a * c, html: `<div class="pkq">${pic}</div>` + lsEq(e) + lsCap(`How many ${FC_NAMES[d]}s are shaded in all?`) + SLOT, say: `${se}. How many ${FC_NAMES[d]}s are shaded in all?`}; }
     else if (kind == 'unlike') { const L = x.L, A = a * L / b, C = c * L / d; ans = `${A + C}/${L}`; bug = {addBot: [`${a + c}/${b + d}`], renameTop: A != a ? [`${a + C}/${L}`] : [], slip: [`${A + C + 1}/${L}`]};
       pic = ls3Bars([A, C], [L, L], {lab: true}); hint = {k: 'text', s: `Make both bottoms ${L}. Then add the tops.`};
-      s0q = {kind: 'make', model: 'bars2', m: {d: [b, L], ans: [a, A], lock: [true, false], lab: false}, s0: [a, 0], goal: 'equiv', eq: 'value', ans: A,
+      s0q = {kind: 'make', model: 'bars2', m: {d: [b, L], ans: [a, A], lock: [true, false], lab: false}, s0: [a, 0], goal: 'equiv', eq: 'value', ans: A, two: 1, // R5-D5: its total next (52f-wording.js)
         html: lsEq(e) + lsCap(`First, shade ${ls3Frs(a, b)} on a bar cut into ${L} parts.`), say: `${se}. First, shade the bottom bar to match ${ls3Frs(a, b)}.`}; }
     else { ans = `${a * c}/${b * d}`; bug = {mixAdd: [`${a * d + c * b}/${b * d}`], topOnly: [`${a * c}/${d}`, `${a * c}/${b}`]};
       const on = Array.from({length: b * d}, (_, i) => +(Math.floor(i / d) < a && i % d < c)); pic = VIZ.areaGrid(d, b, {on}); hint = {k: 'text', s: `Shade ${a} of the ${b} rows and ${c} of the ${d} columns. Count where they meet.`};

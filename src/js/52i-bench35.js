@@ -319,6 +319,7 @@ Object.assign(LSGOAL, {
   some: (q, v) => k2Val(v) > 0,
   // both bars shaded the same amount (any way: Explore)
   same: (q, v) => Array.isArray(v) && v[0] > 0 && v[0] * q.m.d[1] == v[1] * q.m.d[0],
-  // a number line pin anywhere but where it starts
-  pin: (q, v) => isFinite(+v) && String(+v) !== String(+q.start),
+  // a number line pin anywhere (Check waits until the pin has moved). R5-D6 (owner decision 2026-12-18, round-4 fix D6): any spot, a
+  // fraction too ("3/4" was not a number, and the spot it started on was refused: Fractions on a Line took only 1)
+  pin: (q, v) => isFinite(k2Val(v)),
 });

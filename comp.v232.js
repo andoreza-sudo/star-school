@@ -1,4 +1,4 @@
-/* Whistlestop comp v232. BUILT by tools/build.py from 39z-sentw.css, 50c-mixto.css, 37d-compchk.js, 39z-sentw.js, 50c-mixto.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
+/* Whistlestop comp v232. BUILT by tools/build.py from 39z-sentw.css, 50c-mixto.css, 37d-compchk.js, 39z-sentw.js, 50c-mixto.js, 50d-bonus.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
    index.html v232 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v232.js. */
 (function(){var s=document.createElement('style');s.id='css-comp';s.textContent="/* SENT-W (part comp; APPGAPS: was hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */\n.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;\n  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}\n.sw-src p{margin:0}\n/* v224: a long joined part (\"she gave a great speech to the whole school.\") wraps inside a 380 px screen instead of running off both\n   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */\n.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}\n.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}\n/* R4-B (round-3 fix 4b): the hundred grid of \"What decimal is shaded?\" on a phone: Decimal place value's (VIZ.areaGrid(10, 10), a 246 x\n   246 picture) and Hundred Grids' (mgGrid, 58m-mgap.js, 126 x 126). The question's fit (fitK, 50-round.js) shrank it with the words to\n   63-96 px, cells of 6-9 px, too small to count (a 4th grader's Decimal Desert test-out). Beside the words it keeps 14 px cells at least\n   (part comp, which every round loads first). Tablets keep the picture above the words. */\n@media (max-width:599px){\n.qs .prompt:has(>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child){display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;text-align:left}\n.qs .prompt>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child{grid-row:1/span 2;width:max(140px,calc(var(--k,1)*215px));max-width:46vw;margin:0}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- comprehension validator (P2-25), moved out of 37-comp.js by START-DIET (owner decision 2026-12-08: start-up diet) ----------
@@ -448,6 +448,23 @@ function toAsk(p,wi){const w=PATHS[p].worlds[wi],k=toN(p,wi),o=document.createEl
    <p>${k} questions from this whole world. Get <b>${k-1} right</b> and you skip all of its stops!</p><div class="rw-acts">${UI.btn("Let's do it!",{kind:'primary',size:'lg',wide:true,icon:'bolt',id:'tgo'})}${UI.btn('Not now',{kind:'ghost',wide:true,id:'tno'})}</div></div>`;
   document.body.appendChild(o);o.querySelector('#tno').onclick=()=>o.remove();
   o.querySelector('#tgo').onclick=()=>{o.remove();SFX.whoosh();const bi=NODES[p].findIndex(n=>n.sk=='boss'&&n.wi==wi);G=newG({path:p,node:bi,sk:'test',test:{wi,k},n:k,pool:worldPool(p,wi,k)});next()}}
+/* ---------- R5-D8 (owner decision 2026-12-18, round-4 fix D8): the Bonus game after a round with no subject of its own ----------
+   Part comp (every way into a round loads it first: compWait, 50-round.js), so nothing here is on the start-up path. Mixed Practice,
+   Daily Review, a boss or a test with no subject took any of math, reading and Spanish (a Pre-K child who had never opened Spanish got
+   "Pop every diez"). Now only a subject the child has opened (a round played on its map, or a lesson tried: S.maps, S.know), at their
+   grade: no words to read for Pre-K (math in its place) and Spanish numbers up to cinco, as Pre-K counts to 5. None opened: math. */
+const bnOpen = p => !!NODES[p] && NODES[p].some(n => n.sk != 'boss' && (nid(n) in (S.maps[p] || {}) || !!(S.know && S.know[nid(n)])));
+const bnArea = () => { const a = ['math', 'read', 'es'].filter(p => bnOpen(p) && !(p == 'read' && gradeOf() < 0)); return a.length ? pick(a) : 'math'; };
+if (typeof balloons == 'function' && !balloons.bn) {
+  const b0 = balloons;
+  balloons = function (area, g) { return b0(g && (g.mix || g.boss || g.test) && !g.path ? bnArea() : area, g); };
+  balloons.bn = 1;
+}
+if (typeof balloonRule == 'function' && !balloonRule.bn) {
+  const r0 = balloonRule, big = () => SPN.num.slice(5).map(x => x[0]);
+  balloonRule = function (area) { let r = r0(area); for (let k = 0; k < 30 && gradeOf() < 0 && r.es && big().includes(r.es); k++) r = r0(area); return r; };
+  balloonRule.bn = 1;
+}
 /* Comprehension passages (P2-25: 2nd grade). Format and how to add a grade: header of src/js/37-comp.js.
    Fiction (type 'f') is the comp skill, level 3; nonfiction (type 'n') is the info skill, level 1. Original text, no brands, no real people.
    Append new grades below; never reorder or insert (saved review items remember a passage by its position). */

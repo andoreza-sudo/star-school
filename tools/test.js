@@ -31499,6 +31499,152 @@ run('R5-C6: a failed test-out shows no praise line ("Fantastic work!" over "So c
   return{problems:bad,note:'browser check: smoke segment R5-C'};
 });
 
+// ---- R5-D (owner decision 2026-12-18, "Fix the rest": round-4 play-test fixes D1 to D9; 52f-wording.js, 52-lesson.js, 52g-drafted.js,
+// 52i-bench35.js, 52j-lessons35.js, 12-speech.js, 50d-bonus.js). D9 (owner's choice 2026-12-18, round-4 fix 1, option A): the first Show miss
+// re-asks the same item at once, with no answer before it; the answer comes after a second miss
+run('R5-D-9: a first Show miss asks the same item again at once, no answer shown or said; a second miss shows the answer; never a third time (round-4 fix 1, option A)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={n:0,bad:[],two:null,pass:0,fail:0};
+    const wrong=q=>q.kind=='choice'?(q.choices.find(c=>String(c.v)!==String(q.ans))||{}).v:q.kind=='make'&&q.model=='frame2'?[0,0]:String((+k2Val(q.ans)||0)+1);
+    for(const id in LESSONS){const L=LESSONS[id];S.grade=L.g==null?0:Math.max(-1,Math.min(6,L.g));
+      for(let sd=1;sd<=4;sd++){S.know={};const st=LS.make(id,{seed:sd,day:100,learn:1,proof:true});st.caught=true;LS.beat(st,LSB.indexOf('show'));
+        const it=LS.cur(st);if(!it||!it.one||!it.q)continue;if(typeof pkItemQ=='function'&&st.pk!=null&&st.pk<=0)pkItemQ(it.q,st.pk);
+        const q=it.q;let r;try{r=LS.answer(st,wrong(q))}catch(e){continue}if(r.ok)continue;
+        const n=st.items[st.i+1];if(!n||!n.same)continue;o.n++;
+        if(r.act!=='next'||!r.re||(r.lines||[]).length)o.bad.push(id+' '+sd+': the first miss gives '+JSON.stringify(r));
+        LS.next(st);const rt=LS.cur(st);if(!rt||!rt.rt||rt.q.label!==q.label){o.bad.push(id+' '+sd+': no retry of '+q.label);continue}
+        if(JSON.stringify(rt.lines)!==JSON.stringify([lsTone().again]))o.bad.push(id+': the retry opens with '+JSON.stringify(rt.lines));
+        const k=sd%2;let r2;try{r2=LS.answer(st,k?lsRight(rt.q):wrong(rt.q))}catch(e){continue}
+        if(k&&(!r2.ok||st.rt!==true))o.bad.push(id+' '+sd+': a right retry '+JSON.stringify(r2));
+        if(!k&&(r2.ok||r2.act!=='reveal'||st.rt!==false||r2.lines[0]!==lsTone().tryMore))o.bad.push(id+' '+sd+': a second miss does not show the answer: '+JSON.stringify(r2));
+        LS.next(st);const nx=LS.cur(st);if(nx&&nx.rt)o.bad.push(id+' '+sd+': asked a third time');
+        if(k){const s2=LS.cur(st);if(s2&&s2.one&&!s2.rt){LS.answer(st,lsRight(s2.q));if(LS.passed(st))o.pass++}}else o.fail++}}
+    S.grade=3;const L0=LESSONS.arr2,sq=L0.showQ;let k=0;
+    L0.showQ=r=>{k++;const a=3+((r()*5)|0),b=a+1+((r()*3)|0);return{kind:'choice',label:'two '+a+'−'+b,ans:String(b-a),html:'<p>'+b+' − '+a+'</p>',choices:[{l:String(b-a),v:String(b-a)},{l:String(b),v:String(b)}],say:'What is it?'}};
+    try{const st=LS.make('arr2',{seed:3,day:100,learn:1,proof:true});st.caught=true;LS.beat(st,LSB.indexOf('show'));const q=LS.cur(st).q;
+      const r=LS.answer(st,q.choices.find(c=>c.v!==q.ans).v);o.two={act:r.act,re:!!r.re,next:!!st.items[st.i+1].same}}finally{L0.showQ=sq}
+    S.grade=0;return JSON.stringify(o)})()`));
+  for(const b of o.bad.slice(0,12))p.push(b);
+  if(o.n<300)p.push('only '+o.n+' first Show misses checked');
+  if(!o.pass)p.push('a right retry and the other item right never passed');
+  if(!o.two||o.two.act!=='reveal'||o.two.re||o.two.next)p.push('two answers to tap: the answer should show, then another item '+JSON.stringify(o.two));
+  const ls=fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8'),w=fs.readFileSync(path.join(SRC,'js/52f-wording.js'),'utf8');
+  if(!/if \(res\.slide\)[^\n]*\n    if \(res\.re\) return LS\.reask\(res, el\);/.test(ls))p.push('LS.submit does not hand a first Show miss to LS.reask (no reveal before it)');
+  const ra=w.slice(w.indexOf('LS.reask = '),w.indexOf('const lsShow0'));
+  if(!ra||/K\.reveal|spoken|LS\.go\(|LS\.miss/.test(ra))p.push('LS.reask shows or says the answer, or starts LS.GRACE');
+  return{problems:p,note:o.n+' first misses re-asked at once; '+o.pass+' passed with a right retry, '+o.fail+' shown the answer after a second miss'};
+});
+run('R5-D-1: the retry takes Check and the keys at once and keeps digits tapped as the screen changes (round-4 fix D1)',()=>{
+  const p=[],w=fs.readFileSync(path.join(SRC,'js/52f-wording.js'),'utf8');
+  const ra=w.slice(w.indexOf('LS.reask = '),w.indexOf('const lsShow0')),sh=w.slice(w.indexOf('const lsShow0'),w.indexOf('R5-D5'));
+  if(!/LS\.RE = \d+;/.test(w)||+(w.match(/LS\.RE = (\d+);/)||[])[1]>1000)p.push('the retry should come at once (LS.RE at most 1 s)');
+  if(!/addEventListener\('pointerdown'[\s\S]*LS\.carry \+= k\.dataset\.k/.test(ra))p.push('digits tapped on the missed item as the screen changes are not kept (LS.carry)');
+  if(!/u\.typed = c; KIND\.num\.draw/.test(sh)||!/dispatchEvent\(new Event\('pointerdown'\)\)/.test(sh))p.push('the retry does not start with the kept digits, or does not stop its line for them');
+  const R=teachApp(),o=JSON.parse(R(`(()=>{S.grade=1;S.know={};const st=LS.make('big1',{seed:2,day:100,learn:1,proof:true});st.caught=true;LS.beat(st,LSB.indexOf('show'));
+    const q=LS.cur(st).q;LS.miss=0;const r=LS.answer(st,String(+q.ans+1));return JSON.stringify({re:!!r.re,miss:LS.miss})})()`));
+  if(!o.re)p.push('a first Show miss is not a re-ask');
+  return{problems:p,note:'LS.RE '+(w.match(/LS\.RE = (\d+);/)||[])[1]+' ms, no LS.GRACE on the retry'};
+});
+run('R5-D-2: a retry reads its choices in the order shown: a list its words name stays in order (First Sounds, Discover reasons) (round-4 fix D2)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={kept:0,moved:0,bad:[]};const nm=c=>lsNames(c);
+    // the told words name every choice, in order, by any of its names
+    const named=(q,ch)=>[String(q.say||''),(q.tell||[]).concat(q.say||'').join(' ')].some(t=>{let at=0;return ch.every(c=>{let b=-1;for(const x of nm(c)){const i=t.indexOf(x,at);if(i>=0&&(b<0||i<b))b=i}return b>=0&&(at=b+1)})});
+    for(const id in LESSONS){const L=LESSONS[id];S.grade=L.g==null?0:Math.max(-1,Math.min(6,L.g));
+      for(let sd=1;sd<=6;sd++){S.know={};const st=LS.make(id,{seed:sd,day:100,learn:1,proof:true});st.caught=true;LS.beat(st,LSB.indexOf('show'));
+        const it=LS.cur(st);if(!it||!it.q||it.q.kind!='choice'||it.q.choices.length<3||/\\bsyms\\b/.test(it.q.cls||''))continue;
+        const q=it.q,rt=LS.rtItem(st,it),same=rt.q.choices.map(c=>c.v).join()===q.choices.map(c=>c.v).join();
+        if(same)o.kept++;else{o.moved++;if(named(rt.q,q.choices))o.bad.push(id+': '+String(q.say).slice(0,50)+' / '+(q.tell||[]).join(' ').slice(0,60)+' read in the old order')}}}
+    S.grade=0;const sf=LESSONS.sound1,s1=LS.make('sound1',{seed:2,day:100,learn:1,proof:true});LS.beat(s1,LSB.indexOf('show'));o.fs=lsSaysAll(LS.cur(s1).q);
+    return JSON.stringify(o)})()`));
+  for(const b of [...new Set(o.bad)].slice(0,10))p.push(b);
+  if(!o.fs)p.push('First Sounds ("Which one starts with h? bell, hat, nose or cow?") is not seen as naming its pictures');
+  if(!o.moved)p.push('no choice list was moved at all');
+  return{problems:p,note:o.kept+' lists kept in the order their words say, '+o.moved+' moved (their words do not list them)'};
+});
+run('R5-D-3: "All done? Tap the check!" plays only on a screen whose Done check is there and on (round-4 fix D3: the K Sight Words cards do have it)',()=>{
+  const p=[],pk=fs.readFileSync(path.join(SRC,'js/39y-prek.js'),'utf8'),h=pk.slice(pk.indexOf('KIND.make.draw = function'),pk.indexOf('KIND.make.pk = 1'));
+  if(!/querySelector\('\.pkm #mcheck,\.kkm #mcheck'\)/.test(h)||!/if \(!b \|\| !st \|\| !st\.mmMoved\)/.test(h))p.push('the nudge is armed without a Done check on the screen');
+  if(!/b\.isConnected && !b\.disabled && !st\.lock/.test(h))p.push('the nudge plays without a Done check that can be tapped');
+  if(/say\(PKX\.DONE\)/.test(pk.replace(h,'')))p.push('PKX.DONE is said somewhere else');
+  // the K Sight Words Explore cards (K2MM.flash) are a build: the Done check is drawn under them (KIND.make.render)
+  const R=teachApp(),o=JSON.parse(R(`(()=>{S.grade=0;const e=LESSONS.sight1.exp(()=>.4);return JSON.stringify({kind:e.q.kind,model:e.q.model,ck:/id="mcheck"/.test(KIND.make.render(e.q))})})()`));
+  if(o.kind!=='make'||!o.ck)p.push('Sight Words cards: '+JSON.stringify(o));
+  return{problems:p,note:'the Sight Words cards screen has the Done check ('+o.model+')'};
+});
+run('R5-D-4: Add Tens (big1) has no Hundreds counter: tens and ones only, whole tens to 90, and "It has {tens} tens and {ones} ones." is what the blocks show (round-4 fix D4)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{S.grade=1;const o={bad:[],n:0,lines:[]};const L=LESSONS.big1;
+    const chk=(w,q)=>{o.n++;if(q.kind=='make'&&q.model=='b10'&&q.m.places!=2)o.bad.push(w+': '+q.m.places+' places');if(q.kind=='make'&&/Hundreds/.test(K2MM.b10.ctl(q)))o.bad.push(w+': a Hundreds counter');if(+q.ans>99&&q.goal!='any')o.bad.push(w+': '+q.ans)};
+    for(let s=1;s<=60;s++){const r=mulberry32(s);for(const k of [0,1,2])chk('Together '+k,L.q(k,r));chk('Show',L.showQ?L.showQ(r):L.q(L.test,r));
+      S.know={};const st=LS.make('big1',{seed:s,day:100,learn:1,proof:true});LS.beat(st,LSB.indexOf('chk'));const it=LS.cur(st);if(it&&it.q)chk('Check me',it.q)}
+    const e=L.exp(mulberry32(3));chk('Explore',e.q);if(e.q.ans>99)o.bad.push('Explore up to '+e.q.ans);
+    for(const n of [9,12,20,47,90,99]){const c=e.react(String(n)).ctx,ls=L.name(c,mulberry32(1)).lines;o.lines.push(ls[1]);const pl=(k,w)=>k+' '+w+(k==1?'':'s');if(ls[1]!=='It has '+pl(Math.floor(n/10),'ten')+' and '+pl(n%10,'one')+'.')o.bad.push(n+': '+ls[1])}
+    return JSON.stringify(o)})()`));
+  for(const b of [...new Set(o.bad)].slice(0,10))p.push(b);
+  const md=fs.readFileSync(path.join(ROOT,'docs/drafts/big1.md'),'utf8');if(!md.includes('"It has {tens} tens and {ones} ones."'))p.push('the approved line changed in docs/drafts/big1.md');
+  return{problems:p,note:o.n+' items, e.g. '+o.lines.slice(0,2).join(' ')};
+});
+run('R5-D-5: Unlike Denominators: the "type the total" part always follows its "shade it" part, after a miss too, and in the last build (round-4 fix D5)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{S.grade=5;const o={bad:[],n:0,win:0};const eq=q=>(String(q.html).replace(/<[^>]*>/g,' ').match(/\\d+ \\d+ \\+ \\d+ \\d+/)||[''])[0];
+    for(let sd=1;sd<=30;sd++){S.know={};const st=LS.make('fop3',{seed:sd,day:100,learn:1,proof:true});LS.beat(st,LSB.indexOf('tog'));
+      for(let n=0;n<8&&LSB[st.b]=='tog';n++){const it=LS.cur(st),q=it.q,miss=(sd+n)%2;
+        if(miss)LS.answer(st,q.kind=='make'?[q.m.ans[0],0]:'1/99');LS.answer(st,lsRight(q));LS.next(st);
+        if(q.two){o.n++;const nx=LSB[st.b]=='tog'&&LS.cur(st);if(!nx||nx.q.two||nx.q.kind=='make'||eq(nx.q)!==eq(q))o.bad.push('seed '+sd+': after "'+eq(q)+'" ('+(miss?'a miss':'right')+') came '+(nx?'"'+eq(nx.q)+'"':LSB[st.b]))}}
+      S.know={};const s2=LS.make('fop3',{seed:sd,day:100,learn:1,proof:true});LS.beat(s2,LSB.indexOf('win'));const w=s2.items;
+      if(w.length!=2||!w[0].q.two||w[1].q.kind=='make'||eq(w[0].q)!==eq(w[1].q)||!w[1].win)o.bad.push('the last build: '+w.map(x=>eq(x.q)).join(' then '));else o.win++}
+    return JSON.stringify(o)})()`));
+  for(const b of o.bad.slice(0,10))p.push(b);
+  if(o.n<30)p.push('only '+o.n+' first parts checked');
+  return{problems:p,note:o.n+' first parts followed by their total; '+o.win+' last builds with both parts'};
+});
+run('R5-D-6: an Explore "put the pin anywhere" takes any spot of the line, fractions too (Fractions on a Line took only 1) (round-4 fix D6)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={bad:[],n:0};for(const id of ['frac3','round1','round4']){const L=LESSONS[id];if(!L)continue;S.grade=L.g;const e=L.exp(mulberry32(5)),q=e.q;
+      if(q.goal!='pin')continue;const st=q.snap,n=Math.round((q.line.max-q.line.min)/st);
+      for(let k=0;k<=n;k++){const v=k2Clean(q.line.min+k*st),f=q.line.den?Math.round(v*q.line.den)+'/'+q.line.den:String(v);o.n++;
+        for(const x of [String(v),f])if(!lsOk(q,x))o.bad.push(id+': '+x+' refused')}}
+    return JSON.stringify(o)})()`));
+  for(const b of o.bad.slice(0,10))p.push(b);
+  if(o.n<20)p.push('only '+o.n+' spots checked');
+  return{problems:p,note:o.n+' spots on 3 Explore lines, every one taken'};
+});
+run('R5-D-7: "Sound effects and recorded voices" off: no recording plays (lesson lines, cheers, letter sounds); the tablet\'s voice says them (round-4 fix D7)',()=>{
+  const p=[],E=require('./es-audio.js'),vm=require('vm');
+  const log=[];class FakeAudio{constructor(){this.dataset={}}canPlayType(t){return/opus/.test(t)?'probably':''}play(){log.push('play '+this.src);return Promise.resolve()}pause(){}}
+  const s=E.loadApp(null,{Audio:FakeAudio,window:{speechSynthesis:1},SpeechSynthesisUtterance:function(t){this.text=t},speechSynthesis:{getVoices:()=>[{lang:'en-US'},{lang:'es-MX'}],speak:u=>{log.push('speak '+u.text);setTimeout(()=>u.onend&&u.onend(),0)},cancel(){},speaking:false,pending:false}});
+  const S2=t=>vm.runInContext(t,s);
+  try{S2("S.voice=true;CLIPS=[];ENA.t=0;S.sound=true");
+    log.length=0;S2("say('Can you fix it?')");if(!/^play /.test(log[0]||''))p.push('sound on: a recorded lesson line does not play its file: '+log.join(' | '));
+    S2("hush();S.sound=false");
+    for(const t of ['Can you fix it?','Great job!']){S2('hush()');log.length=0;S2('say('+JSON.stringify(t)+')');if(log.join()!=='speak '+t)p.push('sound off: '+JSON.stringify(t)+': '+log.join(' | '))}
+    S2('hush()');log.length=0;S2("letterSound('B')");if(log.some(x=>/^play/.test(x))||!log.length)p.push('sound off: a letter sound plays its file: '+log.join(' | '));
+    S2('hush()');log.length=0;S2("say('uno',null,'es')");if(log.some(x=>/^play/.test(x)))p.push('sound off: a Spanish word plays its file: '+log.join(' | '));
+    S2("hush();S.sound=true");
+  }catch(e){p.push('say() could not be run: '+String(e.stack||e).split('\n').slice(0,2).join(' | '))}
+  const gw=fs.readFileSync(path.join(SRC,'js/80-grown.js'),'utf8');if(!/UI\.sw\('Sound effects and recorded voices',S\.sound,'snd'\)/.test(gw))p.push('the switch label changed');
+  return{problems:p,note:'recordings off with the switch; the tablet voice reads (Read questions out loud is its own switch)'};
+});
+run('R5-D-8: the Bonus game after a round with no subject comes from a subject the child opened, at their grade (Pre-K: no Spanish never opened, no words, numbers to cinco) (round-4 fix D8)',()=>{
+  const p=[];
+  const r=giveRun(function(){const o={};const key=(p,i)=>nid(NODES[p][i]);setGrade(-1);
+    S.maps={math:{[key('math',0)]:1}};S.know={};const a=new Set();for(let k=0;k<200;k++)a.add(bnArea());o.pk=[...a].join();
+    S.maps.es={[key('es',0)]:0};S.maps.read={[key('read',0)]:1};const b=new Set();for(let k=0;k<300;k++)b.add(bnArea());o.pk2=[...b].sort().join();
+    const big=new Set();for(let k=0;k<400;k++){const r=balloonRule('es');if(r.es)big.add(r.es)}o.es=[...big].sort().join();
+    setGrade(0);const c=new Set();for(let k=0;k<300;k++)c.add(bnArea());o.k=[...c].sort().join();
+    S.maps={};const d=new Set();for(let k=0;k<50;k++)d.add(bnArea());o.none=[...d].join();
+    o.wrap=!!(balloons.bn&&balloonRule.bn);return o},'try{partLoad}catch(e){};');
+  if(r.pk!=='math')p.push('Pre-K with only math opened gets '+r.pk);
+  if(r.pk2!=='es,math')p.push('Pre-K with math, Spanish and reading opened gets '+r.pk2+' (want es,math: no words to read)');
+  if(/seis|siete|ocho|nueve|diez/.test(r.es))p.push('Pre-K Spanish balloons go past cinco: '+r.es);
+  if(r.k!=='es,math,read')p.push('K with all three opened gets '+r.k);
+  if(r.none!=='math')p.push('nothing opened gets '+r.none);
+  if(!r.wrap)p.push('the bonus hooks are not in (50d-bonus.js, part comp)');
+  const rd=fs.readFileSync(path.join(SRC,'js/50-round.js'),'utf8');if(!/\$\('#bonus'\)\.onclick=\(\)=>balloons\([^\n]*,g\)/.test(rd))p.push('the Bonus button no longer passes the round to balloons');
+  return{problems:p,note:'Pre-K: '+r.pk+' / '+r.pk2+'; K: '+r.k+'; Pre-K Spanish: '+r.es};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

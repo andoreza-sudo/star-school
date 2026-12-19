@@ -19414,21 +19414,21 @@ async function main() {
           await pg.waitForFunction(n => LS.seq > n, n0, { timeout: 25000 });
           const r = await pg.evaluate(() => ({ rt: !!LS.cur(LS.st).rt }));
           if (!r.rt) bad.push(at + sh.id + ': the miss gets no retry');
+          // owner decision 2026-12-18 (round-4 fix 1, option A; R5-D1): no answer is shown before the retry now, so there is no LS.GRACE on it:
+          // a tap 0.8 s after the retry shows is its answer (it was "a stray tap on the answer just shown", let go by, before)
           await pg.waitForTimeout(800);
-          await pg.click(await ch(false));
-          await pg.waitForTimeout(400);
-          const s2 = await pg.evaluate(() => ({ rt: LS.st && LS.st.rt, lock: LS.u.lock, cur: !!(LS.st && LS.cur(LS.st).rt) }));
-          if (s2.rt != null || s2.lock || !s2.cur) bad.push(at + sh.id + ': a tap 0.8 s after the retry showed (on the answer just shown) was taken as its answer ' + JSON.stringify(s2));
-          await pg.waitForTimeout(2600);
           n0 = await pg.evaluate(() => LS.seq);
           await pg.click(await ch(true));
+          await pg.waitForTimeout(300);
+          const s2 = await pg.evaluate(() => ({ rt: LS.st && LS.st.rt, lock: LS.u.lock }));
+          if (s2.rt !== true || !s2.lock) bad.push(at + sh.id + ': a right tap 0.8 s after the retry showed was not taken ' + JSON.stringify(s2));
           await pg.waitForFunction(n => LS.seq > n, n0, { timeout: 25000 });
           await pg.waitForTimeout(1200);
           if (await pg.$('#lsinp .ch')) await pg.click(await ch(true));
           await pg.waitForSelector('#lsend', { timeout: 25000 }).catch(() => {});
           const h1 = await pg.evaluate(() => { const h = document.querySelector('#lsend h1'); return h ? h.textContent : ''; });
           if (h1 != 'You learned it!') bad.push(at + sh.id + ': one slip, its retry right, the other right: the lesson ends "' + h1 + '"');
-          notes.push(sh.id + ' Show: miss, stray tap let go, retry right: "' + h1 + '"');
+          notes.push(sh.id + ' Show: miss, retry right at 0.8 s: "' + h1 + '"');
         }
         // 3. one hint for one Practice miss (2nd grade, a mistake line)
         await pg.evaluate(() => { S.grade = 2; S.voice = true; save(); home(); });
@@ -19485,7 +19485,7 @@ async function main() {
       for (const u of ph.network) bad.push(at + 'network request: ' + u);
       await ph.ctx.close();
       if (bad.length) fail('R2A play-test round 2 regression fixes:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
-      else step('R2A: K counting frame judged on Done (never by a timer), never at 2 of 13, taps say the count; Show retry not lost to a stray tap; one Practice hint; no line twice in a row; ' + notes.join('; '));
+      else step('R2A: K counting frame judged on Done (never by a timer), never at 2 of 13, taps say the count; Show retry taken at once (no answer before it); one Practice hint; no line twice in a row; ' + notes.join('; '));
     }
     // end R2A
 
@@ -19579,6 +19579,118 @@ async function main() {
       else step('R4A: Pre-K/K builds judged on a big Done check only (a nudge once), the missed item retried as itself, a lesson not passed closes with "You can do it!"; ' + notes.join('; '));
     }
     // end R4A
+
+    // R5-D (owner decision 2026-12-18, round-4 fixes D1 to D9), on a phone (Pixel 5: 393x851, 2x, real clock, the SYNC-1 fake Android
+    // voice): 9. a 1st grade Show miss (Add Tens) re-asks the same item at once, with no "The answer is" before it; 1. a digit tapped as
+    // the screen changes is kept and Check takes the retry at once; a second miss shows the answer; 2. K First Sounds' retry reads its
+    // pictures in the order shown; 4. Add Tens' Explore has Tens and Ones only; 5. Unlike Denominators: a fixed shading is followed by its
+    // total; 6. Fractions on a Line's Explore takes the pin at 3/4; 7. sound off: no recording plays; 8. a Pre-K Bonus game is math
+    if (seg('R5-D')) {
+      const bad = [], at = 'R5-D ', notes = [];
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      const pg = ph.page;
+      const said = t0 => pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+      const now = () => pg.evaluate(() => performance.now());
+      const show = (id, g) => pg.evaluate(([id, g]) => { S.grade = g; S.know = {}; delete S.les; LS.start(id, { learn: 1 }); const st = LS.st; st.caught = true;
+        LS.beat(st, LSB.indexOf('show')); LS.show(); const q = LS.cur(st).q; return { label: q.label, ans: String(q.ans), kind: q.kind }; }, [id, g]);
+      try {
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="1"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(async () => { S.voice = true; save(); await partsLoad(['teach', 'teach12', 'teach35', 'teachrd', 'hints', 'comp']); });
+        // 9 and 1: Add Tens' Show
+        const a = await show('big1', 1);
+        await pg.waitForTimeout(2500);
+        const t0 = await now();
+        for (const d of String(+a.ans + 10)) await pg.click(`.k[data-k="${d}"]`);
+        await pg.click('.k[data-k="go"]');
+        await pg.waitForTimeout(300);
+        await pg.click(`.k[data-k="${a.ans[0]}"]`); // as the screen changes
+        await pg.waitForFunction(() => LS.cur(LS.st) && LS.cur(LS.st).rt, null, { timeout: 5000 }).catch(() => {});
+        const t1 = await now();
+        const r = await pg.evaluate(() => { const it = LS.cur(LS.st); return it ? { rt: !!it.rt, label: it.q.label, typed: LS.u.typed, slot: (document.querySelector('#slot') || {}).textContent } : null; });
+        if (!r || !r.rt) bad.push(at + 'a Show miss gives no retry');
+        else {
+          if (r.label !== a.label) bad.push(at + 'missed ' + a.label + ', the retry asks ' + r.label);
+          if (t1 - t0 > 2500) bad.push(at + 'the retry came ' + Math.round(t1 - t0) + ' ms after the miss');
+          if (r.typed !== a.ans[0] || r.slot !== a.ans[0]) bad.push(at + 'the digit tapped as the screen changed is lost: ' + JSON.stringify(r));
+          if (/The answer is/.test((await said(t0)).join(' '))) bad.push(at + 'the answer was said before the retry: ' + JSON.stringify(await said(t0)));
+          for (const d of a.ans.slice(1)) await pg.click(`.k[data-k="${d}"]`);
+          await pg.click('.k[data-k="go"]');
+          await pg.waitForTimeout(200);
+          const c = await pg.evaluate(() => ({ lock: LS.u.lock, rt: LS.st.rt }));
+          if (!c.lock || c.rt !== true) bad.push(at + 'Check on the retry right away did nothing ' + JSON.stringify(c));
+          notes.push('missed ' + a.label + ', retried as itself after ' + Math.round(t1 - t0) + ' ms with "' + r.typed + '" kept');
+        }
+        // a second miss: the answer then
+        const b = await show('big1', 1);
+        await pg.waitForTimeout(2500);
+        for (const d of String(+b.ans + 10)) await pg.click(`.k[data-k="${d}"]`);
+        await pg.click('.k[data-k="go"]');
+        await pg.waitForFunction(() => LS.cur(LS.st) && LS.cur(LS.st).rt, null, { timeout: 5000 }).catch(() => {});
+        await pg.waitForTimeout(600);
+        const t2 = await now();
+        for (const d of String(+b.ans + 10)) await pg.click(`.k[data-k="${d}"]`);
+        await pg.click('.k[data-k="go"]');
+        await pg.waitForTimeout(4000);
+        const s2 = (await said(t2)).join(' ');
+        if (!/The answer is/.test(s2)) bad.push(at + 'a second miss does not give the answer: ' + s2);
+        // 2. K First Sounds: the retry's spoken list is the order on screen
+        const f = await pg.evaluate(() => { S.grade = 0; for (let sd = 1; sd < 20; sd++) { S.know = {}; delete S.les; LS.start('sound1', { learn: 1 }); const st = LS.st;
+          LS.beat(st, LSB.indexOf('show')); const q = LS.cur(st).q; if (q.kind == 'choice' && q.choices.length > 2) { LS.show(); return q.choices.map(c => c.v); } } return null; });
+        if (!f) bad.push(at + 'no First Sounds choice item');
+        else {
+          await pg.waitForTimeout(2500);
+          const ans = await pg.evaluate(() => LS.cur(LS.st).q.ans), wi = f.findIndex(v => v != ans);
+          await pg.click(`.ch[data-i="${wi}"]`);
+          await pg.waitForFunction(() => LS.cur(LS.st) && LS.cur(LS.st).rt, null, { timeout: 5000 }).catch(() => {});
+          const o = await pg.evaluate(() => { const it = LS.cur(LS.st); return { shown: [...document.querySelectorAll('.ch')].map(b => it.q.choices[+b.dataset.i].v), say: it.q.say }; });
+          const pos = o.shown.map(v => o.say.search(new RegExp('\\b' + v + '\\b')));
+          if (pos.some(x => x < 0) || pos.some((x, i) => i && x < pos[i - 1])) bad.push(at + 'First Sounds retry: shown ' + o.shown.join(', ') + ', said "' + o.say + '"');
+          notes.push('First Sounds retry: "' + o.say + '"');
+        }
+        // 4. Add Tens' Explore: Tens and Ones only
+        const e4 = await pg.evaluate(async () => { S.grade = 1; S.know = {}; delete S.les; LS.start('big1', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('exp')); LS.show();
+          await new Promise(r => setTimeout(r, 300)); return [...document.querySelectorAll('.mml')].map(e => e.textContent); });
+        if (e4.join() !== 'Tens,Ones') bad.push(at + 'Add Tens Explore counters: ' + e4.join());
+        // 6. Fractions on a Line's Explore: the pin at 3/4 is taken
+        const e6 = await pg.evaluate(async () => { S.grade = 3; S.know = {}; delete S.les; LS.start('frac3', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('exp')); LS.show();
+          await new Promise(r => setTimeout(r, 400)); const q = LS.cur(LS.st).q; LS.u.lnK = 3; LS.u.lnMoved = true; KIND.line.draw(q, LS.u); document.querySelector('#mcheck').click();
+          await new Promise(r => setTimeout(r, 300)); return { ok: LS.u.lock, beat: LSB[LS.st.b] }; });
+        if (!e6.ok) bad.push(at + 'Fractions on a Line Explore refused the pin at 3/4');
+        // 5. Unlike Denominators, Together: a shading missed then fixed is followed by its total
+        const e5 = await pg.evaluate(async () => { S.grade = 5; S.know = {}; delete S.les; LS.start('fop3', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('tog')); LS.show();
+          await new Promise(r => setTimeout(r, 400)); const it = LS.cur(LS.st), q = it.q; if (!q.two) return null; const e = JSON.stringify(q.sl);
+          LS.u.mm = [q.m.ans[0], 0]; LS.u.mmMoved = true; LS.submit(); await new Promise(r => setTimeout(r, 600));
+          LS.u.mm = q.m.ans.slice(); LS.u.mmMoved = true; LS.submit(); const n0 = LS.seq;
+          for (let k = 0; k < 60 && LS.seq == n0; k++) await new Promise(r => setTimeout(r, 250));
+          const nx = LS.cur(LS.st).q; return { was: e, now: JSON.stringify(nx.sl), kind: nx.kind }; });
+        if (!e5) bad.push(at + 'Unlike Denominators Together does not open with a shading');
+        else if (e5.kind == 'make' || e5.now !== e5.was) bad.push(at + 'Unlike Denominators: after fixing "' + e5.was + '" came ' + JSON.stringify(e5));
+        // 7. sound off: no recording plays
+        const t7 = await now();
+        await pg.evaluate(() => { const P = HTMLMediaElement.prototype, op = P.play; window.__pl = []; P.play = function () { window.__pl.push(this.src); return op.apply(this, arguments); }; });
+        await pg.evaluate(() => { S.sound = false; save(); S.grade = 1; S.know = {}; delete S.les; LS.start('big1', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('tog')); LS.show(); });
+        await pg.waitForTimeout(5000);
+        const s7 = await said(t7);
+        const p7 = await pg.evaluate(() => window.__pl);
+        if (!s7.length || p7.length) bad.push(at + 'sound off: recordings played ' + JSON.stringify(p7) + ', said ' + JSON.stringify(s7));
+        await pg.evaluate(() => { S.sound = true; save(); LS.st = null; });
+        // 8. a Pre-K child with only math opened: the Bonus game after Mixed Practice is math
+        const r8 = [];
+        for (let k = 0; k < 6; k++) r8.push(await pg.evaluate(async () => { S.grade = -1; S.maps = { math: { [nid(NODES.math[0])]: 1 } }; S.know = {}; G = null; home();
+          balloons('es', { mix: 1 }); const t = document.querySelector('#rule').textContent; stopBalloons(); return t; }));
+        if (r8.some(t => /diez|uno|dos|tres|cuatro|cinco|rojo|azul|“[a-z]/.test(t))) bad.push(at + 'Pre-K Bonus game: ' + r8.join(' | '));
+        notes.push('Pre-K Bonus: ' + r8[0]);
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R5-D round-4 fixes:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R5-D: Show retry at once with no answer first, keys kept and Check taken; choices said in the order shown; Add Tens tens only; Unlike Denominators total after a fix; any pin in Explore; sound off plays no recording; Pre-K Bonus math; ' + notes.join('; '));
+    }
+    // end R5-D
 
     if (seg('PT1')) {
       // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in
