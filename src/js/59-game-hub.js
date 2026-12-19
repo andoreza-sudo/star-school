@@ -212,7 +212,7 @@ const GH = {
         `<span class="gh-go" aria-hidden="true">${ico(lock ? 'lock' : 'play')}</span></button>`;
     };
     const R_ = n => `<span class="gh-ei">${ico(n, 22)}</span>`;
-    const earn = ptEarnList(); // P5-09: the same list as ptRules (58-playtime.js)
+    const earn = ptEarnList(); // P5-09: the same list as ptRules (58-playtime.js); R5-C5: none once today's game time is full
     view(`<div class="gh-room"><div class="top tbar gh-top gh-mtop s-play">${UI.ibtn('back', 'Back', { size: 'sm', id: 'back' })}` +
       `<div class="ttl gh-ttl"><span class="gh-tb">${ico('gamepad', 24)}</span><span class="gh-tt"><span class="gh-gn">Game Room</span></span></div>` +
       `${UI.chip('ticket', fmtT(left), { aria: 'Game time', id: 'gtm' })}</div>
@@ -221,9 +221,9 @@ const GH = {
       <span class="gh-tkt"><b>${on ? fmtT(left) : '0:00'}</b><span>${on ? 'game time left' : 'No game time yet'}</span></span></div></section>
   <div class="gh-why${on ? ' on' : ''}"><p>${esc(ptWhyNot())}</p>${on ? '' : UI.btn('Go earn game time', { kind: 'primary', size: 'lg', icon: 'path-read', id: 'learn' })}</div>
   <div class="gh-grid">${GH.games.map(card).join('')}</div>
-  <section class="gh-earn"><h2>${ico('ticket', 26)}<span>How to earn more game time</span></h2>
+  ${ptFull() ? '' : `<section class="gh-earn"><h2>${ico('ticket', 26)}<span>How to earn more game time</span></h2>
    <ul>${earn.map(([i, t, v]) => `<li>${R_(i)}<span>${esc(t)}</span><b>${esc(v)}</b></li>`).join('')}</ul>
-   <p>Replaying a stop you already mastered, or the same stop over and over, earns less.</p></section></div></div>`);
+   <p>Replaying a stop you already mastered, or the same stop over and over, earns less.</p></section>`}</div></div>`);
     NAV.bar('games');
     if (typeof XG != 'undefined') XG.hubAdd(); // HERO-XGAME: today's challenges and the book (part xgame)
     if (!on) nrSay(ptWhyNot(), '.gh-room', 600); // AUDIO-12: with no game time, a non-reader hears why (the line under the ticket; 12-speech.js)

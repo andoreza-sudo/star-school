@@ -1542,9 +1542,11 @@ async function main() {
       await playRound(rp, 'P5-02 tricky mix');
       const r2 = await rp.evaluate(() => ({ fixed: G.fixed || 0, due: dueItems().length, box1: REV.get().filter(x => x.box == 1).length }));
       // owner decision 2026-12-16 (round-3 fix 7): the tricky fixture's 3 items of stops never opened are dropped when a review starts (revJunk)
+      // owner decision 2026-12-18 (round-4 fix 2, R5-C1): only the Spanish one (pato); its 2 math misses at Candy Canyon stops (13 - 5,
+      // 14 ? 17) are the child's own and stay (was 3)
       r2.junk = n0 - await rp.evaluate(() => REV.get().length);
       // a mixed-in normal question that equals a due item also fixes it (as in the stop round above), so count what was fixed
-      if (rm !== 7 || r2.fixed < 7 || r2.junk !== 3 || r2.due !== r1.due - r2.fixed - r2.junk || r2.box1 !== r1.box1 + r2.fixed) fail('tricky mix: ' + JSON.stringify({ rm, ...r2, due0: r1.due, box10: r1.box1 }));
+      if (rm !== 7 || r2.fixed < 7 || r2.junk !== 1 || r2.due !== r1.due - r2.fixed - r2.junk || r2.box1 !== r1.box1 + r2.fixed) fail('tricky mix: ' + JSON.stringify({ rm, ...r2, due0: r1.due, box10: r1.box1 }));
       else step(`Tricky Mix: ${rm} rebuilt review items, ${r2.fixed} fixed, ${r2.due} still due today`);
       await rp.evaluate(() => { G.dead = true; home(); });
       network.push(...ra.network);
@@ -1572,13 +1574,14 @@ async function main() {
       await playRound(rp, 'P5-03 daily review');
       const g1 = await rp.evaluate(() => ({ fixed: G.fixed || 0, due: dueItems().length }));
       // owner decision 2026-12-16 (round-3 fix 7): the tricky fixture's 3 items of stops never opened are dropped when a review starts (revJunk)
+      // owner decision 2026-12-18 (round-4 fix 2, R5-C1): only the Spanish one; the 2 math misses stay (was 3)
       g1.junk = n0 - await rp.evaluate(() => REV.get().length);
-      if (g1.fixed !== 10 || g1.junk !== 3 || g1.due !== 11 - g1.junk) fail('daily review result: ' + JSON.stringify(g1));
+      if (g1.fixed !== 10 || g1.junk !== 1 || g1.due !== 11 - g1.junk) fail('daily review result: ' + JSON.stringify(g1));
       else step(`daily review: 10 due items asked first, ${g1.fixed} fixed, ${g1.due} still due`);
       await rp.evaluate(() => { G.dead = true; home(); });
       await rp.waitForSelector('#rev');
       const h1 = await rp.evaluate(() => document.querySelector('#revn').textContent + '/' + dueItems().length);
-      if (h1 !== '8/8') // owner decision 2026-12-16 (round-3 fix 7): 21 due less the 3 dropped, less 10 fixed
+      if (h1 !== '10/10') // owner decision 2026-12-16 (round-3 fix 7): 21 due less the 3 dropped, less 10 fixed; owner decision 2026-12-18 (round-4 fix 2, R5-C1): 1 dropped (was '8/8')
       fail('home after the daily review says ' + h1 + ' (shown / due)');
       await rp.evaluate(() => { S.rev = []; save(); home(); });
       await rp.waitForSelector('#revcard');
@@ -19781,6 +19784,97 @@ async function main() {
       await ph.ctx.close();
       if (bad.length) fail('R4-B round-3 fixes 5, 4b, 7 (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
       else step('R4-B: ' + notes.join('; '));
+    }
+
+    if (seg('R5-C')) {
+      // R5-C (owner decision 2026-12-18, "Fix the rest"), round-4 play-test fixes on a phone (Pixel 5: 393x727), as the testers played:
+      // C4, a 6th grader's Reading Find my level from a cold start (no passages loaded): Start shows the first question, no page error;
+      // C3, a 2nd grader's Math Find my level answered 3 of 4 then 4 of 4 by the quiz's own screen: the map starts at Candy Canyon, not
+      // skipped; C1 and C2, the 2nd grader's save after session 1: "N to review" opens the Daily Review of the child's own misses, and it
+      // and two Mixed Practice rounds show no "Played N times today"; C5, the Game Room at full game time has no "+5 min" list;
+      // C6, a failed test-out shows no "Fantastic work!"
+      const bad = [], notes = [];
+      const fresh = (pg, g, name) => pg.evaluate(([g, name]) => { loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = name; setGrade(g);
+        S.voice = false; window.say = () => {}; save(); home(); }, [g, name]);
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 727, lazy: true });
+      try {
+        const pg = ph.page;
+        // C4
+        await fresh(pg, 6, 'Sam');
+        const cold = await pg.evaluate(() => typeof partReady == 'function' && !partReady('comp'));
+        await pg.evaluate(() => partLoad('sprint').then(() => placeIntro('read', 'home')));
+        await pg.waitForSelector('#plgo', { timeout: 10000 });
+        await pg.click('#plgo');
+        const q1 = await pg.waitForSelector('.pl-dots', { timeout: 20000 }).then(() => true).catch(() => false);
+        if (!cold) notes.push('(comp was already loaded)');
+        if (!q1 || ph.errors.length) bad.push('6th grade Reading Find my level: question ' + q1 + ', errors ' + JSON.stringify(ph.errors));
+        else notes.push('C4: 6th grade Reading Find my level starts from a cold start');
+        await pg.evaluate(() => { PL = null; home(); });
+        // C3: the 2nd grade tester's answers (1 miss in the first set, then 4 of 4)
+        await fresh(pg, 2, 'Noah');
+        await pg.evaluate(() => placeStart('math', 'home', 20261216));
+        const plan = [[0], [], [1, 3], [], []];
+        for (let t = 0; t < 5; t++) {
+          if (!(await pg.evaluate(() => !!PL))) break;
+          for (let i = 0; i < 4; i++) {
+            await pg.waitForFunction(k => PL && PL.qi === k && !PL.lock, i, { timeout: 10000 });
+            await pg.evaluate(w => placeSubmit(w ? '__no' : PL.q.ans), plan[t].includes(i));
+            await pg.waitForFunction(k => !PL || PL.qi !== k || PL.its.length && PL.lock === false && PL.qi === 0, i, { timeout: 10000 }).catch(() => {});
+          }
+        }
+        await pg.waitForFunction(() => !PL && document.querySelector('.pl-res'), null, { timeout: 10000 });
+        const pr = await pg.evaluate(() => ({ at: S.place.math.world, skip: Object.keys(S.skip || {}), text: document.querySelector('.pl-in').innerText.replace(/\s+/g, ' ') }));
+        if (pr.at !== 'm_candy' || pr.skip.includes('m_candy') || !/starts here: .*Candy Canyon/.test(pr.text)) bad.push('2nd grade Find my level: ' + JSON.stringify(pr));
+        else notes.push('C3: 2nd grade, a miss in Candy Canyon: starts there');
+        // C1 and C2: the 2nd grader's save after session 1
+        await pg.evaluate(async () => { await partLoad('comp'); loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = 'Noah'; setGrade(2); S.voice = false;
+          const g0 = mixGroups(), mq = g0.recent.find(n => mastStop(n.sk, n.lv).p == 'math'), rq = g0.recent.find(n => mastStop(n.sk, n.lv).p == 'read');
+          revMiss(genQ(mq.sk, mq.lv, 11)); revMiss(genQ(rq.sk, rq.lv, 12));
+          S.skip = { m_tiny: 1, m_shape: 1, m_meadow: 1, m_candy: 1 }; S.place = { math: { world: 'm_clock', date: today(), asked: 20, right: 17, g: 2 } };
+          for (const k of ['pv1', 'add5']) { S.maps.math[k] = 2; (S.know = S.know || {})[k] = { s: 2, n: 1 }; }
+          const rf = PATHS.math.worlds.findIndex(w => w.id == 'm_reef'); NODES.math.forEach((n, i) => { if (n.wi == rf && getSt('math', i) < 2) setSt('math', i, 2); }); S.skip.m_reef = 1;
+          S.ptRep = null; save(); home(); });
+        await pg.waitForSelector('#rev', { timeout: 10000 });
+        const tile = await pg.evaluate(() => document.querySelector('#rev').innerText.replace(/\s+/g, ' '));
+        await pg.click('#rev');
+        await pg.waitForFunction(() => typeof G != 'undefined' && G && G.mix && document.querySelector('#prompt'), null, { timeout: 10000 });
+        const rv = await pg.evaluate(() => ({ daily: !!G.daily, n: G.n }));
+        const end = async () => { await pg.evaluate(() => { G.score = G.n; G.done = G.n; G.best = G.n; finish(); });
+          await pg.waitForSelector('#chest', { timeout: 10000 }); await pg.click('#chest');
+          await pg.waitForFunction(() => document.querySelector('#btns') && document.querySelector('#btns').style.visibility == 'visible', null, { timeout: 15000 });
+          await pg.waitForTimeout(1500); return pg.evaluate(() => document.querySelector('#fin').innerText.replace(/\s+/g, ' ')); };
+        const e1 = await end();
+        if (!rv.daily || rv.n !== 2 || !/2 to review/.test(tile)) bad.push('Daily Review: tile "' + tile + '", round ' + JSON.stringify(rv) + ' (want the 2 misses of the first Mixed Practice)');
+        const ends = [e1];
+        for (let k = 0; k < 2; k++) { await pg.evaluate(() => { home(); startMix(); }); await pg.waitForFunction(() => G && G.mix && !G.daily && document.querySelector('#prompt'), null, { timeout: 10000 }); ends.push(await end()); }
+        if (ends.some(t => /Played \d times today|Try a different stop/.test(t))) bad.push('Daily Review or Mixed Practice earned less: ' + ends.join(' | '));
+        else notes.push('C1, C2: "2 to review" asks the 2 misses; the review and two Mixed Practice rounds earn in full');
+        // C5: the Game Room at full game time, and not full
+        const room = async () => { await pg.evaluate(() => gameRoom()); await pg.waitForSelector('.gh-room', { timeout: 30000 }); return pg.evaluate(() => !!document.querySelector('.gh-earn')); };
+        await pg.evaluate(() => { ptCfg().max = 30; const p = pt(); p.used = 123; p.bank = 3042; save(); });
+        const fullList = await room();
+        await pg.evaluate(() => { home(); const p = pt(); p.used = 0; p.bank = 600; save(); });
+        const openList = await room();
+        if (fullList || !openList) bad.push('Game Room earn list: full ' + fullList + ', not full ' + openList);
+        else notes.push('C5: no earn list at full game time');
+        // C6: a failed test-out (Factor Factory, 2 missed)
+        await pg.evaluate(() => { home(); setGrade(4); pathMap('math'); });
+        await pg.waitForTimeout(1500);
+        await pg.evaluate(() => testOut('math', PATHS.math.worlds.findIndex(w => w.id == 'm_factory')));
+        await pg.waitForSelector('#tgo', { timeout: 10000 }); await pg.click('#tgo');
+        await pg.waitForFunction(() => G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+        await pg.evaluate(() => { G.score = G.n - 2; G.done = G.n; finish(); });
+        await pg.waitForTimeout(800); await pg.evaluate(() => { const c = document.querySelector('#chest'); if (c) c.click(); }); // grades 4 to 6: the score card has no chest (OLDER-14)
+        await pg.waitForSelector('.rw-tip', { timeout: 10000 });
+        const to = await pg.evaluate(() => ({ line: document.querySelector('.rw-line').textContent, tip: document.querySelector('.rw-tip').textContent }));
+        if (to.line || !/^So close! Get \d+ right to test out\./.test(to.tip)) bad.push('failed test-out: ' + JSON.stringify(to));
+        else notes.push('C6: a failed test-out says only "' + to.tip.split('.')[0] + '."');
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R5-C round-4 fixes C1 to C6 (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R5-C: ' + notes.join('; '));
     }
 
     for (const u of network) fail('network request: ' + u);
