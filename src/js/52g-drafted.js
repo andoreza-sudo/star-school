@@ -231,7 +231,9 @@ function lsPvStop(id, t, kind, bugs) {
     exp: 'line 1 builds a number from its parts (hundreds + tens + ones) with blocks ({n}), line 2 counts the blocks in a picture (no slots), line 3 adds the parts in symbols (no slots)'}[kind];
   const D = lsSk(id, {t, test: kind == 'cmp' ? 3 : 2, bugs, brief: LS_BRIEF_PV.replace('SLOTS', what).replace('SHOW', sh.length ? 'slots ' + sh.map(x => '{' + x + '}').join(' ') : 'no slots'),
     slots: {remember: ['n'], explore: [], name: ['n', 'top', 'tens', 'ones'], together: tg, check: ['ans'], show: sh}});
-  const pl = id == 'cmp2' ? 2 : 3;
+  // R5-D4 (owner decision 2026-12-18, round-4 fix D4): Add Tens builds with tens and ones only (no Hundreds counter, whole tens up to 90),
+  // so its approved Name it line "It has {tens} tens and {ones} ones." is always what the blocks show (1 hundred and 2 tens said "12 tens")
+  const pl = id == 'cmp2' || kind == 'tens' ? 2 : 3;
   const b10 = (st, n, o) => lsDq(D, st, Object.assign({kind: 'make', model: 'b10', m: {places: pl}, eq: 'value', ans: n}, o));
   D.q = (st, r) => {
     if (kind == 'tens') { // Tens & Hundreds: add whole tens
@@ -276,11 +278,11 @@ function lsPvStop(id, t, kind, bugs) {
       bug: {given: [d], off1: []}});
   };
   D.warm = lsWarmB10(D, 11, 99);
-  D.exp = () => ({q: b10(0, 999, {goal: 'any', sl: {}, html: lsCap('Make any number with blocks!'), say: 'Make any number you like with flats, rods and cubes!', demo: '234'}),
+  D.exp = () => ({q: b10(0, pl == 2 ? 99 : 999, {goal: 'any', sl: {}, html: lsCap('Make any number with blocks!'), say: 'Make any number you like with flats, rods and cubes!', demo: pl == 2 ? '34' : '234'}),
     react: v => { const [h, te, o] = lsDigits(+v, 3); return {ctx: {n: +v, top: h, tens: te, ones: o}, lines: [`You made ${+v}.`]}; }});
   // play-test 1: the number the child made, never 234 in its place (Explore said "You made 13", then Name it "You made 234")
   // owner wording 2026-12-15 (Add Tens): big1 says "It has {tens} tens and {ones} ones." with no hundreds, so {tens} is every ten in the number (234: 23 tens)
-  D.name = c => { const n = c.n > 0 ? c.n : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: kind == 'tens' ? Math.floor(n / 10) : te, ones: o}}; };
+  D.name = c => { const n = c.n > 0 ? c.n : pl == 2 ? 34 : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: kind == 'tens' ? Math.floor(n / 10) : te, ones: o}}; };
   return D;
 }
 

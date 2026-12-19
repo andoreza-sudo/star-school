@@ -27,11 +27,18 @@ Object.assign(LS_TONE2.little, {byeNo: 'You can do it!'});
 Object.assign(LS_TONE2.kid, {byeNo: 'You can do it!'});
 Object.assign(LS_TONE2.teen, {byeNo: 'You can do it!'});
 const lsRt0 = LS.rtItem;
-// the question's words name every choice, in their order ("«el vaca», «la vaca» ... or «el cerdo»?"): their order stays
-const lsSaysAll = q => {
-  const t = String(q.say || ''), at = q.choices.map(x => t.search(new RegExp('(^|[^\\p{L}])' + String(x.l).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'u')));
-  return at.every((v, i) => v >= 0 && (!i || v > at[i - 1]));
-};
+// the question's words name every choice, in their order ("«el vaca», «la vaca» ... or «el cerdo»?"): their order stays.
+// R5-D2 (owner decision 2026-12-18, round-4 fix D2): a choice is named by its words, its picture's hidden name or its value (a picture's
+// label is a drawing: First Sounds' "web, bus, leaf or cow?" was shuffled and then read in the old order), in the question (q.say) or in
+// its told sentences and question together (Discover's reasons, each a sentence of q.tell)
+const lsNames = c => { const l = String(c.l), a = (l.match(/class="a11y-h">([^<]*)</) || [])[1], t = l.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, '').trim();
+  return [a, t, /\p{L}/u.test(String(c.v)) ? String(c.v) : ''].filter(Boolean); };
+const lsSaysAll = q => [String(q.say || ''), (q.tell || []).concat(q.say || '').join(' ')].some(t => {
+  let at = 0;
+  return q.choices.every(c => { let b = -1;
+    for (const x of lsNames(c)) { const m = new RegExp('(^|[^\\p{L}])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'u').exec(t.slice(at)); if (m) { const p = at + m.index + m[1].length; if (b < 0 || p < b) b = p; } }
+    return b >= 0 && (at = b + 1); });
+});
 // a question's sign: its kind and the operation signs in its words
 const lsSig = q => q.kind + [...new Set(String(q.html).replace(/<[^>]*>/g, '').match(/[+−×÷]/g) || [])].sort().join('');
 LS.rtItem = (st, m) => {
@@ -46,5 +53,69 @@ LS.rtItem = (st, m) => {
   const c = Object.assign({}, q), ch = q.choices;
   if (q.kind == 'choice' && ch && ch.length > 2 && !/\bsyms\b/.test(q.cls || '') && !lsSaysAll(q))
     for (let k = 0; k < 8 && (!k || c.choices.every((x, i) => x === ch[i])); k++) { const a = ch.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (st.r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } c.choices = a; }
-  return {m: 'ask', one: 1, rt: 1, q: c, lines: [T.again || T.showMe]};
+  return {m: 'ask', one: 1, rt: 1, same: 1, q: c, lines: [T.again || T.showMe]};
 };
+/* R5-D9 (owner decision 2026-12-18, round-4 fix 1, option A): the first miss on a Show item (Pre-K: Your turn) re-asks that very item at
+   once (same: LS.rtItem above), with no answer shown or said before it: no line but the retry's own ("Let's try that part again. Show
+   me!"). The retry missed too: then its answer and why, as a miss did before (LS.answer, 52-lesson.js: it.rt), and on; never a third
+   time. Two answers to tap (another item, not same) still show the answer first. LS.submit hands such a miss (res.re) to LS.reask.
+   R5-D1 (round-4 fix D1): the retry takes Check and the keys at once (no LS.GRACE: no answer was shown), a tap on its keys stops its
+   line, and digits tapped on the missed item's keys while the screen changes (LS.RE ms) are kept in the retry's box (LS.carry). */
+// a wrapped engine function reads as the engine's own source and then the wrapper's (tools/test.js reads the engine's source)
+const lsWrap = (f0, f) => Object.assign(f, {toString: () => Function.prototype.toString.call(f0) + '\n' + Function.prototype.toString.call(f)});
+const lsAns0 = LS.answer;
+LS.answer = (st, v) => {
+  const it = LS.cur(st), r = lsAns0(st, v), n = st.items && st.items[st.i + 1];
+  return r && !r.ok && r.act == 'reveal' && it && it.one && !it.rt && n && n.rt && n.same ? {ok: false, act: 'next', re: 1, lines: []} : r;
+};
+lsWrap(lsAns0, LS.answer);
+LS.RE = 700;
+LS.carry = '';
+LS.reask = (res, el) => {
+  const me = LS.st, it = me && LS.cur(me), inp = $('#lsinp');
+  if (el) el.classList.add('wrong');
+  SFX.pop(1);
+  LS.mood('oops', 'sad');
+  LS.carry = '';
+  if (inp && it && it.q.kind == 'num') inp.addEventListener('pointerdown', e => { const k = e.target.closest && e.target.closest('.k[data-k]');
+    if (LS.st === me && k && /^\d$/.test(k.dataset.k) && LS.carry.length < (it.q.max || 4)) LS.carry += k.dataset.k; }, true);
+  const on = () => { if (LS.st !== me || !$('#lsplay')) return; if (NAV.held) return setTimeout(on, 400); LS.next(me); LS.show(); };
+  setTimeout(on, LS.RE);
+};
+const lsShow0 = LS.show;
+LS.show = function () {
+  const c = LS.carry;
+  LS.carry = '';
+  const r = lsShow0.apply(this, arguments), st = LS.st, it = st && LS.cur(st), u = LS.u, i = $('#lsinp');
+  if (c && it && it.rt && it.same && it.q.kind == 'num' && u && !u.lock) { u.typed = c; KIND.num.draw(it.q, u, numSeps(it.q)); if (i) i.dispatchEvent(new Event('pointerdown')); }
+  return r;
+};
+lsWrap(lsShow0, LS.show);
+/* R5-D5 (owner decision 2026-12-18, round-4 fix D5): a two-part item (q.two: its first part, as Unlike Denominators' "First, shade ...")
+   always gets its second part next, of the same problem ("Both bars are cut the same now. Type the total."): in Together after a miss
+   too (a miss dropped to a new first part) and past Together's 3 items; the last build (win) after Show gets it as a second item */
+const lsTog1 = LS.togItem;
+LS.togItem = (st, lines) => {
+  const p = !lines && st.items && st.items[st.i];
+  if (!(p && p.tog && p.q && p.q.two)) return lsTog1(st, lines);
+  st.last = 0; // the next stage, 1: the second part
+  st.drop = false;
+  const k0 = knowTie;
+  knowTie = () => null; // no probe question in its place
+  try { return lsTog1(st, lines); } finally { knowTie = k0; }
+};
+lsWrap(lsTog1, LS.togItem);
+const lsNext1 = LS.next;
+LS.next = st => {
+  const it = !st.done && LSB[st.b] == 'tog' && st.i == st.items.length - 1 && st.items[st.i];
+  if (it && it.tog && it.q && it.q.two) { st.items.push(LS.togItem(st)); st.i++; return st; }
+  return lsNext1(st);
+};
+lsWrap(lsNext1, LS.next);
+const lsBeat1 = LS.beat;
+LS.beat = function (st) {
+  const r = lsBeat1.apply(this, arguments), w = !st.done && LSB[st.b] == 'win' && st.items.length == 1 && st.items[0];
+  if (w && w.win && w.q && w.q.two) { const q = st.L.q(1, st.r); st.items.push({m: 'ask', help: 3, win: 1, q, lines: st.L.w ? lsW(st.L.w.beats.together, q.tl != null ? q.tl : q.st | 0, q.sl) : []}); }
+  return r;
+};
+lsWrap(lsBeat1, LS.beat);
