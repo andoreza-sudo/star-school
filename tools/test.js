@@ -31610,7 +31610,7 @@ run('R5-D-6: an Explore "put the pin anywhere" takes any spot of the line, fract
   if(o.n<20)p.push('only '+o.n+' spots checked');
   return{problems:p,note:o.n+' spots on 3 Explore lines, every one taken'};
 });
-run('R5-D-7: "Sound effects and recorded voices" off: no recording plays (lesson lines, cheers, letter sounds); the tablet\'s voice says them (round-4 fix D7)',()=>{
+run('R5-D-7: "Sound effects and recorded voices" off: no recording plays (lesson lines, cheers, letter sounds) but the Spanish words; the tablet\'s voice says them (round-4 fix D7)',()=>{
   const p=[],E=require('./es-audio.js'),vm=require('vm');
   const log=[];class FakeAudio{constructor(){this.dataset={}}canPlayType(t){return/opus/.test(t)?'probably':''}play(){log.push('play '+this.src);return Promise.resolve()}pause(){}}
   const s=E.loadApp(null,{Audio:FakeAudio,window:{speechSynthesis:1},SpeechSynthesisUtterance:function(t){this.text=t},speechSynthesis:{getVoices:()=>[{lang:'en-US'},{lang:'es-MX'}],speak:u=>{log.push('speak '+u.text);setTimeout(()=>u.onend&&u.onend(),0)},cancel(){},speaking:false,pending:false}});
@@ -31620,7 +31620,8 @@ run('R5-D-7: "Sound effects and recorded voices" off: no recording plays (lesson
     S2("hush();S.sound=false");
     for(const t of ['Can you fix it?','Great job!']){S2('hush()');log.length=0;S2('say('+JSON.stringify(t)+')');if(log.join()!=='speak '+t)p.push('sound off: '+JSON.stringify(t)+': '+log.join(' | '))}
     S2('hush()');log.length=0;S2("letterSound('B')");if(log.some(x=>/^play/.test(x))||!log.length)p.push('sound off: a letter sound plays its file: '+log.join(' | '));
-    S2('hush()');log.length=0;S2("say('uno',null,'es')");if(log.some(x=>/^play/.test(x)))p.push('sound off: a Spanish word plays its file: '+log.join(' | '));
+    // owner decision 2026-12-18 (round-4 fix D7): the Spanish word recordings keep playing with the switch off
+    S2('hush()');log.length=0;S2("say('uno',null,'es')");if(!/^play /.test(log[0]||''))p.push('sound off: a Spanish word does not play its file: '+log.join(' | '));
     S2("hush();S.sound=true");
   }catch(e){p.push('say() could not be run: '+String(e.stack||e).split('\n').slice(0,2).join(' | '))}
   const gw=fs.readFileSync(path.join(SRC,'js/80-grown.js'),'utf8');if(!/UI\.sw\('Sound effects and recorded voices',S\.sound,'snd'\)/.test(gw))p.push('the switch label changed');

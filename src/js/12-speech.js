@@ -19,9 +19,11 @@ function esQFix(q){if(!q||!(q.lang=='es'||q.dl)||esVoice()!='no')return;let miss
 const esKey=t=>String(t).normalize('NFC').replace(/\s+/g,' ').trim();
 const ESA={off:false,ok:null,au:null,cur:null,q:[],gen:0,tts:0,us:[],bad:{},poll:0,t0:0};
 // R5-D7: none with Grown-ups' "Sound effects and recorded voices" off (S.sound): the tablet's voice says them
-function esaOk(){if(ESA.ok==null){try{ESA.ok=typeof Audio!='undefined'&&!!new Audio().canPlayType('audio/ogg; codecs="opus"')}catch(e){ESA.ok=false}}return ESA.ok&&!(typeof S!='undefined'&&S&&S.sound===false)}
+// owner 2026-12-18: Spanish words ignore the sound switch
+function esaCan(){if(ESA.ok==null){try{ESA.ok=typeof Audio!='undefined'&&!!new Audio().canPlayType('audio/ogg; codecs="opus"')}catch(e){ESA.ok=false}}return ESA.ok}
+function esaOk(){return esaCan()&&!(typeof S!='undefined'&&S&&S.sound===false)}
 // the recordings for a line: [[file, voice]], or for a hint that reads a list ("el perro. la vaca. el gato") one per piece; null = none
-function esFiles(t){if(ESA.off||typeof ES_AUDIO=='undefined'||t==null||!esaOk())return null;const m=ES_AUDIO.lines,k=esKey(t),ok=f=>f&&!ESA.bad[f[0]];
+function esFiles(t){if(ESA.off||typeof ES_AUDIO=='undefined'||t==null||!esaCan())return null;const m=ES_AUDIO.lines,k=esKey(t),ok=f=>f&&!ESA.bad[f[0]];
   if(m[k])return ok(m[k])?[m[k]]:null;const ps=k.split(/\.\s+/).map(x=>x.replace(/\.$/,''));
   return ps.length>1&&ps.every(x=>ok(m[x]))?ps.map(x=>m[x]):null}
 const esHas=t=>!!esFiles(t);
