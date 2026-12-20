@@ -20,3 +20,14 @@ The owner answered "Fix all and approve" to the round-5 findings (8 testers, Pre
 - B. Mixed Practice uses only the subjects and stops the child has opened. A brand-new child gets the first math stop.
 - C. "All done? Tap the check!" is said only once the child has placed at least as many pieces as asked.
 - D. Record the older-grade retry line "One more go at that part." in the teacher voice. A low-score test-out line will be drafted for approval.
+
+## Wording approved 2026-12-20 ("Approve all wording")
+
+The owner approved all round-6 wording (WORDING-A and WORDING-B):
+- "Let's learn this land stop by stop." (failed land test-out, under half right; tablet voice)
+- "Get N right to test out. Or play the stops one by one." (failed test-out, half or more but more than 2 short)
+- "A bit of math!" and "A bit of reading!" (Mixed Practice card and mission; shown only)
+- Pre-K lists cut to the 3 pictures shown (39y-prek.js pkSayCut); the cut lines play in the tablet voice
+- Add & Subtract Parts: "{a} parts are shaded. Clear {c}." and "Same-size parts: the bottom stays. Work with the tops." in Together
+- "Not enough yet. Put in some more." on a tap of the grey check with nothing built (Pre-K/K)
+"One more go at that part." is recorded in the teacher voice (decision D). No other recording was approved.
