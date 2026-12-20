@@ -94,7 +94,7 @@ const TEACH_GROUPS = [
 // owner decision 2026-12-15: round-2 wording (src/js/52f-wording.js): the owner approved recording only the little one's two new lines
 // (again, notYet); the older ages' new sentences stay the tablet's voice
 const NO_REC = new Set(['Add their lengths.', 'Add the lengths.', 'Rate story: build the table.', 'Mmm!',
-  "You've got this.", 'One more go at that part.', 'Look at the hint.', 'Read the hint, then try again.', 'Good try.', 'One more run opens the next stop.', 'Close.',
+  "You've got this.", 'Look at the hint.', 'Read the hint, then try again.', 'Good try.', 'One more run opens the next stop.', 'Close.',
   'Run it once more to unlock the next stop.']);
 /* REC-12 (owner approval 2026-11-26, docs/drafts/AUDIO12.md section 3): the lines a child who cannot read yet hears most, in the pet's
    teacher voice. Exactly the 89 lines of "Tier 1" and the 2 lines of "New wording" (said only to a non-reader, 12-speech.js nrSay), no
@@ -148,6 +148,8 @@ TEACH_GROUPS.push(['the learning review phase 2 lines said aloud (LW2T, 39w-lear
 // owner decision 2026-12-18: record the round-4 lines: the game-time line (said on end cards and in the lesson closing) and the Done nudge
 TEACH_GROUPS.push(['the game time full line (PT_FULL, 58-playtime.js)', ['Game time is full for today.'], 1],
   ['the Pre-K and K Done nudge (PKX.DONE, 39y-prek.js; in the start-up list like the other Pre-K prompts)', ['All done? Tap the check!'], 1]);
+// owner decision 2026-12-19 (round-5 decision D): record the older ages' Show retry line (LS_TONE.teen.again, 52f-wording.js)
+TEACH_GROUPS.push(['the older ages\' Show retry line (LS_TONE.teen.again, 52f-wording.js)', ['One more go at that part.'], 1]);
 TEACH_GROUPS.push(['the Pre-K and K home lines said aloud (PKHW, 03c-prekhw.js)', R => R('typeof PKHW=="undefined"?[]:[PKHW.maze]'), 1]);
 /* REC43 (owner decision 2026-12-10, words/recordings.md "Young-child priority"): the 43 young-child lines of Art Challenge, the Game Room
    prize card, Pre-K Feelings and Little Scientist, the knowledge garden and sound blending, word for word, in the teacher voice (luna, the

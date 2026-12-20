@@ -1,7 +1,7 @@
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1643 lines. */
+   one speaker. Keys are esKey(text). 1644 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -787,6 +787,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "One more for the space station.":"ee68055d84c2",
 "One more for the stand.":"cfeeb68a33b3",
 "One more fuel check.":"cd17ef8344dd",
+"One more go at that part.":"a99ac33939e8",
 "One more job for the station.":"3d698b063a7a",
 "One more job.":"bfd1481be34b",
 "One more load comes off.":"3af9b1dacd8e",
