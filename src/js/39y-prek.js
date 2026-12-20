@@ -68,16 +68,22 @@ function pkClap(q) {
   return {kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, sk: q.sk, lv: q.lv, auto: 'must', after: `${w} has ${n} ${n == 1 ? 'clap' : 'claps'}!`, html: `<div class="emo">${picFor(w)}</div>`,
     say: `${w}. Clap once for each syllable.`, hint: {k: 'text', s: `Say ${w} slowly and clap each syllable.`}, label: `claps: ${w}`};
 }
-// a whole number typed on the keypad as a tap on one of 3 numerals: the answer and two near it
+// a whole number typed on the keypad as a tap on one of 3 numerals: the answer and two near it. R6-A2 (owner decision 2026-12-19,
+// round-5 fix 3): the answer is the smallest, the middle or the biggest of the three, as often each (it was always the middle: n-1, n,
+// n+1); the others are 1 or 2 away, never under 0
 function pkNum(q) {
-  const a = +q.ans, near = shuffle([a - 1, a + 1]).concat(shuffle([a - 2, a + 2])).filter(x => x >= 0), ch = shuffle([a].concat(near.slice(0, 2)));
+  const a = +q.ans, lo = shuffle([a - 1, a - 2].filter(x => x >= 0)), k = Math.floor(Math.random() * (Math.min(2, lo.length) + 1)),
+    ch = shuffle([a].concat(lo.slice(0, k), shuffle([a + 1, a + 2]).slice(0, 2 - k)));
   return Object.assign({}, q, {kind: 'choice', k0: 'num', cls: 'syms', ans: String(a), choices: ch.map(x => ({l: String(x), v: String(x)}))});
 }
-// Pre-K: at most 3 choices (the answer and the first two others, in their order) and at most 3 tiles for a one-letter build
+// Pre-K: at most 3 choices (the answer and two others, in their order) and at most 3 tiles for a one-letter build. R6-A2/A4 (owner
+// decision 2026-12-19, round-5 fixes 3 and 8): the two others at random (the first two put the answer last half the time), and a list
+// the question's words name ("...the robot or the kite?") loses the name of the one left out (pkSayCut), so it names only what shows
 function pkCap(q) {
   if (q.kind == 'choice' && q.choices.length > 3) {
-    let k = 0;
-    q.choices = q.choices.filter(c => String(c.v) === String(q.ans) || k++ < 2);
+    const a = q.choices, i = a.findIndex(c => String(c.v) === String(q.ans)), o = shuffle(a.map((c, k) => k).filter(k => k !== i)).slice(0, 2);
+    q.choices = a.filter((c, k) => k === i || o.includes(k));
+    q.say = pkSayCut(q.say, a, q.choices);
     q.cls = String(q.cls || '').replace(/\bpk[4-9]\b/, 'pk3').replace(/\s*\bsym4\b/, '');
   }
   if (q.kind == 'build' && q.tiles.length > 3 && q.word.length < 3) {
@@ -86,6 +92,26 @@ function pkCap(q) {
     q.tiles = keep;
   }
   return q;
+}
+// the names of a choice: its picture's hidden name, its words, its value when it is a word (as lsNames, 52f-wording.js)
+const pkNames = c => { const l = String(c.l), a = (l.match(/class="a11y-h">([^<]*)</) || [])[1], t = l.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, '').trim();
+  return [a, t, /\p{L}/u.test(String(c.v)) ? String(c.v) : ''].filter(Boolean); };
+// t names every choice of all, in order ("The teddy bear, the chick, the robot or the kite?"): the same words naming only those kept, with
+// the list's own joins (", " then " or "): "The teddy bear, the chick or the robot?". Else t as it is
+function pkSayCut(t, all, keep) {
+  if (typeof t != 'string') return t;
+  const P = [];
+  let at = 0;
+  for (const c of all) {
+    let b = null;
+    for (const x of pkNames(c)) { const m = new RegExp('(^|[^\\p{L}])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'u').exec(t.slice(at)); if (m) { const p = at + m.index + m[1].length; if (!b || p < b[0]) b = [p, p + x.length]; } }
+    if (!b) return t;
+    P.push(b);
+    at = b[1];
+  }
+  const sep = P.slice(1).map((b, k) => t.slice(P[k][1], b[0])), ks = keep.map(c => all.indexOf(c));
+  if (ks.includes(-1)) return t;
+  return t.slice(0, P[0][0]) + ks.map((k, j) => (j ? sep[j == ks.length - 1 ? sep.length - 1 : j - 1] : '') + t.slice(P[k][0], P[k][1])).join('') + t.slice(P[P.length - 1][1]);
 }
 // the question changed in place for a Pre-K or K child (once: a question that comes back is already done)
 function pkRQ(q, gr) {
@@ -244,24 +270,41 @@ if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pk) {
   KIND.make.draw = function (q, st) {
     d0.apply(this, arguments);
     const b = typeof document != 'undefined' && document.querySelector && document.querySelector('.pkm #mcheck,.kkm #mcheck');
+    PKX.mq = q; PKX.ms = st;
     if (!b || !st || !st.mmMoved) { PKX.c = null; return; }
     // a tap changed the build (draw with mmMoved is the child's act, 49b-kinds2.js): a ten frame says its count (R2-A: was "Put one in")
     const n = pkCount(q, st.mm);
     if (n != null && n !== PKX.c && UI.kidOn()) say(String(n));
     PKX.c = n;
     // R4-A: nothing is judged until Done is tapped. A build left PKX.NUDGE ms (and PKX.QUIET ms with nothing said) without Done: the
-    // nudge (pkNudge) says PKX.DONE once on this screen, in place of the question once more
+    // nudge (pkNudge) says PKX.DONE once on this screen, in place of the question once more. R6-A7 (owner decision 2026-12-19, decision C,
+    // option 1): only once the build has as many pieces as the task asks for (pkEnough; right or not), and so still when it says it
     const el = b.closest('.pkm,.kkm');
-    if (el && !PKX.dn) {
+    if (el && !PKX.dn && pkEnough(q, st.mm)) {
       clearTimeout(PKX.n);
       PKX.el = el;
-      PKX.go = () => { PKX.dn = 1; if (b.isConnected && !b.disabled && !st.lock && UI.kidOn()) say(PKX.DONE); };
+      PKX.go = () => { if (b.isConnected && !b.disabled && !st.lock && pkEnough(q, st.mm) && UI.kidOn()) { PKX.dn = 1; say(PKX.DONE); } };
       PKX.s = PKX.q = Date.now();
       PKX.n = setTimeout(pkNudge, 500);
     }
   };
   KIND.make.pk = 1;
 }
+// R6-A7: as many pieces as the task asks for: the build's pieces (its counts: counters, rods and cubes, coins, parts shaded) at least
+// those of the answer; a take-away (m.from) the other way round. A model whose state is no count (a clock) always has enough
+function pkEnough(q, s) {
+  const M = typeof K2MM != 'undefined' && K2MM[q.model], n = a => (Array.isArray(a) && a.length && a.every(x => typeof x == 'number') ? a.reduce((x, y) => x + y, 0) : null);
+  let t = null;
+  try { t = M && /^(frame2?|b10|coins|parts|groups|b10r)$/.test(q.model) ? n(M.ans(q)) : null; } catch (e) {}
+  const v = n(s);
+  return t == null || v == null || (q.m && q.m.from ? v <= t : v >= t);
+}
+// R6-A7: a tap on the grey Done check with nothing in the build (it did nothing) says the kinds' own line for too few
+if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {
+  const b = e.target && e.target.closest && e.target.closest('.pkm #mcheck,.kkm #mcheck'), s = PKX.ms;
+  if (!b || !b.disabled || !s || !Array.isArray(s.mm) || s.lock || !PKX.mq || PKX.mq.m && PKX.mq.m.from || s.mm.some(x => x !== 0) || !UI.kidOn()) return;
+  if (Date.now() - (PKX.gt || 0) > 2500) { PKX.gt = Date.now(); setTimeout(() => say('Not enough yet. Put in some more.'), 0); } // after the tap's own hush (52-lesson.js)
+}, true);
 // PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): a ten frame whose squares come out under 96 px (5 in a row: a phone, a 20 frame
 // beside the question) takes no taps on its squares; its own two buttons (Put one in, Take one away), 96 px, do it (.pkbig, 39x-prek.css).
 // Measured when drawn and on a resize. 96 px and up: the squares take the taps, the buttons stay hidden.

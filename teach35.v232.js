@@ -903,12 +903,15 @@ function ls3FCmp(id, t, g, unlike, idea, home) {
     }
   };
   D.q = (st, r) => {
-    const [a, b, c, d] = pick(r, st != 3), ans = a * d > b * c ? '>' : a * d < b * c ? '<' : '=', big = ans == '>' ? `${a}/${b}` : `${c}/${d}`, small = ans == '>' ? `${c}/${d}` : `${a}/${b}`;
+    // R6-A1 (owner decision 2026-12-19, round-5 fix 1): the two bars shaded (two, R5-D5) are then compared: the next picture keeps them
+    const P = st == 1 && r.fcp ? r.fcp : pick(r, st != 3);
+    r.fcp = st == 0 ? P : null;
+    const [a, b, c, d] = P, ans = a * d > b * c ? '>' : a * d < b * c ? '<' : '=', big = ans == '>' ? `${a}/${b}` : `${c}/${d}`, small = ans == '>' ? `${c}/${d}` : `${a}/${b}`;
     const bd = b > d ? '>' : '<', sl = {}, hint = {k: 'html', html: `<div class="pkhint">${ls3Bars([a, c], [b, d], {lab: true})}<div>Compare how much of each bar is shaded.</div></div>`, w: 'Compare how much of each bar is shaded.'};
     const f1 = ls3Fr(a, b), f2 = ls3Fr(c, d), s1 = ls3Frs(a, b), s2 = ls3Frs(c, d);
     if (st == 3) return ls3FQ(D, 2, big, lsEq(`${f1} or ${f2}?`) + lsCap('Type the bigger fraction.') + lsEq(SLOT_FRAC), `Which is bigger, ${s1} or ${s2}? Type the bigger fraction.`,
       {sl, hint, bug: {bigden: b != d && bd != ans ? [ans == '>' ? `${c}/${d}` : `${a}/${b}`] : [], small: [small]}});
-    if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'bars2', m: {d: [b, d], ans: [a, c], lab: false}, goal: 'two', eq: 'value', ans, sl, bug: {}, hint,
+    if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'bars2', m: {d: [b, d], ans: [a, c], lab: false}, goal: 'two', eq: 'value', ans, sl, bug: {}, hint, two: 1,
       html: lsEq(`${f1} and ${f2}`) + lsCap('Shade the top bar, then the bottom bar.'), say: `Shade ${s1} on the top bar and ${s2} on the bottom bar.`});
     return lsPick(D.sk, D.lv, st, ans, (st == 1 ? `<div class="pkq">${ls3Bars([a, c], [b, d], {lab: true})}</div>` : '') + lsEq(`${f1} ${SLOT} ${f2}`) + lsCap('Greater, less, or equal?'),
       `Is ${s1} greater than, less than, or equal to ${s2}?`, [['<'], ['='], ['>']], {pk: false, sl, hint, bug: {bigden: b != d ? [bd] : [], small: ans == '=' ? [] : [ans == '>' ? '<' : '>']},
@@ -978,13 +981,17 @@ function ls3Fop(id, t, g, kind, bugs, idea, home) {
   };
   D.q = (st, r) => {
     // play-test 1: Unlike Denominators' Together picture (stage 1) right after its shading (stage 0) keeps that problem
-    const x = kind == 'unlike' && st == 1 && r.fop ? r.fop : pick(r), {a, b, c, d, op} = x, sl = {a, b: c, x: d};
-    if (kind == 'unlike') r.fop = st == 0 ? x : null;
-    let ans, bug, pic, pre = '', hint, s0q = null;
+    // R6-A1 (owner decision 2026-12-19, round-5 fix 1): Add & Subtract Parts' shading too: its picture next keeps that problem (two, R5-D5)
+    const two = kind == 'unlike' || kind == 'like', x = two && st == 1 && r.fop ? r.fop : pick(r), {a, b, c, d, op} = x, sl = {a, b: c, x: d};
+    if (two) r.fop = st == 0 ? x : null;
+    let ans, bug, pic, pre = '', hint, s0q = null, tw;
     const F1 = kind == 'whole' ? a : ls3Fr(a, b), e = `${F1} ${op} ${ls3Fr(c, d)}`, S1 = kind == 'whole' ? a : ls3Frs(a, b), se = `${S1} ${op == '+' ? 'plus' : op == '−' ? 'minus' : 'times'} ${ls3Frs(c, d)}`;
     if (kind == 'like') { const n = op == '+' ? a + c : a - c; ans = `${n}/${d}`; bug = {addBot: op == '+' ? [`${n}/${2 * d}`] : [], slip: [`${n + 1}/${d}`, `${n - 1}/${d}`].filter(v => !/^0\/|^-/.test(v))};
-      pic = ls3Bars([a, c], [d, d], {lab: true}); hint = {k: 'text', s: 'Same-size parts: the bottom stays. Work with the tops.'};
-      s0q = {kind: 'make', model: 'parts', m: {shape: 'bar', d, whole: 1}, ans, eq: 'value', s0: op == '−' ? Array.from({length: d}, (_, i) => +(i < a)) : null,
+      // R6-A1: a take-away's picture is what is left ("How many parts are shaded now?"); its lines are its own (q.tw, 52-lesson.js
+      // togItem): the card's "4 parts are shaded. Clear 3." for "Shade 4 parts then shade 3 more on one bar.", the hint's words for "Add the tops"
+      pic = op == '+' ? ls3Bars([a, c], [d, d], {lab: true}) : VIZ.fracBar(n, d); hint = {k: 'text', s: 'Same-size parts: the bottom stays. Work with the tops.'};
+      if (op == '−') tw = st == 0 ? [/Shade \S+ parts then shade \S+ more on one bar\./, `${qN(a, 'part')} ${a == 1 ? 'is' : 'are'} shaded. Clear ${c}.`] : ['Add the tops. The bottom stays the same.', hint.s];
+      s0q = {kind: 'make', model: 'parts', m: {shape: 'bar', d, whole: 1}, ans, eq: 'value', two: 1, s0: op == '−' ? Array.from({length: d}, (_, i) => +(i < a)) : null,
         html: lsEq(e) + lsCap(op == '+' ? `Shade ${qN(a, 'part')}, then ${c} more.` : `${qN(a, 'part')} ${a == 1 ? 'is' : 'are'} shaded. Clear ${c}.`), say: op == '+' ? `${se}. Shade ${qN(a, 'part')}, then ${c} more.` : `${se}. Clear ${c} of the shaded parts.`}; }
     else if (kind == 'whole') { ans = `${a * c}/${d}`; bug = {mulBot: [`${a * c}/${a * d}`], slip: [`${a * c + 1}/${d}`]};
       pic = `<div class="ls-copies">${Array.from({length: a}, () => VIZ.fracBar(c, d, {w: 150})).join('')}</div>`; hint = {k: 'text', s: `${a} copies of ${qN(c, 'part')}: count all the shaded parts. The part size stays.`};
@@ -997,8 +1004,8 @@ function ls3Fop(id, t, g, kind, bugs, idea, home) {
       const on = Array.from({length: b * d}, (_, i) => +(Math.floor(i / d) < a && i % d < c)); pic = VIZ.areaGrid(d, b, {on}); hint = {k: 'text', s: `Shade ${a} of the ${b} rows and ${c} of the ${d} columns. Count where they meet.`};
       s0q = {kind: 'make', model: 'parts', m: {shape: 'grid', w: d, h: b, rect: [c, a]}, ans: a * c, eq: 'value', html: lsEq(e) + lsCap(`Shade ${qN(a, 'row')} and ${qN(c, 'column')} where they meet.`),
         say: `${se}. Shade a rectangle ${qN(c, 'square')} long and ${qN(a, 'row')} high.`}; }
-    if (st == 0) return lsDq(D, 0, Object.assign({sl, bug: {}, hint}, s0q));
-    return ls3FQ(D, st, ans, (st == 1 ? `<div class="pkq">${pic}</div>` : '') + lsEq(`${e} = ${SLOT_FRAC}`), `${se} equals what?`, {sl, bug, hint, eq: 'value'});
+    if (st == 0) return lsDq(D, 0, Object.assign({sl, bug: {}, hint, tw}, s0q));
+    return ls3FQ(D, st, ans, (st == 1 ? `<div class="pkq">${pic}</div>` : '') + lsEq(`${e} = ${SLOT_FRAC}`), `${se} equals what?`, {sl, bug, hint, eq: 'value', tw: st == 2 ? tw : undefined});
   };
   D.warm = r => { const d = lsRi(r, 3, 6), n = lsRi(r, 1, d - 1); return ls3FQ(D, 0, `${n}/${d}`, `<div class="pkq">${VIZ.fracBar(n, d)}</div>` + lsCap('What fraction is shaded?') + lsEq(SLOT_FRAC),
     'What fraction of the bar is shaded?', {sl: {}, hint: {k: 'text', s: 'All the parts on the bottom, the shaded parts on top.'}}); };

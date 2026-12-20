@@ -43,8 +43,38 @@ function qpBoxes(qa, e) {
   }
   return out;
 }
+/* R6-A5 (owner decision 2026-12-19, round-5 fix 10): a hint card is never cut off and never pushes the question out of the card (a phone,
+   393x851 and 380x780; a tablet, 1024x600: the ten-frame hint hid "9 + 7"). PT2-B10 let a long hint scroll inside its card, where the
+   rest of it could not be seen: now the hint shrinks as a whole (its words and its picture, CSS zoom, to 65%), then the model the child
+   builds on (to 60%), then the question (to half its size without the hint), then the hint again (to 50%), until the card holds the
+   question and all of the hint; then the hint grows back into any room left. The card shows from its top. Only a hint too big even then still scrolls inside itself. */
+function hintFit() {
+  const qa = $('.qs .qarea'), h = qa && qa.querySelector('.qhint>#hint'), pr = $('#prompt'), vs = [...document.querySelectorAll('.qs .inp .mmv .viz')];
+  if (!h) return;
+  h.style.zoom = ''; h.parentNode.style.minHeight = ''; vs.forEach(v => v.style.maxHeight = '');
+  if (!h.firstChild || !pr) return;
+  const over = () => qa.scrollHeight > qa.clientHeight + 1 || h.scrollHeight > h.clientHeight + 1, z = k => { h.style.zoom = k / 20; },
+    K = k => pr.style.setProperty('--k', k.toFixed(2));
+  // fit() shrank the question for the open hint (to 40%): the question takes the size it has without the hint, the hint gives way first
+  let k0 = 1, k = 20;
+  const hb = h.parentNode, ov = () => qa.scrollHeight > qa.clientHeight + 1 || pr.scrollWidth > pr.clientWidth + 1;
+  hb.style.display = 'none';
+  for (K(k0); k0 > 0.42 && ov();) K(k0 -= 0.05);
+  hb.style.display = '';
+  hb.style.minHeight = '0px'; // the card's room for the hint (PT2-B10: 96 px at least) is what the hint needs now
+  while (k > 13 && over()) z(--k);
+  const v0 = vs.map(v => v.getBoundingClientRect().height);
+  for (let f = 0.9; f > 0.55 && v0.length && over(); f -= 0.05) vs.forEach((v, i) => { v.style.maxHeight = Math.round(v0[i] * f) + 'px'; });
+  for (let f = 0.95; f > 0.45 && over(); f -= 0.05) K(k0 * f);
+  while (k > 10 && over()) z(--k);
+  if (over()) { hb.style.minHeight = ''; return; }
+  while (k < 20 && !over()) z(++k); // the room the question gave up: the hint takes back what it can
+  if (over()) z(--k);
+  qa.scrollTop = 0;
+}
 function qpFit() {
   const qa = $('.qs .qarea');
+  hintFit();
   if (!qa) return;
   let e = qa.querySelector(':scope>.qpet');
   if (!qpOk(qa)) { if (e) e.remove(); return; }

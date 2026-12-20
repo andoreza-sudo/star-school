@@ -29057,7 +29057,9 @@ run('Pre-K and K home, map, Discover, Spanish, teasers PREK-HOME',()=>{
   // 3. mazes: Pre-K and K tap, never drag (the drag starts only on the bear, and never for them)
   const mz=rd('js/75-bt-maze.js');
   if(!/kid: \(\) => gradeOf\(\) < 1,/.test(mz)||!/on: !MZ\.kid\(\) && nearHead\(e\)/.test(mz)||!/\(!d\.moved \|\| MZ\.kid\(\)\)/.test(mz))p.push('75-bt-maze.js: Pre-K and K mazes should be tap only (MZ.kid, no drag)');
-  const globalL=[];const D0=global.document;global.document=Object.assign({},D0,{addEventListener:(t,f)=>{if(t=='pointerdown'&&/kidOn/.test(String(f)))globalL.push(f)}});
+  // owner decision 2026-12-19 (round-5 fix A7, decision C): the grey Done check's own pointerdown listener (39y-prek.js) also asks UI.kidOn;
+  // the kid buttons' listener is the one that reads UI.KID
+  const globalL=[];const D0=global.document;global.document=Object.assign({},D0,{addEventListener:(t,f)=>{if(t=='pointerdown'&&/kidOn/.test(String(f))&&/UI\.KID\b/.test(String(f)))globalL.push(f)}});
   let o;try{o=(()=>eval(js+`;(()=>{const bad=[],note=[],Lk=(h,q)=>({hostname:h,search:q});
     // the preview ?prekhomewords=1: localhost, 127.0.0.1, *.vercel.app only, never in the Play app
     if(!learnW1Preview(Lk('localhost','?prekhomewords=1'),false,'prekhomewords')||!learnW1Preview(Lk('127.0.0.1','?prekhomewords=1'),false,'prekhomewords')||!learnW1Preview(Lk('a.vercel.app','?prekhomewords=1'),false,'prekhomewords'))bad.push('?prekhomewords=1 should preview on localhost and *.vercel.app');
@@ -29177,7 +29179,8 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
     S.grade=-1;let scr=0,nn=0;
     for(const id of pk)for(let seed=1;seed<=12;seed++)for(const miss of [0,1]){const {st,out}=sim(id,seed,miss),bs=out.map(x=>x.B).join();scr=Math.max(scr,out.length);nn++;
       if(!st.done)bad.push('Pre-K '+id+' seed '+seed+': did not end');
-      if(bs!==(miss?'name,tog,tog,show,show,show':'name,tog,tog,show,show'))bad.push('Pre-K '+id+' seed '+seed+(miss?' (misses)':'')+': '+bs); // owner decision 2026-12-15: play-test round 1: a miss in Your turn gets one retry
+      if(bs!==(miss?'name,tog,tog,show,show,show,show':'name,tog,tog,show,show'))bad.push('Pre-K '+id+' seed '+seed+(miss?' (misses)':'')+': '+bs); // owner decision 2026-12-15: play-test round 1: a miss in Your turn gets one retry
+      // owner decision 2026-12-19 (round-5 fix A6, decision A option 1): each Your turn item missed gets its own retry (both missed: 4 Your turn screens)
       for(const {B,it} of out){const q=it.q;if(it.m=='judge'||it.m=='open')bad.push('Pre-K '+id+': a '+it.m+' item');if(!q)continue;
         if(DRAG.test(q.kind))bad.push('Pre-K '+id+' '+B+': kind '+q.kind);
         if(q.kind=='choice'&&q.choices.length>3)bad.push('Pre-K '+id+' '+B+': '+q.choices.length+' choices');
@@ -31514,9 +31517,10 @@ run('R5-D-9: a first Show miss asks the same item again at once, no answer shown
         if(r.act!=='next'||!r.re||(r.lines||[]).length)o.bad.push(id+' '+sd+': the first miss gives '+JSON.stringify(r));
         LS.next(st);const rt=LS.cur(st);if(!rt||!rt.rt||rt.q.label!==q.label){o.bad.push(id+' '+sd+': no retry of '+q.label);continue}
         if(JSON.stringify(rt.lines)!==JSON.stringify([lsTone().again]))o.bad.push(id+': the retry opens with '+JSON.stringify(rt.lines));
+        // owner decision 2026-12-19 (round-5 fix A6): st.rt is per Show item now (st.rt[i]: the retry of the i-th item); this is the first
         const k=sd%2;let r2;try{r2=LS.answer(st,k?lsRight(rt.q):wrong(rt.q))}catch(e){continue}
-        if(k&&(!r2.ok||st.rt!==true))o.bad.push(id+' '+sd+': a right retry '+JSON.stringify(r2));
-        if(!k&&(r2.ok||r2.act!=='reveal'||st.rt!==false||r2.lines[0]!==lsTone().tryMore))o.bad.push(id+' '+sd+': a second miss does not show the answer: '+JSON.stringify(r2));
+        if(k&&(!r2.ok||st.rt[0]!==true))o.bad.push(id+' '+sd+': a right retry '+JSON.stringify(r2));
+        if(!k&&(r2.ok||r2.act!=='reveal'||st.rt[0]!==false||r2.lines[0]!==lsTone().tryMore))o.bad.push(id+' '+sd+': a second miss does not show the answer: '+JSON.stringify(r2));
         LS.next(st);const nx=LS.cur(st);if(nx&&nx.rt)o.bad.push(id+' '+sd+': asked a third time');
         if(k){const s2=LS.cur(st);if(s2&&s2.one&&!s2.rt){LS.answer(st,lsRight(s2.q));if(LS.passed(st))o.pass++}}else o.fail++}}
     S.grade=3;const L0=LESSONS.arr2,sq=L0.showQ;let k=0;
@@ -31644,6 +31648,141 @@ run('R5-D-8: the Bonus game after a round with no subject comes from a subject t
   if(!r.wrap)p.push('the bonus hooks are not in (50d-bonus.js, part comp)');
   const rd=fs.readFileSync(path.join(SRC,'js/50-round.js'),'utf8');if(!/\$\('#bonus'\)\.onclick=\(\)=>balloons\([^\n]*,g\)/.test(rd))p.push('the Bonus button no longer passes the round to balloons');
   return{problems:p,note:'Pre-K: '+r.pk+' / '+r.pk2+'; K: '+r.k+'; Pre-K Spanish: '+r.es};
+});
+
+// ---- R6-A (owner decision 2026-12-19, "Fix all and approve": round-5 fixes 1, 3, 5, 8, 10 and decisions A and C; 52-lesson.js,
+// 52f-wording.js, 52j-lessons35.js, 39y-prek.js, 39v-qpet.js). Browser checks: smoke segment R6-A
+run('R6-A-1: Add & Subtract Parts takes away on the bar it says ("4 parts are shaded. Clear 3."), and every shading-only item in it and in Unlike Fractions and Unlike Denominators is followed by its total, never the last Together item (round-5 fix 1)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={sub:0,two:0,bad:[]};const N=q=>lsCardN(q).join(','),TX=q=>String(q.html||'').replace(/<svg[\\s\\S]*?<\\/svg>/g,'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim();
+    for(const id of ['fop1','fop3','frac6']){const L=LESSONS[id];S.grade=L.g;
+      for(let sd=1;sd<=40;sd++){S.know={};const st=LS.make(id,{seed:sd,day:100,learn:1,proof:true});const tog=[];
+        for(let g=0;g<60&&!st.done;g++){const it=LS.cur(st);if(!it)break;const B=LSB[st.b];if(B=='tog'&&it.q)tog.push({q:it.q,told:LS.told(it).join(' / ')});if(B=='show')break;
+          LS.answer(st,it.m=='judge'?'1':it.m=='say'?'ok':lsRight(it.q));LS.next(st)}
+        tog.forEach((t,k)=>{const q=t.q;
+          if(/−/.test(TX(q))&&id=='fop1'&&q.two){o.sub++;const m=TX(q).match(/(\\d+ parts? (is|are) shaded\\. Clear \\d+\\.)/);
+            if(/shade \\S+ more on one bar/i.test(t.told))o.bad.push(id+' '+sd+': a take-away says '+t.told);
+            if(!m||!t.told.includes(m[1]))o.bad.push(id+' '+sd+': the words do not say the card ('+TX(q)+' / '+t.told+')')}
+          if(!q.two)return;o.two++;const n=tog[k+1];
+          if(!n)o.bad.push(id+' '+sd+': the shading-only item '+q.label+' is the last Together item');
+          else if(!lsCardN(q).every(x=>lsCardN(n.q).includes(x))||n.q.two)o.bad.push(id+' '+sd+': '+N(q)+' is followed by '+N(n.q)+', not its total')})}}
+    return JSON.stringify(o)})()`));
+  p.push(...o.bad.slice(0,12));
+  if(o.sub<5)p.push('only '+o.sub+' take-away bar items seen');
+  if(o.two<60)p.push('only '+o.two+' shading-only items seen');
+  return{problems:p,note:o.sub+' take-away bar items say their card; '+o.two+' shading-only items each followed by their total'};
+});
+run('R6-A-2: the answer is in any place of a choice list as often (a Pre-K "How many?" too: not always the middle), in every lesson (round-5 fix 3)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={pk:[0,0,0],neg:0,far:0,n:0,agg:{},per:[]};
+    for(let a=0;a<=10;a++)for(let k=0;k<300;k++){const q=pkNum({kind:'num',ans:String(a)}),v=q.choices.map(c=>+c.v),s=v.slice().sort((x,y)=>x-y);
+      if(v.some(x=>x<0))o.neg++;if(v.some(x=>Math.abs(x-a)>2)||new Set(v).size!=3)o.far++;if(a>=2)o.pk[s.indexOf(a)]++}
+    for(const id in LESSONS){const L=LESSONS[id];S.grade=L.g==null?0:Math.max(-1,Math.min(6,L.g));const t={};
+      for(let sd=1;sd<=30;sd++){S.know={};let st;try{st=LS.make(id,{seed:sd,day:100,learn:1,proof:true})}catch(e){continue}
+        for(let g=0;g<60&&!st.done;g++){const it=LS.cur(st);if(!it)break;
+          if(it.q&&st.pk!=null&&st.pk<=0&&!it.q.pkx&&it.m!='judge')pkItemQ(it.q,st.pk);const q=it.q;
+          if(q&&q.kind=='choice'&&it.m=='ask'&&q.choices.length>=3&&!/\\bsyms\\b/.test(q.cls||'')){const i=q.choices.findIndex(c=>String(c.v)===String(q.ans)),k=q.choices.length;
+            if(i>=0){(t[k]=t[k]||Array(k).fill(0))[i]++;(o.agg[k]=o.agg[k]||Array(k).fill(0))[i]++;o.n++}}
+          let v;try{v=it.m=='judge'?'1':it.m=='say'?'ok':lsRight(q)}catch(e){v=q&&q.ans}try{LS.answer(st,v)}catch(e){break}LS.next(st)}}
+      for(const k in t){const n=t[k].reduce((a,b)=>a+b,0);if(n>=150)o.per.push([id,+k,n,t[k]])}}
+    S.grade=0;return JSON.stringify(o)})()`));
+  const pn=o.pk.reduce((a,b)=>a+b,0);
+  o.pk.forEach((c,i)=>{if(c<pn*0.25)p.push('Pre-K "How many?": the answer is the '+['smallest','middle','biggest'][i]+' of three only '+c+' of '+pn+' times')});
+  if(o.neg)p.push(o.neg+' Pre-K number lists with a number under 0');
+  if(o.far)p.push(o.far+' Pre-K number lists with a number more than 2 away, or the same twice');
+  for(const k in o.agg){const a=o.agg[k],n=a.reduce((x,y)=>x+y,0),mx=Math.max(...a)/n;if(mx>1/k+0.05)p.push(k+' choices, all lessons: the answer in place '+a.indexOf(Math.max(...a))+' '+Math.round(mx*100)+'% of '+n+' times ('+a.join('/')+')')}
+  for(const [id,k,n,a] of o.per){const mx=Math.max(...a)/n;if(mx>1.5/k)p.push(id+': '+k+' choices, the answer in place '+a.indexOf(Math.max(...a))+' '+Math.round(mx*100)+'% of '+n+' times ('+a.join('/')+')')}
+  return{problems:p,note:'Pre-K how many: answer smallest/middle/biggest '+o.pk.join('/')+'; lessons, '+o.n+' choice items: '+Object.entries(o.agg).map(([k,a])=>k+': '+a.join('/')).join('; ')+'; '+o.per.length+' lesson lists checked alone'};
+});
+run('R6-A-3: Show never asks a problem the child already had in the lesson (Together, Check me): "1/2 + 1/3", "Round 28" (round-5 fix 5)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={n:0,dup:0,ex:[],by:{},key:0};const N=q=>lsCardN(q),o2=x=>x.slice().sort().join();
+    const TX=q=>String(q.html||'').replace(/<svg[\\s\\S]*?<\\/svg>/g,'').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim();
+    const same=(q,t)=>{const a=N(q),b=N(t);return a.length?o2(a)==o2(b.slice(0,a.length))||o2(a)==o2(b):!b.length&&String(q.ans)===String(t.ans)&&TX(q)===TX(t)};
+    for(const id in LESSONS){const L=LESSONS[id];S.grade=L.g==null?0:Math.max(-1,Math.min(6,L.g));
+      for(let sd=1;sd<=10;sd++){S.know={};let st;try{st=LS.make(id,{seed:sd,day:100,learn:1,proof:true})}catch(e){continue}const seen=[];
+        for(let g=0;g<60&&!st.done;g++){const it=LS.cur(st);if(!it)break;const q=it.q,B=LSB[st.b];
+          if(q&&B=='show'&&!it.same){o.n++;const d=seen.find(t=>t!==q&&same(q,t));if(/^(fop3|round\\d)$/.test(id))o.key++;
+            if(d){o.dup++;o.by[id]=(o.by[id]||0)+1;if(o.ex.length<8||/^fop3/.test(id))o.ex.push(id+' '+sd+': '+TX(q).slice(0,40)+' after '+TX(d).slice(0,40))}}
+          if(q&&!it.same&&B!='pre'&&B!='rem')seen.push(q);
+          let v;try{v=it.m=='judge'?'1':it.m=='say'?'ok':B=='show'&&sd%2&&!it.rt?'zz':lsRight(q)}catch(e){v=q&&q.ans}try{LS.answer(st,v)}catch(e){break}LS.next(st)}}}
+    S.grade=0;return JSON.stringify(o)})()`));
+  for(const id of Object.keys(o.by))if(/^(fop3|round\d)$/.test(id))p.push(id+': Show asked a problem already had ('+o.by[id]+' times): '+o.ex.filter(x=>x.startsWith(id+' ')).join('; '));
+  if(o.dup>o.n*0.02)p.push(o.dup+' of '+o.n+' Show items repeat a problem already had: '+o.ex.join('; '));
+  if(o.key<40)p.push('only '+o.key+' Show items of Unlike Denominators and Round checked');
+  return{problems:p,note:o.dup+' of '+o.n+' Show items (retries of another item too) repeat a problem already had (was 444 of 3920 before round 6), all where the lesson has few: '+Object.entries(o.by).map(([k,v])=>k+' '+v).join(', ')};
+});
+run('R6-A-4: a Pre-K list of 3 pictures is named with those 3 only ("...the teddy bear, the chick or the robot?", no kite) (round-5 fix 8)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={n:0,bad:[],ex:''};const all=c=>pkNames(c);
+    const b=[{l:'teddy bear',v:'a'},{l:'chick',v:'b'},{l:'robot',v:'c'},{l:'kite',v:'d'}],t1=pkSayCut('Which one will grow bigger? The teddy bear, the chick, the robot or the kite?',b,b.slice(0,3));
+    const a=[{l:'seedling',v:'a'},{l:'train',v:'b'},{l:'bike',v:'c'},{l:'teddy bear',v:'d'}],t2=pkSayCut('The seedling, the train, the bike or the teddy bear?',a,[a[0],a[2],a[3]]);
+    o.t=[t1,t2];
+    for(const id in LESSONS){const L=LESSONS[id];if(L.g!=null&&L.g>0)continue;S.grade=-1;
+      for(let sd=1;sd<=8;sd++){S.know={};let st;try{st=LS.make(id,{seed:sd,day:100,learn:1,proof:true})}catch(e){continue}if(st.pk!==-1)continue;
+        for(let g=0;g<40&&!st.done;g++){const it=LS.cur(st);if(!it)break;const q=it.q;
+          if(q&&q.kind=='choice'&&!q.pkx&&it.m!='judge'&&q.choices.length>3){const c0=q.choices.slice(),said=lsSaysAll(q);pkItemQ(q,st.pk);
+            if(said){o.n++;const gone=c0.filter(c=>!q.choices.includes(c)),s=String(q.say);
+              for(const c of gone)for(const x of all(c))if(new RegExp('(^|[^\\\\p{L}])'+x+'(?![\\\\p{L}])','iu').test(s)&&!q.choices.some(k=>all(k).some(y=>y.toLowerCase().includes(x.toLowerCase()))))o.bad.push(id+' '+sd+': "'+s+'" names '+x+', not shown');
+              if(!lsSaysAll(q))o.bad.push(id+' '+sd+': "'+s+'" does not name the 3 shown in order ('+q.choices.map(c=>all(c)[0]).join(', ')+')');if(!o.ex)o.ex=s}}
+          let v;try{v=it.m=='judge'?'1':it.m=='say'?'ok':lsRight(q)}catch(e){v=q&&q.ans}try{LS.answer(st,v)}catch(e){break}LS.next(st)}}}
+    S.grade=0;return JSON.stringify(o)})()`));
+  if(o.t[0]!=='Which one will grow bigger? The teddy bear, the chick or the robot?')p.push('cut list: '+JSON.stringify(o.t[0]));
+  if(o.t[1]!=='The seedling, the bike or the teddy bear?')p.push('cut list: '+JSON.stringify(o.t[1]));
+  p.push(...[...new Set(o.bad)].slice(0,10));
+  if(o.n<20)p.push('only '+o.n+' Pre-K lists of 4 named in words seen');
+  return{problems:p,note:o.n+' Pre-K lists of 4 cut to 3 say only the 3 shown, e.g. "'+o.ex+'"'};
+});
+run('R6-A-6: every Show item missed is asked again once; the lesson passes when each is right first time or on its retry; a missed retry fails it; kept and resumed (decision A, option 1)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={both:0,pass:0,fail:0,bad:[],res:0,old:[]};
+    const wrong=q=>q.kind=='choice'?(q.choices.find(c=>String(c.v)!==String(q.ans))||{}).v:q.kind=='make'&&q.model=='frame2'?[0,0]:q.kind=='make'?[99]:String((+k2Val(q.ans)||0)+7);
+    const ans=(st,ok)=>{const it=LS.cur(st);if(it.q&&st.pk!=null&&st.pk<=0)pkItemQ(it.q,st.pk);const r=LS.answer(st,ok?lsRight(it.q):wrong(it.q));LS.next(st);return {r,it}};
+    for(const id of ['big1','add4','frac7','fop3','pk_count1','shape1','sight2','sci_life1']){const L=LESSONS[id];S.grade=L.g==null?0:Math.max(-1,Math.min(6,L.g));
+      for(let sd=1;sd<=6;sd++)for(const plan of ['mm','mw']){S.know={};const st=LS.make(id,{seed:sd,day:100,learn:1,proof:true});st.caught=true;LS.beat(st,LSB.indexOf('show'));
+        const a=ans(st,false);if(a.r.ok)continue;const b=LS.cur(st);if(!b||!b.rt)continue;
+        if(b.same&&b.q.label!==a.it.q.label)o.bad.push(id+': the retry asks '+b.q.label+' for '+a.it.q.label);
+        ans(st,true);
+        // the lesson kept and resumed here (between the two items): the first retry's answer stays
+        const keep=JSON.parse(JSON.stringify((LS.keep(st),st.S.les)));const st2=LS.make(id,LS.resume(keep,100));
+        if(st2.sr.join()!=='0'||st2.rt[0]!==true)o.bad.push(id+': resumed, the first retry is '+JSON.stringify({sr:st2.sr,rt:st2.rt,les:keep}));else o.res++;
+        const c=ans(st,false);if(c.r.ok){continue}const d=LS.cur(st);
+        if(!d||!d.rt){o.bad.push(id+' '+sd+': the second Show item missed is not asked again');continue}
+        o.both++;ans(st,plan=='mm');
+        if(plan=='mm'){if(!LS.passed(st))o.bad.push(id+' '+sd+': both retries right, not passed '+JSON.stringify({post:st.post,sr:st.sr,rt:st.rt}));else o.pass++}
+        else{if(LS.passed(st))o.bad.push(id+' '+sd+': a retry missed, still passed');else o.fail++}
+        const n=LS.cur(st);if(n&&n.rt)o.bad.push(id+' '+sd+': a retry asked a third time')}}
+    // a save from before (one retry a lesson: sr 1, rt 0/1)
+    S.grade=1;for(const [les,want] of [[{sr:1,rt:1},'0:true|1:false'],[{sr:1,rt:0},'0:false|1:false'],[{sr:1},'0:null|1:false']]){
+      const st=LS.make('big1',{seed:3,day:100,post:[false,false],sr:les.sr,rt:les.rt});o.old.push(st.sr.map(i=>i+':'+(st.rt[i]==null?null:st.rt[i])).join('|')+'='+want)}
+    S.grade=0;return JSON.stringify(o)})()`));
+  p.push(...o.bad.slice(0,12));
+  for(const x of o.old){const [a,b]=x.split('=');if(a!==b)p.push('an old save (one retry) reads as '+a+', want '+b)}
+  if(o.pass<10||o.fail<10)p.push('too few lessons with both Show items missed: '+o.pass+' passed, '+o.fail+' failed');
+  if(o.res<20)p.push('only '+o.res+' resumes checked');
+  const ls=fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8');
+  if(!/passed: st => st\.post\.length == 2 && st\.post\.every\(\(v, i\) => v \|\| st\.rt\[i\] === true\)/.test(ls))p.push('LS.passed is not per item');
+  return{problems:p,note:o.both+' lessons with both Show items missed: '+o.pass+' passed on two right retries, '+o.fail+' failed on a missed retry; '+o.res+' kept and resumed'};
+});
+run('R6-A-7: Pre-K/K "All done? Tap the check!" only once the build has as many pieces as asked (right or not); a tap on the grey check says "Not enough yet. Put in some more." (decision C, option 1)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const f=(model,ans,m,s)=>pkEnough({model,ans,m},s);
+    return JSON.stringify([f('frame',5,{total:10},[2]),f('frame',5,{total:10},[5]),f('frame',2,{total:10},[3]),f('frame',2,{total:10,from:6},[4]),f('frame',2,{total:10,from:6},[2]),
+      f('frame2',7,{total:10},[4,2]),f('frame2',7,{total:10},[5,2]),f('b10',34,{places:2},[3,3]),f('b10',34,{places:2},[3,4]),f('clock','3:00',{},[2,0])])})()`));
+  const want=[false,true,true,false,true,false,true,false,true,true];
+  if(JSON.stringify(o)!==JSON.stringify(want))p.push('pkEnough: '+JSON.stringify(o)+', want '+JSON.stringify(want));
+  const s=fs.readFileSync(path.join(SRC,'js/39y-prek.js'),'utf8');
+  if(!/if \(el && !PKX\.dn && pkEnough\(q, st\.mm\)\)/.test(s))p.push('the nudge is not set only for a build with enough pieces');
+  if(!/PKX\.go = \(\) => \{ if \(b\.isConnected && !b\.disabled && !st\.lock && pkEnough\(q, st\.mm\) && UI\.kidOn\(\)\) \{ PKX\.dn = 1; say\(PKX\.DONE\); \} \};/.test(s))p.push('the nudge does not check the pieces when it says it');
+  if(!/say\('Not enough yet\. Put in some more\.'\)/.test(s)||!/Not enough yet\. Put in some more\./.test(fs.readFileSync(path.join(SRC,'js/49b-kinds2.js'),'utf8')))p.push('the grey check line is not the kinds\' own "Not enough yet. Put in some more."');
+  return{problems:p,note:'browser check: smoke segment R6-A'};
+});
+run('R6-A-8: the hint card fits: the hint, then the model, then the question shrink (39v-qpet.js hintFit); browser check in smoke R6-A (round-5 fix 10)',()=>{
+  const p=[],s=fs.readFileSync(path.join(SRC,'js/39v-qpet.js'),'utf8');
+  if(!/function qpFit\(\) \{\n  const qa = \$\('\.qs \.qarea'\);\n  hintFit\(\);/.test(s))p.push('qpFit does not fit the hint first');
+  const h=s.slice(s.indexOf('function hintFit'),s.indexOf('function qpFit'));
+  if(!/h\.style\.zoom/.test(h)||!/maxHeight/.test(h)||!/--k/.test(h))p.push('hintFit does not shrink the hint, the model and the question');
+  return{problems:p,note:'browser check: smoke segment R6-A at 393x851, 380x780, 1024x600'};
 });
 
 Promise.all(PENDING).then(()=>{
