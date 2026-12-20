@@ -684,15 +684,15 @@ const LS = {
     const line = rec.pass ? (st.to ? 'You already knew it!' : 'You learned it!') : rec.next < 0 && T2n.notYet || 'Great learning today!', T2 = T2n, PT = rec.PT; // owner decision 2026-12-15: round-2 wording: notYet, not passed (52f-wording.js), while the next stop is shut
     // LS-STOP: the game time: each paid line as "+5:00 game time", or why there is none; a ticket that lands in the bank chip
     const why = LS.why(st.id, PT.pay), full = ptFull() && PT_FULL; // R4-B
-    // PT2 (B12): past the daily limit no "+5:00" the child cannot play today: the lines only when all of it counts, the ticket shows what does
-    const gt = (PT.seen < PT.sec ? [] : PT.lines).map(([v, l]) => `<li class="ls-gt">${ico('ticket', 18)}<span><b>+${fmtT(v)} game time</b> ${esc(l)}</span></li>`).join('')
+    // PT2 (B12): no "+5:00" past the daily limit; R6-B2: at full game time the full line alone
+    const gt = (PT.seen < PT.sec || full ? [] : PT.lines).map(([v, l]) => `<li class="ls-gt">${ico('ticket', 18)}<span><b>+${fmtT(v)} game time</b> ${esc(l)}</span></li>`).join('')
       + (full || why ? `<li class="ls-gt0">${ico('ticket', 18)}<span>${esc(full || why)}</span></li>` : '');
     // LESSON-STAGE: the stop's world behind, the pet cheering on it, the card beside it (side by side on a wide screen, so the buttons
     // fit a 1024 x 600 tablet); the stars and the ticket in one row, the ticket landing in the bank chip is the game-time moment
     view(`${LS.scene(st.id)}<div class="top tbar s-${p} ls-top">${NAV.house('lshome')}<div class="ttl">${ico('doc', 30)}<span>${esc(L.t)}</span></div>${UI.chip('ticket', fmtT(LS.ptDay(rec.bank0)), {aria: 'Game time in the bank', id: 'lsbank'})}</div>
     <div class="scroll ls-end" id="lsend"><div class="ls-art ls-big" id="lsart" aria-hidden="true"></div><div class="ls-endc">
      <div class="ls-h"><h1>${esc(line)}</h1>${UI.ibtn('speak', 'Hear it again', {size: 'sm', id: 'lshear2', cls: 'ls-hear'})}</div><p class="ls-idea">${ico('hint', 26)}<span>${esc(L.idea)}</span></p>
-     ${rec.pass || PT.seen ? `<div class="ls-win">${rec.pass ? LS.jobPic(st.id, 'ls-jp') + UI.stars(rec.stars, 3, 34) : ''}${PT.seen ? `<div class="ls-tk" id="lstk" aria-hidden="true">${ico('ticket', 28)}<span>+${fmtT(PT.seen)}</span></div>` : ''}</div>` : ''}
+     ${rec.pass || PT.seen ? `<div class="ls-win">${rec.pass ? LS.jobPic(st.id, 'ls-jp') + UI.stars(rec.stars, 3, 34) : ''}${PT.seen && !full ? `<div class="ls-tk" id="lstk" aria-hidden="true">${ico('ticket', 28)}<span>+${fmtT(PT.seen)}</span></div>` : ''}</div>` : ''}
      <ul class="rw-pl ls-earn"><li>${ico('star', 18)}<span>+${rec.sc} stars</span></li><li>${ico('coin', 18)}<span>+${rec.coins} coin${rec.coins === 1 ? '' : 's'}</span></li>
       ${gt}${rec.newPass && rec.next >= 0 ? `<li>${ico('map', 18)}<span>Next stop unlocked: ${esc(NODES[p][rec.next].t)}!</span></li>` : ''}</ul>
      <div class="ls-acts">${rec.pass || lsTried(st.id) && unlocked(p, rec.ni) && !lsGate(p, rec.ni) ? UI.btn('Practice', {kind: getSt(p, rec.ni) ? 'soft' : 'primary', size: 'lg', icon: 'play', id: 'lsprac'}) : UI.btn('Learn again', {kind: 'primary', size: 'lg', icon: 'replay', id: 'lsagain'})}${UI.btn('Map', {kind: rec.pass && getSt(p, rec.ni) ? 'primary' : 'soft', size: 'lg', icon: 'map', id: 'lsmap'})}${UI.btn('Notebook', {kind: 'soft', size: 'lg', icon: 'doc', id: 'lsnb'})}</div>
@@ -705,7 +705,7 @@ const LS = {
     $('#lsnb').onclick = () => { SFX.whoosh(); NB.open(() => pathMap(p)); };
     SFX.fanfare();
     if (rec.pass) confetti(24);
-    const said = (L.spk || (x => x))(`${line} ${L.idea} ${PT.seen ? T2.paid + ' ' : ''}${full ? full + ' ' : ''}${rec.pass ? T.bye(lsName()) : T2.byeNo || ''}`); // MGL: L.spk; R4-A: byeNo
+    const said = (L.spk || (x => x))(`${line} ${L.idea} ${PT.seen && !full ? T2.paid + ' ' : ''}${full ? full + ' ' : ''}${rec.pass ? T.bye(lsName()) : T2.byeNo || ''}`); // MGL: L.spk; R4-A: byeNo
     $('#lshear2').onclick = () => lsSay(said, p);
     UI.hear();
     if (LS.voice()) lsSay(said, p);

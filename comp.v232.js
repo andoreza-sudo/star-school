@@ -388,8 +388,10 @@ function swApply() {
      decision 2026-12-18, round-4 fix 2): nor is a stop of a world skipped by Find my level or a test-out (the test-out's stars put
      every stop's key in S.maps): there a stop counts only once played SPC.OWN first tries (59-review.js, as the check-ins count it)
      or its lesson tried. Placed or tested ahead, a 2nd grader got 10 of 10 1st-grade review and a 6th grader 4 of 19 6th-grade items.
-     A path (math, reading) with fewer than 2 stops opened takes the first open stops of its start world (mixGroups), so a child
-     placed in math still gets reading at their grade.
+     R6-B6 (owner decision 2026-12-19, decision B option 1): nothing else. The fill-in that gave a path (math, reading) with fewer
+     than 2 stops opened the first stops of its start world is gone: a 4th grader placed at Multiply Mountain and Story Summit got
+     Arrays, Easy Times Facts (5 × 0, 7 × 1) and spelling words before opening anything. A child with nothing opened gets the first
+     math stop only (the map's own stop, mixGroups' last line).
    - A review item of a stop the child never opened (Mixed Practice served such stops before this fix, and a miss there made one)
      is dropped (revJunk), so Daily Review never asks it and Home stops counting it. R5-C1: only Spanish and Discover items: every
      math and reading item is a miss of the child's own in a round they played (a first Mixed Practice's start stops, a test-out, a
@@ -404,7 +406,7 @@ const MIX_W={recent:.5,weak:.3,old:.2},MIX_RECENT=10,MIX_SIDE=3,MIX_CORE=['math'
 // play-test 1 (a 5th grader got 1 + 1): stops of the child's grade and the one below, or from the world they started in (mixAt; review items too)
 const mixAt=(p,n)=>{const w=PATHS[p].worlds;return PATHS[p].byLevel||w[n.wi].g>=Math.min(gradeOf()-1,w[startWorld(p)].g)};
 // R4-B: a stop the child has opened (see the head; R5-C1: in a skipped world, only one played SPC.OWN first tries or its lesson tried)
-const mixOpen=(p,n)=>{const k=nid(n),r=mastRec(k);return!!(S.know&&S.know[k])||(worldSkipped(p,n.wi)?!!r&&+r.n>=SPC.OWN:k in(S.maps[p]||{}))};
+// (mixOpen is in 55-missions.js since R6-B6: Home's Mixed Practice line names what it gives, MIS.mixL)
 // R5-C1: a review item of this stop is the child's own: any math or reading stop, else (Spanish, Discover) opened or in a skipped world
 const revMine=(p,n)=>MIX_CORE.includes(p)||mixOpen(p,n)||worldSkipped(p,n.wi);
 // a review item's stop is in the band and the item the child's own (an item of no stop at all, a demo skill, is kept as before)
@@ -417,16 +419,11 @@ function revJunk(){const a=REV.get(),n0=a.length;
     if(f&&!o)a.splice(i,1)}
   if(a.length<n0)save();return n0-a.length}
 // ps: only these paths (MIX_CORE: math and reading); the stops are opened ones (mixOpen) up to the map's own stop
-function mixGroups(ps){const out={recent:[],weak:[],old:[]},core={};
+function mixGroups(ps){const out={recent:[],weak:[],old:[]};
   for(const p in NODES){if(ps&&!ps.includes(p))continue;const c=curNode(p),st=[];
     NODES[p].forEach((n,i)=>{if(n.sk!='boss'&&SK[n.sk]&&i<=c&&unlocked(p,i)&&mixAt(p,n)&&mixOpen(p,n))st.push([n,i])});
-    core[p]=st.length;
     st.forEach(([n,i],j)=>{if(j>=st.length-MIX_RECENT)return out.recent.push(n);const r=mastRec(nid(n));out[r&&r.n>=3&&r.p<.8||getSt(p,i)==1?'weak':'old'].push(n)})}
-  // too little opened in math or reading (R5-C1: fewer than 2 stops in that path; was both together): the first open stops of its
-  // start world, up to 2 (a new child: the first stops of each)
-  for(const p of MIX_CORE){if(!NODES[p]||ps&&!ps.includes(p))continue;const[a,b]=WR[p][startWorld(p)];let k=core[p]||0;
-    for(let i=a;i<=b&&k<2;i++){const n=NODES[p][i];if(n.sk!='boss'&&SK[n.sk]&&unlocked(p,i)&&!out.recent.includes(n)&&!out.weak.includes(n)&&!out.old.includes(n)){out.recent.push(n);k++}}}
-  if(!out.recent.length&&!out.weak.length&&!out.old.length)out.recent.push(NODES.math[curNode('math')]);
+  if(!ps&&!out.recent.length&&!out.weak.length&&!out.old.length)out.recent.push(NODES.math[curNode('math')]); // R6-B6: not for math and reading alone (mixQs' cap of Spanish and Discover)
   return out}
 function mixPick(gr){const x=rnd(),k=x<MIX_W.recent?'recent':x<MIX_W.recent+MIX_W.weak?'weak':'old';return pick(gr[k].length?gr[k]:gr.recent.length?gr.recent:gr.weak.length?gr.weak:gr.old)}
 function mixQs(){revJunk();const gr=mixGroups(),cg=mixGroups(MIX_CORE),core=[...cg.recent,...cg.weak,...cg.old].length?cg:null,qs=[];let sd=0;
@@ -448,6 +445,30 @@ function toAsk(p,wi){const w=PATHS[p].worlds[wi],k=toN(p,wi),o=document.createEl
    <p>${k} questions from this whole world. Get <b>${k-1} right</b> and you skip all of its stops!</p><div class="rw-acts">${UI.btn("Let's do it!",{kind:'primary',size:'lg',wide:true,icon:'bolt',id:'tgo'})}${UI.btn('Not now',{kind:'ghost',wide:true,id:'tno'})}</div></div>`;
   document.body.appendChild(o);o.querySelector('#tno').onclick=()=>o.remove();
   o.querySelector('#tgo').onclick=()=>{o.remove();SFX.whoosh();const bi=NODES[p].findIndex(n=>n.sk=='boss'&&n.wi==wi);G=newG({path:p,node:bi,sk:'test',test:{wi,k},n:k,pool:worldPool(p,wi,k)});next()}}
+
+/* R6-B1, B2, B7 (owner decision 2026-12-19, round-5 fixes 2 and 4, decision D): the end card of a round (finish, 50-round.js), here off
+   the start-up path (every round waits for this part). */
+// a test-out that can no longer pass: right first tries (a helped one counts half) and every new question left are under k - 1
+const toLost=g=>g.score-(g.helped||0)/2+g.n-g.done<(g.test.k||10)-1;
+// a failed test-out's tip: "So close!" only within 2 of the pass; under half right the new line (R6-B7, wording for the owner), else
+// the same words without "So close!"
+function toTip(sc,tk,n,half){return half?`So close! Answers with the hint showing count half. Get ${tk} right on your own to test out.`
+  :sc>=tk-2?`So close! Get ${tk} right to test out. Or play the stops one by one.`:sc*2<n?"Let's learn this land stop by stop.":`Get ${tk} right to test out. Or play the stops one by one.`}
+// what the card says once its buttons show, one line after the other (queued, never over each other): the grown-up's own "Round done"
+// clip when clip (it takes the place of a[0], and the rest waits for its end), else a[0]; then the rest of a; then gf ("Game time is
+// full for today.", every grade: the recorded teacher line with Sound on, the tablet's voice with it off; say() picks). Words only
+// with "Read questions out loud" on, as before. A failed test-out and a growing pet ask no clip.
+function rwSay(a,gf,clip){const c=clip&&playClip('done'),go=x=>{const t=x.concat(gf||[]).filter(Boolean).join(' ');if(S.voice&&t&&$('#fin'))say(t,null,null,1)};
+  if(c&&c.addEventListener){let d=0;const f=()=>{if(!d++)go(a.slice(1))};c.addEventListener('ended',f);c.addEventListener('error',f)}else go(c?a.slice(1):a)}
+
+/* R6-B3 (owner decision 2026-12-19, round-5 fix 6): "Remember this one?" brought a fact just fixed back as the very next question, and 3
+   facts took 8 of 10 questions (1st grade). next() (50-round.js) books every question shown (g.ql: label -> [times, at]; g.qi: the
+   questions so far), and a review slot (revSlot, 59-review.js) skips an item asked in this round fewer than REV_GAP questions ago, or
+   twice already: the round's own question and a miss coming back (MIX-8) count. A fact comes back 3 questions later at the soonest
+   (as a miss coming back does: BACK), and at most twice a round. */
+const REV_GAP=3;
+const qSeen=g=>{const l=g.ql||(g.ql={}),k=revLabel(g.q.label),x=l[k]||(l[k]=[0,0]);x[0]++;x[1]=g.qi=(g.qi|0)+1};
+const revGap=(g,it)=>{const x=g.ql&&g.ql[it.label];return!x||x[0]<2&&(g.qi|0)+1-x[1]>=REV_GAP};
 /* ---------- R5-D8 (owner decision 2026-12-18, round-4 fix D8): the Bonus game after a round with no subject of its own ----------
    Part comp (every way into a round loads it first: compWait, 50-round.js), so nothing here is on the start-up path. Mixed Practice,
    Daily Review, a boss or a test with no subject took any of math, reading and Spanish (a Pre-K child who had never opened Spanish got

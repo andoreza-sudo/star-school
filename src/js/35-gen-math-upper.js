@@ -340,8 +340,10 @@ function dsFopMixed() {
     ans: `${W} ${n}/${d}`, hint: dsHint(steps), label: `fop1 ${w1} ${a}/${d} ${op} ${w2} ${b}/${d}`};
 }
 
+// R6-B6 (round-5 bug 11): mixed numbers only once the Mixed Numbers stop (frac 8) is open (a 5th grader got them, also in Mixed Practice, before)
 function dsFop1() {
-  return rnd() < .67 ? dsFopSimple() : dsFopMixed();
+  const i = typeof S == 'object' && S && S.maps ? NODES.math.findIndex(n => n.sk == 'frac' && n.lv == 8) : -1;
+  return rnd() < .67 || i >= 0 && !unlocked('math', i) ? dsFopSimple() : dsFopMixed();
 }
 
 /* ---- fop 2: whole number times a fraction, with a picture of repeated addition ---- */

@@ -20078,7 +20078,8 @@ async function main() {
         else notes.push('C3: 2nd grade, a miss in Candy Canyon: starts there');
         // C1 and C2: the 2nd grader's save after session 1
         await pg.evaluate(async () => { await partLoad('comp'); loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = 'Noah'; setGrade(2); S.voice = false;
-          const g0 = mixGroups(), mq = g0.recent.find(n => mastStop(n.sk, n.lv).p == 'math'), rq = g0.recent.find(n => mastStop(n.sk, n.lv).p == 'read');
+          // owner decision 2026-12-19 (round-5 fix 11, R6-B6): the start stops from the start worlds (mixGroups no longer fills them in)
+          const sw = p => { const [a, b] = WR[p][startWorld(p)]; return NODES[p].find((n, i) => i >= a && i <= b && n.sk != 'boss' && SK[n.sk] && unlocked(p, i)); }, mq = sw('math'), rq = sw('read');
           revMiss(genQ(mq.sk, mq.lv, 11)); revMiss(genQ(rq.sk, rq.lv, 12));
           S.skip = { m_tiny: 1, m_shape: 1, m_meadow: 1, m_candy: 1 }; S.place = { math: { world: 'm_clock', date: today(), asked: 20, right: 17, g: 2 } };
           for (const k of ['pv1', 'add5']) { S.maps.math[k] = 2; (S.know = S.know || {})[k] = { s: 2, n: 1 }; }
@@ -20125,6 +20126,91 @@ async function main() {
       await ph.ctx.close();
       if (bad.length) fail('R5-C round-4 fixes C1 to C6 (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
       else step('R5-C: ' + notes.join('; '));
+    }
+
+    if (seg('R6-B')) {
+      // R6-B (owner decision 2026-12-19, round-5 fixes 2, 4, 6, 9, 11, decisions B option 1 and D), on a phone (Pixel 5: 393x851), as the
+      // testers played: B1 a failed test-out plays no "Round done" clip and says no "You got N stars!", only its tip; B2 "Game time is full
+      // for today." is said at a round end for a reader, in the recorded teacher voice with Sound on and the tablet's voice with it off,
+      // and shown alone (no "+N min"); B5 a K replay with the next stop open shows no "Get 5 right"; B6 a new 4th grader placed at Multiply
+      // Mountain: Learn's Mixed Practice says "A bit of math!" and asks only the map's math stop; B7 a 3rd grader's test-out at 4 of 13
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 851 });
+      try {
+        const pg = ph.page;
+        const fresh = (g, name, sound) => pg.evaluate(([g, name, sound]) => { loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = name; setGrade(g);
+          S.voice = true; S.sound = sound; S.unlockAll = true; save(); home();
+          // what is said: each say() and how it is played (a recording: esaPlay, tch for the teacher voice; the tablet's voice: ttsSay)
+          if (!window.__r6) { window.__r6 = []; const s0 = say, e0 = esaPlay, t0 = ttsSay, c0 = playClip;
+            let d = 0; // a line said in pieces calls say() again inside: only the outer call is booked
+            window.say = (t, b, l, q, sl) => { if (!d) __r6.push(['say', String(t), !!q]); d++; try { return s0(t, b, l, q, sl); } finally { d--; } };
+            window.esaPlay = it => { __r6.push(['rec', it.t, it.tch ? 'teacher' : '']); return e0(it); };
+            window.ttsSay = (t, ...a) => { __r6.push(['tts', String(t)]); return t0(t, ...a); };
+            window.playClip = k => { __r6.push(['clip', k]); return c0(k); }; }
+          __r6.length = 0; }, [g, name, sound]);
+        const endCard = async () => {
+          await pg.waitForTimeout(800); await pg.evaluate(() => { const c = document.querySelector('#chest'); if (c) c.click(); });
+          await pg.waitForFunction(() => document.querySelector('#btns') && document.querySelector('#btns').style.visibility == 'visible', null, { timeout: 20000 });
+          await pg.waitForTimeout(4000);
+          return pg.evaluate(() => ({ text: document.querySelector('#fin').innerText.replace(/\s+/g, ' '), log: __r6.slice() }));
+        };
+        const F = 'Game time is full for today.';
+        const testOut = async (g, wid, right, sound, full) => {
+          await fresh(g, 'Ella', sound);
+          await pg.evaluate(full => { if (full) { ptCfg().max = 30; const p = pt(); p.used = 1790; p.bank = 0; save(); } pathMap('math'); }, full);
+          await pg.waitForTimeout(1000);
+          await pg.evaluate(wid => testOut('math', PATHS.math.worlds.findIndex(w => w.id == wid)), wid);
+          await pg.waitForSelector('#tgo', { timeout: 10000 }); await pg.click('#tgo');
+          await pg.waitForFunction(() => G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+          await pg.evaluate(r => { __r6.length = 0; G.score = r < 0 ? G.n + r : r; G.done = G.n; G.best = 8; finish(); }, right);
+          return endCard();
+        };
+        // B1 + B2: the 5th grade tester's failed test-out (2 missed: 8 of 10 then) at full game time, Sound on
+        const t1 = await testOut(5, 'm_factory', -2, true, true);
+        const said1 = t1.log.filter(x => x[0] == 'say').map(x => x[1]);
+        if (t1.log.some(x => x[0] == 'clip') || said1.some(t => /You got \d+ stars?!|in a row/.test(t)) || /Best streak/.test(t1.text)) bad.push('failed test-out cheers: ' + JSON.stringify(t1.log));
+        if (said1.length !== 1 || !/^So close! Get \d+ right to test out\. Or play the stops one by one\. Game time is full for today\.$/.test(said1[0])) bad.push('failed test-out says ' + JSON.stringify(said1));
+        if (!t1.log.some(x => x[0] == 'rec' && x[1] == F && x[2] == 'teacher')) bad.push('Sound on: the full line is not the teacher recording: ' + JSON.stringify(t1.log));
+        if (/of game time!/.test(t1.text) || !t1.text.includes(F)) bad.push('failed test-out at full game time shows ' + t1.text);
+        else notes.push('B1, B2: a failed test-out says its tip, then the full line in the teacher voice');
+        // B7: the 3rd grade tester's Treasure Bay test-out, 4 of 13, Sound off
+        const t2 = await testOut(3, 'm_bay', 4, false, true);
+        if (!/Let's learn this land stop by stop\./.test(t2.text) || /So close/.test(t2.text)) bad.push('4 of 13: ' + t2.text);
+        if (!t2.log.some(x => x[0] == 'tts' && x[1].includes(F)) || t2.log.some(x => x[0] == 'rec')) bad.push('Sound off: the full line is not in the tablet voice: ' + JSON.stringify(t2.log));
+        else notes.push('B7: 4 of 13 says "Let\'s learn this land stop by stop."; B2: Sound off, the tablet voice says the full line');
+        // B2: a 6th grader's practice end at full game time (+4 min fills it): the full line alone, said after "You got 8 stars!"
+        await fresh(6, 'Sam', true);
+        await pg.evaluate(() => { ptCfg().max = 30; const p = pt(); p.used = 1600; p.bank = 0; save(); start('math', NODES.math.findIndex(n => n.sk == 'ratio' && n.lv == 1)); });
+        await pg.waitForFunction(() => G && document.querySelector('#prompt'), null, { timeout: 10000 });
+        await pg.evaluate(() => { __r6.length = 0; G.score = 8; G.done = G.n; finish(); });
+        const t3 = await endCard(), said3 = t3.log.filter(x => x[0] == 'say').map(x => x[1]);
+        if (/of game time!/.test(t3.text) || !t3.text.includes(F)) bad.push('6th grade practice at full game time shows ' + t3.text);
+        if (said3.length !== 1 || !/^You got 8 stars!( You unlocked the next stop!)? Game time is full for today\.$/.test(said3[0])) bad.push('6th grade practice end says ' + JSON.stringify(said3));
+        else notes.push('B2: a 6th grader\'s practice end shows and says the full line alone');
+        // B5: a K child replays Count to 20 (passed; Hear 11 to 20 open) with 4 of 6
+        await fresh(0, 'Kai', true);
+        await pg.evaluate(() => { S.unlockAll = false; const i = NODES.math.findIndex(n => n.sk == 'pk_count' && n.lv == 3); setSt('math', i, 2); save(); start('math', i); });
+        await pg.waitForFunction(() => G && document.querySelector('#prompt'), null, { timeout: 15000 });
+        await pg.evaluate(() => { G.score = 4; G.done = G.n; finish(); });
+        const t4 = await endCard();
+        if (/open the next stop/.test(t4.text)) bad.push('K replay: ' + t4.text);
+        else notes.push('B5: a K replay with the next stop open has no "Get 5 right"');
+        // B6: a new 4th grader placed at Multiply Mountain and Story Summit
+        await fresh(4, 'Max', true);
+        const mx = await pg.evaluate(() => { S.unlockAll = false; S.skip = {}; for (const [p, id] of [['math', 'm_mult'], ['read', 'r_summit']]) { const w = PATHS[p].worlds.findIndex(x => x.id == id);
+          PATHS[p].worlds.forEach((x, i) => { if (i < w) { S.skip[x.id] = 1; NODES[p].forEach((n, j) => { if (n.wi == i) setSt(p, j, 2); }); } }); }
+          save(); learnHub(); const line = document.querySelector('#lhmix').innerText.replace(/\s+/g, ' '); startMix();
+          const want = nid(NODES.math[curNode('math')]), got = [G.q, ...G.pool].map(q => { const s = mastStop(q.sk, q.lv); return s ? s.p + ':' + nid(NODES[s.p][s.i]) : '?'; });
+          return { line, want, got: [...new Set(got)] }; });
+        if (!/A bit of math!/.test(mx.line) || mx.got.join() !== 'math:' + mx.want) bad.push('new 4th grader: ' + JSON.stringify(mx));
+        else notes.push('B6: a new 4th grader\'s Mixed Practice: "A bit of math!", ' + mx.want + ' only');
+        await pg.evaluate(() => { G.dead = true; home(); });
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R6-B round-5 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R6-B: ' + notes.join('; '));
     }
 
     for (const u of network) fail('network request: ' + u);

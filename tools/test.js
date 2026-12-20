@@ -6675,6 +6675,7 @@ run('Decimal Desert P2-10: stops in CURRICULUM order, 3,000 samples per new leve
   const cur=fs.readFileSync(path.join(ROOT,'docs','CURRICULUM.md'),'utf8');
   const body=function(){
     S.name='Ava';S.buddy='Ben';S.pet='dino';G={built:[]};
+    S.unlockAll=true; // owner decision 2026-12-19 (round-5 fix 11, R6-B6): fop1's mixed numbers need the Mixed Numbers stop open
     const bad=[],N=3000,add=m=>{if(bad.length<40&&!bad.includes(m))bad.push(m)};
     const gcd=(a,b)=>b?gcd(b,a%b):a;
     const dv=s=>Math.round(parseFloat(s)*1000); // a decimal string as thousandths
@@ -15894,7 +15895,8 @@ run('AUDIO-12: non-reader lines are said in Pre-K to 1st grade, never for reader
   const rd=f=>fs.readFileSync(path.join(SRC,'js',f),'utf8');
   const roundSrc=rd('50-round.js'),homeSrc=rd('46-home.js');
   if(!/view\(RW\.pre\(\)\);nrSay\('Tap the treasure chest!','#chest',\d+\)/.test(roundSrc))p.push('the round does not say the pre card line to a non-reader');
-  if(!/if\(tip&&!grew\)nrSay\(tip,'#fin',0\)/.test(roundSrc))p.push('the reward does not say its tip to a non-reader');
+  // owner decision 2026-12-19 (round-5 fix 4, R6-B2): the tip goes in the end card's one queue of lines (rwSay, 50c-mixto.js), still for a non-reader only (nrOn)
+  if(!/rwSay\(grew\?\[\]:fl\?\[tip\]:\[[^\n]*,nrOn\(\)&&tip\],gf,!grew&&!fl\)/.test(roundSrc))p.push('the reward does not say its tip to a non-reader');
   if((homeSrc.match(/fbSay\('Finish the stop before this one!'\)/g)||[]).length!==2||!homeSrc.includes("fbSay(`Learn it with ${petN()} first!`)"))p.push('the map lock toasts are not said');
   for(const f of fs.readdirSync(path.join(SRC,'js')).filter(f=>f.endsWith('.js'))){const t=rd(f);if(/\bfb\(ptWhyNot\(\)/.test(t))p.push(f+': a no-game-time toast is shown but not said (fbSay)')}
   // nothing new is said that the screen does not show: every literal nrSay / fbSay line is in the source as screen text too
@@ -22389,6 +22391,9 @@ const k2BC=(kind,plan,exempt,extra,off)=>eval(js+`;(()=>{const out={bad:[],rows:
     if(/\\bid="(?!mcheck)/.test(h))bad(k+': an id in the input area');if(!KIND[KIND_].same(SM[k],SM[k].ans))bad(k+': same() rejects its own answer');out.n++}
   for(const k of br)if(!kindProblems(BR[k]).length)bad('validator missed: '+k);
   for(const f of ['render','bind','right','retry','reveal','spoken','validate','same'])if(typeof KIND[KIND_][f]!=='function')bad('KIND.'+KIND_+'.'+f+' missing');
+  // owner decision 2026-12-19 (round-5 fix 11, R6-B6): fop1 asks mixed numbers only once the Mixed Numbers stop is open, so these
+  // stop-by-stop checks open every stop (the af3d449 questions and hashes are unchanged)
+  S.unlockAll=true;
   const artKeep=Object.assign({},ART);for(const k in ART)delete ART[k];
   try{
     for(const id in PLAN){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/),c={};
@@ -26952,11 +26957,13 @@ run('practice audit fixes: Fact Race clock, mix-in hints, end-card line, learn-f
    // MIX-8 (BEST-APP roadmap 8, approved): every answer wrong is a hard start, so the round ends after 6 questions (was 10): about 120 s
    // logged (was 200), the same 90% floor (108 of 120; it was 180 of 200); the Game Room still opens after its 2 minutes
    if(r.sec<108||r.q!==0||r.locked)p.push('learn first: 6 questions of 20 s (a hard start ends the round of 10 at 6), every answer wrong: '+JSON.stringify(r)+' (want about 120 s logged, 0 questions, the Game Room open after 2 minutes)')}
-  // 5. "Say 5 Spanish words" with no microphone or a blocked one: a finished Spanish round does it; with a microphone only the count does
+  // 5. "Say 2 Spanish words": only the count of words said does it (R6-B4)
   {const r=JSON.parse(R(`(()=>{__fresh(2);const x={k:'speak',d:0},es={k:'round',p:'es',mix:false,test:false},o={};
      SPK.mic='yes';SPK.deny=0;o.micOk=MIS.hit(x,es);SPK.deny=1;o.blocked=MIS.hit(x,es);o.blockedMath=MIS.hit(x,{k:'round',p:'math'});o.blockedMix=MIS.hit(x,{k:'round',p:'es',mix:true});
      o.drawnBlocked=MIS.ctx().spk;SPK.deny=0;SPK.mic='no';o.none=MIS.hit(x,es);SPK.mic='yes';o.drawnOk=MIS.ctx().spk;day().spk=SPK.GOAL;o.said=MIS.hit(x,{k:'round',p:'math'});return JSON.stringify(o)})()`));
-   if(JSON.stringify(r)!==JSON.stringify({micOk:false,blocked:true,blockedMath:false,blockedMix:false,drawnBlocked:false,none:true,drawnOk:true,said:true}))p.push('speak mission: '+JSON.stringify(r))}
+   // owner decision 2026-12-19 (round-5 fix 7, R6-B4): only real speaking does it, also with no microphone or a blocked one (was: a Spanish
+   // round did it then: blocked and none true); such a tablet gets another mission in its place (R6-B4 test)
+   if(JSON.stringify(r)!==JSON.stringify({micOk:false,blocked:false,blockedMath:false,blockedMix:false,drawnBlocked:false,none:false,drawnOk:true,said:true}))p.push('speak mission: '+JSON.stringify(r))}
   // 6. Fact Race from grade 1 (Home tile, Learn card), and a save with no grade is a Kindergartner for both timed drills
   {const r=JSON.parse(R(`(()=>{const o={};for(const g of GRADES){__fresh(g);setSt('math',NODES.math.findIndex(n=>n.sk=='add'&&n.lv==1),3);const h=hmActs();o[g]=[/id="race"/.test(h),/hm-acts n3/.test(h),raceOn(),FLU.on(),(h.match(/class="hm-act"/g)||[]).length]}
      __fresh(1);delete S.grade;setSt('math',NODES.math.findIndex(n=>n.sk=='add'&&n.lv==1),3);o.none=[/id="race"/.test(hmActs()),raceOn(),FLU.on()];return JSON.stringify(o)})()`));
@@ -27045,7 +27052,8 @@ run('practice owner decisions P1-P6: the boss only says Try again, short rounds 
    const want={prek:'5:000023',k:'6:0000023',trace:'5:000023',g2:'10:00000001223'};
    for(const k in want)if(rows[k]!==want[k])p.push('P2: '+k+' stars by right answers '+rows[k]+', want '+want[k]+' (length:stars for 0, 1, 2 ... right)');
    // the tip under a round that did not pass names the new number
-   const tip=R(`(()=>{__fresh(-1);S.unlockAll=true;const i=NODES.math.findIndex(x=>x.sk=='pk_count'&&x.lv==1);var chest={};const q0=document.querySelector;document.querySelector=s=>s=='#chest'?chest:q0(s);let card=null;const d0=RW.done;RW.done=o=>{card=o;return''};start('math',i);__play(3);chest.onclick();RW.done=d0;document.querySelector=q0;return card.tip})()`);
+   // owner decision 2026-12-19 (round-5 fix 9, R6-B5): the tip shows only while the next stop is shut, so this round runs without unlockAll
+   const tip=R(`(()=>{__fresh(-1);const i=NODES.math.findIndex(x=>x.sk=='pk_count'&&x.lv==1);var chest={};const q0=document.querySelector;document.querySelector=s=>s=='#chest'?chest:q0(s);let card=null;const d0=RW.done;RW.done=o=>{card=o;return''};start('math',i);__play(3);chest.onclick();RW.done=d0;document.querySelector=q0;return card.tip})()`);
    // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K round of 5 needs 4 (was a round of 6 needing 5)
    if(tip!=='Get 4 right to open the next stop. You can do it!')p.push('P2: a Pre-K round with 3 of 5 says "'+tip+'"')}
   // P4: Daily Review pays in proportion to its questions (10 = a full round; 1 question paid a full round)
@@ -28828,7 +28836,7 @@ run('OWNER-1127: the owner\'s free-sample decisions of 2026-11-27 (PIN, Unlock c
     if(b5.open.line||b5.open.cards!==b5.open.n||!b5.open.n)p.push('B5: unlocked, the Puzzles tab changed: '+JSON.stringify(b5.open));
     // ---- B6, B7, B8: day-one words, the "more" mission ----
     const b6=JSON.parse(R(`(()=>{const o={},tile=()=>{const h=hmToday();return h.includes('Nothing to review yet')?'yet':h.includes('All caught up!')?'ok':'?'};
-      __fresh(1);S.rev=[];o.fresh=tile();o.round=MIS.sub({k:'round',p:'math'});o.mix=MIS.sub({k:'mix'});learnHub();o.learn=/A bit of math and reading!/.test(__els['#app'].innerHTML);
+      __fresh(1);S.rev=[];o.fresh=tile();o.round=MIS.sub({k:'round',p:'math'});o.mix=MIS.sub({k:'mix'});learnHub();o.learn=/A bit of math!/.test(__els['#app'].innerHTML);
       S.log=[{d:today(),sec:60,rounds:1,q:5,ok:5,by:{math:60}}];o.logged=tile();
       __fresh(1);S.rev=[];P('add').r=1;o.played=tile();
       __fresh(1);const i=NODES.math.findIndex(n=>n.sk!='boss');setSt('math',i,2);o.round2=MIS.sub({k:'round',p:'math'});o.read2=MIS.sub({k:'round',p:'read'});o.mix2=MIS.sub({k:'mix'});
@@ -28841,7 +28849,7 @@ run('OWNER-1127: the owner\'s free-sample decisions of 2026-11-27 (PIN, Unlock c
     if(b6.round!=='Start your first stop!'||b6.read2!=='Start your first stop!')p.push('B6: a subject with no stop passed: "'+b6.round+'" / "'+b6.read2+'"');
     if(b6.round2!=='Make it stronger!')p.push('B6: a subject with a stop passed: "'+b6.round2+'"');
     if(b6.pin!=='Picked for you today!')p.push('B6: a grown-up\'s pinned stop lost its line: "'+b6.pin+'"');
-    if(b6.mix!=='A bit of math and reading!'||!b6.learn) // owner decision 2026-12-16 (round-3 fix 7): a new child's mix is math and reading
+    if(b6.mix!=='A bit of math!'||!b6.learn) // owner decision 2026-12-19 (round-5 fix 11, R6-B6, decision B option 1): a new child's mix is the first math stop only (was math and reading, 2026-12-16)
       p.push('B7: nothing learned: missions "'+b6.mix+'", Learn '+b6.learn);
     if(b6.mix2!=='A bit of everything!'||!b6.learn2)p.push('B7: something learned: missions "'+b6.mix2+'", Learn '+b6.learn2);
     if(b6.more!=='Learn and play 2 times today'||!b6.done.includes('Mission done: Learn and play 2 times today!'))p.push('B8: the "more" mission: '+b6.more+' / '+b6.done);
@@ -31193,8 +31201,9 @@ run('PT2-CAP: past the daily game-time limit no end card claims time the child c
     p.bank=1650;o.push(ptEarn(300));p.used=1800;p.bank=0;o.push(ptEarn(60),p.bank);ptCfg().max=0;o.push(ptEarn(90));return o});
   const bad=[],src=f=>fs.readFileSync(path.join(SRC,'js',f),'utf8');
   if(JSON.stringify(r)!=='[300,0,2100,150,0,60,90]')bad.push('ptEarn should return the playable gain (full, 0 at the limit but banked, part, 0 once 30 min are played, all with no limit): '+JSON.stringify(r));
-  if(!/ptSec=ptEarn\(PT\.sec\)/.test(src('50-round.js'))||!/if\(PT\.sec&&!ptSec\)msgs\.shift\(\)/.test(src('50-round.js'))||!/\$\{ptSec<PT\.sec\?'':why\}/.test(src('50-round.js')))bad.push('round end');
-  const ls=src('52-lesson.js');if(!/PT\.seen = PT\.sec && ptEarn\(PT\.sec\)/.test(ls)||!/\(PT\.seen < PT\.sec \? \[\] : PT\.lines\)/.test(ls)||/fmtT\(PT\.sec\)/.test(ls)||/PT\.sec \? T2\.paid/.test(ls))bad.push('lesson end');
+  if(!/ptSec=ptEarn\(PT\.sec\)/.test(src('50-round.js'))||!/if\(PT\.sec&&!ptSec\|\|gf\)msgs\.shift\(\)/.test(src('50-round.js'))||!/\$\{ptSec<PT\.sec\?'':why\}/.test(src('50-round.js')))bad.push('round end');
+  // owner decision 2026-12-19 (round-5 fix 4, R6-B2): at full game time the full line alone (no +N min row) on the round and lesson end
+  const ls=src('52-lesson.js');if(!/PT\.seen = PT\.sec && ptEarn\(PT\.sec\)/.test(ls)||!/\(PT\.seen < PT\.sec \|\| full \? \[\] : PT\.lines\)/.test(ls)||/fmtT\(PT\.sec\)/.test(ls)||/PT\.sec \? T2\.paid/.test(ls))bad.push('lesson end');
   if(!/gt = ptEarn\(gt\)/.test(src('51b-checkin.js')))bad.push('check-in');
   if(!/r\.seen < r\.earned \? ''/.test(src('57-fluency.js')))bad.push('sprint');
   if(!/const pv=ps&&ptEarn\(ps\)/.test(src('54-race.js'))||!/\$\{pv<ps\?'':/.test(src('54-race.js')))bad.push('race');
@@ -31285,13 +31294,14 @@ run('R4-B-FULL: once today\'s game time is full, no "+5 min" on the map or the l
   if(r.why[0]!=='')bad.push('full: the lesson card still says '+r.why[0]);
   if(r.why[1]!=='Game time is full for today.')bad.push('the line: '+r.why[1]);
   const rd=src('50-round.js'),ls=src('52-lesson.js'),ck=src('51b-checkin.js');
-  if(!/function reveal\(\)\{const f=\$\('#fin'\),gf=ptFull\(\)&&PT_FULL;/.test(rd)||!/if\(gf\)M\('ticket',gf,null\)/.test(rd)||!/const t0=tip;\{const tip=\[t0,gf\]\.filter\(Boolean\)\.join\(' '\);if\(tip&&!grew\)nrSay\(tip,'#fin',0\)\}/.test(rd))bad.push('round end: the line shown and said to a non-reader');
+  // owner decision 2026-12-19 (round-5 fix 4, R6-B2): said on every round end card for every grade (rwSay: gf last, with the sound on or off), and shown alone (no "+N min" row)
+  if(!/function reveal\(\)\{const f=\$\('#fin'\),gf=ptFull\(\)&&PT_FULL,/.test(rd)||!/if\(gf\)M\('ticket',gf,null\)/.test(rd)||!/rwSay\([^\n]*\],gf,!grew&&!fl\)/.test(rd)||!/if\(PT\.sec&&!ptSec\|\|gf\)msgs\.shift\(\)/.test(rd))bad.push('round end: the line shown alone and said');
   if(!/const why = LS\.why\(st\.id, PT\.pay\), full = ptFull\(\) && PT_FULL;/.test(ls)||!/esc\(full \|\| why\)/.test(ls)||!/\$\{full \? full \+ ' ' : ''\}\$\{(rec\.pass \? )?T\.bye/.test(ls))bad.push('lesson end: the line in place of why, and said'); // round4 merge: R4-A's pass/fail closing follows
-  if(!/const gf = ptFull\(\) && PT_FULL;/.test(ck)||!/\(gf \? RW\.row\('ticket', 'ticket', gf\) : ''\)/.test(ck)||!/gf && nrOn\(\) \? ' ' \+ gf/.test(ck))bad.push('check-in end');
+  if(!/const gf = ptFull\(\) && PT_FULL;/.test(ck)||!/\(gf \? RW\.row\('ticket', 'ticket', gf\) : ''\)/.test(ck)||!/\(gf \? ' ' \+ gf : ''\)/.test(ck)||!/gt && !gf \?/.test(ck))bad.push('check-in end'); // owner decision 2026-12-19 (round-5 fix 4, R6-B2): said to every grade, and no "+N" game time row beside it
   return{problems:bad,note:'K tester 50:42 banked, 2:03 used: 27:57 to play today, full'};
 });
 
-run('R4-B-MIX: Mixed Practice and Daily Review only from stops the child opened, at most 3 of 10 Spanish or Discover; a new child gets math and reading (round-3 fix 7)',()=>{
+run('R4-B-MIX: Mixed Practice and Daily Review only from stops the child opened, at most 3 of 10 Spanish or Discover; a new child gets the first math stop (round-3 fix 7; R6-B6)',()=>{
   const bad=[];
   const r=giveRun(function(){const o={};const fresh=g=>{loadSave(null);for(const p in NODES)S.maps[p]=S.maps[p]||{};S.name='A';setGrade(g)};
     const tally=()=>{const t={};for(let k=0;k<40;k++)for(const q of mixQs()){const s=mastStop(q.sk,q.lv);t[(s?s.p:'?')+':'+q.sk+q.lv]=(t[(s?s.p:'?')+':'+q.sk+q.lv]||0)+1}return t};
@@ -31315,7 +31325,8 @@ run('R4-B-MIX: Mixed Practice and Daily Review only from stops the child opened,
     return o});
   const side=t=>Object.keys(t).filter(k=>/^(es|disc):/.test(k));
   if(side(r.g1).length)bad.push('1st grade, new: Spanish or Discover '+side(r.g1).join(', '));
-  if(!Object.keys(r.g1).some(k=>/^math:/.test(k))||!Object.keys(r.g1).some(k=>/^read:/.test(k)))bad.push('1st grade, new: math and reading first stops expected: '+Object.keys(r.g1).join(', '));
+  // owner decision 2026-12-19 (round-5 fix 11, R6-B6, decision B option 1): a new child gets the first math stop only (was the first math and reading stops)
+  if(Object.keys(r.g1).length!==1||!Object.keys(r.g1).some(k=>/^math:/.test(k)))bad.push('1st grade, new: the first math stop only expected: '+Object.keys(r.g1).join(', '));
   if(side(r.g3).length)bad.push('3rd grade: '+side(r.g3).join(', '));
   if(Object.keys(r.g6).some(k=>k=='es:'+r.esCur))bad.push('6th grade: the locked-in next Spanish stop '+r.esCur+' (never opened)');
   const s6=side(r.g6).reduce((a,k)=>a+r.g6[k],0),a6=Object.values(r.g6).reduce((a,b)=>a+b,0);
@@ -31400,8 +31411,10 @@ run('R3B-CONTENT: 1st grade Tens & Hundreds adds whole tens only, 3-Digit Adding
 // game time, no praise on a failed test-out) ----
 // the 2nd grader's save after session 1: placement skipped Tiny Town to Candy Canyon (start Clock Tower), Ocean Reef tested out, lessons
 // Tens & Ones and Add Three, and two misses of the first Mixed Practice (a new child's: the start stops)
+// owner decision 2026-12-19 (round-5 fix 11, R6-B6): Mixed Practice no longer fills in a new child's start stops, so the save takes them
+// from the start worlds (the same stops mixGroups gave before)
 const r5g2=function(){loadSave(null);for(const p in NODES)S.maps[p]=S.maps[p]||{};S.name='Noah';setGrade(2);
-  const g0=mixGroups(),mq=g0.recent.find(n=>mastStop(n.sk,n.lv).p=='math'),rq=g0.recent.find(n=>mastStop(n.sk,n.lv).p=='read');
+  const sw=p=>{const[a,b]=WR[p][startWorld(p)];return NODES[p].find((n,i)=>i>=a&&i<=b&&n.sk!='boss'&&SK[n.sk]&&unlocked(p,i))},mq=sw('math'),rq=sw('read');
   const m=revMiss(genQ(mq.sk,mq.lv,11)),r=revMiss(genQ(rq.sk,rq.lv,12));
   const ix=id=>PATHS.math.worlds.findIndex(w=>w.id==id);
   S.skip={m_tiny:1,m_shape:1,m_meadow:1,m_candy:1};S.place={math:{world:'m_clock',date:today(),asked:20,right:17,g:2}};
@@ -31431,14 +31444,16 @@ run('R5-C1: Mixed Practice and Daily Review count only stops played or learned, 
   if(r.due.length!==2||r.due2.length!==2||r.rev.length!==2)bad.push('2nd grade: the first Mixed Practice\'s misses '+JSON.stringify(r.g2.labels)+' should stay due and be the Daily Review: due '+JSON.stringify(r.due)+', asked '+r.rev.length+', due after '+JSON.stringify(r.due2));
   for(const w of ['m_tiny','m_shape','m_meadow','m_candy','m_reef'])if(g2.g[w])bad.push('2nd grade: Mixed Practice asks '+g2.g[w]+' of '+g2.n+' from '+w+' (skipped or tested out, never played)');
   if(!g2.g.m_clock)bad.push('2nd grade: no question of the two lessons played (Clock Tower)');
-  if(g2.read<g2.n*.2)bad.push('2nd grade: reading '+g2.read+' of '+g2.n+' (no reading stop opened: its start stops should come in)');
+  // owner decision 2026-12-19 (round-5 fix 11, R6-B6, decision B option 1): no reading stop opened, so no reading stop comes in (was its
+  // start stops, 20% at least): only the child's own reading miss, once a round
+  if(!g2.read||g2.read>40)bad.push('2nd grade: reading '+g2.read+' of '+g2.n+' (no reading stop opened: only the reading miss, once in each of 40 rounds)');
   if(r.reef!==0)bad.push('a test-out miss was dropped from review');
   if(r.cd0||!r.cd1)bad.push('a skipped world\'s stop: opened '+r.cd0+' before play, '+r.cd1+' after SPC.OWN first tries');
   const g6=r.g6t,m6=Object.values(g6.g).reduce((a,b)=>a+b,0),six=Object.entries(g6.g).filter(([w])=>r.g6g[w]==6).reduce((a,[,v])=>a+v,0);
   if(six<m6*.9)bad.push('6th grade: '+six+' of '+m6+' math questions are 6th grade (the tester got 4 of 19): '+JSON.stringify(g6.g));
-  if(!g6.read)bad.push('6th grade: no reading in Mixed Practice');
+  if(g6.read)bad.push('6th grade: '+g6.read+' reading questions in Mixed Practice, no reading stop opened'); // owner decision 2026-12-19 (round-5 fix 11, R6-B6, decision B option 1): was some reading (the start stops)
   if(r.disc!==1)bad.push('a Discover review item of a stop never opened should still be dropped ('+r.disc+')');
-  return{problems:bad,note:`2nd grade: ${m2} math (none skipped or tested out), ${g2.read} reading of ${g2.n}; the 2 misses stay due; 6th grade: ${six} of ${m6} math at 6th grade, ${g6.read} reading`};
+  return{problems:bad,note:`2nd grade: ${m2} math (none skipped or tested out), ${g2.read} reading (its miss) of ${g2.n}; the 2 misses stay due; 6th grade: ${six} of ${m6} math at 6th grade, ${g6.read} reading`};
 });
 
 run('R5-C2: Daily Review and Mixed Practice never cost game time ("Played 3 times today" after a review and a Mixed Practice, round-4 fix 2)',()=>{
@@ -31500,6 +31515,175 @@ run('R5-C6: a failed test-out shows no praise line ("Fantastic work!" over "So c
   const bad=[],src=fs.readFileSync(path.join(SRC,'js','50-round.js'),'utf8');
   if(!/const line=g\.test&&!testOk\?'':sh\(9\)\?/.test(src))bad.push('the end line of a failed test-out is not empty');
   return{problems:bad,note:'browser check: smoke segment R5-C'};
+});
+
+// ---- R6-B (owner decision 2026-12-19, round-5 fixes 2, 4, 6, 7, 9, 11, decisions B option 1 and D): end cards (a failed test-out does
+// not cheer, "Game time is full for today." said on every end card and shown alone), Mixed Practice from opened stops only, review
+// spacing, the speaking mission, the practice tip, the test-out tip by score. 50-round.js, 50c-mixto.js, 59-review.js, 55-missions.js,
+// 51b-checkin.js, 52-lesson.js, 35-gen-math-upper.js, 41-nav.js. Browser checks: smoke segment R6-B.
+const r6bApp=()=>{const E=require('./es-audio.js'),vm=require('vm'),store={};
+  const fk=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?(()=>''):k==='getBoundingClientRect'?(()=>({left:0,top:0,width:300,height:300,right:300,bottom:300})):
+    k==='length'?0:k===Symbol.iterator?(function*(){}):k==='then'?undefined:['clientWidth','clientHeight','offsetWidth','offsetHeight','width','height'].includes(k)?300:k==='isConnected'?true:fk,apply:()=>fk,set:()=>true});
+  const doc={querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}};
+  const ctx=E.loadApp(null,{localStorage:{getItem:k=>k in store?store[k]:null,setItem(k,v){store[k]=String(v)},removeItem(k){delete store[k]}},document:doc,
+    setInterval(){return 0},clearInterval(){},requestAnimationFrame(){return 0},cancelAnimationFrame(){},getComputedStyle:()=>({getPropertyValue:()=>''}),innerWidth:1024,innerHeight:768,removeEventListener(){},__store:store,__fk:fk});
+  let appH='';const els={};const app=new Proxy(function(){},{get:(t,k)=>k==='innerHTML'?appH:fk[k],set:(t,k,v)=>{if(k==='innerHTML')appH=String(v);return true},apply:()=>fk});
+  Object.assign(doc,{querySelector:s=>s=='#app'?app:fk,getElementById:()=>fk,createElement:()=>fk,createElementNS:()=>fk,body:fk,hidden:false});
+  const R=x=>vm.runInContext(x,ctx);
+  R(`burst=()=>{};anim=()=>{};var __fb=[],__said=[],__clips=[],__clipAu=null,__now=0;fb=t=>{__fb.push(t)};petSay=()=>{};say=(t,b,l,q)=>{__said.push([String(t),!!q])};
+   playClip=k=>{__clips.push(k);return __clipAu};qProg=()=>{};qStreak=()=>{};hintIn=()=>{};fit=()=>{};flyStar=()=>{};confetti=()=>{};cheerSay=()=>false;bossHit=()=>{};bossKO=()=>{};hintsWarm=()=>{};
+   spkProbe=()=>{};for(const k in SFX)if(typeof SFX[k]=='function')SFX[k]=()=>{};
+   var __OK={},__NO={};for(const k in KIND){const K=KIND[k],s0=K.same;K.right=()=>{};K.reveal=()=>{};K.retry=()=>{};K.spoken=()=>'';K.same=(q,v)=>v===__OK?true:v===__NO?false:s0?s0(q,v):String(v)===String(q.ans)}
+   renderQ=function(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.res=G.res||[];G.hq=false;actQStart(q.sk,q.lv);mastShow(q)};
+   function __step(g){if(g.done<g.n){const b=backQ(g);if(b){g.q=b;g.retry=true}else{g.q=makeQ();g.retry=false}}else if(g.missed.length){g.q=g.missed.shift();g.retry=true}else return;qSeen(g);g.__pend=true;renderQ()}
+   next=function(){if(G&&!G.dead)__step(G)};
+   function __fresh(grade){for(const k in __store)delete __store[k];loadSave(null);migrate();S.name='Ava';S.grade=grade;S.voice=true;for(const p in PATHS)S.maps[p]=S.maps[p]||{};G=null;SPK.mic='?';SPK.deny=0;__said=[];__clips=[];__fb=[]}
+   // answers by plan: true right on the first try, false wrong twice (the answer shown)
+   function __play(plan){const g=G;let n=0,k=0;while(g.__pend&&n++<80){const ok=g.retry||plan[k++]!==false;G.qt=Date.now()-20000;if(ok)check(__OK,__fk);else{check(__NO,__fk);if(!G.lock)check(__NO,__fk)}g.__pend=false;__step(g)}return g}
+   // finish() and the card's timers at once
+   function __finish(){const t0=setTimeout,q0=document.querySelector,ch={};document.querySelector=s=>s=='#chest'?ch:q0(s);setTimeout=f=>{f();return 0};
+     try{finish();if(ch.onclick)ch.onclick()}finally{setTimeout=t0;document.querySelector=q0}}`);
+  return {R,app:()=>appH};
+};
+run('R6-B-1: a failed test-out does not cheer: no streak cheer once it cannot pass, no "Round done" clip, no "You got N stars!", no best streak; its tip is what is said (round-5 fix 2)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`(()=>{const o={},wi=PATHS.math.worlds.findIndex(w=>w.id=='m_factory'),bi=NODES.math.findIndex(n=>n.sk=='boss'&&n.wi==wi);
+    const run=(plan,clip)=>{__fresh(5);S.unlockAll=true;const k=10;G=newG({path:'math',node:bi,sk:'test',test:{wi,k},n:k,pool:worldPool('math',wi,k)});__clipAu=clip;next();__play(plan);
+      const cheer=__fb.filter(t=>/in a row!/.test(t));__fb=[];__said=[];__clips=[];let card=null;const d0=RW.done;RW.done=x=>{card=x;return''};const m0=RW.msg;let msgs=[];RW.msg=(a,h)=>{msgs.push(h);return''};
+      try{__finish()}finally{RW.done=d0;RW.msg=m0}return{cheer,said:__said,clips:__clips,tip:card&&card.tip,line:card&&card.line,msgs}};
+    o.fail=run([false,false,true,true,true,true,true,true,true,true],null); // the 5th grade tester: 2 missed, then 8 in a row
+    o.pass=run([true,true,true,true,true,true,true,true,true,true],null);
+    o.lost=(()=>{const g={score:3,helped:0,n:10,done:5,test:{k:10}};const a=toLost(g);g.score=4;g.done=5;return[a,toLost(g)]})();
+    return JSON.stringify(o)})()`));
+  if(o.fail.cheer.length)p.push('a failed test-out still cheers in the round: '+o.fail.cheer.join(', '));
+  if(!o.pass.cheer.length)p.push('a passing test-out lost its streak cheers');
+  if(o.fail.clips.length)p.push('a failed test-out plays a clip: '+o.fail.clips.join());
+  if(o.fail.said.some(([t])=>/You got \d+ stars?!/.test(t)))p.push('a failed test-out says '+JSON.stringify(o.fail.said));
+  if(o.fail.said.length!==1||o.fail.said[0][0]!==o.fail.tip||!/^So close! Get 9 right to test out\./.test(o.fail.tip))p.push('a failed test-out says '+JSON.stringify(o.fail.said)+' (want its tip, "'+o.fail.tip+'")');
+  if(o.fail.msgs.some(h=>/Best streak/.test(h)))p.push('a failed test-out shows its best streak');
+  // a passed one: the grown-up's "Round done" clip is asked for (none here), so "You got 10 stars!" is said
+  if(o.pass.clips.join()!=='done'||JSON.stringify(o.pass.said)!=='[["You got 10 stars!",true]]')p.push('a passed test-out: clips '+o.pass.clips+', said '+JSON.stringify(o.pass.said));
+  if(JSON.stringify(o.lost)!=='[true,false]')p.push('toLost: '+JSON.stringify(o.lost));
+  return{problems:p,note:'2 missed then 8 right of 10: no cheer, tip "'+o.fail.tip+'"'};
+});
+run('R6-B-2: "Game time is full for today." is said on every end card (practice, Mixed Practice, Daily Review, test-out, Spanish, check-in) for every grade, after the card\'s own line, and shown alone without "+N min" (round-5 fix 4)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`(()=>{const o={},full=()=>{ptCfg().max=30;const q=pt();q.used=123;q.bank=3042;save()};
+    // what goes on the card: the rows put in #earn and #msgs (RW.row and RW.msg give their words here)
+    const card=(g,mk,plan)=>{__fresh(g);S.unlockAll=true;mk();full();__play(plan);__said=[];__clips=[];let rows=[];const m0=RW.msg,r0=RW.row,q0=document.querySelector,box={insertAdjacentHTML:(w,h)=>rows.push(h),lastElementChild:__fk};
+      RW.msg=(a,h)=>h;RW.row=(a,b,h)=>h;document.querySelector=s=>s=='#earn'||s=='#msgs'?box:q0(s);
+      try{__finish()}finally{RW.msg=m0;RW.row=r0;document.querySelector=q0}return{said:__said.map(x=>x[0]),q:__said.map(x=>x[1]),rows}};
+    const i=g=>NODES.math.findIndex(n=>n.sk=='big'&&n.lv==3),T=Array(10).fill(true);
+    for(const g of [1,4])o['prac'+g]=card(g,()=>start('math',i()),T);
+    o.mix=card(2,()=>{setSt('math',i(),2);startMix()},T);
+    o.rev=card(2,()=>{setSt('math',i(),2);revMiss(genQ('big',3,7));startReview()},T);
+    o.es=card(3,()=>start('es',NODES.es.findIndex(n=>n.sk!='boss')),T);
+    {const wi=PATHS.math.worlds.findIndex(w=>w.id=='m_factory'),bi=NODES.math.findIndex(n=>n.sk=='boss'&&n.wi==wi);o.test=card(5,()=>{G=newG({path:'math',node:bi,sk:'test',test:{wi,k:10},n:10,pool:worldPool('math',wi,10)});next()},[false,false,false].concat(Array(7).fill(true)))}
+    // the voice off: nothing said
+    o.off=card(4,()=>{S.voice=false;start('math',i())},T);
+    // a check-in at full game time: the line said to a reader, no "+N" row
+    {__fresh(4);S.unlockAll=true;const p='math',k=i();setSt(p,k,2);S.mast={big3:{n:14,p:.9,ms:4000,d:1,last:1}};full();CHK.start(p,k);__play(Array(5).fill(true));__said=[];
+     const t0=setTimeout;setTimeout=f=>{f();return 0};try{finish()}finally{setTimeout=t0}o.chk={said:__said.map(x=>x[0]),html:document.querySelector('#app').innerHTML}}
+    return JSON.stringify(o)})()`));
+  const F='Game time is full for today.';
+  for(const k of ['prac1','prac4','mix','rev','es','test']){const c=o[k];
+    if(!c.said.length||!c.said[c.said.length-1].endsWith(F)||c.said.join(' ').split(F).length!==2)p.push(k+': said '+JSON.stringify(c.said)+' (want the line once, last)');
+    if(c.q.some(x=>!x))p.push(k+': a line is not queued (it could cut another)');
+    if(c.rows.some(h=>/of game time!/.test(h))||!c.rows.includes(F))p.push(k+': shown '+JSON.stringify(c.rows.filter(h=>/game time/i.test(h))));}
+  if(!/^You got \d+ stars!/.test(o.prac4.said[0]))p.push('a 4th grader\'s practice end: '+JSON.stringify(o.prac4.said));
+  if(!/^So close!/.test(o.test.said[0]))p.push('a failed test-out at full game time: '+JSON.stringify(o.test.said));
+  if(o.off.said.length)p.push('"Read questions out loud" off: said '+JSON.stringify(o.off.said));
+  if(!o.chk.said.length||!o.chk.said[0].endsWith(F))p.push('check-in: said '+JSON.stringify(o.chk.said));
+  if(/You earned game time!/.test(o.chk.html)||!o.chk.html.includes(F))p.push('check-in: "+N" game time shown beside the full line');
+  // the lesson end (part teach): the full line alone, no "+N" ticket or paid line
+  const ls=fs.readFileSync(path.join(SRC,'js','52-lesson.js'),'utf8');
+  if(!/PT\.seen < PT\.sec \|\| full \? \[\] : PT\.lines/.test(ls)||!/\$\{PT\.seen && !full \? `<div class="ls-tk"/.test(ls)||!/\$\{PT\.seen && !full \? T2\.paid/.test(ls))p.push('lesson end: "+N" game time still shown or said beside the full line');
+  return{problems:p,note:'practice (1st, 4th), Mixed Practice, Daily Review, Spanish, test-out, check-in; voice off says nothing'};
+});
+run('R6-B-3: a review item asked in a round comes back no sooner than 3 questions later and at most twice a round ("Remember this one?" came straight back; 3 facts took 8 of 10, round-5 fix 6)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`(()=>{const o={worst:0,soon:0,rounds:0,rs:0};
+    for(let sd=1;sd<=40;sd++){__fresh(1);S.unlockAll=true;const i=NODES.math.findIndex(n=>n.sk=='add'&&n.lv==6)>=0?NODES.math.findIndex(n=>n.sk=='add'&&n.lv==6):NODES.math.findIndex(n=>n.sk=='add');
+      // misses due from before (this stop and the path), then a round with a miss fixed on the second try at question 3 and one shown at question 5
+      for(let k=0;k<4;k++)revMiss(genQ(NODES.math[i].sk,NODES.math[i].lv,sd*10+k));
+      start('math',i);const g=G,seen=[];let n=0;
+      while(g.__pend&&n++<60){const q=g.q;seen.push(q.label);if(q.review)o.rs++;const d=g.done;
+        if(!g.retry&&d==2){check(__NO,__fk);if(!G.lock)check(__OK,__fk)}else if(!g.retry&&d==4){check(__NO,__fk);if(!G.lock)check(__NO,__fk)}else check(__OK,__fk);g.__pend=false;__step(g)}
+      o.rounds++;const at={};seen.forEach((l,k)=>{(at[l]=at[l]||[]).push(k)});
+      for(const l in at){o.worst=Math.max(o.worst,at[l].length);for(let k=1;k<at[l].length;k++)if(at[l][k]-at[l][k-1]<3)o.soon++}}
+    return JSON.stringify(o)})()`));
+  if(o.worst>2)p.push('a fact asked '+o.worst+' times in a round');
+  if(o.soon)p.push(o.soon+' times a fact came back fewer than 3 questions later');
+  if(!o.rs)p.push('no review question was asked at all (the check proves nothing)');
+  return{problems:p,note:o.rounds+' rounds, '+o.rs+' review questions'};
+});
+run('R6-B-4: "Say 2 Spanish words" counts only words said; with no microphone or a blocked one an open one becomes another mission (round-5 fix 7)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`(()=>{const o={},x={k:'speak',d:0};__fresh(1);
+    o.tap=MIS.hit(x,{k:'round',p:'es',mix:false,test:false});SPK.mic='no';o.noMic=MIS.hit(x,{k:'round',p:'es',mix:false,test:false});
+    day().spk=SPK.GOAL;o.said=MIS.hit(x,{k:'round',p:'math'});
+    __fresh(1);SPK.mic='yes';day().m=[{k:'round',p:'es',d:0},{k:'mix',d:0},{k:'speak',d:0}];o.keep=MIS.get().map(x=>x.k).join();
+    SPK.mic='no';o.swap=MIS.get().map(x=>x.k).join();
+    __fresh(1);SPK.deny=1;day().m=[{k:'round',p:'es',d:0},{k:'perfect',p:'math',d:0},{k:'speak',d:0}];o.swap2=MIS.get().map(x=>x.k).join();o.valid=MIS.valid(day().m);
+    __fresh(1);SPK.mic='no';day().m=[{k:'round',p:'es',d:0},{k:'mix',d:0},{k:'speak',d:1}];o.done=MIS.get().map(x=>x.k).join();
+    // a round of Spanish taps only: the mission stays open
+    __fresh(1);SPK.mic='yes';S.unlockAll=true;day().m=[{k:'round',p:'math',d:0},{k:'mix',d:0},{k:'speak',d:0}];start('es',NODES.es.findIndex(n=>n.sk!='boss'));__play(Array(10).fill(true));__finish();o.round=day().m.map(x=>x.k+x.d).join();
+    return JSON.stringify(o)})()`));
+  if(o.tap||o.noMic||!o.said)p.push('hit: a Spanish round '+o.tap+', with no microphone '+o.noMic+', 2 words said '+o.said);
+  if(o.keep!=='round,mix,speak'||o.swap!=='round,mix,more'||o.swap2!=='round,perfect,mix'||!o.valid||o.done!=='round,mix,speak')p.push('the swap: '+JSON.stringify(o));
+  if(o.round!=='round0,mix0,speak0')p.push('a Spanish round of taps ticked: '+o.round);
+  return{problems:p,note:JSON.stringify(o)};
+});
+run('R6-B-5: a practice end card names the right answers to open the next stop only while it is shut; plain practice replays still cost game time (round-5 fix 9)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`(()=>{const o={};const go=(pass)=>{__fresh(0);const i=NODES.math.findIndex(x=>x.sk=='pk_count'&&x.lv==3);if(pass)setSt('math',i,2);
+      start('math',i);__play([true,true,true,true,false,false]);let card=null,lines=[];const d0=RW.done;RW.done=x=>{card=x;return''};
+      try{__finish()}finally{RW.done=d0}return{tip:card.tip,next:card.next}};
+    o.shut=go(false);o.open=go(true);
+    __fresh(0);const i=NODES.math.findIndex(x=>x.sk=='pk_count'&&x.lv==3),nd=NODES.math[i];o.rep=[ptCalc({path:'math',node:i},4,6,0,2,false,false,nd,{}).rep,ptCalc({path:'math',node:i},4,6,0,2,false,false,nd,{}).lines.some(l=>/Played 2 times today/.test(l[1]))];
+    return JSON.stringify(o)})()`));
+  if(!/^Get \d+ right to open the next stop/.test(o.shut.tip))p.push('the next stop shut: tip "'+o.shut.tip+'"');
+  if(o.open.tip||!o.open.next)p.push('the next stop open (the K tester\'s replay): tip "'+o.open.tip+'", Next '+o.open.next);
+  if(JSON.stringify(o.rep)!=='[0,true]')p.push('a practice replay should still be cut (round-5 decision covers Daily Review and Mixed Practice only): '+JSON.stringify(o.rep));
+  return{problems:p,note:'K, 4 of 6 on a replay: no unlock tip'};
+});
+run('R6-B-6: Mixed Practice only from opened stops: a new child gets the first math stop alone, the Home line says what it gives, Add & Subtract Parts has no mixed numbers before the Mixed Numbers stop (decision B, option 1; round-5 bug 11)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`(()=>{const o={},tally=()=>{const t={};for(let k=0;k<20;k++)for(const q of mixQs()){const s=mastStop(q.sk,q.lv),key=s?s.p+':'+nid(NODES[s.p][s.i]):'?';t[key]=(t[key]||0)+1}return t};
+    for(const g of [1,4]){__fresh(g);o['new'+g]=tally();o['line'+g]=MIS.sub({k:'mix'});o['cur'+g]=nid(NODES.math[curNode('math')])}
+    // the 4th grade tester: placed at Multiply Mountain and Story Summit, nothing opened
+    __fresh(4);const mw=PATHS.math.worlds.findIndex(w=>w.id=='m_mult'),rw=PATHS.read.worlds.findIndex(w=>w.id=='r_summit');
+    PATHS.math.worlds.forEach((w,i)=>{if(i<mw){S.skip=S.skip||{};S.skip[w.id]=1;NODES.math.forEach((n,j)=>{if(n.wi==i)setSt('math',j,2)})}});
+    PATHS.read.worlds.forEach((w,i)=>{if(i<rw){S.skip[w.id]=1;NODES.read.forEach((n,j)=>{if(n.wi==i)setSt('read',j,2)})}});
+    o.placed=tally();o.placedLine=MIS.sub({k:'mix'});
+    // once a stop is opened, a child with a stop passed (here Find my level's) keeps the usual line
+    {const ri=curNode('read');setSt('read',ri,0);o.placedRead=MIS.sub({k:'mix'})}
+    // a new child (no stop passed) who played a reading stop only, then a math stop too
+    __fresh(1);{const ri=curNode('read');setSt('read',ri,0);o.readLine=MIS.sub({k:'mix'});o.readT=Object.keys(tally());const mi=curNode('math');setSt('math',mi,0);o.bothLine=MIS.sub({k:'mix'})}
+    // Spanish only opened: Spanish alone (no math filled in)
+    __fresh(2);setSt('es',NODES.es.findIndex(n=>n.sk!='boss'),0);o.esT=Object.keys(tally());o.esLine=MIS.sub({k:'mix'});
+    // Add & Subtract Parts (fop 1) before and after the Mixed Numbers stop (frac 8) opens
+    __fresh(5);const fi=NODES.math.findIndex(n=>n.sk=='frac'&&n.lv==8);let a=0,b=0;for(let s=1;s<=300;s++)if(/mixed number/.test(genQ('fop',1,s).html))a++;
+    setSt('math',fi-1,2);o.fracOpen=unlocked('math',fi);for(let s=1;s<=300;s++)if(/mixed number/.test(genQ('fop',1,s).html))b++;o.fop=[a,b];
+    return JSON.stringify(o)})()`));
+  for(const g of [1,4]){const k=Object.keys(o['new'+g]);if(k.length!==1||k[0]!=='math:'+o['cur'+g])p.push(g+' grade, new: Mixed Practice gives '+k.join(', ')+' (want math:'+o['cur'+g]+' only)');
+    if(o['line'+g]!=='A bit of math!')p.push(g+' grade, new: the line "'+o['line'+g]+'"')}
+  const pk=Object.keys(o.placed);if(pk.length!==1||!/^math:/.test(pk[0]))p.push('the placed 4th grader with nothing opened: '+pk.join(', '));
+  if(o.placedLine!=='A bit of math!'||o.placedRead!=='A bit of everything!'||o.readLine!=='A bit of reading!'||o.bothLine!=='A bit of math and reading!'||o.esLine!=='A bit of everything!')p.push('Home lines: '+[o.placedLine,o.placedRead,o.readLine,o.bothLine,o.esLine].join(' / '));
+  if(o.readT.some(k=>!/^read:/.test(k)))p.push('reading opened only: '+o.readT.join(', '));
+  if(o.esT.some(k=>!/^es:/.test(k)))p.push('Spanish opened only: '+o.esT.join(', '));
+  if(o.fop[0]||!o.fracOpen||o.fop[1]<60)p.push('Add & Subtract Parts mixed numbers, of 300: '+o.fop[0]+' before the Mixed Numbers stop opens, '+o.fop[1]+' after');
+  // the fill-in is gone
+  if(/WR\[p\]\[startWorld\(p\)\]/.test(fs.readFileSync(path.join(SRC,'js','50c-mixto.js'),'utf8')))p.push('mixGroups still fills in the start world\'s stops');
+  return{problems:p,note:'new 1st and 4th graders: '+Object.keys(o.new1)[0]+', '+Object.keys(o.new4)[0]+'; fop 1 mixed '+o.fop.join(' then ')};
+});
+run('R6-B-7: a failed test-out\'s tip goes by the score: "So close!" within 2 of the pass, the new line under half right, else the same words without "So close!" (decision D)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`JSON.stringify([[12,12,13,false],[10,12,13,false],[4,12,13,false],[6,12,13,false],[7,12,13,false],[9,9,10,true]].map(a=>toTip(a[0],a[1],a[2],a[3])))`));
+  const want=['So close! Get 12 right to test out. Or play the stops one by one.','So close! Get 12 right to test out. Or play the stops one by one.',"Let's learn this land stop by stop.","Let's learn this land stop by stop.",
+    'Get 12 right to test out. Or play the stops one by one.','So close! Answers with the hint showing count half. Get 9 right on your own to test out.'];
+  want.forEach((w,i)=>{if(o[i]!==w)p.push('tip '+i+': "'+o[i]+'", want "'+w+'"')});
+  return{problems:p,note:'4 of 13: "'+o[2]+'"'};
 });
 
 // ---- R5-D (owner decision 2026-12-18, "Fix the rest": round-4 play-test fixes D1 to D9; 52f-wording.js, 52-lesson.js, 52g-drafted.js,
