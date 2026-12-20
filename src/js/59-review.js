@@ -151,7 +151,7 @@ function revQ(it){
   if(same(q))it.label=revLabel(q.label); // R-01s: the item takes the new label (so a new miss finds it)
   if(!same(q)||!revFact(it,q)){
     q=null;
-    for(let t=0;t<8&&(!q||revLabel(q.label)===it.label);t++)q=genQ(it.sk,it.lv);
+    for(let t=0;t<8&&(!q||revLabel(q.label)===it.label||G&&G.qu&&G.qu.has(q.label));t++)q=genQ(it.sk,it.lv); // R6-B3: nor one of this round
   }else{q.rs=1;const c=q.choices;
     if(q.kind=='choice'&&c&&c.length>2){const k=1+(Math.random()*(c.length-1)|0);q.choices=c.slice(k).concat(c.slice(0,k))}
   }
@@ -169,7 +169,7 @@ function revSlot(){
   if(!path&&!own)return null;
   const asked=g.rvAsked||(g.rvAsked={});
   if(g.done==REV.SLOTS_PATH[1]){const sq=spcSlot(g);if(sq)return sq} // SPACED-9: question 8 asks a stop's check-in first, when one is due (else as before)
-  const it=dueItems(REV.CAP,g.path).find(x=>!asked[revKey(x)]&&(path||(x.sk==g.sk&&x.lv==g.lv)));
+  const it=dueItems(REV.CAP,g.path).find(x=>!asked[revKey(x)]&&(typeof revGap>'u'||revGap(g,x))&&(path||(x.sk==g.sk&&x.lv==g.lv))); // R6-B3: revGap (50c-mixto.js)
   if(!it)return path?spcSlot(g):null; // SPACED-9: no missed question due at a path slot: a stop's check-in, when one is due
   asked[revKey(it)]=1;
   const q=revQ(it);

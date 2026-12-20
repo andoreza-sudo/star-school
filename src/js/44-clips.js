@@ -11,7 +11,7 @@ function playClip(kind){const cs=CLIPS.filter(c=>c.kind==kind);if(!cs.length||!S
   let b=(BAG[kind]||[]).filter(id=>cs.some(c=>c.id==id));
   if(!b.length){b=shuffle(cs.map(c=>c.id));if(b.length>1&&b[0]==BAG['last_'+kind])b.push(b.shift())}
   const id=b.shift();BAG[kind]=b;BAG['last_'+kind]=id;const c=cs.find(x=>x.id==id);
-  try{hush();const a=new Audio(c.url);a.play().catch(()=>{});sfxDuck(()=>!a.ended&&!a.paused);return true}catch(e){return false}}
+  try{hush();const a=new Audio(c.url);a.play().catch(()=>{});sfxDuck(()=>!a.ended&&!a.paused);return a}catch(e){return false}}
 /* EN-PRAISE: a cheer in the round (kind 'cheer' after a right answer, 'oops' after a first miss). The grown-up's own clips of that kind
    win: when there are any, one plays at the old rate p (after ms), and the recorded default never plays instead. Without clips, with
    "Read questions out loud" on, the line t is said: in a recorded voice (say() in 12-speech.js, the Cheer voices choice) or the tablet's.

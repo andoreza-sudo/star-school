@@ -31,24 +31,12 @@ function bossIntro(p,i){const n=NODES[p][i],[e,name]=n.boss;
   $('#nope').onclick=()=>pathMap(p);$('#fight').onclick=()=>{SFX.whoosh();G=newG({path:p,node:i,sk:'boss',boss:{e:RW.boss(name,'idle')||e,name},hp:7,pool:worldPool(p,n.wi,10)});next()}}
 // a world's test-out: the card that asks first and the round are toAsk (50c-mixto.js, part comp, which compWait loads)
 function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;toAsk(p,wi)}
-/* MIX-8 (BEST-APP roadmap 8, "Break up practice"; docs/drafts/MIX8.md). No new words: every line shown or said is one the round had.
-   (b) the run cap is a reordering. pickQ already redraws the stop's own questions so a third of one kind in a row is rare (KINDS2);
-     a review question (q.review: a due item at a review slot, or the older stop at question 4 or 8) is never redrawn, so when it
-     would be the third of its kind in a row it waits: the round's next question comes first, and the review question is asked as
-     soon as it is not a third in a row, at the latest as the round's last new question (it is never lost). While it waits, the
-     questions made are the stop's own (no other review slot is filled then: a due item it would have taken stays due). It never
-     waits at the last new question, nor at a stop known to give one kind only (KMONO: waiting could not help, so the review slots
-     stay where they were). Misses wait for it too (backQ). A mix pool
-     (Tricky Mix, Daily Review) is reordered the same way once, at the start (runCap). Other pools (passages, boss, test out,
-     check-ins) keep their order.
-   (c) a missed question (its answer shown after the second wrong try) comes back after BACK other questions of the round, not only
-     at the end: between two new questions, at most one at a time, and never as the third of a kind in a row (unless the stop gives
-     one kind only, KMONO); never while a review question waits (b); what is left at the
-     end comes back then, as before. Test out keeps its misses for the end (unchanged). Scoring rule: a question coming back is a
-     retry, as at the end before: it never adds to the score, stars, coins, done, the dots, the mastery record or a review box, and
-     a wrong try at it is not booked again as a miss (addMiss runs on the question's first wrong try only); a retry missed again
-     does not come back a second time. A retry, right or wrong, leaves the in-row count as it was: it counts first tries only
-     (R-01b), so a miss coming back mid-round cannot break a run of first tries that the round's end would not have broken.
+/* MIX-8 (BEST-APP roadmap 8, "Break up practice"; docs/drafts/MIX8.md, which has the full rules). No new words.
+   (b) run cap, a reordering: a review question (q.review) that would be the third of its kind in a row waits (G.hold) and is asked as
+     soon as it is not, at the latest as the last new question; never at a stop of one kind only (KMONO). Mix pools: runCap, once.
+   (c) a missed question (answer shown) comes back after BACK other questions, one at a time, never a third of a kind in a row; what
+     is left comes back at the end. Test out keeps its misses for the end. A question coming back is a retry: no score, stars, coins,
+     done, dots, mastery or review box; not booked again as a miss; it leaves the in-row count as it was (R-01b).
    (d) a hard start ends the round sooner: see hardStart. */
 const BACK=2;
 const MIX8={off:false}; // tools/test.js MIX-8 only: off gives the v197 round (to show what changed and what did not); never set by the app
@@ -102,7 +90,7 @@ function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01:
   if(G.done<G.n){const b=backQ(G);if(b){G.q=b;G.retry=true}else{G.q=makeQ();G.retry=false}} // MIX-8 (c)
   else if(G.missed.length){G.q=G.missed.shift();G.retry=true}
   else return finish();
-  renderQ()}
+  if(typeof qSeen<'u')qSeen(G);renderQ()} // R6-B3 (50c-mixto.js)
 // CH-FIT: a long word that does not fit its button shrinks its row's font (60% at least); the buttons keep their size.
 function fitCh(){for(const g of document.querySelectorAll('.choices')){const bs=[...g.querySelectorAll('.choice.ch')];if(!bs.length)continue;
   bs.forEach(b=>b.style.fontSize='');let k=1;
@@ -207,7 +195,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
     qStreak();
     let wait=q.after?1900:1200;
     if(ko){wait+=1500;setTimeout(bossKO,500)}
-    else if([3,5,8,10].includes(G.streak)){setTimeout(SFX.streak,350);fb(`${G.streak} in a row!`,'streak');petSay("You're on fire!");
+    else if([3,5,8,10].includes(G.streak)&&!(G.test&&toLost(G))){setTimeout(SFX.streak,350);fb(`${G.streak} in a row!`,'streak');petSay("You're on fire!");
       if(!q.after&&!playClip('cheer')&&S.voice){const w=pick(['Amazing','Wow','Incredible','Super']);say(enCheerOn()?`${G.streak} in a row! ${w}!`:`${G.streak} in a row! ${w}, ${S.name}!`)}wait+=300} // EN-PRAISE: recorded, without the name
     else if(G.boss){fb(pick(['Zap!','Pow!','Bam!','Zing!']),'zap');petSay(pick(['Ouch!','Hey!','Oof!','No fair!']))}
     else{const pr=LEARN_W1&&!first?pick([LW1.tricky,LW1.fixed]):pick(CHEERS);fb(pr);petSay(pick(PET_YAY));const cs=q.after&&hasClips('cheer')?false:cheerSay('cheer',pr,.3);if(cs=='clip')wait+=400;else if(cs&&q.after)wait+=700} // EN-PRAISE: said in a recorded voice (q.after waits for it); LEARN-FIX-1: right after a miss, praise for sticking with it
@@ -283,7 +271,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   setTimeout(SFX.rattle,300);let rn=1;const rt=setInterval(()=>{if(!$('#chest')||rn>=4)return clearInterval(rt);rn++;SFX.rattle()},1200);
   let opened=false;
   $('#chest').onclick=()=>{if(opened)return;opened=true;clearInterval(rt);SFX.open();reveal()};
-  function reveal(){const f=$('#fin'),gf=ptFull()&&PT_FULL; // R4-B (round-3 fix 5): what is earned now cannot be played today
+  function reveal(){const f=$('#fin'),gf=ptFull()&&PT_FULL,fl=g.test&&!testOk; // R4-B (round-3 fix 5): what is earned now cannot be played today
     const nextI=!g.mix&&ni+1<NODES[p].length&&unlocked(p,ni+1)?ni+1:-1;
     const low=!g.mix&&!g.test&&stars==0;
     // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took. R5-C6: a
@@ -291,9 +279,9 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     const shown=g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
     const line=g.test&&!testOk?'':sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
-    // a low score is met kindly, with the next step right under the score (it was the last message line before)
+    // a low score is met kindly, with the next step right under the score; R6-B5: not while the next stop is open; R6-B7: toTip
     const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=tk); // R-01b: say why when the hints are what kept it from passing
-    const tip=g.test&&!testOk?(half?`So close! Answers with the hint showing count half. Get ${tk} right on your own to test out.`:`So close! Get ${tk} right to test out. Or play the stops one by one.`):!g.mix&&!g.test&&!g.boss&&stars==0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
+    const tip=fl?toTip(sc,tk,shown,half):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
     f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
     RW.burst(f.querySelector('.rw-chest-o'),sc>=7?28:14);
     const live=()=>f.isConnected;let t=0;
@@ -305,15 +293,14 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
       $('#bonus').onclick=()=>balloons(g.mix||g.boss||g.test?(p||pick(['math','read','es'])):skArea(g.sk,g.lv),g);
       if($('#nxt'))$('#nxt').onclick=()=>{SFX.whoosh();open(p,nextI)};
       if($('#again'))$('#again').onclick=()=>{SFX.whoosh();g.mix?(g.daily?startReview():startMix()):g.test?testOut(p,g.test.wi):open(p,ni)};$('#ehome').onclick=()=>{SFX.whoosh();home()};
-      if(grew)setTimeout(()=>growShow(before),300);else if(!playClip('done')&&S.voice)say((sc==1?'You got 1 star!':`You got ${sc} stars!`)+(unl?' You unlocked the next stop!':''))
-      const t0=tip;{const tip=[t0,gf].filter(Boolean).join(' ');if(tip&&!grew)nrSay(tip,'#fin',0)}},t); // R4-B: and that game time is full for today // AUDIO-12: a non-reader also hears why the next stop did not open (the tip under the score)
+      if(grew)setTimeout(()=>growShow(before),300);rwSay(grew?[]:fl?[tip]:[(sc==1?'You got 1 star!':`You got ${sc} stars!`)+(unl?' You unlocked the next stop!':''),nrOn()&&tip],gf,!grew&&!fl)},t); // R6-B1, B2 (50c-mixto.js); AUDIO-12: the tip for a non-reader
     t+=300;
     // what the child earned (game time with its reasons, coins), then one card per message: [where, html, sound, burst]
     const why=`<ul class="rw-pl">${PT.lines.map(([v,l])=>`<li${v<0?' class="neg"':''}>${ico(v<0?'replay':RW.ptIcon(l),18)}<span>${v<0?'−':'+'}${fmtM(Math.abs(v))} ${esc(l)}</span></li>`).join('')}</ul>`+
       (PT.mast&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>New stops earn way more game time!</span></div>`:PT.rep>=1?`<div class="rw-ph">${ico('hint',20)}<span>Try a different stop to earn more!</span></div>`:'');
     const msgs=[['earn',RW.row('ticket','ticket',`+${fmtM(ptSec)} of game time!${ptSec<PT.sec?'':why}`),'coin'],['earn',RW.row('coin','coin',(np?OLD14.F(OLDW.coins,{n:coins}):`+${coins} coins for the pet shop!`).replace(/^\+1 coins/,'+1 coin'))/* owner decision 2026-12-10: "+1 coin" for one coin */,null]];
-    if(PT.sec&&!ptSec)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: the line in place of a "+N min" the child cannot play today
-    if(best>=3)M('flame',`Best streak: ${best} in a row!`,null);
+    if(PT.sec&&!ptSec||gf)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: the line in place of a "+N min" the child cannot play today
+    if(best>=3&&!fl)M('flame',`Best streak: ${best} in a row!`,null);
     if(unl&&nextI>=0)M('map',`Next stop unlocked: ${esc(NODES[p][nextI].t)}!`,'fanfare','win');
     const ck=!g.mix&&!g.boss&&!g.test&&typeof CHK!='undefined'&&CHK.ready(p,ni);if(ck)M('medal',CHK.offerHTML(),'chime','win'); // CHECK-IN: the stop is ready for one
     if(wDone)M('trophy',`You finished ${esc(PATHS[p].worlds[nd.wi].n)}! +20 coins`,'fanfare','win',1);
@@ -334,7 +321,7 @@ function growShow(before){const o=document.createElement('div');o.className='ovl
     o.innerHTML=`<div class="rw-card rw-growc rw-again">${RW.rays()}<div class="grown ${petAura()}">${petHTML()}</div><h1>${stage()>=4?`${esc(petN())} is a SUPER pet!`:hatch?`Meet ${esc(petN())}!`:`${esc(petN())} grew up!`}</h1>`+
       `<div class="rw-acts">${UI.btn('Yay!',{kind:'primary',size:'lg',wide:true,icon:'star',id:'yay'})}</div></div>`;
     RW.burst(o.querySelector('.rw-card'),30);
-    if(S.voice)say(hatch?`Your egg hatched! Meet ${petN()}!`:`Wow! ${petN()} grew!`);
+    if(S.voice)say(hatch?`Your egg hatched! Meet ${petN()}!`:`Wow! ${petN()} grew!`,null,null,1);
     const y=o.querySelector('#yay');if(y)y.onclick=()=>{o.remove()}},1800)}
 /* Error guard hook (called from logErr in 00-core.js): if a round is on screen, show a friendly way home instead of a frozen screen. */
 function roundOops(){

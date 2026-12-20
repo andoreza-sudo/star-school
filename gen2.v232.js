@@ -343,8 +343,10 @@ function dsFopMixed() {
     ans: `${W} ${n}/${d}`, hint: dsHint(steps), label: `fop1 ${w1} ${a}/${d} ${op} ${w2} ${b}/${d}`};
 }
 
+// R6-B6 (round-5 bug 11): mixed numbers only once the Mixed Numbers stop (frac 8) is open (a 5th grader got them, also in Mixed Practice, before)
 function dsFop1() {
-  return rnd() < .67 ? dsFopSimple() : dsFopMixed();
+  const i = typeof S == 'object' && S && S.maps ? NODES.math.findIndex(n => n.sk == 'frac' && n.lv == 8) : -1;
+  return rnd() < .67 || i >= 0 && !unlocked('math', i) ? dsFopSimple() : dsFopMixed();
 }
 
 /* ---- fop 2: whole number times a fraction, with a picture of repeated addition ---- */
@@ -5673,7 +5675,7 @@ const CHK = {
     } catch (e) { logErr('check-in round: ' + e.message); } // the badge card never fails over the day's bookkeeping
     save();
     const nx = ok ? CHK.nextStop(p, i) : -1;
-    const gf = ptFull() && PT_FULL; // R4-B (round-3 fix 5): today's game time is full: shown, and said to a non-reader
+    const gf = ptFull() && PT_FULL; // R4-B: today's game time is full: shown (alone: R6-B2) and said
     const head = won ? 'You won a badge!' : ok ? 'You did it again!' : 'Good try!';
     const line = ok ? 'You really know this one!' : 'Keep practicing. You will get it soon!';
     const art = ok ? `<div class="ck-hero${won ? ' ck-new' : ''}">${won ? RW.rays() : ''}<span class="ck-big">${CHK.medal(p, nd, true, 132)}</span></div>` : `<div class="ck-hero">${RW.pet()}</div>`;
@@ -5681,7 +5683,7 @@ const CHK = {
       `<p class="ck-sc"><b>${sc}</b> out of ${n} right</p><p class="ck-line">${esc(line)}</p>` +
       (nx >= 0 ? `<p class="ck-nx">${ico('arrow-right', 22)}<span>Next: ${esc(NODES[p][nx].t)}</span></p>` : '') +
       (coins ? RW.row('coin', 'coin', `+${coins} coins for the pet shop!`.replace(/^\+1 coins/, '+1 coin')) : '') +
-      (gt ? RW.row('ticket', 'ticket', `<b>+${fmtT(gt)}</b> You earned game time!`, 'ckgt') : '') + (gf ? RW.row('ticket', 'ticket', gf) : '') + mis +
+      (gt && !gf ? RW.row('ticket', 'ticket', `<b>+${fmtT(gt)}</b> You earned game time!`, 'ckgt') : '') + (gf ? RW.row('ticket', 'ticket', gf) : '') + mis +
       (stk.msg ? `<p class="ck-line">${esc(RW.clean(stk.msg))}</p>` : '') +
       `<div class="ck-dock">${NAV.end3({ again: ok || PLAY.lockedS(p, i) ? '' : 'ckagain', next: nx >= 0 ? 'cknext' : '', home: 'ckhome',
         extra: ok ? UI.btn('My badges', { kind: 'subject', p, icon: 'medal', id: 'ckshelf' }) : '' })}</div></div>`);
@@ -5693,7 +5695,7 @@ const CHK = {
       SFX.fanfare();
       setTimeout(() => { const h = $('.ck-hero'); if (!h) return; RW.burst(h, 28); SFX.chime(); }, 500);
     } else SFX.pop(2);
-    if (S.voice) setTimeout(() => { if ($('#ckend')) say(head + ' ' + line + (gf && nrOn() ? ' ' + gf : '')); }, 700);
+    if (S.voice) setTimeout(() => { if ($('#ckend')) say(head + ' ' + line + (gf ? ' ' + gf : '')); }, 700);
     return { ok, won, nx };
   },
 
