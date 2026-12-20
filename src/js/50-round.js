@@ -332,3 +332,6 @@ function roundOops(){
   document.body.appendChild(o);
   $('#oops').onclick=()=>{o.remove();home(true)};
 }
+// R6-B2: the end card's lines in a queue (a, then gf); at start-up so an end card never lacks it
+function rwSay(a,gf,clip){const c=clip&&playClip('done'),go=x=>{const t=x.concat(gf||[]).filter(Boolean).join(' ');if(S.voice&&t&&$('#fin'))say(t,null,null,1)};
+  if(c&&c.addEventListener){let d=0;const f=()=>{if(!d++)go(a.slice(1))};c.addEventListener('ended',f);c.addEventListener('error',f)}else go(c?a.slice(1):a)}

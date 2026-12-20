@@ -2319,7 +2319,9 @@ async function main() {
       const postBad = await layout();
       for (const b of preBad.concat(postBad)) fail('P4-11 finish layout: ' + b);
       // 2. a low score: no stars, the pet cheers, Play again is there (NAV-01: Next too when the next stop is already open), and the tip says how many to get
-      await rp.evaluate(() => { start('math', 0); G.score = Math.floor(G.n * .7 + .01) - 2; G.done = G.n; finish(); });
+      // owner decision 2026-12-19 (round-5 fix 9, R6-B5): the tip shows only while the next stop is shut, so the low score is played on
+      // the child's current stop (midway has stop 0 passed and its next stop open)
+      await rp.evaluate(() => { start('math', curNode('math')); G.score = Math.floor(G.n * .7 + .01) - 2; G.done = G.n; finish(); });
       await rp.click('#chest');
       await rp.waitForSelector('#btns', { state: 'visible', timeout: 10000 });
       await vwait(rp, 5000);
@@ -19989,8 +19991,9 @@ async function main() {
         await pg.evaluate(async () => { setGrade(0); S.voice = true; window.__said = []; window.say = t => { window.__said.push(String(t)); };
           start('math', curNode('math')); await new Promise(r => setTimeout(r, 300)); G.score = G.n; G.done = G.n; G.best = G.n; finish();
           await new Promise(r => setTimeout(r, 200)); const c = document.querySelector('#chest'); if (c) c.click(); });
-        await pg.waitForFunction(t => document.querySelector('#fin') && document.querySelector('#fin').innerText.includes(t) && window.__said.includes(t), FULL, { timeout: 15000 }).catch(() => {});
-        const re = await pg.evaluate(t => ({ shown: document.querySelector('#fin').innerText.includes(t), min: /of game time!/.test(document.querySelector('#fin').innerText), said: window.__said.includes(t) }), FULL);
+        // owner decision 2026-12-19 (round-5 fix 4, R6-B2): the end card says its lines in one queue (rwSay), the full line last
+        await pg.waitForFunction(t => document.querySelector('#fin') && document.querySelector('#fin').innerText.includes(t) && window.__said.some(s => s.endsWith(t)), FULL, { timeout: 15000 }).catch(() => {});
+        const re = await pg.evaluate(t => ({ shown: document.querySelector('#fin').innerText.includes(t), min: /of game time!/.test(document.querySelector('#fin').innerText), said: window.__said.some(s => s.endsWith(t)), all: window.__said }), FULL);
         if (!re.shown || re.min || !re.said) bad.push('round end at the cap: ' + JSON.stringify(re)); else notes.push('round end shows and says it');
         // 5: a lesson not passed at the cap: the line, no "Pass Show to earn"
         const le = await pg.evaluate(async () => { setGrade(1); S.voice = false; await partLoad('teach'); await partLoad('teach12'); await partLoad('teachrd');

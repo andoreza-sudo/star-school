@@ -450,16 +450,11 @@ function toAsk(p,wi){const w=PATHS[p].worlds[wi],k=toN(p,wi),o=document.createEl
    the start-up path (every round waits for this part). */
 // a test-out that can no longer pass: right first tries (a helped one counts half) and every new question left are under k - 1
 const toLost=g=>g.score-(g.helped||0)/2+g.n-g.done<(g.test.k||10)-1;
+// (rwSay, the end card's line queue, is in 50-round.js, at start-up)
 // a failed test-out's tip: "So close!" only within 2 of the pass; under half right the new line (R6-B7, wording for the owner), else
 // the same words without "So close!"
 function toTip(sc,tk,n,half){return half?`So close! Answers with the hint showing count half. Get ${tk} right on your own to test out.`
   :sc>=tk-2?`So close! Get ${tk} right to test out. Or play the stops one by one.`:sc*2<n?"Let's learn this land stop by stop.":`Get ${tk} right to test out. Or play the stops one by one.`}
-// what the card says once its buttons show, one line after the other (queued, never over each other): the grown-up's own "Round done"
-// clip when clip (it takes the place of a[0], and the rest waits for its end), else a[0]; then the rest of a; then gf ("Game time is
-// full for today.", every grade: the recorded teacher line with Sound on, the tablet's voice with it off; say() picks). Words only
-// with "Read questions out loud" on, as before. A failed test-out and a growing pet ask no clip.
-function rwSay(a,gf,clip){const c=clip&&playClip('done'),go=x=>{const t=x.concat(gf||[]).filter(Boolean).join(' ');if(S.voice&&t&&$('#fin'))say(t,null,null,1)};
-  if(c&&c.addEventListener){let d=0;const f=()=>{if(!d++)go(a.slice(1))};c.addEventListener('ended',f);c.addEventListener('error',f)}else go(c?a.slice(1):a)}
 
 /* R6-B3 (owner decision 2026-12-19, round-5 fix 6): "Remember this one?" brought a fact just fixed back as the very next question, and 3
    facts took 8 of 10 questions (1st grade). next() (50-round.js) books every question shown (g.ql: label -> [times, at]; g.qi: the
