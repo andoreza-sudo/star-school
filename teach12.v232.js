@@ -209,12 +209,12 @@ const lsSaysAll = q => [String(q.say || ''), (q.tell || []).concat(q.say || '').
 // a question's sign: its kind and the operation signs in its words
 const lsSig = q => q.kind + [...new Set(String(q.html).replace(/<[^>]*>/g, '').match(/[+−×÷]/g) || [])].sort().join('');
 LS.rtItem = (st, m) => {
-  if (!m || !m.q) return lsRt0(st);
+  if (!m || !m.q) { let t = lsRt0(st); for (let k = 0; k < 40 && LS.dup(st, t.q); k++) t = lsRt0(st); return t; } // R6-A3: never an item seen
   const T = lsTone(), q = m.q, L = st.L;
   if (typeof twoWay == 'function' && twoWay(q)) {
     for (let k = 0; k < 30; k++) {
       const n = L.showQ ? L.showQ(st.r) : L.q(L.test, st.r);
-      if (n.label !== q.label && lsSig(n) == lsSig(q) && twoWay(n)) return {m: 'ask', one: 1, rt: 1, q: n, lines: [T.showMe]};
+      if (n.label !== q.label && lsSig(n) == lsSig(q) && twoWay(n) && !LS.dup(st, n)) return {m: 'ask', one: 1, rt: 1, q: n, lines: [T.showMe]};
     }
   }
   const c = Object.assign({}, q), ch = q.choices;
@@ -286,6 +286,35 @@ LS.beat = function (st) {
   return r;
 };
 lsWrap(lsBeat1, LS.beat);
+/* R6-A3 (owner decision 2026-12-19, round-5 fix 5): Show (and its retry of another item, and the test-out) never asks a problem the child
+   has already had in this lesson: Together, Check me, Remember (Show re-asked 1/2 + 1/3 and "Round 28", passed from memory). Every item
+   shown is kept (LS.cur below: st.sq); a new one-try item is the same problem as one of them (LS.dup) when that one's card starts with its
+   card's numbers (a Check me card: the problem, then the fixed steps), or holds them all and not twice as many (pictures left out: 4/12
+   shaded, then "4/12 in simplest form"), or, with no number on its card, when its answer is the
+   same (a sight word, a picture). LS.beat's one() draws again, up to 40 times. Show's retry of the item missed (same) is meant to repeat.
+   R6-A2 (round-5 fix 3): the answer's place in a choice list is even: a list of three or more is put in a new order when it first shows,
+   unless its order means something: symbols or numerals in order (syms), or a list its words name in order (lsSaysAll). Its own random
+   numbers (st.ev), so the lesson's items stay as its seed draws them. A retry (R4-A) has its own new order already. */
+const lsCardN = q => String(q.html || '').replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>|&#?\w+;/g, ' ').match(/\d+(\.\d+)?/g) || [];
+const lsSame = (q, t) => { const a = lsCardN(q), b = lsCardN(t), o = x => x.slice().sort().join();
+  return a.length ? o(a) == o(b.slice(0, a.length)) || a.every(x => b.includes(x)) && b.length <= 2 * a.length : !b.length && q.ans != null && String(q.ans) === String(t.ans); };
+// an item taken (not the same as one kept) is kept at once: Show draws its two items together, before either shows
+LS.dup = (st, q) => { if (!q) return false; const s = st.sq || (st.sq = new Set()); if ([...s].some(t => t !== q && lsSame(q, t))) return true; s.add(q); return false; };
+const lsCur0 = LS.cur;
+LS.cur = st => {
+  const it = lsCur0(st), q = it && it.q;
+  if (!q) return it;
+  (st.sq || (st.sq = new Set())).add(q);
+  const c = q.choices;
+  if (!q.ev && !it.rt && q.kind == 'choice' && c && c.length > 2 && !/\bsyms\b/.test(q.cls || '') && !lsSaysAll(q)) {
+    const r = st.ev || (st.ev = mulberry32((st.seed ^ 0x5bd1e995) >>> 0)), a = c.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
+    q.choices = a;
+  }
+  q.ev = 1;
+  return it;
+};
+lsWrap(lsCur0, LS.cur);
 /* ---------- TEACH-2b: the grade 1 and 2 math lessons whose words were drafted (part teach12, after teach; TEACH-PLAN-2 batch 2) ----------
    A drafted lesson is two halves. The CODE is here: the stop, the questions at each stage (build, picture, symbols) with every number
    chosen by code, the open task of Explore, the picture of Name it, the misconception codes the pet may show, and a warm-up on the

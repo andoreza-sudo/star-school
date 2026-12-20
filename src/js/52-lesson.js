@@ -37,18 +37,15 @@ const LS = {
   SAY: 15000,    // PLAY-1 (owner decision 2026-12-15): a result line (the pet's why, the answer) is waited for this long at most before going on (was WAKE: it cut the why)
   RUSH: 800,     // LS-STOP: an answer this soon after the controls woke is a rushed one (two or more: not a good try)
   /* fix179 (owner, 2026-11-18: practice is still required): the stars a passed lesson gives its practice stop (S.maps, LS.record). 0: a
-     passed lesson OPENS its practice stop (lsGate reads the lesson's own record, S.know[nid].s >= 2) but does not pass it; the child
-     plays the stop's practice round (paid as rounds are) to pass it and open the next stop. The end card leads to Practice and has no
-     "Next stop unlocked" (rec.next reads unlocked()). A lesson never lowers or removes stars a stop already has. (2 was v179 before
-     this decision: the lesson passed the stop, so a map could be crossed on test-outs alone.) */
+     passed lesson OPENS its practice stop (lsGate: S.know[nid].s >= 2) but does not pass it; its practice round does. The end card
+     leads to Practice, with no "Next stop unlocked". A lesson never lowers a stop's stars. (v179 gave 2: test-outs crossed a map.) */
   STOP_STARS: 0,
   st: null, u: null, seq: 0,
   // ---- the state machine ----
   // a new lesson. o: {seed, rem: [lesson ids due], day, S (the save; default S), at: beat to resume at, pre / post: results already
   // given, chkN: the extra Check me turns already given}
   make(id, o = {}) {
-    // PLAY-01 (fix179 follow-up): a resumed one-try beat never asks an item the child has already seen there (S.les.q, LS.keep): its
-    // fresh seed is drawn again (up to 12 times) while its first item is one of them
+    // PLAY-01: a resumed one-try beat never asks an item already seen there (S.les.q, LS.keep): a fresh seed, up to 12 times
     if (Array.isArray(o.avoid) && o.avoid.length && !(o.seed >>> 0)) {
       let st = null;
       for (let k = 0; k < 12; k++) {
@@ -61,21 +58,21 @@ const LS = {
     const st = {id, L, seed, r: mulberry32(seed + (o.at | 0)), b: -1, items: [], i: 0, pre: (o.pre || []).slice(), post: (o.post || []).slice(0, 2), to: false, ctx: {}, chk: [],
       rem: (o.rem || []).filter(x => LESSONS[x] && x !== id), day: o.day || 0, S: o.S || S, last: -1, drop: false, done: false,
       repair: BUGS[o.repair] ? o.repair : null, proof: !!o.proof, slide: !!o.know, caught: !!o.caught, chkN: Math.min(2, o.chkN | 0), rush: 0, pk: lsPkG(o.S || S), slip: !!o.slip,
-      sr: !!o.sr, rt: o.rt == null ? null : !!o.rt};
+      sr: [], rt: []};
+    LS.rr(st, o);
     if (o.at && st.pre.length == 2 && st.pre.every(Boolean) && o.at <= LSB.indexOf('show')) st.to = true;
     // fix179: a test-out already missed after "I already know this!" (the child left during the slide line) goes on into the teaching beats
     const at = !o.at && st.slide && st.pre.some(x => !x) ? 1 : o.at | 0;
     LS.beat(st, Math.max(0, Math.min(o.learn && !o.at ? 1 : at, LSB.indexOf('show')))); // LS-STOP: "Let's learn" starts at Remember
     return st;
   },
-  /* fix179: the options that resume a lesson left part way (S.les, written by LS.keep). The teaching beats come back as they were (the
-     same seed: the child loses nothing); the one-try items (the test-out, Show) and Check me get FRESH items (a new seed), with the
-     answers already given kept (pre, post, the pet's mistake found), so a lesson left and resumed can never be passed, or paid, by
-     remembering the questions. A Show or test-out item answered and then left during its line is never asked again. */
+  /* fix179: the options that resume a lesson left part way (S.les, LS.keep). The teaching beats come back as they were (the same seed);
+     the one-try items (test-out, Show) and Check me get FRESH items (a new seed), the answers given kept (pre, post, the pet's mistake
+     found), so a resumed lesson is never passed by remembering the questions. An item answered and then left is never asked again. */
   resume(les, day) {
     const B = LSB[les.b | 0], fresh = ['pre', 'chk', 'show', 'win'].includes(B);
     return {seed: fresh ? 0 : les.s, at: les.b | 0, pre: les.pre, post: les.post, chkN: les.m, day, rem: [], repair: les.r, proof: true, know: !!les.k, caught: !!les.c, slip: !!les.x,
-      sr: !!les.sr, rt: les.rt, avoid: fresh && Array.isArray(les.q) ? les.q : null};
+      sr: les.sr, rt: les.rt, avoid: fresh && Array.isArray(les.q) ? les.q : null};
   },
   // fix179: the lesson's place in the save (S.les): the beat, its seed, the one-try answers given, how it started, the pet's mistake found
   keep(st) {
@@ -87,8 +84,7 @@ const LS = {
     if (st.slide) o.k = 1; // LS-STOP: how the lesson was started, and the pet's mistake found
     if (st.caught) o.c = 1;
     if (st.slip) o.x = 1; // play-test 1: a wrong answer in the lesson (no perfect round)
-    if (st.sr) o.sr = 1; // PLAY-1: Show's one retry is used, and its answer
-    if (st.rt != null) o.rt = st.rt ? 1 : 0;
+    if (st.sr.length) { o.sr = st.sr.slice(); o.rt = st.sr.map(i => (st.rt[i] == null ? null : +st.rt[i])); } // R6-A6: Show's retries, each one's answer
     const B = LSB[st.b]; // PLAY-01: the one-try items on show now, so a resumed beat never asks them again (LS.make avoid)
     if (B == 'pre' || B == 'show') o.q = [...new Set(st.items.map(x => x.q && x.q.label).filter(Boolean))].slice(0, 2);
     st.S.les = o;
@@ -102,7 +98,7 @@ const LS = {
     if (st.pk < 0 && /^(pre|rem|exp|chk|win)$/.test(B)) { st.items = []; return LS.after(st); } // PREK-LESSON: Pre-K is Watch, Together x2, Your turn x2
     // PT2 (B13): a one-try item (test-out, Show, Show's retry) is never one the child has just had in this lesson (a small item pool, as
     // Exponents', could draw "(3 + 5)² − 5" twice in a row: a right answer then looked rejected); st.seen, the labels asked so far
-    const one = f => { const s = st.seen || (st.seen = []); let q = f(); for (let k = 0; q.label && s.includes(q.label) && k < 12; k++) q = f(); if (q.label) s.push(q.label); return q; };
+    const one = f => { const s = st.seen || (st.seen = []); let q = f(); for (let k = 0; (q.label && s.includes(q.label) || LS.dup && LS.dup(st, q)) && k < 40; k++) q = f(); if (q.label) s.push(q.label); return q; };
     if (B == 'pre') it = [0, 1].slice(st.pre.length).map(k => ({m: 'ask', one: 1, q: one(() => L.q(L.test, r)), lines: k ? [] : [T.hi(lsName()), T.first]}));
     else if (B == 'rem') {
       // TEACH-UX: the line first says that building comes after this one item (T.remGo)
@@ -133,7 +129,8 @@ const LS = {
       const q = one(() => (L.showQ ? L.showQ(r) : L.q(L.test, r))), w = L.w && !st.to ? lsW(L.w.beats.show, k, q.sl) : []; // play-test 1: L.showQ, a Show item that fits its line
       return {m: 'ask', one: 1, q, lines: k ? (L.w && L.w.beats.show.length > 1 ? w : []) : [st.to ? T.testOut : w[0] || T.showMe]};
     });
-    if (B == 'show' && st.sr && st.rt == null && st.post.includes(false)) it.unshift(LS.rtItem(st)); // PLAY-1: a retry left part way
+    const x = st.sr.find(i => st.rt[i] == null);
+    if (B == 'show' && x != null) it.unshift(Object.assign(LS.rtItem(st), {rx: x})); // PLAY-1: a retry left part way
     else if (B == 'win') it = [{m: 'ask', help: 3, win: 1, q: LS.pkq(st, L.q(0, r)), lines: [T.more]}];
     st.items = it;
     return it.length ? st : LS.after(st);
@@ -281,12 +278,11 @@ const LS = {
     const lk = it.q.look ? [it.q.look] : [];
     if (it.one) {
       it.tries = 1;
-      // PLAY-1 (owner decision 2026-12-15: play-test round 1): the first miss in Show (Pre-K: Your turn) is not the lesson's end: the answer
-      // shows, then it again (it.rt, R4-A; once a lesson, st.sr); its answer (st.rt) stands for the miss (LS.passed).
-      // st.post stays the first tries: the measure. T.again: owner decision 2026-12-15: round-2 wording (52f-wording.js; else showMe)
-      if (it.rt) { st.rt = ok; return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [T.tryMore]).concat(lk)}; }
+      // PLAY-1: a miss in Show (Pre-K: Your turn) is asked again (it.rt, R4-A). R6-A6 (owner decision 2026-12-19, decision A option 1):
+      // every Show item's first miss (st.sr: their post index); the retry's answer (st.rt[i]) stands for it (LS.passed). st.post: the measure
+      if (it.rt) { st.rt[it.rx] = ok; return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [T.tryMore]).concat(lk)}; }
       (B == 'pre' ? st.pre : st.post).push(ok);
-      if (B == 'show' && !ok && !st.sr) { st.sr = 1; st.items.splice(st.i + 1, 0, LS.rtItem(st, it)); }
+      if (B == 'show' && !ok) { const x = st.post.length - 1; st.sr.push(x); st.items.splice(st.i + 1, 0, Object.assign(LS.rtItem(st, it), {rx: x})); }
       // LS-STOP: "I already know this!" and a miss: no more show-me items, straight into the lesson (no reveal, no penalty)
       if (B == 'pre' && !ok && st.slide) { st.items.length = st.i + 1; return {ok, act: 'next', slide: true, lines: [lsTone2().slide]}; }
       return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [T.tryMore]).concat(lk)};
@@ -299,9 +295,14 @@ const LS = {
     if (it.tries <= it.help) return {ok, act: 'retry', lines: T === LS_TONE.little || it.mdl || /<svg/.test(it.q.html + (it.q.hint && it.q.hint.html || '')) ? [T.help] : it.q.hint && T.hintGo ? [T.hintGo] : []};
     return {ok, act: 'reveal', lines: (it.win ? [T.win] : [T.tryMore]).concat(lk)};
   },
-  // PLAY-1: Show's retry item, and the pass: both Show items right on the first try, or one of them missed and its retry right
+  // PLAY-1: Show's retry item, and the pass (R6-A6): each Show item right on its first try or on its retry
   rtItem: st => ({m: 'ask', one: 1, rt: 1, q: st.L.showQ ? st.L.showQ(st.r) : st.L.q(st.L.test, st.r), lines: [lsTone().again || lsTone().showMe]}),
-  passed: st => st.post.length == 2 && (st.post.every(Boolean) || st.rt === true && st.post.filter(Boolean).length == 1),
+  passed: st => st.post.length == 2 && st.post.every((v, i) => v || st.rt[i] === true),
+  // R6-A6: the retries from a save; one from before (sr 1, rt 0/1: one retry a lesson, a later miss shown) still reads
+  rr(st, o) {
+    if (Array.isArray(o.sr)) return o.sr.forEach((i, k) => { st.sr.push(i); if (o.rt && o.rt[k] != null) st.rt[i] = !!o.rt[k]; });
+    st.post.forEach((v, i) => { if (v || !o.sr) return; st.sr.push(i); if (st.sr.length > 1 || o.rt != null) st.rt[i] = st.sr.length > 1 ? false : !!o.rt; });
+  },
   // on to the next item (Together grows one item at a time), the next beat, or the end
   next(st) {
     if (st.done) return st;
