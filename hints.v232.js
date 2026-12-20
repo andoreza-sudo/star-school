@@ -1748,14 +1748,14 @@ function pkBeside() {
   if (!t || !p.firstElementChild || p.firstElementChild === t) return false;
   const was = t.parentNode === p, f = document.activeElement;
   const put = side => { if (side) p.append(t); else pr.after(t); p.classList.toggle('pkbeside', side); fit0(); };
-  const m = () => [Math.max(0, qa.scrollHeight - qa.clientHeight - 1), p.firstElementChild.getBoundingClientRect().height];
+  const m = () => [Math.max(0, qa.scrollHeight - qa.clientHeight - 1), p.firstElementChild.getBoundingClientRect().height, parseFloat(pr.style.getPropertyValue('--k') || 1)];
   if (was) put(false);
-  const [o0, h0] = m();
+  const [o0, h0, k0] = m();
   let side = false;
   if (o0 || parseFloat(pr.style.getPropertyValue('--k') || 1) < 1) {
     put(true);
-    const [o1, h1] = m();
-    side = o1 < o0 || !o1 && !o0 && h1 > h0 + 2;
+    const [o1, h1, k1] = m();
+    side = o1 < o0 || !o1 && !o0 && (h1 > h0 + 2 || k1 > k0 + .01); // R6-A5: the hint now shrinks to fit (hintFit), so a bigger question counts too
     if (!side) put(false);
   }
   if (f && f.isConnected && f !== document.activeElement) f.focus({preventScroll: true});
