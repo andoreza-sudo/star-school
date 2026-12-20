@@ -30975,7 +30975,9 @@ run('R3-A: round-2 wording (owner decision 2026-12-15): Show retry line, not-yet
   // recordings: the little one's two lines (and their sentences) are in the teacher voice; the older ages' new sentences are not
   const ctx=E.loadApp(),M=vm.runInContext('EN_TEACH.lines',ctx);
   for(const t of [WANT.again.little,"Let's try that part again.",WANT.notYet.little,'Good try!',"Let's learn it once more to open the next stop."])if(!M[E.esKey(t)])p.push('not recorded: '+t);
-  for(const t of ["You've got this.",'One more go at that part.','Good try.','One more run opens the next stop.','Close.','Run it once more to unlock the next stop.','Look at the hint.','Read the hint, then try again.'])
+  // owner decision 2026-12-19 (round-5 decision D): "One more go at that part." is recorded in the teacher voice
+  if(!M[E.esKey('One more go at that part.')])p.push('not recorded: One more go at that part.');
+  for(const t of ["You've got this.",'Good try.','One more run opens the next stop.','Close.','Run it once more to unlock the next stop.','Look at the hint.','Read the hint, then try again.'])
     if(M[E.esKey(t)])p.push('recorded without the owner\'s approval (older ages): '+t);
   // dec3: a subtraction's Together line, word for word
   const d=JSON.parse(R(`(()=>{S.grade=5;const o=[];for(let s=1;s<40;s++){const st=LS.make('dec3',{seed:s,day:100,learn:1});LS.beat(st,LSB.indexOf('tog'));const it=LS.cur(st);if(/−/.test(it.q.html))o.push(it.lines.join(' '))}S.grade=0;return JSON.stringify(o)})()`));
