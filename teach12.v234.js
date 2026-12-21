@@ -757,7 +757,7 @@ if (typeof mglReg == 'function') mglReg(); // MGL: the math gap lessons (part mg
 /* ---------- TEACH-4: the pet's recorded teacher lines (BUILT by tools/en-audio.js: never edit by hand; run node tools/en-audio.js --teach) ----------
    The fixed lines and sentences of every lesson, Pre-K to 6th grade (REC-ALL) -> their file, audio/teach/<file>.ogg (xAI text to speech,
    English, the voice luna, speed 0.95 (the little pet) or 1 (only the older pet), Opus 16 kbps mono). One voice: the pet is
-   one speaker. Keys are esKey(text). 1644 lines. */
+   one speaker. Keys are esKey(text). 1645 lines. */
 const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A composite number makes an array with more than one row.":"58048b31f523",
 "A doing word is something you can do.":"e8bac5d4bb0a",
@@ -1123,6 +1123,7 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Fix it with me: a capital, then the end mark.":"1b14ebf45ab6",
 "Fix it.":"82079f13863f",
 "Fix it: tap for a capital, then tap an end mark.":"ab6d9b3ea0d8",
+"Fix my frame so it shows the answer.":"9d2b69eecae1",
 "Fixed.":"ec6bd5fc4f2a",
 "Flats, rods, then cubes.":"21bacc7a1e67",
 "Fold it in your mind along each line.":"08b183e1b1b5",

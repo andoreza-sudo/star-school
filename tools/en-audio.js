@@ -150,6 +150,8 @@ TEACH_GROUPS.push(['the game time full line (PT_FULL, 58-playtime.js)', ['Game t
   ['the Pre-K and K Done nudge (PKX.DONE, 39y-prek.js; in the start-up list like the other Pre-K prompts)', ['All done? Tap the check!'], 1]);
 // owner decision 2026-12-19 (round-5 decision D): record the older ages' Show retry line (LS_TONE.teen.again, 52f-wording.js)
 TEACH_GROUPS.push(['the older ages\' Show retry line (LS_TONE.teen.again, 52f-wording.js)', ['One more go at that part.'], 1]);
+// owner decision 2026-12-21 ("Record the new lines"): record the W3 frame line
+TEACH_GROUPS.push(['the frame fix line in Check me (52-lesson.js fixItem, owner 2026-12-21 W3)', ['Fix my frame so it shows the answer.'], 1]);
 TEACH_GROUPS.push(['the Pre-K and K home lines said aloud (PKHW, 03c-prekhw.js)', R => R('typeof PKHW=="undefined"?[]:[PKHW.maze]'), 1]);
 /* REC43 (owner decision 2026-12-10, words/recordings.md "Young-child priority"): the 43 young-child lines of Art Challenge, the Game Room
    prize card, Pre-K Feelings and Little Scientist, the knowledge garden and sound blending, word for word, in the teacher voice (luna, the
