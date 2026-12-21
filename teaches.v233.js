@@ -220,6 +220,8 @@ function ls6Disc(id, t, C, o) {
   D.q = (st, r) => {
     if (st == 0) return sortQ(0, r);
     if (st == 1) return C.predict(D, 1, r, 3);
+    // round-6 fix 11: Pre-K, who cannot read the reasons, gets the picture question of three in their place
+    if (lsPkG() === -1 && st >= 2) return C.predict(D, 2, r, 3);
     if (st == 2) return C.explain(D, 2, r);
     return r() < .5 ? C.predict(D, 2, r, 4) : C.explain(D, 2, r); // Show and the test-out: a prediction of four, or a reason of three
   };

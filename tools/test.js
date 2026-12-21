@@ -8977,7 +8977,7 @@ run('Crystal Caves P2-12: stops in CURRICULUM order, 3,000 samples per new level
     const boxes=h=>[...h.matchAll(/<g class="vsl[^"]*"><path class="s2" d="([^"]+)"\/><path class="s1" d="([^"]+)"\/>/g)].map(m=>{
       const t=pathPts(m[1]),s=pathPts(m[2]);return{l:Math.hypot(t[1][0]-t[0][0],t[1][1]-t[0][1]),w:Math.hypot(t[2][0]-t[1][0],t[2][1]-t[1][1]),h:Math.hypot(s[2][0]-s[1][0],s[2][1]-s[1][1])}});
     const svgTexts=h=>[...h.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map(m=>m[1]);
-    const cgPts=h=>[...h.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="7"\/>/g)].map(m=>[Math.round((+m[1]-28)/27),Math.round((284-(+m[2]))/27)]); // coordGrid max 10: spacing 27
+    const cgPts=h=>[...h.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="7"\/>/g)].map(m=>[Math.round((+m[1]-34)/27),Math.round((284-(+m[2]))/27)]); // coordGrid max 10: spacing 27 // owner decision 2026-12-21 (round-6 fix 9): the y axis at 34 (was 28), room for the bigger labels
     const lpKs=(h,den,max)=>[...h.matchAll(/<circle cx="([\d.]+)" cy="[\d.]+" r="8"\/>/g)].map(m=>Math.round((+m[1]-24)/290*max*den));
     const near=(x,y,t)=>Math.abs(x-y)<=(t||.35);
     // ---- generic checks per level, then the maths of each level
@@ -9311,7 +9311,8 @@ run('Crystal Caves P2-12: stops in CURRICULUM order, 3,000 samples per new level
   const vz=eval(js+';VIZ');
   if(vz.solid([{l:3,h:4}],{w:2,grid:true,lab:true})!==vz.solid([{l:3,h:4}],{w:2,grid:true,lab:true}))r.push('VIZ.solid is not deterministic');
   if(/#[0-9a-fA-F]{3,8}\b|id=|<defs|filter/.test(vz.solid([{l:3,h:4},{l:2,h:2,c2:true}],{w:2,grid:true,lab:true})))r.push('VIZ.solid has a raw colour, id, defs or filter');
-  if(!/<text class="vta" x="[\d.]+" y="[\d.]+">A<\/text>/.test(vz.coordGrid({max:10,points:[[10,10,'A']]})))r.push('coordGrid: a name on the top right edge is not moved inside');
+  // owner decision 2026-12-21 (round-6 fix 9): the name is a grid label too (class vgn, sized as the numbers; dy when set below its point)
+  if(!/<text class="vgn vta" x="[\d.]+" y="[\d.]+"(?: dy="[^"]*")?>A<\/text>/.test(vz.coordGrid({max:10,points:[[10,10,'A']]})))r.push('coordGrid: a name on the top right edge is not moved inside');
   return{problems:r,note:'10 levels x 3,000 samples'};
 });
 
@@ -10039,7 +10040,8 @@ run('Sky City P2-13: stops in CURRICULUM order, 3,000 samples per new level with
       if(JSON.stringify(a)!==JSON.stringify(b)){add('old level changed: '+sk+lv);return}}};
     sameQ('fop',1,dsFop1);sameQ('fop',2,dsFop2);sameQ('fop',3,ccFop3);sameQ('fop',4,ccFop4);sameQ('fop',5,ccFop5);sameQ('fop',6,ccFop6);
     // ---- picture helpers
-    const labelsX=h=>{const all=[...h.matchAll(/<text x="([\d.-]+)" y="([\d.]+)">([^<]*)<\/text>/g)].map(m=>[+m[1],m[3],+m[2]]),y=Math.max(...all.map(t=>t[2]));return all.filter(t=>t[2]==y)}; // the tick labels are the lowest row of text (a hop label is above the line)
+    // owner decision 2026-12-21 (round-6 fix 9): line plot labels carry class vgn and a dy now
+    const labelsX=h=>{const all=[...h.matchAll(/<text(?: class="vgn")? x="([\d.-]+)" y="([\d.]+)"(?: dy="[^"]*")?>([^<]*)<\/text>/g)].map(m=>[+m[1],m[3],+m[2]]),y=Math.max(...all.map(t=>t[2]));return all.filter(t=>t[2]==y)}; // the tick labels are the lowest row of text (a hop label is above the line)
     const nlVal=(h,x)=>{ // the number under x on a drawn number line: a fit through the first and last number labels
       const L=labelsX(h).filter(t=>/^[−]?\d+$/.test(t[1])).map(t=>[t[0],+t[1].replace('−','-')]);
       if(L.length<2)return NaN;const a=L[0],b=L[L.length-1];return a[1]+(x-a[0])*(b[1]-a[1])/(b[0]-a[0])};
@@ -11331,7 +11333,8 @@ run('Galaxy Core P2-14: stops in CURRICULUM order, 3,000 samples per new level w
     for(const lv of [1,2,3,5])sameQ('story',lv,genStoryAll);
     sameQ('story',4,genBayStory4);sameQ('story',6,ffStory6);sameQ('story',7,dsStory7);sameQ('story',8,ccStory8);
     // ---- picture helpers
-    const labelsX=h=>{const all=[...h.matchAll(/<text x="([\d.-]+)" y="([\d.]+)">([^<]*)<\/text>/g)].map(m=>[+m[1],m[3],+m[2]]),y=Math.max(...all.map(t=>t[2]));return all.filter(t=>t[2]==y)};
+    // owner decision 2026-12-21 (round-6 fix 9): line plot labels carry class vgn and a dy now
+    const labelsX=h=>{const all=[...h.matchAll(/<text(?: class="vgn")? x="([\d.-]+)" y="([\d.]+)"(?: dy="[^"]*")?>([^<]*)<\/text>/g)].map(m=>[+m[1],m[3],+m[2]]),y=Math.max(...all.map(t=>t[2]));return all.filter(t=>t[2]==y)};
     const nlVal=(h,x)=>{const L=labelsX(h).filter(t=>/^[−]?\d+$/.test(t[1])).map(t=>[t[0],+t[1].replace('−','-')]);
       if(L.length<2)return NaN;const a=L[0],b=L[L.length-1];return a[1]+(x-a[0])*(b[1]-a[1])/(b[0]-a[0])};
     const svgOf=h=>(h.match(/<svg[^]*?<\/svg>/g)||[]);
@@ -21178,6 +21181,7 @@ run('KINDS2 mix: kind share per stop, Pre-K and K rules, seed stability, K2.off 
       // (WHY-3, owner approved 2026-11-29, set sci_earth3 again, ac0e7d4d27ba: its axis why line now says "about 23.5 degrees" (was 23);
       // with the old line put back and every other change kept, it gives 6af36b714a31 again (run). The Garden, Canyon and Ridge stops have no pin)
       // (owner decision 2026-12-04: learning review phase 1: sound1, sound2, gram5 and gram8 set again in kinds2-seeds.json, see its note)
+      // owner decision 2026-12-21 (round-6 fix 9): geo_world2 set again in kinds2-seeds.json (its grid labels changed), see its note
       K2.off=true;
       try{for(const id in F.off){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/),a=[];for(let s=1;s<=150;s++)a.push(JSON.stringify(genQ(sk,+lv,s)));
         const h=require('crypto').createHash('md5').update(a.join('\\n')).digest('hex').slice(0,12);if(h!==F.off[id])bad(id+' with K2.off is not the v169 stop ('+h+')')}}
@@ -31706,7 +31710,8 @@ run('R5-D-9: a first Show miss asks the same item again at once, no answer shown
         // owner decision 2026-12-19 (round-5 fix A6): st.rt is per Show item now (st.rt[i]: the retry of the i-th item); this is the first
         const k=sd%2;let r2;try{r2=LS.answer(st,k?lsRight(rt.q):wrong(rt.q))}catch(e){continue}
         if(k&&(!r2.ok||st.rt[0]!==true))o.bad.push(id+' '+sd+': a right retry '+JSON.stringify(r2));
-        if(!k&&(r2.ok||r2.act!=='reveal'||st.rt[0]!==false||r2.lines[0]!==lsTone().tryMore))o.bad.push(id+' '+sd+': a second miss does not show the answer: '+JSON.stringify(r2));
+        // owner decision 2026-12-21 (round-6 fix 5): after a second Show miss, "Let's look at it together." for every age (was tryMore)
+        if(!k&&(r2.ok||r2.act!=='reveal'||st.rt[0]!==false||r2.lines[0]!=="Let's look at it together."))o.bad.push(id+' '+sd+': a second miss does not show the answer: '+JSON.stringify(r2));
         LS.next(st);const nx=LS.cur(st);if(nx&&nx.rt)o.bad.push(id+' '+sd+': asked a third time');
         if(k){const s2=LS.cur(st);if(s2&&s2.one&&!s2.rt){LS.answer(st,lsRight(s2.q));if(LS.passed(st))o.pass++}}else o.fail++}}
     S.grade=3;const L0=LESSONS.arr2,sq=L0.showQ;let k=0;
@@ -31969,6 +31974,108 @@ run('R6-A-8: the hint card fits: the hint, then the model, then the question shr
   const h=s.slice(s.indexOf('function hintFit'),s.indexOf('function qpFit'));
   if(!/h\.style\.zoom/.test(h)||!/maxHeight/.test(h)||!/--k/.test(h))p.push('hintFit does not shrink the hint, the model and the question');
   return{problems:p,note:'browser check: smoke segment R6-A at 393x851, 380x780, 1024x600'};
+});
+
+run('R7-A-4: lesson pay counts each Show item right on its first try or its retry (one star and coin each); the measure keeps first tries; "+1 star" (round-6 fix 4)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};loadSave(null);S.grade=1;const i=NODES.math.findIndex(n=>nid(n)==='tenf2');for(let j=0;j<i;j++)setSt('math',j,2);
+    const wrong=q=>q.kind=='choice'?(q.choices.find(c=>String(c.v)!==String(q.ans))||{}).v:q.kind=='make'&&q.model=='frame2'?[0,0]:q.kind=='make'?[99]:String((+k2Val(q.ans)||0)+7);
+    const run=plan=>{const st=LS.make('tenf2',{seed:4,day:STRK.idx(today())});st.caught=true;LS.beat(st,LSB.indexOf('show'));
+      for(const c of plan){const it=LS.cur(st);if(!it)break;LS.answer(st,c?lsRight(it.q):wrong(it.q));LS.next(st)}
+      while(!st.done){const it=LS.cur(st);LS.answer(st,lsRight(it.q));LS.next(st)}
+      const s0=S.stars,c0=S.coins,pc0=P('tenf').c||0,rec=LS.record(st);return {pass:rec.pass,pc:rec.pc,sc:rec.sc,stars:S.stars-s0,coins:S.coins-c0-(rec.mi.bonus?5:0)-(rec.wDone?20:0),bonusSt:rec.mi.bonus?5:0,c:(P('tenf').c||0)-pc0}};
+    o.mm=run([0,1,0,1]);o.rr=run([1,1]);o.mx=run([0,1,1]);return JSON.stringify(o)})()`));
+  const chk=(k,want)=>{const a=o[k];if(!a.pass||a.pc!==want.pc||a.sc!==want.sc||a.stars-a.bonusSt!==want.pc||a.coins!==want.pc||a.c!==want.sc)p.push(k+': '+JSON.stringify(a)+', want '+JSON.stringify(want))};
+  chk('mm',{pc:2,sc:0});chk('rr',{pc:2,sc:2});chk('mx',{pc:2,sc:1});
+  const ls=fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8');
+  if(!ls.includes("<span>+${rec.pc} star${rec.pc === 1 ? '' : 's'}</span>"))p.push('the end card does not say "+1 star" for one');
+  if(!/perfect: sc >= n && !st\.slip/.test(ls))p.push('the perfect round is no longer first tries only');
+  return{problems:p,note:'both missed then right on the retry: +'+o.mm.pc+' stars, +'+o.mm.coins+' coins (was +0); the skill\'s right answers +'+o.mm.c+' (first tries)'};
+});
+run('R7-A-5: a missed Show retry (no try follows) says "Let\'s look at it together." for every age (was "Try it with the picture.", "Use the model."); a first miss is asked again at once (round-6 fix 5)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o=[];for(const [g,id] of [[0,'add4'],[2,'big1'],[3,'frac7'],[5,'pv6'],[6,'fop3']]){S.grade=g;S.know={};
+    const T=lsTone(),st=LS.make(id,{seed:3,day:100,learn:1,proof:true});st.caught=true;LS.beat(st,LSB.indexOf('show'));
+    const wrong=q=>q.kind=='choice'?(q.choices.find(c=>String(c.v)!==String(q.ans))||{}).v:q.kind=='make'&&q.model=='frame2'?[0,0]:q.kind=='make'?[99]:String((+k2Val(q.ans)||0)+7);
+    const a=LS.answer(st,wrong(LS.cur(st).q));LS.next(st);const it=LS.cur(st);const b=it&&it.rt?LS.answer(st,wrong(it.q)):null;
+    o.push({g,id,first:a.lines.join(' '),re:a.re,act:a.act,retry:b&&b.lines[0],ract:b&&b.act,rt:!!(it&&it.rt)})}return JSON.stringify(o)})()`));
+  for(const x of o){if(!x.rt||x.first)p.push(x.id+' (grade '+x.g+'): the first miss is not asked again at once '+JSON.stringify(x));
+    if(x.retry!=="Let's look at it together."||x.ract!=='reveal')p.push(x.id+' (grade '+x.g+'): a missed retry says "'+x.retry+'" ('+x.ract+')')}
+  const au=fs.readFileSync(path.join(SRC,'data/d-teach-audio.js'),'utf8');
+  if(!au.includes('"Let\'s look at it together.":'))p.push('"Let\'s look at it together." has no recording');
+  return{problems:p,note:o.map(x=>'grade '+x.g+': "'+x.retry+'"').join('; ')};
+});
+run('R7-A-7: no sentence said twice by a warm-up (the Remember line and the question: "Count by 5s." twice, "Count by 2. Count by 2s."), nor by Name the Fraction\'s Explore and Name it; "1 group of 5", "1 equal group" (round-6 fix 7)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={dup:[],n:0,seen:[]};const k=x=>lsSk1(String(x).replace(/\\b(the|number|on)\\b/gi,'')).replace(/^(countby\\d+)s$/,'$1');S.grade=1;
+    for(const id of LS_IDS){const L=LESSONS[id];if(!L.warm)continue;for(let s=1;s<=6;s++){const st=LS.make(id,{seed:s,day:1,rem:[]});LS.beat(st,LSB.indexOf('rem'));const it=LS.cur(st);if(!it||!it.warm)break;
+      o.n++;const ss=enSplit(LS.told(it).join(' ')).map(k);const d=ss.filter((x,i)=>ss.indexOf(x)!==i);if(d.length)o.dup.push(id+': '+LS.told(it).join(' '));
+      if(s==1&&/^(arr1|arr2|cnt2|coins1|mult1|mfact1)$/.test(id))o.seen.push(LS.told(it).join(' '))}}
+    S.grade=3;const st=LS.make('frac2',{seed:2,day:1});LS.beat(st,LSB.indexOf('exp'));const it=LS.cur(st);const re=LS.answer(st,lsRight(it.q));LS.next(st);const nm=LS.cur(st);
+    o.frac2=[re.lines,nm&&nm.lines];o.lw=[LW1.mul(1,5),LW1.div(6,1),LW1.mul(3,5),LW1.div(6,2)];return JSON.stringify(o)})()`));
+  p.push(...o.dup.slice(0,8));
+  if(o.n<100)p.push('only '+o.n+' warm-ups checked');
+  if(o.seen.some(x=>!/\d+, \d+, \d+, what comes next\?$/.test(x)))p.push('a skip-counting warm-up lost its numbers: '+o.seen.join(' / '));
+  const [re,nm]=o.frac2;if(re.length||!nm||!nm.some(x=>/^You shaded \d+ of 6 parts\.$/.test(x)))p.push('Name the Fraction: Explore says '+JSON.stringify(re)+', Name it '+JSON.stringify(nm));
+  if(JSON.stringify(o.lw)!==JSON.stringify(['1 × 5 means 1 group of 5','6 ÷ 1 means 6 shared into 1 equal group','3 × 5 means 3 groups of 5','6 ÷ 2 means 6 shared into 2 equal groups']))p.push('LW1: '+JSON.stringify(o.lw));
+  return{problems:p,note:o.n+' warm-ups, e.g. "'+o.seen[0]+'"'};
+});
+run('R7-A-9: coordinate grid and line plot labels (class vgn) grow to 15.5 px on screen as the card shrinks, up to a size their spacing leaves room for (at least 15 units); smoke R7-A measures them (round-6 fix 9)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o=[];const cfg=[[{max:10,points:[[3,4,'A']]},'g10'],[{max:6,points:[[2,2,'A']]},'g6'],[{max:4,tapPts:[[1,2],[2,3]]},'tap'],[{quadrants:4,max:6,points:[[-1,2,'A']]},'q6'],[{quadrants:4,max:5,points:[[1,1]]},'q5'],[{quadrants:4,max:2,tapPts:[[-1,1],[1,-1]]},'q2tap']];
+    for(const [c,n] of cfg){const s=VIZ.coordGrid(c),G=+(/<g font-size="([\\d.]+)">/.exec(s)||[])[1],xs=[...s.matchAll(/<text class="vgn" x="([\\d.]+)" y="([\\d.]+)" dy=".74em">([^<]+)<\\/text>/g)].map(m=>[+m[1],m[3]]);
+      let gap=1e9;for(let i=1;i<xs.length;i++)gap=Math.min(gap,xs[i][0]-xs[i-1][0]-(xs[i][1].length+xs[i-1][1].length)/2*.62*G);
+      o.push({n,G,gap:Math.round(gap*10)/10,labs:(s.match(/class="vgn/g)||[]).length,vcn:/class="vcn/.test(s),zero:/>0<\\/text>/.test(s)})}
+    for(const [d,op,n] of [[[1,2,2,3,3,3,5,5],{max:10,w:290},'lp'],[[.25,.5,.5,.75,1,1,1.25],{min:0,max:1.5,step:.125,den:8,w:290},'lpf'],[[.25,.5],{min:0,max:1,step:.25,den:4,w:250},'lpf4']]){
+      const s=VIZ.linePlot(d,op),G=+(/<g font-size="([\\d.]+)">/.exec(s)||[])[1];o.push({n,G,labs:(s.match(/class="(vfr )?vgn/g)||[]).length,old:/class="vfr"/.test(s)})}
+    return JSON.stringify(o)})()`));
+  for(const x of o){if(!(x.G>=15))p.push(x.n+': the label size room (its <g> font-size) is '+x.G);if(!x.labs||x.vcn||x.old)p.push(x.n+': labels not all of class vgn '+JSON.stringify(x));if(x.gap!=null&&x.gap<1)p.push(x.n+': x-axis labels would touch at their largest ('+x.gap+' units apart)');
+    if(/^q/.test(x.n)&&x.zero)p.push(x.n+': a 0 at the four quadrants\' origin (it sat on the −1)')}
+  const css=fs.readFileSync(path.join(SRC,'css/32-viz.css'),'utf8');
+  if(!css.includes('.viz .vgn{font-size:min(1em,max(13px,calc(15.5px/var(--vz)/var(--k,1))))}'))p.push('32-viz.css: no .vgn size rule');
+  return{problems:p,note:o.map(x=>x.n+' '+x.G+(x.gap!=null?'/'+x.gap:'')).join(', ')+' (units: largest label / closest x-axis gap at it)'};
+});
+run('R7-A-11: Pre-K Discover "Your turn" and test-out ask the picture question (no written reasons); Pre-K\'s Bonus is always the math one (round-6 fix 11)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};for(const g of [-1,0]){S.grade=g;const t={};for(const id of LS_IDS.filter(id=>LESSONS[id].p=='disc'&&LESSONS[id].showQ===undefined||LESSONS[id].p=='disc')){const L=LESSONS[id];
+      for(let s=1;s<=30;s++){for(const q of [L.showQ?L.showQ(mulberry32(s)):null,L.q(L.test,mulberry32(s)),L.q(2,mulberry32(s))]){if(!q)continue;const k=/ls6-why/.test(q.cls||'')?'why':q.kind+(/<svg|<img|ls6-|pk/.test(JSON.stringify(q.choices||[]))?'-pic':'');t[k]=(t[k]||0)+1}}}
+      o[g]=t;const b={};for(let i=0;i<400;i++){const r=balloonRule(['read','math','es','disc','boss'][i%5]);const k=/rhyme|says|“/.test(r.txt)?'words':'math';b[k]=(b[k]||0)+1}o['b'+g]=b}
+    return JSON.stringify(o)})()`));
+  if(o[-1].why)p.push('Pre-K Discover asks '+o[-1].why+' written reason questions');
+  if(!o[0].why)p.push('K Discover no longer asks reason questions (only Pre-K changes)');
+  if(o.b_1||o['b-1'].words)p.push('Pre-K Bonus with printed words: '+JSON.stringify(o['b-1']));
+  if(!o.b0.words)p.push('K Bonus lost its reading rules');
+  return{problems:p,note:'Pre-K Discover '+JSON.stringify(o[-1])+', K '+JSON.stringify(o[0])+'; Bonus Pre-K '+JSON.stringify(o['b-1'])+', K '+JSON.stringify(o.b0)};
+});
+run('R7-A-W1: Powers of Ten Together says the item\'s own operation: × "Here is {n} on the chart. Times it by {k}.", ÷ "Here is {n} on the chart. Divide it by {k}." and "What do you get divided by {k}?" (owner 2026-12-21)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o=[];S.grade=5;for(let seed=1;seed<=60;seed++){const st=LS.make('pv6',{seed,day:1});LS.beat(st,LSB.indexOf('tog'));
+    for(let k=0;k<3;k++){const it=LS.cur(st);if(!it||!it.tog)break;o.push([it.q.st|0,/÷/.test(it.q.html)?'d':'m',it.q.sl.n,it.q.sl.k,(it.lines||[]).slice(-1)[0]]);LS.answer(st,k==1&&seed%3==0?'1':lsRight(it.q));LS.next(st)}}return JSON.stringify(o)})()`));
+  const n={};
+  for(const [s,op,a,k,l] of o){const want=s==0?`Here is ${a} on the chart. ${op=='d'?'Divide':'Times'} it by ${k}.`:s==1?(op=='d'?`What do you get divided by ${k}?`:`Look at this chart of ${a}. What do you get times ${k}?`):'Now try this one with symbols only.';
+    n[s+op]=(n[s+op]||0)+1;if(l!==want)p.push(`stage ${s} ${op=='d'?'÷':'×'} ${a}, ${k}: "${l}", want "${want}"`)}
+  for(const x of ['0m','0d','1m','1d'])if(!n[x])p.push('no stage '+x+' item seen');
+  if(/Build \{n\} on the chart then times/.test(fs.readFileSync(path.join(SRC,'js/52h-words.js'),'utf8')))p.push('52h-words.js still has "Build {n} on the chart then times it by {k}."');
+  return{problems:p.slice(0,10),note:JSON.stringify(n)};
+});
+run('R7-A-W2: a take-away answered one off gets "So close. Start at {a} and count back {b}." (back1); adding keeps on1\'s line (owner 2026-12-21)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o=[];const f=(sk,lv,lab)=>{for(let s=1;s<6000;s++){const q=genQ(sk,lv,s);if(q.label==lab)return q}return null};
+    for(const [sk,lv,lab,v] of [['sub',1,'9 − 1 = ?','7'],['sub',1,'9 − 8 = ?','2'],['add',1,'2 + 1 = ?','4']]){const q=f(sk,lv,lab);if(!q){o.push([lab,'none']);continue}const m=hmMatch(q,v);o.push([lab,v,m&&m.c,m&&hmFill(HINTW[m.c],m.s)])}
+    return JSON.stringify(o)})()`));
+  const want=[['9 − 1 = ?','7','back1','So close. Start at 9 and count back 1.'],['9 − 8 = ?','2','back1','So close. Start at 9 and count back 8.'],['2 + 1 = ?','4','on1','So close. Count again from 2, one step for each of 1.']];
+  for(let i=0;i<want.length;i++)if(JSON.stringify(o[i])!==JSON.stringify(want[i]))p.push(JSON.stringify(o[i])+', want '+JSON.stringify(want[i]));
+  return{problems:p,note:o.map(x=>x[0]+' answered '+x[1]+': '+x[3]).join('; ')};
+});
+run('R7-A-W3: "Can you fix it?" on a frame that starts from the pet\'s build says "Fix my frame so it shows the answer." in place of "Make the answer on the frame." (only there; owner 2026-12-21)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={n:0,other:0,bad:[]};S.grade=1;for(const id of LS_IDS){const L=LESSONS[id];for(let s=1;s<=3;s++){let q;try{q=L.q(0,mulberry32(s))}catch(e){break}
+      if(!q||q.kind!='make')continue;const f=LS.fixItem({q,pv:lsRight(q)});const had=/Make the answer on the frame\\./.test(q.html+q.say);
+      if(had){o.n++;if(/Make the answer on the frame/.test(f.q.html+f.q.say)||!/Fix my frame so it shows the answer\\./.test(f.q.say)||!/Fix my frame so it shows the answer\\./.test(f.q.html))o.bad.push(id+': '+f.q.say)}
+      else{o.other++;if(f.q.say!==q.say||f.q.html!==q.html)o.bad.push(id+': a fix item changed its words '+f.q.say)}
+      if(q.say&&/Make the answer on the frame/.test(q.say)&&q.say!==L.q(0,mulberry32(s)).say)o.bad.push(id+': the item itself changed')}}return JSON.stringify(o)})()`));
+  p.push(...o.bad.slice(0,8));if(!o.n)p.push('no frame item with "Make the answer on the frame." found');
+  return{problems:p,note:o.n+' frame fix items reworded, '+o.other+' other make items unchanged'};
 });
 
 Promise.all(PENDING).then(()=>{

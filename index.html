@@ -878,6 +878,8 @@ html.notext .pktxt{display:none}
 /* fractions and unknowns */
 .viz .vfr{font-size:14px}
 .viz .vfb{fill:none;stroke:var(--ink);stroke-width:2}
+/* round-6 fix 9: grid, line plot labels; 1em: their <g> (23-viz.js) */
+.viz .vgn{font-size:min(1em,max(13px,calc(15.5px/var(--vz)/var(--k,1))))}
 .viz text.vw{fill:var(--surface)}
 .viz .vfb.vw{stroke:var(--surface)}
 .viz .vq{fill:var(--surface-2);stroke:var(--brand);stroke-width:2;stroke-dasharray:4 4}
@@ -946,8 +948,7 @@ html.notext .pktxt{display:none}
 .viz .vbl{fill:var(--good-tint);stroke:var(--good-ink);stroke-width:2}
 .viz .vbi{fill:none;stroke:var(--good-ink);stroke-width:1.5}
 .viz .vcb{font-size:20px;fill:var(--good-ink)}
-/* depth (P4-18; the header of 23-viz.js describes it): counters in the shade tone with a deep rim, a base-tone spot toward the
-   light (.vbs) and a white gloss (.vsp); ledges (.vld), gloss bands (.vgs) and arcs (.vgc); decorations never take taps */
+/* depth (P4-18, 23-viz.js): spot .vbs, gloss .vsp, ledges .vld, bands .vgs, arcs .vgc; never tapped */
 .viz g.v1>circle{fill:var(--math-shade);stroke:var(--ill-blue-3)}
 .viz g.v2>circle{fill:var(--play-shade);stroke:var(--play-deep)}
 .viz .vbs{fill:none;stroke:var(--math)}
@@ -3597,8 +3598,8 @@ const PLAY = {
 };
 PLAY.detect();
 /* ---------- LEARN-FIX-1: the new and changed words a child sees or hears (index.html). Owner approved 2026-12-04 (LEARN-W1-ON).
-   Every use: `LEARN_W1 ? LW1.x : <old words>`, `if (LEARN_W1)` or `LEARN_W1 && ...` (tools/test.js LEARN-W1). Preview ?learnwords=1:
-   localhost, 127.0.0.1, *.vercel.app only (learnW1Preview). Loads before every generator and data file. */
+   Every use: `LEARN_W1 ? LW1.x : <old words>`, `if (LEARN_W1)` or `LEARN_W1 && ...` (tools/test.js LEARN-W1). Preview:
+   ?learnwords=1 (learnW1Preview). Loads before every generator and data file. */
 var LEARN_W1 = true; // owner approved 2026-12-04 (all learning review phase 1 words)
 const LW1 = {
   // praise for effort and strategy (40-view.js PET_YAY, 50-round.js)
@@ -3606,8 +3607,8 @@ const LW1 = {
   tricky: 'That one was tricky, and you stuck with it.', fixed: 'You fixed it! Mistakes help us learn.',
   // a story read to the end (52x-story7.js)
   story: 'You read the whole story! Here is a bookmark for your shelf.',
-  // the × and ÷ symbols, the first 20 times in grades 2 and 3 (50-round.js)
-  mul: (a, b) => `${a} × ${b} means ${a} groups of ${b}`, div: (a, b) => `${a} ÷ ${b} means ${a} shared into ${b} equal groups`,
+  // × ÷, the first 20 in grades 2-3 (50-round.js); r6 fix 7: 1 group
+  mul: (a, b) => `${a} × ${b} means ${a} group${a == 1 ? '' : 's'} of ${b}`, div: (a, b) => `${a} ÷ ${b} means ${a} shared into ${b} equal group${b == 1 ? '' : 's'}`,
   // the proof question on a passage (37-comp.js)
   proof: 'Tap the sentence that proves it.', proofHint: 'Find the part of the story that tells you.',
   // phonics: the answer is a letter (36-gen-phonics.js)
@@ -10372,7 +10373,7 @@ function mastShow(q){
 let BL=null;
 function stopBalloons(){if(BL){cancelAnimationFrame(BL.raf);clearInterval(BL.tick);BL=null}}
 const FAM={at:['cat','bat','hat','mat','rat','sat'],ig:['pig','big','dig','wig','fig'],un:['sun','bun','run','fun'],op:['hop','top','mop','pop'],en:['hen','ten','pen','men'],ug:['bug','hug','rug','mug']};
-function balloonRule(area){if(area=='boss'||area=='test')area='math';
+function balloonRule(area){if(area=='boss'||area=='test'||gradeOf()<0)area='math'; // r6 fix 11
   // play-test 1: by grade (K got even and odd to 30, a 2nd grade skill): Pre-K and K sums to 5, bigger than 5; 1st sums to 18, bigger than 10 to 50
   const g=gradeOf(),k=g<1;if(area=='math'){const r=pick(g<2?['sum','big']:['even','odd','sum','big']);
     if(r=='even'||r=='odd')return{txt:`Pop the ${r.toUpperCase()} numbers!`,say:`Pop the ${r} numbers!`,gen:()=>{const n=R(1,30);return[n,r=='even'?n%2==0:n%2==1]}};

@@ -338,7 +338,8 @@ function ls3Pv(id, t, g, kind, idea, home) {
         const k = [10, 100, 1000][lsRi(r, 0, 2)], mul = r() < .6, n = mul ? (r() < .5 ? lsRi(r, 2, 99) : lsRi(r, 12, 99) / 10) : lsRi(r, 2, 99) * (k == 10 ? 1 : k == 100 ? 1 : 10), c = k2Clean(mul ? n * k : n / k);
         if (c >= 10000 || c < .01 || Math.abs(c * 100 - Math.round(c * 100)) > 1e-9) continue;
         const sl = {n, k}, bug = {place: [k2Clean(mul ? n * k / 10 : n / k * 10), k2Clean(mul ? n * k * 10 : n / k / 10)].filter(x => x < 1e5 && x >= .01), given: [n]};
-        const e = `${n} ${mul ? '×' : '÷'} ${k}`, o = {sl, bug, pad: 'dec', max: 7, vsay: say, hint: {k: 'text', s: mul ? `Times ${k}: every digit moves ${String(k).length - 1} place${k > 10 ? 's' : ''} to the left.` : `Divided by ${k}: every digit moves ${String(k).length - 1} place${k > 10 ? 's' : ''} to the right.`}};
+        // round-6 W1 (owner 2026-12-21): a ÷ item's own Together line (q.tw): "Divide it by {k}." / "What do you get divided by {k}?"
+        const e = `${n} ${mul ? '×' : '÷'} ${k}`, o = {sl, bug, pad: 'dec', max: 7, vsay: say, tw: mul || st > 1 ? undefined : st ? [/^.* times/, 'What do you get divided by'] : ['Times it', 'Divide it'], hint: {k: 'text', s: mul ? `Times ${k}: every digit moves ${String(k).length - 1} place${k > 10 ? 's' : ''} to the left.` : `Divided by ${k}: every digit moves ${String(k).length - 1} place${k > 10 ? 's' : ''} to the right.`}};
         if (st == 0) return lsDq(D, 0, Object.assign(o, {kind: 'make', model: 'pvc', m: {pl, target: c}, goal: 'value', eq: 'value', ans: c, pad: null, html: `<div class="pkq">${lsPvChart(n, pl)}</div>` + lsEq(e) + lsCap('Make the answer on the chart.'),
           say: `${say(n)} ${mul ? 'times' : 'divided by'} ${k}. Make the answer on the chart.`}));
         if (st == 1) return lsDq(D, 1, Object.assign(o, {kind: 'num', ans: c, eq: 'value', html: `<div class="pkq">${lsPvChart(n, pl)}</div>` + lsEq(`${e} = ${SLOT}`), say: `${say(n)} ${mul ? 'times' : 'divided by'} ${k} equals what?`}));
@@ -451,7 +452,7 @@ function ls3FName(id, t, g, line, idea, home) {
   react: v => { const n = Math.round(k2Val(v) * 4); return {ctx: {top: n, bottom: 4}, lines: [`You put it ${qN(n, 'jump')} from 0.`]}; }}
     : {q: lsDq(D, 0, {kind: 'make', model: 'parts', m: {shape: 'bar', d: 6, whole: 1}, ans: '2/6', eq: 'value', goal: 'some', sl: {}, demo: '2/6',
       html: lsCap('Shade any parts you like.'), say: 'Tap the bar to shade any parts you like.'}), nudge: 'Shade a part or more, then check.',
-    react: v => { const n = Math.round(k2Val(v) * 6); return {ctx: {top: n, bottom: 6}, lines: [`You shaded ${n} of the 6 parts.`]}; }};
+    react: v => { const n = Math.round(k2Val(v) * 6); return {ctx: {top: n, bottom: 6}, lines: []}; }}; // round-6 fix 7: Name it says "You shaded {top} of {bottom} parts." next (was said twice)
   D.name = c => ({html: `<div class="pkq">${line ? VIZ.numLine({min: 0, max: 1, step: 1 / c.bottom, den: c.bottom, labels: [0, 1], marks: [c.top / c.bottom]}) : VIZ.fracBar(c.top, c.bottom)}</div>` + lsEq(ls3Fr(c.top, c.bottom)), sl: c});
   return D;
 }

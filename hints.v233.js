@@ -380,11 +380,13 @@ const HM = {
       if (P.t == 'add' || P.t == 'sub') return Math.max(P.a, P.b) <= 20 && P.a && P.b ? [P.a, P.b].map(x => [String(x), {}]) : [];
       return P.v.filter(x => x != null).map(x => [String(x), {}]);
     }},
-  on1: {d: 'one too many or one too few when counting on or back', t: ['add', 'sub'], s: ['a', 'b'],
+  on1: {d: 'one too many or one too few when counting on', t: ['add'], s: ['a', 'b'],
     f: P => {
       if (Math.max(P.a, P.b) > 20 || +P.ans > 20 || !P.a || !P.b) return [];
       return [+P.ans - 1, +P.ans + 1].filter(x => x >= 0).map(x => [String(x), {a: P.a, b: P.b}]);
     }},
+  // round-6 W2 (owner 2026-12-21): a take-away gets its own line, counting back (on1's line said "count again from {a}")
+  back1: {d: 'one too many or one too few when counting back', t: ['sub'], s: ['a', 'b'], f: P => HM.on1.f(P)},
   off1: {d: 'counts one too many or one too few (a thing counted twice, or one missed)', t: ['count'], s: [],
     f: P => [P.n - 1, P.n + 1].filter(x => x >= 0).map(x => [String(x), {}])},
   ten: {d: 'forgets the full ten frame (or counts it as one)', t: ['frames'], s: [],
@@ -884,6 +886,7 @@ const HINTW = {
   "aop": "To find the letter, undo the {sign}: do the opposite.",
   "apow": "The small raised number says how many times to use the base.",
   "area": "Perimeter goes all the way around. Add every side.",
+  "back1": "So close. Start at {a} and count back {b}.",
   "bigden": "A bigger bottom number means smaller pieces. Compare the pieces.",
   "blend": "Say each sound slowly. Did you hear every letter?",
   "cat": "{x} + {y} = {n}. Only one digit fits in the {place}.",

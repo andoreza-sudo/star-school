@@ -12,19 +12,15 @@
      show   Show: 2 items, one try, no help: the post-check of the measure; both right passes the stop
      win    when Show was not both right: one more build with the picture and help, so the lesson ends on a success
    The six beats of the plan are rem, exp, name, tog, chk, show (the dots in the top bar); pre and win frame them.
-   The state machine (LS.make, LS.cur, LS.answer, LS.next, LS.finish, LS.record) has no DOM: tools/test.js runs it in Node with
-   simulated children. The screen (LS.start, LS.show, LS.submit, LS.end) renders the items with KIND like placement does (PL) and
-   never touches the round (G, check, next, finish). Nothing in a lesson needs reading: every line is spoken by say() (tablet voice
-   or a recording) for Pre-K to 1st, captions are short, and the answer controls take taps at once; a tap stops the line (PLAY-1).
+   The state machine (LS.make, cur, answer, next, finish, record) has no DOM (tools/test.js runs it in Node). The screen (LS.start,
+   show, submit, end) renders the items with KIND, never touching the round (G). Every line is spoken (say(): tablet or recording).
    Saved: S.know, S.lm, S.lr, S.les (52b-know.js); the stop record the same way finish() writes it (LS.record).
    LS-STOP (owner, 2026-11-18): a lesson is a stop on the map (42b-lstop.js) and opens on a start card (LS.open) with two ways in:
      "Let's learn" (o.learn): no show-me items, straight into the teaching beats;
      "I already know this!" (o.know): the two show-me items (never two-choice); both right with no help goes to Show, and the first
      miss slides into the teaching beats at once (no "wrong" sound, no penalty: st.slide).
-   Guessing never pays (o.proof, every lesson the screen starts): Check me goes on until the child finds a mistake of the pet's
-   (st.caught), with at most two more turns in which the pet is always wrong; a pass pays only when it was proven (tested out, or
-   caught). The pay (lsPay, 58-playtime.js) is in LS.record; the top bar's ticket meter shows what the lesson pays now and fills as
-   the beats are done, and the end card lands the minutes in the bank. */
+   Guessing never pays (o.proof): Check me goes on until the child catches the pet (st.caught; at most two more turns, the pet
+   always wrong); a pass pays only when proven (tested out, or caught): lsPay (58-playtime.js) in LS.record. */
 const LSB = ['pre', 'rem', 'exp', 'name', 'tog', 'chk', 'show', 'win'];
 const LS_PIPS = [['rem', 'replay', 'Remember'], ['exp', 'blocks', 'Explore'], ['name', 'hint', 'Name it'], ['tog', 'users', 'Together'],
   ['chk', 'check-circle', 'Check me'], ['show', 'star', 'Show']];
@@ -104,7 +100,12 @@ const LS = {
       // TEACH-UX: the line first says that building comes after this one item (T.remGo)
       it = st.rem.slice(0, 1).map(x => ({m: 'ask', help: 1, rem: x, q: LESSONS[x].q(LESSONS[x].test, r), lines: [T.remGo, T.rem]}));
       // TEACH-2b: nothing due, and the script has a warm-up on the idea it builds on: that, with the script's Remember line
-      if (!it.length && L.warm) { const q = L.warm(r); it = [{m: 'ask', help: 1, warm: 1, q, lines: [T.remGo].concat(L.w ? lsW(L.w.beats.remember, 0, q.sl) : [T.rem])}]; }
+      if (!it.length && L.warm) {
+        // round-6 fix 7: q.say drops what the Remember line says ("Count by 5s." twice)
+        const q = L.warm(r), w = L.w ? lsW(L.w.beats.remember, 0, q.sl) : [T.rem], k = x => lsSk1(x.replace(/\b(the|number|on)\b/gi, '')), h = k(w.join(' '));
+        q.say = enSplit(q.say || '').filter(x => !h.includes(k(x).replace(/^(countby\d+)s$/, '$1'))).join(' ');
+        it = [{m: 'ask', help: 1, warm: 1, q, noSay: q.say ? 0 : 1, lines: [T.remGo].concat(w)}];
+      }
       // TEACH-UX: Pre-K to 2nd grade (the little pet) see the item's model from the start, not only after a miss (LS.model, LS.prompt)
       // fixRev (v184): only the Pre-K to 2nd grade lessons' pictures (a grade 3-5 hint can draw the worked result: the product's blocks)
       if (T === LS_TONE.little) for (const x of it) if ((x.rem ? LESSONS[x.rem] : L).band != '35' && LS.model(x.q)) x.mdl = 1;
@@ -240,7 +241,10 @@ const LS = {
   // the pet's answer as a start state the child fixes (make: the pet's build; line: the pet's pin; num and choice start empty)
   fixItem(it) {
     const q = Object.assign({}, it.q), v = +it.pv;
-    if (q.kind == 'make') q.s0 = lsOf(q, it.pv);
+    if (q.kind == 'make') { // round-6 W3: the pet's build, to fix
+      q.s0 = lsOf(q, it.pv);
+      for (const k of ['html', 'say']) if (q[k]) q[k] = q[k].replace('Make the answer on the frame.', 'Fix my frame so it shows the answer.');
+    }
     if (q.kind == 'line') q.start = String(v);
     return {m: 'ask', help: 1, fix: 1, q, lines: [lsTone().fixIt]};
   },
@@ -280,7 +284,7 @@ const LS = {
       it.tries = 1;
       // PLAY-1: a miss in Show (Pre-K: Your turn) is asked again (it.rt, R4-A). R6-A6 (owner decision 2026-12-19, decision A option 1):
       // every Show item's first miss (st.sr: their post index); the retry's answer (st.rt[i]) stands for it (LS.passed). st.post: the measure
-      if (it.rt) { st.rt[it.rx] = ok; return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [T.tryMore]).concat(lk)}; }
+      if (it.rt) { st.rt[it.rx] = ok; return {ok, act: ok ? 'next' : 'reveal', lines: (ok ? yay() : [LS_TONE.little.tryMore]).concat(lk)}; } // r6 fix 5
       (B == 'pre' ? st.pre : st.post).push(ok);
       if (B == 'show' && !ok) { const x = st.post.length - 1; st.sr.push(x); st.items.splice(st.i + 1, 0, Object.assign(LS.rtItem(st, it), {rx: x})); }
       // LS-STOP: "I already know this!" and a miss: no more show-me items, straight into the lesson (no reveal, no penalty)
@@ -349,16 +353,12 @@ const LS = {
     if (pass && st.repair) k.w = [];
     lsMeasure(st.id, st.day, st.pre, st.post, st.to, S0);
     delete S0.les;
-    return {pass, sc: st.post.filter(Boolean).length};
+    return {pass, sc: st.post.filter(Boolean).length, pc: st.post.filter((v, i) => v || st.rt[i] === true).length}; // r6 fix 4: pc, the pay
   },
-  /* the end of a lesson, written the way finish() (50-round.js) writes a round, so the map, unlocks, missions, the streak and game time
-     keep working: the stop's stars (S.maps, setSt: LS.STOP_STARS for a passed lesson, 0 since fix179 so practice is still required;
-     never lower than before), a world finished (S.wdone, +20 coins),
-     the skill's tries and right answers (P(sk).t, .c: the Show items), stars and coins (one each for a right Show item), a sticker,
-     the day's rounds (day().r, for the "round" mission), the activity log (actRound), the streak (streakTick), missions (MIS.done)
-     and game time. Not written: P(sk).r (rounds played), S.best (a streak in a row), mastery (S.mast).
-     LS-STOP: game time is the lesson's own pay (lsPay, 58-playtime.js), not a round's: a proven pass pays the first, second or later
-     pass amount, a good try that did not pass a little, guessing nothing; plus the daily mission's minute. */
+  /* the end of a lesson, written as finish() (50-round.js) writes a round: the stop's stars (S.maps, setSt: LS.STOP_STARS for a
+     pass, 0 since fix179; never lower), a world finished (S.wdone, +20 coins), P(sk).t/.c (the Show items' first tries), stars and
+     coins (one each for a Show item right on its first try or retry), a sticker, day().r, actRound, streakTick, MIS.done, game time
+     (LS-STOP: lsPay, 58-playtime.js, plus the daily mission's minute). Not written: P(sk).r, S.best, S.mast. */
   record(st) {
     S.tq = st.L.home.replace('{name}', S.name || 'your child'); // tonight's question for the grown-ups' report card (82-report.js)
     const f = LS.finish(st), p = st.L.p || 'math', ni = NODES[p].findIndex(n => nid(n) === st.id), nd = NODES[p][ni], d = day(), sc = f.sc, n = st.post.length;
@@ -377,10 +377,10 @@ const LS = {
     if (mi.bonus) prizes.push(award());
     // PREK-LESSON: Pre-K has no Check me: its pass is its proof
     const effort = (st.pk < 0 || !st.to && st.caught) && (st.rush | 0) < 2 && st.post.length == 2, pay = lsPay(st.id, f.pass, st.pk < 0 ? f.pass : st.to || st.caught, effort);
-    const coins = sc + (mi.bonus ? 5 : 0) + (wDone ? 20 : 0), PT = {sec: pay.sec, lines: pay.lines.slice(), pay}, bank0 = pt().bank;
+    const coins = f.pc + (mi.bonus ? 5 : 0) + (wDone ? 20 : 0), PT = {sec: pay.sec, lines: pay.lines.slice(), pay}, bank0 = pt().bank;
     if (mi.bonus) { PT.sec += 60; PT.lines.push([60, 'Daily mission done']); }
     PT.seen = PT.sec && ptEarn(PT.sec); // PT2 (B12): what today's game time grows by; under PT.sec once the daily limit is reached (the rest stays in the bank)
-    S.stars += sc + (mi.bonus ? 5 : 0);
+    S.stars += f.pc + (mi.bonus ? 5 : 0);
     S.coins += coins;
     save();
     return Object.assign(f, {stars, prev, newPass, wDone, prizes, mi, stk, coins, PT, bank0, bank1: pt().bank, ni, next: ni + 1 < NODES[p].length && unlocked(p, ni + 1) ? ni + 1 : -1});
@@ -690,7 +690,7 @@ const LS = {
     <div class="scroll ls-end" id="lsend"><div class="ls-art ls-big" id="lsart" aria-hidden="true"></div><div class="ls-endc">
      <div class="ls-h"><h1>${esc(line)}</h1>${UI.ibtn('speak', 'Hear it again', {size: 'sm', id: 'lshear2', cls: 'ls-hear'})}</div><p class="ls-idea">${ico('hint', 26)}<span>${esc(L.idea)}</span></p>
      ${rec.pass || PT.seen ? `<div class="ls-win">${rec.pass ? LS.jobPic(st.id, 'ls-jp') + UI.stars(rec.stars, 3, 34) : ''}${PT.seen && !full ? `<div class="ls-tk" id="lstk" aria-hidden="true">${ico('ticket', 28)}<span>+${fmtT(PT.seen)}</span></div>` : ''}</div>` : ''}
-     <ul class="rw-pl ls-earn"><li>${ico('star', 18)}<span>+${rec.sc} stars</span></li><li>${ico('coin', 18)}<span>+${rec.coins} coin${rec.coins === 1 ? '' : 's'}</span></li>
+     <ul class="rw-pl ls-earn"><li>${ico('star', 18)}<span>+${rec.pc} star${rec.pc === 1 ? '' : 's'}</span></li><li>${ico('coin', 18)}<span>+${rec.coins} coin${rec.coins === 1 ? '' : 's'}</span></li>
       ${gt}${rec.newPass && rec.next >= 0 ? `<li>${ico('map', 18)}<span>Next stop unlocked: ${esc(NODES[p][rec.next].t)}!</span></li>` : ''}</ul>
      <div class="ls-acts">${rec.pass || lsTried(st.id) && unlocked(p, rec.ni) && !lsGate(p, rec.ni) ? UI.btn('Practice', {kind: getSt(p, rec.ni) ? 'soft' : 'primary', size: 'lg', icon: 'play', id: 'lsprac'}) : UI.btn('Learn again', {kind: 'primary', size: 'lg', icon: 'replay', id: 'lsagain'})}${UI.btn('Map', {kind: rec.pass && getSt(p, rec.ni) ? 'primary' : 'soft', size: 'lg', icon: 'map', id: 'lsmap'})}${UI.btn('Notebook', {kind: 'soft', size: 'lg', icon: 'doc', id: 'lsnb'})}</div>
     </div></div>`);

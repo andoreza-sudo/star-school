@@ -19831,6 +19831,60 @@ async function main() {
       else step('R6-A: hint cards fit on phones and a tablet; the Pre-K nudge waits for enough pieces, the grey check answers; a Pre-K list names what shows; each Show miss asked again; ' + notes.join('; '));
     }
     // end R6-A
+    if (seg('R7-A')) {
+      // R7-A (owner decision 2026-12-21, round-6 play-test): fix 9 (coordinate grid and line plot labels at least 14 px on a Pixel 5
+      // and a 1024 x 600 tablet, none overlapping), fix 4 (the lesson end card pays a Show item right on its retry, "+1 star")
+      const bad = [], at = 'R7-A ', notes = [];
+      for (const [w, h] of [[393, 851], [1024, 600]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
+        const pg = ph.page, sz = w + 'x' + h;
+        try {
+          const r = await pg.evaluate(async () => {
+            const out = [];
+            for (const [sk, lv, nm] of [['coord', 8, 'grid 0-10'], ['coord', 1, 'grid taps'], ['coord', 2, 'grid 4 quadrants'], ['data', 4, 'fraction line plot'], ['data', 5, 'line plot']]) {
+              let n = 0, min = 99, ov = [];
+              for (let s = 1; s < 400 && n < 6; s++) {
+                const q = genQ(sk, lv, s);
+                if (!q || !/viz-(grid|lp)/.test(q.html) || nm == 'grid taps' && !/class="vh"/.test(q.html) || nm == 'grid 0-10' && /class="vh"|−/.test(q.html) || nm == 'grid 4 quadrants' && !/−/.test(q.html)
+                  || nm == 'fraction line plot' && !/vfr/.test(q.html) || nm == 'line plot' && /vfr/.test(q.html)) continue;
+                n++; start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 120));
+                const svg = document.querySelector('svg.viz-grid, svg.viz-lp');
+                const k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+                // the ink of each label: its glyph box less the space above the digits and below the line
+                const ts = [...svg.querySelectorAll('text.vgn')].map(t => { const b = t.getBBox(), fs = parseFloat(getComputedStyle(t).fontSize), y1 = b.y + b.height - .22 * fs;
+                  min = Math.min(min, fs * k); return [b.x, y1 - .72 * fs, b.x + b.width, y1, t.textContent]; });
+                for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) { const A = ts[i], B = ts[j];
+                  if (Math.min(A[2], B[2]) - Math.max(A[0], B[0]) > .5 && Math.min(A[3], B[3]) - Math.max(A[1], B[1]) > .5) ov.push(q.label + ': ' + A[4] + ' on ' + B[4]); }
+              }
+              out.push({ nm, n, min: Math.round(min * 10) / 10, ov });
+            }
+            return out;
+          });
+          for (const x of r) {
+            if (!x.n) bad.push(at + sz + ' no ' + x.nm + ' question found');
+            else if (x.min < 14) bad.push(at + sz + ' ' + x.nm + ': labels ' + x.min + ' px');
+            if (x.ov.length) bad.push(at + sz + ' ' + x.nm + ': labels overlap ' + x.ov.slice(0, 3).join('; '));
+          }
+          notes.push(sz + ' ' + r.map(x => x.nm + ' ' + x.min + ' px').join(', '));
+          if (w == 393) {
+            // the lesson end card: both Show items right on their retry pays +2 stars and +2 coins; one right pays "+1 star"
+            const card = (post, rt) => pg.evaluate(async ([post, rt]) => { G = null; setGrade(1); await partsLoad(['teach', 'teach12']); delete S.les;
+              const st = LS.make('tenf2', { seed: 4, day: lsDay(), learn: 1, proof: true }); st.caught = true; st.post = post; st.sr = post.map((v, i) => (v ? -1 : i)).filter(i => i >= 0);
+              st.rt = rt; st.done = true; LS.st = st; LS.end(); await new Promise(r => setTimeout(r, 400)); return (document.querySelector('#lsend .ls-earn') || {}).textContent || ''; }, [post, rt]);
+            const a = await card([false, false], [true, true]), b = await card([true, false], [undefined, false]);
+            if (!/\+2 stars/.test(a) || !/\+2 coins/.test(a)) bad.push(at + 'both Show items right on the retry: ' + a.slice(0, 80));
+            if (!/\+1 star(?!s)/.test(b) || !/\+1 coin(?!s)/.test(b)) bad.push(at + 'one Show item right: ' + b.slice(0, 80));
+            notes.push('end card "' + a.replace(/\s+/g, ' ').slice(0, 30) + '", "' + b.replace(/\s+/g, ' ').slice(0, 30) + '"');
+          }
+        } catch (e) { bad.push(at + sz + ' ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        for (const e of ph.errors) bad.push(at + sz + ' ' + e);
+        for (const u of ph.network) bad.push(at + 'network request: ' + u);
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R7-A round-6 fixes (grid and line plot labels, lesson pay):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R7-A: grid and line plot labels 14 px or more, none overlapping, on a Pixel 5 and a tablet; the lesson end card pays retries; ' + notes.join('; '));
+    }
+    // end R7-A
 
     if (seg('PT1')) {
       // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in

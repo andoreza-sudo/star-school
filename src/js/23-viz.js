@@ -17,11 +17,10 @@
                  colour-blind children)
      faded       .vx: opacity .3 (taken away, crossed off, not chosen)
      unknown     .vq box: --surface-2 with a dashed --brand edge and a "?" (.vqt)
-     text        Andika 700, 16 units (fractions 14), --ink; white (.vw) on shaded parts
+     text        Andika 700, 16 units (fractions 14), --ink; white (.vw) on shaded parts; grid and line plot labels .vgn
      joins/caps  always round (set on .viz), except base-ten cells, which are square
-   Tap targets (for the `tap` kind): an element with class "vt" and data-v="<value>" (number-line spot, fraction part).
-   Targets are at least 48 units wide and tall. A line or bar wider than the phone (about 340 units) is scaled down by
-   max-width, so keep tap visuals to at most 6 evenly spaced number-line targets or fraction parts on phones. The kind adds these classes to show state:
+   Tap targets (the `tap` kind): class "vt" and data-v="<value>", at least 48 units square; a picture over about 340 units is
+   scaled down by max-width, so at most 6 targets on phones. The kind adds these classes to show state:
      .sel  selected (--brand)     .right  correct (--good)     .wrong  try again (--try)     .vx  faded
    Labels in aria-label never say the answer ("ten frame", not "ten frame with 7").
 
@@ -36,9 +35,8 @@
                                   o.marks: values shown as a dot; o.hide: values whose label is a "?" box;
                                   o.tapValues: values that become tap targets; o.den: fraction labels in
                                   denominator den (0, 1/4, 2/4 ... whole numbers stay whole); o.w: line length (290);
-                                  o.pin (KINDS2 line): a pin at that value (<g class="vpin">: a 52 x 52 hit area (48 px on a phone), a stem, a head
-                                  with a tick .vpok and a cross .vpno) over a 56-unit band (.vband); the svg gets class vi and
-                                  data-min, data-max, data-x0, data-x1 (the ends in svg units), so the line kind can move the pin
+                                  o.pin (KINDS2 line): a pin (<g class="vpin">, 52 x 52 hit area, tick .vpok, cross .vpno) over a
+                                  .vband; the svg gets class vi and data-min, -max, -x0, -x1 so the line kind can move the pin
      fracBar(n, d, o)             a bar in d equal parts, the first n shaded; n > d draws more bars.
                                   o.unit: write 1/d in each part; o.tap: every part is a target (data-v = 0..);
                                   o.on (KINDS2 make, also fracCircle and areaGrid): shaded parts by index (o.on[i] truthy) instead of the first n;
@@ -84,15 +82,9 @@
                                   o.grid draws the unit cubes, o.lab prints l, w, h on the edges (for volume)
    New visuals: add a function inside this block and to the returned object; use svg(), f() and counters().
 
-   Depth (P4-18). The visuals share the light of the object art (DESIGN_SYSTEM 6.5): light from the top left, a shade tone on
-   the lower right, a white highlight on the upper left, a soft ledge under boards. Still no gradients, filters or ids.
-     counters      the circle is the shade tone with a deep rim; vol() adds a base-tone spot moved toward the light (.vbs,
-                   so a shade crescent shows on the lower right) and a short white gloss (.vsp). Spots are zero-length
-                   round-capped strokes, so every counter is still exactly one <circle>
-     boards        ten frames, dice faces, fraction bars and circles, the clock sit on a .vld ledge (--ledge-soft, 3 units down)
-     gloss         .vgs white band (fraction bars, graph bars), .vgc white arc (fraction circles, clock rim, coins);
-                   decorations never take taps (pointer-events: none), so tap targets and data-v stay as they were
-     blocks        base-ten blocks get a deep-tone ledge (.vbd) under the shade block; coins a shade crescent (.vcs) */
+   Depth (P4-18; DESIGN_SYSTEM 6.5): light from the top left; no gradients, filters or ids. Counters: one <circle> in the shade
+   tone, vol() adds a base-tone spot (.vbs) and a gloss (.vsp); boards sit on a .vld ledge; .vgs bands and .vgc arcs; base-ten
+   blocks a .vbd ledge, coins a .vcs crescent. Decorations never take taps (pointer-events: none). */
 const VIZ = (() => {
   // one decimal keeps the markup small
   const f = x => Math.round(x * 10) / 10;
@@ -149,11 +141,11 @@ const VIZ = (() => {
   }
 
   // Stacked fraction a/b centred on x; y is the fraction bar. cls ' vw' makes it white (on a shaded part).
-  function fracText(x, y, a, b, cls = '') {
-    const half = Math.max(String(a).length, String(b).length) * 4.5 + 3;
+  function fracText(x, y, a, b, cls = '', g) {
+    const half = Math.max(String(a).length, String(b).length) * (g ? g * .32 : 4.5) + 3;
     return `<text class="vfr${cls}" x="${f(x)}" y="${f(y - 4)}">${a}</text>` +
       `<path class="vfb${cls}" d="M${f(x - half)} ${f(y)}h${f(2 * half)}"/>` +
-      `<text class="vfr${cls}" x="${f(x)}" y="${f(y + 15)}">${b}</text>`;
+      `<text class="vfr${cls}" x="${f(x)}" y="${f(g ? y + 4 : y + 15)}"${g ? ' dy=".75em"' : ''}>${b}</text>`;
   }
 
   // ---- ten frame: 40-unit cells, 5 per row ----
@@ -606,16 +598,17 @@ const VIZ = (() => {
     const stack = {};
     data.forEach(v => { const k = clean(Math.round((v - min) / step) * step + min); stack[k] = (stack[k] || 0) + 1; });
     const m = Math.min(8, Math.max(1, ...Object.values(stack))), Y = 14 + m * 19 + 10;
-    const sp = w / nT, k = [1, 2, 5, 10].find(q => q * sp >= (den ? 26 : 22)) || 10;
+    // round-6 fix 9: labels .vgn (15.5 px on screen, up to their <g>'s G units), spaced for G
+    const G = den ? 24 : 22, dg = String(Math.round(max * (den || 1))).length, sp = w / nT, k = [1, 2, 5, 10].find(q => q * sp >= (den ? dg * .6 * G + 9 : dg * .6 * G + 6)) || 10;
     let ticks = '', text = '';
     for (let j = 0; j <= nT; j++) {
       const v = clean(min + j * step), x = X(v), lab = j % k == 0;
       ticks += `M${f(x)} ${Y - (lab ? 8 : 5)}v${lab ? 16 : 10}`;
       if (!lab) continue;
       const q = Math.round(v * den);
-      text += den && q % den ? fracText(x, Y + 31, q, den) : `<text x="${f(x)}" y="${Y + (den ? 36 : 32)}">${num(den ? q / den : v)}</text>`;
+      text += den && q % den ? fracText(x, Y + 15 + .77 * G, q, den, ' vgn', G) : `<text class="vgn" x="${f(x)}" y="${f(Y + (den ? 15 + .77 * G : 13))}" dy="${den ? .36 : .8}em">${num(den ? q / den : v)}</text>`;
     }
-    let body = `<path class="va" d="M${P - 14} ${Y}H${f(P + w + 14)}"/><path class="vk" d="${ticks}"/>${text}`;
+    let body = `<path class="va" d="M${P - 14} ${Y}H${f(P + w + 14)}"/><path class="vk" d="${ticks}"/><g font-size="${G}">${text}</g>`;
     const pts = [];
     for (const kk of Object.keys(stack)) for (let j = 0; j < Math.min(stack[kk], 8); j++) pts.push([X(+kk), Y - 16 - j * 19]);
     body += counters(pts, 8);
@@ -624,7 +617,7 @@ const VIZ = (() => {
       body += `<g ${tapAttr(v)}><rect class="vh" x="${f(X(v) - l)}" y="0" width="${f(l + r)}" height="${Y + 48}"/>` +
         `<circle class="vm" cx="${f(X(v))}" cy="${Y}" r="10"/></g>`;
     });
-    return svg('lp', w + 2 * P, Y + (den ? 52 : 40), body, 'line plot', tap.length > 0);
+    return svg('lp', w + 2 * P, Y + (den ? 27 + 1.52 * G : 19 + .8 * G), body, 'line plot', tap.length > 0);
   }
 
   // ---- shapes ----
@@ -747,25 +740,26 @@ const VIZ = (() => {
     const span = four ? 2 * mx : mx, lo = four ? -mx : 0;
     const p = tapPts.length ? 48 : clamp(Math.floor(270 / span), 16, 40);
     // with tap targets the picture keeps 24 units free above and to the right, so the targets at the edge are whole 48 x 48 squares
-    const tp = tapPts.length > 0, top = tp ? 24 : 14;
-    const ox = 28 + (four ? mx * p : 0), oy = top + mx * p, W = 28 + span * p + (tp ? 24 : 18), H = top + (four ? 2 : 1) * mx * p + 26;
+    // round-6 fix 9: labels .vgn as linePlot; G the cells' room, L the left's
+    const tp = tapPts.length > 0, top = tp ? 24 : 14, G = Math.min(24, Math.round(p * (four ? .72 : .78))), L = four ? 28 : Math.max(28, Math.round(1.2 * G + 9));
+    const ox = L + (four ? mx * p : 0), oy = top + mx * p, W = L + span * p + (tp ? 24 : 18), H = top + (four ? 2 : 1) * mx * p + Math.max(26, Math.round(12 + .8 * G));
     const X = x => ox + x * p, Y = y => oy - y * p;
     let g = '', lab = '';
     for (let k = lo; k <= mx; k++) {
       g += `M${X(k)} ${Y(mx)}V${Y(lo)}M${X(lo)} ${Y(k)}H${X(mx)}`;
-      if (k) lab += `<text class="vcn" x="${X(k)}" y="${oy + 18}">${num(k)}</text><text class="vcn vta" x="${ox - 7}" y="${Y(k) + 5}">${num(k)}</text>`;
+      if (k) lab += `<text class="vgn" x="${X(k)}" y="${oy + 3}" dy=".74em">${num(k)}</text><text class="vgn vta" x="${ox - 7}" y="${Y(k)}" dy=".36em">${num(k)}</text>`;
     }
-    lab += `<text class="vcn vta" x="${ox - 7}" y="${oy + 18}">0</text>`;
+    if (!four) lab += `<text class="vgn vta" x="${ox - 7}" y="${oy + 3}" dy=".74em">0</text>`; // four quadrants: the axes cross at 0 (a 0 there sat on −1)
     let body = `<path class="vgl" d="${g}"/><path class="va" d="M${X(lo) - 6} ${oy}H${X(mx) + 10}M${ox} ${Y(lo) + 6}V${Y(mx) - 10}"/>` +
-      `<path class="vr" d="M${X(mx) + 16} ${oy}l-7-5v10zM${ox} ${Y(mx) - 16}l-5 7h10z"/>${lab}`;
+      `<path class="vr" d="M${X(mx) + 16} ${oy}l-7-5v10zM${ox} ${Y(mx) - 16}l-5 7h10z"/><g font-size="${G}">${lab}</g>`;
     const pts = o.points || [];
     if (o.join && pts.length > 1) body += `<path class="vjn" d="M${pts.map(q => X(q[0]) + ' ' + Y(q[1])).join('L')}${o.close ? 'z' : ''}"/>`;
     if (pts.length) body += `<g class="v1">${pts.map(q => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="7"/>`).join('')}${vol(pts.map(q => [X(q[0]), Y(q[1])]), 7)}</g>` +
       // a name sits up and to the right of its point; on the right or top edge of the grid it goes left or below so it stays inside
-      pts.filter(q => q[2]).map(q => {
-        const right = q[0] < mx, top = q[1] < mx;
-        return `<text class="${right ? 'vts' : 'vta'}" x="${X(q[0]) + (right ? 10 : -10)}" y="${Y(q[1]) + (top ? -9 : 18)}">${ex(q[2])}</text>`;
-      }).join('');
+      `<g font-size="${G}">` + pts.filter(q => q[2]).map(q => {
+        const right = q[0] < mx && q[0] != -1, top = q[1] < mx && q[1] != -1; // not on the axes' numbers
+        return `<text class="vgn ${right ? 'vts' : 'vta'}" x="${X(q[0]) + (right ? 10 : -10)}" y="${Y(q[1]) + (top ? -9 : 9)}"${top ? '' : ' dy=".75em"'}>${ex(q[2])}</text>`;
+      }).join('') + '</g>';
     tapPts.forEach(q => {
       body += `<g ${tapAttr(q[0] + ',' + q[1])}><rect class="vh" x="${X(q[0]) - 24}" y="${Y(q[1]) - 24}" width="48" height="48"/>` +
         `<circle class="vm" cx="${X(q[0])}" cy="${Y(q[1])}" r="9"/></g>`;
