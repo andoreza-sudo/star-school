@@ -1,9 +1,9 @@
 /* ---------- mid-grade math generators (P2-05: Multiply Mountain, CURRICULUM M-3a) ----------
-   arr 2        arrays: pick the multiplication sentence, or the swapped fact (4 x 6 = 6 x ?)
-   mfact 1-4    multiplication facts, by key factor, then all of them (level 4 adds missing factors)
-   dfact 1-4    division facts (dividend = divisor x answer), level 4 adds missing numbers
-   mbig 1       one digit times a multiple of 10 or 100
-   story 5      one-step multiply or divide word problems within 100 (levels 1-3 stay in genStory, 30-gen-math.js)
+   arr 2  arrays: pick the multiplication sentence, or the swapped fact (4 x 6 = 6 x ?)
+   mfact 1-4  multiplication facts, by key factor, then all of them (level 4 adds missing factors)
+   dfact 1-4  division facts (dividend = divisor x answer), level 4 adds missing numbers
+   mbig 1  one digit times a multiple of 10 or 100
+   story 5  one-step multiply or divide word problems within 100 (levels 1-3 stay in genStory, 30-gen-math.js)
    Levels arr 1 and story 4 belong to P2-04 (Treasure Bay). Until that ships, arr 1 asks like arr 2 and story 4 like story 5. */
 
 const MF_KEYS = [[0, 1, 2, 5, 10], [3, 4], [6, 7, 8, 9]]; // key factors taught at mfact levels 1, 2, 3
@@ -87,7 +87,7 @@ function genArr(lv) {
 
 // One-step times or divide stories within 100: equal groups, arrays, sharing (4 templates each).
 function genStoryMul(lv) {
-  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me));
+  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me && !isMe(n)));
   const th = persTh(pick(THINGS))[0], who = pick([me, n2]); // PERS-01: a themed thing (30p-pers.js)
   let t, ans, hint, label;
   if (coin()) { // times: a groups of b
@@ -293,10 +293,10 @@ function genFracCore(lv) {
 
 // ---- P2-07 Fraction Forest (3rd) ----
 /* CURRICULUM M-3b: the other stops of Fraction Forest (m_frac), all written with the prefix ff.
-   round 1-2   round to the nearest 10 / 100          sub 6-7    3-digit subtraction with regrouping, across zeros
-   time 5-6    clock to the minute, elapsed time      geo 1-2    perimeter, area of rectangles
-   shape 5     classify polygons                      data 3     scaled bar graphs and picture graphs
-   meas 4      ruler to 1/4 inch, mass and volume     story 6    two-step stories with all four operations
+   round 1-2  round to the nearest 10 / 100  sub 6-7  3-digit subtraction with regrouping, across zeros
+   time 5-6  clock to the minute, elapsed time  geo 1-2  perimeter, area of rectangles
+   shape 5  classify polygons  data 3  scaled bar graphs and picture graphs
+   meas 4  ruler to 1/4 inch, mass and volume  story 6  two-step stories with all four operations
    Levels that belong to P2-04 (Treasure Bay: sub 5, time 4, data 2, meas 3) have no stop yet; until it ships they ask like the next
    level up, and tools/test.js lists them as RESERVED. Seeded randomness only (R, pick, shuffle, coin, rnd). */
 
@@ -615,7 +615,7 @@ function ffMeas4() {
 
 // story 6: two steps with all four operations within 1,000
 function ffStory6() {
-  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me));
+  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me && !isMe(n)));
   const T = persTh(pick(THINGS)), th = T[0], who = pick([me, n2]), other = who == me ? n2 : me;
   const f = R(1, 5);
   let t, ans, s, label;

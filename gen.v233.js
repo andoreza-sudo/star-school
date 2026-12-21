@@ -1001,13 +1001,15 @@ function genCnt(lv){let step,start;
 const THINGS=[['apples','🍎','apple'],['cookies','🍪','cookie'],['ducks','🦆','duck'],['balls','⚽','ball'],['stickers','⭐','sticker','star'],
   ['toy cars','🚗','toy car','car'],['fish','🐟','fish'],['crayons','🖍️','crayon'],['pencils','✏️','pencil']];
 const NAMES=['Sam','Mia','Leo','Ava','Ben','Zoe'];
+// R7-B fix 3: never the child's name (any case); notMe: the list's first other name
+const isMe=n=>String(n).toLowerCase()==String(S.name||'').trim().toLowerCase(),notMe=(n,a)=>isMe(n)?a.find(x=>!isMe(x)):n;
 /* ---------- story 1-3 (Number Meadow K, Candy Canyon 1, Ocean Reef 1) ----------
    R-01m: the problem types of CCSS Table 1 (K.OA.2, 1.OA.1, 2.OA.1), by level. Kinds and their share of a level:
-     join   add to / put together, result unknown        a + b = ?        sep    take from, result unknown          a − b = ?
-     chg    add to, change unknown                       a + ? = c        chgS   take from, change unknown          c − ? = a
-     part   put together, one part unknown               a + ? = c        cmpD   compare: how many more / fewer?    x − y = ?
-     start  add to, start unknown                        ? + b = c        startS take from, start unknown           ? − b = a
-     cmpB   compare: the bigger one ("b more than")      y + d = ?        cmpS   compare: the smaller one ("d fewer") x − d = ?
+     join  add to / put together, result unknown  a + b = ?  sep  take from, result unknown  a − b = ?
+     chg  add to, change unknown  a + ? = c  chgS  take from, change unknown  c − ? = a
+     part  put together, one part unknown  a + ? = c  cmpD  compare: how many more / fewer?  x − y = ?
+     start  add to, start unknown  ? + b = c  startS take from, start unknown  ? − b = a
+     cmpB  compare: the bigger one ("b more than")  y + d = ?  cmpS  compare: the smaller one ("d fewer") x − d = ?
    Level 1 (K, within 10) has a picture of the story in the prompt, for children who cannot read it yet.
    The hint draws the objects for that kind (story* helpers) and is read aloud. The label is "story <kind> <equation>". */
 const STORY_KINDS={1:[['join',.6],['sep',.4]],
@@ -1018,7 +1020,7 @@ const storyObj=(th,n,cls='')=>Array.from({length:n},()=>`<span class="st-o${cls}
 const storyRow=(n,body)=>`<div class="st-row" style="--n:${Math.max(n,5)}">${body}</div>`;
 function storyHint(st,th,pic,txt){return{k:'html',st,html:`<div class="st-h">${pic}</div><div>${esc(txt)}</div>`,w:txt}}
 function genStory(lv){
-  const me=S.name||'Sam',n2=pick([S.buddy,S.buddy,petN(),...NAMES].filter(n=>n&&n!==me));
+  const me=S.name||'Sam',n2=pick([S.buddy,S.buddy,petN(),...NAMES].filter(n=>n&&n!==me&&!isMe(n)));
   const th=persTh(pick(THINGS)),pl=th[0],N=k=>qN(k,th[2],pl); // PERS-01: a themed thing and its sentences, or the default (30p-pers.js)
   const who=pick([me,n2]),other=who==me?n2:me;
   let r=rnd(),kind;
@@ -1362,11 +1364,8 @@ function genPkPat() {
 }
 
 // ---- P2-02 Shape Garden (K) ----
-/* Kindergarten math, world Shape Garden (CURRICULUM M-K). New levels of existing skills: pk_count 3, pk_num 3, pk_more 2, shape 2-3,
-   add 4, pat 2, cnt 4, sort 3; new skills tenf 1-3, pos 1, meas 1. The SK table (38-skills.js) points at the *K wrappers below,
-   which call the older generators for the levels that already existed. Same audio-first presentation as Tiny Town (pkQ, pkTxt,
-   q.pk): pictures and numerals carry the question, words sit in .pktxt. Pictures of things go through picFor; shapes are VIZ.shape.
-   Styles: src/css/31-sg.css. Randomness: rnd() helpers only. */
+/* Kindergarten math, world Shape Garden (CURRICULUM M-K): new levels and skills; SK (38-skills.js) points at the *K wrappers below,
+   which call the older generators for older levels. Audio-first as Tiny Town (pkQ, pkTxt, q.pk). Styles: src/css/31-sg.css. */
 const SGN = n => (n <= 10 ? PK.NUM[n] : ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen',
   'nineteen', 'twenty'][n - 11]);
 const sgEq = h => `<div class="eq">${h}</div>`;
@@ -1981,6 +1980,8 @@ function genBayCoins4() {
     hint: BAY.txt('Count the bills first, biggest to smallest. Then count on with the coins, biggest to smallest.')};
 }
 
+// R7-B W4: a money answer said
+const mnySay = v => { const c = Math.round(+v * 100), d = Math.floor(c / 100), e = c % 100; return `${qN(d, 'dollar')} and ${qN(e, 'cent')}`; };
 // coins 5: making change. Pay $1.00 for a price of 5 to 95 cents, or pay $5 for whole dollars and 50 cents. Change in cents.
 const BAY_ITEMS = [['apple', '🍎'], ['cookie', '🍪'], ['ball', '⚽'], ['toy car', '🚗'], ['crayon', '🖍️'], ['pencil', '✏️'], ['fish', '🐟']];
 function genBayCoins5() {
@@ -2049,7 +2050,7 @@ function genBayCnt5() {
 
 // story 4: two-step add/subtract within 100 (get some then lose some, lose then get, compare then total)
 function genBayStory4() {
-  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me));
+  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me && !isMe(n)));
   const th = persTh(pick(THINGS))[0], who = pick([me, n2]), other = who == me ? n2 : me;
   let t, ans, label, hint;
   const form = pick(['gl', 'lg', 'more', 'fewer']);
@@ -2359,11 +2360,11 @@ function genSentStory(){
     {k:'text',s:'What happens first? What happens last? Look for words like First, Then and Last.'},`story “${st[0]}”`.slice(0,58))}
 function genSentB(lv){return lv==3?genSentUn():lv==4?genSentCl():coin()?genSentPic():genSentStory()}
 /* ---------- mid-grade math generators (P2-05: Multiply Mountain, CURRICULUM M-3a) ----------
-   arr 2        arrays: pick the multiplication sentence, or the swapped fact (4 x 6 = 6 x ?)
-   mfact 1-4    multiplication facts, by key factor, then all of them (level 4 adds missing factors)
-   dfact 1-4    division facts (dividend = divisor x answer), level 4 adds missing numbers
-   mbig 1       one digit times a multiple of 10 or 100
-   story 5      one-step multiply or divide word problems within 100 (levels 1-3 stay in genStory, 30-gen-math.js)
+   arr 2  arrays: pick the multiplication sentence, or the swapped fact (4 x 6 = 6 x ?)
+   mfact 1-4  multiplication facts, by key factor, then all of them (level 4 adds missing factors)
+   dfact 1-4  division facts (dividend = divisor x answer), level 4 adds missing numbers
+   mbig 1  one digit times a multiple of 10 or 100
+   story 5  one-step multiply or divide word problems within 100 (levels 1-3 stay in genStory, 30-gen-math.js)
    Levels arr 1 and story 4 belong to P2-04 (Treasure Bay). Until that ships, arr 1 asks like arr 2 and story 4 like story 5. */
 
 const MF_KEYS = [[0, 1, 2, 5, 10], [3, 4], [6, 7, 8, 9]]; // key factors taught at mfact levels 1, 2, 3
@@ -2447,7 +2448,7 @@ function genArr(lv) {
 
 // One-step times or divide stories within 100: equal groups, arrays, sharing (4 templates each).
 function genStoryMul(lv) {
-  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me));
+  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me && !isMe(n)));
   const th = persTh(pick(THINGS))[0], who = pick([me, n2]); // PERS-01: a themed thing (30p-pers.js)
   let t, ans, hint, label;
   if (coin()) { // times: a groups of b
@@ -2653,10 +2654,10 @@ function genFracCore(lv) {
 
 // ---- P2-07 Fraction Forest (3rd) ----
 /* CURRICULUM M-3b: the other stops of Fraction Forest (m_frac), all written with the prefix ff.
-   round 1-2   round to the nearest 10 / 100          sub 6-7    3-digit subtraction with regrouping, across zeros
-   time 5-6    clock to the minute, elapsed time      geo 1-2    perimeter, area of rectangles
-   shape 5     classify polygons                      data 3     scaled bar graphs and picture graphs
-   meas 4      ruler to 1/4 inch, mass and volume     story 6    two-step stories with all four operations
+   round 1-2  round to the nearest 10 / 100  sub 6-7  3-digit subtraction with regrouping, across zeros
+   time 5-6  clock to the minute, elapsed time  geo 1-2  perimeter, area of rectangles
+   shape 5  classify polygons  data 3  scaled bar graphs and picture graphs
+   meas 4  ruler to 1/4 inch, mass and volume  story 6  two-step stories with all four operations
    Levels that belong to P2-04 (Treasure Bay: sub 5, time 4, data 2, meas 3) have no stop yet; until it ships they ask like the next
    level up, and tools/test.js lists them as RESERVED. Seeded randomness only (R, pick, shuffle, coin, rnd). */
 
@@ -2975,7 +2976,7 @@ function ffMeas4() {
 
 // story 6: two steps with all four operations within 1,000
 function ffStory6() {
-  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me));
+  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me && !isMe(n)));
   const T = persTh(pick(THINGS)), th = T[0], who = pick([me, n2]), other = who == me ? n2 : me;
   const f = R(1, 5);
   let t, ans, s, label;
@@ -4515,12 +4516,12 @@ const BAK = {
 /* ---------- Grown-ups report card (P5-06) ----------
    A read-only screen: it never changes S and never saves, except G-FEEL2's "Practise this next" buttons on the Needs practice
    list, which set or clear S.pin (one stop, tomorrow's first mission, 55-missions.js) and nothing else. It reads
-     S.log   through ACT (53-activity.js)        minutes, rounds, accuracy, last 14 days
-     S.mast  through mastStops (51-mastery.js)   mastery by strand, needs practice, recently mastered
-     S.prog[sk].miss                             example questions for "Needs practice"
-     S.flu   (57-fluency.js)                     Fact Sprint bests
+     S.log  through ACT (53-activity.js)  minutes, rounds, accuracy, last 14 days
+     S.mast  through mastStops (51-mastery.js)  mastery by strand, needs practice, recently mastered
+     S.prog[sk].miss  example questions for "Needs practice"
+     S.flu  (57-fluency.js)  Fact Sprint bests
      S.streak through STRK.calc (55-streak.js)
-     grade, worlds, S.maps                       where the child is working (42-paths.js)
+     grade, worlds, S.maps  where the child is working (42-paths.js)
    ACT.get() tidies S.log in memory (and creates it when missing), so REP.data() puts S.log back exactly as it was.
    REP.data() builds a plain object from the save, REP.html(m) turns it into HTML (both work without the DOM, so test.js calls them),
    report() draws the screen. Every old save works: a missing S.log, S.mast, S.flu or S.streak just gives the empty-state lines.

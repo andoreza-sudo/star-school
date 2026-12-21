@@ -2590,14 +2590,23 @@ if (typeof hintHTML0 == 'function' && !hintHTML0.vx) {
   const h0 = hintHTML0;
   hintHTML0 = function (q) {
     const r = h0.apply(this, arguments), h = q && q.hint;
-    if (h && vxHm(q)) { const t = h.k == 'steps' ? (h.steps[Math.min(HSTEP.get(q) || 0, h.steps.length - 1)] || {}).say : h.k == 'next' ? q.word : h.w; if (t) VX.drop = {t: String(t), at: Date.now()}; }
+    if (h && vxHm(q)) { const t = h.k == 'steps' ? (h.steps[Math.min(HSTEP.get(q) || 0, h.steps.length - 1)] || {}).say : h.k == 'next' ? q.word : h.w; if (t) VX.drop = {t: String(t), at: Date.now(), q: h.k == 'say' && /^Listen/.test(h.s) && q}; }
     return r;
   };
   hintHTML0.vx = 1;
 }
 if (typeof say == 'function' && !say.vx) {
   const s0 = say;
-  say = function (t) { const d = VX.drop; if (d && String(t) === d.t) { VX.drop = null; if (Date.now() - d.at < VX.DROP) return; } return s0.apply(this, arguments); };
+  say = function (t) {
+    const d = VX.drop, a = [...arguments];
+    if (d && String(t) === d.t) {
+      VX.drop = null;
+      // R7-B fix 8 (owner decision 2026-12-21, round-6 fix 8): a hint that asks to listen ("Listen! Now find it.") is its word: said after
+      // the mistake's line (queued at 250 ms), not left out
+      if (Date.now() - d.at < VX.DROP) { if (d.q) { a[3] = 1; setTimeout(() => { if (G && G.q === d.q && !G.lock) s0.apply(this, a); }, 200); } return; }
+    }
+    return s0.apply(this, a);
+  };
   say.vx = 1;
 }
 // a hint or a toast drawn on a question screen: said once the lines it comes with have started (the mistake's line at 250 ms)

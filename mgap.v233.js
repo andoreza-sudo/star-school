@@ -205,7 +205,7 @@ mglL('eqs3', 'Balance Times Facts', 3, {bugs: ['eqNext', 'fact'],
 const mglTmN = (lv, r) => { const k = lv == 1 ? lsRi(r, 2, 5) : lsRi(r, 2, 9), u = lsRi(r, k == 2 ? 3 : 2, lv == 1 ? 10 : 12); return {k, u, B: k * u}; };
 function mglTmul(lv) {
   return (st, r) => {
-    const D = MGL_L.find(x => x.id == 'tmul' + lv), {k, u, B} = mglTmN(lv, r), [big, sm] = mglPk(r, [['Ana', 'Sam'], ['Mia', 'Leo'], ['Zoe', 'Ben'], ['Ivy', 'Kai']]);
+    const D = MGL_L.find(x => x.id == 'tmul' + lv), {k, u, B} = mglTmN(lv, r), [big, sm] = mglPk(r, [['Ana', 'Sam'], ['Mia', 'Leo'], ['Zoe', 'Ben'], ['Ivy', 'Kai']]).map(x => notMe(x, ['Max', 'Lily'])); // R7-B fix 3
     const [one, many] = mglPk(r, [['shell', 'shells'], ['sticker', 'stickers'], ['marble', 'marbles'], ['stamp', 'stamps'], ['card', 'cards']]), n = x => qN(x, one, many);
     const bw = k > 6 ? 30 : 40;
     if (st == 0) { const t = `${sm} has ${n(u)}. ${big} has ${k} times as many.`;
@@ -477,7 +477,7 @@ const mgTxt = (x, y, t, cls) => (t === '?' ? mgQbox(x, y - 6) : t === '' || t ==
 // q.why only where KINDS2-D shows it (num, choice, line); a key a child cannot type (a negative number) is left out
 const mgWhy = (q, w) => k2WhySet(q, Object.fromEntries(Object.entries(w).filter(([k]) => !/^-/.test(k))));
 const MG_NAMES = ['Ana', 'Sam', 'Leo', 'Mia', 'Kai', 'Zoe', 'Ben', 'Ivy', 'Max', 'Lily'];
-const mgTwo = () => { const a = pick(MG_NAMES); let b; do b = pick(MG_NAMES); while (b == a); return [a, b]; };
+const mgTwo = () => { const a = notMe(pick(MG_NAMES), MG_NAMES); let b; do b = notMe(pick(MG_NAMES), MG_NAMES); while (b == a); return [a, b]; }; // R7-B fix 3
 
 /* ======== 1. What "=" means: eqs 1 (grade 1, to 10, +), 2 (grade 2, to 20, + and −), 3 (grade 3, × and ÷ facts) ======== */
 // an expression {t: text, v: value} of the level with value v; one = a lone number

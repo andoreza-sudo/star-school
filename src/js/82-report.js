@@ -1,12 +1,12 @@
 /* ---------- Grown-ups report card (P5-06) ----------
    A read-only screen: it never changes S and never saves, except G-FEEL2's "Practise this next" buttons on the Needs practice
    list, which set or clear S.pin (one stop, tomorrow's first mission, 55-missions.js) and nothing else. It reads
-     S.log   through ACT (53-activity.js)        minutes, rounds, accuracy, last 14 days
-     S.mast  through mastStops (51-mastery.js)   mastery by strand, needs practice, recently mastered
-     S.prog[sk].miss                             example questions for "Needs practice"
-     S.flu   (57-fluency.js)                     Fact Sprint bests
+     S.log  through ACT (53-activity.js)  minutes, rounds, accuracy, last 14 days
+     S.mast  through mastStops (51-mastery.js)  mastery by strand, needs practice, recently mastered
+     S.prog[sk].miss  example questions for "Needs practice"
+     S.flu  (57-fluency.js)  Fact Sprint bests
      S.streak through STRK.calc (55-streak.js)
-     grade, worlds, S.maps                       where the child is working (42-paths.js)
+     grade, worlds, S.maps  where the child is working (42-paths.js)
    ACT.get() tidies S.log in memory (and creates it when missing), so REP.data() puts S.log back exactly as it was.
    REP.data() builds a plain object from the save, REP.html(m) turns it into HTML (both work without the DOM, so test.js calls them),
    report() draws the screen. Every old save works: a missing S.log, S.mast, S.flu or S.streak just gives the empty-state lines.

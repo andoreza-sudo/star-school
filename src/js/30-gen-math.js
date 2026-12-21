@@ -86,13 +86,15 @@ function genCnt(lv){let step,start;
 const THINGS=[['apples','🍎','apple'],['cookies','🍪','cookie'],['ducks','🦆','duck'],['balls','⚽','ball'],['stickers','⭐','sticker','star'],
   ['toy cars','🚗','toy car','car'],['fish','🐟','fish'],['crayons','🖍️','crayon'],['pencils','✏️','pencil']];
 const NAMES=['Sam','Mia','Leo','Ava','Ben','Zoe'];
+// R7-B fix 3: never the child's name (any case); notMe: the list's first other name
+const isMe=n=>String(n).toLowerCase()==String(S.name||'').trim().toLowerCase(),notMe=(n,a)=>isMe(n)?a.find(x=>!isMe(x)):n;
 /* ---------- story 1-3 (Number Meadow K, Candy Canyon 1, Ocean Reef 1) ----------
    R-01m: the problem types of CCSS Table 1 (K.OA.2, 1.OA.1, 2.OA.1), by level. Kinds and their share of a level:
-     join   add to / put together, result unknown        a + b = ?        sep    take from, result unknown          a − b = ?
-     chg    add to, change unknown                       a + ? = c        chgS   take from, change unknown          c − ? = a
-     part   put together, one part unknown               a + ? = c        cmpD   compare: how many more / fewer?    x − y = ?
-     start  add to, start unknown                        ? + b = c        startS take from, start unknown           ? − b = a
-     cmpB   compare: the bigger one ("b more than")      y + d = ?        cmpS   compare: the smaller one ("d fewer") x − d = ?
+     join  add to / put together, result unknown  a + b = ?  sep  take from, result unknown  a − b = ?
+     chg  add to, change unknown  a + ? = c  chgS  take from, change unknown  c − ? = a
+     part  put together, one part unknown  a + ? = c  cmpD  compare: how many more / fewer?  x − y = ?
+     start  add to, start unknown  ? + b = c  startS take from, start unknown  ? − b = a
+     cmpB  compare: the bigger one ("b more than")  y + d = ?  cmpS  compare: the smaller one ("d fewer") x − d = ?
    Level 1 (K, within 10) has a picture of the story in the prompt, for children who cannot read it yet.
    The hint draws the objects for that kind (story* helpers) and is read aloud. The label is "story <kind> <equation>". */
 const STORY_KINDS={1:[['join',.6],['sep',.4]],
@@ -103,7 +105,7 @@ const storyObj=(th,n,cls='')=>Array.from({length:n},()=>`<span class="st-o${cls}
 const storyRow=(n,body)=>`<div class="st-row" style="--n:${Math.max(n,5)}">${body}</div>`;
 function storyHint(st,th,pic,txt){return{k:'html',st,html:`<div class="st-h">${pic}</div><div>${esc(txt)}</div>`,w:txt}}
 function genStory(lv){
-  const me=S.name||'Sam',n2=pick([S.buddy,S.buddy,petN(),...NAMES].filter(n=>n&&n!==me));
+  const me=S.name||'Sam',n2=pick([S.buddy,S.buddy,petN(),...NAMES].filter(n=>n&&n!==me&&!isMe(n)));
   const th=persTh(pick(THINGS)),pl=th[0],N=k=>qN(k,th[2],pl); // PERS-01: a themed thing and its sentences, or the default (30p-pers.js)
   const who=pick([me,n2]),other=who==me?n2:me;
   let r=rnd(),kind;

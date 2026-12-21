@@ -20216,6 +20216,105 @@ async function main() {
       else step('R6-B: ' + notes.join('; '));
     }
 
+    if (seg('R7-B')) {
+      // R7-B (owner decision 2026-12-21, round-6 play-test: fixes 1, 2, 3, 8, 10, decisions D1 and D2), on a phone (Pixel 5: 393x851, 2x),
+      // with the SYNC-1 fake Android voice: 2 a lost test-out goes to its end card after its last question (no "One more time!"), and 1
+      // Home then has nothing to review; 3 a 3rd grader named Zoe never sees "Zoe worked it out"; 8 a 1st grader's miss with a mistake
+      // line under "Listen again." hears the line, then the word; 10 Balance: "Compare the scales" leaves the typed box as it was; D1 a
+      // stop not passed yet, played again: no "Played 2 times today" cut, no "Try a different stop to earn more!"; D2 a Pre-K child's
+      // 4 of 5 with a hint passes, with no "count half" tip
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      try {
+        const pg = ph.page;
+        const fresh = (g, name) => pg.evaluate(([g, name]) => { loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = name; setGrade(g); S.voice = false; S.sound = false; save(); home(); }, [g, name]);
+        const card = async () => { await pg.waitForTimeout(700); await pg.evaluate(() => { const c = document.querySelector('#chest'); if (c) c.click(); });
+          await pg.waitForFunction(() => document.querySelector('#btns') && document.querySelector('#btns').style.visibility == 'visible', null, { timeout: 30000 }); await pg.waitForTimeout(2500);
+          return pg.evaluate(() => document.querySelector('#fin').innerText.replace(/\s+/g, ' ')); };
+        // D1
+        await fresh(1, 'Ava');
+        const d1 = [];
+        for (let k = 0; k < 2; k++) {
+          await pg.evaluate(() => start('math', curNode('math')));
+          await pg.waitForFunction(() => G && document.querySelector('#prompt'), null, { timeout: 15000 });
+          await pg.evaluate(() => { G.score = 4; G.done = G.n; G.missed = []; finish(); });
+          d1.push(await card());
+        }
+        if (/Played 2 times today|Try a different stop/.test(d1[1]) || !/Get 7 right to open the next stop/.test(d1[1])) bad.push('D1: a stop not passed, played again: ' + d1[1]);
+        else notes.push('D1: no replay cut on a stop not passed');
+        // D2
+        await fresh(-1, 'Ava');
+        await pg.evaluate(async () => { await partsLoad(['hints']); start('math', curNode('math')); });
+        await pg.waitForFunction(() => G && document.querySelector('#prompt'), null, { timeout: 15000 });
+        await pg.evaluate(() => { G.score = G.n - 1; G.helped = 1; G.done = G.n; G.missed = []; finish(); });
+        const d2 = await card(), st2 = await pg.evaluate(() => getSt(G.path, G.node));
+        if (/count half/.test(d2) || !(st2 >= 1)) bad.push('D2: Pre-K one miss and one hint: ' + st2 + ' stars, ' + d2);
+        else notes.push('D2: Pre-K ' + st2 + ' stars with a hint, no half tip');
+        // 2 and 1
+        await fresh(1, 'Ava');
+        await pg.evaluate(() => pathMap('math')); await pg.waitForTimeout(800);
+        await pg.evaluate(() => testOut('math', curWorld('math') + 3));
+        await pg.waitForSelector('#tgo', { timeout: 10000 }); await pg.click('#tgo');
+        await pg.waitForFunction(() => G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+        await pg.evaluate(() => { for (const q of [G.q, ...G.pool.slice(0, 4)]) { addMiss(q); G.missed.push(q); } G.score = 0; G.done = G.n; next(); });
+        await pg.waitForTimeout(1500);
+        if (await pg.evaluate(() => !!document.querySelector('#prompt'))) bad.push('2: a lost test-out asks a miss again');
+        else notes.push('2: a lost test-out ends after its last question');
+        await card();
+        await pg.evaluate(() => home()); await pg.waitForTimeout(800);
+        const rv = await pg.evaluate(() => [dueItems().length, (document.querySelector('#revcard') || {}).innerText]);
+        if (rv[0] || /to review/.test(rv[1] || '')) bad.push('1: after a failed test-out, Home shows ' + JSON.stringify(rv));
+        else notes.push('1: Home "' + String(rv[1]).trim() + '" after a failed test-out');
+        // 3
+        await fresh(3, 'Zoe');
+        const z = await pg.evaluate(() => { S.unlockAll = true; const out = []; for (const [id, lv] of [['big', 3], ['big', 4], ['sub', 4]]) for (let s = 1; s < 200; s++) { const q = genQ(id, lv, s); if (q.kind == 'tap' && /^fix: /.test(q.label)) out.push(q.say); }
+          const i = NODES.math.findIndex(n => n.sk == 'big' && n.lv == 3); start('math', i); for (let s = 1; s < 200; s++) { const q = genQ('big', 3, s); if (q.kind == 'tap' && /^fix: /.test(q.label)) { G.q = q; renderQ(); break; } }
+          return { n: out.length, zoe: out.filter(t => /\bZoe\b/i.test(t)).length }; });
+        await pg.waitForTimeout(800);
+        const zt = await pg.evaluate(() => document.querySelector('#app').innerText);
+        if (!z.n || z.zoe || /Zoe worked/.test(zt)) bad.push('3: Zoe in ' + z.zoe + ' of ' + z.n + ' find-the-mistake questions');
+        else notes.push('3: no "Zoe worked it out" in ' + z.n);
+        await pg.evaluate(() => { G.dead = true; home(); });
+        // 8
+        await fresh(1, 'Ava');
+        const q8 = await pg.evaluate(async () => { S.voice = true; save(); await partsLoad(['hints']); const i = NODES.read.findIndex(n => n.sk == 'sight' && n.lv == 1); S.unlockAll = true; start('read', i);
+          for (let s = 1; s < 80; s++) { const q = genQ('sight', 1, s); if (q.kind != 'choice' || !q.hint || !/^Listen/.test(q.hint.s)) continue;
+            for (const [j, c] of q.choices.entries()) { if (String(c.v) === String(q.ans)) continue; const g0 = G.q; G.q = q; G.tries = 1; let h = ''; try { h = hmHint(q, c.v); } catch (e) {} G.q = g0; G.tries = 0; G.hm = '';
+              if (h) { G.q = q; renderQ(); return { j, w: q.hint.w, line: h.replace(/<[^>]+>/g, '') }; } } } return null; });
+        if (!q8) bad.push('8: no sight word question with a mistake line');
+        else {
+          await pg.waitForTimeout(4000);
+          const t0 = await pg.evaluate(() => performance.now());
+          await pg.click(`.choice[data-i="${q8.j}"]`);
+          await pg.waitForTimeout(7000);
+          const s8 = await pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+          const iL = s8.indexOf(q8.line), iW = s8.lastIndexOf(q8.w);
+          if (iL < 0 || iW < iL) bad.push('8: after the miss said ' + JSON.stringify(s8) + ' (want "' + q8.line + '", then "' + q8.w + '")');
+          else notes.push('8: the mistake line, then "' + q8.w + '"');
+          await pg.evaluate(() => { G.dead = true; home(); });
+        }
+        // 10
+        await fresh(4, 'Ava');
+        const bz = await pg.evaluate(async () => { S.unlockAll = true; await partsLoad(BT.P); for (const band of BT.types.balance.bands) for (let lv = 1; lv <= 12; lv++) {
+          const p = BT.make('balance', band, lv, { salt: 0 }), h = BTN.BAL.hint(p, { done: [], hinted: [] }, 1); if (h && /^Compare the scales/.test(h.say) && h.mark.slot === 1) return [band, lv]; } return null; });
+        if (!bz) bad.push('10: no Balance puzzle whose first hint compares the scales');
+        else {
+          await pg.evaluate(bz => BT.start('balance', bz[0], bz[1]), bz); await pg.waitForSelector('.bn-slot', { timeout: 15000 }); await pg.waitForTimeout(600);
+          await pg.click('.bn-pad .k[data-k="3"]'); await pg.waitForTimeout(300);
+          const sel = () => pg.evaluate(() => [...document.querySelectorAll('.bn-slot.sel')].map(b => b.dataset.s + ':' + b.textContent).join());
+          const s0 = await sel(); await pg.click('#bthint'); await pg.waitForTimeout(900); const s1 = await sel();
+          if (s0 !== '0:3' || s1 !== s0) bad.push('10: Balance ' + bz.join('') + ': the box before the hint ' + s0 + ', after ' + s1);
+          else notes.push('10: Balance ' + bz.join('') + ' keeps box ' + s1 + ' after "Compare the scales"');
+          await pg.evaluate(() => { BT.stop(); home(); });
+        }
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R7-B round-6 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R7-B: ' + notes.join('; '));
+    }
+
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');
   } catch (e) {
