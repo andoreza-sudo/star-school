@@ -31,3 +31,14 @@ The owner approved all round-6 wording (WORDING-A and WORDING-B):
 - Add & Subtract Parts: "{a} parts are shaded. Clear {c}." and "Same-size parts: the bottom stays. Work with the tops." in Together
 - "Not enough yet. Put in some more." on a tap of the grey check with nothing built (Pre-K/K)
 "One more go at that part." is recorded in the teacher voice (decision D). No other recording was approved.
+
+## Round-6 play-test, approved 2026-12-21 ("Yes" to: fix all 11, the 4 wording drafts, both recommendations)
+Fixes 1-11 as listed in the round-6 findings (failed test-out review items dropped, no end retries on a lost test-out, child's name kept out of helper names, lesson pay counts retries and "+1 star", reveal line "Let's look at it together." after a second Show miss, step-1 mistakes in Unlike Denominators, doubled lines and plurals, the hint's word kept after "Listen! Now find it.", bigger grid and line plot labels, Balance hint box, Pre-K picture question in Discover and math Bonus only).
+Wording approved:
+- W1 Powers of Ten Together: ÷ items "Here is {n} on the chart. Divide it by {k}." and "What do you get divided by {k}?"; × items "Here is {n} on the chart. Times it by {k}."
+- W2 take-away hint: "So close. Start at {a} and count back {b}."
+- W3 "Can you fix it?" frame: "Fix my frame so it shows the answer."
+- W4 money answers said as "{d} dollars and {c} cents".
+Decisions:
+- D1 no game-time replay cut on a stop not passed yet; "Try a different stop to earn more!" only when the next stop is open.
+- D2 Pre-K and K: answers after a hint count in full toward passing.
