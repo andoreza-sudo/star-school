@@ -245,7 +245,9 @@ const SCREENS = {
   'make-equal': k2Screen('frac', 5, 'make'),
   // KINDS2-D: find the mistake (kind tap: the steps of a worked example), fresh and after a wrong step; why (the sentence above the hint
   // after the misconception value of a real sub 4 question)
-  'fix-question': { run: k2Start('big', 3, 'tap'), act: answerAct },
+  // owner decision 2026-12-15: answer-giveaway fixes: big 3 -> big 4. The closing "So" line is no step to tap now, so a 2-digit sum has
+  // two steps, a two-way question with one try (twoWay, 50-round.js); the wrong-then-right act needs three
+  'fix-question': { run: k2Start('big', 4, 'tap'), act: answerAct },
   // LETTER-SOUNDS: First Sounds (Kindergarten) after a miss: the hint carries "Hear it", the answer's letter sound
   'sound-miss': { run: async p => { await k2Start('sound', 1, 'choice')(p); await p.evaluate(() => { window.say = window.__a11y.say; const e = [...document.querySelectorAll('.inp .ch')].find(x => G.q.choices[x.dataset.i].v !== String(G.q.ans)); e.click(); }); await p.waitForTimeout(1400);
     if (!(await p.$('#hint button[data-lsnd]'))) throw new Error('sound-miss: no Hear it in the hint'); } },
@@ -390,6 +392,10 @@ const SCREENS = {
   // v218: the proof question is in its passage now; the screen checks its own parts (the prompt, the 4 sentence choices) without the passage
   // panel (q.ctx), whose tap-to-hear words every passage question has and no screen here checks (a closed panel still measures as shown)
   'proof-question': qScreen(async () => { await partLoad('comp'); /* owner decision 2026-12-08: start-up diet: the passages are part comp */ LEARN_W1 = true; S.grade = 3; const q = compRound('comp', 4).find(x => /bproof/.test(x.cls || '')); delete q.ctx; G = newG({ sk: 'comp', lv: 4, mix: true, n: 1, pool: [q] }); next(); }),
+  // owner decision 2026-12-15: giveaway wording: grammar 1's tap the word (new sentences) and Push, Pull & Stuff's "floats. Why?"
+  // (new wrong reasons)
+  'caps-mark': k2Screen('gram', 1, 'mark'),
+  'teach5s-disc-floatwhy': { run: async p => teach5Beat(p, 'sci_phys1', 'tog', 0) },
   // LEARN-2 (LEARN_W2 as if approved; the part hints loaded, lw2On): the heart word step (sight 1, "said"), a new passage question (g4f06,
   // without its panel, as proof-question), a K-2 Discover predict item (read aloud) and a grade 3-4 chart item
   'learn2-heart': qScreen(async () => { LEARN_W2 = true; await partsLoad(['hints']); lw2On(); S.grade = 0; let q; for (let s = 1; s < 3000 && !q; s++) { const t = genQ('sight', 1, s); if (t.label == 'heart “said”') q = t; } G = newG({ sk: 'sight', lv: 1, mix: true, n: 1, pool: [q] }); next(); }),

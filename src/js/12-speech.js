@@ -18,9 +18,12 @@ function esQFix(q){if(!q||!(q.lang=='es'||q.dl)||esVoice()!='no')return;let miss
    A queued line (say's q) starts on the end event of the one before it. ESA.off (tests) turns the recordings off. */
 const esKey=t=>String(t).normalize('NFC').replace(/\s+/g,' ').trim();
 const ESA={off:false,ok:null,au:null,cur:null,q:[],gen:0,tts:0,us:[],bad:{},poll:0,t0:0};
-function esaOk(){if(ESA.ok==null){try{ESA.ok=typeof Audio!='undefined'&&!!new Audio().canPlayType('audio/ogg; codecs="opus"')}catch(e){ESA.ok=false}}return ESA.ok}
+// R5-D7: none with Grown-ups' "Sound effects and recorded voices" off (S.sound): the tablet's voice says them
+// owner 2026-12-18: Spanish words ignore the sound switch
+function esaCan(){if(ESA.ok==null){try{ESA.ok=typeof Audio!='undefined'&&!!new Audio().canPlayType('audio/ogg; codecs="opus"')}catch(e){ESA.ok=false}}return ESA.ok}
+function esaOk(){return esaCan()&&!(typeof S!='undefined'&&S&&S.sound===false)}
 // the recordings for a line: [[file, voice]], or for a hint that reads a list ("el perro. la vaca. el gato") one per piece; null = none
-function esFiles(t){if(ESA.off||typeof ES_AUDIO=='undefined'||t==null||!esaOk())return null;const m=ES_AUDIO.lines,k=esKey(t),ok=f=>f&&!ESA.bad[f[0]];
+function esFiles(t){if(ESA.off||typeof ES_AUDIO=='undefined'||t==null||!esaCan())return null;const m=ES_AUDIO.lines,k=esKey(t),ok=f=>f&&!ESA.bad[f[0]];
   if(m[k])return ok(m[k])?[m[k]]:null;const ps=k.split(/\.\s+/).map(x=>x.replace(/\.$/,''));
   return ps.length>1&&ps.every(x=>ok(m[x]))?ps.map(x=>m[x]):null}
 const esHas=t=>!!esFiles(t);
@@ -63,7 +66,7 @@ function cheerMode(){const m=typeof S!='undefined'&&S?S.cheerV:'';return m=='f'|
 function enVoices(){if(ENA.off||typeof EN_AUDIO=='undefined'||!esaOk())return[];const m=cheerMode();if(m=='tts')return[];
   return EN_AUDIO.voices.map((v,i)=>m=='mix'||v[1]==m?i:-1).filter(i=>i>=0)}
 const enCheerOn=()=>enVoices().length>0;
-const enSplit=k=>(k.match(/[^.!?]+[.!?]+["”]?|[^.!?]+$/g)||[k]).map(x=>x.trim()).filter(Boolean);
+const enSplit=k=>(k.match(/(?:[^.!?]|\.(?=\d))+[.!?]*["”]?/g)||[k]).map(x=>x.trim()).filter(Boolean);
 // enPlan(t): {kind, keys (the recorded lines, in order), rest (said with the tablet's voice)}, or null when nothing is recorded
 function enPlan(t){if(t==null||typeof EN_AUDIO=='undefined')return null;const m=EN_AUDIO.lines,k=esKey(t);if(m[k])return{kind:m[k][0],keys:[k],rest:''};
   const ps=enSplit(k);let i=0;while(i<ps.length&&m[ps[i]])i++;
@@ -136,13 +139,16 @@ function noNames(t,names=kidNames()){let s=String(t);for(const n of names){const
 // review v196: as esaPlay, the tablet's voice waits while the app is hidden
 function ttsSay(t,btn,es,slow,cheer){if(typeof document!="undefined"&&document.hidden){ESA.q.unshift({s:[t,btn,es,slow,cheer]});return}
   try{const v=pickVoice(es);if(!v||v.localService===false){t=noNames(t);if(!t.trim()){if(btn)btn.classList.remove('talking');esaPump();return}} // RENAME-2: an online voice never hears a child's name
-  const u=new SpeechSynthesisUtterance(String(t).replace(/−/g,' minus '));if(cheer)ESA.tc=u;u.rate=(es?.8:.88)*(slow>0&&slow<1?slow:1);u.pitch=1.1;u.lang=es?'es-MX':'en-US';
+  const u=new SpeechSynthesisUtterance(spkN(String(t).replace(/−/g,' minus ')));if(cheer)ESA.tc=u;u.rate=(es?.8:.88)*(slow>0&&slow<1?slow:1);u.pitch=1.1;u.lang=es?'es-MX':'en-US';
   if(v)u.voice=v;
   const g=ESA.gen;let fin=false;const end=()=>{if(fin)return;fin=true;ESA.us=ESA.us.filter(x=>x!==u);if(ESA.tc===u)ESA.tc=null;if(g!==ESA.gen)return;ESA.tts=Math.max(0,ESA.tts-1);esaPump()};
   ESA.tts++;ESA.us.push(u);ESA.t0=Date.now(); // ESA.us keeps the utterance alive until it ends (an engine may drop the end event of a collected one)
   if(btn){let started=false;btn.classList.add('talking');u.onstart=()=>{started=true};u.onend=u.onerror=()=>{btn.classList.remove('talking');end()};
-    setTimeout(()=>{if(!started&&!speechSynthesis.speaking)noVoice(btn)},2500)}else u.onend=u.onerror=end;
+    setTimeout(()=>{if(!started&&g==ESA.gen&&!speechSynthesis.speaking)noVoice(btn)},2500)}else u.onend=u.onerror=end;
   speechSynthesis.speak(u);sfxDuck(speakBusy);ttsPoll();swHush()}catch(e){if(btn)noVoice(btn)}}
+// PLAY-1 (owner decision 2026-12-15): spkN, the tablet voice's text (part hints sets it: 39z-vox.js); sayThen: f once a line (not a cheer) ends, cap ms
+let spkN=t=>t;
+const sayThen=(f,ms,cap=9e3)=>{const t=Date.now()+ms,w=()=>speakBusy()&&(!cheerBusy()||ESA.q.length)&&Date.now()-t<cap?setTimeout(w,200):f();setTimeout(w,ms)};
 function ttsPoll(){if(ESA.poll)return;ESA.poll=1;const w=()=>{ESA.poll=0;if(ESA.tts<=0)return;let busy=true;try{busy=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
   if(!busy&&Date.now()-ESA.t0>1500){ESA.tts=0;esaPump();return}ESA.poll=1;setTimeout(w,300)};setTimeout(w,300)}
 /* AUDIO-12: words a child who cannot read yet would otherwise miss (docs/drafts/AUDIO12.md). nrOn(): Pre-K to 1st grade (the bands

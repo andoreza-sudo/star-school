@@ -1,9 +1,10 @@
-/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 158 lines. */
+/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 162 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "A sentence starts with a capital letter.":"ba23de65df4c",
 "Add every side.":"e85aa34f679a",
 "Again! Again!":"06270f368914",
+"All done? Tap the check!":"b498f8038143",
 "Bubbles!":"642c9dcccc2a",
 "Check me!":"3aad6d33e964",
 "Clap each word.":"78cb83528b4c",
@@ -12,6 +13,7 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Count back.":"8fb5f3960048",
 "Count on.":"d75a172bf124",
 "Count the dots.":"dc3c191195bb",
+"Count the rods.":"ae54edd2820d",
 "Count with me.":"cfc99091d370",
 "Crack crack!":"0fae1a9e6b4a",
 "Delicious!":"79369f2c760a",
@@ -33,9 +35,11 @@ const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Finish a round to light your flame!":"1bab694b7df3",
 "Finish the stop before this one!":"2bb825566627",
 "Game time is almost up!":"0f17314959f1",
+"Game time is full for today.":"0cfdd426eb5e",
 "Games":"0753f60ba2b5",
 "Go Home?":"13ed94e61374",
 "Go across first, then up.":"50b1c67a0819",
+"Good try!":"39c4d7319e8e",
 "Half the perimeter is one long side and one short side.":"28316cad8ee2",
 "Heavy for its size sinks.":"caebda8b4880",
 "Here is a bookmark for your shelf.":"e410de0284d9",

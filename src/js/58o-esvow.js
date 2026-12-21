@@ -76,7 +76,7 @@ const esvEs = t => ESV_ALL.some(x => x.v == t || x.s == t || x.w == t);
 function esvOne(t, btn, q, slow) {
   const m = esvRec(t), es = m ? m[1] == 'es' : esvEs(t);
   if (!m && !es && typeof enSplit == 'function') { const ps = enSplit(esKey(t)); if (ps.length > 1 && ps.every(esvRec)) return esvSeq(ps, btn, !q, slow); }
-  const ok = m && !ESA.bad[m[0]] && typeof esaOk == 'function' && esaOk() && !ESA.off && (es || !ENA.off && cheerMode() != 'tts');
+  const ok = m && !ESA.bad[m[0]] && typeof esaOk == 'function' && (es ? esaCan() : esaOk()) && !ESA.off && (es || !ENA.off && cheerMode() != 'tts');
   if (!ok) return ESV.say0(t, btn, es ? 'es' : null, q, slow);
   if (!q && cheerBusy()) { q = 1; ESA.q = []; }
   if (!q) hush();

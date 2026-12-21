@@ -10,7 +10,7 @@
    ROOM: this file, 81-backup.js, 82-report.js and 88-online.js build into gen.<VER>.js (PARTS in tools/build.py), loaded at start
    after index.html's own code, so index.html has room under its 1 MB limit. Nothing in index.html's code may use them while loading. */
 const GW = {
-  // a section: icon disc + title, an optional line under it, then the body. tone: a subject or token class for the disc colour.
+  // a section: icon disc + title, an optional line, then the body. tone: the disc colour class.
   card(id, icon, title, body, o = {}) {
     return `<section class="gw-card${o.cls ? ' ' + o.cls : ''}"${id ? ` id="${id}"` : ''}><h2 class="gw-h"><span class="gw-hi${o.tone ? ' ' + o.tone : ''}">` +
       `${ico(icon, 24)}</span><span>${title}</span></h2>${o.sub ? `<p class="gw-sub">${o.sub}</p>` : ''}${body}</section>`;
@@ -61,34 +61,32 @@ function feedbackCard(){
     (PLAY.on?`<a class="btn soft sm" id="fb-play" href="${FB_PLAY}" target="_blank" rel="noopener">${ico('star')}<span>Review on Google Play</span></a>`:'')+`</p>`,
     {sub:`Ideas, problems or a kind word: write to ${FB_MAIL}.`});
 }
-// G-FEEL1: 4x4 Hill Climb driving help (S.garage.as: 'auto' or 0-3; src/js/62-hill.js, which loads with the Game Room). Read here
-// without the game's code and without changing the save: an old Easy driving switch on is Most help, off is No help, never set is Auto.
+// G-FEEL1: Hill Climb driving help (S.garage.as: 'auto' or 0-3; 62-hill.js), read without its code or a save change: an old Easy
+// switch on is Most help, off No help, never set Auto.
 const HCAS_NAMES={auto:'Auto',3:'Most help',2:'Some help',1:'Little help',0:'No help'};
 function hcAsGrown(){const g=S.garage&&typeof S.garage=='object'&&!Array.isArray(S.garage)?S.garage:{};
   return g.as==='auto'||[0,1,2,3].includes(g.as)?g.as:g.easy===true?3:g.easy===false?0:'auto'}
-// G-FEEL2: Star Rally boost gates (S.rally.gates: 'on' or 'off' once a grown-up or the child chooses; absent: on from 1st grade).
-// An old S.rally.quiz true (turned on before v169) stays on; an old false was only the default then, so it is not a choice. Read
-// here and by 63-game-race.js without changing the save.
+// G-FEEL2: Star Rally boost gates (S.rally.gates 'on'/'off' once chosen; absent: on from 1st grade). An old S.rally.quiz true (before
+// v169) stays on; an old false was only the default. Read here and by 63-game-race.js without changing the save.
 function rlGatesOn(){const r=S.rally&&typeof S.rally=='object'&&!Array.isArray(S.rally)?S.rally:{};
   return r.gates==='on'?true:r.gates==='off'?false:r.quiz===true||+S.grade>=1}
 const CHEER_NAMES={mix:'Mixed',f:'Female',m:'Male',tts:'Tablet voice'}; // EN-PRAISE: the Cheer voices choice (S.cheerV, cheerMode() in 12-speech.js)
-// PERS-01: the Story themes card (persCard, 39p-pers.js in the lazy part hints) replaces the hidden #gw-pers placeholder once that part is
-// in (loading it if a round has not); it stays hidden when no interest is reviewed (PERSW empty).
+// PERS-01: the Story themes card (persCard, 39p-pers.js, part hints) replaces the hidden #gw-pers once that part is in (loaded here if
+// need be); hidden when no interest is reviewed (PERSW empty).
 function persGrown(){const go=()=>{if(typeof persCard=='function')persCard($('#gw-pers'))};
   if(typeof persCard=='function')go();else if(typeof partLoad=='function')partLoad('hints').then(go,()=>{})}
-// RENAME (v191): the old web address shows how to take progress to the new one, app.whistlestoplearning.com (owner decision 2026-11-20).
-// Storage is per address, so a backup carries it; Load a backup needs setup and a PIN first on a fresh install.
+// RENAME (v191, owner decision 2026-11-20): the old address shows how to take progress to app.whistlestoplearning.com (storage is
+// per address: a backup carries it; Load a backup needs setup and a PIN first).
 const MOVED_LINE='We moved to app.whistlestoplearning.com, and the app is now called Whistlestop. To keep progress: 1. Tap Save a backup (or Save all children) under Backup below. 2. Open app.whistlestoplearning.com in Chrome and finish setting up there first (any name and grade: the backup replaces it). 3. Open Grown-ups there, choose a PIN, tap Load a backup, pick the file and tap Yes, replace (each further child: Add as a new child). 4. When the progress is there, remove the old icon (the one that opens this address) from the home screen: press and hold it, then Uninstall or Remove.';
 function gwMoved(h=location.hostname){return h==='andoreza-sudo.github.io'?`<p class="gw-note" id="gw-moved" role="status">${ico('info',22)}<span>${MOVED_LINE}</span></p>`:''}
-// ROOM-CSS (v204): the Grown-ups screens' CSS (36-report.css, 36b-grown.css) is in the lazy part gate. Every way in is the Grown-ups PIN
-// (NAV.quiz), which loads gate first, so it is in; a call that finds it missing (the PIN's old-question fallback) asks for it: the
-// screen as drawn takes its styles when the part has loaded
+// ROOM-CSS (v204): the Grown-ups CSS is in the lazy part gate, which the PIN (NAV.quiz) loads first; a call that finds it missing
+// (the PIN's old-question fallback) loads it, and the screen takes its styles when it lands
 function gwCss(){if(typeof partReady=='function'&&!partReady('gate'))partLoad('gate')}
 function grown(){let armed=false;gwCss();
   const rows=[...new Set(Object.values(NODES).flat().map(n=>n.sk))].filter(id=>SK[id]).map(id=>{const p=P(id),s=SK[id],acc=p.t?Math.round(p.c/p.t*100)+'%':'–';
     const tricky=Object.values(p.miss).sort((a,b)=>b.tot-a.tot).slice(0,3).map(m=>esc(m.q.label)).join('<br>');
     return`<tr><td>${ico(icoSk(id),'1.2em','ic-'+s.area)} ${s.t}</td><td class="n">${p.r}</td><td class="n">${acc}</td><td class="tr">${tricky}</td></tr>`}).join('');
-  const paths=Object.keys(PATHS).map(p=>{const n=NODES[p].filter((x,i)=>passed(p,i)).length,t=NODES[p].length;
+  const paths=Object.keys(PATHS).map(p=>{const[n,t]=stopN(p);
     return`<div class="gw-path s-${p}"><span class="gw-pi">${ico(UI.SUBJ_ICON[p]||'map',22)}</span><span class="gw-pn">${esc(placeName(p))}</span>`+
       `${UI.meter(t?n/t:0,{p,label:`${placeName(p)}: ${n} of ${t} stops`})}<b>${n}/${t}</b></div>`}).join('');
   const canRec=!!(navigator.mediaDevices&&window.MediaRecorder),pc=ptCfg(),bank=pt(),gt=ptGate(),warn=t=>`<p class="gw-warn">${ico('warning',22)}<span>${t}</span></p>`;
@@ -134,7 +132,7 @@ function grown(){let armed=false;gwCss();
     <p class="gw-sub">Auto starts from the grade, gives a little less help as your child wins stars, and more after a few crashes in a row.</p>
     <div class="gw-sw">${UI.sw('Star Rally boost gates: a quick number fact to zoom',rlGatesOn(),'rlgates')}</div>
     <p class="gw-sub">On from 1st grade. The gates ask your child's own number facts from the Daily Review first. A wrong gate costs nothing.</p>`,{tone:'s-play',sub:'Each learning round earns game time, plus a bonus for 10 out of 10, bosses, tests, puzzles and the Daily Review.'})}
-  ${GW.card('gw-snd','sound-on','Sound and voice',`<div class="gw-sw">${UI.sw('Read questions out loud',S.voice,'voice')}${UI.sw('Sound effects',S.sound,'snd')}${UI.sw('Music on the home screen',S.music,'mus')}${UI.sw('Calm mode: less movement, no confetti',!!S.calm,'calm')}${UI.sw('Buzz: a short vibration in games (tablets that can)',S.buzz!==false,'buzz')}${UI.sw('Spanish speaking practice',spkOn(),'esspk')}</div>
+  ${GW.card('gw-snd','sound-on','Sound and voice',`<div class="gw-sw">${UI.sw('Read questions out loud',S.voice,'voice')}${UI.sw('Sound effects and recorded voices',S.sound,'snd')}${UI.sw('Music on the home screen',S.music,'mus')}${UI.sw('Calm mode: less movement, no confetti',!!S.calm,'calm')}${UI.sw('Buzz: a short vibration in games (tablets that can)',S.buzz!==false,'buzz')}${UI.sw('Spanish speaking practice',spkOn(),'esspk')}</div>
     <p class="gw-sub">Speaking practice: in Spanish rounds your child says a word or line, then hears the Spanish voice and their own recording, and the tablet says kindly how close it sounded. Recordings stay on this tablet (see the Listening corner).</p>
     ${UI.btn('Test voice',{size:'sm',icon:'speak',id:'test'})}
     <div class="gw-row" id="gw-cheer"><span class="gw-rl">Cheer voices</span>${GW.seg('cheer',['mix','f','m','tts'],cheerMode(),'Cheer voices: who says Great job',v=>CHEER_NAMES[v])}</div>`)}
@@ -191,7 +189,7 @@ function grown(){let armed=false;gwCss();
   $('#esspk').onchange=e=>{S.esSpk=e.target.checked;save()}; // S-SPK: per child (absent = on)
   $('#fps').onchange=e=>{S.fps=e.target.checked;save();fpsSet(S.fps)};$('#hc3d').onchange=e=>{S.hcGl=e.target.checked;if(typeof HC_GLOFF!='undefined')HC_GLOFF=false;save()}; // GL-01 (on again: 3D again, even after it was too slow this visit)
   spkLisBind();spkCornerBind(); // S-SPK2
-  // EN-PRAISE: who says "Great job!" (per child): the recorded voices, mixed, female or male, or the tablet's voice; a tap plays a sample
+  // EN-PRAISE: who says "Great job!" (per child): recorded (mixed, female, male) or the tablet's voice; a tap plays a sample
   $$('[data-cheer]').forEach(b=>b.onclick=()=>{S.cheerV=b.dataset.cheer;save();$$('[data-cheer]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});say(pick(CHEERS))});
   $('#test').onclick=e=>say(`Hello ${S.name}! I can read to you.`,e.currentTarget);
   $$('[data-play]').forEach(b=>b.onclick=()=>{const c=CLIPS.find(x=>x.id==b.dataset.play);if(c)new Audio(c.url).play().catch(()=>{})});
@@ -200,7 +198,7 @@ function grown(){let armed=false;gwCss();
   $('#pn-change').onclick=()=>partLoad('gate').then(ok=>{if(ok)PIN.change()}); // RC-1: the Grown-ups PIN (41b-pin.js, part gate)
   $('#reset').onclick=e=>{if(!armed){armed=true;e.currentTarget.querySelector('span').textContent=PRF.many()?'Tap again to erase '+(S.name||'this child'):'Tap again to erase ALL progress';return}
     NAV.quiz(eraseAll)}} // RC-1: the Grown-ups PIN again, right before erasing
-// Erase everything (Start over), after the second tap and the grown-up question. RC-1: the erased save is kept for "Undo erase" (BAK.keepErased)
+// Erase everything (Start over): second tap, grown-up question. RC-1: the save kept for "Undo erase" (BAK.keepErased)
 async function eraseAll(){
     if(PRF.many()){const bad=await PRF.wipe();if(bad)return fb(bad,'warn');PRF.setWho(PRF.cur);reloadSaved();return} // P5-10: only this child
     const raw=JSON.stringify(S);SAVE_HOLD=true;try{localStorage.removeItem(SKEY)}catch(x){}BAK.keepErased(SKEY,raw);

@@ -493,6 +493,7 @@ const BTN = (() => {
           nums = shuf(rnd, [...Array(hi).keys()].map(x => x + 1)).slice(0, 5);
           const a = nums[0], b = nums[1], op = level <= 4 ? '+' : pickR(rnd, ['+', '-']);
           target = op == '+' ? a + b : Math.abs(a - b);
+          nums = shuf(rnd, nums); // owner report 2026-12-12: the answer pair was always the first two tiles
         } else if (band == 'C') {
           use = 0;
           nums = [ri(rnd, 1, 10), ri(rnd, 1, 10), ri(rnd, 1, 10)];

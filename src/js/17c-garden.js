@@ -205,6 +205,7 @@ const GD_CSS = `
 .gt-l .gt-mk{margin-left:auto;display:inline-flex}
 .gt-l.bad{background:var(--try-tint);box-shadow:inset 0 0 0 3px var(--try)}
 .gt-l.ok{background:var(--good-tint);box-shadow:inset 0 0 0 3px var(--good)}
+.gt-so{background:none;box-shadow:none;cursor:default}.gt-so b{background:none}
 .gt-l.shake{animation:gt-shake var(--t-shake) ease}
 @keyframes gt-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .gt-fix{margin:var(--s-3) 0 0}
@@ -331,9 +332,11 @@ function gtProblem(sk, lv, s) {
       // the pet's mistake: one of the family's (the forgotten carry, flipped digits, a forgotten trade, a lost zero ... first; a slip,
       // one more or one less, only when the fact has none). Every line before it is right; the answer it gives is wrong; and the child
       // can see it: its own line is false as written, or it is a misconception the line before shows (a carry the ones made).
-      const last = ok.length - 1, seen = {}, cand = [];
+      // GIVE-02: a closing "So ..." line is shown, not tapped, and never holds the mistake; the step is drawn evenly from the steps
+      // that can hold one (k2Slot, 49b-kinds2.js), then that step's misconception before a slip (it was always step 2 in big 3, mbig 2)
+      const last = ok.length - 1, so = /^So /.test(ok[last]), seen = {}, cand = [];
       for (const [i, kk] of F.muts) {
-        if (seen[i + kk]) continue;
+        if (seen[i + kk] || (so && i == last)) continue;
         seen[i + kk] = 1;
         let b = null;
         try { b = F.build({ i, k: kk }); } catch (e) { b = null; }
@@ -342,13 +345,12 @@ function gtProblem(sk, lv, s) {
         if (slip && k2FixFace(b[i]) !== false) continue;
         cand.push({ i, k: kk, b, slip });
       }
-      const real = cand.filter(c => !c.slip), pool = real.length ? real : cand;
-      if (pool.length) {
-        const r = mulberry32((s ^ 0x9e37) >>> 0), c = pool[Math.floor(r() * pool.length)], i = c.i, bad = c.b;
+      if (cand.length) {
+        const r = mulberry32((s ^ 0x9e37) >>> 0), i = k2Slot(cand, r, x => x.i).i, at = cand.filter(x => x.i == i), real = at.filter(x => !x.slip);
+        const pool = real.length ? real : at, c = pool[Math.floor(r() * pool.length)], bad = c.b;
         const other = cand.filter(x => x.i == i && x.b[i] !== bad[i] && x.b[i] !== ok[i]).map(x => x.b[i]).filter((v, j, A) => A.indexOf(v) == j);
         const ch = [ok[i], bad[i]].concat(other.slice(0, 1)), sh = ch.map(v => [r(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-        const alt = bad.map((t, j) => (j > i && t !== ok[j] && k2FixFace(t) === false ? j : -1)).filter(j => j >= 0);
-        return { mode: 'steps', k, sk, lv, prob: F.prob, lines: bad, ok, i, kind: c.k, slip: c.slip, alt, right: ok[i], ch: sh, why: typeof F.hint == 'string' ? F.hint : '' };
+        return { mode: 'steps', k, sk, lv, prob: F.prob, lines: bad, ok, i, so: so ? last : -1, kind: c.k, slip: c.slip, right: ok[i], ch: sh, why: typeof F.hint == 'string' ? F.hint : '' };
       }
     }
   }
@@ -672,6 +674,7 @@ function gtDraw() {
   const say1 = pr.mode == 'steps' ? GDW.spotSteps(pn) : GDW.spotSheet(pn);
   const lines = pr.mode == 'steps' ? pr.lines.map((t, j) => [t, j]) : pr.rows.map((r, j) => [r.line, j]);
   const row = ([t, j]) => (pr.x ? `<div class="gt-lw"><button class="gt-l" data-j="${j}">${gtRowHTML(pr.rows[j])}<span class="gt-mk"></span></button>${gtSayBtn(pr.rows[j])}</div>` // PET-TEACH
+    : j === pr.so ? `<div class="gt-l gt-so" data-j="${j}"><b aria-hidden="true"></b><span>${esc(t)}</span><span class="gt-mk"></span></div>` // GIVE-02: not a step to tap
     : `<button class="gt-l" data-j="${j}"><b aria-hidden="true">${j + 1}</b><span>${esc(t)}</span><span class="gt-mk"></span></button>`);
   view(top + `<div class="scroll gt" id="gt"><div class="gt-top"><div class="gd-pet" id="pet">${petRigHTML(S.stars, 'idle')}</div>${UI.speech(say1)}</div>
   <div class="gt-card"><p class="gt-n">${esc(GDW.of(g.n + 1, g.set.length))}</p>${pr.mode == 'steps' ? `<p class="gt-prob">${esc(pr.prob)}</p>` : ''}
@@ -680,7 +683,7 @@ function gtDraw() {
   NAV.bar('pet');
   $('#back').onclick = () => (g.from == 'garden' ? gdOpen() : gdBack(g.from));
   nrSay(say1, '#gt', 400);
-  $$('#gtl .gt-l').forEach(b => b.onclick = () => gtSpot(+b.dataset.j, b));
+  $$('#gtl button.gt-l').forEach(b => b.onclick = () => gtSpot(+b.dataset.j, b));
   if (pr.x) gtXSay(g, pr);
 }
 // PET-TEACH: the rows said after the pet's ask: Spanish always, in the Spanish voice (owner decision 2026-12-10: the pet's wrong
@@ -697,7 +700,7 @@ function gtXSay(g, pr) {
 function gtSpot(j, b) {
   const g = GTS, pr = g.set[g.n];
   if (g.ph != 'spot') return;
-  const hit = j == pr.i || (pr.mode == 'steps' && pr.alt.includes(j));
+  const hit = j == pr.i;
   if (!hit) { SFX.wrong(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); fbSay(GDW.look); return; }
   g.ph = 'fix';
   SFX.pop();
@@ -736,7 +739,7 @@ function gtFixTap(v, b) {
     e.classList.add('ok');
     e.querySelector('.gt-mk').innerHTML = ico('check', 26);
   });
-  $$('#gtl .gt-l').forEach(x => { x.onclick = null; x.setAttribute('aria-disabled', 'true'); });
+  $$('#gtl button.gt-l').forEach(x => { x.onclick = null; x.setAttribute('aria-disabled', 'true'); });
   el.removeAttribute('aria-label');
   const pet = $('#pet');
   pet.innerHTML = petRigHTML(S.stars, 'cheer');

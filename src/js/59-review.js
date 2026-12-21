@@ -1,8 +1,8 @@
 /* ---------- spaced review engine (P5-02) ----------
    Leitner boxes over missed questions. Saved data: S.rev = [{sk, lv, seed, label, box, due, n, bk?}], at most REV.CAP items.
      sk, lv  skill and level of the question (genQ coordinates)
-     seed    genQ seed: genQ(sk, lv, seed) rebuilds the question. Absent on items moved from saves older than v38 (no seed was
-             kept then): the first rebuild looks for a seed with the same label and stores it (null when none was found).
+     seed    genQ seed: genQ(sk, lv, seed) rebuilds the question. When it does not (none kept before v38, a generator changed
+             since), the first rebuild looks for a seed with the same label and keeps it (null: none found; owner 2026-12-15).
      bk      bank questions only: the q.bk spec; bankRebuild(bk) rebuilds the question (bank choice in live play is not by seed)
      label   q.label, at most REV.LABEL characters: identifies the fact, and checks that a rebuilt question is still the same one
      box     0..4. A miss puts the item in box 0 (new or not). A right first try while it is due moves it up one box; a right
@@ -40,7 +40,7 @@ const REV={
   CAP:150,          // most items kept
   LABEL:60,         // characters of the label kept
   NMAX:99,          // n stops counting here
-  FIND:120,         // seeds tried when an old item has no seed
+  FIND:1000,        // seeds tried, once, when an item's seed does not give its question (owner decision 2026-12-15; was 120)
   SLOTS_PATH:[3,7], // done counts where a due item of the path is asked (the old "review an older stop" slots)
   SLOTS_OWN:[1,5],  // done counts where a due item of the round's own stop is asked (was a 30% chance at any question)
   day:()=>mastDay(),
@@ -135,28 +135,25 @@ function revFact(it,q){
   }
   return REV_WORD.test(l);
 }
-// the exact question again when it is a single fact (revFact), else (or when the generator has changed) a fresh one of the same
+// the exact question again when it is a single fact (revFact), else (or when no seed gives it now) a fresh one of the same
 // skill and level, with another label when one comes within a few tries
 function revQ(it){
   if(!it||!revOk(it))return null;
-  let q=null;
+  let q=null;const es=/^es_/.test(it.sk),lv=es&&it.lv==2&&/ \(listen\)$/.test(it.label)?1:it.lv, // v196: a Pre-K / K "Listen" item is its seed's level 1 question (esRead)
+    same=t=>!!t&&(revLabel(t.label)===it.label||es&&revNoArt(revLabel(t.label))===revNoArt(it.label)); // R-01s: el / la added since
   try{
     if(it.bk)q=bankRebuild(it.bk);
-    else if(Number.isInteger(it.seed))q=genQ(it.sk,it.lv,it.seed);
-    else if(!('seed' in it)&&!SK[it.sk].bank){
-      // an item from a save older than v38: look for a seed that gives the same label, once
-      it.seed=null;
-      for(let s=1;s<=REV.FIND;s++){const t=genQ(it.sk,it.lv,s);if(revLabel(t.label)===it.label){it.seed=s;q=t;break}}
-    }
+    else if(Number.isInteger(it.seed))q=genQ(it.sk,lv,it.seed);
+    // owner decision 2026-12-15: no seed, or its seed gives another question now (an old save, a generator changed since): look once
+    // for a seed that gives the question missed and keep it (null: none), so review asks what was missed
+    if(!same(q)&&!it.bk&&it.seed!==null&&!SK[it.sk].bank){q=null;it.seed=null;for(let s=1;s<=REV.FIND;s++){const t=genQ(it.sk,lv,s);if(same(t)){it.seed=s;q=t;break}}}
   }catch(e){q=null}
-  // R-01s: the first Spanish units gained el / la ("pato (read)" is now "el pato (read)"): a Spanish item rebuilt from its seed whose
-  // label differs only by that article is the same question, and the item takes the new label (so a new miss finds it)
-  if(q&&/^es_/.test(it.sk)&&revLabel(q.label)!==it.label&&revNoArt(revLabel(q.label))===revNoArt(it.label))it.label=revLabel(q.label);
-  // review v196: a Pre-K / K "Listen" question was the level 1 question of its level 2 seed (esRead in genQ); rebuild it the same way
-  if(q&&it.lv==2&&/^es_/.test(it.sk)&&/ \(listen\)$/.test(it.label)&&revLabel(q.label)!==it.label){try{const t=genQ(it.sk,1,it.seed);if(revLabel(t.label)===it.label)q=t}catch(e){}}
-  if(!q||revLabel(q.label)!==it.label||!revFact(it,q)){
+  if(same(q))it.label=revLabel(q.label); // R-01s: the item takes the new label (so a new miss finds it)
+  if(!same(q)||!revFact(it,q)){
     q=null;
-    for(let t=0;t<8&&(!q||revLabel(q.label)===it.label);t++)q=genQ(it.sk,it.lv);
+    for(let t=0;t<8&&(!q||revLabel(q.label)===it.label||G&&G.qu&&G.qu.has(q.label));t++)q=genQ(it.sk,it.lv); // R6-B3: nor one of this round
+  }else{q.rs=1;const c=q.choices;
+    if(q.kind=='choice'&&c&&c.length>2){const k=1+(Math.random()*(c.length-1)|0);q.choices=c.slice(k).concat(c.slice(0,k))}
   }
   q.sk=it.sk;
   q.lv=it.lv;
@@ -172,7 +169,7 @@ function revSlot(){
   if(!path&&!own)return null;
   const asked=g.rvAsked||(g.rvAsked={});
   if(g.done==REV.SLOTS_PATH[1]){const sq=spcSlot(g);if(sq)return sq} // SPACED-9: question 8 asks a stop's check-in first, when one is due (else as before)
-  const it=dueItems(REV.CAP,g.path).find(x=>!asked[revKey(x)]&&(path||(x.sk==g.sk&&x.lv==g.lv)));
+  const it=dueItems(REV.CAP,g.path).find(x=>!asked[revKey(x)]&&(typeof revGap>'u'||revGap(g,x))&&(path||(x.sk==g.sk&&x.lv==g.lv))); // R6-B3: revGap (50c-mixto.js)
   if(!it)return path?spcSlot(g):null; // SPACED-9: no missed question due at a path slot: a stop's check-in, when one is due
   asked[revKey(it)]=1;
   const q=revQ(it);
@@ -319,9 +316,7 @@ function spcTry(q,ok,helped){
 // Home card "Today's review: N due" and the round behind it. The round asks the due items (most urgent first, up to 10) and
 // nothing else, so it can be shorter than 10; with nothing due it is never started empty (Mixed Practice runs instead).
 const REVIEW_N=10;
-function reviewQs(){
-  return dueItems(REVIEW_N).map(revQ).filter(Boolean);
-}
+// reviewQs (the questions): 50c-mixto.js, part comp, which startReview waits for (R4-B: it drops the items of stops never opened first)
 function startReview(){
   if(compWait(startReview))return; // START-DIET: the reading passages first (part comp, 50-round.js)
   const qs=reviewQs();

@@ -215,7 +215,7 @@ never in a check-in, and not when Grown-ups has lessons off.
 
 ### Fractions (frac)
 
-- **small** (level 4): "Is 1 fourth less than, equal to, or greater than 2 fourths?" Answer given: >
+- **small** (level 4): "Is 3 fourths less than, equal to, or greater than 2 fourths?" Answer given: <
   Hint: "The open side faces the bigger number. Look again." (reviewed)
 - **ticks** (level 3): "Put the pin on 5 sixths." Answer given: 5/7
   Hint: "Count the jumps between the marks, not the marks." (reviewed)
@@ -427,9 +427,9 @@ never in a check-in, and not when Grown-ups has lessons off.
 
 - **given** (level 2): "The dot is negative 4. Put the pin on its opposite: the same distance from 0, on the other side." Answer given: -4
   Hint: "-4 is in the problem already. Find the missing number." (reviewed)
-- **small** (level 1): "Is negative 4 less than, equal to, or greater than 7?" Answer given: >
+- **small** (level 1): "Is 10 less than, equal to, or greater than negative 5?" Answer given: <
   Hint: "The open side faces the bigger number. Look again." (reviewed)
-- **ineg** (level 1): "Is negative 2 less than, equal to, or greater than 1?" Answer given: >
+- **ineg** (level 1): "Is negative 6 less than, equal to, or greater than negative 3?" Answer given: >
   Hint: "Below zero, the number farther from zero is smaller." (reviewed)
 - **idist** (level 2): "How many steps apart are negative 8 and 5 on the number line?" Answer given: 3
   Hint: "One number is below zero. Count to zero, then past it." (reviewed)

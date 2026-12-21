@@ -119,7 +119,7 @@ function blQ(lv) {
       choices: ch.map(y => ({v: y.w, l: blPic(y.w), h: true, al: y.w})), hint: {k: 'say', s: B.bHint, w: B.bHint}});
   }
   if (m == 'c') {
-    const n = x.p.length, opts = n <= 2 ? [2, 3, 4] : [n - 1, n, n + 1];
+    const n = x.p.length, lo = n - Math.floor(rnd() * Math.min(3, n)), opts = [lo, lo + 1, lo + 2]; // GIVE-03: the answer first, middle or last (was always the middle)
     return Object.assign(base, {kind: 'choice', cls: 'bl-ch bl-cc', ans: String(n), say: B.count(x.w), after: B.countAfter(x.w, n),
       html: `<div class="bl bl-c">${blPic(x.w, 'bl-big')}${blBoxes(n, 'bl-row')}</div>`,
       choices: opts.map(k => ({v: String(k), l: blBoxes(k), h: true, al: String(k)})), hint: {k: 'say', s: B.cHint, w: B.cHint}});

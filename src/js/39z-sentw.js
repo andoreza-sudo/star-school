@@ -171,7 +171,7 @@ function swE(it) {
       html: swSub(SWW.eTap(k, one)), say: `${full.s} ${SWW.eTap(k, one)}`, hint: {k: 'text', s: SWW.eHint[k]},
       after: SWW.eTells(swPhrase(parts, k), k), label: swLab('detail tap ' + k, lab)};
   }
-  if (r < 0.6) { // the most details
+  if (r < 0.6 && it[0] > 2) { // the most details (owner decision 2026-12-15: not for 2nd grade, where the longest sentence was always the answer)
     const one = swMake(parts, [pick(ks)]).s, q = {kind: 'choice', cls: 'wide', html: swSub(SWW.eMost), say: SWW.eMost,
       choices: shuffle([base, one, full.s]).map(x => ({v: x, l: x})), ans: full.s, hint: {k: 'text', s: SWW.eHintMost}, after: full.s,
       label: swLab('details most', lab)};
@@ -179,7 +179,8 @@ function swE(it) {
   }
   const k = pick(ks), others = shuffle(ks.filter(x => x != k)).slice(0, 2), ans = swMake(parts, [k]).s, why = {};
   const opts = [ans, ...others.map(u => { const s = swMake(parts, [u]).s; why[s] = SWW.eNot(u, k); return s; })];
-  if (opts.length < 3) { opts.push(base); why[base] = SWW.eNone; }
+  // owner decision 2026-12-15: giveaway wording (code only): two details, two choices; the bare sentence, always the shortest, only with one
+  if (opts.length < 2) { opts.push(base); why[base] = SWW.eNone; }
   const q = {kind: 'choice', cls: 'wide', html: swSub(SWW.eWhich(k)), say: SWW.eWhich(k), choices: shuffle(opts).map(x => ({v: x, l: x})), ans,
     hint: {k: 'text', s: SWW.eHint[k]}, after: SWW.eTells(swPhrase(parts, k), k), label: swLab('detail ' + k, lab)};
   return swWhy(q, why);

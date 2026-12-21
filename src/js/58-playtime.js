@@ -19,7 +19,12 @@ function ptGate(){const c=ptCfg(),p=pt(),need=c.need*60,open=p.open===today();
   let done=need;if(!met){try{const e=ACT.entry(today());done=e?e.sec:0}catch(e){done=0}if(done>=need)p.met={day:today(),min:c.need}}
   return{need,done:Math.min(done,need),more:Math.max(0,need-done),open,locked:done<need&&!open}}
 function ptLeft(){const p=pt(),c=ptCfg();if(c.pause||ptGate().locked)return 0;const cap=c.max?c.max*60-p.used:1e9;return Math.max(0,Math.min(p.bank,cap))}
-function ptEarn(sec){pt().bank+=sec;save()}
+/* R4-B (round-3 fix 5, owner decision 2026-12-16): game time is full for today once the bank holds all the minutes the daily limit
+   still lets the child play today: what more is earned today stays in the bank for another day, so no screen promises "+5 min"
+   (lsPriceTag below says nothing) and the end cards say PT_FULL instead (finish, LS.end, a check-in). Grown-ups' "in the bank" is
+   the whole bank; the child's chip is what can be played today (ptLeft): 50:42 banked and 2:03 used is 27:57 to play today. */
+const PT_FULL='Game time is full for today.',ptFull=()=>{const c=ptCfg().max,p=pt();return!!c&&p.bank>=c*60-p.used};
+function ptEarn(s){const p=pt(),c=ptCfg().max,b=p.bank;p.bank+=s;save();return c?Math.max(0,Math.min(s,c*60-p.used-b)):s}
 /* LEARN-FIX-1: a story read to the end (the questions answered, 52x-story7.js) pays STORY_PAY seconds of game time and a sticker once
    per story a day (S.day.st7: the ids paid today) and puts a bookmark on its shelf card (S.st7bm {id: 1}, kept). The stories themselves never
    write the save; they call this. Returns the award ({s, isNew}) or null (already paid today). */
@@ -69,7 +74,7 @@ function ptCalc(g,sc,n,stars,prev,newPass,testOk,nd,x){const mis=!!(x&&x.mission
       if(newPass)add(60,'New stop unlocked');else if(stars>prev&&prev>0)add(30,'Beat your old score');
       const hw=nd?worldStep(nd.p,nd.wi):0;if(hw>0)add(Math.min(90,30*hw),'Harder world')} // P1-05: by grade, not raw index
     if(sc==n)add(60,'Perfect score');if(g.boss&&g.won)add(120,'Beat the boss');add((g.fixed||0)*20,`Fixed ${g.fixed} old mistake${g.fixed>1?'s':''}`)}
-  const rp=S.ptRep&&S.ptRep.day==today()?S.ptRep:(S.ptRep={day:today(),n:{}}),key=g.test?'t_'+worldId(g.path,g.test.wi):g.mix?(g.daily?'rev':'mix'):nd?nid(nd):'x',r=rp.n[key]||0;rp.n[key]=r+1;
+  const rp=S.ptRep&&S.ptRep.day==today()?S.ptRep:(S.ptRep={day:today(),n:{}}),key=g.test?'t_'+worldId(g.path,g.test.wi):g.mix?(g.daily?'rev':'mix'):nd?nid(nd):'x',r=g.mix?0:rp.n[key]||0;rp.n[key]=r+1; // R5-C2: Daily Review and Mixed Practice never cut
   if(r>0){const k=r==1?.6:.35,cut=Math.round(t*(1-k));t-=cut;L.push([-cut,`Played ${r+1} times today`])}
   if(mis){t+=60;L.push([60,'Daily mission done'])} // after the repeat cut: the mission is paid once a day, in full
   t=Math.max(30,Math.round(t/30)*30);return{sec:t,lines:L,mast:!g.test&&!g.mix&&prev>=3&&!g.boss,rep:r}}
@@ -86,8 +91,9 @@ function lsPayCfg(){const c=S.ptCfg||{},o={};for(const k in LS_PAY_D){const v=Ma
 const lsPayRec=id=>(S.lsPay&&typeof S.lsPay=='object'&&S.lsPay[id])||{};
 // minutes the next pass of lesson id pays now
 function lsPrice(id){const c=lsPayCfg(),r=lsPayRec(id),n=r.n|0;return n<1?c.ls1:n<2?c.ls2:r.d3===today()?0:c.ls3}
-// what the map ticket and the lesson meter say: '+5 min', 'done today' (later passes already paid today), or '' (the settings pay nothing)
-function lsPriceTag(id){const m=lsPrice(id),r=lsPayRec(id);return m>0?`+${m} min`:(r.n|0)>=2&&r.d3===today()&&lsPayCfg().ls3>0?'done today':''}
+// what the map ticket and the lesson meter say: '+5 min', 'done today' (later passes already paid today), or '' (the settings pay nothing,
+// or R4-B: today's game time is full)
+function lsPriceTag(id){if(ptFull())return'';const m=lsPrice(id),r=lsPayRec(id);return m>0?`+${m} min`:(r.n|0)>=2&&r.d3===today()&&lsPayCfg().ls3>0?'done today':''}
 // minutes a good try that did not pass pays now
 function lsTryPrice(id){const c=lsPayCfg(),r=lsPayRec(id);return(r.n|0)<1&&r.td!==today()&&(r.t|0)+c.lsT<=c.ls1?c.lsT:0}
 // pay a finished lesson: pass (Show passed), proof (tested out or found the pet's mistake), effort (a good try). Writes S.lsPay.

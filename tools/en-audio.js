@@ -91,7 +91,11 @@ const TEACH_GROUPS = [
 // sentences the speech to text check rejected in every take (6 recordings each, 2026-11-24): the voice says "lengths" as "links" and
 // "Rate story" as "Great story", so they stay the tablet's voice
 // REC-12 (2026-11-26): "Mmm!" (the pet eating, AUDIO12.md Tier 1 line 48) was heard as nothing in all 6 takes, so it stays the tablet's voice
-const NO_REC = new Set(['Add their lengths.', 'Add the lengths.', 'Rate story: build the table.', 'Mmm!']);
+// owner decision 2026-12-15: round-2 wording (src/js/52f-wording.js): the owner approved recording only the little one's two new lines
+// (again, notYet); the older ages' new sentences stay the tablet's voice
+const NO_REC = new Set(['Add their lengths.', 'Add the lengths.', 'Rate story: build the table.', 'Mmm!',
+  "You've got this.", 'Look at the hint.', 'Read the hint, then try again.', 'Good try.', 'One more run opens the next stop.', 'Close.',
+  'Run it once more to unlock the next stop.']);
 /* REC-12 (owner approval 2026-11-26, docs/drafts/AUDIO12.md section 3): the lines a child who cannot read yet hears most, in the pet's
    teacher voice. Exactly the 89 lines of "Tier 1" and the 2 lines of "New wording" (said only to a non-reader, 12-speech.js nrSay), no
    more: Tier 2 waits for budget. All are the little pet's (speed 0.95): they are said to Pre-K to 1st grade.
@@ -141,6 +145,11 @@ TEACH_GROUPS.push(['the learning review phase 2 lines said aloud (LW2T, 39w-lear
 /* PREK-WORDS-ON (owner decision 2026-12-06, Pre-K/K words approved): the Pre-K and K maze rule (PKHW.maze, 03c-prekhw.js; 74-teasers.js
    BT.rulesOf, said on the level page's open and by Hear the rules), in the teacher voice as the other band A rules. Not here: "Watch",
    "Your turn" (the Pre-K step names, .ls-step, for screen readers only) and "Clap the Syllables" (syl1's title, shown, never said; "Clap the Parts" until the owner's decision 2026-12-07). */
+// owner decision 2026-12-18: record the round-4 lines: the game-time line (said on end cards and in the lesson closing) and the Done nudge
+TEACH_GROUPS.push(['the game time full line (PT_FULL, 58-playtime.js)', ['Game time is full for today.'], 1],
+  ['the Pre-K and K Done nudge (PKX.DONE, 39y-prek.js; in the start-up list like the other Pre-K prompts)', ['All done? Tap the check!'], 1]);
+// owner decision 2026-12-19 (round-5 decision D): record the older ages' Show retry line (LS_TONE.teen.again, 52f-wording.js)
+TEACH_GROUPS.push(['the older ages\' Show retry line (LS_TONE.teen.again, 52f-wording.js)', ['One more go at that part.'], 1]);
 TEACH_GROUPS.push(['the Pre-K and K home lines said aloud (PKHW, 03c-prekhw.js)', R => R('typeof PKHW=="undefined"?[]:[PKHW.maze]'), 1]);
 /* REC43 (owner decision 2026-12-10, words/recordings.md "Young-child priority"): the 43 young-child lines of Art Challenge, the Game Room
    prize card, Pre-K Feelings and Little Scientist, the knowledge garden and sound blending, word for word, in the teacher voice (luna, the

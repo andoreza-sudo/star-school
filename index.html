@@ -1219,7 +1219,7 @@ html.notext .pktxt{display:none}
 .hfr>i.on{background:var(--try-tint);box-shadow:inset 0 0 0 2px var(--try)}
 .hfr>i.nw{color:var(--brand);animation:k-hspop var(--t-slow) var(--spring)}
 .hfr>i.ask{color:var(--try-ink);background:var(--try-tint);outline:2px dashed var(--try-ink);outline-offset:-2px}
-.hfr>i.dm{background:var(--surface-2)}
+.hfr>i.dm{background:none}
 .hop{color:var(--ink-2)}
 .har{display:grid;row-gap:.7em}
 .hk{display:flex;align-items:center;gap:2px;height:1.2em;color:var(--read);font-size:.7em}
@@ -2871,7 +2871,7 @@ const pick=a=>a[Math.floor(rnd()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='starschool-v2';
-const BUILD='v232'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v232 in index.html only; the Grown-ups screens are in gen)
+const BUILD='v233'; // ROOM: the build stamp for code in part files (tools/build.py writes VER over v233 in index.html only; the Grown-ups screens are in gen)
 const RELEASE='1.0.0'; // P6-05: the release number parents see (Home footer, Grown-ups > About). VER (tools/build.py) stays the build stamp and bumps every chunk.
 const LATEST=11; // newest save schema version = MIGRATIONS.length (ROADMAP section 9)
 let S,SAVE_RAW=null,SAVE_CORRUPT=false,SAVE_FAILED=false;
@@ -3100,7 +3100,7 @@ function save(){if(SAVE_HOLD||SAVE_OFF)return;try{localStorage.setItem(SKEY,JSON
 function logErr(msg){
   try{
     const a=Array.isArray(S.err)?S.err:(S.err=[]);
-    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v232'});
+    a.push({t:Date.now(),msg:String(msg).slice(0,200),ver:'v233'});
     if(a.length>20)a.splice(0,a.length-20);
     save();
   }catch(e){}
@@ -3616,7 +3616,7 @@ const LW1 = {
   // hints
   ooo: 'Read the words in order. Use parentheses only when adding or subtracting must happen first. Test each choice against the words.',
   fixMul: 'Check each part. Work out each line again and compare.',
-  mbig: (a, t, tens) => `${a} × ${t} ${tens ? 'ten' : 'hundred'}${t == 1 ? '' : 's'} is ${a * t} ${tens ? 'tens' : 'hundreds'}. ${a * t} ${tens ? 'tens' : 'hundreds'} is ${a * t * (tens ? 10 : 100)}.`,
+  mbig: (a, t, tens, u = tens ? 'ten' : 'hundred') => `${t * (tens ? 10 : 100)} is ${t} ${u}${t == 1 ? '' : 's'}. Find ${a} × ${t}. Then write that many ${u}s as a number.`, // owner decision 2026-12-15: giveaway wording
   cmp: 'The open side faces the bigger number. Read > as "is greater than" and < as "is less than".',
   cmpCol: c => `Look at the ${c} first. The open side faces the bigger number.`,
   paren: 'Work inside the parentheses first. Then times and divide, from left to right. Then plus and minus.',
@@ -3675,13 +3675,13 @@ const LWX = {
   snd: lv => LEARN_W1 ? (lv == 1 ? LW1.start : LW1.end) : lv == 1 ? 'What sound does it START with?' : 'What sound does it END with?',
   sndSay: (lv, w) => LEARN_W1 ? (lv == 1 ? LW1.startSay(w) : LW1.endSay(w)) : `${w}. What sound does ${w} ${lv == 1 ? 'start' : 'end'} with?`,
 };
-// LEARN-FIX-1 (live, no words): First / Last Sounds never offer j for a dr- or tr- word (drum can sound like "jrum" to a child who listens
-// well), nor c beside s or x (c can say /s/). x: a wrong letter, ch: the answer, w: the word (36-gen-phonics.js)
+// LEARN-FIX-1: First / Last Sounds offer no j for a dr- or tr- word (drum sounds like "jrum"), nor c beside s or x (c says /s/).
+// x: a wrong letter, ch: the answer, w: the word (36-gen-phonics.js)
 const lwSnd = (x, ch, w) => !(x == 'j' && /^(dr|tr)/.test(w)) && !(x == 'c' && (ch == 's' || ch == 'x'));
 
 /* LEARN-FIX-1 (live): passage rotation for compRound (37-comp.js). S.pseen = {passage id: the day (mastDay) it was last shown in a round};
-   in live play a passage shown in the last COMPGAP days waits while another passage of the level has not been shown in that time (then
-   the least recently shown, as before). Keyed by the authored ids (g2f01), never positions; one entry per passage (60 at most). */
+   in live play a passage shown in the last COMPGAP days waits while another of the level was not (else the least recently shown).
+   Keyed by the authored ids (g2f01), never positions; one entry per passage (60 at most). */
 const COMPGAP = 7;
 function compSeen() {
   if (typeof S == 'undefined' || !S) return {};
@@ -3696,7 +3696,7 @@ function compFresh(ps, cands) {
   return f.length ? f : cands;
 }
 function compSaw(p) { const d = compDay(); if (BANKLIVE && d != null && p && p.id) compSeen()[p.id] = d; }
-/* the proof question: in place of question j (not the first); choices: its ev sentence and 3 shorter ones */
+/* the proof question: in place of question j (not the first); choices: its ev sentence and 3 nearest its length (owner decision 2026-12-15: giveaway wording) */
 function compProof(p, s) {
   if (!LEARN_W1 || !p || !Array.isArray(p.sents)) return null;
   const js = p.qs.map((it, j) => j).filter(j => { const it = p.qs[j]; return j && Array.isArray(it.ev) && it.ev.length == 1 && ['detail', 'sequence', 'vocab', 'infer'].includes(it.t); });
@@ -3704,7 +3704,8 @@ function compProof(p, s) {
   const r = mulberry32(s), j = js[Math.floor(r() * js.length)], it = p.qs[j], e = it.ev[0], a = String(it.a).toLowerCase();
   let o = p.sents.map((t, i) => i).filter(i => i != e);
   const f = o.filter(i => !p.sents[i].toLowerCase().includes(a)); if (f.length >= 3) o = f;
-  o = o.sort((x, y) => p.sents[x].length - p.sents[y].length).slice(0, Math.max(3, o.length >> 1));
+  const d = i => Math.abs(p.sents[i].length - p.sents[e].length);
+  o = o.sort((x, y) => d(x) - d(y)).slice(0, Math.max(3, o.length >> 1));
   const c = [e]; while (c.length < 4 && o.length) c.push(o.splice(Math.floor(r() * o.length), 1)[0]);
   return {j, f: q => { delete q.why; delete q.after;
     return Object.assign(q, {cls: 'wide bpass bproof', ans: String(e), choices: c.sort((x, y) => x - y).map(i => ({v: String(i), l: p.sents[i]})), topic: 'evidence',
@@ -3841,9 +3842,12 @@ function esQFix(q){if(!q||!(q.lang=='es'||q.dl)||esVoice()!='no')return;let miss
    A queued line (say's q) starts on the end event of the one before it. ESA.off (tests) turns the recordings off. */
 const esKey=t=>String(t).normalize('NFC').replace(/\s+/g,' ').trim();
 const ESA={off:false,ok:null,au:null,cur:null,q:[],gen:0,tts:0,us:[],bad:{},poll:0,t0:0};
-function esaOk(){if(ESA.ok==null){try{ESA.ok=typeof Audio!='undefined'&&!!new Audio().canPlayType('audio/ogg; codecs="opus"')}catch(e){ESA.ok=false}}return ESA.ok}
+// R5-D7: none with Grown-ups' "Sound effects and recorded voices" off (S.sound): the tablet's voice says them
+// owner 2026-12-18: Spanish words ignore the sound switch
+function esaCan(){if(ESA.ok==null){try{ESA.ok=typeof Audio!='undefined'&&!!new Audio().canPlayType('audio/ogg; codecs="opus"')}catch(e){ESA.ok=false}}return ESA.ok}
+function esaOk(){return esaCan()&&!(typeof S!='undefined'&&S&&S.sound===false)}
 // the recordings for a line: [[file, voice]], or for a hint that reads a list ("el perro. la vaca. el gato") one per piece; null = none
-function esFiles(t){if(ESA.off||typeof ES_AUDIO=='undefined'||t==null||!esaOk())return null;const m=ES_AUDIO.lines,k=esKey(t),ok=f=>f&&!ESA.bad[f[0]];
+function esFiles(t){if(ESA.off||typeof ES_AUDIO=='undefined'||t==null||!esaCan())return null;const m=ES_AUDIO.lines,k=esKey(t),ok=f=>f&&!ESA.bad[f[0]];
   if(m[k])return ok(m[k])?[m[k]]:null;const ps=k.split(/\.\s+/).map(x=>x.replace(/\.$/,''));
   return ps.length>1&&ps.every(x=>ok(m[x]))?ps.map(x=>m[x]):null}
 const esHas=t=>!!esFiles(t);
@@ -3886,7 +3890,7 @@ function cheerMode(){const m=typeof S!='undefined'&&S?S.cheerV:'';return m=='f'|
 function enVoices(){if(ENA.off||typeof EN_AUDIO=='undefined'||!esaOk())return[];const m=cheerMode();if(m=='tts')return[];
   return EN_AUDIO.voices.map((v,i)=>m=='mix'||v[1]==m?i:-1).filter(i=>i>=0)}
 const enCheerOn=()=>enVoices().length>0;
-const enSplit=k=>(k.match(/[^.!?]+[.!?]+["”]?|[^.!?]+$/g)||[k]).map(x=>x.trim()).filter(Boolean);
+const enSplit=k=>(k.match(/(?:[^.!?]|\.(?=\d))+[.!?]*["”]?/g)||[k]).map(x=>x.trim()).filter(Boolean);
 // enPlan(t): {kind, keys (the recorded lines, in order), rest (said with the tablet's voice)}, or null when nothing is recorded
 function enPlan(t){if(t==null||typeof EN_AUDIO=='undefined')return null;const m=EN_AUDIO.lines,k=esKey(t);if(m[k])return{kind:m[k][0],keys:[k],rest:''};
   const ps=enSplit(k);let i=0;while(i<ps.length&&m[ps[i]])i++;
@@ -3959,13 +3963,16 @@ function noNames(t,names=kidNames()){let s=String(t);for(const n of names){const
 // review v196: as esaPlay, the tablet's voice waits while the app is hidden
 function ttsSay(t,btn,es,slow,cheer){if(typeof document!="undefined"&&document.hidden){ESA.q.unshift({s:[t,btn,es,slow,cheer]});return}
   try{const v=pickVoice(es);if(!v||v.localService===false){t=noNames(t);if(!t.trim()){if(btn)btn.classList.remove('talking');esaPump();return}} // RENAME-2: an online voice never hears a child's name
-  const u=new SpeechSynthesisUtterance(String(t).replace(/−/g,' minus '));if(cheer)ESA.tc=u;u.rate=(es?.8:.88)*(slow>0&&slow<1?slow:1);u.pitch=1.1;u.lang=es?'es-MX':'en-US';
+  const u=new SpeechSynthesisUtterance(spkN(String(t).replace(/−/g,' minus ')));if(cheer)ESA.tc=u;u.rate=(es?.8:.88)*(slow>0&&slow<1?slow:1);u.pitch=1.1;u.lang=es?'es-MX':'en-US';
   if(v)u.voice=v;
   const g=ESA.gen;let fin=false;const end=()=>{if(fin)return;fin=true;ESA.us=ESA.us.filter(x=>x!==u);if(ESA.tc===u)ESA.tc=null;if(g!==ESA.gen)return;ESA.tts=Math.max(0,ESA.tts-1);esaPump()};
   ESA.tts++;ESA.us.push(u);ESA.t0=Date.now(); // ESA.us keeps the utterance alive until it ends (an engine may drop the end event of a collected one)
   if(btn){let started=false;btn.classList.add('talking');u.onstart=()=>{started=true};u.onend=u.onerror=()=>{btn.classList.remove('talking');end()};
-    setTimeout(()=>{if(!started&&!speechSynthesis.speaking)noVoice(btn)},2500)}else u.onend=u.onerror=end;
+    setTimeout(()=>{if(!started&&g==ESA.gen&&!speechSynthesis.speaking)noVoice(btn)},2500)}else u.onend=u.onerror=end;
   speechSynthesis.speak(u);sfxDuck(speakBusy);ttsPoll();swHush()}catch(e){if(btn)noVoice(btn)}}
+// PLAY-1 (owner decision 2026-12-15): spkN, the tablet voice's text (part hints sets it: 39z-vox.js); sayThen: f once a line (not a cheer) ends, cap ms
+let spkN=t=>t;
+const sayThen=(f,ms,cap=9e3)=>{const t=Date.now()+ms,w=()=>speakBusy()&&(!cheerBusy()||ESA.q.length)&&Date.now()-t<cap?setTimeout(w,200):f();setTimeout(w,ms)};
 function ttsPoll(){if(ESA.poll)return;ESA.poll=1;const w=()=>{ESA.poll=0;if(ESA.tts<=0)return;let busy=true;try{busy=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
   if(!busy&&Date.now()-ESA.t0>1500){ESA.tts=0;esaPump();return}ESA.poll=1;setTimeout(w,300)};setTimeout(w,300)}
 /* AUDIO-12: words a child who cannot read yet would otherwise miss (docs/drafts/AUDIO12.md). nrOn(): Pre-K to 1st grade (the bands
@@ -7276,11 +7283,11 @@ const NAV = {
 function learnHub() {
   NAV.mapFrom = 'learn';
   const cards = Object.keys(PATHS).map(k => {
-    const N = NODES[k], np = N.filter((n, i) => passed(k, i)).length, done = np == N.length;
+    const N = NODES[k], [np, nt] = stopN(k), done = np >= nt;
     return GFX.card({ cls: 'game lh-path', attrs: `data-p="${k}"`, p: k, icon: UI.SUBJ_ICON[k] || 'map', title: placeName(k),
-      sub: `<span>${np} of ${N.length} stops. ${esc(done ? 'All done! Play any stop.' : np ? 'Next: ' + N[curNode(k)].t : 'Start here!')}</span>`, go: done ? 'trophy' : 'play' });
+      sub: `<span>${np} of ${nt} stops. ${esc(done ? 'All done! Play any stop.' : np ? 'Next: ' + N[curNode(k)].t : 'Start here!')}</span>`, go: done ? 'trophy' : 'play' });
   }).join('');
-  const more = GFX.card({ id: 'lhmix', p: 'disc', icon: 'review', title: 'Mixed Practice', sub: MIS.none() ? 'A bit of every subject!' : 'A bit of everything you learned' }) + // OWNER-1127: nothing learned yet
+  const more = GFX.card({ id: 'lhmix', p: 'disc', icon: 'review', title: 'Mixed Practice', sub: MIS.mixL('A bit of everything you learned') }) + // OWNER-1127: nothing learned yet
     (FLU.on() ? GFX.card({ id: 'lhflu', p: 'math', icon: 'bolt', title: 'Fact Sprint', sub: 'Quick facts, beat your best' }) : '') +
     (raceOn() ? GFX.card({ id: 'lhrace', p: 'play', icon: 'timer', title: 'Fact Race', sub: 'How many in 60 seconds?' }) : '') +
     (typeof CHK != 'undefined' ? GFX.card({ id: 'lhbdg', p: 'disc', icon: 'medal', title: 'My Badges', sub: 'Win a badge in a check-in' }) : ''); // CHECK-IN (51b-checkin.js)
@@ -7320,7 +7327,7 @@ const PATHS={
   {id:'m_tiny',g:-1,n:'Tiny Town',e:'🏠',c:'#fef9c3',nodes:[['pk_count',1,'Count to 5'],['shape',1,'Find the Shape'],['pk_num',1,'Hear a Number'],['sort',1,'Which One Is Different'],['pk_more',1,'Which Has More'],['pk_count',2,'Count to 10'],['pat',1,'What Comes Next'],['pk_num',2,'Numbers to 10'],['sort',2,'Big and Small'],['trace',1,'Trace Numbers']]},
   {id:'m_shape',g:0,n:'Shape Garden',e:'🌷',c:'#dcfce7',nodes:[['pk_count',3,'Count to 20'],['pk_num',3,'Hear 11 to 20'],['tenf',1,'Ten Frames'],['pk_more',2,'More, Fewer, Same'],['shape',2,'More Shapes'],['add',4,'Add to 5'],['pat',2,'Harder Patterns'],['tenf',2,'Make Ten'],['cnt',4,'Count On & Back'],['shape',3,'Solid Shapes'],['sort',3,'Sort by Kind'],['pos',1,'Where Is It'],['meas',1,'Measure'],['tenf',3,'Ten and More']]},
   {id:'m_meadow',g:0,n:'Number Meadow',e:'🌻',c:'#dcfce7',nodes:[['add',1,'Adding to 10'],['cnt',1,'Count by 1s & 10s'],['miss',1,'Missing Number'],['sub',1,'Take Away'],['story',1,'Story Problems']]},
-  {id:'m_candy',g:1,n:'Candy Canyon',e:'🍭',c:'#fce7f3',nodes:[['add',2,'+9 & Doubles'],['big',1,'Tens & Hundreds'],['cnt',2,'Count by 2s & 5s'],['cmp',1,'Bigger or Smaller'],['miss',2,'Missing to 18'],['sub',2,'Take Away to 18'],['story',2,'Story Problems 2']]},
+  {id:'m_candy',g:1,n:'Candy Canyon',e:'🍭',c:'#fce7f3',nodes:[['add',2,'+9 & Doubles'],['big',1,'Add Tens'],['cnt',2,'Count by 2s & 5s'],['cmp',1,'Bigger or Smaller'],['miss',2,'Missing to 18'],['sub',2,'Take Away to 18'],['story',2,'Story Problems 2']]},
   {id:'m_clock',g:1,n:'Clock Tower',e:'🗼',c:'#fef3c7',nodes:[['pv',1,'Tens & Ones'],['add',5,'Add Three'],['meas',2,'Measure with Cubes'],['add',6,'Mental Math'],['data',1,'Picture Graphs'],['shape',4,'Sides & Corners'],['frac',1,'Equal Parts']]},
   {id:'m_reef',g:1,n:'Ocean Reef',e:'🐠',c:'#e0f2fe',nodes:[['add',3,'All the Facts'],['time',1,"O'Clock"],['big',2,'2-Digit Adding'],['coins',1,'Pennies & Nickels'],['cmp',2,'Compare to 100'],['time',2,'Half Past'],['sub',3,'2-Digit Take Away'],['story',3,'Story Problems 3']]},
   {id:'m_space',g:2,n:'Space Station',e:'🚀',c:'#ede9fe',nodes:[['big',3,'Carry the 1'],['mult',1,'Equal Groups'],['coins',2,'Dimes Too'],['cnt',3,'Skip Count Big'],['eo',1,'Even or Odd'],['eo',2,'Even/Odd to 99'],['sub',4,'Borrowing'],['time',3,'Quarter Hours'],['big',4,'3-Digit Adding'],['mult',2,'Groups to 5×5'],['cmp',3,'Compare to 999'],['coins',3,'Quarters']]},
@@ -7395,6 +7402,9 @@ for(const p in PATHS)buildNodes(p);
 const nid=n=>n.sk=='boss'?'boss_'+n.wid:n.sk+n.lv;
 const getSt=(p,i)=>S.maps[p][nid(NODES[p][i])]||0,setSt=(p,i,v)=>{S.maps[p][nid(NODES[p][i])]=v};
 const passed=(p,i)=>getSt(p,i)>0;
+// [passed, in all] stops of path p on every screen (owner 2026-12-15): with those a lazy part adds later (STOPX, d-stopx.js)
+function stopN(p){const N=NODES[p],h=new Set(N.map(nid)),m=S.maps[p]||{},x=STOPX(p).filter(k=>!h.has(k));
+  return[N.filter((n,i)=>passed(p,i)).length+x.filter(k=>m[k]>0).length,N.length+x.length]}
 const worldDone=(p,wi)=>{const[a,b]=WR[p][wi];for(let i=a;i<=b;i++)if(!passed(p,i))return false;return true};
 
 /* ---------- grades and world gating (P1-05; ROADMAP 3.1, 3.2) ----------
@@ -8008,7 +8018,7 @@ function playClip(kind){const cs=CLIPS.filter(c=>c.kind==kind);if(!cs.length||!S
   let b=(BAG[kind]||[]).filter(id=>cs.some(c=>c.id==id));
   if(!b.length){b=shuffle(cs.map(c=>c.id));if(b.length>1&&b[0]==BAG['last_'+kind])b.push(b.shift())}
   const id=b.shift();BAG[kind]=b;BAG['last_'+kind]=id;const c=cs.find(x=>x.id==id);
-  try{hush();const a=new Audio(c.url);a.play().catch(()=>{});sfxDuck(()=>!a.ended&&!a.paused);return true}catch(e){return false}}
+  try{hush();const a=new Audio(c.url);a.play().catch(()=>{});sfxDuck(()=>!a.ended&&!a.paused);return a}catch(e){return false}}
 /* EN-PRAISE: a cheer in the round (kind 'cheer' after a right answer, 'oops' after a first miss). The grown-up's own clips of that kind
    win: when there are any, one plays at the old rate p (after ms), and the recorded default never plays instead. Without clips, with
    "Read questions out loud" on, the line t is said: in a recorded voice (say() in 12-speech.js, the Cheer voices choice) or the tablet's.
@@ -8327,11 +8337,11 @@ function hmDaily() {
 // One big illustrated card per path, then the Game Room.
 function hmPaths() {
   const cards = Object.keys(PATHS).map(k => {
-    const N = NODES[k], np = N.filter((n, i) => passed(k, i)).length, done = np == N.length;
+    const N = NODES[k], [np, nt] = stopN(k), done = np >= nt;
     const sub = done ? 'All done! Play any stop.' : np ? `Next: ${N[curNode(k)].t}` : 'Start here!';
     return `<button class="hm-path game s-${k}" data-p="${k}"><span class="hm-art">${hmArt(k)}</span>` +
       `<span class="hm-pi"><span class="hm-pt">${esc(placeName(k))}</span>` +
-      `<span class="hm-pm">${UI.meter(np / N.length, { label: `${np} of ${N.length} stops` })}<b>${np}/${N.length}</b></span>` +
+      `<span class="hm-pm">${UI.meter(np / nt, { label: `${np} of ${nt} stops` })}<b>${np}/${nt}</b></span>` +
       `<span class="hm-pn">${esc(sub)}</span></span><span class="hm-go">${ico(done ? 'trophy' : 'play', 28)}</span></button>`;
   }).join('');
   const left = ptLeft();
@@ -8375,12 +8385,11 @@ function home(first){
   if(gradeOf()<1&&!PKH_X){if(typeof PKH=='undefined'){const at=$('#app').firstElementChild;partLoad('prekh').then(ok=>{PKH_X=!ok;if(!at||at.isConnected)home(first)});return}if(gradeOf()<0)return PKH.home(first)}
   const inst = installEvt && !isApp() ? UI.btn('Install', { kind: 'primary', size: 'sm', icon: 'plus', id: 'inst' }) : '';
   view(`<div class="top tbar hm-top">${UI.logo('hm-logo')}<div class="sp"></div>${inst}
-    ${UI.ibtn(S.sound ? 'sound-on' : 'sound-off', S.sound ? 'Sound is on' : 'Sound is off', { id: 'snd', size: 'sm' })}
     ${PRF.homeBtn()}${NAV.gateHTML()}</div>
   <div class="scroll hm" id="hs">${hmSaveWarn()}${hmGift()}<div class="hm-cols">
    <div class="hm-col">${spkStarHTML()}${hmHero()}${hmPlace()}<h2 class="hm-h">${ico('target', 26)}<span>Today's missions</span></h2>${hmMissions()}<h2 class="hm-h">${ico('calendar', 26)}<span>Today</span></h2>${hmToday()}${hmDaily()}</div>
    <div class="hm-col"><h2 class="hm-h">${ico('map', 26)}<span>Pick a game!</span></h2>${hmPaths()}${hmActs()}</div></div>
-   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v232)</span></p></div>`);
+   <p class="hm-ver">${ico('star', 16)}<span>Whistlestop ${RELEASE} (build v233)</span></p></div>`);
   NAV.bar('home');NAV.mapFrom='home';music(true);petAgeWarm(); // NAV-01: the picture bar (Home lit); a map's Back comes back here. PET-AGE2: grade 3+ loads the grown-up pet drawings
   const pet=$('#pet');if(pet)pet.onclick=()=>{anim(pet,'jump');SFX.giggle();const r=pet.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'heart');
     if(S.voice)say(pick(stage()==0?['Crack crack! Earn stars to hatch me!','I am almost ready to hatch!']:[`Hi ${S.name}!`,`Let's go on an adventure!`,`I love stars!`,`You're my best friend!`,`Pick a game!`]))};
@@ -8388,7 +8397,6 @@ function home(first){
   if($('#hmgift')&&S.voice)setTimeout(()=>{const g=$('#hmgift');if(g)say(g.textContent.trim())},$('#svw')?4000:700);
   if($('#svw')){$('#svwspk').onclick=e=>say(SAVE_LINE,e.currentTarget);if(S.voice)setTimeout(()=>{if($('#svw'))say(SAVE_LINE)},600)}
   placeBannerBind();revCardBind();hmMissionsBind();PRF.homeBind();askBind();
-  $('#snd').onclick=()=>{S.sound=!S.sound;S.music=S.sound;save();home()};
   $('#stkb').onclick=()=>{SFX.whoosh();streakCal(0)};
   $('#book').onclick=book;if($('#shop'))$('#shop').onclick=shop;$('#mix').onclick=()=>{SFX.whoosh();startMix()};if($('#race'))$('#race').onclick=raceMenu;if($('#flu'))$('#flu').onclick=()=>{SFX.whoosh();partThen('sprint',()=>fluMenu())};if($('#care'))$('#care').onclick=care;$('#groom').onclick=()=>{SFX.whoosh();gameRoom()};if($('#btcard'))$('#btcard').onclick=()=>{SFX.whoosh();BT.hub()};
   if($('#hmday'))$('#hmday').onclick=()=>{SFX.whoosh();const d=BT.dailyInfo();if(d&&!d.done)BT.start(d.id,d.band,d.level);else BT.hub()};
@@ -9817,11 +9825,9 @@ function hintsWarm(){
 }
 var ASK_LM=null; // ASK-01: the first wrong try of the last Practice question missed: {q, v, k (the child's save key)}
 const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0, the round's start (the score card's time)
-// START-DIET (owner decision 2026-12-08: start-up diet): the reading passages (d-comp.js) are the lazy part comp. Any round may ask one (a
-// passage stop, or a due review item at a review slot), so every way into a round waits for it (open() in 46-home.js, startMix, startReview,
-// testOut, CHK.start, a lesson's Practice; start() itself still builds the round at once): compWait(go) is false when it is in (go now); else
-// it loads it (no waiting screen, as partThen in 90-app.js) and runs go once it is in if the same kind of screen still shows (a map that drew
-// itself again as another part landed counts: the tap is not lost); Try again if it cannot load. Every map loads it on open: a tap rarely waits
+// START-DIET (owner decision 2026-12-08): the reading passages (d-comp.js) are the lazy part comp; every way into a round waits for it
+// (open(), startMix, startReview, testOut, CHK.start, a lesson's Practice): compWait(go) is false when it is in, else loads it and runs go
+// if the same kind of screen still shows; Try again if it cannot load.
 const compWait=go=>{if(COMP.length||typeof partReady!='function'||partReady('comp'))return false;const k=()=>{const e=$('#app').firstElementChild;return e?e.className:''},at=k();
   partLoad('comp').then(ok=>{if(k()!==at)return;if(ok)go();else dataMissing(['comp'])});return true};
 function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>start(p,i));const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
@@ -9829,53 +9835,25 @@ function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>st
   if(rd){G.pool=rd;G.n=rd.length}
   if(p=='es')spkProbe(); // S-SPK: is there a microphone (asked once per session)
   next()}
-// The 10 questions of Tricky Mix / Mixed Practice: up to 7 due review items, then stops the child has reached (never a boss stop).
-// R-01b: the stops are weighted toward what is recent and what is weak (it was an even pick over everything reached, so a 3rd
-// grader got 38% Pre-K and K questions): each question is drawn from "recent" (the last MIX_RECENT stops reached on each path)
-// 50% of the time, "weak" (other reached stops tried 3+ times with first-try accuracy under 80%, or passed with 1 star) 30%, and
-// "older" (the rest) 20%. A group with nothing in it gives its share to recent.
-const MIX_W={recent:.5,weak:.3,old:.2},MIX_RECENT=10;
-function mixGroups(){const out={recent:[],weak:[],old:[]};
-  for(const p in NODES){const c=curNode(p),ps=[];
-    NODES[p].forEach((n,i)=>{if(n.sk!='boss'&&SK[n.sk]&&i<=c&&unlocked(p,i))ps.push([n,i])});
-    ps.forEach(([n,i],j)=>{if(j>=ps.length-MIX_RECENT)return out.recent.push(n);const r=mastRec(nid(n));out[r&&r.n>=3&&r.p<.8||getSt(p,i)==1?'weak':'old'].push(n)})}
-  if(!out.recent.length)out.recent.push(NODES.math[0]);
-  return out}
-function mixPick(gr){const x=rnd(),k=x<MIX_W.recent?'recent':x<MIX_W.recent+MIX_W.weak?'weak':'old';return pick(gr[k].length?gr[k]:gr.recent)}
-function mixQs(){const qs=allMiss().slice(0,7).map(revQ).filter(Boolean),gr=mixGroups(); // P5-02: rebuilt from review items
-  qs.push(...spcMix()); // SPACED-9: then up to 2 stops' check-ins that are due, within the day's cap (59-review.js)
-  while(qs.length<10){const n=mixPick(gr),q=qNew(n.sk,n.lv,qs);qs.push(q)}
-  return qs}
+// Tricky Mix / Mixed Practice: mixQs and its stops (mixGroups, mixAt, revAt) are in 50c-mixto.js (part comp, which startMix and
+// startReview wait for; R4-B moved them off the start-up path)
 function startMix(){if(compWait(startMix))return;G=newG({mix:true,pool:runCap(shuffle(mixQs())),sk:'mix'});next()} // MIX-8 (b): the same 10, never three of one kind in a row where they allow it
 const back=()=>G&&G.path?pathMap(G.path):home();
-function worldPool(p,wi,k){const ns=NODES[p].filter(n=>n.wi==wi&&n.sk!='boss'),a=[];while(a.length<k){const n=pick(ns);a.push(qNew(n.sk,n.lv,a))}return a}
+// R4-B (round-3 fix 4b): the world's stops in a shuffled order, each once before any comes again, so k questions ask k different stops
+// (a test-out asks every stop it skips: toAsk in 50c-mixto.js); was a random stop per question
+function worldPool(p,wi,k){const ns=shuffle(NODES[p].filter(n=>n.wi==wi&&n.sk!='boss')),a=[];while(a.length<k){const n=ns[a.length%ns.length];a.push(qNew(n.sk,n.lv,a))}return a}
 function bossIntro(p,i){const n=NODES[p][i],[e,name]=n.boss;
   view(RW.bossIn(p,name,e,n.prize)); // P4-11 (18-reward-art.js)
   SFX.rattle();setTimeout(SFX.rattle,500);if(S.voice)say(`Oh no! ${name} appears! Answer questions to zap ${name}!`);
   $('#nope').onclick=()=>pathMap(p);$('#fight').onclick=()=>{SFX.whoosh();G=newG({path:p,node:i,sk:'boss',boss:{e:RW.boss(name,'idle')||e,name},hp:7,pool:worldPool(p,n.wi,10)});next()}}
-function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;const w=PATHS[p].worlds[wi],o=document.createElement('div');o.className='ovl rw-ovl';
-  o.innerHTML=`<div class="rw-card" role="dialog" aria-modal="true"><div class="rw-disc">${ico('bolt',52)}</div><h2>Test out of ${esc(w.n)}?</h2>
-   <p>10 questions from this whole world. Get <b>9 right</b> and you skip all of its stops!</p><div class="rw-acts">${UI.btn("Let's do it!",{kind:'primary',size:'lg',wide:true,icon:'bolt',id:'tgo'})}${UI.btn('Not now',{kind:'ghost',wide:true,id:'tno'})}</div></div>`;
-  document.body.appendChild(o);o.querySelector('#tno').onclick=()=>o.remove();
-  o.querySelector('#tgo').onclick=()=>{o.remove();SFX.whoosh();const bi=NODES[p].findIndex(n=>n.sk=='boss'&&n.wi==wi);G=newG({path:p,node:bi,sk:'test',test:{wi},pool:worldPool(p,wi,10)});next()}}
-/* MIX-8 (BEST-APP roadmap 8, "Break up practice"; docs/drafts/MIX8.md). No new words: every line shown or said is one the round had.
-   (b) the run cap is a reordering. pickQ already redraws the stop's own questions so a third of one kind in a row is rare (KINDS2);
-     a review question (q.review: a due item at a review slot, or the older stop at question 4 or 8) is never redrawn, so when it
-     would be the third of its kind in a row it waits: the round's next question comes first, and the review question is asked as
-     soon as it is not a third in a row, at the latest as the round's last new question (it is never lost). While it waits, the
-     questions made are the stop's own (no other review slot is filled then: a due item it would have taken stays due). It never
-     waits at the last new question, nor at a stop known to give one kind only (KMONO: waiting could not help, so the review slots
-     stay where they were). Misses wait for it too (backQ). A mix pool
-     (Tricky Mix, Daily Review) is reordered the same way once, at the start (runCap). Other pools (passages, boss, test out,
-     check-ins) keep their order.
-   (c) a missed question (its answer shown after the second wrong try) comes back after BACK other questions of the round, not only
-     at the end: between two new questions, at most one at a time, and never as the third of a kind in a row (unless the stop gives
-     one kind only, KMONO); never while a review question waits (b); what is left at the
-     end comes back then, as before. Test out keeps its misses for the end (unchanged). Scoring rule: a question coming back is a
-     retry, as at the end before: it never adds to the score, stars, coins, done, the dots, the mastery record or a review box, and
-     a wrong try at it is not booked again as a miss (addMiss runs on the question's first wrong try only); a retry missed again
-     does not come back a second time. A retry, right or wrong, leaves the in-row count as it was: it counts first tries only
-     (R-01b), so a miss coming back mid-round cannot break a run of first tries that the round's end would not have broken.
+// a world's test-out: the card that asks first and the round are toAsk (50c-mixto.js, part comp, which compWait loads)
+function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;toAsk(p,wi)}
+/* MIX-8 (BEST-APP roadmap 8, "Break up practice"; docs/drafts/MIX8.md, which has the full rules). No new words.
+   (b) run cap, a reordering: a review question (q.review) that would be the third of its kind in a row waits (G.hold) and is asked as
+     soon as it is not, at the latest as the last new question; never at a stop of one kind only (KMONO). Mix pools: runCap, once.
+   (c) a missed question (answer shown) comes back after BACK other questions, one at a time, never a third of a kind in a row; what
+     is left comes back at the end. Test out keeps its misses for the end. A question coming back is a retry: no score, stars, coins,
+     done, dots, mastery or review box; not booked again as a miss; it leaves the in-row count as it was (R-01b).
    (d) a hard start ends the round sooner: see hardStart. */
 const BACK=2;
 const MIX8={off:false}; // tools/test.js MIX-8 only: off gives the v197 round (to show what changed and what did not); never set by the app
@@ -9929,16 +9907,14 @@ function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01:
   if(G.done<G.n){const b=backQ(G);if(b){G.q=b;G.retry=true}else{G.q=makeQ();G.retry=false}} // MIX-8 (c)
   else if(G.missed.length){G.q=G.missed.shift();G.retry=true}
   else return finish();
-  renderQ()}
-// CH-FIT: a choice whose long word does not fit its button ("Composite" at 380 px) shrinks the font of its row of choices (not below
-// 60%); the buttons keep their size (taps >= 48 px). Measured on the label (a Range): a centered flex button hides the overflow.
+  if(typeof qSeen<'u')qSeen(G);renderQ()} // R6-B3 (50c-mixto.js)
+// CH-FIT: a long word that does not fit its button shrinks its row's font (60% at least); the buttons keep their size.
 function fitCh(){for(const g of document.querySelectorAll('.choices')){const bs=[...g.querySelectorAll('.choice.ch')];if(!bs.length)continue;
   bs.forEach(b=>b.style.fontSize='');let k=1;
   for(const b of bs){if(b.scrollWidth<=b.clientWidth+1)continue;const cs=getComputedStyle(b),av=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
     const r=document.createRange();r.selectNodeContents(b);const w=r.getBoundingClientRect().width;if(w>av+1)k=Math.min(k,av/w)}
   if(k<1){const f=Math.max(.6,k*.97);bs.forEach(b=>b.style.fontSize=(parseFloat(getComputedStyle(b).fontSize)*f).toFixed(1)+'px')}}}
-// P4-17: the step loop forces a layout per step, so an overflowing question tries the smallest --k first: still over (a boss's stage
-// at 1024x600), it stops there at once; it fits, the loop finds the largest --k that fits.
+// P4-17: an overflowing question tries the smallest --k first (still over: stop); else the largest --k that fits.
 const FIT_KMIN=(()=>{let k=1;while(k>.42)k-=.05;return k})();
 function fit(){fit0();if(typeof qpFit=='function')qpFit()} // RELB-PET: the pet in the card (39v-qpet.js, part hints)
 function fit0(){fitCh();const qa=$('.qarea'),pr=$('#prompt');if(!qa||!pr)return;
@@ -9950,8 +9926,7 @@ function fitK(pr,over){let k=1;pr.style.setProperty('--k',1);if(!over())return;
   pr.style.setProperty('--k',FIT_KMIN);if(over())return;pr.style.setProperty('--k',1);
   while(k>.42&&over()){k-=.05;pr.style.setProperty('--k',k)}}
 let rsT;addEventListener('resize',()=>{fit();clearTimeout(rsT);rsT=setTimeout(()=>{if($('#map'))drawMap(MAPP)},150)});
-// R-01m: after a miss opens the hint, scroll the prompt card so the whole hint shows above the answer pad (on a phone the card
-// scrolls, and the hint sat below its fold). The Help button already does this (smoothly) in renderQ.
+// R-01m: after a miss opens the hint, the prompt card scrolls so the whole hint shows (as Help does in renderQ).
 const petAn=c=>{anim($('#runner'),c);if(typeof qpRe=='function')qpRe(c)}
 function hintIn(){const h=$('#hint');if(h&&h.firstChild)h.scrollIntoView({block:'nearest'})}
 function petSay(t){const b=$('#bub');if(!b)return;b.textContent=t;const far=G&&G.done/G.n>.5;b.style.left=far?'auto':'0';b.style.right=far?'0':'auto';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('on');b._t=setTimeout(()=>b.textContent='',500)},1400)}
@@ -9979,7 +9954,7 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   const help=pkb?UI.ibtn('hint','Help',{size:'lg',id:'hb',cls:'pkhb'}):UI.btn('Help',{size:'sm',icon:'hint',id:'hb'});
   view(`<div class="top tbar round qtop s-${ar}">${NAV.house('quit')}${track}
    ${UI.chip('flame',G.streak,{id:'stk',off:G.streak<2,aria:'In a row'})}${UI.chip('star',G.score,{id:'starc',aria:'Stars'})}</div>
-  <div class="play qs s-${ar}${gr<3?' qy':''}"><div class="qarea">${q.review?UI.tag('Remember this one?','rtag','replay'):''}${q.ctx?bankCtx(q.ctx):''}<div class="prompt" id="prompt">${q.html}${symCap(q)}</div>
+  <div class="play qs s-${ar}${gr<3?' qy':''}"><div class="qarea">${q.review&&q.rs?UI.tag('Remember this one?','rtag','replay'):''}${q.ctx?bankCtx(q.ctx):''}<div class="prompt" id="prompt">${q.html}${symCap(q)}</div>
   <div class="tools">${spk}${help}</div><div class="qhint"><div id="hint" class="hint"></div><span class="hb" aria-hidden="true">${ico('hint')}</span></div></div>
   <div class="inp">${input}</div></div>`);
   UI.hear(); // P6-01: named speaker buttons in the prompt
@@ -9998,15 +9973,8 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   mastShow(q); // P1-08: Challenge tag, hint before the first try, answer clock
   if(G.chk&&typeof CHK!='undefined')CHK.show(q); // CHECK-IN: no Help button (51b-checkin.js)
   fit();if(document.fonts&&document.fonts.status!='loaded')document.fonts.ready.then(fit); // SYNC-1: fonts in: no second fit
-  if(q.auto==='must'||q.pk||(q.auto&&S.voice)||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>say(q.say,null,q.lang=='es'?'es':null),400)
-  else autoRead(q)}
-/* LEARN-FIX-1: in grades 1 to 3, a prompt not read out at the start is read once when the child has not answered after AUTOREAD ms
-   (no tap yet, the same question still on screen, nothing else being said). Only with "Read questions out loud" on (S.voice), as the
-   prompts read at the start; the words are the prompt's own (q.say). */
-const AUTOREAD=6000;
-function autoRead(q){const g=gradeOf();if(!(g>=1&&g<=3)||!S.voice||!q.say||!G)return;const gg=G;
-  setTimeout(()=>{if(G!==gg||G.q!==q||G.dead||G.lock||G.tries||NAV.held||!$('#prompt'))return;try{if(speakBusy())return}catch(e){}
-    say(q.say,null,q.lang=='es'?'es':null)},AUTOREAD)}
+  // PLAY-1 (owner decision 2026-12-15): grades 1-3 with "Read questions out loud" on hear the prompt at once (was after 6 s); say() waits for a cheer
+  if(q.auto==='must'||q.pk||(q.auto||q.say&&gr>0&&gr<4)&&S.voice||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>{if(G&&G.q===q&&!G.lock)say(q.say,null,q.lang=='es'?'es':null)},400)}
 /* LEARN-FIX-1: the × and ÷ symbols in words, the first LW1N times each is seen in grades 2 and 3 (S.symN {x, d}; only with LEARN_W1) */
 const LW1N=20;
 function symCap(q){if(!LEARN_W1)return'';const g=gradeOf();if(!(g>=2&&g<=3)||!q||G.boss)return'';
@@ -10044,11 +10012,11 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
     qStreak();
     let wait=q.after?1900:1200;
     if(ko){wait+=1500;setTimeout(bossKO,500)}
-    else if([3,5,8,10].includes(G.streak)){setTimeout(SFX.streak,350);fb(`${G.streak} in a row!`,'streak');petSay("You're on fire!");
+    else if([3,5,8,10].includes(G.streak)&&!(G.test&&toLost(G))){setTimeout(SFX.streak,350);fb(`${G.streak} in a row!`,'streak');petSay("You're on fire!");
       if(!q.after&&!playClip('cheer')&&S.voice){const w=pick(['Amazing','Wow','Incredible','Super']);say(enCheerOn()?`${G.streak} in a row! ${w}!`:`${G.streak} in a row! ${w}, ${S.name}!`)}wait+=300} // EN-PRAISE: recorded, without the name
     else if(G.boss){fb(pick(['Zap!','Pow!','Bam!','Zing!']),'zap');petSay(pick(['Ouch!','Hey!','Oof!','No fair!']))}
     else{const pr=LEARN_W1&&!first?pick([LW1.tricky,LW1.fixed]):pick(CHEERS);fb(pr);petSay(pick(PET_YAY));const cs=q.after&&hasClips('cheer')?false:cheerSay('cheer',pr,.3);if(cs=='clip')wait+=400;else if(cs&&q.after)wait+=700} // EN-PRAISE: said in a recorded voice (q.after waits for it); LEARN-FIX-1: right after a miss, praise for sticking with it
-    if(q.after)say(q.after,null,q.afterLang);save();setTimeout(next,wait+(q.aw|0));return} // WHY-LAB: q.aw
+    if(q.after)say(q.after,null,q.afterLang);save();const g=G;sayThen(()=>G===g&&next(),wait+(q.aw|0));return} // WHY-LAB: q.aw; PLAY-1: the why is not cut
   G.tries++;if(!G.retry||MIX8.off)G.streak=0;qStreak(); // MIX-8: a retry never touches the in-row count
   SFX.wrong();petAn('sad');if(G.boss){anim($('#bossE'),'jump');setTimeout(SFX.giggle,250)}const pr=$('#prompt');pr.classList.remove('shake');void pr.offsetWidth;pr.classList.add('shake');
   if(el){el.classList.add('wrong');el.disabled=true}
@@ -10067,7 +10035,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
   qProg();
   fb("Here's the answer",'info');petSay("We'll get it next time!");say(q.after||K.spoken(q),null,q.afterLang);
   const lsL=S.voice&&typeof hintLsnd=='function'?hintLsnd(q):''; // LETTER-SOUNDS: Letter Sounds: then the answer's letter sound (its Hear it button is in the hint)
-  const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();setTimeout(next,2600+(q.aw|0)+lsW)}
+  const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();const g=G;sayThen(()=>G===g&&next(),2600+(q.aw|0)+lsW)}
 
 function bossHit(){const b=$('#bossE'),f=$('#hpf'),h=$('#hpn');if(f)f.style.transform=`scaleX(${G.hp/7})`;if(h){h.innerHTML=GFX.hearts(G.hp);h.setAttribute('aria-label',G.hp+' hearts')}
   if(b){b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');const r=b.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'zap')}SFX.hit()}
@@ -10089,10 +10057,10 @@ const starNeed=(n,f)=>Math.min(Math.max(1,n-1),Math.ceil(n*f-1e-9));
 function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // CHECK-IN: its own end card (51b-checkin.js)
   const g=G,sc=g.score,n=g.n,best=g.best,before=S.stars,d=day(),p=g.path,ni=g.node,nd=p?NODES[p][ni]:null;
   let stars=0,newPass=false,wDone=false;
-  let testOk=false,prize=null;
+  let testOk=false,prize=null;const tk=g.test?(g.test.k||10)-1:9; // R4-B: a test-out asks k questions (toAsk, 50c-mixto.js) and passes at k - 1 right
   const n1=!!p&&ni>=0&&ni+1<NODES[p].length,was1=n1&&unlocked(p,ni+1); // sample fix: was the next stop open before this round?
-  const hp=(g.helped||0)/2; // R-01b: a right first try with the hint showing (support mode, an easier question, or Help) counts half for the pass and stars
-  if(g.test){testOk=sc-hp>=9;if(testOk){NODES[p].forEach((n,i)=>{if(n.wi==g.test.wi&&getSt(p,i)<2)setSt(p,i,2)});newPass=true;
+  const hp=(g.helped||0)/2; // R-01b: a right first try after Help counts half for the pass and stars
+  if(g.test){testOk=sc-hp>=tk;if(testOk){NODES[p].forEach((n,i)=>{if(n.wi==g.test.wi&&getSt(p,i)<2)setSt(p,i,2)});newPass=true;
     (S.skip=S.skip||{})[worldId(p,g.test.wi)]=1}} // a tested-out world stays finished even if stops are added to it later
   else if(!g.mix){if(g.boss)stars=g.won?(g.asked<=7?3:g.asked<=8?2:1):0;else{P(g.sk).r++;const ss=Math.min(n,sc-hp+(g.forgive||0));stars=ss>=n?3:ss>=starNeed(n,.8)?2:ss>=starNeed(n,.7)?1:0} // P1-08: wrong challenge answers do not cost stars
     const prev=getSt(p,ni);g.prevSt=prev;setSt(p,ni,Math.max(prev,stars));newPass=!prev&&stars>0;
@@ -10106,7 +10074,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   mi.won.forEach(w=>prizes.push(w.st));
   const mission=mi.bonus;if(mission)prizes.push(award());
   if(wDone)prizes.push(award());
-  const bonus=(mission?5:0),coins=sc+bonus+(wDone?20:0),prevSt=g.test||g.mix?0:(g.prevSt||0),PT=ptCalc(g,sc,n,stars,prevSt,newPass&&!(n1&&PLAY.lockedS(p,ni+1)),testOk,nd,{mission}),ptSec=PT.sec;ptEarn(ptSec);
+  const bonus=(mission?5:0),coins=sc+bonus+(wDone?20:0),prevSt=g.test||g.mix?0:(g.prevSt||0),PT=ptCalc(g,sc,n,stars,prevSt,newPass&&!(n1&&PLAY.lockedS(p,ni+1)),testOk,nd,{mission}),ptSec=ptEarn(PT.sec);
   S.stars+=sc+bonus;S.coins+=coins;S.best=Math.max(S.best||0,best);
   if(newPass||testOk)try{SPC.sync()}catch(e){logErr('spaced check-ins: '+e.message)} // SPACED-9: a stop passed (or a world tested out) joins the check-ins (59-review.js)
   const card=OLD14.card(g,sc,n,p,ni),np=OLD14.noPet(); // OLDER-14 (50b-older.js): grades 4 to 6 with the look approved, else null and false
@@ -10120,16 +10088,17 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   setTimeout(SFX.rattle,300);let rn=1;const rt=setInterval(()=>{if(!$('#chest')||rn>=4)return clearInterval(rt);rn++;SFX.rattle()},1200);
   let opened=false;
   $('#chest').onclick=()=>{if(opened)return;opened=true;clearInterval(rt);SFX.open();reveal()};
-  function reveal(){const f=$('#fin');
+  function reveal(){const f=$('#fin'),gf=ptFull()&&PT_FULL,fl=g.test&&!testOk; // R4-B (round-3 fix 5): what is earned now cannot be played today
     const nextI=!g.mix&&ni+1<NODES[p].length&&unlocked(p,ni+1)?ni+1:-1;
     const low=!g.mix&&!g.test&&stars==0;
-    // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took
+    // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took. R5-C6: a
+    // failed test-out has none (it said "Fantastic work!" over "So close! Get 16 right..."), the tip says it
     const shown=g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
-    const line=sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
+    const line=g.test&&!testOk?'':sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
-    // a low score is met kindly, with the next step right under the score (it was the last message line before)
-    const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=9); // R-01b: say why when the hints are what kept it from passing
-    const tip=g.test&&!testOk?(half?'So close! Answers with the hint showing count half. Get 9 right on your own to test out.':'So close! Get 9 right to test out. Or play the stops one by one.'):!g.mix&&!g.test&&!g.boss&&stars==0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
+    // a low score is met kindly, with the next step right under the score; R6-B5: not while the next stop is open; R6-B7: toTip
+    const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=tk); // R-01b: say why when the hints are what kept it from passing
+    const tip=fl?toTip(sc,tk,shown,half):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
     f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
     RW.burst(f.querySelector('.rw-chest-o'),sc>=7?28:14);
     const live=()=>f.isConnected;let t=0;
@@ -10141,15 +10110,14 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
       $('#bonus').onclick=()=>balloons(g.mix||g.boss||g.test?(p||pick(['math','read','es'])):skArea(g.sk,g.lv),g);
       if($('#nxt'))$('#nxt').onclick=()=>{SFX.whoosh();open(p,nextI)};
       if($('#again'))$('#again').onclick=()=>{SFX.whoosh();g.mix?(g.daily?startReview():startMix()):g.test?testOut(p,g.test.wi):open(p,ni)};$('#ehome').onclick=()=>{SFX.whoosh();home()};
-      if(grew)setTimeout(()=>growShow(before),300);else if(!playClip('done')&&S.voice)say((sc==1?'You got 1 star!':`You got ${sc} stars!`)+(unl?' You unlocked the next stop!':''))
-      if(tip&&!grew)nrSay(tip,'#fin',0)},t); // AUDIO-12: a non-reader also hears why the next stop did not open (the tip under the score)
+      if(grew)setTimeout(()=>growShow(before),300);rwSay(grew?[]:fl?[tip]:[(sc==1?'You got 1 star!':`You got ${sc} stars!`)+(unl?' You unlocked the next stop!':''),nrOn()&&tip],gf,!grew&&!fl)},t); // R6-B1, B2 (50c-mixto.js); AUDIO-12: the tip for a non-reader
     t+=300;
     // what the child earned (game time with its reasons, coins), then one card per message: [where, html, sound, burst]
     const why=`<ul class="rw-pl">${PT.lines.map(([v,l])=>`<li${v<0?' class="neg"':''}>${ico(v<0?'replay':RW.ptIcon(l),18)}<span>${v<0?'−':'+'}${fmtM(Math.abs(v))} ${esc(l)}</span></li>`).join('')}</ul>`+
       (PT.mast&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>New stops earn way more game time!</span></div>`:PT.rep>=1?`<div class="rw-ph">${ico('hint',20)}<span>Try a different stop to earn more!</span></div>`:'');
-    const msgs=[['earn',RW.row('ticket','ticket',`+${fmtM(ptSec)} of game time!${why}`),'coin'],['earn',RW.row('coin','coin',(np?OLD14.F(OLDW.coins,{n:coins}):`+${coins} coins for the pet shop!`).replace(/^\+1 coins/,'+1 coin'))/* owner decision 2026-12-10: "+1 coin" for one coin */,null]];
-    const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);
-    if(best>=3)M('flame',`Best streak: ${best} in a row!`,null);
+    const msgs=[['earn',RW.row('ticket','ticket',`+${fmtM(ptSec)} of game time!${ptSec<PT.sec?'':why}`),'coin'],['earn',RW.row('coin','coin',(np?OLD14.F(OLDW.coins,{n:coins}):`+${coins} coins for the pet shop!`).replace(/^\+1 coins/,'+1 coin'))/* owner decision 2026-12-10: "+1 coin" for one coin */,null]];
+    if(PT.sec&&!ptSec||gf)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: the line in place of a "+N min" the child cannot play today
+    if(best>=3&&!fl)M('flame',`Best streak: ${best} in a row!`,null);
     if(unl&&nextI>=0)M('map',`Next stop unlocked: ${esc(NODES[p][nextI].t)}!`,'fanfare','win');
     const ck=!g.mix&&!g.boss&&!g.test&&typeof CHK!='undefined'&&CHK.ready(p,ni);if(ck)M('medal',CHK.offerHTML(),'chime','win'); // CHECK-IN: the stop is ready for one
     if(wDone)M('trophy',`You finished ${esc(PATHS[p].worlds[nd.wi].n)}! +20 coins`,'fanfare','win',1);
@@ -10170,7 +10138,7 @@ function growShow(before){const o=document.createElement('div');o.className='ovl
     o.innerHTML=`<div class="rw-card rw-growc rw-again">${RW.rays()}<div class="grown ${petAura()}">${petHTML()}</div><h1>${stage()>=4?`${esc(petN())} is a SUPER pet!`:hatch?`Meet ${esc(petN())}!`:`${esc(petN())} grew up!`}</h1>`+
       `<div class="rw-acts">${UI.btn('Yay!',{kind:'primary',size:'lg',wide:true,icon:'star',id:'yay'})}</div></div>`;
     RW.burst(o.querySelector('.rw-card'),30);
-    if(S.voice)say(hatch?`Your egg hatched! Meet ${petN()}!`:`Wow! ${petN()} grew!`);
+    if(S.voice)say(hatch?`Your egg hatched! Meet ${petN()}!`:`Wow! ${petN()} grew!`,null,null,1);
     const y=o.querySelector('#yay');if(y)y.onclick=()=>{o.remove()}},1800)}
 /* Error guard hook (called from logErr in 00-core.js): if a round is on screen, show a friendly way home instead of a frozen screen. */
 function roundOops(){
@@ -10181,6 +10149,9 @@ function roundOops(){
   document.body.appendChild(o);
   $('#oops').onclick=()=>{o.remove();home(true)};
 }
+// R6-B2: the end card's lines in a queue (a, then gf); at start-up so an end card never lacks it
+function rwSay(a,gf,clip){const c=clip&&playClip('done'),go=x=>{const t=x.concat(gf||[]).filter(Boolean).join(' ');if(S.voice&&t&&$('#fin'))say(t,null,null,1)};
+  if(c&&c.addEventListener){let d=0;const f=()=>{if(!d++)go(a.slice(1))};c.addEventListener('ended',f);c.addEventListener('error',f)}else go(c?a.slice(1):a)}
 /* OLDER-14: BUILT by tools/build.py (never edit): 1 once docs/drafts/OLDER14-READ.md says "status: reviewed <name> <date>",
    else 0: every grade keeps the chest and the pet (50b-older.js). A let: tools/smoke.js and tools/test.js set it to try the look. */
 let OLDER_ON = 1;
@@ -10265,7 +10236,7 @@ const petShown = () => !OLD14.noPet();
      same answers give the same questions' stops (tests rely on it).
    Hooks in 50-round.js: makeQ() calls mastQ() first, check() calls mastTry(q, ok, ms, helped) on a first try, renderQ() calls
    mastShow(q) last, finish() adds G.forgive to the score for the star rating.
-   R-01b, answers given with the hint showing (G.hq: support mode, an easier question with its hint, or Help before the first try):
+   R-01b, answers given with the hint showing (G.hq: Help before the first try; not a hint shown on its own, owner 2026-12-15):
    a right one counts 0.5 in the mastery record (mastAdd) and half toward the stop's pass and stars (G.helped; finish() takes
    helped / 2 off the score for the rating and for test out). Coins, stars collected in the round, praise and adaptation are
    unchanged, and the 7-of-10 pass threshold is unchanged. */
@@ -10350,7 +10321,7 @@ function mastPick(g){
   }
   if(g.done<MAST.AT)return null;
   if(g.mode===undefined)g.mode=mastMode(g.fr||[],gradeOf());
-  if(g.mode=='challenge'){const h=harder(nd);return h?{sk:h.sk,lv:h.lv,tag:'ch'}:null}
+  if(g.mode=='challenge'){const h=harder(nd);return h&&unlocked(nd.p,NODES[nd.p].indexOf(h))?{sk:h.sk,lv:h.lv,tag:'ch'}:null}
   if(g.mode=='support'&&(g.done-MAST.AT)%2==0){const e=easier(nd);return e?{sk:e.sk,lv:e.lv,tag:'sup'}:null}
   return null;
 }
@@ -10364,7 +10335,7 @@ function mastQ(){
   return q;
 }
 /* check hook, on the first try at a question (not a retry). ms defaults to the time since mastShow. helped: the hint was showing
-   before this first try (support mode, an easier question, or the Help button); a right answer then counts half (R-01b). */
+   before this first try (the Help button); a right answer then counts half (R-01b). */
 function mastTry(q,ok,ms,helped){
   if(!G||G.nomast)return;
   if(ms==null)ms=Date.now()-(G.qt||Date.now());
@@ -10393,7 +10364,7 @@ function mastShow(q){
   }
   if(mastHint(q)){
     const h=$('#hint'),s=hintHTML(q);
-    if(h&&s){h.innerHTML=s;G.hq=true}
+    if(h&&s)h.innerHTML=s; // not G.hq: owner 2026-12-15
     if(tag=='easy')petSay("Here's a hint!");
   }
 }
@@ -10402,10 +10373,11 @@ let BL=null;
 function stopBalloons(){if(BL){cancelAnimationFrame(BL.raf);clearInterval(BL.tick);BL=null}}
 const FAM={at:['cat','bat','hat','mat','rat','sat'],ig:['pig','big','dig','wig','fig'],un:['sun','bun','run','fun'],op:['hop','top','mop','pop'],en:['hen','ten','pen','men'],ug:['bug','hug','rug','mug']};
 function balloonRule(area){if(area=='boss'||area=='test')area='math';
-  if(area=='math'){const r=pick(['even','odd','sum','big']);
+  // play-test 1: by grade (K got even and odd to 30, a 2nd grade skill): Pre-K and K sums to 5, bigger than 5; 1st sums to 18, bigger than 10 to 50
+  const g=gradeOf(),k=g<1;if(area=='math'){const r=pick(g<2?['sum','big']:['even','odd','sum','big']);
     if(r=='even'||r=='odd')return{txt:`Pop the ${r.toUpperCase()} numbers!`,say:`Pop the ${r} numbers!`,gen:()=>{const n=R(1,30);return[n,r=='even'?n%2==0:n%2==1]}};
-    if(r=='sum'){const a=R(2,9),b=R(1,9),t=a+b;return{txt:`Pop every ${t}!  (${a} + ${b})`,say:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,R(2,18)].filter(x=>x!=t&&x>=0));return[n,n==t]}}}
-    const x=pick([10,20,50]);return{txt:`Pop numbers BIGGER than ${x}!`,say:`Pop the numbers bigger than ${x}!`,gen:()=>{const n=R(Math.max(0,x-15),x+30);return[n==x?n+1:n,(n==x?n+1:n)>x]}}}
+    if(r=='sum'){const a=k?R(1,3):R(2,9),b=k?R(1,2):R(1,9),t=a+b;return{txt:`Pop every ${t}!  (${a} + ${b})`,say:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,R(2,18)].filter(x=>x!=t&&x>=0));return[n,n==t]}}}
+    const x=k?5:pick([10,20,50]);return{txt:`Pop numbers BIGGER than ${x}!`,say:`Pop the numbers bigger than ${x}!`,gen:()=>{const n=k?R(0,10):R(Math.max(0,x-15),x+30);return[n==x?n+1:n,(n==x?n+1:n)>x]}}}
   if(area=='es'){if(Math.random()<.5){const cs=SPN.color.slice(0,6),c=pick(cs);
       return{txt:`Pop the “${c[0]}” balloons!`,es:c[0],say:`Pop the ${c[0]} balloons!`,gen:()=>{const x=Math.random()<.45?c:pick(cs.filter(y=>y!==c));return['',x===c,x[2].slice(2)]}}}
     const it=pick(SPN.num);return{txt:`Pop every “${it[0]}”!`,es:it[0],say:`Pop every ${it[0]}!`,gen:()=>{const x=Math.random()<.45?it:pick(SPN.num.filter(y=>y!==it));return[x[2].slice(2),x===it]}}}
@@ -10419,10 +10391,12 @@ function balloons(area,g){const rule=balloonRule(area);let popped=0,left=30;
   const sayRule=()=>{if(rule.es){say(rule.es,null,'es')}else say(rule.say)};
   $('#rule').onclick=sayRule;setTimeout(sayRule,200);
   const bf=$('#bf'),cols=['#ef4444','#f59e0b','#22c55e','#3b82f6','#a855f7','#ec4899','#14b8a6'];let last=0,spawnT=0;
-  BL={raf:0,tick:0,list:[],held:false};
+  BL={raf:0,tick:0,list:[],held:false,ln:[]};
   NAV.wire('quit',{hold:on=>{if(BL)BL.held=on},leave:stopBalloons}); // NAV-01: the coins popped are already saved
   function spawn(){const[lab,ok,col]=rule.gen(),e=document.createElement('button');e.className='bal';e.style.setProperty('--c',col||pick(cols));e.textContent=lab;
-    const W=bf.clientWidth;e.style.left=R(4,Math.max(5,W-94))+'px';const b={e,ok,y:bf.clientHeight+10,v:(bf.clientHeight+130)/R(50,75)*10,dead:false};e.style.top=b.y+'px';
+    // play-test 1 (balloons overlapped): one speed, and a lane not used by the last two
+    const W=bf.clientWidth,n=Math.max(1,(W-8)/92|0),fr=[...Array(n).keys()].filter(i=>!BL.ln.includes(i)),ln=pick(fr.length?fr:[0]);BL.ln=[ln,...BL.ln].slice(0,Math.min(2,n-1));
+    e.style.left=4+(n>1?ln*(W-96)/(n-1):0)+'px';const b={e,ok,y:bf.clientHeight+10,v:(bf.clientHeight+130)/6.2,dead:false};e.style.top=b.y+'px';
     e.onpointerdown=ev=>{ev.preventDefault();if(b.dead)return;
       if(b.ok){b.dead=true;popped++;S.coins++;save();SFX.pop(R(2,6));setTimeout(()=>SFX.coin(R(0,4)),60);const r=e.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,'coin');e.remove();UI.setChip($('#bpop'),popped)}
       else{SFX.wrong();anim(e,'sad')}};
@@ -10435,7 +10409,7 @@ function balloons(area,g){const rule=balloonRule(area);let popped=0,left=30;
     if(left<=0){stopBalloons();bf.innerHTML='';SFX.fanfare();confetti(24);
       const o=GFX.endCard({icon:'balloon',title:`You popped ${popped}!`,best:'',earn:`${ico('coin',28,'ic-coin')}<span>+${popped} coin${popped===1?'':'s'}</span>`,
         btns:NAV.end3({next:'bnext',home:'bhome'})}); // NAV-01: no Play again (it is a bonus); Next goes on learning
-      document.body.appendChild(o);if(S.voice)say(`You popped ${popped} balloons!`);
+      document.body.appendChild(o);if(S.voice)say(`You popped ${popped} balloon${popped===1?'':'s'}!`);
       $('#bhome').onclick=()=>{o.remove();home()};
       $('#bnext').onclick=()=>{o.remove();if(g.mix||!g.path)return startMix();const p=g.path,i=g.node+1<NODES[p].length&&unlocked(p,g.node+1)&&!passed(p,g.node+1)?g.node+1:g.node;
         if(i==g.node&&g.test)testOut(p,g.test.wi);else open(p,i)}}},1000)}
@@ -10568,7 +10542,8 @@ if(typeof document!='undefined')document.addEventListener('visibilitychange',()=
      review   do today's review (only when something is due)
      mix      one Mixed Practice round
      speak    say 2 Spanish words in "Say it!" steps (S-SPK, 50-say.js; S.day.spk counts them). Optional: offered only when the child
-              can play Spanish, speaking practice is on and the tablet may have a microphone (ctx.spk). Done at the next finish().
+              can play Spanish, speaking practice is on and the tablet may have a microphone (ctx.spk). Done at the next finish(), only by
+              real speaking (R6-B4); no microphone found later, or a blocked one: an open one turns into mix (or more), in get().
    "round" is always one of the three; the other two are drawn from what is left. Finishing a mission gives a sticker, once (it is
    marked done first). All three together give the old mission bonus once a day: 5 stars, 5 coins and a sticker (S.day.done).
    G-FEEL2: a grown-up can pin a stop from the report card's "Needs practice" list ("Practise this next", 82-report.js). The pin
@@ -10576,6 +10551,8 @@ if(typeof document!='undefined')document.addEventListener('visibilitychange',()=
    day's first mission: the "round" mission in that subject, opening that stop (x.i, x.pin = 1); it is used up then (S.pin = null).
    A stop that is gone or not open any more is dropped quietly and the missions stay as drawn.
    Hooks: finish() in 50-round.js (rounds, mixes, reviews), the sprint's finish in 57-fluency.js, BT.finish in 74-teasers.js. */
+// R4-B: a stop the child has opened (50c-mixto.js; R5-C1: in a skipped world, only one played SPC.OWN first tries or its lesson tried)
+const mixOpen=(p,n)=>{const k=nid(n),r=mastRec(k);return!!(S.know&&S.know[k])||(worldSkipped(p,n.wi)?!!r&&+r.n>=SPC.OWN:k in(S.maps[p]||{}))};
 const MIS = {
   N: 3,
   KINDS: ['round', 'other', 'perfect', 'more', 'sprint', 'teaser', 'review', 'mix', 'speak'],
@@ -10680,16 +10657,14 @@ const MIS = {
       if (d.done) d.m.forEach(x => { x.d = 1; }); // an old save that finished the old mission today: nothing more to earn
       save();
     }
+    const sp = d.m.find(x => x.k == 'speak' && !x.d); // R6-B4
+    if (sp && (SPK.mic == 'no' || SPK.deny)) { sp.k = d.m.some(x => x.k == 'mix') ? 'more' : 'mix'; save(); }
     return d.m;
   },
   count() { try { return MIS.get().filter(x => x.d).length; } catch (e) { return 0; } },
   // Does a finished thing count for mission x? ev: {k:'round', p, mix, test, boss, daily, perfect, n (rounds today)} | {k:'sprint'} | {k:'teaser'}
   hit(x, ev) {
-    if (x.k == 'speak') { // S-SPK: counted in the "Say it!" steps, booked by whatever finishes next
-      if ((day().spk | 0) >= SPK.GOAL) return true;
-      // audit v195: no microphone, or it is blocked (known after the draw): no "Say it!" step runs, so a Spanish round does it
-      return (SPK.mic == 'no' || !!SPK.deny) && ev.k == 'round' && ev.p == 'es' && !ev.mix && !ev.test;
-    }
+    if (x.k == 'speak') return (day().spk | 0) >= SPK.GOAL; // S-SPK: the "Say it!" steps, booked by whatever finishes next
     if (x.k == 'sprint' || x.k == 'teaser') return ev.k == x.k;
     if (ev.k != 'round') return false;
     if (x.k == 'round' || x.k == 'other') return !!ev.p && ev.p === x.p && !ev.mix && !ev.test;
@@ -10726,11 +10701,15 @@ const MIS = {
   },
   // OWNER-1127 (owner decision 2026-11-27): nothing learned yet (no stop passed in any subject)
   none: () => Object.keys(PATHS).every(p => !MIS.passedN(p)),
+  // R6-B6: Mixed Practice's line says what it gives (mixGroups, 50c-mixto.js: the stops opened, else the first math stop alone): x, the
+  // usual line, once a stop is passed (Find my level's and a test-out's count) and one is opened
+  mixL(x) { const o = p => NODES[p].some(n => mixOpen(p, n)), m = o('math'), r = o('read'), e = Object.keys(NODES).some(p => p != 'math' && p != 'read' && o(p));
+    return !m && !r && !e ? 'A bit of math!' : !MIS.none() ? x : e ? 'A bit of everything!' : r ? m ? 'A bit of math and reading!' : 'A bit of reading!' : 'A bit of math!'; },
   sub(x) {
     if (MIS.pinNode(x) && x.k == 'round') return 'Picked for you today!';
-    // OWNER-1127: day one says what is true: the subject's first stop, Mixed Practice of every subject
+    // OWNER-1127: day one says what is true: the subject's first stop; Mixed Practice: mixL (R6-B6)
     if (x.k == 'round' && NODES[x.p] && !MIS.passedN(x.p)) return 'Start your first stop!';
-    if (x.k == 'mix' && MIS.none()) return 'A bit of every subject!';
+    if (x.k == 'mix') return MIS.mixL('A bit of everything!');
     return { round: 'Make it stronger!', other: 'Visit another subject!', perfect: 'Every answer right!', more: 'Keep practicing!', sprint: 'Beat your best!', teaser: 'Think hard!',
       review: 'Practice what you learned', mix: 'A bit of everything!', speak: 'Say it out loud!' }[x.k];
   },
@@ -10907,7 +10886,12 @@ function ptGate(){const c=ptCfg(),p=pt(),need=c.need*60,open=p.open===today();
   let done=need;if(!met){try{const e=ACT.entry(today());done=e?e.sec:0}catch(e){done=0}if(done>=need)p.met={day:today(),min:c.need}}
   return{need,done:Math.min(done,need),more:Math.max(0,need-done),open,locked:done<need&&!open}}
 function ptLeft(){const p=pt(),c=ptCfg();if(c.pause||ptGate().locked)return 0;const cap=c.max?c.max*60-p.used:1e9;return Math.max(0,Math.min(p.bank,cap))}
-function ptEarn(sec){pt().bank+=sec;save()}
+/* R4-B (round-3 fix 5, owner decision 2026-12-16): game time is full for today once the bank holds all the minutes the daily limit
+   still lets the child play today: what more is earned today stays in the bank for another day, so no screen promises "+5 min"
+   (lsPriceTag below says nothing) and the end cards say PT_FULL instead (finish, LS.end, a check-in). Grown-ups' "in the bank" is
+   the whole bank; the child's chip is what can be played today (ptLeft): 50:42 banked and 2:03 used is 27:57 to play today. */
+const PT_FULL='Game time is full for today.',ptFull=()=>{const c=ptCfg().max,p=pt();return!!c&&p.bank>=c*60-p.used};
+function ptEarn(s){const p=pt(),c=ptCfg().max,b=p.bank;p.bank+=s;save();return c?Math.max(0,Math.min(s,c*60-p.used-b)):s}
 /* LEARN-FIX-1: a story read to the end (the questions answered, 52x-story7.js) pays STORY_PAY seconds of game time and a sticker once
    per story a day (S.day.st7: the ids paid today) and puts a bookmark on its shelf card (S.st7bm {id: 1}, kept). The stories themselves never
    write the save; they call this. Returns the award ({s, isNew}) or null (already paid today). */
@@ -10957,7 +10941,7 @@ function ptCalc(g,sc,n,stars,prev,newPass,testOk,nd,x){const mis=!!(x&&x.mission
       if(newPass)add(60,'New stop unlocked');else if(stars>prev&&prev>0)add(30,'Beat your old score');
       const hw=nd?worldStep(nd.p,nd.wi):0;if(hw>0)add(Math.min(90,30*hw),'Harder world')} // P1-05: by grade, not raw index
     if(sc==n)add(60,'Perfect score');if(g.boss&&g.won)add(120,'Beat the boss');add((g.fixed||0)*20,`Fixed ${g.fixed} old mistake${g.fixed>1?'s':''}`)}
-  const rp=S.ptRep&&S.ptRep.day==today()?S.ptRep:(S.ptRep={day:today(),n:{}}),key=g.test?'t_'+worldId(g.path,g.test.wi):g.mix?(g.daily?'rev':'mix'):nd?nid(nd):'x',r=rp.n[key]||0;rp.n[key]=r+1;
+  const rp=S.ptRep&&S.ptRep.day==today()?S.ptRep:(S.ptRep={day:today(),n:{}}),key=g.test?'t_'+worldId(g.path,g.test.wi):g.mix?(g.daily?'rev':'mix'):nd?nid(nd):'x',r=g.mix?0:rp.n[key]||0;rp.n[key]=r+1; // R5-C2: Daily Review and Mixed Practice never cut
   if(r>0){const k=r==1?.6:.35,cut=Math.round(t*(1-k));t-=cut;L.push([-cut,`Played ${r+1} times today`])}
   if(mis){t+=60;L.push([60,'Daily mission done'])} // after the repeat cut: the mission is paid once a day, in full
   t=Math.max(30,Math.round(t/30)*30);return{sec:t,lines:L,mast:!g.test&&!g.mix&&prev>=3&&!g.boss,rep:r}}
@@ -10974,8 +10958,9 @@ function lsPayCfg(){const c=S.ptCfg||{},o={};for(const k in LS_PAY_D){const v=Ma
 const lsPayRec=id=>(S.lsPay&&typeof S.lsPay=='object'&&S.lsPay[id])||{};
 // minutes the next pass of lesson id pays now
 function lsPrice(id){const c=lsPayCfg(),r=lsPayRec(id),n=r.n|0;return n<1?c.ls1:n<2?c.ls2:r.d3===today()?0:c.ls3}
-// what the map ticket and the lesson meter say: '+5 min', 'done today' (later passes already paid today), or '' (the settings pay nothing)
-function lsPriceTag(id){const m=lsPrice(id),r=lsPayRec(id);return m>0?`+${m} min`:(r.n|0)>=2&&r.d3===today()&&lsPayCfg().ls3>0?'done today':''}
+// what the map ticket and the lesson meter say: '+5 min', 'done today' (later passes already paid today), or '' (the settings pay nothing,
+// or R4-B: today's game time is full)
+function lsPriceTag(id){if(ptFull())return'';const m=lsPrice(id),r=lsPayRec(id);return m>0?`+${m} min`:(r.n|0)>=2&&r.d3===today()&&lsPayCfg().ls3>0?'done today':''}
 // minutes a good try that did not pass pays now
 function lsTryPrice(id){const c=lsPayCfg(),r=lsPayRec(id);return(r.n|0)<1&&r.td!==today()&&(r.t|0)+c.lsT<=c.ls1?c.lsT:0}
 // pay a finished lesson: pass (Show passed), proof (tested out or found the pet's mistake), effort (a good try). Writes S.lsPay.
@@ -11001,8 +10986,8 @@ function gameRoom(){partsThen(GAME_PARTS,()=>GH.hub())}
 /* ---------- spaced review engine (P5-02) ----------
    Leitner boxes over missed questions. Saved data: S.rev = [{sk, lv, seed, label, box, due, n, bk?}], at most REV.CAP items.
      sk, lv  skill and level of the question (genQ coordinates)
-     seed    genQ seed: genQ(sk, lv, seed) rebuilds the question. Absent on items moved from saves older than v38 (no seed was
-             kept then): the first rebuild looks for a seed with the same label and stores it (null when none was found).
+     seed    genQ seed: genQ(sk, lv, seed) rebuilds the question. When it does not (none kept before v38, a generator changed
+             since), the first rebuild looks for a seed with the same label and keeps it (null: none found; owner 2026-12-15).
      bk      bank questions only: the q.bk spec; bankRebuild(bk) rebuilds the question (bank choice in live play is not by seed)
      label   q.label, at most REV.LABEL characters: identifies the fact, and checks that a rebuilt question is still the same one
      box     0..4. A miss puts the item in box 0 (new or not). A right first try while it is due moves it up one box; a right
@@ -11040,7 +11025,7 @@ const REV={
   CAP:150,          // most items kept
   LABEL:60,         // characters of the label kept
   NMAX:99,          // n stops counting here
-  FIND:120,         // seeds tried when an old item has no seed
+  FIND:1000,        // seeds tried, once, when an item's seed does not give its question (owner decision 2026-12-15; was 120)
   SLOTS_PATH:[3,7], // done counts where a due item of the path is asked (the old "review an older stop" slots)
   SLOTS_OWN:[1,5],  // done counts where a due item of the round's own stop is asked (was a 30% chance at any question)
   day:()=>mastDay(),
@@ -11135,28 +11120,25 @@ function revFact(it,q){
   }
   return REV_WORD.test(l);
 }
-// the exact question again when it is a single fact (revFact), else (or when the generator has changed) a fresh one of the same
+// the exact question again when it is a single fact (revFact), else (or when no seed gives it now) a fresh one of the same
 // skill and level, with another label when one comes within a few tries
 function revQ(it){
   if(!it||!revOk(it))return null;
-  let q=null;
+  let q=null;const es=/^es_/.test(it.sk),lv=es&&it.lv==2&&/ \(listen\)$/.test(it.label)?1:it.lv, // v196: a Pre-K / K "Listen" item is its seed's level 1 question (esRead)
+    same=t=>!!t&&(revLabel(t.label)===it.label||es&&revNoArt(revLabel(t.label))===revNoArt(it.label)); // R-01s: el / la added since
   try{
     if(it.bk)q=bankRebuild(it.bk);
-    else if(Number.isInteger(it.seed))q=genQ(it.sk,it.lv,it.seed);
-    else if(!('seed' in it)&&!SK[it.sk].bank){
-      // an item from a save older than v38: look for a seed that gives the same label, once
-      it.seed=null;
-      for(let s=1;s<=REV.FIND;s++){const t=genQ(it.sk,it.lv,s);if(revLabel(t.label)===it.label){it.seed=s;q=t;break}}
-    }
+    else if(Number.isInteger(it.seed))q=genQ(it.sk,lv,it.seed);
+    // owner decision 2026-12-15: no seed, or its seed gives another question now (an old save, a generator changed since): look once
+    // for a seed that gives the question missed and keep it (null: none), so review asks what was missed
+    if(!same(q)&&!it.bk&&it.seed!==null&&!SK[it.sk].bank){q=null;it.seed=null;for(let s=1;s<=REV.FIND;s++){const t=genQ(it.sk,lv,s);if(same(t)){it.seed=s;q=t;break}}}
   }catch(e){q=null}
-  // R-01s: the first Spanish units gained el / la ("pato (read)" is now "el pato (read)"): a Spanish item rebuilt from its seed whose
-  // label differs only by that article is the same question, and the item takes the new label (so a new miss finds it)
-  if(q&&/^es_/.test(it.sk)&&revLabel(q.label)!==it.label&&revNoArt(revLabel(q.label))===revNoArt(it.label))it.label=revLabel(q.label);
-  // review v196: a Pre-K / K "Listen" question was the level 1 question of its level 2 seed (esRead in genQ); rebuild it the same way
-  if(q&&it.lv==2&&/^es_/.test(it.sk)&&/ \(listen\)$/.test(it.label)&&revLabel(q.label)!==it.label){try{const t=genQ(it.sk,1,it.seed);if(revLabel(t.label)===it.label)q=t}catch(e){}}
-  if(!q||revLabel(q.label)!==it.label||!revFact(it,q)){
+  if(same(q))it.label=revLabel(q.label); // R-01s: the item takes the new label (so a new miss finds it)
+  if(!same(q)||!revFact(it,q)){
     q=null;
-    for(let t=0;t<8&&(!q||revLabel(q.label)===it.label);t++)q=genQ(it.sk,it.lv);
+    for(let t=0;t<8&&(!q||revLabel(q.label)===it.label||G&&G.qu&&G.qu.has(q.label));t++)q=genQ(it.sk,it.lv); // R6-B3: nor one of this round
+  }else{q.rs=1;const c=q.choices;
+    if(q.kind=='choice'&&c&&c.length>2){const k=1+(Math.random()*(c.length-1)|0);q.choices=c.slice(k).concat(c.slice(0,k))}
   }
   q.sk=it.sk;
   q.lv=it.lv;
@@ -11172,7 +11154,7 @@ function revSlot(){
   if(!path&&!own)return null;
   const asked=g.rvAsked||(g.rvAsked={});
   if(g.done==REV.SLOTS_PATH[1]){const sq=spcSlot(g);if(sq)return sq} // SPACED-9: question 8 asks a stop's check-in first, when one is due (else as before)
-  const it=dueItems(REV.CAP,g.path).find(x=>!asked[revKey(x)]&&(path||(x.sk==g.sk&&x.lv==g.lv)));
+  const it=dueItems(REV.CAP,g.path).find(x=>!asked[revKey(x)]&&(typeof revGap>'u'||revGap(g,x))&&(path||(x.sk==g.sk&&x.lv==g.lv))); // R6-B3: revGap (50c-mixto.js)
   if(!it)return path?spcSlot(g):null; // SPACED-9: no missed question due at a path slot: a stop's check-in, when one is due
   asked[revKey(it)]=1;
   const q=revQ(it);
@@ -11319,9 +11301,7 @@ function spcTry(q,ok,helped){
 // Home card "Today's review: N due" and the round behind it. The round asks the due items (most urgent first, up to 10) and
 // nothing else, so it can be shorter than 10; with nothing due it is never started empty (Mixed Practice runs instead).
 const REVIEW_N=10;
-function reviewQs(){
-  return dueItems(REVIEW_N).map(revQ).filter(Boolean);
-}
+// reviewQs (the questions): 50c-mixto.js, part comp, which startReview waits for (R4-B: it drops the items of stops never opened first)
 function startReview(){
   if(compWait(startReview))return; // START-DIET: the reading passages first (part comp, 50-round.js)
   const qs=reviewQs();
@@ -11423,7 +11403,7 @@ const BT = {
   },
   // P6-03: its code is in (BT.reg checked it), and no bt or bt2 file of another release ran (refused: partLoad). tools/test.js
   // runs the source without stamps: there the code alone counts.
-  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v232') && (typeof BT2_VER == 'undefined' || BT2_VER === 'v232'); },
+  loaded(d) { return !!d && typeof d.make == 'function' && (typeof BT_VER == 'undefined' || BT_VER === 'v233') && (typeof BT2_VER == 'undefined' || BT2_VER === 'v233'); },
   // P6-03: read the parts (BT.P) once the hub or a level strip is painted, so a tap seldom waits; BT.start retries a failure.
   warm() {
     if (typeof partLoad != 'function' || typeof requestAnimationFrame != 'function' || BT.P.every(partReady)) return;
@@ -11660,11 +11640,11 @@ const BT = {
     const paid = BT.rate(0, res.mistakes, d && d.allow);
     const PT = ptCalc({ bt: { band, stars, paid, hints: res.hints | 0, first, daily, room: BT.room() } }, 0, 0, 0, 0, false, false, null,
       { mission: mi.bonus });
-    const sec = PT.sec, want = PT.want;
+    let sec = PT.sec, want = PT.want;
     if (sec > 0) {
       const e = BT.st().earn && BT.st().earn.day === today() ? BT.st().earn : (BT.st().earn = { day: today(), sec: 0 });
       e.sec += sec;
-      ptEarn(sec);
+      sec = ptEarn(sec);
     }
     S.coins += coins;
     // badges: the solve count, the Puzzle of the Day streak (yesterday's daily + today's = one more day in a row), then every badge
@@ -11681,7 +11661,7 @@ const BT = {
     const mis = MIS.pay(mi); // P5-08
     delete BT.st().cur;
     save();
-    return { stars, first, improved, added, unlocked, sec, capped: sec < want, pt: PT, coins, daily, round, mis, before, grew: stage(S.stars) > stage(before), badges };
+    return { stars, first, improved, added, unlocked, sec, capped: sec < want, pt: sec < PT.sec ? null : PT, coins, daily, round, mis, before, grew: stage(S.stars) > stage(before), badges };
   },
 
   /* ---------- the screen in play ---------- */
@@ -12078,12 +12058,12 @@ function appFiles() {
 }
 // P6-02: the start-up files only; the parts in LAZY_PARTS load later (partsThen below)
 function dataReady() {
-  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v232');
+  return appFiles().every(f => LAZY_PARTS.includes(f[0]) || f[1] === 'v233');
 }
 // the Try again screen and one line in the App log: for the start-up files, or (P6-02) for the parts in stems that did not load on demand
 function dataMissing(stems) {
-  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v232')
-    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v232)');
+  logErr(appFiles().filter(f => (stems ? stems.includes(f[0]) : !LAZY_PARTS.includes(f[0])) && f[1] !== 'v233')
+    .map(([n, v]) => n + ' file ' + (v === null ? 'missing' : v + ' does not match')).join(', ') + ' (app v233)');
   const again = UI.btn('Try again', { kind: 'primary', size: 'lg', icon: 'replay', id: 'dataretry' });
   view(`<div class="scroll" id="datamiss"><div class="wl-top">${UI.logo('', true, false)}</div>${UI.empty('download', 'Whistlestop needs to finish updating. Connect to the internet, then tap Try again.', again)}</div>`);
   $('#dataretry').onclick = () => location.reload();
@@ -12102,15 +12082,15 @@ const GAME_PARTS = ['games', 'rally', 'games2', 'games3', 'petrig', 'hillart', '
 const partsAsked = {};
 function partReady(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  return !!f && f[1] === 'v232';
+  return !!f && f[1] === 'v233';
 }
 function partLoad(stem) {
   const f = appFiles().find(x => x[0] === stem);
-  if (!f || f[1] === 'v232') return Promise.resolve(!!f);
+  if (!f || f[1] === 'v233') return Promise.resolve(!!f);
   if (f[1] !== null) return Promise.resolve(false); // a file of another release ran: refused
   return partsAsked[stem] || (partsAsked[stem] = new Promise(res => {
     const s = document.createElement('script');
-    s.src = stem + '.v232.js';
+    s.src = stem + '.v233.js';
     s.onload = () => { delete partsAsked[stem]; res(partReady(stem)); };
     s.onerror = () => { delete partsAsked[stem]; s.remove(); res(false); };
     document.body.appendChild(s);
@@ -12142,9 +12122,9 @@ function partThen(stem, go) {
   partLoad(stem).then(ok => { if (at && !at.isConnected) return; if (ok) go(); else dataMissing([stem]); });
 }
 </script>
-<script src="gen.v232.js"></script>
-<script src="gen2.v232.js"></script>
-<script src="data.v232.js"></script>
+<script src="gen.v233.js"></script>
+<script src="gen2.v233.js"></script>
+<script src="data.v233.js"></script>
 <script>
 if (dataReady()) {
   loadClips();

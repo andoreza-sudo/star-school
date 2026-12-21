@@ -186,11 +186,11 @@ const NAV = {
 function learnHub() {
   NAV.mapFrom = 'learn';
   const cards = Object.keys(PATHS).map(k => {
-    const N = NODES[k], np = N.filter((n, i) => passed(k, i)).length, done = np == N.length;
+    const N = NODES[k], [np, nt] = stopN(k), done = np >= nt;
     return GFX.card({ cls: 'game lh-path', attrs: `data-p="${k}"`, p: k, icon: UI.SUBJ_ICON[k] || 'map', title: placeName(k),
-      sub: `<span>${np} of ${N.length} stops. ${esc(done ? 'All done! Play any stop.' : np ? 'Next: ' + N[curNode(k)].t : 'Start here!')}</span>`, go: done ? 'trophy' : 'play' });
+      sub: `<span>${np} of ${nt} stops. ${esc(done ? 'All done! Play any stop.' : np ? 'Next: ' + N[curNode(k)].t : 'Start here!')}</span>`, go: done ? 'trophy' : 'play' });
   }).join('');
-  const more = GFX.card({ id: 'lhmix', p: 'disc', icon: 'review', title: 'Mixed Practice', sub: MIS.none() ? 'A bit of every subject!' : 'A bit of everything you learned' }) + // OWNER-1127: nothing learned yet
+  const more = GFX.card({ id: 'lhmix', p: 'disc', icon: 'review', title: 'Mixed Practice', sub: MIS.mixL('A bit of everything you learned') }) + // OWNER-1127: nothing learned yet
     (FLU.on() ? GFX.card({ id: 'lhflu', p: 'math', icon: 'bolt', title: 'Fact Sprint', sub: 'Quick facts, beat your best' }) : '') +
     (raceOn() ? GFX.card({ id: 'lhrace', p: 'play', icon: 'timer', title: 'Fact Race', sub: 'How many in 60 seconds?' }) : '') +
     (typeof CHK != 'undefined' ? GFX.card({ id: 'lhbdg', p: 'disc', icon: 'medal', title: 'My Badges', sub: 'Win a badge in a check-in' }) : ''); // CHECK-IN (51b-checkin.js)

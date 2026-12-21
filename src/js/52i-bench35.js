@@ -160,9 +160,10 @@ function lsStepsItem(st, D, nums) {
   if (st.chkN && !cands.length) return null; // fix179: an extra Check me turn needs a slip these numbers allow
   const petOk = LS.petRight(st) || !cands.length;
   let mis = null;
-  if (!petOk) {
-    const pref = codes.map(c => cands.filter(m => lsFixCode(D, m) == c)).find(a => a.length) || cands;
-    mis = pref[Math.floor(st.r() * pref.length)];
+  if (!petOk) { // GIVE-04: any code these numbers allow (the first one was always picked, so the slip sat on one step), then any step of it
+    const by = codes.map(c => cands.filter(m => lsFixCode(D, m) == c)).filter(a => a.length), pref = by.length ? by[Math.floor(st.r() * by.length)] : cands;
+    const at = [...new Set(pref.map(m => m[0]))], i = at[Math.floor(st.r() * at.length)], ms = pref.filter(m => m[0] == i);
+    mis = ms[Math.floor(st.r() * ms.length)];
   }
   const lines = mis ? f.build({i: mis[0], k: mis[1]}) : ok, pv = lsLast(lines), sl = D.fix.sl(nums);
   const q = lsQ(L.sk, L.lv, 2, {pk: false, kind: 'tap', ans: String(mis ? mis[0] : 0), label: `${L.sk}${L.lv} fix ${f.lab}`, sl, vsay: D.fix.vsay,
@@ -170,7 +171,7 @@ function lsStepsItem(st, D, nums) {
     ansSay: mis ? `Step ${mis[0] + 1}. It should say: ${k2Speak(ok[mis[0]])}.` : ''});
   q.bug = {};
   const claim = (L.w && lsW(L.w.beats.check.filter(t => /\{ans\}/.test(t)), 0, Object.assign({}, sl, {ans: lsSayV(q, pv)}))[0]) || `I got ${lsSayV(q, pv)}.`;
-  return {m: 'judge', q, pv, petOk, code: mis ? lsFixCode(D, mis) : null, steps: 1, pw: lsStepsHtml(f.prob, lines, false), lines: [T.myTurn, claim],
+  return {m: 'judge', q, pv, ra: lsLast(ok), petOk, code: mis ? lsFixCode(D, mis) : null, steps: 1, pw: lsStepsHtml(f.prob, lines, false), lines: [T.myTurn, claim],
     after: () => [{m: 'ask', help: 1, fix: 1, q, lines: []},
       lsTilesItem(st, lsFixCode(D, mis), lsStepsHtml(f.prob, ok, false, mis[0]), [`Step ${mis[0] + 1} should say: ${k2Speak(ok[mis[0]])}.`])]};
 }
@@ -318,6 +319,7 @@ Object.assign(LSGOAL, {
   some: (q, v) => k2Val(v) > 0,
   // both bars shaded the same amount (any way: Explore)
   same: (q, v) => Array.isArray(v) && v[0] > 0 && v[0] * q.m.d[1] == v[1] * q.m.d[0],
-  // a number line pin anywhere but where it starts
-  pin: (q, v) => isFinite(+v) && String(+v) !== String(+q.start),
+  // a number line pin anywhere (Check waits until the pin has moved). R5-D6 (owner decision 2026-12-18, round-4 fix D6): any spot, a
+  // fraction too ("3/4" was not a number, and the spot it started on was refused: Fractions on a Line took only 1)
+  pin: (q, v) => isFinite(k2Val(v)),
 });

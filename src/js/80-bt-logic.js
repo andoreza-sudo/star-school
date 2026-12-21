@@ -91,8 +91,26 @@ const LG = (() => {
   function make(band, level, rnd) {
     const L = Math.max(1, Math.min(12, +level || 1)), list = PUZ.logic[band];
     const k = Math.min(list.length - 1, 3 * (L - 1) + Math.floor(rnd() * 3));
-    const n = decode(list[k]).names.length;
-    return build(band, k, pickNames(rnd, n, band == 'B' ? 4 : 9));
+    const n = decode(list[k]).names.length, p = build(band, k, pickNames(rnd, n, band == 'B' ? 4 : 9));
+    return band == 'B' ? order(p, rnd) : p;
+  }
+  // GIVE-13: band B's pictures in a seeded order (the bank's answer was often first name - first picture and so on, the diagonal).
+  // Only the order changes: items, the solution and the clues' item numbers move together; the sentences stay. A puzzle saved
+  // before keeps its own order (the whole puzzle is saved).
+  function order(p, rnd) {
+    const inv = p.items.map((it, c) => {
+      const o = range(it.length);
+      if (c + 1 == p.O) return o;
+      for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+      const v = [];
+      o.forEach((x, i) => { v[x] = i; });
+      return v; // inv[old index] = new index
+    });
+    const nw = (c, i) => (c ? inv[c - 1][i] : i);
+    const items = p.items.map((it, c) => { const a = []; it.forEach((w, i) => { a[inv[c][i]] = w; }); return a; });
+    const cl = p.cl.map(q => (q[0] == 'or' ? [q[0], q[1], nw(q[1], q[2]), q[3], nw(q[3], q[4]), nw(q[3], q[5]), q[6]]
+      : [q[0], q[1], nw(q[1], q[2]), q[3], nw(q[3], q[4]), q[5]]));
+    return Object.assign({}, p, { items, sol: p.sol.map((s, c) => s.map(i => inv[c][i])), cl });
   }
 
   /* ---------- geometry: blocks (0,1), (0,2), (1,2); square = block * n*n + row * n + column ---------- */
@@ -265,7 +283,9 @@ const LG = (() => {
     }
   }
   const pushStep = (st, s) => { if (s.length) { st.h.push(s); if (st.h.length > 60) st.h.shift(); } };
-  const won = (p, st) => { const x = ctx(p); return range(x.N).every(c => (val(st, c) == 1) == (solv(x, c) == 1)); };
+  // play-test 1: with three things, the first two grids decide the third (it was busywork to tick): solved when those two are right and
+  // no mark in the third is wrong (finish fills it in)
+  const won = (p, st) => { const x = ctx(p); return range(x.N).every(c => (c < 2 * x.nn ? (val(st, c) == 1) == (solv(x, c) == 1) : !val(st, c) || val(st, c) == solv(x, c))); };
   // a tap on square c: blank -> cross -> tick -> blank. {ign} or {ok, now, won}
   function tap(p, st, c) {
     if (st.hn.includes(c)) return { ign: 'hint' };
@@ -612,7 +632,7 @@ const LG = (() => {
     function finish() {
       done = true;
       marks = { line: [], cell: [], q: -1 };
-      for (let c = 0; c < N; c++) if (st.v[c] == '0') setC(st, c, '2', '1');
+      for (let c = 0; c < N; c++) if (st.v[c] == '0') setC(st, c, solv(ctx(p), c) == 1 ? '1' : '2', '1');
       draw();
       root.classList.add('win');
       const sum = summary(p);

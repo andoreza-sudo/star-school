@@ -21,7 +21,7 @@ function lsDraft(id, D) {
 function lsEnable(id, W) {
   const D = LS_DRAFTED[id];
   if (!D || !W || !W.beats) return null;
-  const B = W.beats, L = {sk: D.sk, lv: D.lv, t: D.t, test: D.test, bugs: D.bugs, petSt: D.petSt, w: W, idea: W.idea, home: W.home, q: D.q, warm: D.warm,
+  const B = W.beats, L = {sk: D.sk, lv: D.lv, t: D.t, test: D.test, bugs: D.bugs, petSt: D.petSt, w: W, idea: W.idea, home: W.home, q: D.q, warm: D.warm, showQ: D.showQ,
     exp: r => {
       // the draft's Explore lines: the last is the task as said with the model (q.say), any before it are said first
       const e = D.exp(r), t = [].concat(B.explore || []).map(x => lsFill(x, e.q.sl)).filter(Boolean);
@@ -86,9 +86,10 @@ function lsAddStop(id, t, pl, carry, bugs) {
     const [a, b] = pick(r), c = a + b;
     return {q: lsDq(D, 0, {kind: 'make', model: 'b10r', m: {places: pl, target: c}, goal: 'value', eq: 'value', ans: c, sl: {a, b},
       html: lsEq(`${a} + ${b}`) + lsCap(`Put in ${a}, then ${b}.`), say: `Put in blocks for ${a} and ${b}.`}), nudge: `Put in ${a} and ${b}, then check.`,
-    react: v => { const s = Array.isArray(v) ? v : lsDigits(v, pl); return {ctx: {a, b, sum: c, tens: s[pl - 2], ones: s[pl - 1]}, lines: [`${a} and ${b} make ${c}.`]}; }};
+    react: v => { const s = Array.isArray(v) ? v : lsDigits(v, pl); return {ctx: {a, b, sum: c, tens: s[pl - 2], ones: s[pl - 1], s: s.slice()}, lines: [`${a} and ${b} make ${c}.`]}; }};
   };
-  D.name = c => ({html: `<div class="pkq">${lsBlocks(lsDigits(c.sum, pl))}</div>` + lsEq(`${c.a} + ${c.b} = ${c.sum}`), sl: c});
+  // play-test 1: the blocks as the child left them (8 tens and 14 ones), as its line says ("We have 8 tens and 14 ones.")
+  D.name = c => ({html: `<div class="pkq">${lsBlocks(Array.isArray(c.s) && c.s.length == pl ? c.s : lsDigits(c.sum, pl))}</div>` + lsEq(`${c.a} + ${c.b} = ${c.sum}`), sl: c});
   return D;
 }
 
@@ -230,11 +231,14 @@ function lsPvStop(id, t, kind, bugs) {
     exp: 'line 1 builds a number from its parts (hundreds + tens + ones) with blocks ({n}), line 2 counts the blocks in a picture (no slots), line 3 adds the parts in symbols (no slots)'}[kind];
   const D = lsSk(id, {t, test: kind == 'cmp' ? 3 : 2, bugs, brief: LS_BRIEF_PV.replace('SLOTS', what).replace('SHOW', sh.length ? 'slots ' + sh.map(x => '{' + x + '}').join(' ') : 'no slots'),
     slots: {remember: ['n'], explore: [], name: ['n', 'top', 'tens', 'ones'], together: tg, check: ['ans'], show: sh}});
-  const pl = id == 'cmp2' ? 2 : 3;
+  // R5-D4 (owner decision 2026-12-18, round-4 fix D4): Add Tens builds with tens and ones only (no Hundreds counter, whole tens up to 90),
+  // so its approved Name it line "It has {tens} tens and {ones} ones." is always what the blocks show (1 hundred and 2 tens said "12 tens")
+  const pl = id == 'cmp2' || kind == 'tens' ? 2 : 3;
   const b10 = (st, n, o) => lsDq(D, st, Object.assign({kind: 'make', model: 'b10', m: {places: pl}, eq: 'value', ans: n}, o));
   D.q = (st, r) => {
-    if (kind == 'tens') { // Tens & Hundreds: add whole tens, or whole hundreds
-      const u = r() < .5 ? 10 : 100, x = lsRi(r, 1, 8), y = lsRi(r, 1, 9 - x), a = x * u, b = y * u, c = a + b, sl = {n: c, a, b}, ab = [a, b, '+'], bug = {ten: [x + y]};
+    if (kind == 'tens') { // Tens & Hundreds: add whole tens
+      // owner decision 2026-12-15: 1st grade adds whole tens only (30 + 40); whole hundreds are 3-Digit Adding's (big4, 2nd grade). The draw stays
+      const u = (r(), 10), x = lsRi(r, 1, 8), y = lsRi(r, 1, 9 - x), a = x * u, b = y * u, c = a + b, sl = {n: c, a, b}, ab = [a, b, '+'], bug = {ten: [x + y]};
       const hint = {k: 'text', s: `${qN(x, u == 10 ? 'ten' : 'hundred')} and ${y} more ${qW(y, u == 10 ? 'ten' : 'hundred')}.`}; // WORDS-MATH W23: "1 hundred and 3 more hundreds."
       if (st == 0) return b10(0, c, {ab, sl, bug, hint, html: lsEq(`${a} + ${b}`) + lsCap('Make the answer with blocks.'), say: `${a} plus ${b}. Make the answer with blocks.`});
       if (st == 1) return lsDq(D, 1, {kind: 'num', ans: c, ab, sl, bug, hint, html: `<div class="pkq">${VIZ.base10(a)} ${VIZ.base10(b)}</div>` + lsEq(`${a} + ${b} = ${SLOT}`), say: `${a} plus ${b} equals what?`});
@@ -246,14 +250,15 @@ function lsPvStop(id, t, kind, bugs) {
       if (r() < .4) b = +String(a).split('').reverse().join('') || b; // the same digits the other way round: the place matters
       if (b < lo || a == b) b = a < hi ? a + lsRi(r, 1, 9) : a - 1;
       if (b > hi) b = a - 1;
-      const sl = {n: Math.max(a, b), a, b}, ans = a > b ? '>' : '<', hint = {k: 'text', s: 'Look at the biggest place first.'};
+      if (st != 3 && r() < .2) b = a; // GIVE-11: the same number about 1 in 5 ("=" was never right)
+      const sl = {n: Math.max(a, b), a, b}, ans = a > b ? '>' : a < b ? '<' : '=', hint = {k: 'text', s: 'Look at the biggest place first.'};
       if (st == 3) return lsDq(D, 2, {kind: 'num', ans: Math.max(a, b), sl, hint, bug: {small: [Math.min(a, b)]}, html: lsEq(`${a} or ${b}?`) + lsCap('Type the bigger number.') + SLOT,
         say: `Which is bigger, ${a} or ${b}? Type the bigger number.`});
       if (st == 0) { const m = lsRi(r, lo + 5, hi - 20); return b10(0, m + 1, {goal: 'gt', target: m, sl: {n: m, a: m, b: m}, bug: {given: [m]}, hint: {k: 'text', s: 'Put in one more cube, or more.'},
         html: lsEq(m) + lsCap(`Make a number bigger than ${m}.`), say: `Make any number bigger than ${m}.`}); }
       const html = (st == 1 ? `<div class="pkq">${VIZ.base10(a)} ${VIZ.base10(b)}</div>` : '') + lsEq(`${a} ${SLOT} ${b}`) + lsCap('Bigger, smaller, or the same?');
-      return lsPick(D.sk, D.lv, st, ans, html, `Is ${a} greater than, less than, or equal to ${b}?`, [['<'], ['='], ['>']], {sl, hint, pk: false, bug: {small: [ans == '>' ? '<' : '>']},
-        after: `${a} is ${ans == '>' ? 'greater than' : 'less than'} ${b}`});
+      return lsPick(D.sk, D.lv, st, ans, html, `Is ${a} greater than, less than, or equal to ${b}?`, [['<'], ['='], ['>']], {sl, hint, pk: false, bug: {small: ans == '=' ? [] : [ans == '>' ? '<' : '>']},
+        after: `${a} is ${ans == '>' ? 'greater than' : ans == '<' ? 'less than' : 'equal to'} ${b}`});
     }
     // AUDIT-MATH M2: "what is the 2 worth?" needs its digit once in the number (not 922): the symbols item of Place Value to 999 draws
     // again until the hundreds digit, and the tens digit when it is not 0, each appear once (every other draw is as before)
@@ -273,9 +278,11 @@ function lsPvStop(id, t, kind, bugs) {
       bug: {given: [d], off1: []}});
   };
   D.warm = lsWarmB10(D, 11, 99);
-  D.exp = () => ({q: b10(0, 999, {goal: 'any', sl: {}, html: lsCap('Make any number with blocks!'), say: 'Make any number you like with flats, rods and cubes!', demo: '234'}),
+  D.exp = () => ({q: b10(0, pl == 2 ? 99 : 999, {goal: 'any', sl: {}, html: lsCap('Make any number with blocks!'), say: 'Make any number you like with flats, rods and cubes!', demo: pl == 2 ? '34' : '234'}),
     react: v => { const [h, te, o] = lsDigits(+v, 3); return {ctx: {n: +v, top: h, tens: te, ones: o}, lines: [`You made ${+v}.`]}; }});
-  D.name = c => { const n = c.n >= 100 ? c.n : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(`${h * 100} + ${te * 10} + ${o} = ${n}`), sl: {n, top: h, tens: te, ones: o}}; };
+  // play-test 1: the number the child made, never 234 in its place (Explore said "You made 13", then Name it "You made 234")
+  // owner wording 2026-12-15 (Add Tens): big1 says "It has {tens} tens and {ones} ones." with no hundreds, so {tens} is every ten in the number (234: 23 tens)
+  D.name = c => { const n = c.n > 0 ? c.n : pl == 2 ? 34 : 234, [h, te, o] = lsDigits(n, 3); return {html: `<div class="pkq">${VIZ.base10(n)}</div>` + lsEq(n >= 100 ? `${h * 100} + ${te * 10} + ${o} = ${n}` : te && o ? `${te * 10} + ${o} = ${n}` : n), sl: {n, top: h, tens: kind == 'tens' ? Math.floor(n / 10) : te, ones: o}}; };
   return D;
 }
 
@@ -293,7 +300,10 @@ function lsTimeStop(id, t, mins, warm) {
       w: 'The short hand shows the hour. The long hand shows the minutes.'};
     if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'hands', m: {one: false}, eq: 'exact', ans, ansSay: mmTimeSay(h, m), hm, sl, hint, html: lsEq(ans) + lsCap('Set the clock.'), say: `Show ${mmTimeSay(h, m)} on the clock.`});
     if (st == 1) {
-      const ch = [...new Set([ans, BUGS.hands.f({hm})[0], `${h % 12 + 1}:${mm}`, `${(h + 10) % 12 + 1}:${mm}`].filter(Boolean))].slice(0, 3);
+      // GIVE-06: the two wrong times are picked so that the answer is first, second or third (sorted) alike
+      const H = d => `${(h + 11 + d) % 12 + 1}:${mm}`, hb = BUGS.hands.f({hm})[0], t = Math.floor(r() * 3);
+      const sets = [[hb, H(1)], [hb, H(-1)], [H(1), H(-1)], [H(1), H(2)], [H(-1), H(-2)]].map(x => [...new Set([ans, ...x.filter(Boolean)])].sort()).filter(x => x.length == 3);
+      const ch = sets.find(x => x.indexOf(ans) == t) || sets[0];
       return lsPick(D.sk, D.lv, 1, ans, `<div class="pkq">${VIZ.clock(h, m)}</div>` + lsCap('What time is it?') + SLOT, 'What time does the clock show?',
         ch.sort().map(x => [x]), {hm, sl, hint, pk: false, after: `It is ${mmTimeSay(h, m)}.`});
     }
@@ -333,7 +343,7 @@ function lsCoinStop(id, t, types, max) {
     let [cs, v] = coinsOf(r);
     while (st == 0 && mmSum(mmGreedy(T25, v)) > 12) [cs, v] = coinsOf(r);
     const sl = {value: v, n: cs.length}, hint = {k: 'text', s: 'Start with the coin worth the most. Count on by what each coin is worth.'};
-    if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'coins', m: {types: T25}, eq: 'value', ans: v, sl, hint, cents: 1,
+    if (st == 0) return lsDq(D, 0, {kind: 'make', model: 'coins', m: {types: T25}, eq: 'value', ans: v, sl, hint, cents: 1, byLine: 1, // R2-A: its Together line says the task (52-lesson.js togItem)
       html: lsEq(v + '¢') + lsCap(`Put ${v}¢ in the purse.`), say: `Make ${v} cents. Tap the coins to put them in the purse.`});
     if (st == 1) return lsDq(D, 1, {kind: 'num', ans: v, coins: cs, sl, hint, cents: 1, html: `<div class="pkq">${VIZ.coinSVG(cs)}</div>` + lsCap('How many cents?') + SLOT, say: 'How many cents are these coins worth?'});
     return lsDq(D, 2, {kind: 'num', ans: v, coins: cs, sl, hint, cents: 1, html: lsEq(cs.map(c => c >= 100 ? '$1' : c + '¢').join(' + ') + ' = ' + SLOT + '¢'),
@@ -396,7 +406,7 @@ function lsGrpStop(id, t, kind) {
 
 // ---- the lessons, in map order (Candy Canyon, Clock Tower, Ocean Reef: 1st grade; Space Station, Treasure Bay: 2nd grade) ----
 lsDraft('add2', lsFactStop('add2', '+9 & Doubles', 'nine', ['off1', 'given']));
-lsDraft('big1', lsPvStop('big1', 'Tens & Hundreds', 'tens', ['ten', 'given']));
+lsDraft('big1', lsPvStop('big1', 'Add Tens', 'tens', ['ten', 'given']));
 lsDraft('cnt2', lsGrpStop('cnt2', 'Count by 2s & 5s', 'cnt'));
 lsDraft('miss2', lsFactStop('miss2', 'Missing to 18', 'miss', ['op', 'given']));
 lsDraft('sub2', lsFactStop('sub2', 'Take Away to 18', 'sub', ['op', 'off1']));

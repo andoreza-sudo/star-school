@@ -4,13 +4,11 @@
    Kind fields (the KIND contract is in 49-kinds.js):
      sort   bins [{v, l, h}] 2 or 3; items [{v, l, h, b, say, al, lang}] 3 to 6 in the order shown, b is a bin's v;
             ans = the items' b values in item order joined by '|'; ansSay or binSay optional. Tap a chip, then a bin (or drag it);
-            tap a placed chip to send it back. Check submits the bins' values in item order (an array).
+            tap a placed chip to send it back (with a chip picked: to its bin, play-test 1). Check submits the bins' values in item order (an array).
      mark   words [token, ...] (punctuation stays on its word), at most 14 tokens and 90 characters; ans = token indexes as strings,
             sorted with kindSort; one: true when one word is right (a tap submits [i]); html holds the instruction only.
    Kind state lives on st (G in a round, PL in placement): st.sortAt (bin index per item or null), st.sortSel, st.sortOk (locked right
-   after a first miss), st.sortDrag; st.mkSel, st.mkOk. Every handler ignores taps while st.lock is set.
-   Hooks for the later batches: KIND.line and KIND.make register here the same way; a stop gets another format by a K2GEN entry
-   (share, converter); a bank form by BANKF and BANKNEW; the why feedback goes in check() (50-round.js) on the first miss. */
+   after a first miss), st.sortDrag; st.mkSel, st.mkOk. Every handler ignores taps while st.lock is set. */
 
 // K2.off: true makes every generator and bank exactly what it was before KINDS2 (no format draw, tap items as a choice, no new
 // bank forms). tools/test.js turns it on around the old seed hashes, which shows that the existing draws are unchanged.
@@ -117,6 +115,7 @@ KIND.sort = {
       return;
     }
     if (st.lock || st.sortOk.includes(i)) return;
+    if (st.sortAt[i] != null && st.sortSel != null) return K.tapBin(q, st, st.sortAt[i]);
     if (st.sortAt[i] != null) { // a placed chip goes back to the tray
       st.sortAt[i] = null;
       st.sortSel = null;
@@ -1389,8 +1388,7 @@ function k2DecShade(q0) {
 // Column sums keep every other step right; chains go on from the wrong number, so only one step is wrong. The answer is the wrong
 // step's index, and the spoken answer reads the right step.
 // tap gets the same() the newer kinds have: the engine's own comparison (the tapped data-v is the answer)
-// AUDIT-MATH M3: q.alt lists other taps that are right too: the closing "So ..." line of a worked example, when the mistake before it
-// makes that line false as written (So 46 − 29 = 27). The keyed step stays q.ans: it is the one marked and read out.
+// q.alt: other taps that are right too (GIVE-01: no longer the closing "So" line, which is no step to tap)
 if (!KIND.tap.same) KIND.tap.same = (q, v) => String(v) === String(q.ans) || (Array.isArray(q.alt) && q.alt.map(String).includes(String(v)));
 const K2WHO = ['Sam', 'Mia', 'Leo', 'Ana', 'Kai', 'Zoe', 'Ben', 'Ivy'];
 const K2PL = ['Ones', 'Tens', 'Hundreds', 'Thousands'];
@@ -1448,26 +1446,31 @@ function k2FixFace(line) {
   }
   return res;
 }
+// GIVE-01: one of cands ([step, kind]; at reads the step), the step drawn evenly first, then one of its
+function k2Slot(cands, r = rnd, at = m => m[0]) {
+  const st = [...new Set(cands.map(at))], i = st[Math.floor(r() * st.length)], c = cands.filter(m => at(m) === i);
+  return c[Math.floor(r() * c.length)];
+}
 function k2FixQ(q0, f) {
   const ok = f.build(null);
   if (!ok || ok.length < 3 || ok.length > 5) return null;
-  // AUDIT-MATH M3: what a child can check on the line alone. A mistake is kept only when (1) its own line is not true arithmetic as
-  // written (a forgotten carry shows "2 + 4 = 6", which is true: not asked), (2) no other step line is false as written, and (3) the
-  // worked answer is not the right one all the same. The last line may carry the mistake forward ("So 46 − 29 = 27"): that is the
-  // design, and when it is false as written a tap on it counts as right too (q.alt).
-  const last = ok.length - 1;
+  // AUDIT-MATH M3: what a child can check on the line alone. A mistake is kept only when (1) its line is false as written (a forgotten
+  // carry, "2 + 4 = 6", is not asked), (2) no other step is false, (3) the worked answer is wrong. The last line may carry it forward.
+  // GIVE-01: a closing "So" line is a plain line (not tapped, never the mistake: a tap on it was always right)
+  const last = ok.length - 1, so = /^So /.test(ok[last]);
   const cands = f.muts.filter(([i, k]) => {
+    if (so && i == last) return false;
     const b = f.build({i, k});
     if (!(b && b.length == ok.length && b[i] !== ok[i] && b.every((t, j) => j >= i || t === ok[j]))) return false;
     if (k2FixFace(b[i]) === true || (i != last && b[last] === ok[last])) return false;
     return b.every((t, j) => j == i || j == last || k2FixFace(t) !== false);
   });
   if (!cands.length) return null;
-  const [i, k] = pick(cands), lines = f.build({i, k}), who = pick(K2WHO);
-  const alt = i != last && k2FixFace(lines[last]) === false ? {alt: [String(last)]} : {};
-  return k2New(q0, {q: Object.assign({kind: 'tap', ans: String(i)}, alt), label: `fix: ${f.lab} ${k} ${i + 1}`,
+  const [i, k] = k2Slot(cands), lines = f.build({i, k}), who = pick(K2WHO);
+  return k2New(q0, {q: {kind: 'tap', ans: String(i)}, label: `fix: ${f.lab} ${k} ${i + 1}`,
     html: k2Sub(`${who} worked it out. One step has a mistake. Tap it.`) + `<div class="eq">${esc(f.prob)}</div><div class="fxs">`
-      + lines.map((t, j) => `<div class="tp fxl" data-v="${j}"><b class="fxn" aria-hidden="true">${j + 1}</b><span>${esc(t)}</span></div>`).join('') + '</div>',
+      + lines.map((t, j) => (so && j == last ? '<div class="fxl fxso"><i class="fxn fxn0" aria-hidden="true"></i>' : `<div class="tp fxl" data-v="${j}"><b class="fxn" aria-hidden="true">${j + 1}</b>`)
+        + `<span>${esc(t)}</span></div>`).join('') + '</div>',
     say: `${who} worked out ${k2Speak(f.prob)}. One step has a mistake. Find it and tap it.`,
     ansSay: `Step ${i + 1}. It should say: ${k2Speak(ok[i])}.`, hint: f.hint});
 }
@@ -1656,7 +1659,10 @@ function k2FixFop(q0) {
   if (m) {
     const [a, d, op, c] = [+m[1], +m[2], m[3], +m[4]];
     if (+m[5] != d) return null;
-    const build = mis => {
+    // GIVE-01: the two steps in either order, by the numbers (the tops were always step 2)
+    const P = j => ((a + c + d) % 2 && j < 2 ? 1 - j : j);
+    const build = mis0 => {
+      const mis = mis0 && {i: P(mis0.i), k: mis0.k};
       let bot = d, top = op == '+' ? a + c : a - c;
       let l0 = `Same size parts: the bottom stays ${d}`;
       if (mis && mis.i == 0) { // the bottoms added too
@@ -1666,10 +1672,11 @@ function k2FixFop(q0) {
       }
       if (mis && mis.i == 1) top += mis.k == 'up' ? 1 : -1;
       if (top < 0) return null;
-      return [l0, `${op == '+' ? 'Add' : 'Take away'} the tops: ${a} ${op} ${c} = ${top}`, `So ${a}/${d} ${op} ${c}/${d} = ${top}/${bot}`];
+      const L = [l0, `${op == '+' ? 'Add' : 'Take away'} the tops: ${a} ${op} ${c} = ${top}`, `So ${a}/${d} ${op} ${c}/${d} = ${top}/${bot}`];
+      return [L[P(0)], L[P(1)], L[2]];
     };
     return k2FixQ(q0, {prob: `${a}/${d} ${op} ${c}/${d}`, lab: `${a}/${d}${op == '+' ? '+' : '-'}${c}/${d}`, build,
-      muts: [[0, 'bottoms'], [0, 'bottoms'], [1, 'up'], [1, 'down']], hint: 'The parts are the same size, so the bottom number stays. Work with the tops.'});
+      muts: [[P(0), 'bottoms'], [P(0), 'bottoms'], [P(1), 'up'], [P(1), 'down']], hint: 'The parts are the same size, so the bottom number stays. Work with the tops.'});
   }
   m = /^fop3 (\d+)\/(\d+) ([+−]) (\d+)\/(\d+)( simplest)?$/.exec(q0.label);
   if (!m) return null;

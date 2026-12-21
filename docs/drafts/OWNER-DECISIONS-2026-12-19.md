@@ -1,0 +1,33 @@
+# Owner decisions, 2026-12-19 (round-5 play-test)
+
+The owner answered "Fix all and approve" to the round-5 findings (8 testers, Pre-K to 6th grade).
+
+## Bugs to fix (no new wording)
+1. Add & Subtract Parts: the subtraction voice says "shade more" while the card says "Clear".
+2. A failed test-out still plays cheers and "You got N stars!".
+3. The answer's position gives it away ("How many?" always has the answer in the middle; lesson lists are weighted to the last slot).
+4. "Game time is full for today." must be spoken on every end card where it shows.
+5. Show re-asks items the child just solved in Together or Check me.
+6. "Remember this one?" brings a fixed fact back too soon.
+7. The "Say 2 Spanish words" mission ticks done with no speaking.
+8. A Discover lesson names a picture that isn't on screen.
+9. A practice end card contradicts "Next stop unlocked".
+10. Hint cards are cut off on phone and tablet.
+11. Mixed Practice served a locked stop and items far below the child's grade.
+
+## Decisions
+- A. Show retry is per item. Every first miss is re-asked as the same item, and the lesson passes when every Show item is right on its first try or on its retry.
+- B. Mixed Practice uses only the subjects and stops the child has opened. A brand-new child gets the first math stop.
+- C. "All done? Tap the check!" is said only once the child has placed at least as many pieces as asked.
+- D. Record the older-grade retry line "One more go at that part." in the teacher voice. A low-score test-out line will be drafted for approval.
+
+## Wording approved 2026-12-20 ("Approve all wording")
+
+The owner approved all round-6 wording (WORDING-A and WORDING-B):
+- "Let's learn this land stop by stop." (failed land test-out, under half right; tablet voice)
+- "Get N right to test out. Or play the stops one by one." (failed test-out, half or more but more than 2 short)
+- "A bit of math!" and "A bit of reading!" (Mixed Practice card and mission; shown only)
+- Pre-K lists cut to the 3 pictures shown (39y-prek.js pkSayCut); the cut lines play in the tablet voice
+- Add & Subtract Parts: "{a} parts are shaded. Clear {c}." and "Same-size parts: the bottom stays. Work with the tops." in Together
+- "Not enough yet. Put in some more." on a tap of the grey check with nothing built (Pre-K/K)
+"One more go at that part." is recorded in the teacher voice (decision D). No other recording was approved.

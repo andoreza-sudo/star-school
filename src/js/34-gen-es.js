@@ -95,7 +95,7 @@ function genEsGusta(lv){const L=ES_GRAM.likes;
     return{kind:'choice',cls:'pics',...gSay(sp),html:`<div class="sent">${esc(sp)}</div>${gSub('Tap the picture that matches.')}`,ans:key(it,face),
       choices:opts.map(([x,f])=>({l:gFace(f,picFor('',x[3])),v:key(x,f),h:1})),
       hint:{k:'text',s:'Is there a “no” at the start of the sentence? Then the person does not like it. Check the face and the picture.'},label:`${sp} (picture)`}}
-  const it=pick(L),pl=it[4]=='pl'||it[4]=='an'||(it[4]!='sg'&&R(0,1)==1),neg=R(0,9)<3,np=pl?gPlArt(it[0])+' '+it[2]:it[0]+' '+it[1],a=pl?'gustan':'gusta',
+  const pl=R(0,1)==1,it=pick(L.filter(x=>pl?x[4]!='sg':x[4]!='pl'&&x[4]!='an')),neg=R(0,9)<3,np=pl?gPlArt(it[0])+' '+it[2]:it[0]+' '+it[1],a=pl?'gustan':'gusta',
     sp=`${neg?'No me':'Me'} ${a} ${np}.`;
   return{kind:'choice',cls:'wide',lang:'es',auto:'must',say:np,after:sp,afterLang:'es',
     html:`<div class="emo">${picFor('',it[3])}${pl?picFor('',it[3]):''}</div><div class="sent">${neg?'No me':'Me'} ${SLOT} ${esc(np)}.</div>${gSub('Which word fits?')}`,

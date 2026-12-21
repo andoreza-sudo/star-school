@@ -100,6 +100,8 @@ const SN_PF = [
 const snBand = (g = snGrade()) => Math.max(0, Math.min(5, g + 1));
 const snPF = (b, as, L, m) => SN_PF[m][b][as][L] * SN_AS[as].pat;
 const SN_PT = [5, 2.4]; // a customer's patience before snPF (s): 5 and 2.4 for each thing to put on the plate (more to count, cook or think)
+// owner decision 2026-12-15: play-test round 1 (Pre-K to 1st: customers left 10-15 s after a 5 s spoken order): patience x this by band
+const SN_YNG = [2, 2, 1.6, 1.3, 1, 1];
 const SN_BUSY = .55; // Busy: patience x (1 + this for each other place at the counter): two or three customers wait at once
 const SN_FAST = [.5, .8]; // the fast-service star: 80% of the customers served with their heart at least half full
 
@@ -153,7 +155,7 @@ function snPlayPat(st, c) {
   let w = c.order.length + c.order.filter(x => x == 'pancake').length * 1.5 + (c.steps ? 1 : 0) + (c.req ? 1 : 0);
   for (const k in c.mx || {}) w += /×/.test(c.mx[k]) ? 2 : /\+/.test(c.mx[k]) ? 1.5 : .5;
   const busy = st.mode == 'busy', f = snPF(N.band, N.as, N.L, busy ? (st.slots >= 3 ? 1 : 2) : 0) * (busy ? 1 + SN_BUSY * (st.slots - 1) : 1);
-  return Math.round((SN_PT[0] + SN_PT[1] * w) * f * 10) / 10;
+  return Math.round((SN_PT[0] + SN_PT[1] * w) * f * SN_YNG[N.band] * 10) / 10;
 }
 function snPlayHideAt(N, c) {
   const h = SN_HIDE[N.gv][N.L];
@@ -176,12 +178,13 @@ function snPlayNew(st, o) {
   return st;
 }
 // is this customer's order hidden now (remember it, or tap the customer to look again)?
-const snPlayHid = (st, c) => !!(st.np && c.hideAt && c.state == 'wait' && st.clock - c.came > c.hideAt && !(c.pk > st.clock));
+const snPlayHid = (st, c) => !!(st.np && c.hideAt && c.state == 'wait' && !c.hold && st.clock - c.came - (c.hq || 0) > c.hideAt && !(c.pk > st.clock));
 // each step (snStep): hearts empty while nobody is paying; an empty heart sends the customer away sad; orders hide
 function snPlayStep(st, dt) {
   if (st.pay) return;
   for (const c of st.at) {
     if (c.state != 'wait') continue;
+    if (c.hold) { c.hq = (c.hq || 0) + dt; continue; } // the order is still being said (snHoldEnd, 65-game-snack.js)
     c.pat = Math.max(0, c.pat - dt);
     const h = snPlayHid(st, c);
     if (h !== !!c.hid) { c.hid = h; st.ev.push(['hide', c]); }
@@ -208,10 +211,13 @@ function snPlayMiss(st, k, c, x = {}) {
     st.ev.push(['closed']);
   }
 }
-// a wrong plate: a smile, and the customer's heart drops (never below 3 s for it alone); the order shows again for a moment
+// a wrong plate: a smile, and the customer's heart drops; the order shows again for a moment. Play-test round 2 ("Almost!" then
+// "I waited too long" half a second later): after a wrong plate at least SN_RETRY s are left (never more than the whole heart):
+// the 2.6 s the try-again note shows, then time to put a thing on the plate and serve again
+const SN_RETRY = 5;
 function snPlayWrong(st, c, d) {
   snPlayMiss(st, 'wrong', c, { plate: st.plate.slice(), missing: d.missing.slice(), extra: d.extra.slice() });
-  c.pat = Math.max(Math.min(c.pat, 3), c.pat - c.patMax * .25);
+  c.pat = Math.max(Math.min(c.patMax, SN_RETRY), c.pat - c.patMax * .25);
   c.pk = st.clock + 2.5;
 }
 // a right plate: fast service when the heart is at least half full

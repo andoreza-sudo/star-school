@@ -31,7 +31,7 @@
      same answers give the same questions' stops (tests rely on it).
    Hooks in 50-round.js: makeQ() calls mastQ() first, check() calls mastTry(q, ok, ms, helped) on a first try, renderQ() calls
    mastShow(q) last, finish() adds G.forgive to the score for the star rating.
-   R-01b, answers given with the hint showing (G.hq: support mode, an easier question with its hint, or Help before the first try):
+   R-01b, answers given with the hint showing (G.hq: Help before the first try; not a hint shown on its own, owner 2026-12-15):
    a right one counts 0.5 in the mastery record (mastAdd) and half toward the stop's pass and stars (G.helped; finish() takes
    helped / 2 off the score for the rating and for test out). Coins, stars collected in the round, praise and adaptation are
    unchanged, and the 7-of-10 pass threshold is unchanged. */
@@ -116,7 +116,7 @@ function mastPick(g){
   }
   if(g.done<MAST.AT)return null;
   if(g.mode===undefined)g.mode=mastMode(g.fr||[],gradeOf());
-  if(g.mode=='challenge'){const h=harder(nd);return h?{sk:h.sk,lv:h.lv,tag:'ch'}:null}
+  if(g.mode=='challenge'){const h=harder(nd);return h&&unlocked(nd.p,NODES[nd.p].indexOf(h))?{sk:h.sk,lv:h.lv,tag:'ch'}:null}
   if(g.mode=='support'&&(g.done-MAST.AT)%2==0){const e=easier(nd);return e?{sk:e.sk,lv:e.lv,tag:'sup'}:null}
   return null;
 }
@@ -130,7 +130,7 @@ function mastQ(){
   return q;
 }
 /* check hook, on the first try at a question (not a retry). ms defaults to the time since mastShow. helped: the hint was showing
-   before this first try (support mode, an easier question, or the Help button); a right answer then counts half (R-01b). */
+   before this first try (the Help button); a right answer then counts half (R-01b). */
 function mastTry(q,ok,ms,helped){
   if(!G||G.nomast)return;
   if(ms==null)ms=Date.now()-(G.qt||Date.now());
@@ -159,7 +159,7 @@ function mastShow(q){
   }
   if(mastHint(q)){
     const h=$('#hint'),s=hintHTML(q);
-    if(h&&s){h.innerHTML=s;G.hq=true}
+    if(h&&s)h.innerHTML=s; // not G.hq: owner 2026-12-15
     if(tag=='easy')petSay("Here's a hint!");
   }
 }

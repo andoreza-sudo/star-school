@@ -1130,10 +1130,15 @@ function rlQuiz(grade, rnd) {
   return { q, a, opts: rlOpts(a, rnd) };
 }
 // three different answers, the right one among them, never below 0, shuffled
+// GIVE-05: dn of the two near misses sit below the answer (0, 1 or 2 at random), so it is the smallest, middle or biggest alike
 function rlOpts(a, rnd) {
-  const opts = [a];
-  for (const d of [1, -1, 2, -2, 10, 3]) if (opts.length < 3 && a + d >= 0 && !opts.includes(a + d) && rnd() < .7) opts.push(a + d);
-  for (let d = 1; opts.length < 3; d++) if (!opts.includes(a + d)) opts.push(a + d);
+  const opts = [a], dn = Math.min(a, Math.floor(rnd() * 3));
+  for (const s of [-1, 1]) {
+    const k = s < 0 ? dn : 2 - dn, o = [];
+    for (const d of [1, 2, 10, 3]) if (o.length < k && a + s * d >= 0 && rnd() < .7) o.push(a + s * d);
+    for (let d = 1; o.length < k; d++) if (!o.includes(a + s * d)) o.push(a + s * d);
+    opts.push(...o);
+  }
   for (let i = 2; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
   return opts;
 }

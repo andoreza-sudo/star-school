@@ -165,6 +165,7 @@ function check() {
   // 4. the questions of every level
   bankReset();
   const lab = {}, seen = {}, fmt = {}, strip = q => { const c = {...q}; delete c.sk; delete c.lv; delete c.seed; return JSON.stringify(c); };
+  const nDet = {}; for (const it of SWD.e) { const ps = swParse(it[1]); nDet[swMake(ps, []).s.replace(/[.?!]$/, '')] = swSlots(ps).length; } // the details of each expand item, by its label
   for (let lv = 1; lv <= 12; lv++) {
     const [ts, g] = SW_LV[lv];
     for (let s = 1; s <= 3000; s++) {
@@ -176,7 +177,10 @@ function check() {
       if (lab[q.label] != null && lab[q.label] !== ans) b(w + ': one label, two answers');
       lab[q.label] = ans;
       if (q.kind == 'choice') {
-        if (q.choices.filter(c => String(c.v) === String(q.ans)).length !== 1 || new Set(q.choices.map(c => c.v)).size !== q.choices.length || q.choices.length !== 3) b(w + ': choices');
+        // owner decision 2026-12-15: giveaway wording (code only): "Which sentence tells ...?" on a sentence with two details has two
+        // choices, not three (the bare sentence, always the shortest, was the third); was 3 for every choice question
+        const dk = /^detail \w+: (.*)$/.exec(q.label), want = dk ? Math.min(3, nDet[dk[1]] || 0) : 3;
+        if (q.choices.filter(c => String(c.v) === String(q.ans)).length !== 1 || new Set(q.choices.map(c => c.v)).size !== q.choices.length || q.choices.length !== want) b(w + ': choices');
         if (!q.why || Object.keys(q.why).length < 1) { if (!/^fix what/.test(q.label)) b(w + ': no why for the wrong choices'); }
       }
       if (q.kind == 'order' && q.items.slice(0, q.ans.length).every((x, k) => x.v === q.ans[k])) b(w + ': tiles shown in order');

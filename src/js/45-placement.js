@@ -9,6 +9,14 @@
        R-01b: the first pass of a quiz is confirmed: until a world has passed, 3 right also asks one more testlet (6 of 8 passes);
        4 of 4 passes at once. The quiz still stops at 20 questions, so a child far above the start world is placed a little lower
        more often (harmless: they can test out); a struggling child is placed too high far less often.
+       R4-B (round-3 fix 4a): every world, not only the first passed, asks one more testlet after 2 or 3 of 4; 7 of 8 passes and
+       moves up; 6 of 8 asks a third testlet, where 10 of 12 passes and fewer ends the quiz there (the map starts at that world:
+       finish's edge). A child who misses about one question a world is placed at the first world where the misses repeat, not
+       many worlds up; 4 of 4 every time still climbs (5 worlds at most in the 20 questions).
+       R5-C3 (owner decision 2026-12-18, round-4 fix 3: testers in 2nd to 6th grade still saw Find my level skip a land where they
+       missed, and Candy Canyon got a check mark): a world is never skipped with a miss in it. A pass with any miss (7 of 8: one slip,
+       then a clean testlet; or 6 of 8 and its third testlet) ends the quiz there and the map starts at that world (finish's edge);
+       only 4 of 4 every time climbs on. The unit tests had passed because 7 of 8 skipping its world was the rule they checked.
      - stops when a "not yet" world sits directly above a passed world, at either end of the path, or after 5 testlets (20 questions)
      - result: the map starts at the lowest world not passed (the one above the highest passed world). The worlds below it get
        S.skip[worldId] = 1: a check mark, no stars, still playable. With no world passed it starts at the lowest world asked.
@@ -16,7 +24,7 @@
      PLACE.*      pure state machine: takes the world list, a seed and the number right per testlet; no S, no DOM, no Math.random.
                   The same seed and answers always give the same questions and the same result (tests rely on it).
      place*()     a thin screen on the question kinds (KIND render/bind): no stars, no buzz, no hints, one try per question,
-                  a neutral "Got it!" and progress dots. Nothing is saved until the last testlet is answered; quitting
+                  a neutral pop and progress dots (no "Got it!" since play-test round 2). Nothing is saved until the last testlet is answered; quitting
                   (the X, or leaving the screen) changes nothing.
    Saved (only by placeApply, at the end): S.place[path] = {world, date, asked, right, g} (world id, today(), questions asked,
    right answers, the grade it was taken at) and S.skip[worldId] = 1 for the worlds below the result. It only ever adds: no star,
@@ -52,27 +60,36 @@ const PLACE={
     const w=s.wi,rec=s.rec[w]||(s.rec[w]={t:0,r:0});
     rec.t++;rec.r+=right;s.k++;s.asked+=PLACE.TL;s.right+=right;
     let v=null;
-    // R-01b: the quiz's first pass must be confirmed. While no world has passed yet, 3 of 4 is not enough (a lucky guess or two
-    // moved a struggling child up): it asks one more testlet here like 2 of 4 does, and 4 of 4 still passes at once.
-    const first=!Object.values(s.rec).some(x=>x.v=='pass'),need1=first?PLACE.TL:3;
-    if(rec.t==1)v=right>=need1?'pass':right<=1?'fail':null; // 2 right (3 on the first pass): one more testlet here
-    else v=rec.r>=6?'pass':'fail';                          // two testlets: pass at 6 of 8
+    // R-01b: the quiz's first pass must be confirmed: 3 of 4 is not enough (a lucky guess or two moved a struggling child up).
+    // R4-B (owner decision 2026-12-16, round-3 fix 4a: a 4th grader who missed rounding, a 6-digit sum, a fraction compare and perimeter,
+    // about one in each world, was placed 11 worlds up at Decimal Desert, as after a first pass 3 of 4 passed at once): in every world,
+    // 2 or 3 of 4 asks one more testlet; 7 of 8 (one slip, then a clean testlet) passes; 6 of 8 asks a third, and 10 of 12 passes. Fewer
+    // than that over three testlets passes with misses: the quiz ends and the map starts there (finish: edge), that world not skipped.
+    if(rec.t==1)v=right>=PLACE.TL?'pass':right<=1?'fail':null; // 2 or 3 right: one more testlet here
+    else if(rec.t==2)v=rec.r>=7?'pass':rec.r==6?null:'fail';   // 6 of 8: a third testlet
+    else v='pass';                                             // three testlets: 10 of 12 moves up, fewer ends here
     if(v)rec.v=v;
     const R=s.rec;
     let stop=s.k>=PLACE.MAX;
-    if(v=='pass'){if(w+1>=s.n||(R[w+1]&&R[w+1].v=='fail'))stop=true;else if(!stop)s.wi=w+1}
+    if(v=='pass'){if(rec.r<PLACE.TL*rec.t||w+1>=s.n||(R[w+1]&&R[w+1].v=='fail'))stop=true;else if(!stop)s.wi=w+1} // R5-C3: a pass with a miss ends here (R4-B: under 10 of 12)
     if(v=='fail'){if(w==0||(R[w-1]&&R[w-1].v=='pass'))stop=true;else if(!stop)s.wi=w-1}
     if(stop)PLACE.finish(s);
     return s;
   },
   // Work out the result: s.at = the world to start at, s.skip = worlds to mark skipped, s.all = every world passed.
+  // Play-test round 2 (a 4th grader missed 2 of 8 in the highest world passed, at 6 of 8, then the quiz ended and that world was
+  // skipped): the highest world passed with 2 or more questions missed (a pass on its second testlet) is not skipped; the map starts
+  // there (s.edge = 1). R5-C3: with 1 or more missed (7 of 8 was skipped). Every world below the result was passed 4 of 4 every time
+  // or never asked (below the start world), so no skipped world holds a miss.
   finish(s){
     s.done=true;
     const ws=Object.keys(s.rec).map(Number),hi=Math.max(-1,...ws.filter(w=>s.rec[w].v=='pass'));
-    s.all=hi>=s.n-1;
-    s.at=hi>=0?Math.min(hi+1,s.n-1):Math.min(...ws);
+    const edge=hi>=0&&s.rec[hi].r<PLACE.TL*s.rec[hi].t;
+    s.all=hi>=s.n-1&&!edge;
+    s.at=hi<0?Math.min(...ws):edge?hi:Math.min(hi+1,s.n-1);
+    s.edge=edge?1:0;
     s.skip=[];
-    for(let i=0;i<=hi;i++)s.skip.push(i);
+    for(let i=0;i<(edge?hi:hi+1);i++)s.skip.push(i);
     return s;
   },
   // Run a whole quiz with an answer function ans(world index, item) -> true/false. Used by the tests.
@@ -106,10 +123,12 @@ function placeIntro(p,from){
    <div class="rowh">${UI.btn('Start',{kind:'primary',size:'lg',icon:'play',id:'plgo'})}${UI.btn('Not now',{id:'plback'})}</div></div>`);
   if(S.voice)say(`Let's find your level! Some questions may be tricky. Just do your best!`);
   $('#plback').onclick=()=>{SFX.click();placeBack(from)};
+  // R5-C4: Start waits for the reading passages (part comp, compWait in 50-round.js) as every round does: a 6th grader's Reading quiz
+  // starts at Author Island, whose Read a Story 4 is a passage, and Start threw "passages comp has none at level 6" (nothing had loaded them)
   $('#plgo').onclick=()=>{
     SFX.whoosh();
     const seed=Math.floor(Math.random()*4294967296)>>>0;
-    placeStart(p,from,seed);
+    if(!compWait(()=>placeStart(p,from,seed)))placeStart(p,from,seed);
   };
 }
 // Start the quiz on path p with a seed (smoke and shots pass a fixed one).
@@ -141,16 +160,23 @@ function placeQ(){if(NAV.held&&PL){PL.pend=true;return} // NAV-01: the next ques
   $$('.w').forEach(s=>s.onclick=()=>{say(s.dataset.w);SFX.pop(1)});
   K.bind(q,PL,placeSubmit);esQFix(q);
   fit();if(document.fonts)document.fonts.ready.then(fit);
-  if(q.auto==='must'||(q.auto&&S.voice)||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>{if(PL===me&&me.q===q)say(q.say,null,q.lang=='es'?'es':null)},400);
+  // play-test round 2 (questions silent unless "Hear it"): read out as a Practice question is (placeSaid, the rule of newQ in 50-round.js)
+  if(placeSaid(q))setTimeout(()=>{if(PL===me&&me.q===q&&!me.lock)say(q.say,null,q.lang=='es'?'es':null)},400);
 }
-// One try per question. Right or not, the child hears the same neutral "Got it!"; nothing is saved here.
+// Is a question read out at once? The same rule as a Practice question (newQ, 50-round.js): a "must", a Pre-K picture, grades 1 to 3
+// with "Read questions out loud" on, or a band whose questions are all read
+function placeSaid(q,gr=gradeOf()){
+  return q.auto==='must'||!!q.pk||!!((q.auto||q.say&&gr>0&&gr<4)&&S.voice)||!!(q.say&&gradeCfg().auto==='all');
+}
+// One try per question. Right or not, the same neutral pop and the next dot; nothing is saved here. Play-test round 2: no "Got it!",
+// "Thanks!" or "Okay!" any more (a child read them as "right" after a wrong answer); the dot and the pop say the answer is in.
 function placeSubmit(v,el){
   if(!PL||PL.lock)return;
   const me=PL,q=PL.q,K=KIND[q.kind];
   PL.lock=true;
   if(K.same?K.same(q,v):String(v)===String(q.ans))PL.right++;
   if(el)el.classList.add('pl-pick');
-  SFX.pop(2);fb(pick(['Got it!','Thanks!','Okay!']),'pl-fb'); // brand blue, not the green of a right answer
+  SFX.pop(2);
   const d=$$('.pl-dot')[PL.qi];if(d)d.className='pl-dot on';
   setTimeout(()=>{
     if(PL!==me)return; // quit or left meanwhile

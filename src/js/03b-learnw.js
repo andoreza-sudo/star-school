@@ -18,7 +18,7 @@ const LW1 = {
   // hints
   ooo: 'Read the words in order. Use parentheses only when adding or subtracting must happen first. Test each choice against the words.',
   fixMul: 'Check each part. Work out each line again and compare.',
-  mbig: (a, t, tens) => `${a} × ${t} ${tens ? 'ten' : 'hundred'}${t == 1 ? '' : 's'} is ${a * t} ${tens ? 'tens' : 'hundreds'}. ${a * t} ${tens ? 'tens' : 'hundreds'} is ${a * t * (tens ? 10 : 100)}.`,
+  mbig: (a, t, tens, u = tens ? 'ten' : 'hundred') => `${t * (tens ? 10 : 100)} is ${t} ${u}${t == 1 ? '' : 's'}. Find ${a} × ${t}. Then write that many ${u}s as a number.`, // owner decision 2026-12-15: giveaway wording
   cmp: 'The open side faces the bigger number. Read > as "is greater than" and < as "is less than".',
   cmpCol: c => `Look at the ${c} first. The open side faces the bigger number.`,
   paren: 'Work inside the parentheses first. Then times and divide, from left to right. Then plus and minus.',
@@ -77,13 +77,13 @@ const LWX = {
   snd: lv => LEARN_W1 ? (lv == 1 ? LW1.start : LW1.end) : lv == 1 ? 'What sound does it START with?' : 'What sound does it END with?',
   sndSay: (lv, w) => LEARN_W1 ? (lv == 1 ? LW1.startSay(w) : LW1.endSay(w)) : `${w}. What sound does ${w} ${lv == 1 ? 'start' : 'end'} with?`,
 };
-// LEARN-FIX-1 (live, no words): First / Last Sounds never offer j for a dr- or tr- word (drum can sound like "jrum" to a child who listens
-// well), nor c beside s or x (c can say /s/). x: a wrong letter, ch: the answer, w: the word (36-gen-phonics.js)
+// LEARN-FIX-1: First / Last Sounds offer no j for a dr- or tr- word (drum sounds like "jrum"), nor c beside s or x (c says /s/).
+// x: a wrong letter, ch: the answer, w: the word (36-gen-phonics.js)
 const lwSnd = (x, ch, w) => !(x == 'j' && /^(dr|tr)/.test(w)) && !(x == 'c' && (ch == 's' || ch == 'x'));
 
 /* LEARN-FIX-1 (live): passage rotation for compRound (37-comp.js). S.pseen = {passage id: the day (mastDay) it was last shown in a round};
-   in live play a passage shown in the last COMPGAP days waits while another passage of the level has not been shown in that time (then
-   the least recently shown, as before). Keyed by the authored ids (g2f01), never positions; one entry per passage (60 at most). */
+   in live play a passage shown in the last COMPGAP days waits while another of the level was not (else the least recently shown).
+   Keyed by the authored ids (g2f01), never positions; one entry per passage (60 at most). */
 const COMPGAP = 7;
 function compSeen() {
   if (typeof S == 'undefined' || !S) return {};
@@ -98,7 +98,7 @@ function compFresh(ps, cands) {
   return f.length ? f : cands;
 }
 function compSaw(p) { const d = compDay(); if (BANKLIVE && d != null && p && p.id) compSeen()[p.id] = d; }
-/* the proof question: in place of question j (not the first); choices: its ev sentence and 3 shorter ones */
+/* the proof question: in place of question j (not the first); choices: its ev sentence and 3 nearest its length (owner decision 2026-12-15: giveaway wording) */
 function compProof(p, s) {
   if (!LEARN_W1 || !p || !Array.isArray(p.sents)) return null;
   const js = p.qs.map((it, j) => j).filter(j => { const it = p.qs[j]; return j && Array.isArray(it.ev) && it.ev.length == 1 && ['detail', 'sequence', 'vocab', 'infer'].includes(it.t); });
@@ -106,7 +106,8 @@ function compProof(p, s) {
   const r = mulberry32(s), j = js[Math.floor(r() * js.length)], it = p.qs[j], e = it.ev[0], a = String(it.a).toLowerCase();
   let o = p.sents.map((t, i) => i).filter(i => i != e);
   const f = o.filter(i => !p.sents[i].toLowerCase().includes(a)); if (f.length >= 3) o = f;
-  o = o.sort((x, y) => p.sents[x].length - p.sents[y].length).slice(0, Math.max(3, o.length >> 1));
+  const d = i => Math.abs(p.sents[i].length - p.sents[e].length);
+  o = o.sort((x, y) => d(x) - d(y)).slice(0, Math.max(3, o.length >> 1));
   const c = [e]; while (c.length < 4 && o.length) c.push(o.splice(Math.floor(r() * o.length), 1)[0]);
   return {j, f: q => { delete q.why; delete q.after;
     return Object.assign(q, {cls: 'wide bpass bproof', ans: String(e), choices: c.sort((x, y) => x - y).map(i => ({v: String(i), l: p.sents[i]})), topic: 'evidence',

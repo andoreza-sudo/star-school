@@ -378,6 +378,33 @@ async function mmTap(page, i, d) {
   await page.click(`.mmv [data-c="${c}"]`);
 }
 async function nextGo(page) { if (await page.$('#lsnext')) await page.click('#lsnext'); }
+// SYNC-1's fake Android voice, run in the page before the app (PLAY-1 uses it too): 300 ms to start, then 13 letters a second;
+// sounds logged with their screen
+function syFake() { // a speech engine like Android's: 300 ms to start, then 13 letters a second; sounds logged with their screen
+    const L = window.__sy = { log: [], g: 0, asked: {} }, now = () => Math.round(performance.now());
+    const lg = (ev, text) => (L.cur && L.cur(), L.log.push({ t: now(), ev, text: String(text || ''), g: L.g, a: L.asked[text], ch: typeof cheerBusy == 'function' && cheerBusy() }));
+    const E = { q: [], cur: null, tm: 0 };
+    const next = () => { if (E.cur || !E.q.length) return; const u = E.cur = E.q.shift();
+      E.tm = setTimeout(() => { if (u.volume > 0) lg('start', u.text); u.onstart && u.onstart({});
+        E.tm = setTimeout(() => { if (u.volume > 0) lg('stop', u.text); E.cur = null; u.onend && u.onend({}); next(); }, u.volume > 0 ? Math.max(350, u.text.length * 77) : 30); }, 300); };
+    const vs = [{ name: 'Fake EN', lang: 'en-US', localService: true, default: true, voiceURI: 'en' }, { name: 'Fake ES', lang: 'es-MX', localService: true, voiceURI: 'es' }];
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak(u) { E.q.push(u); next(); },
+      cancel() { const c = E.cur; E.q = []; E.cur = null; clearTimeout(E.tm); if (c) { if (c.volume > 0) lg('stop', c.text); c.onend && c.onend({}); } },
+      pause() {}, resume() {}, getVoices: () => vs, get speaking() { return !!E.cur; }, get pending() { return !!E.q.length; },
+      addEventListener() {}, removeEventListener() {} } });
+    window.SpeechSynthesisUtterance = class { constructor(t) { this.text = String(t); this.rate = 1; this.pitch = 1; this.volume = 1; this.lang = ''; } };
+    const P = HTMLMediaElement.prototype, op = P.play;
+    P.play = function () { if (!this.__sy) { this.__sy = 1; const t = () => this.dataset.say || this.src.split('/').pop();
+      this.addEventListener('playing', () => lg('start', t())); this.addEventListener('pause', () => lg('stop', t())); this.addEventListener('ended', () => lg('stop', t())); }
+      return op.apply(this, arguments); };
+    L.ev = {}; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.interactionId) L.ev[e.interactionId] = Math.max(L.ev[e.interactionId] || 0, Math.round(e.duration)); }).observe({ type: 'event', durationThreshold: 16 }); } catch (e) {}
+    // after the app's code: a new screen (view() puts new content in #app) is the next generation; each line asked is tagged with the
+    // screen it was asked on (takeRecords: a line asked in view's own task is the new screen's)
+    addEventListener('DOMContentLoaded', () => { const s = say, nx = () => { L.g++; L.log.push({ t: now(), ev: 'view', g: L.g }); },
+        mo = L.mo = new MutationObserver(() => nx()), cur = () => { if (mo.takeRecords().length) nx(); };
+      mo.observe(document.getElementById('app'), { childList: true }); L.cur = cur;
+      say = function (t) { cur(); const k = String(t); if (t != null && !(k in L.asked && L.asked[k] < L.g)) L.asked[k] = L.g; return s.apply(this, arguments); }; });
+  }
 async function answer(page) {
   const q = await page.evaluate(() => ({ kind: G.q.kind, ans: String(G.q.ans), word: G.q.word, alt: G.q.alt, one: !!G.q.one,
     vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null }));
@@ -1305,6 +1332,11 @@ async function main() {
         TEACH.off = true;
         const i = NODES.math.findIndex(n => n.sk == 'eo' && n.lv == 1);
         S.maps.math[nid(NODES.math[i])] = 0; // play it as a new stop so the star result is visible
+        // owner decision 2026-12-15: P1-08 setup: PT2-B14 takes Challenge items only from an unlocked harder stop, so the harder stop
+        // (Even/Odd to 99) is opened first, by passing the stop before it, and the round still checks real Challenge items
+        const h = NODES.math.indexOf(harder(NODES.math[i]));
+        if (h > 0 && !unlocked('math', h)) { const b = NODES.math[h - 1]; if (!S.maps.math[nid(b)]) S.maps.math[nid(b)] = 1; }
+        if (h < 0 || !unlocked('math', h)) throw new Error('P1-08: the harder stop ' + h + ' could not be opened');
         start('math', i);
         return i;
       });
@@ -1460,7 +1492,7 @@ async function main() {
 
     // P5-02 spaced review: the tricky fixture (a v53 save whose 21 tricky misses are whole stored questions) is migrated on load
     //     (no question html left, stars and coins kept); home still offers Mixed Practice; a stop round asks due items at
-    //     questions 2 and 4 with the "Remember this one?" tag and a right answer moves them to box 1, due tomorrow; Tricky Mix
+    //     questions 2 and 4, the "Remember this one?" tag on the exact repeats only, and a right answer moves them to box 1, due tomorrow; Tricky Mix
     //     plays 7 rebuilt items and books every one as fixed
     if (seg('P5-02')) {
       const ra = await openApp(browser, { fixture: 'tricky' });
@@ -1478,7 +1510,7 @@ async function main() {
       await rp.evaluate(() => {
         const orig = renderQ;
         window.__rq = [];
-        renderQ = function () { orig(); __rq.push({ rvk: G.q.rvk || '', retry: !!G.retry, tag: (document.querySelector('.rtag') || {}).offsetHeight || 0 }); };
+        renderQ = function () { orig(); __rq.push({ rvk: G.q.rvk || '', retry: !!G.retry, rs: !!G.q.rs, label: G.q.label, tag: (document.querySelector('.rtag') || {}).offsetHeight || 0 }); };
         const i = NODES.math.findIndex(n => n.sk == 'sub' && n.lv == 1);
         start('math', i);
       });
@@ -1486,25 +1518,35 @@ async function main() {
       await playRound(rp, 'P5-02 stop round');
       const r1 = await rp.evaluate(() => {
         const d = REV.day(), asked = __rq.filter(x => x.rvk && !x.retry);
-        return { first: __rq.slice(0, 4).map(x => !!x.rvk), tags: asked.map(x => x.tag),
+        // owner decision 2026-12-15: an exact repeat (q.rs) is the very question missed, its item's label
+        return { first: __rq.slice(0, 4).map(x => !!x.rvk), tags: asked.map(x => x.tag), rs: asked.map(x => x.rs),
+          same: asked.filter(x => x.rs).every(x => { const it = REV.get().find(y => revKey(y) === x.rvk); return !it || revLabel(x.label) === it.label; }),
           moved: asked.map(x => { const it = REV.get().find(y => revKey(y) === x.rvk); return it ? [it.box, it.due - d] : null; }),
           due: dueItems().length, box1: REV.get().filter(x => x.box == 1).length, stars: S.stars >= 85 };
       });
-      if (JSON.stringify(r1.first) !== '[false,true,false,true]' || r1.tags.some(h => h < 20) || r1.moved.some(m => !m || m[0] !== 1 || m[1] !== 1)
+      // owner decision 2026-12-15 (PT2-B11: "Remember this one?" only on the question seen): the tag on the exact repeats (q.rs) only, not on
+      // every review item (a review item that is not a single fact comes back as a fresh question of its stop, R-01b); at least one repeat
+      if (JSON.stringify(r1.first) !== '[false,true,false,true]' || r1.tags.some((h, i) => r1.rs[i] ? h < 20 : h > 0) || !r1.rs.some(Boolean) || !r1.same
+        || r1.moved.some(m => !m || m[0] !== 1 || m[1] !== 1)
         // a normal question that happens to equal a due item also books it (right answer = fixed), so count what actually moved
         || r1.due !== 21 - r1.box1 || r1.box1 < r1.moved.length || !r1.stars)
         fail('review in a stop round: ' + JSON.stringify(r1));
-      else step(`stop round: questions 2 and 4 were due review items with the tag (${r1.moved.length} in all), each now in box 1, due tomorrow`);
+      else step(`stop round: questions 2 and 4 were due review items (${r1.moved.length} in all; ${r1.rs.filter(Boolean).length} the very question missed, with the tag), each now in box 1, due tomorrow`);
       // Tricky Mix from home: 7 rebuilt items, all right on the first try = 7 fixed
       await rp.evaluate(() => home());
       await rp.waitForSelector('#mix');
+      const n0 = await rp.evaluate(() => REV.get().length);
       await rp.click('#mix');
       await rp.waitForSelector('#prompt');
       const rm = await rp.evaluate(() => G.pool.filter(q => q.rvk).length + (G.q.rvk ? 1 : 0));
       await playRound(rp, 'P5-02 tricky mix');
       const r2 = await rp.evaluate(() => ({ fixed: G.fixed || 0, due: dueItems().length, box1: REV.get().filter(x => x.box == 1).length }));
+      // owner decision 2026-12-16 (round-3 fix 7): the tricky fixture's 3 items of stops never opened are dropped when a review starts (revJunk)
+      // owner decision 2026-12-18 (round-4 fix 2, R5-C1): only the Spanish one (pato); its 2 math misses at Candy Canyon stops (13 - 5,
+      // 14 ? 17) are the child's own and stay (was 3)
+      r2.junk = n0 - await rp.evaluate(() => REV.get().length);
       // a mixed-in normal question that equals a due item also fixes it (as in the stop round above), so count what was fixed
-      if (rm !== 7 || r2.fixed < 7 || r2.due !== r1.due - r2.fixed || r2.box1 !== r1.box1 + r2.fixed) fail('tricky mix: ' + JSON.stringify({ rm, ...r2, due0: r1.due, box10: r1.box1 }));
+      if (rm !== 7 || r2.fixed < 7 || r2.junk !== 1 || r2.due !== r1.due - r2.fixed - r2.junk || r2.box1 !== r1.box1 + r2.fixed) fail('tricky mix: ' + JSON.stringify({ rm, ...r2, due0: r1.due, box10: r1.box1 }));
       else step(`Tricky Mix: ${rm} rebuilt review items, ${r2.fixed} fixed, ${r2.due} still due today`);
       await rp.evaluate(() => { G.dead = true; home(); });
       network.push(...ra.network);
@@ -1524,18 +1566,23 @@ async function main() {
       // R-01b: the tile says how many the next review asks ("10 to review"), at most 10, not the whole backlog (21)
       if (h0.btn < 48 || h0.n !== '10' || h0.over > 0 || h0.card < 48) fail('daily review card: ' + JSON.stringify(h0));
       else step(`daily review card: ${h0.n} to review (21 due), Start ${h0.btn} px high, nothing wider than the screen`);
+      const n0 = await rp.evaluate(() => REV.get().length);
       await rp.click('#rev');
       await rp.waitForSelector('#prompt');
       const g0 = await rp.evaluate(() => ({ n: G.n, daily: !!G.daily, rv: G.pool.filter(q => q.rvk).length + (G.q.rvk ? 1 : 0) }));
       if (g0.n !== 10 || !g0.daily || g0.rv !== 10) fail('daily review round: ' + JSON.stringify(g0));
       await playRound(rp, 'P5-03 daily review');
       const g1 = await rp.evaluate(() => ({ fixed: G.fixed || 0, due: dueItems().length }));
-      if (g1.fixed !== 10 || g1.due !== 11) fail('daily review result: ' + JSON.stringify(g1));
+      // owner decision 2026-12-16 (round-3 fix 7): the tricky fixture's 3 items of stops never opened are dropped when a review starts (revJunk)
+      // owner decision 2026-12-18 (round-4 fix 2, R5-C1): only the Spanish one; the 2 math misses stay (was 3)
+      g1.junk = n0 - await rp.evaluate(() => REV.get().length);
+      if (g1.fixed !== 10 || g1.junk !== 1 || g1.due !== 11 - g1.junk) fail('daily review result: ' + JSON.stringify(g1));
       else step(`daily review: 10 due items asked first, ${g1.fixed} fixed, ${g1.due} still due`);
       await rp.evaluate(() => { G.dead = true; home(); });
       await rp.waitForSelector('#rev');
       const h1 = await rp.evaluate(() => document.querySelector('#revn').textContent + '/' + dueItems().length);
-      if (h1 !== '10/11') fail('home after the daily review says ' + h1 + ' (shown / due)');
+      if (h1 !== '10/10') // owner decision 2026-12-16 (round-3 fix 7): 21 due less the 3 dropped, less 10 fixed; owner decision 2026-12-18 (round-4 fix 2, R5-C1): 1 dropped (was '8/8')
+      fail('home after the daily review says ' + h1 + ' (shown / due)');
       await rp.evaluate(() => { S.rev = []; save(); home(); });
       await rp.waitForSelector('#revcard');
       const h2 = await rp.evaluate(() => ({ btn: !!document.querySelector('#rev'), text: document.querySelector('#revcard').textContent }));
@@ -2272,7 +2319,9 @@ async function main() {
       const postBad = await layout();
       for (const b of preBad.concat(postBad)) fail('P4-11 finish layout: ' + b);
       // 2. a low score: no stars, the pet cheers, Play again is there (NAV-01: Next too when the next stop is already open), and the tip says how many to get
-      await rp.evaluate(() => { start('math', 0); G.score = Math.floor(G.n * .7 + .01) - 2; G.done = G.n; finish(); });
+      // owner decision 2026-12-19 (round-5 fix 9, R6-B5): the tip shows only while the next stop is shut, so the low score is played on
+      // the child's current stop (midway has stop 0 passed and its next stop open)
+      await rp.evaluate(() => { start('math', curNode('math')); G.score = Math.floor(G.n * .7 + .01) - 2; G.done = G.n; finish(); });
       await rp.click('#chest');
       await rp.waitForSelector('#btns', { state: 'visible', timeout: 10000 });
       await vwait(rp, 5000);
@@ -2450,13 +2499,11 @@ async function main() {
       }
       const daily = await hp.evaluate(() => { G.dead = true; home(); document.querySelector('#rev').click(); return !!G.daily; });
       if (!daily) fail('P4-08 #rev did not start the daily review');
-      // sound toggle redraws Home with the other icon; the pet still reacts to a tap
+      // owner decision 2026-12-15: no sound button on Home (it muted the whole app with no word); Sound effects is in Grown-ups only.
+      // (was: the sound toggle redraws Home with the other icon); the pet still reacts to a tap
       await hp.evaluate(() => { G.dead = true; home(); });
-      const s0 = await hp.evaluate(() => [S.sound, !!document.querySelector('#snd use[href="#i-sound-on"]')]);
-      await hp.click('#snd');
-      const s1 = await hp.evaluate(() => [S.sound, !!document.querySelector('#snd use[href="#i-sound-on"]')]);
+      if (await hp.evaluate(() => !!document.querySelector('#snd'))) fail('P4-08: Home still has the sound button');
       await hp.evaluate(() => { S.sound = false; S.music = false; save(); home(); });
-      if (s0[0] === s1[0] || s0[1] !== s0[0] || s1[1] !== s1[0]) fail('P4-08 sound button: ' + JSON.stringify([s0, s1]));
       // the jump class lasts 550 ms of app time, so record the anim() call instead of racing the timer
       await hp.evaluate(() => { const o = anim; window.__hmAnim = []; anim = (e, c) => { __hmAnim.push(c); o(e, c); }; });
       await hp.click('#pet');
@@ -5077,7 +5124,7 @@ async function main() {
           const c = document.querySelector('.game[data-p="disc"]'), r = c.getBoundingClientRect();
           return { h: r.height, art: !!c.querySelector('.hm-svg'), txt: c.textContent.replace(/\s+/g, ' ') };
         });
-        if (card.h < 48 || !card.art || !/Discover/.test(card.txt) || !/0\/18/.test(card.txt)) fail(`${tag}: Home card ${JSON.stringify(card)}`);
+        if (card.h < 48 || !card.art || !/Discover/.test(card.txt) || !/0\/39/.test(card.txt)) fail(`${tag}: Home card ${JSON.stringify(card)}`); // owner decision 2026-12-15: the same stop totals everywhere (stopN, d-stopx.js): Discover has 39 stops, as in test.js P2-36
         await dp.click('.game[data-p="disc"]');
         await dp.waitForSelector('.node[data-n="0"]');
         // DEEP-15 (owner approved 2026-11-27): the part adds Discovery Garden (g 1, 6 stops and its boss) after Nature Trail and the map is
@@ -9332,7 +9379,8 @@ async function main() {
           viz: h.querySelectorAll('svg.viz').length, text: h.innerText.replace(/\s+/g, ' ').trim(), sw: document.documentElement.scrollWidth };
       });
       const visible = m => !m.empty && m.top >= m.cardTop - 1 && m.bottom <= m.cardBottom + 1 && m.bottom <= m.padTop && m.sw <= 380;
-      for (const [sk, lv, seed, want] of [['round', 1, 3, /Halfway is 135\. Halfway or more\? Round up\./], ['add', 2, 8, /9 is 10 take away 1\./]]) {
+      // owner decision 2026-12-15: giveaway wording: the rounding hint names neither ten (was /Halfway is 135\. Halfway or more\? Round up\./)
+      for (const [sk, lv, seed, want] of [['round', 1, 3, /end in 0 is 135 between\? Find the number halfway between them\. Halfway or more\? Round up\./], ['add', 2, 8, /9 is 10 take away 1\./]]) {
         // a wrong answer on the pad
         await show(sk, lv, seed);
         await pg.waitForTimeout(300);
@@ -10951,7 +10999,8 @@ async function main() {
       await dp.waitForTimeout(900);
       let it = await showItem('sci_life', 'what covers a bird');
       await dp.waitForTimeout(700);
-      if (it.kind !== 'mark' || !(await said()).some(t => /covers a bird\. A bird has soft feathers\.$/.test(t))) bad.push('K-2 mark: the sentence is not read: ' + JSON.stringify([it, await said()]));
+      // owner decision 2026-12-15: giveaway wording (GIVE-W C): the approved sentence is "A bird has soft feathers to keep it warm."
+      if (it.kind !== 'mark' || !(await said()).some(t => /covers a bird\. A bird has soft feathers to keep it warm\.$/.test(t))) bad.push('K-2 mark: the sentence is not read: ' + JSON.stringify([it, await said()]));
       await dp.click('.mkt[data-i="0"]');
       if ((await said()).pop() !== 'A' || await locked() || !(await dp.evaluate(() => document.querySelector('.mkt[data-i="0"]').getAttribute('aria-pressed') === 'true'))) bad.push('K-2 mark: a tapped word is not said, or the tap answered: ' + JSON.stringify(await said()));
       await dp.click('.mkt[data-i="0"]');
@@ -11828,7 +11877,8 @@ async function main() {
         else notes.push('one 503 (' + BAD + '): worker activated, ' + r1.code + ' code files, ' + h1.length + ' of ' + AF.length + ' recordings in ' + w1.s + ' s');
         // say() of that line: the file fails, the tablet's voice says it (ESA.bad marks the file)
         const s1 = await p1.evaluate(async (f) => { await partsLoad(['teach', 'teach12']); const nm = f.split('/').pop().replace(/\.ogg$/, ''), k = Object.keys(EN_TEACH.lines).find(x => EN_TEACH.lines[x] === nm);
-          ENA.off = false; S.cheerV = 'mix'; say(k); await new Promise(r => setTimeout(r, 3000)); return { k, bad: !!ESA.bad[nm] }; }, BAD);
+          // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
+          ENA.off = false; S.sound = true; S.cheerV = 'mix'; say(k); await new Promise(r => setTimeout(r, 3000)); return { k, bad: !!ESA.bad[nm] }; }, BAD);
         if (!s1.k || !s1.bad) bad.push('say() of the 503 line did not fall back to the tablet voice: ' + JSON.stringify(s1));
         else notes.push('"' + s1.k + '" fell back to the tablet voice');
         await p1.close();
@@ -11849,7 +11899,8 @@ async function main() {
           let w = null;for (let s = 1; s < 200 && !w; s++) w = genQ('sci_earth', 2, s).after || null;
           const f = EN_DISC.lines[esKey(w)], r = await fetch('audio/disc/' + f + '.ogg', { headers: { Range: 'bytes=0-99' } });
           const got = [];HTMLMediaElement.prototype.play = function () { got.push(this.getAttribute('src') || this.src); setTimeout(() => this.dispatchEvent(new Event('ended')), 200); return Promise.resolve(); };
-          ENA.off = false; S.cheerV = 'mix'; hush(); say(w); await new Promise(r => setTimeout(r, 500)); return { w, f, status: r.status, len: (await r.arrayBuffer()).byteLength, got }; });
+          // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
+          ENA.off = false; S.sound = true; S.cheerV = 'mix'; hush(); say(w); await new Promise(r => setTimeout(r, 500)); return { w, f, status: r.status, len: (await r.arrayBuffer()).byteLength, got }; });
         const disc3 = served.slice(n3).filter(u => /^audio\/disc\//.test(u));
         if (!nd || !w2.have.some(u => /^audio\/disc\//.test(u)) || s3.status !== 206 || s3.len !== 100 || disc3.length || !s3.got.some(u => u.endsWith('audio/disc/' + s3.f + '.ogg')))
           bad.push('the Discover recordings (REC-WHY): ' + JSON.stringify({ nd, s3, served: disc3.slice(0, 3) }));
@@ -14320,7 +14371,9 @@ async function main() {
           if (off.w < 48 || off.h < 48 || !off.in || off.hit || !/^Learn Make Ten with /.test(off.label) || off.plan !== 'tenf2' || !off.css) bad.push(at + 'the offer: ' + JSON.stringify(off));
           await pg.evaluate(() => { LS.WAKE = 400; });
           // CHK-FAST: the controls as the lesson screen shows (LS.WAKE is 50 ms of real time at the 8x clock)
-          await armShow(pg, '#lsplay', () => !!document.querySelector('#lsinp.ls-wait'));
+          // owner decision 2026-12-15: play-test round 1 (PLAY-1): the controls are live as the lesson screen shows (no faded
+          // .ls-wait while the line is said; a tap stops the line), so the first snapshot now expects no .ls-wait (it expected one)
+          await armShow(pg, '#lsplay', () => !document.querySelector('#lsinp.ls-wait') && !!document.querySelector('#lsinp'));
           await pg.click('.ls-go');
           // LS-STOP: the offer is the lesson stop on the path, which opens the lesson's start card; "I already know this!" gives the
           // show-me items (the first one missed below, so the lesson slides into teaching at once: one show-me item, not two)
@@ -14328,7 +14381,7 @@ async function main() {
           await pg.click('#lsknow');
           await pg.waitForSelector('#lsplay', { timeout: 5000 });
           const [wait0] = await snaps(pg);
-          if (!wait0) bad.push(at + 'the controls are awake before the line is said');
+          if (!wait0) bad.push(at + 'the controls are not live as the lesson screen shows');
           // 2. Make Ten through every beat
           const path = [], beats = [];
           let missedTog = false, sawHelp = false, petTurn = '';
@@ -15233,6 +15286,9 @@ async function main() {
               // the flash card hides its word, and shows it again
               if (id == 'sight1' && /^tog:ask:choice/.test(b) && await pg.evaluate(() => !!document.querySelector('.ls5-flash'))) {
                 // fixRev (v184): the fade starts when the controls wake (data-wake), not when the card is drawn
+                // PLAY-1 (owner decision 2026-12-15: play-test round 1): the controls are live while the line is said, so "woke"
+                // (the line ended, or a tap) is no longer the end of .ls-wait; wait for the card's own wake mark (up to 15 s)
+                await pg.waitForFunction(() => { const c = document.querySelector('.ls5-flash'); return !c || c.classList.contains('go'); }, null, { timeout: 15000 }).catch(() => {});
                 const fw = await pg.evaluate(() => { const c = document.querySelector('.ls5-flash'); return { go: c.classList.contains('go'), wake: c.dataset.wake, waiting: !!document.querySelector('#lsinp.ls-wait') }; });
                 if (!fw.go || fw.wake !== 'go' || fw.waiting) bad.push(at + 'the flash card after the controls woke: ' + JSON.stringify(fw));
                 const gone = await pg.waitForFunction(() => +getComputedStyle(document.querySelector('.ls5-flash')).opacity < .05, null, { timeout: 15000 }).then(() => true).catch(() => false);
@@ -17738,7 +17794,7 @@ async function main() {
           const off = await pg.evaluate(() => { STORY7_ON = 0; S.unlockAll = true; pathMap('read', 0); let n = 0; for (let wi = 0; wi < PATHS.read.worlds.length; wi++) { MAPW.read = wi; drawMap('read'); n += document.querySelectorAll('.st7n').length; } return { on: STORY7_ON, n }; });
           if (off.on !== 0 || off.n) bad.push(at + 'with the gate off: ' + JSON.stringify(off));
           // gate on: Letter Meadow's Stories stop, after Picture Words
-          await pg.evaluate(() => { STORY7_ON = 1; pathMap('read', 1); });
+          await pg.evaluate(() => { STORY7_ON = 1; S.sound = true; pathMap('read', 1); }); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
           await pg.waitForSelector('.st7n:not(.lock)', { timeout: 10000 });
           const stop = await pg.evaluate(() => { const b = document.querySelector('.st7n:not(.lock)'); b.scrollIntoView({ block: 'center' }); return b.getAttribute('aria-label'); });
           if (stop !== 'Stories: Picture Words') bad.push(at + 'the first Stories stop is ' + stop);
@@ -18034,7 +18090,7 @@ async function main() {
             setTimeout(() => { if ((el.getAttribute('src') || el.src) === src) el.dispatchEvent(new Event('ended')); }, 400);
             return Promise.resolve();
           };
-          ENA.off = false; S.voice = true; delete S.cheerV; save();
+          ENA.off = false; S.voice = true; S.sound = true; delete S.cheerV; save(); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
         });
         for (const [sid, sk, lv, gr] of [['sci_life2', 'sci_life', 2, 3], ['sci_life1', 'sci_life', 1, 0], ['sci_earth3', 'sci_earth', 3, 5], ['sci_plant1', 'sci_plant', 1, 1], ['sci_enr1', 'sci_enr', 1, 4], ['sci_web1', 'sci_web', 1, 6]]) {
           await pg.evaluate(g => setGrade(g), gr);
@@ -18138,7 +18194,7 @@ async function main() {
             setTimeout(() => { if ((el.getAttribute('src') || el.src) === src) el.dispatchEvent(new Event('ended')); }, 300);
             return Promise.resolve();
           };
-          ENA.off = false; S.voice = true; delete S.cheerV; save();
+          ENA.off = false; S.voice = true; S.sound = true; delete S.cheerV; save(); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
         });
         for (const [sid, gr, w] of [['sci_enr1', 4, 'Canyon Trail'], ['sci_web1', 6, 'Volcano Ridge'], ['sci_enr1', 4, 'tts']]) {
           await pg.evaluate(([g, w]) => { setGrade(g); if (w == 'tts') S.cheerV = 'tts'; save(); }, [gr, w]);
@@ -18589,7 +18645,7 @@ async function main() {
           const where = await pg.evaluate(() => (S.maps.es = {}, [-1, 1, 0]).map(g => { setGrade(g); const ids = NODES.es.map(nid), i = ids.indexOf('esvow1'); return i < 0 ? '-' : ids[i - 1]; }).join());
           if (where !== 'es_animal1,-,es_greet2') bad.push(at + 'the stop for Pre-K, 1st, K: ' + where);
           // the map: the stop is on it, by its name
-          await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; pathMap('es', 0); });
+          await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; S.sound = true; pathMap('es', 0); }); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
           await pg.waitForSelector('#map');
           await vwait(pg, 500);
           const nb = await pg.evaluate(() => { const i = NODES.es.findIndex(n => nid(n) == 'esvow1'), b = document.querySelector(`.node[data-n="${i}"]`); if (b) b.scrollIntoView({ block: 'center' }); return b ? b.textContent + '|' + (b.getAttribute('aria-label') || '') : null; });
@@ -18683,7 +18739,7 @@ async function main() {
           await pg.waitForFunction(() => typeof ESVF != 'undefined' && ESVF === 1, null, { timeout: 20000 });
           const where = await pg.evaluate(() => (S.maps.es = {}, [-1, 0, 1, 4]).map(g => { setGrade(g); const ids = NODES.es.map(nid), i = ids.indexOf('eslet1'); return i < 0 ? (ids.includes('esmas1') ? 'esmas alone' : '-') : ids.slice(i - 1, i + 2).join('>'); }).join(','));
           if (where !== '-,-,es_greet2>eslet1>esmas1,es_greet2>eslet1>esmas1') bad.push(at + 'the stops for Pre-K, K, 1st, 4th: ' + where);
-          await pg.evaluate(() => { setGrade(1); document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; pathMap('es', 0); });
+          await pg.evaluate(() => { setGrade(1); document.querySelectorAll('.ovl').forEach(e => e.remove()); S.unlockAll = true; S.voice = true; S.sound = true; pathMap('es', 0); }); // owner decision 2026-12-18 (round-4 fix D7): recorded voices need Sound on; midway has it off
           await pg.waitForSelector('#map');
           await vwait(pg, 500);
           const nb = await pg.evaluate(() => ['eslet1', 'esmas1'].map(id => { const i = NODES.es.findIndex(n => nid(n) == id), b = document.querySelector(`.node[data-n="${i}"]`); if (b) b.scrollIntoView({ block: 'center' }); return b ? b.textContent + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.title || '') : ''; }).join('|'));
@@ -18740,9 +18796,13 @@ async function main() {
             const hp = await pg.evaluate(() => __pl.join(' | '));
             if (!hp.includes(q.w + '@') || !hp.endsWith(q.s + '@audio/esvow/')) bad.push(at + sk + ': the hint and its Hear it played: ' + hp);
             await pg.waitForFunction(() => G && !G.lock, null, { timeout: 8000 }).catch(() => {});
+            await pg.evaluate(() => { window.__esq = G.q; });
             await kit.touch(`.ch[data-i="${await idx(true)}"]`);
             if (!(await rightNow(q, false))) bad.push(at + sk + ': hear the word: the right letter after a miss was not taken: ' + q.label);
             await vwait(pg, 2400);
+            // PLAY-1 (owner decision 2026-12-15: play-test round 1): the round goes on once the line after a right answer has been said
+            // (sayThen, cap 9 s), no longer at a fixed 2.6 s: wait for that next question, so it does not replace the one shown below
+            await pg.waitForFunction(() => G && G.q !== window.__esq && !G.lock, null, { timeout: 15000 }).catch(() => {});
             q = await show('b');
             await pg.waitForSelector('.choices.esv-ch .ch');
             await looks(sk + ' see the letter');
@@ -19112,32 +19172,7 @@ async function main() {
     // practice round answer in time (the Event Timing API: p90 under 300 ms; 72 ms on the 4-CPU box, max 272)
     if (seg('SYNC-1')) {
       const bad = [], at = 'SYNC-1 ', notes = [];
-      const fake = () => { // a speech engine like Android's: 300 ms to start, then 13 letters a second; sounds logged with their screen
-        const L = window.__sy = { log: [], g: 0, asked: {} }, now = () => Math.round(performance.now());
-        const lg = (ev, text) => (L.cur && L.cur(), L.log.push({ t: now(), ev, text: String(text || ''), g: L.g, a: L.asked[text], ch: typeof cheerBusy == 'function' && cheerBusy() }));
-        const E = { q: [], cur: null, tm: 0 };
-        const next = () => { if (E.cur || !E.q.length) return; const u = E.cur = E.q.shift();
-          E.tm = setTimeout(() => { if (u.volume > 0) lg('start', u.text); u.onstart && u.onstart({});
-            E.tm = setTimeout(() => { if (u.volume > 0) lg('stop', u.text); E.cur = null; u.onend && u.onend({}); next(); }, u.volume > 0 ? Math.max(350, u.text.length * 77) : 30); }, 300); };
-        const vs = [{ name: 'Fake EN', lang: 'en-US', localService: true, default: true, voiceURI: 'en' }, { name: 'Fake ES', lang: 'es-MX', localService: true, voiceURI: 'es' }];
-        Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { speak(u) { E.q.push(u); next(); },
-          cancel() { const c = E.cur; E.q = []; E.cur = null; clearTimeout(E.tm); if (c) { if (c.volume > 0) lg('stop', c.text); c.onend && c.onend({}); } },
-          pause() {}, resume() {}, getVoices: () => vs, get speaking() { return !!E.cur; }, get pending() { return !!E.q.length; },
-          addEventListener() {}, removeEventListener() {} } });
-        window.SpeechSynthesisUtterance = class { constructor(t) { this.text = String(t); this.rate = 1; this.pitch = 1; this.volume = 1; this.lang = ''; } };
-        const P = HTMLMediaElement.prototype, op = P.play;
-        P.play = function () { if (!this.__sy) { this.__sy = 1; const t = () => this.dataset.say || this.src.split('/').pop();
-          this.addEventListener('playing', () => lg('start', t())); this.addEventListener('pause', () => lg('stop', t())); this.addEventListener('ended', () => lg('stop', t())); }
-          return op.apply(this, arguments); };
-        L.ev = {}; try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.interactionId) L.ev[e.interactionId] = Math.max(L.ev[e.interactionId] || 0, Math.round(e.duration)); }).observe({ type: 'event', durationThreshold: 16 }); } catch (e) {}
-        // after the app's code: a new screen (view() puts new content in #app) is the next generation; each line asked is tagged with the
-        // screen it was asked on (takeRecords: a line asked in view's own task is the new screen's)
-        addEventListener('DOMContentLoaded', () => { const s = say, nx = () => { L.g++; L.log.push({ t: now(), ev: 'view', g: L.g }); },
-            mo = L.mo = new MutationObserver(() => nx()), cur = () => { if (mo.takeRecords().length) nx(); };
-          mo.observe(document.getElementById('app'), { childList: true }); L.cur = cur;
-          say = function (t) { cur(); const k = String(t); if (t != null && !(k in L.asked && L.asked[k] < L.g)) L.asked[k] = L.g; return s.apply(this, arguments); }; });
-      };
-      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [fake, null] });
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
       const pg = ph.page, cdp = await ph.ctx.newCDPSession(pg);
       const sy = () => pg.evaluate(() => window.__sy.log.slice());
       const soundOf = g => pg.waitForFunction(g => window.__sy.log.some(e => e.ev == 'start' && e.a === g), g, { timeout: 15000 });
@@ -19200,6 +19235,986 @@ async function main() {
       else step('SYNC-1: 1st grade math on a phone at 4x CPU: Home\'s greeting and the map\'s line stop when the child moves on, no old line starts on the new screen, the map\'s line is said once; ' + notes.join('; '));
     }
     // end SYNC-1
+    // PLAY-1 (owner decision 2026-12-15: play-test round 1): the voice fixes on a phone (393x851, 2x, 4x CPU, the SYNC-1 fake Android voice,
+    // recorded cheers for real). 1. A 1st grader's Practice question is read at once (its line starts within 1.2 s of the screen, or of
+    // the cheer's end when a cheer still plays), never over a cheer (no two sounds at once), and a tap on the answer stops the reading.
+    // 2. A lesson's controls take a tap while the pet talks (the digit is typed) and the tap stops the line within 300 ms. 3. A wrong
+    // answer's hint text (in Practice and in a lesson) is said after the lines it comes with. 4. No "No voice here" after a quick tap.
+    if (seg('PLAY-1')) {
+      const bad = [], at = 'PLAY-1 ', notes = [];
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      const pg = ph.page, cdp = await ph.ctx.newCDPSession(pg);
+      const sy = () => pg.evaluate(() => window.__sy.log.slice());
+      // two sounds at once (60 ms of slack for a stop logged after the next start)
+      const overlaps = log => { const on = new Map(), o = []; for (const e of log) { if (e.ev == 'start') { for (const [t, s] of on) if (e.t - s.t > 0 && t !== e.text) { const st = log.find(x => x.ev == 'stop' && x.text == t && x.t >= e.t - 60 && x.t <= e.t + 60); if (!st) o.push('"' + t + '" and "' + e.text + '"'); } on.set(e.text, e); } if (e.ev == 'stop') on.delete(e.text); } return o; };
+      try {
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="1"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(() => { S.voice = true; save(); });
+        await pg.click('.game[data-p="math"]');
+        await lsLearnAt(pg, 'cur');
+        const i = await pg.evaluate(() => curNode('math'));
+        await pg.evaluate(i => document.querySelector(`.node[data-n="${i}"]`).scrollIntoView({ block: 'center' }), i);
+        await pg.click(`.node[data-n="${i}"]`);
+        await pg.waitForSelector('#prompt', { timeout: 20000 });
+        // 1. six questions: read at once, after the cheer, the reading stopped by the answer
+        const lat = [], wait = [];
+        for (let k = 0; k < 6; k++) {
+          await pg.waitForFunction(() => G && G.q && !G.lock && document.querySelector('#prompt'), null, { timeout: 20000 });
+          const q = await pg.evaluate(() => { window.__q = G.q; const v = window.__sy.log.filter(e => e.ev == 'view').pop(); return { say: G.q.say, t: v ? v.t : 0, g: window.__sy.g }; });
+          if (!q.say) { await answer(pg); continue; }
+          const sayN = await pg.evaluate(t => typeof spkN == 'function' ? spkN(t) : t, q.say);
+          const got = await pg.waitForFunction(t => window.__sy.log.find(e => e.ev == 'start' && e.text == t), sayN, { timeout: 8000 }).then(h => h.jsonValue()).catch(() => null);
+          if (!got) { bad.push(at + 'question ' + (k + 1) + ' "' + q.say + '" was not read within 8 s'); await answer(pg); continue; }
+          const log = await sy(), ch = log.filter(e => e.ev == 'stop' && e.ch && e.t >= q.t - 50 && e.t <= got.t).pop(), from = Math.max(q.t, ch ? ch.t : 0);
+          lat.push(got.t - q.t); wait.push(got.t - from);
+          if (got.t - from > 1200) bad.push(at + 'question ' + (k + 1) + ' read ' + (got.t - from) + ' ms after ' + (ch ? 'the cheer ended' : 'the screen'));
+          await pg.waitForTimeout(400);
+          const t0 = await pg.evaluate(() => performance.now());
+          await answer(pg);
+          const cut = await pg.waitForFunction(([t, t0]) => window.__sy.log.find(e => e.ev == 'stop' && e.text == t && e.t >= t0 - 5), [sayN, t0], { timeout: 3000 }).then(h => h.jsonValue()).catch(() => null);
+          if (!cut) bad.push(at + 'question ' + (k + 1) + ': the reading went on after the answer');
+          else if (cut.t - t0 > 400) bad.push(at + 'question ' + (k + 1) + ': the reading stopped ' + Math.round(cut.t - t0) + ' ms after the answer');
+          await pg.waitForFunction(() => document.querySelector('#fin, #chest') || (G && G.q !== window.__q), null, { timeout: 20000 });
+          if (await pg.$('#fin, #chest')) break;
+        }
+        await pg.waitForTimeout(2500);
+        for (const o of overlaps(await sy())) bad.push(at + 'two sounds at once: ' + o);
+        notes.push('read ' + lat.join('/') + ' ms after the screen (' + wait.join('/') + ' after the screen or cheer)');
+        if (lat.length < 3) bad.push(at + 'only ' + lat.length + ' questions were read');
+        // 3a. a Practice hint said: a question whose hint is text only, answered wrong
+        const hq = await pg.evaluate(() => { if (!G || G.dead || !document.querySelector('#prompt')) return 'no round';
+          for (const sk of Object.keys(SK)) for (let lv = 1; lv <= 3; lv++) { let q; try { q = genQ(sk, lv); } catch (e) { continue; }
+            if (q && q.kind == 'num' && q.hint && q.hint.k == 'text' && !q.hint.w && q.hint.s && /^\d+$/.test(q.ans)) { G.q = q; G.retry = false; renderQ(); return q.hint.s; } }
+          return 'none'; });
+        if (hq == 'none' || hq == 'no round') notes.push('Practice hint: ' + hq);
+        else {
+          await pg.waitForTimeout(1500);
+          const t0 = await pg.evaluate(() => { const t = performance.now(); check(String(+G.q.ans + 1)); return t; });
+          const want = await pg.evaluate(t => typeof spkN == 'function' ? spkN(t) : t, hq);
+          const h = await pg.waitForFunction(([t, t0]) => window.__sy.log.find(e => e.ev == 'start' && e.text == t && e.t > t0), [want, t0], { timeout: 8000 }).then(h => h.jsonValue()).catch(() => null);
+          if (!h) bad.push(at + 'the Practice hint "' + hq + '" was shown, not said'); else notes.push('Practice hint said ' + Math.round(h.t - t0) + ' ms after the miss');
+        }
+        // 4. Hear it, then an answer within 150 ms: no "No voice here" (the cancelled line is not a missing voice)
+        const nv = await pg.evaluate(() => { if (!G || G.dead || !document.querySelector('#prompt')) return false; G.q = genQ(G.q.sk, G.q.lv); G.retry = false; renderQ();
+          window.__nv = 0; const o = noVoice; noVoice = function () { window.__nv++; return o.apply(this, arguments); }; return true; });
+        if (!nv) notes.push('no question for the quick answer'); else {
+          await pg.waitForTimeout(1500);
+          await pg.evaluate(() => { document.querySelector('#spk').click(); setTimeout(() => check(String(G.q.ans)), 120); });
+          await pg.waitForTimeout(3500);
+          const tt = await pg.evaluate(() => window.__nv);
+          if (tt) bad.push(at + 'a quick answer after Hear it showed "No voice here"'); else notes.push('no "No voice here" after a quick answer');
+        }
+        await pg.evaluate(() => { home(); });
+        await pg.waitForTimeout(500);
+        // 2. a lesson: a tap on the keypad while the pet talks is typed, and stops the line
+        const ls = await pg.evaluate(async () => { await partsLoad(['teach', 'teach12', 'hints']); S.know = {};
+          for (const id of Object.keys(LESSONS)) { const L = LESSONS[id]; if (L.g !== 1 || L.p && L.p != 'math') continue;
+            const st = LS.make(id, { seed: 5, day: lsDay(), learn: 1 }); LS.beat(st, LSB.indexOf('show')); const it = LS.cur(st);
+            if (it && it.q && it.q.kind == 'num' && /^\d+$/.test(it.q.ans)) { LS.st = st; LS.show(); return { id, ans: it.q.ans, n: LS.seq }; } }
+          return null; });
+        if (!ls) bad.push(at + 'no grade 1 lesson with a number pad to try');
+        else {
+          await pg.waitForFunction(() => window.__sy.log.some(e => e.ev == 'start' && e.g == window.__sy.g), null, { timeout: 15000 });
+          const r = await pg.evaluate(() => { const b = document.querySelector('.k[data-k="1"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, t: performance.now() }; });
+          await pg.mouse.click(r.x, r.y);
+          await pg.waitForTimeout(600);
+          const s = await pg.evaluate(t0 => ({ typed: LS.u && LS.u.typed, stop: (window.__sy.log.find(e => e.ev == 'stop' && e.t >= t0) || {}).t, t0, on: (() => { try { return speechSynthesis.speaking; } catch (e) { return null; } })() }), r.t);
+          if (s.typed !== '1') bad.push(at + 'lesson ' + ls.id + ': a tap on 1 while the pet talks was not typed (' + JSON.stringify(s.typed) + ')');
+          if (!s.stop || s.stop - s.t0 > 300) bad.push(at + 'lesson ' + ls.id + ': the pet\'s line did not stop within 300 ms of the tap');
+          notes.push('lesson ' + ls.id + ': tap typed ' + JSON.stringify(s.typed) + ', line stopped ' + (s.stop ? Math.round(s.stop - s.t0) + ' ms' : 'never') + ' after it');
+        }
+        // 3b. a lesson hint said: a Together item answered wrong
+        const lh = await pg.evaluate(async () => { S.know = {};
+          for (const id of Object.keys(LESSONS)) { const L = LESSONS[id]; if (L.g !== 1 || L.p && L.p != 'math') continue;
+            for (const b of ['rem', 'tog']) for (let sd = 1; sd < 6; sd++) { const st = LS.make(id, { seed: sd, day: lsDay(), learn: 1 }); LS.beat(st, LSB.indexOf(b)); const it = LS.cur(st);
+              if (it && it.help && it.q && /^(num|choice)$/.test(it.q.kind) && it.q.hint && /^\d+$/.test(it.q.ans)) { LS.st = st; LS.show(); return { id, b, k: it.q.hint.k, w: it.q.hint.w || '' }; } } }
+          return null; });
+        if (!lh) notes.push('no grade 1 Together item with a hint to try');
+        else {
+          await pg.waitForTimeout(800);
+          const t0 = await pg.evaluate(() => { const t = performance.now(), q = LS.cur(LS.st).q; LS.submit(q.kind == 'choice' ? q.choices.find(c => String(c.v) !== String(q.ans)).v : String(+q.ans + 1)); return t; });
+          await pg.waitForTimeout(9000);
+          const r = await pg.evaluate(t0 => { const h = document.querySelector('#hint'), txt = h ? h.textContent.replace(/\s+/g, ' ') : '', q = LS.st && LS.cur(LS.st) && LS.cur(LS.st).q;
+            const said = window.__sy.log.filter(e => e.ev == 'start' && e.t > t0).map(e => e.text);
+            return { txt, said, w: q && q.hint && q.hint.w || '' }; }, t0);
+          const norm = x => x.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
+          const hit = r.said.some(x => x.length > 6 && (norm(r.txt).includes(norm(x)) || r.w && norm(x) == norm(r.w)) && !/let me help/i.test(x));
+          if (!hit) bad.push(at + 'lesson ' + lh.id + ': the hint "' + (r.w || r.txt).slice(0, 80) + '" was not said (said: ' + JSON.stringify(r.said) + ')');
+          else notes.push('lesson ' + lh.id + ' (' + lh.b + ') hint said');
+        }
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {});
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('PLAY-1 voice fixes, 1st grade on a phone:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('PLAY-1: 1st grade on a phone at 4x CPU: Practice questions read at once, after the cheer, never over it, stopped by the answer; lesson keys live while the pet talks; hints said; ' + notes.join('; '));
+    }
+    // end PLAY-1
+    // R2-A (owner decision pending: round-2 regression fix; play-test round 2, docs: the findings' section A): on a phone (393x851, 2x,
+    // real clock, the SYNC-1 fake Android voice). 1. A K counting frame: 2 of 13 counters is not judged in the first 6 s of quiet; each
+    // tap says the count (not "Put one in"); the right count is judged at once on Done (owner decision 2026-12-16, round-3 fix 3: was
+    // within 4.6 s of the last tap, on a timer). 2. A K lesson's Show: a miss, then a tap 0.8 s after the next item shows (where the answer just shown was) is
+    // not taken as its answer; the retry answered right and the other item right: "You learned it!". 3. A 2nd grade Practice miss with a
+    // mistake line: one hint said, not two. 4. A line is not said twice in a row: "You made 1 point 3 5." (dec3 Explore, then Name it)
+    // and the greeting (the start card, then the first item after "I already know this!").
+    if (seg('R2A')) {
+      const bad = [], at = 'R2A ', notes = [];
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      const pg = ph.page;
+      const said = t0 => pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+      const now = () => pg.evaluate(() => performance.now());
+      // one counter in: the + button where it shows, else the frame's next empty square
+      const plus = async () => { const s = await pg.evaluate(() => { const b = document.querySelector('.mmc .mmb[data-d="1"]'); if (b && b.offsetWidth) return '.mmc .mmb[data-d="1"]';
+        const q = LS.cur(LS.st).q; return `.mmv [data-c="${(q.m.fixed || 0) + LS.u.mm[0]}"]`; }); await pg.click(s); };
+      try {
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="0"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(async () => { S.voice = true; save(); await partsLoad(['teach', 'teach12', 'teachrd', 'hints']); });
+        // 1. the counting frame
+        const fr = await pg.evaluate(() => { for (const id of LS_IDS) for (let sd = 1; sd < 8; sd++) { const st = LS.make(id, { seed: sd, day: lsDay(), learn: 1 }); if (st.pk !== 0) continue; LS.beat(st, LSB.indexOf('tog'));
+          const it = LS.cur(st), q = it && it.q; if (q && q.kind == 'make' && q.model == 'frame' && !q.m.fixed && !q.s0 && +q.ans >= 8) { LS.st = st; LS.show(); return { id, n: +q.ans }; } } return null; });
+        if (!fr) bad.push(at + 'no K Together item to build on a ten frame');
+        else {
+          await pg.waitForFunction(() => window.__sy.log.some(e => e.ev == 'start' && e.g == window.__sy.g), null, { timeout: 15000 });
+          await pg.waitForTimeout(1500);
+          const t1 = await now();
+          await plus(); await pg.waitForTimeout(800); await plus();
+          await pg.waitForTimeout(6000);
+          const e1 = await pg.evaluate(() => { const it = LS.cur(LS.st); return { tries: it.tries | 0, lock: LS.u.lock, mm: LS.u.mm[0] }; });
+          if (e1.tries || e1.lock) bad.push(at + fr.id + ': 2 of ' + fr.n + ' counters was judged within 6 s');
+          for (let k = 2; k < fr.n; k++) { await plus(); await pg.waitForTimeout(k < fr.n - 1 ? 700 : 0); }
+          // owner decision 2026-12-16 (round-3 fix 3): a build is judged only when Done (#mcheck) is tapped, never on a timer (it was
+          // judged after 2.5 s of quiet); the right count is judged at once after the tap
+          await pg.waitForTimeout(3500);
+          if (await pg.evaluate(() => LS.u.lock || !!LS.cur(LS.st).tries)) bad.push(at + fr.id + ': the right count was judged without Done');
+          await pg.click('#mcheck');
+          const t2 = await now();
+          const j = await pg.waitForFunction(() => { const it = LS.cur(LS.st); return LS.u.lock || it.tries ? { at: performance.now(), lock: LS.u.lock, tries: it.tries | 0 } : null; }, null, { timeout: 15000, polling: 50 }).then(h => h.jsonValue()).catch(() => null);
+          const s1 = await said(t1);
+          if (!j) bad.push(at + fr.id + ': the right count of ' + fr.n + ' was never judged');
+          else { if (j.tries || !j.lock) bad.push(at + fr.id + ': the right count was not taken as right ' + JSON.stringify(j)); if (j.at - t2 > 1500) bad.push(at + fr.id + ': the right count was judged ' + Math.round(j.at - t2) + ' ms after Done'); notes.push(fr.id + ' make ' + fr.n + ': judged ' + Math.round(j.at - t2) + ' ms after Done'); }
+          if (s1.includes('Put one in')) bad.push(at + fr.id + ': a tap on the frame says "Put one in"');
+          if (!s1.includes(String(fr.n)) || !s1.includes('1')) bad.push(at + fr.id + ': the taps do not say the count (said: ' + JSON.stringify(s1.slice(0, 12)) + ')');
+        }
+        await pg.evaluate(() => { LS.st = null; home(); });
+        await pg.waitForTimeout(800);
+        // 2. Show: a miss, a stray tap on the retry, then right
+        const sh = await pg.evaluate(() => { for (const id of LS_IDS) for (let sd = 1; sd < 8; sd++) { S.know = {}; const st = LS.make(id, { seed: sd, day: lsDay(), learn: 1 }); if (st.pk !== 0) continue; LS.beat(st, LSB.indexOf('show'));
+          const ok = st.items.length == 2 && st.items.every(x => x.q.kind == 'choice' || x.q.kind == 'num') && st.items.every(x => (pkItemQ(x.q, 0), x.q.kind == 'choice' && x.q.choices.length >= 3));
+          if (ok) { LS.st = st; LS.show(); return { id }; } } return null; });
+        if (!sh) bad.push(at + 'no K lesson whose Show items are taps');
+        else {
+          const ch = ok => pg.evaluate(ok => { const q = LS.cur(LS.st).q, i = q.choices.findIndex(c => (String(c.v) === String(q.ans)) === ok); return `#lsinp .ch[data-i="${i}"]`; }, ok);
+          await pg.waitForTimeout(1500);
+          let n0 = await pg.evaluate(() => LS.seq);
+          await pg.click(await ch(false));
+          await pg.waitForFunction(n => LS.seq > n, n0, { timeout: 25000 });
+          const r = await pg.evaluate(() => ({ rt: !!LS.cur(LS.st).rt }));
+          if (!r.rt) bad.push(at + sh.id + ': the miss gets no retry');
+          // owner decision 2026-12-18 (round-4 fix 1, option A; R5-D1): no answer is shown before the retry now, so there is no LS.GRACE on it:
+          // a tap 0.8 s after the retry shows is its answer (it was "a stray tap on the answer just shown", let go by, before)
+          await pg.waitForTimeout(800);
+          n0 = await pg.evaluate(() => LS.seq);
+          await pg.click(await ch(true));
+          await pg.waitForTimeout(300);
+          // owner decision 2026-12-19 (round-5 fix A6): st.rt is per Show item now; the first item's retry is st.rt[0]
+          const s2 = await pg.evaluate(() => ({ rt: LS.st && LS.st.rt[0], lock: LS.u.lock }));
+          if (s2.rt !== true || !s2.lock) bad.push(at + sh.id + ': a right tap 0.8 s after the retry showed was not taken ' + JSON.stringify(s2));
+          await pg.waitForFunction(n => LS.seq > n, n0, { timeout: 25000 });
+          await pg.waitForTimeout(1200);
+          if (await pg.$('#lsinp .ch')) await pg.click(await ch(true));
+          await pg.waitForSelector('#lsend', { timeout: 25000 }).catch(() => {});
+          const h1 = await pg.evaluate(() => { const h = document.querySelector('#lsend h1'); return h ? h.textContent : ''; });
+          if (h1 != 'You learned it!') bad.push(at + sh.id + ': one slip, its retry right, the other right: the lesson ends "' + h1 + '"');
+          notes.push(sh.id + ' Show: miss, retry right at 0.8 s: "' + h1 + '"');
+        }
+        // 3. one hint for one Practice miss (2nd grade, a mistake line)
+        await pg.evaluate(() => { S.grade = 2; S.voice = true; save(); home(); });
+        await pg.waitForTimeout(600);
+        await pg.click('.game[data-p="math"]');
+        await lsLearnAt(pg, 'cur');
+        const i = await pg.evaluate(() => curNode('math'));
+        await pg.evaluate(i => document.querySelector(`.node[data-n="${i}"]`).scrollIntoView({ block: 'center' }), i);
+        await pg.click(`.node[data-n="${i}"]`);
+        await pg.waitForSelector('#prompt', { timeout: 20000 }).catch(() => {});
+        const hq = await pg.evaluate(async () => { if (typeof G == 'undefined' || !G || G.dead || !document.querySelector('.play.qs:not(.ls-play) #prompt')) return null; await partsLoad(['hints']);
+          for (const sk of ['add2', 'add', 'sub2', 'dbl', 'add3', 'coins', 'sub'].concat(Object.keys(SK))) if (SK[sk]) for (let lv = 1; lv <= 4; lv++) for (let n = 0; n < 6; n++) { let q; try { q = genQ(sk, lv); } catch (e) { continue; }
+            if (!q || !q.hint || q.hint.k == 'trace' || twoWay(q) || q.kind != 'num') continue; const p = hmPredict(q).find(x => HINTW[x.c]); if (!p) continue;
+            G.q = q; G.retry = false; renderQ(); return { v: p.v, c: p.c, k: q.hint.k, w: !!q.hint.w }; }
+          return 'none'; });
+        if (!hq || hq == 'none') notes.push('Practice: no question with a mistake line (' + JSON.stringify(hq) + ')');
+        else {
+          await pg.waitForTimeout(2500);
+          const t3 = await now();
+          await pg.evaluate(v => check(v), hq.v);
+          await pg.waitForTimeout(9000);
+          // the hints on screen: the mistake's line (.hm), the hint under it, the try-again toast; one is said (a line said in pieces, a
+          // recorded sentence and the tablet voice's rest, is one)
+          const r = await pg.evaluate(t0 => { const n = x => String(spkN(x)).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), h = document.querySelector('#hint'), tt = document.querySelector('#toast');
+            const hm = h && h.querySelector('.hm'), c = h && h.cloneNode(true); if (c) c.querySelectorAll('.hm').forEach(e => e.remove());
+            const units = [hm ? hm.textContent : '', c ? c.textContent : '', tt ? tt.textContent : ''].map(n), all = window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text);
+            return { all, units: units.map(u => !!u && all.some(x => n(x).length > 6 && u.includes(n(x)))) }; }, t3);
+          const k = r.units.filter(Boolean).length;
+          if (k != 1) bad.push(at + 'Practice ' + hq.c + ' (' + hq.k + '): ' + k + ' hints said for one miss (mistake line, hint, toast: ' + r.units + '): ' + JSON.stringify(r.all));
+          notes.push('Practice miss (' + hq.c + ', hint ' + hq.k + '): ' + k + ' hint said');
+        }
+        await pg.evaluate(() => { if (typeof G != 'undefined' && G) G.dead = true; home(); });
+        await pg.waitForTimeout(600);
+        // 4. a line not said twice in a row: Explore's "You made 1 point 3 5." and Name it's first sentence; the start card's greeting
+        await pg.evaluate(async () => { S.grade = 5; save(); await partsLoad(['teach', 'teach12', 'teach35']); const st = LS.make('dec3', { seed: 3, day: lsDay(), learn: 1 }); LS.beat(st, LSB.indexOf('exp')); LS.st = st; LS.show(); });
+        await pg.waitForTimeout(1500);
+        const t4 = await now();
+        await pg.evaluate(() => { const st = LS.st; LS.u.mm = [1, 3, 5]; LS.u.mmMoved = true; LS.submit([1, 3, 5]); });
+        await pg.waitForFunction(() => LSB[LS.st.b] == 'name', null, { timeout: 25000 }).catch(() => {});
+        await pg.waitForTimeout(5000);
+        const s4 = (await said(t4)).filter(x => /You made 1 point 3 5/.test(x));
+        if (s4.length != 1) bad.push(at + 'dec3: "You made 1 point 3 5." said ' + s4.length + ' times in a row');
+        await pg.evaluate(() => { LS.st = null; S.les = null; save(); LS.open('dec3'); });
+        await pg.waitForSelector('#lsknow', { timeout: 10000 });
+        const t5 = await now();
+        await pg.waitForFunction(t0 => window.__sy.log.some(e => e.ev == 'stop' && e.t > t0 && /^Hey Ava/.test(e.text)), t5, { timeout: 8000 }).catch(() => {});
+        await pg.click('#lsknow');
+        await pg.waitForTimeout(4000);
+        const s5 = (await said(t5)).filter(x => /Hey Ava/.test(x));
+        if (s5.length != 1) bad.push(at + 'the greeting is said ' + s5.length + ' times: ' + JSON.stringify(s5));
+        notes.push('"You made 1 point 3 5." said ' + s4.length + 'x, the greeting ' + s5.length + 'x');
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R2A play-test round 2 regression fixes:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R2A: K counting frame judged on Done (never by a timer), never at 2 of 13, taps say the count; Show retry taken at once (no answer before it); one Practice hint; no line twice in a row; ' + notes.join('; '));
+    }
+    // end R2A
+
+    // R4-A (owner decision 2026-12-16, round-3 fixes 2, 3, 6), on a phone (393x851, 2x, real clock, the SYNC-1 fake Android voice):
+    // 1. Pre-K Your turn on a ten frame: the big Done check (at least 64 px, named Done, apart from + and -) shows; a half-built frame
+    //    is not judged after 6 s; left 8 s it says "All done? Tap the check!" once; Done judges it (a miss); the retry, "Let's try that
+    //    part again. Show me!", is the same Make N. 2. A K practice round's build: Done judges it, nothing else. 3. A lesson not passed
+    //    says "You can do it!" at its end, not "Great learning, Ava!"; a pass keeps "Great learning, Ava!".
+    if (seg('R4A')) {
+      const bad = [], at = 'R4A ', notes = [];
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      const pg = ph.page;
+      const said = t0 => pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+      const now = () => pg.evaluate(() => performance.now());
+      const plus = async () => { const s = await pg.evaluate(() => { const b = document.querySelector('.mmc .mmb[data-d="1"]'); if (b && b.offsetWidth) return '.mmc .mmb[data-d="1"]';
+        const st = typeof LS != 'undefined' && LS.st && document.querySelector('#lsplay') ? LS.u : G, q = st === G ? G.q : LS.cur(LS.st).q; return `.mmv [data-c="${(q.m.fixed || 0) + st.mm[0]}"]`; }); await pg.click(s); };
+      try {
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="-1"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(async () => { S.voice = true; save(); await partsLoad(['teach', 'teach12', 'teachrd', 'hints']); });
+        // 1. Pre-K Your turn
+        const fr = await pg.evaluate(() => { for (const id of LS_IDS) for (let sd = 1; sd < 12; sd++) { S.know = {}; const st = LS.make(id, { seed: sd, day: lsDay(), learn: 1, proof: true }); if (st.pk !== -1) continue;
+          for (let n = 0; n < 30 && !st.done && LSB[st.b] != 'show'; n++) { const it = LS.cur(st); LS.answer(st, it.m == 'judge' ? '0' : it.m == 'say' ? 'ok' : lsRight(it.q)); LS.next(st); }
+          const q = !st.done && LS.cur(st).q; if (q && q.kind == 'make' && q.model == 'frame' && !q.m.fixed && !q.s0 && +q.ans >= 3 && +q.ans < q.m.total) { LS.st = st; LS.show(); return { id, n: +q.ans, label: q.label }; } } return null; });
+        if (!fr) bad.push(at + 'no Pre-K Your turn item to build on a ten frame');
+        else {
+          await pg.waitForFunction(() => window.__sy.log.some(e => e.ev == 'start' && e.g == window.__sy.g), null, { timeout: 15000 });
+          await pg.waitForTimeout(1500);
+          const d = await pg.evaluate(() => { const b = document.querySelector('#mcheck'), r = b && b.getBoundingClientRect(), c = [...document.querySelectorAll('.mmc .mmb, .mmv')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect());
+            return b ? { w: r.width, h: r.height, name: b.getAttribute('aria-label'), off: b.disabled, gap: Math.min(...c.map(o => r.top - o.bottom)) } : null; });
+          if (!d) bad.push(at + 'no Done check'); else {
+            if (d.w < 64 || d.h < 64) bad.push(at + 'the Done check is ' + Math.round(d.w) + 'x' + Math.round(d.h) + ' px');
+            if (d.name !== 'Done') bad.push(at + 'the Done check is named ' + JSON.stringify(d.name));
+            if (!d.off) bad.push(at + 'Done is on before anything is built');
+            if (!(d.gap >= 16)) bad.push(at + 'Done is not apart from the frame and its buttons (' + d.gap + ' px)');
+            notes.push('Done ' + Math.round(d.w) + ' px, ' + Math.round(d.gap) + ' px below the frame');
+          }
+          await plus(); await pg.waitForTimeout(700); await plus();
+          const t1 = await now();
+          await pg.waitForTimeout(6000);
+          const e1 = await pg.evaluate(() => ({ tries: LS.cur(LS.st).tries | 0, lock: LS.u.lock, off: document.querySelector('#mcheck').disabled }));
+          if (e1.tries || e1.lock) bad.push(at + fr.id + ': 2 of ' + fr.n + ' was judged without Done');
+          if (e1.off) bad.push(at + 'Done is off after a build');
+          await pg.waitForTimeout(8000);
+          // owner decision 2026-12-19 (round-5 fix A7, decision C option 1): the nudge waits for as many pieces as asked (2 of 3 or more:
+          // none); one more than asked (wrong, but enough) is left: the nudge once. Then Done judges it (the retry below)
+          const s1 = await said(t1);
+          if (s1.includes('All done? Tap the check!')) bad.push(at + '2 of ' + fr.n + ' left: "All done? Tap the check!" (' + JSON.stringify(s1) + ')');
+          for (let k = 2; k <= fr.n; k++) { await plus(); await pg.waitForTimeout(500); }
+          const t1b = await now();
+          await pg.waitForTimeout(12000);
+          const s1b = await said(t1b), nd = s1b.filter(t => t == 'All done? Tap the check!').length;
+          if (nd != 1) bad.push(at + 'a build left without Done: "All done? Tap the check!" said ' + nd + ' times (' + JSON.stringify(s1b) + ')');
+          if (await pg.evaluate(() => LS.u.lock || !!LS.cur(LS.st).tries)) bad.push(at + fr.id + ': judged without Done after 26 s');
+          const n0 = await pg.evaluate(() => LS.seq);
+          await pg.click('#mcheck');
+          await pg.waitForFunction(n => LS.seq > n && LS.cur(LS.st) && LS.cur(LS.st).rt && !LS.u.lock, n0, { timeout: 30000 }).catch(() => {});
+          const r = await pg.evaluate(() => { const it = LS.cur(LS.st); return it ? { rt: !!it.rt, label: it.q.label, lines: it.lines, post: LS.st.post } : null; });
+          if (!r || !r.rt) bad.push(at + 'Done on a short build gives no retry ' + JSON.stringify(r));
+          else {
+            if (r.label !== fr.label) bad.push(at + 'missed ' + fr.label + ', the retry asks ' + r.label);
+            if (JSON.stringify(r.lines) !== JSON.stringify(["Let's try that part again. Show me!"])) bad.push(at + 'the retry opens with ' + JSON.stringify(r.lines));
+            if (JSON.stringify(r.post) !== '[false]') bad.push(at + 'the miss is not recorded ' + JSON.stringify(r.post));
+            notes.push('missed ' + fr.label + ', retry ' + r.label);
+          }
+        }
+        // 2. a K practice round's build: no timer, Done judges it
+        await pg.evaluate(() => { LS.st = null; S.grade = 0; S.unlockAll = true; start('math', NODES.math.findIndex(n => n.sk == 'tenf' && n.lv == 2)); });
+        await pg.waitForSelector('.play.qs.kkm', { timeout: 15000 });
+        await pg.evaluate(() => { for (let i = 0; i < 60 && !(G.q.kind == 'make' && G.q.model == 'frame'); i++) { G.q = pickQ('tenf', 2); renderQ(); } });
+        if (!(await pg.evaluate(() => G.q.kind == 'make' && G.q.model == 'frame'))) bad.push(at + 'no K practice ten frame');
+        else {
+          await pg.waitForTimeout(1500);
+          await plus();
+          await pg.waitForTimeout(5000);
+          if (await pg.evaluate(() => !!G.lock || G.tries > 0)) bad.push(at + 'a K practice build was judged without Done');
+          await pg.click('#mcheck');
+          await pg.waitForTimeout(400);
+          if (!(await pg.evaluate(() => !!G.lock || G.tries > 0 || !!document.querySelector('.mmw.wrong,.mmw.right')))) bad.push(at + 'Done does not judge a K practice build');
+          notes.push('K practice: judged on Done only');
+        }
+        // 3. the end of a lesson not passed, and of a pass (Pre-K)
+        const end = async pass => { await pg.evaluate(() => { G = null; home(); }); await pg.waitForTimeout(600); const t0 = await now();
+          await pg.evaluate(pass => { S.grade = -1; S.know = {}; delete S.les; const st = LS.make('pk_count1', { seed: 4, day: lsDay(), learn: 1, proof: true }); st.caught = true;
+            st.post = pass ? [true, true] : [false, false]; st.sr = pass ? [] : [0, 1]; st.rt = pass ? [] : [false, false]; st.done = true; LS.st = st; LS.end(); }, pass); // owner decision 2026-12-19 (round-5 fix A6): per item
+          await pg.waitForTimeout(9000); return { h1: await pg.evaluate(() => document.querySelector('#lsend h1').textContent), said: (await said(t0)).join(' ') }; };
+        const f = await end(false), w = await end(true);
+        if (!/You can do it!/.test(f.said) || /Great learning, Ava!/.test(f.said)) bad.push(at + 'a lesson not passed ("' + f.h1 + '") closes: ' + f.said);
+        if (!/Great learning, Ava!/.test(w.said) || /You can do it!/.test(w.said)) bad.push(at + 'a passed lesson ("' + w.h1 + '") closes: ' + w.said);
+        notes.push('not passed: "' + f.said.slice(-40) + '"');
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R4A round-3 fixes (retry, Done, closing):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R4A: Pre-K/K builds judged on a big Done check only (a nudge once), the missed item retried as itself, a lesson not passed closes with "You can do it!"; ' + notes.join('; '));
+    }
+    // end R4A
+
+    // R5-D (owner decision 2026-12-18, round-4 fixes D1 to D9), on a phone (Pixel 5: 393x851, 2x, real clock, the SYNC-1 fake Android
+    // voice): 9. a 1st grade Show miss (Add Tens) re-asks the same item at once, with no "The answer is" before it; 1. a digit tapped as
+    // the screen changes is kept and Check takes the retry at once; a second miss shows the answer; 2. K First Sounds' retry reads its
+    // pictures in the order shown; 4. Add Tens' Explore has Tens and Ones only; 5. Unlike Denominators: a fixed shading is followed by its
+    // total; 6. Fractions on a Line's Explore takes the pin at 3/4; 7. sound off: no recording plays; 8. a Pre-K Bonus game is math
+    if (seg('R5-D')) {
+      const bad = [], at = 'R5-D ', notes = [];
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      const pg = ph.page;
+      const said = t0 => pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+      const now = () => pg.evaluate(() => performance.now());
+      const show = (id, g) => pg.evaluate(([id, g]) => { S.grade = g; S.know = {}; delete S.les; LS.start(id, { learn: 1 }); const st = LS.st; st.caught = true;
+        LS.beat(st, LSB.indexOf('show')); LS.show(); const q = LS.cur(st).q; return { label: q.label, ans: String(q.ans), kind: q.kind }; }, [id, g]);
+      try {
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="1"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(async () => { S.voice = true; save(); await partsLoad(['teach', 'teach12', 'teach35', 'teachrd', 'hints', 'comp']); });
+        // 9 and 1: Add Tens' Show
+        const a = await show('big1', 1);
+        await pg.waitForTimeout(2500);
+        const t0 = await now();
+        for (const d of String(+a.ans + 10)) await pg.click(`.k[data-k="${d}"]`);
+        await pg.click('.k[data-k="go"]');
+        await pg.waitForTimeout(300);
+        await pg.click(`.k[data-k="${a.ans[0]}"]`); // as the screen changes
+        await pg.waitForFunction(() => LS.cur(LS.st) && LS.cur(LS.st).rt, null, { timeout: 5000 }).catch(() => {});
+        const t1 = await now();
+        const r = await pg.evaluate(() => { const it = LS.cur(LS.st); return it ? { rt: !!it.rt, label: it.q.label, typed: LS.u.typed, slot: (document.querySelector('#slot') || {}).textContent } : null; });
+        if (!r || !r.rt) bad.push(at + 'a Show miss gives no retry');
+        else {
+          if (r.label !== a.label) bad.push(at + 'missed ' + a.label + ', the retry asks ' + r.label);
+          if (t1 - t0 > 2500) bad.push(at + 'the retry came ' + Math.round(t1 - t0) + ' ms after the miss');
+          if (r.typed !== a.ans[0] || r.slot !== a.ans[0]) bad.push(at + 'the digit tapped as the screen changed is lost: ' + JSON.stringify(r));
+          if (/The answer is/.test((await said(t0)).join(' '))) bad.push(at + 'the answer was said before the retry: ' + JSON.stringify(await said(t0)));
+          for (const d of a.ans.slice(1)) await pg.click(`.k[data-k="${d}"]`);
+          await pg.click('.k[data-k="go"]');
+          await pg.waitForTimeout(200);
+          const c = await pg.evaluate(() => ({ lock: LS.u.lock, rt: LS.st.rt[0] })); // owner decision 2026-12-19 (round-5 fix A6): per item
+          if (!c.lock || c.rt !== true) bad.push(at + 'Check on the retry right away did nothing ' + JSON.stringify(c));
+          notes.push('missed ' + a.label + ', retried as itself after ' + Math.round(t1 - t0) + ' ms with "' + r.typed + '" kept');
+        }
+        // a second miss: the answer then
+        const b = await show('big1', 1);
+        await pg.waitForTimeout(2500);
+        for (const d of String(+b.ans + 10)) await pg.click(`.k[data-k="${d}"]`);
+        await pg.click('.k[data-k="go"]');
+        await pg.waitForFunction(() => LS.cur(LS.st) && LS.cur(LS.st).rt, null, { timeout: 5000 }).catch(() => {});
+        await pg.waitForTimeout(600);
+        const t2 = await now();
+        for (const d of String(+b.ans + 10)) await pg.click(`.k[data-k="${d}"]`);
+        await pg.click('.k[data-k="go"]');
+        await pg.waitForTimeout(4000);
+        const s2 = (await said(t2)).join(' ');
+        if (!/The answer is/.test(s2)) bad.push(at + 'a second miss does not give the answer: ' + s2);
+        // 2. K First Sounds: the retry's spoken list is the order on screen
+        const f = await pg.evaluate(() => { S.grade = 0; for (let sd = 1; sd < 20; sd++) { S.know = {}; delete S.les; LS.start('sound1', { learn: 1 }); const st = LS.st;
+          LS.beat(st, LSB.indexOf('show')); const q = LS.cur(st).q; if (q.kind == 'choice' && q.choices.length > 2) { LS.show(); return q.choices.map(c => c.v); } } return null; });
+        if (!f) bad.push(at + 'no First Sounds choice item');
+        else {
+          await pg.waitForTimeout(2500);
+          const ans = await pg.evaluate(() => LS.cur(LS.st).q.ans), wi = f.findIndex(v => v != ans);
+          await pg.click(`.ch[data-i="${wi}"]`);
+          await pg.waitForFunction(() => LS.cur(LS.st) && LS.cur(LS.st).rt, null, { timeout: 5000 }).catch(() => {});
+          const o = await pg.evaluate(() => { const it = LS.cur(LS.st); return { shown: [...document.querySelectorAll('.ch')].map(b => it.q.choices[+b.dataset.i].v), say: it.q.say }; });
+          const pos = o.shown.map(v => o.say.search(new RegExp('\\b' + v + '\\b')));
+          if (pos.some(x => x < 0) || pos.some((x, i) => i && x < pos[i - 1])) bad.push(at + 'First Sounds retry: shown ' + o.shown.join(', ') + ', said "' + o.say + '"');
+          notes.push('First Sounds retry: "' + o.say + '"');
+        }
+        // 4. Add Tens' Explore: Tens and Ones only
+        const e4 = await pg.evaluate(async () => { S.grade = 1; S.know = {}; delete S.les; LS.start('big1', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('exp')); LS.show();
+          await new Promise(r => setTimeout(r, 300)); return [...document.querySelectorAll('.mml')].map(e => e.textContent); });
+        if (e4.join() !== 'Tens,Ones') bad.push(at + 'Add Tens Explore counters: ' + e4.join());
+        // 6. Fractions on a Line's Explore: the pin at 3/4 is taken
+        const e6 = await pg.evaluate(async () => { S.grade = 3; S.know = {}; delete S.les; LS.start('frac3', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('exp')); LS.show();
+          await new Promise(r => setTimeout(r, 400)); const q = LS.cur(LS.st).q; LS.u.lnK = 3; LS.u.lnMoved = true; KIND.line.draw(q, LS.u); document.querySelector('#mcheck').click();
+          await new Promise(r => setTimeout(r, 300)); return { ok: LS.u.lock, beat: LSB[LS.st.b] }; });
+        if (!e6.ok) bad.push(at + 'Fractions on a Line Explore refused the pin at 3/4');
+        // 5. Unlike Denominators, Together: a shading missed then fixed is followed by its total
+        const e5 = await pg.evaluate(async () => { S.grade = 5; S.know = {}; delete S.les; LS.start('fop3', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('tog')); LS.show();
+          await new Promise(r => setTimeout(r, 400)); const it = LS.cur(LS.st), q = it.q; if (!q.two) return null; const e = JSON.stringify(q.sl);
+          LS.u.mm = [q.m.ans[0], 0]; LS.u.mmMoved = true; LS.submit(); await new Promise(r => setTimeout(r, 600));
+          LS.u.mm = q.m.ans.slice(); LS.u.mmMoved = true; LS.submit(); const n0 = LS.seq;
+          for (let k = 0; k < 60 && LS.seq == n0; k++) await new Promise(r => setTimeout(r, 250));
+          const nx = LS.cur(LS.st).q; return { was: e, now: JSON.stringify(nx.sl), kind: nx.kind }; });
+        if (!e5) bad.push(at + 'Unlike Denominators Together does not open with a shading');
+        else if (e5.kind == 'make' || e5.now !== e5.was) bad.push(at + 'Unlike Denominators: after fixing "' + e5.was + '" came ' + JSON.stringify(e5));
+        // 7. sound off: no recording plays
+        const t7 = await now();
+        await pg.evaluate(() => { const P = HTMLMediaElement.prototype, op = P.play; window.__pl = []; P.play = function () { window.__pl.push(this.src); return op.apply(this, arguments); }; });
+        await pg.evaluate(() => { S.sound = false; save(); S.grade = 1; S.know = {}; delete S.les; LS.start('big1', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('tog')); LS.show(); });
+        await pg.waitForTimeout(5000);
+        const s7 = await said(t7);
+        const p7 = await pg.evaluate(() => window.__pl);
+        if (!s7.length || p7.length) bad.push(at + 'sound off: recordings played ' + JSON.stringify(p7) + ', said ' + JSON.stringify(s7));
+        await pg.evaluate(() => { S.sound = true; save(); LS.st = null; });
+        // 8. a Pre-K child with only math opened: the Bonus game after Mixed Practice is math
+        const r8 = [];
+        for (let k = 0; k < 6; k++) r8.push(await pg.evaluate(async () => { S.grade = -1; S.maps = { math: { [nid(NODES.math[0])]: 1 } }; S.know = {}; G = null; home();
+          balloons('es', { mix: 1 }); const t = document.querySelector('#rule').textContent; stopBalloons(); return t; }));
+        if (r8.some(t => /diez|uno|dos|tres|cuatro|cinco|rojo|azul|“[a-z]/.test(t))) bad.push(at + 'Pre-K Bonus game: ' + r8.join(' | '));
+        notes.push('Pre-K Bonus: ' + r8[0]);
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R5-D round-4 fixes:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R5-D: Show retry at once with no answer first, keys kept and Check taken; choices said in the order shown; Add Tens tens only; Unlike Denominators total after a fix; any pin in Explore; sound off plays no recording; Pre-K Bonus math; ' + notes.join('; '));
+    }
+    // end R5-D
+    if (seg('R6-A')) {
+      // R6-A (owner decision 2026-12-19, "Fix all and approve"): round-5 fix 10 (a hint card fits: phone and tablet), decision C (the
+      // Pre-K/K nudge only on a build with enough pieces; the grey check answers a tap), fix 8 (a Pre-K list names only the pictures
+      // shown), decision A (every Show item missed is asked again)
+      const bad = [], at = 'R6-A ', notes = [];
+      const fitNow = pg => pg.evaluate(() => { const qa = document.querySelector('.qs .qarea'), p = document.querySelector('#prompt'), h = document.querySelector('#hint');
+        if (!qa || !p || !h || !h.firstChild) return null;
+        const A = qa.getBoundingClientRect(), P = p.getBoundingClientRect(), H = h.getBoundingClientRect(), e = p.querySelector('.eq');
+        return { prompt: P.top >= A.top - 1 && P.bottom <= A.bottom + 1, cut: h.scrollHeight > h.clientHeight + 1 || H.bottom > A.bottom + 1 || H.top < A.top - 1,
+          over: qa.scrollHeight - qa.clientHeight, zoom: h.style.zoom || '1', eq: e ? parseFloat(getComputedStyle(e).fontSize) : null }; });
+      for (const [w, h] of [[393, 851], [380, 780], [1024, 600]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
+        const pg = ph.page, sz = w + 'x' + h;
+        try {
+          // a 2nd grader's 9 + 7 made on the ten frames, answered 15: the hint with its two frames
+          await pg.evaluate(async () => { setGrade(2); S.voice = false; await partLoad('hints'); start('math', NODES.math.findIndex(n => n.sk == 'add' && n.lv == 2)); });
+          await pg.waitForTimeout(300);
+          await pg.evaluate(() => { let q0; for (let s = 1; s < 4000; s++) { q0 = genQ('add', 2, s); if (q0.label == '9 + 7 = ?') break; } G.q = k2Add20(q0); renderQ(); });
+          await pg.waitForTimeout(300);
+          await pg.evaluate(() => check('15'));
+          await pg.waitForFunction(() => { const h = document.querySelector('#hint'); return h && h.firstChild; }, null, { timeout: 8000 }).catch(() => {});
+          await pg.waitForTimeout(800);
+          const a = await fitNow(pg);
+          if (!a) bad.push(at + sz + ' 9 + 7: no hint after a miss');
+          else {
+            if (a.cut || a.over > 1) bad.push(at + sz + ' 9 + 7: the hint card is cut ' + JSON.stringify(a));
+            if (!a.prompt || !(a.eq >= 16)) bad.push(at + sz + ' 9 + 7: the question is not in view, or too small ' + JSON.stringify(a));
+            notes.push(sz + ' 9 + 7: hint at ' + a.zoom + ', question ' + a.eq + ' px');
+          }
+          // a 5th grader's Simplest Form, Together's picture item missed: the hint with its two bars
+          await pg.evaluate(async () => { G = null; setGrade(5); await partsLoad(['teach', 'teach12', 'teach35']); S.les = null; LS.start('frac7', { learn: 1 });
+            await new Promise(r => setTimeout(r, 300)); const st = LS.st; LS.beat(st, LSB.indexOf('tog')); LS.next(st); LS.show(); });
+          await pg.waitForTimeout(500);
+          await pg.evaluate(() => { LS.u.typed = '9'; LS.submit('9/9'); });
+          await pg.waitForFunction(() => { const h = document.querySelector('#hint'); return h && h.firstChild; }, null, { timeout: 8000 }).catch(() => {});
+          await pg.waitForTimeout(800);
+          const b = await fitNow(pg);
+          if (!b) bad.push(at + sz + ' Simplest Form: no hint after a miss');
+          else {
+            if (b.cut || b.over > 1) bad.push(at + sz + ' Simplest Form: the hint card is cut ' + JSON.stringify(b));
+            if (!b.prompt) bad.push(at + sz + ' Simplest Form: the question is not in view ' + JSON.stringify(b));
+            notes.push(sz + ' Simplest Form: hint at ' + b.zoom);
+          }
+        } catch (e) { bad.push(at + sz + ' ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        for (const e of ph.errors) bad.push(at + sz + ' ' + e);
+        for (const u of ph.network) bad.push(at + 'network request: ' + u);
+        await ph.ctx.close();
+      }
+      const ph = await openApp(browser, { fixture: 'fresh', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      const pg = ph.page;
+      const said = t0 => pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+      const now = () => pg.evaluate(() => performance.now());
+      const plus = async () => { const s = await pg.evaluate(() => { const b = document.querySelector('.mmc .mmb[data-d="1"]'); if (b && b.offsetWidth) return '.mmc .mmb[data-d="1"]';
+        return `.mmv [data-c="${(LS.cur(LS.st).q.m.fixed || 0) + LS.u.mm[0]}"]`; }); await pg.click(s); };
+      try {
+        await pg.fill('#nm', 'Ava');
+        await pg.click('.gr[data-g="-1"]');
+        await setupGo(pg);
+        await pg.waitForSelector('.game[data-p="math"]', { timeout: 20000 });
+        await pg.evaluate(async () => { S.voice = true; save(); await partsLoad(['teach', 'teach12', 'teachrd', 'teaches', 'hints']); });
+        // decision C: a Pre-K Your turn on a ten frame
+        const fr = await pg.evaluate(() => { for (const id of LS_IDS) for (let sd = 1; sd < 12; sd++) { S.know = {}; const st = LS.make(id, { seed: sd, day: lsDay(), learn: 1, proof: true }); if (st.pk !== -1) continue;
+          for (let n = 0; n < 30 && !st.done && LSB[st.b] != 'show'; n++) { const it = LS.cur(st); LS.answer(st, it.m == 'judge' ? '0' : it.m == 'say' ? 'ok' : lsRight(it.q)); LS.next(st); }
+          const q = !st.done && LS.cur(st).q; if (q && q.kind == 'make' && q.model == 'frame' && !q.m.fixed && !q.m.from && +q.ans >= 3) { LS.st = st; LS.show(); return { id, n: +q.ans }; } } return null; });
+        if (!fr) bad.push(at + 'no Pre-K Your turn item to build on a ten frame');
+        else {
+          await pg.waitForFunction(() => window.__sy.log.some(e => e.ev == 'start' && e.g == window.__sy.g), null, { timeout: 15000 });
+          await pg.waitForFunction(() => !LS.u.lock && !speechSynthesis.speaking && !speechSynthesis.pending, null, { timeout: 20000 }).catch(() => {});
+          await pg.waitForTimeout(500);
+          // the grey check, tapped with nothing built
+          const t0 = await now(), r = await pg.evaluate(() => { const b = document.querySelector('#mcheck'), o = b.getBoundingClientRect(); return { x: o.left + o.width / 2, y: o.top + o.height / 2, off: b.disabled }; });
+          await pg.mouse.click(r.x, r.y);
+          await pg.waitForTimeout(2500);
+          const s0 = await said(t0);
+          if (!r.off) bad.push(at + 'the check is not grey before anything is built');
+          if (!s0.includes('Not enough yet. Put in some more.')) bad.push(at + 'a tap on the grey check says ' + JSON.stringify(s0));
+          // too few pieces, left: no nudge
+          await plus();
+          const t1 = await now();
+          await pg.waitForTimeout(12000);
+          const s1 = await said(t1);
+          if (s1.includes('All done? Tap the check!')) bad.push(at + '1 of ' + fr.n + ' left: "All done? Tap the check!" (' + JSON.stringify(s1) + ')');
+          // as many as asked (right): the nudge once
+          for (let k = 1; k < fr.n; k++) { await plus(); await pg.waitForTimeout(500); }
+          const t2 = await now();
+          await pg.waitForTimeout(12000);
+          const s2 = await said(t2), nd = s2.filter(t => t == 'All done? Tap the check!').length;
+          if (nd != 1) bad.push(at + fr.n + ' of ' + fr.n + ' left: "All done? Tap the check!" said ' + nd + ' times (' + JSON.stringify(s2) + ')');
+          notes.push(fr.id + ': grey check "' + s0.join(' ') + '", no nudge on 1 of ' + fr.n + ', one on ' + fr.n);
+        }
+        // fix 8: Living Things' Your turn names only the 3 pictures shown; decision A: each item missed is asked again
+        const L = await pg.evaluate(async () => { for (let sd = 1; sd < 40; sd++) { G = null; S.grade = -1; S.know = {}; delete S.les; LS.start('sci_life1', { learn: 1 }); const st = LS.st; st.caught = true;
+          LS.beat(st, LSB.indexOf('show')); const q = LS.cur(st).q; if (q.kind != 'choice' || q.choices.length < 4 || !lsSaysAll(q)) continue;
+          const all = q.choices.map(c => lsNames(c)[0]); LS.show(); await new Promise(r => setTimeout(r, 300)); const q2 = LS.cur(st).q;
+          return { all, shown: [...document.querySelectorAll('#lsinp .ch')].map(b => lsNames(q2.choices[b.dataset.i])[0]), say: q2.say, ans: String(q2.ans) }; } return null; });
+        if (!L) bad.push(at + 'no Living Things Your turn with 4 pictures named');
+        else {
+          const gone = L.all.filter(x => !L.shown.includes(x));
+          if (L.shown.length != 3 || gone.some(x => new RegExp('\\b' + x + '\\b', 'i').test(L.say)) || L.shown.some(x => !new RegExp('\\b' + x + '\\b', 'i').test(L.say)))
+            bad.push(at + 'Living Things: "' + L.say + '" with ' + L.shown.join(', ') + ' shown');
+          notes.push('"' + L.say + '" (' + L.shown.join(', ') + ')');
+          const tap = async ok => { await pg.waitForFunction(() => !LS.u.lock && document.querySelector('#lsinp .ch:not([disabled])'), null, { timeout: 15000 });
+            const i = await pg.evaluate(ok => { const q = LS.cur(LS.st).q; return q.choices.findIndex(c => (String(c.v) === String(q.ans)) === ok); }, ok);
+            await pg.click(`#lsinp .ch[data-i="${i}"]`); };
+          await pg.waitForTimeout(3000);
+          await tap(false);
+          await pg.waitForFunction(() => LS.cur(LS.st) && LS.cur(LS.st).rt, null, { timeout: 15000 }).catch(() => {});
+          const r1 = await pg.evaluate(() => !!(LS.cur(LS.st) || {}).rt);
+          if (!r1) bad.push(at + 'Your turn: the first item missed is not asked again');
+          else {
+            await tap(true);
+            await pg.waitForFunction(() => LS.cur(LS.st) && !LS.cur(LS.st).rt && LS.st.post.length == 1, null, { timeout: 20000 }).catch(() => {});
+            await tap(false);
+            await pg.waitForFunction(() => LS.cur(LS.st) && LS.cur(LS.st).rt && LS.st.sr.length == 2, null, { timeout: 15000 }).catch(() => {});
+            const r2 = await pg.evaluate(() => ({ rt: !!(LS.cur(LS.st) || {}).rt, sr: LS.st.sr, post: LS.st.post }));
+            if (!r2.rt) bad.push(at + 'Your turn: the second item missed is not asked again ' + JSON.stringify(r2));
+            else { await tap(true); await pg.waitForTimeout(400); const ok = await pg.evaluate(() => LS.passed(LS.st)); if (!ok) bad.push(at + 'both items right on their retries: not passed'); }
+            notes.push('Your turn: both items missed, each asked again');
+          }
+        }
+      } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+      for (const e of ph.errors) bad.push(at + e);
+      for (const u of ph.network) bad.push(at + 'network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R6-A round-5 fixes (hint fits, nudge, grey check, Pre-K list, Show retries):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R6-A: hint cards fit on phones and a tablet; the Pre-K nudge waits for enough pieces, the grey check answers; a Pre-K list names what shows; each Show miss asked again; ' + notes.join('; '));
+    }
+    // end R6-A
+
+    if (seg('PT1')) {
+      // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in
+      // that box (it knocked the old one out and left the new one in the tray); K "Tap the ten frame": with squares too small to aim at,
+      // a tap on the frame puts one in; a held + on a model's stepper goes on (a 6-digit number took 30 taps), and a plain tap is one step
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 851 });
+      try {
+        const pg = ph.page;
+        const find = (g, pred) => pg.evaluate(async ([g, src]) => {
+          const f = (0, eval)('(' + src + ')'); setGrade(g); S.unlockAll = true; window.say = () => {}; await partLoad('hints');
+          for (const p of ['math', 'read', 'disc']) { buildNodes(p); for (let i = 0; i < NODES[p].length; i++) for (let s = 1; s <= 12; s++) {
+            const n = NODES[p][i]; let q = null; try { q = genQ(n.sk, n.lv, s); } catch (e) { break; } if (q && f(q)) { start(p, i); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 150)); return p + ':' + n.sk + ' ' + q.label; } } }
+          return null;
+        }, [g, pred.toString()]);
+        const at = await find(2, q => q.kind == 'sort' && q.items.length >= 3 && q.items[0].b == q.items[1].b);
+        if (!at) bad.push('no 2nd grade sort question found');
+        else {
+          await pg.click('.schip[data-i="0"]'); await pg.click('.sbt[data-b="' + await pg.evaluate(() => G.q.bins.findIndex(b => String(b.v) == String(G.q.items[0].b))) + '"]');
+          await pg.click('.schip[data-i="1"]'); await pg.click('.schip[data-i="0"]');
+          const r = await pg.evaluate(() => ({ at: G.sortAt.slice(0, 2), sel: G.sortSel }));
+          if (r.at[0] == null || r.at[1] !== r.at[0] || r.sel != null) bad.push('sort (' + at + '): a tap on a placed chip with another picked: ' + JSON.stringify(r) + ' (both in the box)');
+          notes.push('sort ' + at);
+        }
+        const k = await find(0, q => q.kind == 'make' && q.model == 'frame' && !(q.m.fixed || q.m.from) && q.m.total >= 20);
+        if (!k) bad.push('no K ten-frame question found');
+        else {
+          const r = await pg.evaluate(async () => { const v = document.querySelector('.mmv'), b = v.getBoundingClientRect(), a = G.mm[0];
+            const el = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+            await new Promise(r => setTimeout(r, 50)); return { small: v.classList.contains('mm-notap'), a, b: G.mm[0] }; });
+          if (!r.small) notes.push('K frame squares are big enough to tap (' + k + ')');
+          else if (r.b !== r.a + 1) bad.push('K "Tap the ten frame" (' + k + '): a tap on the frame put in ' + (r.b - r.a) + ' counters (1)');
+          const box = await pg.$eval('.mmv', e => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; });
+          const a = await pg.evaluate(() => G.mm[0]); await pg.mouse.click(box[0], box[1]); const b2 = await pg.evaluate(() => G.mm[0]);
+          if (r.small && b2 !== a + 1) bad.push('K frame: a real tap put in ' + (b2 - a));
+          notes.push('K frame ' + k + (r.small ? ' (small: a tap puts one in)' : ''));
+        }
+        const h = await find(2, q => q.kind == 'make' && /^(b10|pvc|array)$/.test(q.model));
+        if (!h) bad.push('no 2nd grade place-value or array model found');
+        else {
+          const sel = '.mmb[data-d="1"]', v0 = await pg.evaluate(() => G.mm.join());
+          await pg.click(sel); const v1 = await pg.evaluate(() => G.mm.reduce((a, x) => a + x, 0));
+          const e = await pg.$(sel), bb = await e.boundingBox();
+          await pg.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await pg.mouse.down(); await vwait(pg, 1500); await pg.mouse.up();
+          const v2 = await pg.evaluate(() => G.mm.reduce((a, x) => a + x, 0));
+          if (v1 !== 1) bad.push('a plain + tap stepped ' + v1 + ' (from ' + v0 + ')');
+          if (v2 - v1 < 4) bad.push('a + held 1.5 s stepped ' + (v2 - v1) + ' (' + h + ')');
+          notes.push(h + ': a tap 1, held 1.5 s ' + (v2 - v1));
+        }
+        // a 4th grade lesson's hint after a miss: words at reading size (44 px covered the question and cut the hint off), the question
+        // in view; a key typed with the question scrolled away brings the answer box back
+        await pg.evaluate(async () => { setGrade(4); await partLoad('teach'); await partLoad('teach12'); await partLoad('teach35');
+          LS.start('mfact5'); const st = LS.st; LS.beat(st, LSB.indexOf('show')); st.items[0].help = 1; st.items[0].one = 0; LS.show(); });
+        await pg.waitForSelector('#lsinp:not(.ls-wait) .qpad .key[data-k="1"]', { timeout: 15000 });
+        for (const k of ['1', '1', '1', 'go']) await pg.click(`.qpad .key[data-k="${k}"]`);
+        await pg.waitForFunction(() => document.querySelector('#hint .pkhint'), null, { timeout: 10000 });
+        await vwait(pg, 1200);
+        const hn = await pg.evaluate(() => { const h = document.querySelector('#hint .pkhint'), s = document.querySelector('#slot').getBoundingClientRect(), q = document.querySelector('#lsplay .qarea').getBoundingClientRect();
+          return { fs: parseFloat(getComputedStyle(h).fontSize), seen: s.top >= q.top - 1 && s.bottom <= q.bottom + 1 }; });
+        if (hn.fs > 28 || !hn.seen) bad.push('4th grade lesson hint: ' + hn.fs + ' px, the question ' + (hn.seen ? 'in view' : 'scrolled away'));
+        await pg.evaluate(() => { const q = document.querySelector('#lsplay .qarea'); q.style.maxHeight = '160px'; q.style.overflow = 'auto'; q.scrollTop = q.scrollHeight; });
+        await pg.click('.qpad .key[data-k="2"]');
+        const back = await pg.evaluate(() => { const s = document.querySelector('#slot').getBoundingClientRect(), q = document.querySelector('#lsplay .qarea').getBoundingClientRect(); return s.top >= q.top - 1 && s.bottom <= q.bottom + 1; });
+        if (!back) bad.push('a key typed with the question scrolled away under a hint: the answer box stays hidden');
+        notes.push('lesson hint ' + hn.fs + ' px');
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('PT1 play-test round 1 taps:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('PT1: a sort chip goes into the box tapped, the K ten frame takes a tap, a held + goes on, a lesson hint at reading size with the question in view (' + notes.join('; ') + ')');
+    }
+
+    if (seg('PT2-B')) {
+      // play-test round 2 (2026-12-15), section B, on a phone (Pixel 5: 393x727 inside the browser): a long hint after a miss keeps the
+      // question in view (B10: Practice place value, a 4th grade lesson's Together item)
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 727 });
+      try {
+        const pg = ph.page;
+        const seen = () => pg.evaluate(() => { const qa = document.querySelector('.qs .qarea'), p = document.querySelector('#prompt'), h = document.querySelector('#hint');
+          const A = qa.getBoundingClientRect(), P = p.getBoundingClientRect(), H = h.getBoundingClientRect();
+          return { hint: !!h.firstChild, prompt: P.top >= A.top - 1 && P.bottom <= A.bottom + 1, hintIn: H.height >= 60 && H.top < A.bottom - 40, top: qa.scrollTop }; });
+        // Practice: "What is the value of the 7 in 7.035?" and "9 + 0.6 + 0.04 = ?", a wrong answer
+        for (const re of ['^value of', '\\+ 0\\.']) {
+          const at = await pg.evaluate(async re => { setGrade(5); S.voice = false; window.say = () => {}; await partLoad('hints');
+            const ni = NODES.math.findIndex(n => n.sk == 'pv' && n.lv == 5); start('math', ni); await new Promise(r => setTimeout(r, 200));
+            let q; for (let s = 1; s < 400; s++) { q = genQ('pv', 5, s); if (new RegExp(re).test(q.label)) break; }
+            G.q = q; renderQ(); await new Promise(r => setTimeout(r, 150));
+            if (q.kind == 'choice') [...document.querySelectorAll('.ch')].find(b => q.choices[b.dataset.i].v != q.ans).click(); else check('1');
+            return q.label; }, re);
+          await pg.waitForFunction(() => document.querySelector('#hint') && document.querySelector('#hint').firstChild, null, { timeout: 8000 });
+          await vwait(pg, 600);
+          const r = await seen();
+          if (!r.prompt || !r.hintIn) bad.push('Practice "' + at + '": after a miss the question ' + (r.prompt ? 'is in view' : 'is scrolled out of the card') + ', the hint ' + (r.hintIn ? 'shows' : 'does not show'));
+          notes.push(at);
+        }
+        // a 4th grade lesson (Unlike Fractions), Together: the two-bar item, a miss
+        let lr = null;
+        for (let k = 0; k < 6 && !lr; k++) {
+          const at = await pg.evaluate(async () => { setGrade(4); await partLoad('teach'); await partLoad('teach12'); await partLoad('teach35');
+            S.les = null; LS.start('frac6', { learn: 1 }); await new Promise(r => setTimeout(r, 300)); LS.beat(LS.st, LSB.indexOf('tog')); LS.show();
+            await new Promise(r => setTimeout(r, 300)); const q = LS.cur(LS.st).q; if (q.kind != 'make') return null; LS.submit('0/1'); return q.label; });
+          if (!at) continue;
+          await pg.waitForFunction(() => document.querySelector('#hint') && document.querySelector('#hint').firstChild, null, { timeout: 8000 });
+          await vwait(pg, 600);
+          lr = Object.assign({ at }, await seen());
+        }
+        if (!lr) bad.push('no Unlike Fractions Together item with bars');
+        else if (!lr.prompt || !lr.hintIn) bad.push('lesson "' + lr.at + '": after a miss the question ' + (lr.prompt ? 'is in view' : 'is scrolled out') + ', the hint ' + (lr.hintIn ? 'shows' : 'does not show'));
+        else notes.push('lesson ' + lr.at);
+        // B16: the Balance puzzle with three scales: every key and answer box inside the stage, above the Hint bar
+        const bal = await pg.evaluate(() => new Promise(res => { S.grade = 3; home(); BT.start('balance', 'C', 1);
+          setTimeout(() => { const st = document.querySelector('#btstage'), sb = st.getBoundingClientRect(), ks = [...document.querySelectorAll('.bn-bal .bn-pad .key, .bn-bal .bn-slot')];
+            res({ n3: !!document.querySelector('.bn-scs.n3'), n: ks.length, hid: ks.filter(k => { const r = k.getBoundingClientRect(); return r.bottom > sb.bottom + .5 || r.top < sb.top - .5; }).length }); }, 700); }));
+        if (!bal.n3 || bal.n < 14 || bal.hid) bad.push('Balance (3 scales) on a phone: ' + bal.hid + ' of ' + bal.n + ' keys and boxes not in view ' + JSON.stringify(bal));
+        else notes.push('balance keypad in view');
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      // B16: the first visit to the Game Room (its parts not loaded yet): the Games tab's name the tap says is not cut when the hub
+      // opens after "Getting the games ready..." (view() keeps a line said in its own task, ESA.now, as on a later visit)
+      const gr = await openApp(browser, { fixture: 'midway', width: 393, height: 727 });
+      try {
+        const pg = gr.page;
+        await pg.evaluate(() => { S.voice = true; home(); window.__sv = []; const o = spkView; spkView = () => { window.__sv.push([!!document.querySelector('#partwait'), ESA.now]); o(); }; });
+        await pg.click('#navbar [data-nav="games"]');
+        await pg.waitForFunction(() => typeof GH != 'undefined' && !document.querySelector('#partwait') && document.querySelector('.gh-top'), null, { timeout: 20000 });
+        const sv = await pg.evaluate(() => window.__sv);
+        const after = sv.filter(x => x[0]);
+        if (!after.length || after.some(x => !x[1])) bad.push('Game Room first visit: the hub, opened after the wait, stops the tap\'s line ' + JSON.stringify(sv));
+        else notes.push('Game Room first visit keeps its line');
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of gr.errors) bad.push(e);
+      for (const u of gr.network) bad.push('network request: ' + u);
+      await gr.ctx.close();
+      if (bad.length) fail('PT2-B play-test round 2, section B:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('PT2-B: on a phone a long hint keeps the question in view, the balance keypad shows, the Game Room keeps its line (' + notes.join('; ') + ')');
+    }
+
+    if (seg('R4-B')) {
+      // R4-B (owner decision 2026-12-16), round-3 play-test fixes on a phone (Pixel 5: 393x727): 5, today's game time full (the map's
+      // lesson stop has no "+5 min", a round's and a lesson's end say "Game time is full for today.", said to a non-reader); 4b, the
+      // Decimal Desert test-out asks one question per stop and its hundred grid is big enough to count; 7, Mixed Practice only from
+      // stops the child opened (no Discover never opened, at most 3 Spanish)
+      const bad = [], notes = [], FULL = 'Game time is full for today.';
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 727 });
+      try {
+        const pg = ph.page, full = () => pg.evaluate(() => { ptCfg().max = 30; const p = pt(); p.used = 123; p.bank = 3042; save(); });
+        // 5: the map's lesson stop
+        await pg.evaluate(() => { setGrade(1); S.voice = false; }); await full();
+        await pg.evaluate(() => pathMap('math'));
+        await pg.waitForSelector('.lsn:not(.lock)', { timeout: 15000 });
+        const mp = await pg.evaluate(() => ({ tk: document.querySelectorAll('.lsn-tk').length, lab: [...document.querySelectorAll('.lsn')].map(b => b.getAttribute('aria-label')).filter(l => /game time/.test(l)) }));
+        if (mp.tk || mp.lab.length) bad.push('map at the cap: ' + JSON.stringify(mp)); else notes.push('map: no "+5 min"');
+        // 5: a round's end at the cap, a K child (a non-reader hears the line)
+        await pg.evaluate(async () => { setGrade(0); S.voice = true; window.__said = []; window.say = t => { window.__said.push(String(t)); };
+          start('math', curNode('math')); await new Promise(r => setTimeout(r, 300)); G.score = G.n; G.done = G.n; G.best = G.n; finish();
+          await new Promise(r => setTimeout(r, 200)); const c = document.querySelector('#chest'); if (c) c.click(); });
+        // owner decision 2026-12-19 (round-5 fix 4, R6-B2): the end card says its lines in one queue (rwSay), the full line last
+        await pg.waitForFunction(t => document.querySelector('#fin') && document.querySelector('#fin').innerText.includes(t) && window.__said.some(s => s.endsWith(t)), FULL, { timeout: 15000 }).catch(() => {});
+        const re = await pg.evaluate(t => ({ shown: document.querySelector('#fin').innerText.includes(t), min: /of game time!/.test(document.querySelector('#fin').innerText), said: window.__said.some(s => s.endsWith(t)), all: window.__said }), FULL);
+        if (!re.shown || re.min || !re.said) bad.push('round end at the cap: ' + JSON.stringify(re)); else notes.push('round end shows and says it');
+        // 5: a lesson not passed at the cap: the line, no "Pass Show to earn"
+        const le = await pg.evaluate(async () => { setGrade(1); S.voice = false; await partLoad('teach'); await partLoad('teach12'); await partLoad('teachrd');
+          S.les = null; LS.start(nid(NODES.math[curNode('math')]), { learn: 1 }); await new Promise(r => setTimeout(r, 500)); LS.end(); await new Promise(r => setTimeout(r, 300));
+          const e = document.querySelector('#lsend'); return e ? e.innerText : ''; });
+        if (!le.includes(FULL) || /Pass Show/.test(le)) bad.push('lesson end at the cap: ' + le.replace(/\s+/g, ' ').slice(0, 160)); else notes.push('lesson end shows it');
+        // 4b: the Decimal Desert test-out: one question per stop, k - 1 to pass
+        await pg.evaluate(() => { setGrade(4); S.voice = false; window.say = () => {}; pathMap('math'); });
+        await pg.evaluate(() => testOut('math', PATHS.math.worlds.findIndex(w => w.n == 'Decimal Desert')));
+        await pg.waitForSelector('#tgo', { timeout: 10000 });
+        const card = await pg.evaluate(() => document.querySelector('.rw-card').innerText.replace(/\s+/g, ' '));
+        await pg.click('#tgo');
+        await pg.waitForFunction(() => typeof G != 'undefined' && G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+        const to = await pg.evaluate(() => { const wi = G.test.wi, ns = NODES.math.filter(n => n.wi == wi && n.sk != 'boss').map(n => n.sk + n.lv), asked = new Set(G.pool.concat(G.q ? [G.q] : []).map(q => q.sk + q.lv));
+          return { n: G.n, k: G.test.k, stops: ns.length, miss: ns.filter(x => !asked.has(x)) }; });
+        if (to.n !== to.stops || to.k !== to.stops || to.miss.length || !card.includes(`${to.stops} questions`) || !card.includes(`Get ${to.stops - 1} right`)) bad.push('Decimal Desert test-out: ' + JSON.stringify(to) + ' ' + card);
+        else notes.push(`Decimal Desert test-out: ${to.n} questions, every stop`);
+        // 4b: its hundred grid on the phone
+        const gw = await pg.evaluate(async () => { await new Promise(r => setTimeout(r, 1500)); // the test-out's first question has settled
+          // the hundred-grid item of dec 1 (35-gen-math-upper.js), as it makes it
+          const q = { kind: 'num', pad: 'dec', eq: 'value', sk: 'dec', lv: 1, ans: '0.47', label: 'dec1 grid 47 of 100', say: 'The whole grid is 1. What decimal is shaded?',
+            html: `${VIZ.areaGrid(10, 10, { n: 47 })}<div class="sub">The whole grid is 1. What decimal is shaded?</div><div class="eq">${SLOT}</div>` };
+          G.q = q; renderQ(); await new Promise(r => setTimeout(r, 400)); const v = document.querySelector('#prompt .viz-area'), qa = document.querySelector('.qarea');
+          return { w: v.getBoundingClientRect().width, over: qa.scrollHeight - qa.clientHeight }; });
+        if (gw.w < 135 || gw.over > 2) bad.push('hundred grid on a phone: ' + JSON.stringify(gw)); else notes.push(`hundred grid ${Math.round(gw.w)} px`);
+        // and Hundred Grids' own grid (mgGrid, part mgap: 63 px in the 4th grader's test-out)
+        const mg = await pg.evaluate(async () => { await partLoad('mgap');
+          G.q = { kind: 'num', pad: 'dec', eq: 'value', sk: 'dec', lv: 1, ans: '0.47', label: 'hgrid name 47', say: 'The whole grid is 1. What decimal is shaded?',
+            html: `${mgGrid(47)}<div class="sub">The whole grid is 1. What decimal is shaded?</div><div class="eq">${SLOT}</div>` };
+          renderQ(); await new Promise(r => setTimeout(r, 400)); const v = document.querySelector('#prompt .viz-area'), qa = document.querySelector('.qarea');
+          return { w: v.getBoundingClientRect().width, over: qa.scrollHeight - qa.clientHeight }; });
+        if (mg.w < 135 || mg.over > 2) bad.push('Hundred Grids grid on a phone: ' + JSON.stringify(mg)); else notes.push(`Hundred Grids grid ${Math.round(mg.w)} px`);
+        // 7: Mixed Practice of a 1st grader who played Spanish (midway) and never opened Discover (G.pool: the 9 after the first, 10 times)
+        const mx = await pg.evaluate(() => { setGrade(1); G = null; const out = { disc: 0, es: 0, n: 0 };
+          for (let k = 0; k < 10; k++) { startMix(); for (const q of G.pool) { const s = mastStop(q.sk, q.lv); out.n++; if (s && s.p == 'disc') out.disc++; if (s && s.p == 'es') out.es++; } }
+          home(); return out; });
+        if (mx.disc || mx.es > 30 || mx.n < 90) bad.push('Mixed Practice: ' + JSON.stringify(mx)); else notes.push(`Mixed Practice: ${mx.es} Spanish of ${mx.n}, no Discover`);
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 2).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R4-B round-3 fixes 5, 4b, 7 (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R4-B: ' + notes.join('; '));
+    }
+
+    if (seg('R5-C')) {
+      // R5-C (owner decision 2026-12-18, "Fix the rest"), round-4 play-test fixes on a phone (Pixel 5: 393x727), as the testers played:
+      // C4, a 6th grader's Reading Find my level from a cold start (no passages loaded): Start shows the first question, no page error;
+      // C3, a 2nd grader's Math Find my level answered 3 of 4 then 4 of 4 by the quiz's own screen: the map starts at Candy Canyon, not
+      // skipped; C1 and C2, the 2nd grader's save after session 1: "N to review" opens the Daily Review of the child's own misses, and it
+      // and two Mixed Practice rounds show no "Played N times today"; C5, the Game Room at full game time has no "+5 min" list;
+      // C6, a failed test-out shows no "Fantastic work!"
+      const bad = [], notes = [];
+      const fresh = (pg, g, name) => pg.evaluate(([g, name]) => { loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = name; setGrade(g);
+        S.voice = false; window.say = () => {}; save(); home(); }, [g, name]);
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 727, lazy: true });
+      try {
+        const pg = ph.page;
+        // C4
+        await fresh(pg, 6, 'Sam');
+        const cold = await pg.evaluate(() => typeof partReady == 'function' && !partReady('comp'));
+        await pg.evaluate(() => partLoad('sprint').then(() => placeIntro('read', 'home')));
+        await pg.waitForSelector('#plgo', { timeout: 10000 });
+        await pg.click('#plgo');
+        const q1 = await pg.waitForSelector('.pl-dots', { timeout: 20000 }).then(() => true).catch(() => false);
+        if (!cold) notes.push('(comp was already loaded)');
+        if (!q1 || ph.errors.length) bad.push('6th grade Reading Find my level: question ' + q1 + ', errors ' + JSON.stringify(ph.errors));
+        else notes.push('C4: 6th grade Reading Find my level starts from a cold start');
+        await pg.evaluate(() => { PL = null; home(); });
+        // C3: the 2nd grade tester's answers (1 miss in the first set, then 4 of 4)
+        await fresh(pg, 2, 'Noah');
+        await pg.evaluate(() => placeStart('math', 'home', 20261216));
+        const plan = [[0], [], [1, 3], [], []];
+        for (let t = 0; t < 5; t++) {
+          if (!(await pg.evaluate(() => !!PL))) break;
+          for (let i = 0; i < 4; i++) {
+            await pg.waitForFunction(k => PL && PL.qi === k && !PL.lock, i, { timeout: 10000 });
+            await pg.evaluate(w => placeSubmit(w ? '__no' : PL.q.ans), plan[t].includes(i));
+            await pg.waitForFunction(k => !PL || PL.qi !== k || PL.its.length && PL.lock === false && PL.qi === 0, i, { timeout: 10000 }).catch(() => {});
+          }
+        }
+        await pg.waitForFunction(() => !PL && document.querySelector('.pl-res'), null, { timeout: 10000 });
+        const pr = await pg.evaluate(() => ({ at: S.place.math.world, skip: Object.keys(S.skip || {}), text: document.querySelector('.pl-in').innerText.replace(/\s+/g, ' ') }));
+        if (pr.at !== 'm_candy' || pr.skip.includes('m_candy') || !/starts here: .*Candy Canyon/.test(pr.text)) bad.push('2nd grade Find my level: ' + JSON.stringify(pr));
+        else notes.push('C3: 2nd grade, a miss in Candy Canyon: starts there');
+        // C1 and C2: the 2nd grader's save after session 1
+        await pg.evaluate(async () => { await partLoad('comp'); loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = 'Noah'; setGrade(2); S.voice = false;
+          // owner decision 2026-12-19 (round-5 fix 11, R6-B6): the start stops from the start worlds (mixGroups no longer fills them in)
+          const sw = p => { const [a, b] = WR[p][startWorld(p)]; return NODES[p].find((n, i) => i >= a && i <= b && n.sk != 'boss' && SK[n.sk] && unlocked(p, i)); }, mq = sw('math'), rq = sw('read');
+          revMiss(genQ(mq.sk, mq.lv, 11)); revMiss(genQ(rq.sk, rq.lv, 12));
+          S.skip = { m_tiny: 1, m_shape: 1, m_meadow: 1, m_candy: 1 }; S.place = { math: { world: 'm_clock', date: today(), asked: 20, right: 17, g: 2 } };
+          for (const k of ['pv1', 'add5']) { S.maps.math[k] = 2; (S.know = S.know || {})[k] = { s: 2, n: 1 }; }
+          const rf = PATHS.math.worlds.findIndex(w => w.id == 'm_reef'); NODES.math.forEach((n, i) => { if (n.wi == rf && getSt('math', i) < 2) setSt('math', i, 2); }); S.skip.m_reef = 1;
+          S.ptRep = null; save(); home(); });
+        await pg.waitForSelector('#rev', { timeout: 10000 });
+        const tile = await pg.evaluate(() => document.querySelector('#rev').innerText.replace(/\s+/g, ' '));
+        await pg.click('#rev');
+        await pg.waitForFunction(() => typeof G != 'undefined' && G && G.mix && document.querySelector('#prompt'), null, { timeout: 10000 });
+        const rv = await pg.evaluate(() => ({ daily: !!G.daily, n: G.n }));
+        const end = async () => { await pg.evaluate(() => { G.score = G.n; G.done = G.n; G.best = G.n; finish(); });
+          await pg.waitForSelector('#chest', { timeout: 10000 }); await pg.click('#chest');
+          await pg.waitForFunction(() => document.querySelector('#btns') && document.querySelector('#btns').style.visibility == 'visible', null, { timeout: 15000 });
+          await pg.waitForTimeout(1500); return pg.evaluate(() => document.querySelector('#fin').innerText.replace(/\s+/g, ' ')); };
+        const e1 = await end();
+        if (!rv.daily || rv.n !== 2 || !/2 to review/.test(tile)) bad.push('Daily Review: tile "' + tile + '", round ' + JSON.stringify(rv) + ' (want the 2 misses of the first Mixed Practice)');
+        const ends = [e1];
+        for (let k = 0; k < 2; k++) { await pg.evaluate(() => { home(); startMix(); }); await pg.waitForFunction(() => G && G.mix && !G.daily && document.querySelector('#prompt'), null, { timeout: 10000 }); ends.push(await end()); }
+        if (ends.some(t => /Played \d times today|Try a different stop/.test(t))) bad.push('Daily Review or Mixed Practice earned less: ' + ends.join(' | '));
+        else notes.push('C1, C2: "2 to review" asks the 2 misses; the review and two Mixed Practice rounds earn in full');
+        // C5: the Game Room at full game time, and not full
+        const room = async () => { await pg.evaluate(() => gameRoom()); await pg.waitForSelector('.gh-room', { timeout: 30000 }); return pg.evaluate(() => !!document.querySelector('.gh-earn')); };
+        await pg.evaluate(() => { ptCfg().max = 30; const p = pt(); p.used = 123; p.bank = 3042; save(); });
+        const fullList = await room();
+        await pg.evaluate(() => { home(); const p = pt(); p.used = 0; p.bank = 600; save(); });
+        const openList = await room();
+        if (fullList || !openList) bad.push('Game Room earn list: full ' + fullList + ', not full ' + openList);
+        else notes.push('C5: no earn list at full game time');
+        // C6: a failed test-out (Factor Factory, 2 missed)
+        await pg.evaluate(() => { home(); setGrade(4); pathMap('math'); });
+        await pg.waitForTimeout(1500);
+        await pg.evaluate(() => testOut('math', PATHS.math.worlds.findIndex(w => w.id == 'm_factory')));
+        await pg.waitForSelector('#tgo', { timeout: 10000 }); await pg.click('#tgo');
+        await pg.waitForFunction(() => G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+        await pg.evaluate(() => { G.score = G.n - 2; G.done = G.n; finish(); });
+        await pg.waitForTimeout(800); await pg.evaluate(() => { const c = document.querySelector('#chest'); if (c) c.click(); }); // grades 4 to 6: the score card has no chest (OLDER-14)
+        await pg.waitForSelector('.rw-tip', { timeout: 10000 });
+        const to = await pg.evaluate(() => ({ line: document.querySelector('.rw-line').textContent, tip: document.querySelector('.rw-tip').textContent }));
+        if (to.line || !/^So close! Get \d+ right to test out\./.test(to.tip)) bad.push('failed test-out: ' + JSON.stringify(to));
+        else notes.push('C6: a failed test-out says only "' + to.tip.split('.')[0] + '."');
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R5-C round-4 fixes C1 to C6 (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R5-C: ' + notes.join('; '));
+    }
+
+    if (seg('R6-B')) {
+      // R6-B (owner decision 2026-12-19, round-5 fixes 2, 4, 6, 9, 11, decisions B option 1 and D), on a phone (Pixel 5: 393x851), as the
+      // testers played: B1 a failed test-out plays no "Round done" clip and says no "You got N stars!", only its tip; B2 "Game time is full
+      // for today." is said at a round end for a reader, in the recorded teacher voice with Sound on and the tablet's voice with it off,
+      // and shown alone (no "+N min"); B5 a K replay with the next stop open shows no "Get 5 right"; B6 a new 4th grader placed at Multiply
+      // Mountain: Learn's Mixed Practice says "A bit of math!" and asks only the map's math stop; B7 a 3rd grader's test-out at 4 of 13
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 851 });
+      try {
+        const pg = ph.page;
+        const fresh = (g, name, sound) => pg.evaluate(([g, name, sound]) => { loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = name; setGrade(g);
+          S.voice = true; S.sound = sound; S.unlockAll = true; save(); home();
+          // what is said: each say() and how it is played (a recording: esaPlay, tch for the teacher voice; the tablet's voice: ttsSay)
+          if (!window.__r6) { window.__r6 = []; const s0 = say, e0 = esaPlay, t0 = ttsSay, c0 = playClip;
+            let d = 0; // a line said in pieces calls say() again inside: only the outer call is booked
+            window.say = (t, b, l, q, sl) => { if (!d) __r6.push(['say', String(t), !!q]); d++; try { return s0(t, b, l, q, sl); } finally { d--; } };
+            window.esaPlay = it => { __r6.push(['rec', it.t, it.tch ? 'teacher' : '']); return e0(it); };
+            window.ttsSay = (t, ...a) => { __r6.push(['tts', String(t)]); return t0(t, ...a); };
+            window.playClip = k => { __r6.push(['clip', k]); return c0(k); }; }
+          __r6.length = 0; }, [g, name, sound]);
+        const endCard = async () => {
+          await pg.waitForTimeout(800); await pg.evaluate(() => { const c = document.querySelector('#chest'); if (c) c.click(); });
+          await pg.waitForFunction(() => document.querySelector('#btns') && document.querySelector('#btns').style.visibility == 'visible', null, { timeout: 20000 });
+          await pg.waitForTimeout(4000);
+          return pg.evaluate(() => ({ text: document.querySelector('#fin').innerText.replace(/\s+/g, ' '), log: __r6.slice() }));
+        };
+        const F = 'Game time is full for today.';
+        const testOut = async (g, wid, right, sound, full) => {
+          await fresh(g, 'Ella', sound);
+          await pg.evaluate(full => { if (full) { ptCfg().max = 30; const p = pt(); p.used = 1790; p.bank = 0; save(); } pathMap('math'); }, full);
+          await pg.waitForTimeout(1000);
+          await pg.evaluate(wid => testOut('math', PATHS.math.worlds.findIndex(w => w.id == wid)), wid);
+          await pg.waitForSelector('#tgo', { timeout: 10000 }); await pg.click('#tgo');
+          await pg.waitForFunction(() => G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+          await pg.evaluate(r => { __r6.length = 0; G.score = r < 0 ? G.n + r : r; G.done = G.n; G.best = 8; finish(); }, right);
+          return endCard();
+        };
+        // B1 + B2: the 5th grade tester's failed test-out (2 missed: 8 of 10 then) at full game time, Sound on
+        const t1 = await testOut(5, 'm_factory', -2, true, true);
+        const said1 = t1.log.filter(x => x[0] == 'say').map(x => x[1]);
+        if (t1.log.some(x => x[0] == 'clip') || said1.some(t => /You got \d+ stars?!|in a row/.test(t)) || /Best streak/.test(t1.text)) bad.push('failed test-out cheers: ' + JSON.stringify(t1.log));
+        if (said1.length !== 1 || !/^So close! Get \d+ right to test out\. Or play the stops one by one\. Game time is full for today\.$/.test(said1[0])) bad.push('failed test-out says ' + JSON.stringify(said1));
+        if (!t1.log.some(x => x[0] == 'rec' && x[1] == F && x[2] == 'teacher')) bad.push('Sound on: the full line is not the teacher recording: ' + JSON.stringify(t1.log));
+        if (/of game time!/.test(t1.text) || !t1.text.includes(F)) bad.push('failed test-out at full game time shows ' + t1.text);
+        else notes.push('B1, B2: a failed test-out says its tip, then the full line in the teacher voice');
+        // B7: the 3rd grade tester's Treasure Bay test-out, 4 of 13, Sound off
+        const t2 = await testOut(3, 'm_bay', 4, false, true);
+        if (!/Let's learn this land stop by stop\./.test(t2.text) || /So close/.test(t2.text)) bad.push('4 of 13: ' + t2.text);
+        if (!t2.log.some(x => x[0] == 'tts' && x[1].includes(F)) || t2.log.some(x => x[0] == 'rec')) bad.push('Sound off: the full line is not in the tablet voice: ' + JSON.stringify(t2.log));
+        else notes.push('B7: 4 of 13 says "Let\'s learn this land stop by stop."; B2: Sound off, the tablet voice says the full line');
+        // B2: a 6th grader's practice end at full game time (+4 min fills it): the full line alone, said after "You got 8 stars!"
+        await fresh(6, 'Sam', true);
+        await pg.evaluate(() => { ptCfg().max = 30; const p = pt(); p.used = 1600; p.bank = 0; save(); start('math', NODES.math.findIndex(n => n.sk == 'ratio' && n.lv == 1)); });
+        await pg.waitForFunction(() => G && document.querySelector('#prompt'), null, { timeout: 10000 });
+        await pg.evaluate(() => { __r6.length = 0; G.score = 8; G.done = G.n; finish(); });
+        const t3 = await endCard(), said3 = t3.log.filter(x => x[0] == 'say').map(x => x[1]);
+        if (/of game time!/.test(t3.text) || !t3.text.includes(F)) bad.push('6th grade practice at full game time shows ' + t3.text);
+        if (said3.length !== 1 || !/^You got 8 stars!( You unlocked the next stop!)? Game time is full for today\.$/.test(said3[0])) bad.push('6th grade practice end says ' + JSON.stringify(said3));
+        else notes.push('B2: a 6th grader\'s practice end shows and says the full line alone');
+        // B5: a K child replays Count to 20 (passed; Hear 11 to 20 open) with 4 of 6
+        await fresh(0, 'Kai', true);
+        await pg.evaluate(() => { S.unlockAll = false; const i = NODES.math.findIndex(n => n.sk == 'pk_count' && n.lv == 3); setSt('math', i, 2); save(); start('math', i); });
+        await pg.waitForFunction(() => G && document.querySelector('#prompt'), null, { timeout: 15000 });
+        await pg.evaluate(() => { G.score = 4; G.done = G.n; finish(); });
+        const t4 = await endCard();
+        if (/open the next stop/.test(t4.text)) bad.push('K replay: ' + t4.text);
+        else notes.push('B5: a K replay with the next stop open has no "Get 5 right"');
+        // B6: a new 4th grader placed at Multiply Mountain and Story Summit
+        await fresh(4, 'Max', true);
+        const mx = await pg.evaluate(() => { S.unlockAll = false; S.skip = {}; for (const [p, id] of [['math', 'm_mult'], ['read', 'r_summit']]) { const w = PATHS[p].worlds.findIndex(x => x.id == id);
+          PATHS[p].worlds.forEach((x, i) => { if (i < w) { S.skip[x.id] = 1; NODES[p].forEach((n, j) => { if (n.wi == i) setSt(p, j, 2); }); } }); }
+          save(); learnHub(); const line = document.querySelector('#lhmix').innerText.replace(/\s+/g, ' '); startMix();
+          const want = nid(NODES.math[curNode('math')]), got = [G.q, ...G.pool].map(q => { const s = mastStop(q.sk, q.lv); return s ? s.p + ':' + nid(NODES[s.p][s.i]) : '?'; });
+          return { line, want, got: [...new Set(got)] }; });
+        if (!/A bit of math!/.test(mx.line) || mx.got.join() !== 'math:' + mx.want) bad.push('new 4th grader: ' + JSON.stringify(mx));
+        else notes.push('B6: a new 4th grader\'s Mixed Practice: "A bit of math!", ' + mx.want + ' only');
+        await pg.evaluate(() => { G.dead = true; home(); });
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R6-B round-5 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R6-B: ' + notes.join('; '));
+    }
 
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');

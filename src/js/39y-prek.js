@@ -8,11 +8,20 @@
               among 3, with the lesson's own words; a number typed on the keypad becomes a tap on one of 3 numerals (q.k0 = 'num');
               Pre-K: at most 3 pictures (pkCap: the answer and the first two others, in the order they had), at most 3 letter tiles.
             A traced number (trace) stays: tracing is the skill itself.
-   Both:    no Check: a build on a model (make) is judged after PKX.IDLE ms with no tap (the ten frame's cells take the taps, its +/-
-            are hidden); a Next is replaced by going on after the line (52-lesson.js). A big Hear it again button. After PKX.NUDGE ms
-            with no tap the question is said once more (pkIdle; only where it would be said on its own). Undo says its name on touch.
+   Both:    a build on a model (make) is judged only when the child taps Done, a big check (#mcheck, 96 px, 39x-prek.css; R4-A, owner
+            decision 2026-12-16, round-3 fix 3: it was judged on a timer, pkDue, and a child who paused was marked wrong); the ten
+            frame's cells take the taps (its +/- are hidden);
+            a tap on a ten frame says how many counters are in it now (pkCount); a Next is replaced by going on after the line (52-lesson.js). A big Hear it again button. After PKX.NUDGE ms
+            with no tap the question is said once more (pkIdle; only where it would be said on its own); a build left that long
+            without Done: PKX.DONE once instead (R4-A). Undo says its name on touch.
    Styles: src/css/39x-prek.css (.pkm Pre-K, .kkm K, on the round's .play and the lesson's #lsplay). */
-const PKX = {N: [5, 6], IDLE: 2500, NUDGE: 8000, BAD: /^(sort|mark|line|order|multi|spell|match|num)$/, t: 0, n: 0, el: null, go: null};
+// PLAY-1 (owner decision 2026-12-15: play-test round 1): IDLE 2500 -> 5000 (a 4-year-old counts slowly and looks up); the nudge waits for
+// QUIET ms with nothing said too (it came 0.5 s after a long line ended)
+// R2-A (owner decision pending: round-2 regression fix; play-test round 2: a right build sat in 5 s of silence, a check came at 2 of 13
+// counters): IDLE 5000 is replaced by SOON 2500 / LATE 8000 quiet ms (pkDue), counted from the last tap or the last line said
+// R4-A (owner decision 2026-12-16, round-3 fix 3): no timer judges a build (SOON and LATE are gone); DONE, said once a screen when a
+// build has been left PKX.NUDGE ms without Done (new line: WORDING-r4A.md)
+const PKX = {N: [5, 6], DONE: 'All done? Tap the check!', NUDGE: 8000, QUIET: 4000, BAD: /^(sort|mark|line|order|multi|spell|match|num)$/, n: 0, el: null, go: null};
 // the child's chosen grade when it is Pre-K (-1) or K (0), else null
 const pkGr = () => (typeof S != 'undefined' && S && (S.grade === -1 || S.grade === 0) ? S.grade : null);
 // a question the child can answer with one tap (or taps on a model that is judged on its own)
@@ -59,16 +68,22 @@ function pkClap(q) {
   return {kind: 'make', model: 'clap', m: {n}, eq: 'value', ans: n, sk: q.sk, lv: q.lv, auto: 'must', after: `${w} has ${n} ${n == 1 ? 'clap' : 'claps'}!`, html: `<div class="emo">${picFor(w)}</div>`,
     say: `${w}. Clap once for each syllable.`, hint: {k: 'text', s: `Say ${w} slowly and clap each syllable.`}, label: `claps: ${w}`};
 }
-// a whole number typed on the keypad as a tap on one of 3 numerals: the answer and two near it
+// a whole number typed on the keypad as a tap on one of 3 numerals: the answer and two near it. R6-A2 (owner decision 2026-12-19,
+// round-5 fix 3): the answer is the smallest, the middle or the biggest of the three, as often each (it was always the middle: n-1, n,
+// n+1); the others are 1 or 2 away, never under 0
 function pkNum(q) {
-  const a = +q.ans, near = shuffle([a - 1, a + 1]).concat(shuffle([a - 2, a + 2])).filter(x => x >= 0), ch = shuffle([a].concat(near.slice(0, 2)));
+  const a = +q.ans, lo = shuffle([a - 1, a - 2].filter(x => x >= 0)), k = Math.floor(Math.random() * (Math.min(2, lo.length) + 1)),
+    ch = shuffle([a].concat(lo.slice(0, k), shuffle([a + 1, a + 2]).slice(0, 2 - k)));
   return Object.assign({}, q, {kind: 'choice', k0: 'num', cls: 'syms', ans: String(a), choices: ch.map(x => ({l: String(x), v: String(x)}))});
 }
-// Pre-K: at most 3 choices (the answer and the first two others, in their order) and at most 3 tiles for a one-letter build
+// Pre-K: at most 3 choices (the answer and two others, in their order) and at most 3 tiles for a one-letter build. R6-A2/A4 (owner
+// decision 2026-12-19, round-5 fixes 3 and 8): the two others at random (the first two put the answer last half the time), and a list
+// the question's words name ("...the robot or the kite?") loses the name of the one left out (pkSayCut), so it names only what shows
 function pkCap(q) {
   if (q.kind == 'choice' && q.choices.length > 3) {
-    let k = 0;
-    q.choices = q.choices.filter(c => String(c.v) === String(q.ans) || k++ < 2);
+    const a = q.choices, i = a.findIndex(c => String(c.v) === String(q.ans)), o = shuffle(a.map((c, k) => k).filter(k => k !== i)).slice(0, 2);
+    q.choices = a.filter((c, k) => k === i || o.includes(k));
+    q.say = pkSayCut(q.say, a, q.choices);
     q.cls = String(q.cls || '').replace(/\bpk[4-9]\b/, 'pk3').replace(/\s*\bsym4\b/, '');
   }
   if (q.kind == 'build' && q.tiles.length > 3 && q.word.length < 3) {
@@ -77,6 +92,26 @@ function pkCap(q) {
     q.tiles = keep;
   }
   return q;
+}
+// the names of a choice: its picture's hidden name, its words, its value when it is a word (as lsNames, 52f-wording.js)
+const pkNames = c => { const l = String(c.l), a = (l.match(/class="a11y-h">([^<]*)</) || [])[1], t = l.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]*>/g, '').trim();
+  return [a, t, /\p{L}/u.test(String(c.v)) ? String(c.v) : ''].filter(Boolean); };
+// t names every choice of all, in order ("The teddy bear, the chick, the robot or the kite?"): the same words naming only those kept, with
+// the list's own joins (", " then " or "): "The teddy bear, the chick or the robot?". Else t as it is
+function pkSayCut(t, all, keep) {
+  if (typeof t != 'string') return t;
+  const P = [];
+  let at = 0;
+  for (const c of all) {
+    let b = null;
+    for (const x of pkNames(c)) { const m = new RegExp('(^|[^\\p{L}])' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'u').exec(t.slice(at)); if (m) { const p = at + m.index + m[1].length; if (!b || p < b[0]) b = [p, p + x.length]; } }
+    if (!b) return t;
+    P.push(b);
+    at = b[1];
+  }
+  const sep = P.slice(1).map((b, k) => t.slice(P[k][1], b[0])), ks = keep.map(c => all.indexOf(c));
+  if (ks.includes(-1)) return t;
+  return t.slice(0, P[0][0]) + ks.map((k, j) => (j ? sep[j == ks.length - 1 ? sep.length - 1 : j - 1] : '') + t.slice(P[k][0], P[k][1])).join('') + t.slice(P[P.length - 1][1]);
 }
 // the question changed in place for a Pre-K or K child (once: a question that comes back is already done)
 function pkRQ(q, gr) {
@@ -110,6 +145,9 @@ function pkWire(el, gr, again) {
     if (c && !b.getAttribute('aria-label') && !b.textContent.trim() && /^\p{L}[\p{L} /]+$/u.test(c.al || c.v)) b.setAttribute('aria-label', c.al || c.v); }); // POLISH: "enfermo / enferma" too (its emoji was its name)
   // Undo and the take-back buttons say their names on touch: the kid buttons of 14-ui.js (PREK-FIX: was a local helper here)
   for (const b of el.querySelectorAll('#undo,.mmb[data-d="-1"]')) if (UI.kidOn()) b.dataset.kid = b.getAttribute('aria-label') || b.textContent.trim();
+  // R4-A: the big check is named Done (its word is hidden: a picture of a check, 39x-prek.css)
+  const ck = el.querySelector('#mcheck');
+  if (ck) ck.setAttribute('aria-label', 'Done');
   pkIdle(el, again);
 }
 // the nudge: PKX.NUDGE ms with no tap on this screen, the question once more (not while something is being said, or Go Home? is open)
@@ -117,16 +155,20 @@ function pkIdle(el, again) {
   clearTimeout(PKX.n);
   PKX.el = again ? el : null;
   PKX.go = again;
-  if (again) PKX.n = setTimeout(pkNudge, PKX.NUDGE);
+  PKX.dn = 0;
+  PKX.s = PKX.q = Date.now();
+  if (again) PKX.n = setTimeout(pkNudge, 500);
 }
+// polled every 500 ms: PKX.s the screen or last tap, PKX.q the last time something was being said
 function pkNudge() {
-  const el = PKX.el;
+  const el = PKX.el, now = Date.now();
   if (!el || !el.isConnected) return (PKX.el = null);
-  try { if (speakBusy() || typeof NAV != 'undefined' && NAV.held) { PKX.n = setTimeout(pkNudge, 1500); return; } } catch (e) {}
+  try { if (speakBusy() || typeof NAV != 'undefined' && NAV.held) PKX.q = now; } catch (e) {}
+  if (now - PKX.s < PKX.NUDGE || now - PKX.q < PKX.QUIET) { PKX.n = setTimeout(pkNudge, 500); return; }
   PKX.el = null;
   PKX.go();
 }
-if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', () => { if (PKX.el && PKX.el.isConnected) { clearTimeout(PKX.n); PKX.n = setTimeout(pkNudge, PKX.NUDGE); } }, true);
+if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', () => { if (PKX.el && PKX.el.isConnected) PKX.s = Date.now(); }, true);
 // ---- the hooks (once; this part can be read again in tests) ----
 if (typeof gradeCfg == 'function' && !gradeCfg.pk) {
   const g0 = gradeCfg;
@@ -160,14 +202,14 @@ function pkBeside() {
   if (!t || !p.firstElementChild || p.firstElementChild === t) return false;
   const was = t.parentNode === p, f = document.activeElement;
   const put = side => { if (side) p.append(t); else pr.after(t); p.classList.toggle('pkbeside', side); fit0(); };
-  const m = () => [Math.max(0, qa.scrollHeight - qa.clientHeight - 1), p.firstElementChild.getBoundingClientRect().height];
+  const m = () => [Math.max(0, qa.scrollHeight - qa.clientHeight - 1), p.firstElementChild.getBoundingClientRect().height, parseFloat(pr.style.getPropertyValue('--k') || 1)];
   if (was) put(false);
-  const [o0, h0] = m();
+  const [o0, h0, k0] = m();
   let side = false;
   if (o0 || parseFloat(pr.style.getPropertyValue('--k') || 1) < 1) {
     put(true);
-    const [o1, h1] = m();
-    side = o1 < o0 || !o1 && !o0 && h1 > h0 + 2;
+    const [o1, h1, k1] = m();
+    side = o1 < o0 || !o1 && !o0 && (h1 > h0 + 2 || k1 > k0 + .01); // R6-A5: the hint now shrinks to fit (hintFit), so a bigger question counts too
     if (!side) put(false);
   }
   if (f && f.isConnected && f !== document.activeElement) f.focus({preventScroll: true});
@@ -221,17 +263,48 @@ if (typeof fit == 'function' && !fit.pkp) {
   fit = function () { f2.apply(this, arguments); if (pkPicFit() && typeof qpFit == 'function') qpFit(); };
   fit.pkp = 1;
 }
-// a build on a model: judged PKX.IDLE ms after the last tap on a Pre-K or K screen (its Check, hidden, does it)
+// the counters in a ten frame now (the fixed ones too), or null for another model
+const pkCount = (q, s) => q.model == 'frame' ? (q.m.fixed || 0) + s[0] : q.model == 'frame2' ? s[0] + s[1] : null;
 if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pk) {
   const d0 = KIND.make.draw;
   KIND.make.draw = function (q, st) {
     d0.apply(this, arguments);
     const b = typeof document != 'undefined' && document.querySelector && document.querySelector('.pkm #mcheck,.kkm #mcheck');
-    clearTimeout(PKX.t);
-    if (b && st && st.mmMoved) PKX.t = setTimeout(() => { if (b.isConnected && !b.disabled && st.mmMoved && !st.lock) b.click(); }, PKX.IDLE);
+    PKX.mq = q; PKX.ms = st;
+    if (!b || !st || !st.mmMoved) { PKX.c = null; return; }
+    // a tap changed the build (draw with mmMoved is the child's act, 49b-kinds2.js): a ten frame says its count (R2-A: was "Put one in")
+    const n = pkCount(q, st.mm);
+    if (n != null && n !== PKX.c && UI.kidOn()) say(String(n));
+    PKX.c = n;
+    // R4-A: nothing is judged until Done is tapped. A build left PKX.NUDGE ms (and PKX.QUIET ms with nothing said) without Done: the
+    // nudge (pkNudge) says PKX.DONE once on this screen, in place of the question once more. R6-A7 (owner decision 2026-12-19, decision C,
+    // option 1): only once the build has as many pieces as the task asks for (pkEnough; right or not), and so still when it says it
+    const el = b.closest('.pkm,.kkm');
+    if (el && !PKX.dn && pkEnough(q, st.mm)) {
+      clearTimeout(PKX.n);
+      PKX.el = el;
+      PKX.go = () => { if (b.isConnected && !b.disabled && !st.lock && pkEnough(q, st.mm) && UI.kidOn()) { PKX.dn = 1; say(PKX.DONE); } };
+      PKX.s = PKX.q = Date.now();
+      PKX.n = setTimeout(pkNudge, 500);
+    }
   };
   KIND.make.pk = 1;
 }
+// R6-A7: as many pieces as the task asks for: the build's pieces (its counts: counters, rods and cubes, coins, parts shaded) at least
+// those of the answer; a take-away (m.from) the other way round. A model whose state is no count (a clock) always has enough
+function pkEnough(q, s) {
+  const M = typeof K2MM != 'undefined' && K2MM[q.model], n = a => (Array.isArray(a) && a.length && a.every(x => typeof x == 'number') ? a.reduce((x, y) => x + y, 0) : null);
+  let t = null;
+  try { t = M && /^(frame2?|b10|coins|parts|groups|b10r)$/.test(q.model) ? n(M.ans(q)) : null; } catch (e) {}
+  const v = n(s);
+  return t == null || v == null || (q.m && q.m.from ? v <= t : v >= t);
+}
+// R6-A7: a tap on the grey Done check with nothing in the build (it did nothing) says the kinds' own line for too few
+if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('pointerdown', e => {
+  const b = e.target && e.target.closest && e.target.closest('.pkm #mcheck,.kkm #mcheck'), s = PKX.ms;
+  if (!b || !b.disabled || !s || !Array.isArray(s.mm) || s.lock || !PKX.mq || PKX.mq.m && PKX.mq.m.from || s.mm.some(x => x !== 0) || !UI.kidOn()) return;
+  if (Date.now() - (PKX.gt || 0) > 2500) { PKX.gt = Date.now(); setTimeout(() => say('Not enough yet. Put in some more.'), 0); } // after the tap's own hush (52-lesson.js)
+}, true);
 // PREK-FIX (owner decision 2026-12-07: Pre-K/K fixes): a ten frame whose squares come out under 96 px (5 in a row: a phone, a 20 frame
 // beside the question) takes no taps on its squares; its own two buttons (Put one in, Take one away), 96 px, do it (.pkbig, 39x-prek.css).
 // Measured when drawn and on a resize. 96 px and up: the squares take the taps, the buttons stay hidden.
@@ -243,9 +316,14 @@ function pkFrame() {
   const small = 40 * g.clientWidth / vb.width < 96 - .5; // a square is 40 units of VIZ.tenFrame; layout size (a screen-in scale does not count)
   w.classList.toggle('pkbig', small);
   if (v) v.classList.toggle('mm-notap', small);
-  if (small && UI.kidOn()) w.querySelectorAll('.mmc .mmb').forEach(b => { b.dataset.kid = b.getAttribute('aria-label'); });
+  if (small && UI.kidOn()) w.querySelectorAll('.mmc .mmb:not([data-d="1"])').forEach(b => { b.dataset.kid = b.getAttribute('aria-label'); }); // R2-A: Put one in says the count (pkCount)
 }
 if (typeof KIND != 'undefined' && KIND.make && !KIND.make.pkf) {
+  // play-test 1: "Tap the ten frame": squares too small to aim at (.mm-notap), so a tap anywhere on the frame is the + button (the keys' way)
+  if (typeof document != 'undefined' && document.addEventListener) document.addEventListener('click', e => {
+    const v = e.target.closest && e.target.closest('.mm-frame .mmv.mm-notap,.mm-frame2 .mmv.mm-notap'), b = v && v.parentNode.querySelector('.mmc .mmb[data-d="1"]');
+    if (b) b.click();
+  });
   const p0 = KIND.make.paint;
   KIND.make.paint = function (q) { p0.apply(this, arguments); if (pkGr() != null && /^frame2?$/.test(q.model)) pkFrame(); };
   KIND.make.pkf = 1;

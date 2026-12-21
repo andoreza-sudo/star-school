@@ -8,7 +8,7 @@
    The kid buttons of other screens are named here too (UI.KID): the lesson start and end cards, the end cards' three choices,
    Go Home?, the Game Room. A round or lesson file adopts kid buttons with UI.btn(label, {kid: 1}) or UI.kid(name) (14-ui.js).
    New words only with PREKH_W1 (03c-prekhw.js). */
-UI.KID += ',.hm-path,.hm-mi,.hm-tile,.hm-act,.hm-pod,.hm-plb,#plno,#gear,#snd,.node,.lsn,.wchip,.tobtn,.nv-eb,#gquit,#gresume,' +
+UI.KID += ',.hm-path,.hm-mi,.hm-tile,.hm-act,.hm-pod,.hm-plb,#plno,#gear,.node,.lsn,.wchip,.tobtn,.nv-eb,#gquit,#gresume,' +
   '#lslearn,#lsknow,#lsprac,#lsagain,#lsmap,#lsnb,.gh-card,.gh-why .btn,.bt-type,#btkeep,#btday,#btbdg,.bt-lv,#btend';
 UI.KIDN += ',.hm-pt,.hm-mt b,.hm-tl,.hm-podt b,.gh-name,.pc-t';
 const PKH = {
@@ -18,7 +18,7 @@ const PKH = {
     const paths = Object.keys(PATHS).map(k => PKH.tile('pk-' + k, 'game s-' + k, hmArt(k), placeName(k), ` data-p="${k}"`)).join('');
     const bt = BT.list().length ? PKH.tile('btcard', 's-bt', hmArt('bt'), 'Brain Teasers') : '';
     view(`<div class="top tbar hm-top">${UI.logo('hm-logo')}<div class="sp"></div>` +
-      `${UI.ibtn(S.sound ? 'sound-on' : 'sound-off', S.sound ? 'Sound is on' : 'Sound is off', { id: 'snd', size: 'sm', kid: 1 })}${PRF.homeBtn()}${NAV.gateHTML()}</div>
+      `${PRF.homeBtn()}${NAV.gateHTML()}</div>
   <div class="scroll hm pkh" id="hs">${hmSaveWarn()}${hmGift()}<div class="pkh-grid">
    <button class="pkh-pet hm-stage sc-${esc(S.wear.scene || 'meadow')}" id="pet" data-kid="My Pet">${hmScene(S.wear.scene)}` +
       `<span class="petbig ${petAura()}">${petHTML()}</span><span class="kn">My Pet</span></button>
@@ -28,7 +28,6 @@ const PKH = {
     $('#pet').onclick = () => { SFX.giggle(); care(); };
     $('#groom').onclick = () => { SFX.whoosh(); gameRoom(); };
     if ($('#btcard')) $('#btcard').onclick = () => { SFX.whoosh(); BT.hub(); };
-    $('#snd').onclick = () => { S.sound = !S.sound; S.music = S.sound; save(); home(); };
     if ($('#svw')) { $('#svwspk').onclick = e => say(SAVE_LINE, e.currentTarget); if (S.voice) setTimeout(() => { if ($('#svw')) say(SAVE_LINE); }, 600); }
     else if ($('#hmgift') && S.voice) setTimeout(() => { const g = $('#hmgift'); if (g) say(g.textContent.trim()); }, 700);
     else if (S.voice) setTimeout(() => { if ($('.pkh')) say(first ? `Hi ${S.name}! Pick a game!` : 'Pick a game!'); }, 400);

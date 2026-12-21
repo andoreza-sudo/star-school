@@ -13,7 +13,7 @@ const ls6mL = (id, t, g, o) => Object.assign(ls3(id, t, g, o), {b6m: 1});
 const ls6mQ = (D, st, ans, html, say, o) => lsDq(D, st, Object.assign({kind: 'num', ans, html, say, pad: 'neg', max: 3, vsay: ls6mSay}, o));
 // every question's label names its own numbers (the default label is the stop and the answer, so two questions with the same answer
 // would look the same to a resumed Show, which asks fresh items: fix179)
-const ls6mLab = D => { const q0 = D.q; D.q = (st, r) => { const q = q0(st, r); q.label = `${D.sk}${D.lv} ${st} ${q.say} #${ls6mHash(q.html)}`; return q; }; return D; };
+const ls6mLab = D => { const q0 = D.q; D.q = (st, r, x) => { const q = q0(st, r, x); q.label = `${D.sk}${D.lv} ${st} ${q.say} #${ls6mHash(q.html)}`; return q; }; return D; };
 const ls6mHash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return h.toString(36); };
 const ls6mSt = t => `<p class="story">${esc(t)}</p>`;
 const ls6mPk = (r, a) => a[Math.floor(r() * a.length)];
@@ -32,8 +32,8 @@ Show: two ratio questions to type, no help, inside a small job in the world (no 
 function ls6mRatio1(id, t, g, idea, home) {
   const D = ls6mL(id, t, g, {petSt: 1, bugs: ['addRat', 'ratSwap'], brief: LS6M_BRIEF_RT, idea, home, fb: '{k} groups make {a} red and {b} blue.', test: 2,
     slots: {remember: ['a', 'b'], explore: [], name: ['k', 'a', 'b'], together: [], check: ['ans'], show: []}});
-  D.q = (st, r) => {
-    const [na, nb, wa, wb] = ls6mPk(r, LS6M_RATIO);
+  D.q = (st, r, bead) => {
+    const [na, nb, wa, wb] = bead ? LS6M_RATIO[0] : ls6mPk(r, LS6M_RATIO);
     let a, b; do { a = lsRi(r, 2, 6); b = lsRi(r, 2, 7); } while (a == b || ls6mGcd(a, b) > 1);
     const k = lsRi(r, 3, 6), back = st == 2 && r() < .4;
     // the amount given is in one row; the other row is asked (back: the b row is given, the a row asked)
@@ -45,6 +45,7 @@ function ls6mRatio1(id, t, g, idea, home) {
     if (st == 1) return lsDq(D, 1, {kind: 'num', ans, sl: {}, bug, hint, html: ls6mSt(T) + `<div class="pkq">${ls6mRatio(a, b, k, na, nb, {hideB: 1})}</div>` + lsCap(ask) + lsEq(SLOT), say: `${T} ${ask}`});
     return lsDq(D, 2, {kind: 'num', ans, sl: {}, bug, hint, html: ls6mSt(T) + lsCap(ask) + lsEq(SLOT), say: `${T} ${ask}`});
   };
+  D.showQ = r => D.q(2, r, 1); // play-test 1: Show is the bead shop's order, as its line says (it was laps or pears)
   D.warm = ls3WarmFact(D, 2, 9);
   D.exp = () => ({q: lsDq(D, 0, {kind: 'make', model: 'rtab', m: {a: 2, b: 3, na: 'Red', nb: 'Blue', target: 9, ka: 6}, goal: 'moved', eq: 'value', ans: 9, raw: 1, sl: {}, demo: [4],
     html: ls6mSt('2 red beads for every 3 blue beads.') + lsCap('Add as many groups as you like.'), say: '2 red beads for every 3 blue beads. Add as many groups as you like.'}), nudge: 'Add a group, then check.',
@@ -98,7 +99,7 @@ function ls6mInt1(id, t, g, idea, home) {
     slots: {remember: ['a', 'b'], explore: [], name: ['x', 'n'], together: [], check: ['ans'], show: []}});
   const hint = {k: 'text', s: 'Negative numbers are left of zero. Further left is less.'};
   D.q = (st, r) => {
-    let n; do n = lsRi(r, -9, 9); while (!n || n % 5 == 0 || n > 0 && r() < .65);
+    let n; do n = lsRi(r, -9, 9); while (!n || n % 5 == 0 || n > 0 && (st == 0 || r() < .65)); // play-test 1: stage 0's line is "...sit below zero. Place it.
     if (st == 0) { const [, txt, sy] = ls6mPk(r, LS6M_INT);
       return lsDq(D, 0, {kind: 'make', model: 'iline', m: {min: -10, max: 10, target: n, s0: 0}, goal: 'value', eq: 'value', ans: n, sl: {}, bug: {negSide: [-n]}, hint, vsay: ls6mSay,
         ansSay: sy(n), html: ls6mSt(txt(n)) + lsEq(ls6mN(n)) + lsCap('Put the dot on the number.'), say: `${txt(n).replace(/−(\d)/, 'negative $1')} Put the dot on ${ls6mSay(n)}.`}); }
@@ -306,7 +307,8 @@ function ls6mAlg1(id, t, g, idea, home) {
   D.exp = () => ({q: lsDq(D, 0, {kind: 'make', model: 'eqbar', m: {g: 1, c: 8, tot: 20, target: 12, hi: 30}, goal: 'moved', eq: 'value', ans: 12, raw: 1, sl: {}, demo: [12],
     html: lsEq('x + 8 = 20') + lsCap('Set x to any number. Watch the bars.'), say: 'x plus 8 equals 20. Set x to any number, and watch the two bars.'}), nudge: 'Change x, then check.',
   react: v => { const x = Array.isArray(v) ? v[0] : +v; return {ctx: {x, sum: x + 8}, lines: [x + 8 == 20 ? `${x} and 8 make 20. The bars match.` : `${x} and 8 make ${x + 8}, not 20.`]}; }});
-  D.name = c => ({html: `<div class="pkq">${ls6mEqDraw({g: 1, c: 8, tot: 20}, c.x, true)}</div>` + lsEq('x + 8 = 20<br>x = 20 − 8 = 12'), sl: c});
+  // play-test 1: the bars of x = 12, the solution written under them (not the child's try, which did not fill 20)
+  D.name = c => ({html: `<div class="pkq">${ls6mEqDraw({g: 1, c: 8, tot: 20}, 12, true)}</div>` + lsEq('x + 8 = 20<br>x = 20 − 8 = 12'), sl: c});
   D.fix = {fn: k2FixAlg, nums: r => { const [, a, o, b] = pick(r); return [a, b, o == '+' ? 0 : 1]; },
     label: ([a, b, s]) => (s ? `alg1 x − ${a} = ${b}` : `alg1 x + ${a} = ${b}`), sl: () => ({}), code: {same: 'undo'}};
   D.mine = ls3Mine([8, 20, 0], [1, 2, 0], [40, 90, 1], [[1, 10], [1, 10], [1]], ['Number', 'Total', 'Plus or minus'], s => `x ${s[2] ? '−' : '+'} ${s[0]} = ${s[1]}`, s => s[2] || s[1] > s[0]);

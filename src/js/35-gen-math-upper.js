@@ -340,8 +340,10 @@ function dsFopMixed() {
     ans: `${W} ${n}/${d}`, hint: dsHint(steps), label: `fop1 ${w1} ${a}/${d} ${op} ${w2} ${b}/${d}`};
 }
 
+// R6-B6 (round-5 bug 11): mixed numbers only once the Mixed Numbers stop (frac 8) is open (a 5th grader got them, also in Mixed Practice, before)
 function dsFop1() {
-  return rnd() < .67 ? dsFopSimple() : dsFopMixed();
+  const i = typeof S == 'object' && S && S.maps ? NODES.math.findIndex(n => n.sk == 'frac' && n.lv == 8) : -1;
+  return rnd() < .67 || i >= 0 && !unlocked('math', i) ? dsFopSimple() : dsFopMixed();
 }
 
 /* ---- fop 2: whole number times a fraction, with a picture of repeated addition ---- */
@@ -1762,6 +1764,7 @@ function skyInt1() {
     if (a >= 0 && rnd() < .8) [a, b] = [b, a]; // the line kind's target
     const m = rnd();
     if (m < .5) { // compare
+      if ((a < b) != (rnd() < .5)) [a, b] = [b, a]; // GIVE-09: < and > half each
       return {kind: 'choice', cls: 'syms', ans: a < b ? '<' : '>', choices: FC_SYM.map(c => ({...c})),
         html: `<div class="sub">Which is true?</div><div class="eq">${skyN(a)} ${SLOT} ${skyN(b)}</div>${skyLineO({marks: [a, b]})}`,
         say: `Is ${skySay(a)} less than, equal to, or greater than ${skySay(b)}?`,
