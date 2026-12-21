@@ -393,7 +393,7 @@ function swApply() {
      Arrays, Easy Times Facts (5 × 0, 7 × 1) and spelling words before opening anything. A child with nothing opened gets the first
      math stop only (the map's own stop, mixGroups' last line).
    - A review item of a stop the child never opened (Mixed Practice served such stops before this fix, and a miss there made one)
-     is dropped (revJunk), so Daily Review never asks it and Home stops counting it. R5-C1 (R7-B fix 1: now every subject, revMine): only Spanish and Discover items: every
+     is dropped (revJunk), so Daily Review never asks it and Home stops counting it. R5-C1 (R7-B fix 1: and math or reading of a land ahead, revMine): only Spanish and Discover items: every
      math and reading item is a miss of the child's own in a round they played (a first Mixed Practice's start stops, a test-out, a
      skipped world's round), and so is a Spanish or Discover miss in a skipped world (its test-out). Before, a new child's misses
      were dropped once Find my level moved the start world, and "1 to review" opened a Mixed Practice instead (2nd grade).
@@ -408,24 +408,23 @@ const mixAt=(p,n)=>{const w=PATHS[p].worlds;return PATHS[p].byLevel||w[n.wi].g>=
 // R4-B: a stop the child has opened (see the head; R5-C1: in a skipped world, only one played SPC.OWN first tries or its lesson tried)
 // (mixOpen is in 55-missions.js since R6-B6: Home's Mixed Practice line names what it gives, MIS.mixL)
 // R5-C1: a review item of this stop is the child's own: opened, or in a skipped world (a passed test-out's misses), or (math, reading)
-// a stop the map has open (a new child's misses at the map's own stop, an older first Mixed Practice's start stops). R7-B fix 1 (owner
-// decision 2026-12-21, round-6 fix 1): not a locked stop (was any math or reading stop: a failed test-out's misses of locked stops
-// filled Mixed Practice, Daily Review and the review slots)
-const revMine=(p,n,i)=>mixOpen(p,n)||worldSkipped(p,n.wi)||MIX_CORE.includes(p)&&unlocked(p,i);
+// a stop open on the map or in a world the child has reached (R5-C1: an old save's misses in its own land stay). R7-B fix 1 (owner
+// decision 2026-12-21, round-6 fix 1): not a stop of a land ahead (a failed test-out's, in an old save: it filled Mixed Practice,
+// Daily Review and the review slots); a new failed test-out leaves none (toUndo)
+const revMine=(p,n,i)=>mixOpen(p,n)||worldSkipped(p,n.wi)||MIX_CORE.includes(p)&&(unlocked(p,i)||n.wi<=curWorld(p));
 // an item the child's own (and, b, in the band); an item of no stop at all, a demo skill, is kept as before
 const revOwn=(it,b)=>{let f=0;for(const p in NODES)for(const[i,n]of NODES[p].entries())if(n.sk==it.sk&&n.lv==it.lv){if((!b||mixAt(p,n))&&revMine(p,n,i))return 1;f=1}return!f};
 const revAt=it=>revOwn(it,1);
-// R7-B fix 1: an item of a locked math or reading stop only (a failed test-out's, in an old save): dueItems (59-review.js) leaves it
-// out, so Home's count, the review slots, Daily Review and the Game Room's facts never ask it (revJunk drops it)
+// R7-B fix 1: an item of a math or reading stop of a land ahead only (a failed test-out's, in an old save): dueItems (59-review.js)
+// leaves it out, so Home's count, the review slots, Daily Review and the Game Room's facts never ask it (revJunk drops it)
 const revLk=it=>{let f=0;for(const p of MIX_CORE)for(const[i,n]of NODES[p].entries())if(n.sk==it.sk&&n.lv==it.lv){if(revMine(p,n,i))return 0;f=1}return f};
 // Spanish or Discover (the subjects Mixed Practice gives at most MIX_SIDE of)
 const mixSide=x=>{const s=mastStop(x.sk,x.lv);return!!s&&!MIX_CORE.includes(s.p)};
-// R4-B: drops the review items of stops the child never opened (revMine); returns how many. R7-B fix 1: also when this part loads
-// (an old save's failed test-out items), and dueItems (59-review.js) asks revLk
+// R4-B: drops the review items of stops the child never opened (revMine) as a review starts; returns how many. R7-B fix 1: dueItems
+// (59-review.js) asks revLk before that
 function revJunk(){const a=REV.get(),n0=a.length;
   for(let i=a.length-1;i>=0;i--)if(!revOwn(a[i]))a.splice(i,1);
   if(a.length<n0)save();return n0-a.length}
-try{if(typeof S!='undefined'&&S&&S.rev)revJunk()}catch(e){}
 // R7-B fix 1: a failed test-out leaves no review item behind: the items as they were before it (toAsk keeps them: g.rv0); a passed one
 // keeps its misses (R5-C1)
 function toUndo(g){if(!g.rv0)return;const o=new Map(g.rv0.map(x=>[revKey(x),x])),a=REV.get();

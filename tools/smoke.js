@@ -4484,7 +4484,8 @@ async function main() {
         await pg.waitForSelector('#chest', { timeout: 10000 });
         const fin = await pg.evaluate(() => ({ score: G.score, n: G.n, stars: S.maps.math.trace1 || 0, misses: window.__trm, wide: Math.max(...window.__pw) }));
         // R-01b: glyph 2 was traced with Help showing (demo, then lead dots), which counts half: 4.5 of 5 is 2 stars (it was 3)
-        if (fin.score !== 5 || fin.n !== 5 || fin.stars !== 2 || fin.misses.join() !== '1,0,0,0,0') bad.push('round end: ' + JSON.stringify(fin));
+        // owner decision 2026-12-21 (round-6 D2): in Pre-K and K (both runs here) an answer with the hint showing counts in full: 5 of 5 is 3 stars (was 2)
+        if (fin.score !== 5 || fin.n !== 5 || fin.stars !== 3 || fin.misses.join() !== '1,0,0,0,0') bad.push('round end: ' + JSON.stringify(fin));
         if (touch && !(fin.wide > 60)) bad.push('no palm touch went down (widest ' + fin.wide + ' px)');
         await pg.click('#chest');
         await pg.waitForSelector('#btns', { state: 'visible', timeout: 10000 });
@@ -19794,11 +19795,13 @@ async function main() {
           notes.push(fr.id + ': grey check "' + s0.join(' ') + '", no nudge on 1 of ' + fr.n + ', one on ' + fr.n);
         }
         // fix 8: Living Things' Your turn names only the 3 pictures shown; decision A: each item missed is asked again
+        // owner decision 2026-12-21 (round-6 fix 11): Pre-K's Your turn is now the picture question of three (no 4-picture list to cut
+        // down), so any Your turn of 3 or more pictures is taken; the 3 shown must still be the 3 named (was choices.length < 4)
         const L = await pg.evaluate(async () => { for (let sd = 1; sd < 40; sd++) { G = null; S.grade = -1; S.know = {}; delete S.les; LS.start('sci_life1', { learn: 1 }); const st = LS.st; st.caught = true;
-          LS.beat(st, LSB.indexOf('show')); const q = LS.cur(st).q; if (q.kind != 'choice' || q.choices.length < 4 || !lsSaysAll(q)) continue;
+          LS.beat(st, LSB.indexOf('show')); const q = LS.cur(st).q; if (q.kind != 'choice' || q.choices.length < 3 || !lsSaysAll(q)) continue;
           const all = q.choices.map(c => lsNames(c)[0]); LS.show(); await new Promise(r => setTimeout(r, 300)); const q2 = LS.cur(st).q;
           return { all, shown: [...document.querySelectorAll('#lsinp .ch')].map(b => lsNames(q2.choices[b.dataset.i])[0]), say: q2.say, ans: String(q2.ans) }; } return null; });
-        if (!L) bad.push(at + 'no Living Things Your turn with 4 pictures named');
+        if (!L) bad.push(at + 'no Living Things Your turn with its pictures named');
         else {
           const gone = L.all.filter(x => !L.shown.includes(x));
           if (L.shown.length != 3 || gone.some(x => new RegExp('\\b' + x + '\\b', 'i').test(L.say)) || L.shown.some(x => !new RegExp('\\b' + x + '\\b', 'i').test(L.say)))

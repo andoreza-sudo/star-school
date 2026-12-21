@@ -32124,6 +32124,22 @@ run('R7-B-1: a failed test-out leaves no review items behind (a passed one keeps
   if(!/&&!\(typeof revLk<'u'&&revLk\(it\)\)\)/.test(rv))p.push('dueItems does not ask revLk');
   return{problems:p,note:'failed test-out: '+o.fail.left+' items left, Mixed Practice '+o.mix+' of 200 from its land; old save: '+o.old.junk+' locked items dropped'};
 });
+run('R7-B-1b: an old save keeps its misses at the locked stops of the land the child is in (R5-C1, owner decision 2026-12-18) and drops those of a land ahead (round-6 fix 1)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`(()=>{const o={};
+    // a 1st grader at the map's own stop; an old save (v233) with a miss at a locked stop of this land, and one at a stop three lands up
+    __fresh(1);const ci=curNode('math'),cw=curWorld('math');
+    const here=NODES.math.findIndex((n,i)=>i>ci&&n.wi==cw&&n.sk!='boss'&&!unlocked('math',i)),ahead=NODES.math.find(n=>n.wi==cw+3&&n.sk!='boss');
+    o.here=here>=0;if(here<0)return JSON.stringify(o);const nh=NODES.math[here];
+    REV.get().push({sk:nh.sk,lv:nh.lv,label:'here',box:0,due:0,n:1},{sk:ahead.sk,lv:ahead.lv,label:'ahead',box:0,due:0,n:1});
+    o.due=dueItems().map(x=>x.label);o.junk=revJunk();o.after=REV.get().map(x=>x.label);o.daily=reviewQs().length;
+    return JSON.stringify(o)})()`));
+  if(!o.here)return{problems:['no locked stop after the map\'s own stop in its land'],note:''};
+  if(o.due.join()!=='here')p.push('due: '+JSON.stringify(o.due)+' (want the miss of this land only)');
+  if(o.junk!==1||o.after.join()!=='here')p.push('revJunk dropped '+o.junk+', left '+JSON.stringify(o.after)+' (want the land ahead\'s miss dropped)');
+  if(o.daily!==1)p.push('Daily Review asked '+o.daily+' (want 1)');
+  return{problems:p,note:'an old save: the locked stop of its own land kept, the land ahead dropped'};
+});
 run('R7-B-2: a lost test-out asks no miss again at the end; a passing one still does (round-6 fix 2, C2)',()=>{
   const p=[];const {R}=r6bApp();
   const o=JSON.parse(R(`(()=>{const o={};
