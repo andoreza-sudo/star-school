@@ -1,5 +1,5 @@
-/* Whistlestop gen v233. BUILT by tools/build.py from 23-viz.js, 30-gen-math.js, 30p-pers.js, 31-gen-math-early.js, 32-gen-read.js, 33-gen-math-mid.js, 34-gen-es.js, 45a-place.js, 48-shop.js, 49c-tap10.js, 50-say-cmp.js, 50-say-corner.js, 50-say.js, 54-race.js, 56-petcare.js, 57a-flu.js, 80-grown.js, 81-backup.js, 82-report.js, 88-online.js, 89-play.js: never edit by hand.
-   index.html v233 loads this file with <script src="gen.v233.js"> after its own code, before data.v233.js. */
+/* Whistlestop gen v234. BUILT by tools/build.py from 23-viz.js, 30-gen-math.js, 30p-pers.js, 31-gen-math-early.js, 32-gen-read.js, 33-gen-math-mid.js, 34-gen-es.js, 45a-place.js, 48-shop.js, 49c-tap10.js, 50-say-cmp.js, 50-say-corner.js, 50-say.js, 54-race.js, 56-petcare.js, 57a-flu.js, 80-grown.js, 81-backup.js, 82-report.js, 88-online.js, 89-play.js: never edit by hand.
+   index.html v234 loads this file with <script src="gen.v234.js"> after its own code, before data.v234.js. */
 /* ---------- math visuals (P1-10; P1-11 adds part 2 in this same file) ----------
    Every VIZ.* function returns one inline <svg> string for a question's html (or a hint). No ids, no defs, no filters,
    no Math.random: the same arguments always give the same markup, so a question rebuilt from its seed looks the same.
@@ -1975,7 +1975,8 @@ function genBayCoins4() {
 }
 
 // R7-B W4: a money answer said
-const mnySay = v => { const c = Math.round(+v * 100), d = Math.floor(c / 100), e = c % 100; return `${qN(d, 'dollar')} and ${qN(e, 'cent')}`; };
+// owner 2026-12-21: under a dollar is said in cents only, whole dollars in dollars only
+const mnySay = v => { const c = Math.round(+v * 100), d = Math.floor(c / 100), e = c % 100; return !d ? qN(e, 'cent') : !e ? qN(d, 'dollar') : `${qN(d, 'dollar')} and ${qN(e, 'cent')}`; };
 // coins 5: making change. Pay $1.00 for a price of 5 to 95 cents, or pay $5 for whole dollars and 50 cents. Change in cents.
 const BAY_ITEMS = [['apple', '🍎'], ['cookie', '🍪'], ['ball', '⚽'], ['toy car', '🚗'], ['crayon', '🖍️'], ['pencil', '✏️'], ['fish', '🐟']];
 function genBayCoins5() {
@@ -5185,4 +5186,4 @@ Object.assign(PLAY, {
 // acknowledgement not confirmed yet)
 if (PLAY.on) setTimeout(() => { PLAY.verify().catch(() => {}); }, 2000);
 
-var GEN_VER='v233'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var GEN_VER='v234'; // last line: the whole file ran (checked by dataReady() before the app starts)

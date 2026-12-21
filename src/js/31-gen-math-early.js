@@ -850,7 +850,8 @@ function genBayCoins4() {
 }
 
 // R7-B W4: a money answer said
-const mnySay = v => { const c = Math.round(+v * 100), d = Math.floor(c / 100), e = c % 100; return `${qN(d, 'dollar')} and ${qN(e, 'cent')}`; };
+// owner 2026-12-21: under a dollar is said in cents only, whole dollars in dollars only
+const mnySay = v => { const c = Math.round(+v * 100), d = Math.floor(c / 100), e = c % 100; return !d ? qN(e, 'cent') : !e ? qN(d, 'dollar') : `${qN(d, 'dollar')} and ${qN(e, 'cent')}`; };
 // coins 5: making change. Pay $1.00 for a price of 5 to 95 cents, or pay $5 for whole dollars and 50 cents. Change in cents.
 const BAY_ITEMS = [['apple', '🍎'], ['cookie', '🍪'], ['ball', '⚽'], ['toy car', '🚗'], ['crayon', '🖍️'], ['pencil', '✏️'], ['fish', '🐟']];
 function genBayCoins5() {

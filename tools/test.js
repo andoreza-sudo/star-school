@@ -32205,12 +32205,13 @@ run('R7-B-W4: a money answer is said as "{d} dollars and {c} cents" (change ques
   const r=giveRun(function(){const o={n:0,bad:[],ex:{}};
     for(const id in SK)for(let lv=1;lv<=(SK[id].max||1);lv++){if(skArea(id,lv)!='math'||skLvEmpty(id,lv))continue;
       for(let s=1;s<=150;s++){let q;try{q=genQ(id,lv,s)}catch(e){continue}if(!q||q.kind!='num'||!/\$ ?<span class="slot"/.test(q.html))continue;o.n++;
-        const t=KIND.num.spoken(q),m=/^The answer is (\d+) dollars? and (\d+) cents?$/.exec(t);o.ex[id+lv]=t;
-        if(!m||Math.abs(+m[1]+m[2]/100-(+q.ans))>1e-9||/point/.test(spkN(t)))o.bad.push(id+lv+' '+q.ans+': '+t)}}
+        // owner decision 2026-12-21 (round-6 W4): under a dollar is said in cents only, whole dollars in dollars only
+        const t=KIND.num.spoken(q),m=/^The answer is (?:(\d+) dollars?)?(?: and )?(?:(\d+) cents?)?$/.exec(t);o.ex[id+lv]=t;
+        if(!m||(!m[1]&&!m[2])||Math.abs((+m[1]||0)+(+m[2]||0)/100-(+q.ans))>1e-9||/point/.test(spkN(t)))o.bad.push(id+lv+' '+q.ans+': '+t)}}
     o.k=[mnySay('2.5'),mnySay('1.01'),mnySay('0.5'),mnySay('12')];o.plain=KIND.num.spoken({kind:'num',ans:'7',html:'<div class="eq">3 + 4 = <span class="slot" id="slot"></span></div>'});return o});
   const p=r.bad.slice(0,8);
   if(r.n<20)p.push('only '+r.n+' money answers found');
-  if(r.k.join('|')!=='2 dollars and 50 cents|1 dollar and 1 cent|0 dollars and 50 cents|12 dollars and 0 cents')p.push('mnySay: '+r.k.join('|'));
+  if(r.k.join('|')!=='2 dollars and 50 cents|1 dollar and 1 cent|50 cents|12 dollars')p.push('mnySay: '+r.k.join('|'));
   if(r.plain!=='The answer is 7')p.push('a number answer: '+r.plain);
   return{problems:p,note:r.n+' money answers in '+Object.keys(r.ex).length+' stops, e.g. "'+Object.values(r.ex)[0]+'"'};
 });

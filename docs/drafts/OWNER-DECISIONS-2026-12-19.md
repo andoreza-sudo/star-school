@@ -42,3 +42,8 @@ Wording approved:
 Decisions:
 - D1 no game-time replay cut on a stop not passed yet; "Try a different stop to earn more!" only when the next stop is open.
 - D2 Pre-K and K: answers after a hint count in full toward passing.
+
+## Round-7 release, approved 2026-12-21 ("Release v234")
+- Fix 1 as changed: a failed test-out removes the review items it made; math and reading review items stay for stops opened or in a world the child has reached; items from lands ahead are dropped.
+- Money answers: under a dollar said in cents only ("The answer is 50 cents"), whole dollars in dollars only ("The answer is 4 dollars").
+- Fix 6 (Unlike Denominators find-the-mistake spread) not done: a wrong first step always makes step 2 wrong too; open for the owner.
