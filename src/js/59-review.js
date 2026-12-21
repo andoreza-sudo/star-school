@@ -67,7 +67,7 @@ const revOnPath=(it,p)=>!!NODES[p]&&NODES[p].some(n=>n.sk==it.sk&&n.lv==it.lv);
 
 function dueItems(n,path,d){
   if(d==null)d=REV.day();
-  const out=REV.get().filter(it=>revOk(it)&&revDue(it,d)&&(!path||revOnPath(it,path)));
+  const out=REV.get().filter(it=>revOk(it)&&revDue(it,d)&&(!path||revOnPath(it,path))&&!(typeof revLk<'u'&&revLk(it))); // R7-B fix 1 (50c-mixto.js)
   out.sort((a,b)=>a.due-b.due||a.box-b.box||b.n-a.n);
   return out.slice(0,n==null?REV.CAP:n);
 }

@@ -30,7 +30,7 @@ function ls3bSt5(id, t, g, idea, home) {
       name: 'slots {a}: the boxes, {b}: how many in each, {sum}: how many in all', idea: 'equal boxes make a times story; sharing a whole into equal boxes is a dividing story'}),
     slots: {remember: ['a', 'b'], explore: [], name: ['a', 'b', 'sum'], together: [], check: ['ans'], show: []}});
   D.q = (st, r) => {
-    const who = lsPk(r, LS3B_WHO), [th] = lsPk(r, LS3B_THING), [box, boxes] = lsPk(r, LS3B_BOX), a = lsRi(r, 2, 9), b = lsRi(r, 2, 9), f = lsRi(r, 0, 2);
+    const who = notMe(lsPk(r, LS3B_WHO), LS3B_WHO), [th] = lsPk(r, LS3B_THING), [box, boxes] = lsPk(r, LS3B_BOX), a = lsRi(r, 2, 9), b = lsRi(r, 2, 9), f = lsRi(r, 0, 2);
     const T = [`${who} has ${a} ${boxes} of ${b} ${th}. How many ${th} in all?`, `${who} puts ${a * b} ${th} in ${boxes} of ${b}. How many ${boxes}?`,
       `${who} shares ${a * b} ${th} into ${a} ${boxes}. How many in each ${box}?`][f];
     const ans = [a * b, a, b][f], bug = f == 0 ? {wrongOp: [a + b], skip: [a * b - b, a * b + b]} : {wrongOp: [a * b - (f == 1 ? b : a), a * b + (f == 1 ? b : a)], skip: [ans - 1, ans + 1].filter(x => x > 0)};
@@ -53,7 +53,7 @@ function ls3bSt6(id, t, g, idea, home) {
       name: 'slots {a}: the boxes, {b}: how many in each, {k}: the extra box, {sum}: how many in all', idea: 'a two-step story: first the equal boxes, then add or take away'}),
     slots: {remember: ['a', 'b'], explore: ['k'], name: ['a', 'b', 'k', 'sum'], together: [], check: ['ans'], show: []}});
   D.q = (st, r) => {
-    const who = lsPk(r, LS3B_WHO), [th] = lsPk(r, LS3B_THING), [box, boxes] = lsPk(r, LS3B_BOX), a = lsRi(r, 2, 9), b = lsRi(r, 2, 9), add = r() < .5, c = lsRi(r, 2, Math.min(19, a * b - 1));
+    const who = notMe(lsPk(r, LS3B_WHO), LS3B_WHO), [th] = lsPk(r, LS3B_THING), [box, boxes] = lsPk(r, LS3B_BOX), a = lsRi(r, 2, 9), b = lsRi(r, 2, 9), add = r() < .5, c = lsRi(r, 2, Math.min(19, a * b - 1));
     const T = add ? `${who} has ${a} ${boxes} of ${b} ${th}, then finds ${c} more. How many now?`
       : `A shop has ${a} ${boxes} of ${b} ${th}. It sells ${c}. How many are left?`;
     const ans = add ? a * b + c : a * b - c, bug = {oneStep: [a * b], wrongOp: [add ? a * b - c : a * b + c, a + b + c]};
@@ -75,7 +75,7 @@ function ls3bSt7(id, t, g, idea, home) {
       name: 'slots {n}: the number, {b}: the group size, {a}: the full groups, {k}: left over', idea: 'divide, then ask what the leftovers mean: one more group, drop them, or the answer itself'}),
     slots: {remember: ['a', 'b'], explore: [], name: ['n', 'b', 'a', 'k'], together: [], check: ['ans'], show: []}});
   D.q = (st, r) => {
-    const who = lsPk(r, LS3B_WHO), [th] = lsPk(r, LS3B_THING), [box, boxes] = lsPk(r, LS3B_BOX), s = lsRi(r, 3, 9), q = lsRi(r, 2, 9), m = lsRi(r, 1, s - 1), T = s * q + m, f = lsRi(r, 0, 2);
+    const who = notMe(lsPk(r, LS3B_WHO), LS3B_WHO), [th] = lsPk(r, LS3B_THING), [box, boxes] = lsPk(r, LS3B_BOX), s = lsRi(r, 3, 9), q = lsRi(r, 2, 9), m = lsRi(r, 1, s - 1), T = s * q + m, f = lsRi(r, 0, 2);
     const S = [`${T} kids, ${s} in each car. How many cars do they need?`, `${who} has ${T} ${th}. A full ${box} holds ${s}. How many full ${boxes}?`,
       `${who} puts ${T} ${th} in ${boxes} of ${s}. How many are left over?`][f];
     const ans = [q + 1, q, m][f], tgt = f == 0 ? q + 1 : q, bug = f == 1 ? {remUp: [q + 1]} : {remDrop: [q]};
@@ -97,7 +97,7 @@ function ls3bSt8(id, t, g, idea, home) {
       idea: 'a fraction of an amount: divide by the bottom number to find one part, then take as many parts as the top number', warm: 'name a shaded fraction (no slots)'}),
     slots: {remember: [], explore: ['n'], name: ['n', 'a', 'sum'], together: [], check: ['ans'], show: []}});
   D.q = (st, r) => {
-    const who = lsPk(r, LS3B_WHO), d = lsRi(r, 3, 6), n = lsRi(r, 2, d - 1), u = lsRi(r, 2, 9), T = d * u, f = lsRi(r, 0, 2), F = `${n}/${d}`, Fs = ls3Frs(n, d);
+    const who = notMe(lsPk(r, LS3B_WHO), LS3B_WHO), d = lsRi(r, 3, 6), n = lsRi(r, 2, d - 1), u = lsRi(r, 2, 9), T = d * u, f = lsRi(r, 0, 2), F = `${n}/${d}`, Fs = ls3Frs(n, d);
     const S = [`A class has ${T} kids. ${F} of them walk to school. How many walk?`, `A book has ${T} pages. ${who} reads ${F} of it. How many pages?`,
       `A rope is ${T} meters long. ${who} uses ${F} of it. How many meters?`][f];
     const ans = n * u, bug = {unitOnly: [u], fracTop: [T * n]}, hint = {k: 'text', s: `One ${FC_NAMES[d]} of ${T} is ${T} ÷ ${d} = ${u}. Then ${n} of them.`};

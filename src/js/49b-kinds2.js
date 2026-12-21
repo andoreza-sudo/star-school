@@ -1466,7 +1466,7 @@ function k2FixQ(q0, f) {
     return b.every((t, j) => j == i || j == last || k2FixFace(t) !== false);
   });
   if (!cands.length) return null;
-  const [i, k] = k2Slot(cands), lines = f.build({i, k}), who = pick(K2WHO);
+  const [i, k] = k2Slot(cands), lines = f.build({i, k}), who = notMe(pick(K2WHO), K2WHO);
   return k2New(q0, {q: {kind: 'tap', ans: String(i)}, label: `fix: ${f.lab} ${k} ${i + 1}`,
     html: k2Sub(`${who} worked it out. One step has a mistake. Tap it.`) + `<div class="eq">${esc(f.prob)}</div><div class="fxs">`
       + lines.map((t, j) => (so && j == last ? '<div class="fxl fxso"><i class="fxn fxn0" aria-hidden="true"></i>' : `<div class="tp fxl" data-v="${j}"><b class="fxn" aria-hidden="true">${j + 1}</b>`)

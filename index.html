@@ -9316,7 +9316,7 @@ const KIND={
         s.className='slot rev';
       });
     },
-    spoken:q=>`The answer is ${q.ans}`,
+    spoken:q=>`The answer is ${/\$ ?<span class="slot"/.test(q.html)?mnySay(q.ans):q.ans}`, // R7-B W4
     validate(q){
       const p=[],pad=q.pad||'int',seps=numSeps(q),a=q.ans;
       if(!['int','dec','neg','frac'].includes(pad))p.push('num: bad pad '+pad);
@@ -9875,18 +9875,13 @@ function backQ(g){if(MIX8.off||g.test||g.retry||g.hold||!g.missed.length)return 
   const one=typeof KMONO!='undefined'&&KMONO[g.sk+g.lv]; // a stop of one kind: the run cap cannot hold there, so it does not wait
   const i=g.missed.findIndex(q=>q.back<=g.done&&(one||!runKind(g,q.kind)));if(i<0)return null;
   const q=g.missed.splice(i,1)[0];(g.kh||(g.kh=[])).push(q.kind);return q}
-/* MIX-8 (d) a hard start: in a stop's own round of 8 or more questions (no pool, boss, test out, check-in or mix), within its first
-   half, the first tries so far leave 1 star out of reach even if every question left is right on the first try with no hint (the
-   score as finish() rates it: right first tries, less half of those with the hint showing, plus wrong Challenge answers, P1-08).
-   Grade 1 and up (10 questions): 4 misses in the first 4 or 5. Kindergarten (8): 3 misses in the first 3 or 4. Pre-K (6) never.
-   The round is then cut to ceil(60%) of its questions (6 of 10, 5 of 8), and never ends before the next question. It changes no
-   pass and no stars: the round could not reach 1 star any more, and starNeed on the shorter round cannot be reached either
-   (starNeed grows by at most 1 per question). Stars, coins and game time use the same formulas on the shorter round (sc of n).
-   G.n0 keeps the length it had: the end card's "Get N right" names what the next full round needs. Once per round. */
+/* MIX-8 (d) a hard start (full rules: docs/drafts/MIX8.md): a stop's own round of 8+ questions (no pool, boss, test, check-in, mix)
+   whose first tries, within its first half, leave 1 star out of reach (finish()'s score) is cut to ceil(60%) of its questions, never
+   before the next one. No pass or stars change. G.n0 keeps the length it had (the end card's "Get N right"). Once per round. */
 const SHORT={MIN:8,F:.6};
 function hardStart(g){
   if(!g||MIX8.off||g.n0||!g.path||!(g.node>=0)||g.pool||g.boss||g.test||g.mix||g.chk||g.n<SHORT.MIN||g.done*2>g.n)return false;
-  if(g.score-(g.helped||0)/2+(g.forgive||0)+(g.n-g.done)>=starNeed(g.n,.7))return false;
+  if(g.score-hlp(g)+(g.forgive||0)+(g.n-g.done)>=starNeed(g.n,.7))return false;
   g.n0=g.n;g.n=Math.max(g.done+1,Math.ceil(g.n*SHORT.F-1e-9));return true}
 const ilvOn=g=>gradeOf()>=2&&!g.nos&&!!g.path&&g.node>=0&&!g.pool&&!g.boss&&!g.test&&!g.mix&&!g.chk&&g.n>=8; // LEARN-FIX-1: a normal stop round
 function makeQ1(){if(G.pool)return G.pool.shift();
@@ -9906,7 +9901,7 @@ function makeQ1(){if(G.pool)return G.pool.shift();
 function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01: Go Home? is open: go on when Keep playing closes it
   if(spkHook())return; // S-SPK: a "Say it!" step between two questions (50-say.js); not a question, never scored
   if(G.done<G.n){const b=backQ(G);if(b){G.q=b;G.retry=true}else{G.q=makeQ();G.retry=false}} // MIX-8 (c)
-  else if(G.missed.length){G.q=G.missed.shift();G.retry=true}
+  else if(G.missed.length&&!(G.test&&toLost(G))){G.q=G.missed.shift();G.retry=true} // R7-B fix 2: not in a lost test-out
   else return finish();
   if(typeof qSeen<'u')qSeen(G);renderQ()} // R6-B3 (50c-mixto.js)
 // CH-FIT: a long word that does not fit its button shrinks its row's font (60% at least); the buttons keep their size.
@@ -10054,15 +10049,16 @@ function stkSwap(t){if(!STK.includes(t)||stkN(t)||stkDoubles()<SWAP_COST)return 
   let k=SWAP_COST;for(const s of STK){while(k&&stkDup(s)){S.stickers[s]--;k--}}
   S.stickers[t]=1;S.stkDry=0;save();return{s:t,isNew:true}}
 // P2 (owner 2026-11-24): right answers for share f of n, rounded up (5/6, 6/8, 4/5; 10 as before); one miss always passes
+const hlp=g=>S.grade===0||S.grade<0?0:(g.helped||0)/2; // R7-B D2: in full in Pre-K and K
 const starNeed=(n,f)=>Math.min(Math.max(1,n-1),Math.ceil(n*f-1e-9));
 function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // CHECK-IN: its own end card (51b-checkin.js)
   const g=G,sc=g.score,n=g.n,best=g.best,before=S.stars,d=day(),p=g.path,ni=g.node,nd=p?NODES[p][ni]:null;
   let stars=0,newPass=false,wDone=false;
   let testOk=false,prize=null;const tk=g.test?(g.test.k||10)-1:9; // R4-B: a test-out asks k questions (toAsk, 50c-mixto.js) and passes at k - 1 right
   const n1=!!p&&ni>=0&&ni+1<NODES[p].length,was1=n1&&unlocked(p,ni+1); // sample fix: was the next stop open before this round?
-  const hp=(g.helped||0)/2; // R-01b: a right first try after Help counts half for the pass and stars
+  const hp=hlp(g); // R-01b: a right first try after Help counts half for the pass and stars
   if(g.test){testOk=sc-hp>=tk;if(testOk){NODES[p].forEach((n,i)=>{if(n.wi==g.test.wi&&getSt(p,i)<2)setSt(p,i,2)});newPass=true;
-    (S.skip=S.skip||{})[worldId(p,g.test.wi)]=1}} // a tested-out world stays finished even if stops are added to it later
+    (S.skip=S.skip||{})[worldId(p,g.test.wi)]=1}else toUndo(g)} // a tested-out world stays finished even if stops are added to it later
   else if(!g.mix){if(g.boss)stars=g.won?(g.asked<=7?3:g.asked<=8?2:1):0;else{P(g.sk).r++;const ss=Math.min(n,sc-hp+(g.forgive||0));stars=ss>=n?3:ss>=starNeed(n,.8)?2:ss>=starNeed(n,.7)?1:0} // P1-08: wrong challenge answers do not cost stars
     const prev=getSt(p,ni);g.prevSt=prev;setSt(p,ni,Math.max(prev,stars));newPass=!prev&&stars>0;
     if(g.boss&&g.won&&!S.owned[nd.prize]){prize=nd.prize;S.owned[prize]=1;S.wear.hat=prize}}
@@ -10115,7 +10111,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     t+=300;
     // what the child earned (game time with its reasons, coins), then one card per message: [where, html, sound, burst]
     const why=`<ul class="rw-pl">${PT.lines.map(([v,l])=>`<li${v<0?' class="neg"':''}>${ico(v<0?'replay':RW.ptIcon(l),18)}<span>${v<0?'−':'+'}${fmtM(Math.abs(v))} ${esc(l)}</span></li>`).join('')}</ul>`+
-      (PT.mast&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>New stops earn way more game time!</span></div>`:PT.rep>=1?`<div class="rw-ph">${ico('hint',20)}<span>Try a different stop to earn more!</span></div>`:'');
+      (PT.mast&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>New stops earn way more game time!</span></div>`:PT.rep>=1&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>Try a different stop to earn more!</span></div>`:'');
     const msgs=[['earn',RW.row('ticket','ticket',`+${fmtM(ptSec)} of game time!${ptSec<PT.sec?'':why}`),'coin'],['earn',RW.row('coin','coin',(np?OLD14.F(OLDW.coins,{n:coins}):`+${coins} coins for the pet shop!`).replace(/^\+1 coins/,'+1 coin'))/* owner decision 2026-12-10: "+1 coin" for one coin */,null]];
     if(PT.sec&&!ptSec||gf)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: the line in place of a "+N min" the child cannot play today
     if(best>=3&&!fl)M('flame',`Best streak: ${best} in a row!`,null);
@@ -10942,7 +10938,7 @@ function ptCalc(g,sc,n,stars,prev,newPass,testOk,nd,x){const mis=!!(x&&x.mission
       if(newPass)add(60,'New stop unlocked');else if(stars>prev&&prev>0)add(30,'Beat your old score');
       const hw=nd?worldStep(nd.p,nd.wi):0;if(hw>0)add(Math.min(90,30*hw),'Harder world')} // P1-05: by grade, not raw index
     if(sc==n)add(60,'Perfect score');if(g.boss&&g.won)add(120,'Beat the boss');add((g.fixed||0)*20,`Fixed ${g.fixed} old mistake${g.fixed>1?'s':''}`)}
-  const rp=S.ptRep&&S.ptRep.day==today()?S.ptRep:(S.ptRep={day:today(),n:{}}),key=g.test?'t_'+worldId(g.path,g.test.wi):g.mix?(g.daily?'rev':'mix'):nd?nid(nd):'x',r=g.mix?0:rp.n[key]||0;rp.n[key]=r+1; // R5-C2: Daily Review and Mixed Practice never cut
+  const rp=S.ptRep&&S.ptRep.day==today()?S.ptRep:(S.ptRep={day:today(),n:{}}),key=g.test?'t_'+worldId(g.path,g.test.wi):g.mix?(g.daily?'rev':'mix'):nd?nid(nd):'x',r=g.mix||!g.test&&!prev?0:rp.n[key]||0;rp.n[key]=(rp.n[key]||0)+1; // R5-C2: Daily Review and Mixed Practice never cut; R7-B D1: nor an unpassed stop
   if(r>0){const k=r==1?.6:.35,cut=Math.round(t*(1-k));t-=cut;L.push([-cut,`Played ${r+1} times today`])}
   if(mis){t+=60;L.push([60,'Daily mission done'])} // after the repeat cut: the mission is paid once a day, in full
   t=Math.max(30,Math.round(t/30)*30);return{sec:t,lines:L,mast:!g.test&&!g.mix&&prev>=3&&!g.boss,rep:r}}
@@ -11053,7 +11049,7 @@ const revOnPath=(it,p)=>!!NODES[p]&&NODES[p].some(n=>n.sk==it.sk&&n.lv==it.lv);
 
 function dueItems(n,path,d){
   if(d==null)d=REV.day();
-  const out=REV.get().filter(it=>revOk(it)&&revDue(it,d)&&(!path||revOnPath(it,path)));
+  const out=REV.get().filter(it=>revOk(it)&&revDue(it,d)&&(!path||revOnPath(it,path))&&!(typeof revLk<'u'&&revLk(it))); // R7-B fix 1 (50c-mixto.js)
   out.sort((a,b)=>a.due-b.due||a.box-b.box||b.n-a.n);
   return out.slice(0,n==null?REV.CAP:n);
 }
