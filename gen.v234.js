@@ -1,5 +1,5 @@
-/* Whistlestop gen v233. BUILT by tools/build.py from 23-viz.js, 30-gen-math.js, 30p-pers.js, 31-gen-math-early.js, 32-gen-read.js, 33-gen-math-mid.js, 34-gen-es.js, 45a-place.js, 48-shop.js, 49c-tap10.js, 50-say-cmp.js, 50-say-corner.js, 50-say.js, 54-race.js, 56-petcare.js, 57a-flu.js, 80-grown.js, 81-backup.js, 82-report.js, 88-online.js, 89-play.js: never edit by hand.
-   index.html v233 loads this file with <script src="gen.v233.js"> after its own code, before data.v233.js. */
+/* Whistlestop gen v234. BUILT by tools/build.py from 23-viz.js, 30-gen-math.js, 30p-pers.js, 31-gen-math-early.js, 32-gen-read.js, 33-gen-math-mid.js, 34-gen-es.js, 45a-place.js, 48-shop.js, 49c-tap10.js, 50-say-cmp.js, 50-say-corner.js, 50-say.js, 54-race.js, 56-petcare.js, 57a-flu.js, 80-grown.js, 81-backup.js, 82-report.js, 88-online.js, 89-play.js: never edit by hand.
+   index.html v234 loads this file with <script src="gen.v234.js"> after its own code, before data.v234.js. */
 /* ---------- math visuals (P1-10; P1-11 adds part 2 in this same file) ----------
    Every VIZ.* function returns one inline <svg> string for a question's html (or a hint). No ids, no defs, no filters,
    no Math.random: the same arguments always give the same markup, so a question rebuilt from its seed looks the same.
@@ -19,11 +19,10 @@
                  colour-blind children)
      faded       .vx: opacity .3 (taken away, crossed off, not chosen)
      unknown     .vq box: --surface-2 with a dashed --brand edge and a "?" (.vqt)
-     text        Andika 700, 16 units (fractions 14), --ink; white (.vw) on shaded parts
+     text        Andika 700, 16 units (fractions 14), --ink; white (.vw) on shaded parts; grid and line plot labels .vgn
      joins/caps  always round (set on .viz), except base-ten cells, which are square
-   Tap targets (for the `tap` kind): an element with class "vt" and data-v="<value>" (number-line spot, fraction part).
-   Targets are at least 48 units wide and tall. A line or bar wider than the phone (about 340 units) is scaled down by
-   max-width, so keep tap visuals to at most 6 evenly spaced number-line targets or fraction parts on phones. The kind adds these classes to show state:
+   Tap targets (the `tap` kind): class "vt" and data-v="<value>", at least 48 units square; a picture over about 340 units is
+   scaled down by max-width, so at most 6 targets on phones. The kind adds these classes to show state:
      .sel  selected (--brand)     .right  correct (--good)     .wrong  try again (--try)     .vx  faded
    Labels in aria-label never say the answer ("ten frame", not "ten frame with 7").
 
@@ -38,9 +37,8 @@
                                   o.marks: values shown as a dot; o.hide: values whose label is a "?" box;
                                   o.tapValues: values that become tap targets; o.den: fraction labels in
                                   denominator den (0, 1/4, 2/4 ... whole numbers stay whole); o.w: line length (290);
-                                  o.pin (KINDS2 line): a pin at that value (<g class="vpin">: a 52 x 52 hit area (48 px on a phone), a stem, a head
-                                  with a tick .vpok and a cross .vpno) over a 56-unit band (.vband); the svg gets class vi and
-                                  data-min, data-max, data-x0, data-x1 (the ends in svg units), so the line kind can move the pin
+                                  o.pin (KINDS2 line): a pin (<g class="vpin">, 52 x 52 hit area, tick .vpok, cross .vpno) over a
+                                  .vband; the svg gets class vi and data-min, -max, -x0, -x1 so the line kind can move the pin
      fracBar(n, d, o)             a bar in d equal parts, the first n shaded; n > d draws more bars.
                                   o.unit: write 1/d in each part; o.tap: every part is a target (data-v = 0..);
                                   o.on (KINDS2 make, also fracCircle and areaGrid): shaded parts by index (o.on[i] truthy) instead of the first n;
@@ -86,15 +84,9 @@
                                   o.grid draws the unit cubes, o.lab prints l, w, h on the edges (for volume)
    New visuals: add a function inside this block and to the returned object; use svg(), f() and counters().
 
-   Depth (P4-18). The visuals share the light of the object art (DESIGN_SYSTEM 6.5): light from the top left, a shade tone on
-   the lower right, a white highlight on the upper left, a soft ledge under boards. Still no gradients, filters or ids.
-     counters      the circle is the shade tone with a deep rim; vol() adds a base-tone spot moved toward the light (.vbs,
-                   so a shade crescent shows on the lower right) and a short white gloss (.vsp). Spots are zero-length
-                   round-capped strokes, so every counter is still exactly one <circle>
-     boards        ten frames, dice faces, fraction bars and circles, the clock sit on a .vld ledge (--ledge-soft, 3 units down)
-     gloss         .vgs white band (fraction bars, graph bars), .vgc white arc (fraction circles, clock rim, coins);
-                   decorations never take taps (pointer-events: none), so tap targets and data-v stay as they were
-     blocks        base-ten blocks get a deep-tone ledge (.vbd) under the shade block; coins a shade crescent (.vcs) */
+   Depth (P4-18; DESIGN_SYSTEM 6.5): light from the top left; no gradients, filters or ids. Counters: one <circle> in the shade
+   tone, vol() adds a base-tone spot (.vbs) and a gloss (.vsp); boards sit on a .vld ledge; .vgs bands and .vgc arcs; base-ten
+   blocks a .vbd ledge, coins a .vcs crescent. Decorations never take taps (pointer-events: none). */
 const VIZ = (() => {
   // one decimal keeps the markup small
   const f = x => Math.round(x * 10) / 10;
@@ -151,11 +143,11 @@ const VIZ = (() => {
   }
 
   // Stacked fraction a/b centred on x; y is the fraction bar. cls ' vw' makes it white (on a shaded part).
-  function fracText(x, y, a, b, cls = '') {
-    const half = Math.max(String(a).length, String(b).length) * 4.5 + 3;
+  function fracText(x, y, a, b, cls = '', g) {
+    const half = Math.max(String(a).length, String(b).length) * (g ? g * .32 : 4.5) + 3;
     return `<text class="vfr${cls}" x="${f(x)}" y="${f(y - 4)}">${a}</text>` +
       `<path class="vfb${cls}" d="M${f(x - half)} ${f(y)}h${f(2 * half)}"/>` +
-      `<text class="vfr${cls}" x="${f(x)}" y="${f(y + 15)}">${b}</text>`;
+      `<text class="vfr${cls}" x="${f(x)}" y="${f(g ? y + 4 : y + 15)}"${g ? ' dy=".75em"' : ''}>${b}</text>`;
   }
 
   // ---- ten frame: 40-unit cells, 5 per row ----
@@ -608,16 +600,17 @@ const VIZ = (() => {
     const stack = {};
     data.forEach(v => { const k = clean(Math.round((v - min) / step) * step + min); stack[k] = (stack[k] || 0) + 1; });
     const m = Math.min(8, Math.max(1, ...Object.values(stack))), Y = 14 + m * 19 + 10;
-    const sp = w / nT, k = [1, 2, 5, 10].find(q => q * sp >= (den ? 26 : 22)) || 10;
+    // round-6 fix 9: labels .vgn (15.5 px on screen, up to their <g>'s G units), spaced for G
+    const G = den ? 24 : 22, dg = String(Math.round(max * (den || 1))).length, sp = w / nT, k = [1, 2, 5, 10].find(q => q * sp >= (den ? dg * .6 * G + 9 : dg * .6 * G + 6)) || 10;
     let ticks = '', text = '';
     for (let j = 0; j <= nT; j++) {
       const v = clean(min + j * step), x = X(v), lab = j % k == 0;
       ticks += `M${f(x)} ${Y - (lab ? 8 : 5)}v${lab ? 16 : 10}`;
       if (!lab) continue;
       const q = Math.round(v * den);
-      text += den && q % den ? fracText(x, Y + 31, q, den) : `<text x="${f(x)}" y="${Y + (den ? 36 : 32)}">${num(den ? q / den : v)}</text>`;
+      text += den && q % den ? fracText(x, Y + 15 + .77 * G, q, den, ' vgn', G) : `<text class="vgn" x="${f(x)}" y="${f(Y + (den ? 15 + .77 * G : 13))}" dy="${den ? .36 : .8}em">${num(den ? q / den : v)}</text>`;
     }
-    let body = `<path class="va" d="M${P - 14} ${Y}H${f(P + w + 14)}"/><path class="vk" d="${ticks}"/>${text}`;
+    let body = `<path class="va" d="M${P - 14} ${Y}H${f(P + w + 14)}"/><path class="vk" d="${ticks}"/><g font-size="${G}">${text}</g>`;
     const pts = [];
     for (const kk of Object.keys(stack)) for (let j = 0; j < Math.min(stack[kk], 8); j++) pts.push([X(+kk), Y - 16 - j * 19]);
     body += counters(pts, 8);
@@ -626,7 +619,7 @@ const VIZ = (() => {
       body += `<g ${tapAttr(v)}><rect class="vh" x="${f(X(v) - l)}" y="0" width="${f(l + r)}" height="${Y + 48}"/>` +
         `<circle class="vm" cx="${f(X(v))}" cy="${Y}" r="10"/></g>`;
     });
-    return svg('lp', w + 2 * P, Y + (den ? 52 : 40), body, 'line plot', tap.length > 0);
+    return svg('lp', w + 2 * P, Y + (den ? 27 + 1.52 * G : 19 + .8 * G), body, 'line plot', tap.length > 0);
   }
 
   // ---- shapes ----
@@ -749,25 +742,26 @@ const VIZ = (() => {
     const span = four ? 2 * mx : mx, lo = four ? -mx : 0;
     const p = tapPts.length ? 48 : clamp(Math.floor(270 / span), 16, 40);
     // with tap targets the picture keeps 24 units free above and to the right, so the targets at the edge are whole 48 x 48 squares
-    const tp = tapPts.length > 0, top = tp ? 24 : 14;
-    const ox = 28 + (four ? mx * p : 0), oy = top + mx * p, W = 28 + span * p + (tp ? 24 : 18), H = top + (four ? 2 : 1) * mx * p + 26;
+    // round-6 fix 9: labels .vgn as linePlot; G the cells' room, L the left's
+    const tp = tapPts.length > 0, top = tp ? 24 : 14, G = Math.min(24, Math.round(p * (four ? .72 : .78))), L = four ? 28 : Math.max(28, Math.round(1.2 * G + 9));
+    const ox = L + (four ? mx * p : 0), oy = top + mx * p, W = L + span * p + (tp ? 24 : 18), H = top + (four ? 2 : 1) * mx * p + Math.max(26, Math.round(12 + .8 * G));
     const X = x => ox + x * p, Y = y => oy - y * p;
     let g = '', lab = '';
     for (let k = lo; k <= mx; k++) {
       g += `M${X(k)} ${Y(mx)}V${Y(lo)}M${X(lo)} ${Y(k)}H${X(mx)}`;
-      if (k) lab += `<text class="vcn" x="${X(k)}" y="${oy + 18}">${num(k)}</text><text class="vcn vta" x="${ox - 7}" y="${Y(k) + 5}">${num(k)}</text>`;
+      if (k) lab += `<text class="vgn" x="${X(k)}" y="${oy + 3}" dy=".74em">${num(k)}</text><text class="vgn vta" x="${ox - 7}" y="${Y(k)}" dy=".36em">${num(k)}</text>`;
     }
-    lab += `<text class="vcn vta" x="${ox - 7}" y="${oy + 18}">0</text>`;
+    if (!four) lab += `<text class="vgn vta" x="${ox - 7}" y="${oy + 3}" dy=".74em">0</text>`; // four quadrants: the axes cross at 0 (a 0 there sat on −1)
     let body = `<path class="vgl" d="${g}"/><path class="va" d="M${X(lo) - 6} ${oy}H${X(mx) + 10}M${ox} ${Y(lo) + 6}V${Y(mx) - 10}"/>` +
-      `<path class="vr" d="M${X(mx) + 16} ${oy}l-7-5v10zM${ox} ${Y(mx) - 16}l-5 7h10z"/>${lab}`;
+      `<path class="vr" d="M${X(mx) + 16} ${oy}l-7-5v10zM${ox} ${Y(mx) - 16}l-5 7h10z"/><g font-size="${G}">${lab}</g>`;
     const pts = o.points || [];
     if (o.join && pts.length > 1) body += `<path class="vjn" d="M${pts.map(q => X(q[0]) + ' ' + Y(q[1])).join('L')}${o.close ? 'z' : ''}"/>`;
     if (pts.length) body += `<g class="v1">${pts.map(q => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="7"/>`).join('')}${vol(pts.map(q => [X(q[0]), Y(q[1])]), 7)}</g>` +
       // a name sits up and to the right of its point; on the right or top edge of the grid it goes left or below so it stays inside
-      pts.filter(q => q[2]).map(q => {
-        const right = q[0] < mx, top = q[1] < mx;
-        return `<text class="${right ? 'vts' : 'vta'}" x="${X(q[0]) + (right ? 10 : -10)}" y="${Y(q[1]) + (top ? -9 : 18)}">${ex(q[2])}</text>`;
-      }).join('');
+      `<g font-size="${G}">` + pts.filter(q => q[2]).map(q => {
+        const right = q[0] < mx && q[0] != -1, top = q[1] < mx && q[1] != -1; // not on the axes' numbers
+        return `<text class="vgn ${right ? 'vts' : 'vta'}" x="${X(q[0]) + (right ? 10 : -10)}" y="${Y(q[1]) + (top ? -9 : 9)}"${top ? '' : ' dy=".75em"'}>${ex(q[2])}</text>`;
+      }).join('') + '</g>';
     tapPts.forEach(q => {
       body += `<g ${tapAttr(q[0] + ',' + q[1])}><rect class="vh" x="${X(q[0]) - 24}" y="${Y(q[1]) - 24}" width="48" height="48"/>` +
         `<circle class="vm" cx="${X(q[0])}" cy="${Y(q[1])}" r="9"/></g>`;
@@ -1001,13 +995,15 @@ function genCnt(lv){let step,start;
 const THINGS=[['apples','🍎','apple'],['cookies','🍪','cookie'],['ducks','🦆','duck'],['balls','⚽','ball'],['stickers','⭐','sticker','star'],
   ['toy cars','🚗','toy car','car'],['fish','🐟','fish'],['crayons','🖍️','crayon'],['pencils','✏️','pencil']];
 const NAMES=['Sam','Mia','Leo','Ava','Ben','Zoe'];
+// R7-B fix 3: never the child's name (any case); notMe: the list's first other name
+const isMe=n=>String(n).toLowerCase()==String(S.name||'').trim().toLowerCase(),notMe=(n,a)=>isMe(n)?a.find(x=>!isMe(x)):n;
 /* ---------- story 1-3 (Number Meadow K, Candy Canyon 1, Ocean Reef 1) ----------
    R-01m: the problem types of CCSS Table 1 (K.OA.2, 1.OA.1, 2.OA.1), by level. Kinds and their share of a level:
-     join   add to / put together, result unknown        a + b = ?        sep    take from, result unknown          a − b = ?
-     chg    add to, change unknown                       a + ? = c        chgS   take from, change unknown          c − ? = a
-     part   put together, one part unknown               a + ? = c        cmpD   compare: how many more / fewer?    x − y = ?
-     start  add to, start unknown                        ? + b = c        startS take from, start unknown           ? − b = a
-     cmpB   compare: the bigger one ("b more than")      y + d = ?        cmpS   compare: the smaller one ("d fewer") x − d = ?
+     join  add to / put together, result unknown  a + b = ?  sep  take from, result unknown  a − b = ?
+     chg  add to, change unknown  a + ? = c  chgS  take from, change unknown  c − ? = a
+     part  put together, one part unknown  a + ? = c  cmpD  compare: how many more / fewer?  x − y = ?
+     start  add to, start unknown  ? + b = c  startS take from, start unknown  ? − b = a
+     cmpB  compare: the bigger one ("b more than")  y + d = ?  cmpS  compare: the smaller one ("d fewer") x − d = ?
    Level 1 (K, within 10) has a picture of the story in the prompt, for children who cannot read it yet.
    The hint draws the objects for that kind (story* helpers) and is read aloud. The label is "story <kind> <equation>". */
 const STORY_KINDS={1:[['join',.6],['sep',.4]],
@@ -1018,7 +1014,7 @@ const storyObj=(th,n,cls='')=>Array.from({length:n},()=>`<span class="st-o${cls}
 const storyRow=(n,body)=>`<div class="st-row" style="--n:${Math.max(n,5)}">${body}</div>`;
 function storyHint(st,th,pic,txt){return{k:'html',st,html:`<div class="st-h">${pic}</div><div>${esc(txt)}</div>`,w:txt}}
 function genStory(lv){
-  const me=S.name||'Sam',n2=pick([S.buddy,S.buddy,petN(),...NAMES].filter(n=>n&&n!==me));
+  const me=S.name||'Sam',n2=pick([S.buddy,S.buddy,petN(),...NAMES].filter(n=>n&&n!==me&&!isMe(n)));
   const th=persTh(pick(THINGS)),pl=th[0],N=k=>qN(k,th[2],pl); // PERS-01: a themed thing and its sentences, or the default (30p-pers.js)
   const who=pick([me,n2]),other=who==me?n2:me;
   let r=rnd(),kind;
@@ -1362,11 +1358,8 @@ function genPkPat() {
 }
 
 // ---- P2-02 Shape Garden (K) ----
-/* Kindergarten math, world Shape Garden (CURRICULUM M-K). New levels of existing skills: pk_count 3, pk_num 3, pk_more 2, shape 2-3,
-   add 4, pat 2, cnt 4, sort 3; new skills tenf 1-3, pos 1, meas 1. The SK table (38-skills.js) points at the *K wrappers below,
-   which call the older generators for the levels that already existed. Same audio-first presentation as Tiny Town (pkQ, pkTxt,
-   q.pk): pictures and numerals carry the question, words sit in .pktxt. Pictures of things go through picFor; shapes are VIZ.shape.
-   Styles: src/css/31-sg.css. Randomness: rnd() helpers only. */
+/* Kindergarten math, world Shape Garden (CURRICULUM M-K): new levels and skills; SK (38-skills.js) points at the *K wrappers below,
+   which call the older generators for older levels. Audio-first as Tiny Town (pkQ, pkTxt, q.pk). Styles: src/css/31-sg.css. */
 const SGN = n => (n <= 10 ? PK.NUM[n] : ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen',
   'nineteen', 'twenty'][n - 11]);
 const sgEq = h => `<div class="eq">${h}</div>`;
@@ -1981,6 +1974,9 @@ function genBayCoins4() {
     hint: BAY.txt('Count the bills first, biggest to smallest. Then count on with the coins, biggest to smallest.')};
 }
 
+// R7-B W4: a money answer said
+// owner 2026-12-21: under a dollar is said in cents only, whole dollars in dollars only
+const mnySay = v => { const c = Math.round(+v * 100), d = Math.floor(c / 100), e = c % 100; return !d ? qN(e, 'cent') : !e ? qN(d, 'dollar') : `${qN(d, 'dollar')} and ${qN(e, 'cent')}`; };
 // coins 5: making change. Pay $1.00 for a price of 5 to 95 cents, or pay $5 for whole dollars and 50 cents. Change in cents.
 const BAY_ITEMS = [['apple', '🍎'], ['cookie', '🍪'], ['ball', '⚽'], ['toy car', '🚗'], ['crayon', '🖍️'], ['pencil', '✏️'], ['fish', '🐟']];
 function genBayCoins5() {
@@ -2049,7 +2045,7 @@ function genBayCnt5() {
 
 // story 4: two-step add/subtract within 100 (get some then lose some, lose then get, compare then total)
 function genBayStory4() {
-  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me));
+  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me && !isMe(n)));
   const th = persTh(pick(THINGS))[0], who = pick([me, n2]), other = who == me ? n2 : me;
   let t, ans, label, hint;
   const form = pick(['gl', 'lg', 'more', 'fewer']);
@@ -2359,11 +2355,11 @@ function genSentStory(){
     {k:'text',s:'What happens first? What happens last? Look for words like First, Then and Last.'},`story “${st[0]}”`.slice(0,58))}
 function genSentB(lv){return lv==3?genSentUn():lv==4?genSentCl():coin()?genSentPic():genSentStory()}
 /* ---------- mid-grade math generators (P2-05: Multiply Mountain, CURRICULUM M-3a) ----------
-   arr 2        arrays: pick the multiplication sentence, or the swapped fact (4 x 6 = 6 x ?)
-   mfact 1-4    multiplication facts, by key factor, then all of them (level 4 adds missing factors)
-   dfact 1-4    division facts (dividend = divisor x answer), level 4 adds missing numbers
-   mbig 1       one digit times a multiple of 10 or 100
-   story 5      one-step multiply or divide word problems within 100 (levels 1-3 stay in genStory, 30-gen-math.js)
+   arr 2  arrays: pick the multiplication sentence, or the swapped fact (4 x 6 = 6 x ?)
+   mfact 1-4  multiplication facts, by key factor, then all of them (level 4 adds missing factors)
+   dfact 1-4  division facts (dividend = divisor x answer), level 4 adds missing numbers
+   mbig 1  one digit times a multiple of 10 or 100
+   story 5  one-step multiply or divide word problems within 100 (levels 1-3 stay in genStory, 30-gen-math.js)
    Levels arr 1 and story 4 belong to P2-04 (Treasure Bay). Until that ships, arr 1 asks like arr 2 and story 4 like story 5. */
 
 const MF_KEYS = [[0, 1, 2, 5, 10], [3, 4], [6, 7, 8, 9]]; // key factors taught at mfact levels 1, 2, 3
@@ -2447,7 +2443,7 @@ function genArr(lv) {
 
 // One-step times or divide stories within 100: equal groups, arrays, sharing (4 templates each).
 function genStoryMul(lv) {
-  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me));
+  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me && !isMe(n)));
   const th = persTh(pick(THINGS))[0], who = pick([me, n2]); // PERS-01: a themed thing (30p-pers.js)
   let t, ans, hint, label;
   if (coin()) { // times: a groups of b
@@ -2653,10 +2649,10 @@ function genFracCore(lv) {
 
 // ---- P2-07 Fraction Forest (3rd) ----
 /* CURRICULUM M-3b: the other stops of Fraction Forest (m_frac), all written with the prefix ff.
-   round 1-2   round to the nearest 10 / 100          sub 6-7    3-digit subtraction with regrouping, across zeros
-   time 5-6    clock to the minute, elapsed time      geo 1-2    perimeter, area of rectangles
-   shape 5     classify polygons                      data 3     scaled bar graphs and picture graphs
-   meas 4      ruler to 1/4 inch, mass and volume     story 6    two-step stories with all four operations
+   round 1-2  round to the nearest 10 / 100  sub 6-7  3-digit subtraction with regrouping, across zeros
+   time 5-6  clock to the minute, elapsed time  geo 1-2  perimeter, area of rectangles
+   shape 5  classify polygons  data 3  scaled bar graphs and picture graphs
+   meas 4  ruler to 1/4 inch, mass and volume  story 6  two-step stories with all four operations
    Levels that belong to P2-04 (Treasure Bay: sub 5, time 4, data 2, meas 3) have no stop yet; until it ships they ask like the next
    level up, and tools/test.js lists them as RESERVED. Seeded randomness only (R, pick, shuffle, coin, rnd). */
 
@@ -2975,7 +2971,7 @@ function ffMeas4() {
 
 // story 6: two steps with all four operations within 1,000
 function ffStory6() {
-  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me));
+  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me && !isMe(n)));
   const T = persTh(pick(THINGS)), th = T[0], who = pick([me, n2]), other = who == me ? n2 : me;
   const f = R(1, 5);
   let t, ans, s, label;
@@ -4515,12 +4511,12 @@ const BAK = {
 /* ---------- Grown-ups report card (P5-06) ----------
    A read-only screen: it never changes S and never saves, except G-FEEL2's "Practise this next" buttons on the Needs practice
    list, which set or clear S.pin (one stop, tomorrow's first mission, 55-missions.js) and nothing else. It reads
-     S.log   through ACT (53-activity.js)        minutes, rounds, accuracy, last 14 days
-     S.mast  through mastStops (51-mastery.js)   mastery by strand, needs practice, recently mastered
-     S.prog[sk].miss                             example questions for "Needs practice"
-     S.flu   (57-fluency.js)                     Fact Sprint bests
+     S.log  through ACT (53-activity.js)  minutes, rounds, accuracy, last 14 days
+     S.mast  through mastStops (51-mastery.js)  mastery by strand, needs practice, recently mastered
+     S.prog[sk].miss  example questions for "Needs practice"
+     S.flu  (57-fluency.js)  Fact Sprint bests
      S.streak through STRK.calc (55-streak.js)
-     grade, worlds, S.maps                       where the child is working (42-paths.js)
+     grade, worlds, S.maps  where the child is working (42-paths.js)
    ACT.get() tidies S.log in memory (and creates it when missing), so REP.data() puts S.log back exactly as it was.
    REP.data() builds a plain object from the save, REP.html(m) turns it into HTML (both work without the DOM, so test.js calls them),
    report() draws the screen. Every old save works: a missing S.log, S.mast, S.flu or S.streak just gives the empty-state lines.
@@ -5190,4 +5186,4 @@ Object.assign(PLAY, {
 // acknowledgement not confirmed yet)
 if (PLAY.on) setTimeout(() => { PLAY.verify().catch(() => {}); }, 2000);
 
-var GEN_VER='v233'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var GEN_VER='v234'; // last line: the whole file ran (checked by dataReady() before the app starts)

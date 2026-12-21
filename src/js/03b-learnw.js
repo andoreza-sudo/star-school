@@ -1,6 +1,6 @@
 /* ---------- LEARN-FIX-1: the new and changed words a child sees or hears (index.html). Owner approved 2026-12-04 (LEARN-W1-ON).
-   Every use: `LEARN_W1 ? LW1.x : <old words>`, `if (LEARN_W1)` or `LEARN_W1 && ...` (tools/test.js LEARN-W1). Preview ?learnwords=1:
-   localhost, 127.0.0.1, *.vercel.app only (learnW1Preview). Loads before every generator and data file. */
+   Every use: `LEARN_W1 ? LW1.x : <old words>`, `if (LEARN_W1)` or `LEARN_W1 && ...` (tools/test.js LEARN-W1). Preview:
+   ?learnwords=1 (learnW1Preview). Loads before every generator and data file. */
 var LEARN_W1 = true; // owner approved 2026-12-04 (all learning review phase 1 words)
 const LW1 = {
   // praise for effort and strategy (40-view.js PET_YAY, 50-round.js)
@@ -8,8 +8,8 @@ const LW1 = {
   tricky: 'That one was tricky, and you stuck with it.', fixed: 'You fixed it! Mistakes help us learn.',
   // a story read to the end (52x-story7.js)
   story: 'You read the whole story! Here is a bookmark for your shelf.',
-  // the × and ÷ symbols, the first 20 times in grades 2 and 3 (50-round.js)
-  mul: (a, b) => `${a} × ${b} means ${a} groups of ${b}`, div: (a, b) => `${a} ÷ ${b} means ${a} shared into ${b} equal groups`,
+  // × ÷, the first 20 in grades 2-3 (50-round.js); r6 fix 7: 1 group
+  mul: (a, b) => `${a} × ${b} means ${a} group${a == 1 ? '' : 's'} of ${b}`, div: (a, b) => `${a} ÷ ${b} means ${a} shared into ${b} equal group${b == 1 ? '' : 's'}`,
   // the proof question on a passage (37-comp.js)
   proof: 'Tap the sentence that proves it.', proofHint: 'Find the part of the story that tells you.',
   // phonics: the answer is a letter (36-gen-phonics.js)

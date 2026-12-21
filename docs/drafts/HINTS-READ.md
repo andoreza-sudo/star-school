@@ -1,6 +1,6 @@
 # Hint read-through: a hint for each common mistake in Practice (HINT-01)
 
-117 hints (117 reviewed), one per mistake.
+118 hints (118 reviewed), one per mistake.
 When a child's wrong answer is the answer that mistake gives, the round shows its hint
 where it shows "Try again" and the generic hint today. The app fills each {slot}
 from the question (its numbers, the child's own answer, a word or letter), so the numbers are always right.
@@ -69,6 +69,8 @@ never in a check-in, and not when Grown-ups has lessons off.
   Hint: "3 is in the problem already. Find the missing number." (reviewed)
 - **on1** (level 4): "3 plus 2 equals what?" Answer given: 4
   Hint: "So close. Count again from 3, one step for each of 2." (reviewed)
+- **back1** (level 6): "14 minus 4 equals what?" Answer given: 9
+  Hint: "So close. Start at 14 and count back 4." (reviewed)
 - **pvcat** (level 2): "10 plus 8. Make the answer on the frame." Answer given: 108
   Hint: "The parts share places. Each digit takes the place of a zero." (reviewed)
 
@@ -109,8 +111,8 @@ never in a check-in, and not when Grown-ups has lessons off.
   Hint: "Look at the sign. It says take away." (reviewed)
 - **given** (level 1): "There are 9. Take away 6." Answer given: 9
   Hint: "9 is in the problem already. Find the missing number." (reviewed)
-- **on1** (level 1): "There are 9. Take away 6." Answer given: 2
-  Hint: "So close. Count again from 9, one step for each of 6." (reviewed)
+- **back1** (level 1): "There are 9. Take away 6." Answer given: 2
+  Hint: "So close. Start at 9 and count back 6." (reviewed)
 - **col** (level 1): "There are 10. Take away 9." Answer given: 19
   Hint: "In the ones, 0 take away 9 needs a trade first." (reviewed)
 - **keep** (level 1): "There are 10. Take away 9." Answer given: 11
@@ -126,6 +128,8 @@ never in a check-in, and not when Grown-ups has lessons off.
   Hint: "So close. Count again from 7, one step for each of 1." (reviewed)
 - **tot** (level 2): "Leo has 7 fish. Mia gives Leo some more. Now Leo has 11 fish. How many fish did Mia give Leo?" Answer given: 18
   Hint: "11 is the total. What goes with 7 to make it?" (reviewed)
+- **back1** (level 1): "Leo had 7 ducks. Leo gave 6 to Mia. How many ducks are left?" Answer given: 0
+  Hint: "So close. Start at 7 and count back 6." (reviewed)
 - **col** (level 1): "Leo had 10 cookies. Leo gave 9 to Mia. How many cookies are left?" Answer given: 19
   Hint: "In the ones, 0 take away 9 needs a trade first." (reviewed)
 - **keep** (level 1): "Leo had 10 cookies. Leo gave 9 to Mia. How many cookies are left?" Answer given: 11
@@ -619,10 +623,11 @@ Each line as written, with the {slots} the app fills, and what the child did.
 - **teen** (hears a teen number as a tens number (seventeen as seventy)): "Listen again. A teen number is one ten and some ones."
 - **op** (adds instead of taking away, or takes away instead of adding): "Look at the sign. It says {sign}."
 - **given** (answers with a number that is already in the problem): "{v} is in the problem already. Find the missing number."
-- **on1** (one too many or one too few when counting on or back): "So close. Count again from {a}, one step for each of {b}."
+- **on1** (one too many or one too few when counting on): "So close. Count again from {a}, one step for each of {b}."
 - **tot** (adds the two numbers it sees when a part is missing): "{b} is the total. What goes with {a} to make it?"
 - **seqdir** (counts the wrong way (on instead of back, or back instead of on)): "Do the numbers go up or down? Keep going the same way."
 - **seqone** (counts on by one instead of by the pattern's step): "Each jump here is {n}, not one. Look at the pattern."
+- **back1** (one too many or one too few when counting back): "So close. Start at {a} and count back {b}."
 - **col** (takes the smaller digit from the bigger one in each column): "In the {place}, {x} take away {y} needs a trade first."
 - **keep** (trades a ten for the ones but does not take it from the tens): "You traded from the {place}. Now the {place} have one less."
 - **opst** (adds when the story takes away, or takes away when it adds): "Read it again. Are things joining, or going away?"

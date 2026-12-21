@@ -3,6 +3,7 @@
 status: reviewed owner 2026-11-18
 made: 2026-11-18 by tools/author.js --draft (xAI API)
 edited: 2026-11-18 by Claude after reading every line (words only; see "After reading")
+edited: 2026-12-21 owner decision (round-6 W1): Together line 1 "Here is {n} on the chart. Times it by {k}."; the ÷ items say "Divide it by {k}." and "What do you get divided by {k}?" (52j-lessons35.js, q.tw)
 
 <!-- For the owner: read the sheet below, change any wording in the JSON, then replace "unreviewed" above with
      "reviewed <your name> <date>" (or run: node tools/author.js --approve <stop> --by <your name>). Until then the lesson
@@ -23,7 +24,7 @@ Name it:
   - Here is {n} times ten. It is {value}.
   - Times ten moves every digit one place to the left.
 Together:
-  - Build {n} on the chart then times it by {k}.
+  - Here is {n} on the chart. Times it by {k}.
   - Look at this chart of {n}. What do you get times {k}?
   - Now try this one with symbols only.
 Check me:
@@ -69,7 +70,7 @@ About 3.4 minutes.
    "Times ten moves every digit one place to the left."
   ],
   "together": [
-   "Build {n} on the chart then times it by {k}.",
+   "Here is {n} on the chart. Times it by {k}.",
    "Look at this chart of {n}. What do you get times {k}?",
    "Now try this one with symbols only."
   ],

@@ -4484,7 +4484,8 @@ async function main() {
         await pg.waitForSelector('#chest', { timeout: 10000 });
         const fin = await pg.evaluate(() => ({ score: G.score, n: G.n, stars: S.maps.math.trace1 || 0, misses: window.__trm, wide: Math.max(...window.__pw) }));
         // R-01b: glyph 2 was traced with Help showing (demo, then lead dots), which counts half: 4.5 of 5 is 2 stars (it was 3)
-        if (fin.score !== 5 || fin.n !== 5 || fin.stars !== 2 || fin.misses.join() !== '1,0,0,0,0') bad.push('round end: ' + JSON.stringify(fin));
+        // owner decision 2026-12-21 (round-6 D2): in Pre-K and K (both runs here) an answer with the hint showing counts in full: 5 of 5 is 3 stars (was 2)
+        if (fin.score !== 5 || fin.n !== 5 || fin.stars !== 3 || fin.misses.join() !== '1,0,0,0,0') bad.push('round end: ' + JSON.stringify(fin));
         if (touch && !(fin.wide > 60)) bad.push('no palm touch went down (widest ' + fin.wide + ' px)');
         await pg.click('#chest');
         await pg.waitForSelector('#btns', { state: 'visible', timeout: 10000 });
@@ -19794,11 +19795,13 @@ async function main() {
           notes.push(fr.id + ': grey check "' + s0.join(' ') + '", no nudge on 1 of ' + fr.n + ', one on ' + fr.n);
         }
         // fix 8: Living Things' Your turn names only the 3 pictures shown; decision A: each item missed is asked again
+        // owner decision 2026-12-21 (round-6 fix 11): Pre-K's Your turn is now the picture question of three (no 4-picture list to cut
+        // down), so any Your turn of 3 or more pictures is taken; the 3 shown must still be the 3 named (was choices.length < 4)
         const L = await pg.evaluate(async () => { for (let sd = 1; sd < 40; sd++) { G = null; S.grade = -1; S.know = {}; delete S.les; LS.start('sci_life1', { learn: 1 }); const st = LS.st; st.caught = true;
-          LS.beat(st, LSB.indexOf('show')); const q = LS.cur(st).q; if (q.kind != 'choice' || q.choices.length < 4 || !lsSaysAll(q)) continue;
+          LS.beat(st, LSB.indexOf('show')); const q = LS.cur(st).q; if (q.kind != 'choice' || q.choices.length < 3 || !lsSaysAll(q)) continue;
           const all = q.choices.map(c => lsNames(c)[0]); LS.show(); await new Promise(r => setTimeout(r, 300)); const q2 = LS.cur(st).q;
           return { all, shown: [...document.querySelectorAll('#lsinp .ch')].map(b => lsNames(q2.choices[b.dataset.i])[0]), say: q2.say, ans: String(q2.ans) }; } return null; });
-        if (!L) bad.push(at + 'no Living Things Your turn with 4 pictures named');
+        if (!L) bad.push(at + 'no Living Things Your turn with its pictures named');
         else {
           const gone = L.all.filter(x => !L.shown.includes(x));
           if (L.shown.length != 3 || gone.some(x => new RegExp('\\b' + x + '\\b', 'i').test(L.say)) || L.shown.some(x => !new RegExp('\\b' + x + '\\b', 'i').test(L.say)))
@@ -19831,6 +19834,60 @@ async function main() {
       else step('R6-A: hint cards fit on phones and a tablet; the Pre-K nudge waits for enough pieces, the grey check answers; a Pre-K list names what shows; each Show miss asked again; ' + notes.join('; '));
     }
     // end R6-A
+    if (seg('R7-A')) {
+      // R7-A (owner decision 2026-12-21, round-6 play-test): fix 9 (coordinate grid and line plot labels at least 14 px on a Pixel 5
+      // and a 1024 x 600 tablet, none overlapping), fix 4 (the lesson end card pays a Show item right on its retry, "+1 star")
+      const bad = [], at = 'R7-A ', notes = [];
+      for (const [w, h] of [[393, 851], [1024, 600]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
+        const pg = ph.page, sz = w + 'x' + h;
+        try {
+          const r = await pg.evaluate(async () => {
+            const out = [];
+            for (const [sk, lv, nm] of [['coord', 8, 'grid 0-10'], ['coord', 1, 'grid taps'], ['coord', 2, 'grid 4 quadrants'], ['data', 4, 'fraction line plot'], ['data', 5, 'line plot']]) {
+              let n = 0, min = 99, ov = [];
+              for (let s = 1; s < 400 && n < 6; s++) {
+                const q = genQ(sk, lv, s);
+                if (!q || !/viz-(grid|lp)/.test(q.html) || nm == 'grid taps' && !/class="vh"/.test(q.html) || nm == 'grid 0-10' && /class="vh"|−/.test(q.html) || nm == 'grid 4 quadrants' && !/−/.test(q.html)
+                  || nm == 'fraction line plot' && !/vfr/.test(q.html) || nm == 'line plot' && /vfr/.test(q.html)) continue;
+                n++; start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 120));
+                const svg = document.querySelector('svg.viz-grid, svg.viz-lp');
+                const k = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+                // the ink of each label: its glyph box less the space above the digits and below the line
+                const ts = [...svg.querySelectorAll('text.vgn')].map(t => { const b = t.getBBox(), fs = parseFloat(getComputedStyle(t).fontSize), y1 = b.y + b.height - .22 * fs;
+                  min = Math.min(min, fs * k); return [b.x, y1 - .72 * fs, b.x + b.width, y1, t.textContent]; });
+                for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) { const A = ts[i], B = ts[j];
+                  if (Math.min(A[2], B[2]) - Math.max(A[0], B[0]) > .5 && Math.min(A[3], B[3]) - Math.max(A[1], B[1]) > .5) ov.push(q.label + ': ' + A[4] + ' on ' + B[4]); }
+              }
+              out.push({ nm, n, min: Math.round(min * 10) / 10, ov });
+            }
+            return out;
+          });
+          for (const x of r) {
+            if (!x.n) bad.push(at + sz + ' no ' + x.nm + ' question found');
+            else if (x.min < 14) bad.push(at + sz + ' ' + x.nm + ': labels ' + x.min + ' px');
+            if (x.ov.length) bad.push(at + sz + ' ' + x.nm + ': labels overlap ' + x.ov.slice(0, 3).join('; '));
+          }
+          notes.push(sz + ' ' + r.map(x => x.nm + ' ' + x.min + ' px').join(', '));
+          if (w == 393) {
+            // the lesson end card: both Show items right on their retry pays +2 stars and +2 coins; one right pays "+1 star"
+            const card = (post, rt) => pg.evaluate(async ([post, rt]) => { G = null; setGrade(1); await partsLoad(['teach', 'teach12']); delete S.les;
+              const st = LS.make('tenf2', { seed: 4, day: lsDay(), learn: 1, proof: true }); st.caught = true; st.post = post; st.sr = post.map((v, i) => (v ? -1 : i)).filter(i => i >= 0);
+              st.rt = rt; st.done = true; LS.st = st; LS.end(); await new Promise(r => setTimeout(r, 400)); return (document.querySelector('#lsend .ls-earn') || {}).textContent || ''; }, [post, rt]);
+            const a = await card([false, false], [true, true]), b = await card([true, false], [undefined, false]);
+            if (!/\+2 stars/.test(a) || !/\+2 coins/.test(a)) bad.push(at + 'both Show items right on the retry: ' + a.slice(0, 80));
+            if (!/\+1 star(?!s)/.test(b) || !/\+1 coin(?!s)/.test(b)) bad.push(at + 'one Show item right: ' + b.slice(0, 80));
+            notes.push('end card "' + a.replace(/\s+/g, ' ').slice(0, 30) + '", "' + b.replace(/\s+/g, ' ').slice(0, 30) + '"');
+          }
+        } catch (e) { bad.push(at + sz + ' ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        for (const e of ph.errors) bad.push(at + sz + ' ' + e);
+        for (const u of ph.network) bad.push(at + 'network request: ' + u);
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R7-A round-6 fixes (grid and line plot labels, lesson pay):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R7-A: grid and line plot labels 14 px or more, none overlapping, on a Pixel 5 and a tablet; the lesson end card pays retries; ' + notes.join('; '));
+    }
+    // end R7-A
 
     if (seg('PT1')) {
       // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in
@@ -20214,6 +20271,105 @@ async function main() {
       await ph.ctx.close();
       if (bad.length) fail('R6-B round-5 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
       else step('R6-B: ' + notes.join('; '));
+    }
+
+    if (seg('R7-B')) {
+      // R7-B (owner decision 2026-12-21, round-6 play-test: fixes 1, 2, 3, 8, 10, decisions D1 and D2), on a phone (Pixel 5: 393x851, 2x),
+      // with the SYNC-1 fake Android voice: 2 a lost test-out goes to its end card after its last question (no "One more time!"), and 1
+      // Home then has nothing to review; 3 a 3rd grader named Zoe never sees "Zoe worked it out"; 8 a 1st grader's miss with a mistake
+      // line under "Listen again." hears the line, then the word; 10 Balance: "Compare the scales" leaves the typed box as it was; D1 a
+      // stop not passed yet, played again: no "Played 2 times today" cut, no "Try a different stop to earn more!"; D2 a Pre-K child's
+      // 4 of 5 with a hint passes, with no "count half" tip
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      try {
+        const pg = ph.page;
+        const fresh = (g, name) => pg.evaluate(([g, name]) => { loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = name; setGrade(g); S.voice = false; S.sound = false; save(); home(); }, [g, name]);
+        const card = async () => { await pg.waitForTimeout(700); await pg.evaluate(() => { const c = document.querySelector('#chest'); if (c) c.click(); });
+          await pg.waitForFunction(() => document.querySelector('#btns') && document.querySelector('#btns').style.visibility == 'visible', null, { timeout: 30000 }); await pg.waitForTimeout(2500);
+          return pg.evaluate(() => document.querySelector('#fin').innerText.replace(/\s+/g, ' ')); };
+        // D1
+        await fresh(1, 'Ava');
+        const d1 = [];
+        for (let k = 0; k < 2; k++) {
+          await pg.evaluate(() => start('math', curNode('math')));
+          await pg.waitForFunction(() => G && document.querySelector('#prompt'), null, { timeout: 15000 });
+          await pg.evaluate(() => { G.score = 4; G.done = G.n; G.missed = []; finish(); });
+          d1.push(await card());
+        }
+        if (/Played 2 times today|Try a different stop/.test(d1[1]) || !/Get 7 right to open the next stop/.test(d1[1])) bad.push('D1: a stop not passed, played again: ' + d1[1]);
+        else notes.push('D1: no replay cut on a stop not passed');
+        // D2
+        await fresh(-1, 'Ava');
+        await pg.evaluate(async () => { await partsLoad(['hints']); start('math', curNode('math')); });
+        await pg.waitForFunction(() => G && document.querySelector('#prompt'), null, { timeout: 15000 });
+        await pg.evaluate(() => { G.score = G.n - 1; G.helped = 1; G.done = G.n; G.missed = []; finish(); });
+        const d2 = await card(), st2 = await pg.evaluate(() => getSt(G.path, G.node));
+        if (/count half/.test(d2) || !(st2 >= 1)) bad.push('D2: Pre-K one miss and one hint: ' + st2 + ' stars, ' + d2);
+        else notes.push('D2: Pre-K ' + st2 + ' stars with a hint, no half tip');
+        // 2 and 1
+        await fresh(1, 'Ava');
+        await pg.evaluate(() => pathMap('math')); await pg.waitForTimeout(800);
+        await pg.evaluate(() => testOut('math', curWorld('math') + 3));
+        await pg.waitForSelector('#tgo', { timeout: 10000 }); await pg.click('#tgo');
+        await pg.waitForFunction(() => G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+        await pg.evaluate(() => { for (const q of [G.q, ...G.pool.slice(0, 4)]) { addMiss(q); G.missed.push(q); } G.score = 0; G.done = G.n; next(); });
+        await pg.waitForTimeout(1500);
+        if (await pg.evaluate(() => !!document.querySelector('#prompt'))) bad.push('2: a lost test-out asks a miss again');
+        else notes.push('2: a lost test-out ends after its last question');
+        await card();
+        await pg.evaluate(() => home()); await pg.waitForTimeout(800);
+        const rv = await pg.evaluate(() => [dueItems().length, (document.querySelector('#revcard') || {}).innerText]);
+        if (rv[0] || /to review/.test(rv[1] || '')) bad.push('1: after a failed test-out, Home shows ' + JSON.stringify(rv));
+        else notes.push('1: Home "' + String(rv[1]).trim() + '" after a failed test-out');
+        // 3
+        await fresh(3, 'Zoe');
+        const z = await pg.evaluate(() => { S.unlockAll = true; const out = []; for (const [id, lv] of [['big', 3], ['big', 4], ['sub', 4]]) for (let s = 1; s < 200; s++) { const q = genQ(id, lv, s); if (q.kind == 'tap' && /^fix: /.test(q.label)) out.push(q.say); }
+          const i = NODES.math.findIndex(n => n.sk == 'big' && n.lv == 3); start('math', i); for (let s = 1; s < 200; s++) { const q = genQ('big', 3, s); if (q.kind == 'tap' && /^fix: /.test(q.label)) { G.q = q; renderQ(); break; } }
+          return { n: out.length, zoe: out.filter(t => /\bZoe\b/i.test(t)).length }; });
+        await pg.waitForTimeout(800);
+        const zt = await pg.evaluate(() => document.querySelector('#app').innerText);
+        if (!z.n || z.zoe || /Zoe worked/.test(zt)) bad.push('3: Zoe in ' + z.zoe + ' of ' + z.n + ' find-the-mistake questions');
+        else notes.push('3: no "Zoe worked it out" in ' + z.n);
+        await pg.evaluate(() => { G.dead = true; home(); });
+        // 8
+        await fresh(1, 'Ava');
+        const q8 = await pg.evaluate(async () => { S.voice = true; save(); await partsLoad(['hints']); const i = NODES.read.findIndex(n => n.sk == 'sight' && n.lv == 1); S.unlockAll = true; start('read', i);
+          for (let s = 1; s < 80; s++) { const q = genQ('sight', 1, s); if (q.kind != 'choice' || !q.hint || !/^Listen/.test(q.hint.s)) continue;
+            for (const [j, c] of q.choices.entries()) { if (String(c.v) === String(q.ans)) continue; const g0 = G.q; G.q = q; G.tries = 1; let h = ''; try { h = hmHint(q, c.v); } catch (e) {} G.q = g0; G.tries = 0; G.hm = '';
+              if (h) { G.q = q; renderQ(); return { j, w: q.hint.w, line: h.replace(/<[^>]+>/g, '') }; } } } return null; });
+        if (!q8) bad.push('8: no sight word question with a mistake line');
+        else {
+          await pg.waitForTimeout(4000);
+          const t0 = await pg.evaluate(() => performance.now());
+          await pg.click(`.choice[data-i="${q8.j}"]`);
+          await pg.waitForTimeout(7000);
+          const s8 = await pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+          const iL = s8.indexOf(q8.line), iW = s8.lastIndexOf(q8.w);
+          if (iL < 0 || iW < iL) bad.push('8: after the miss said ' + JSON.stringify(s8) + ' (want "' + q8.line + '", then "' + q8.w + '")');
+          else notes.push('8: the mistake line, then "' + q8.w + '"');
+          await pg.evaluate(() => { G.dead = true; home(); });
+        }
+        // 10
+        await fresh(4, 'Ava');
+        const bz = await pg.evaluate(async () => { S.unlockAll = true; await partsLoad(BT.P); for (const band of BT.types.balance.bands) for (let lv = 1; lv <= 12; lv++) {
+          const p = BT.make('balance', band, lv, { salt: 0 }), h = BTN.BAL.hint(p, { done: [], hinted: [] }, 1); if (h && /^Compare the scales/.test(h.say) && h.mark.slot === 1) return [band, lv]; } return null; });
+        if (!bz) bad.push('10: no Balance puzzle whose first hint compares the scales');
+        else {
+          await pg.evaluate(bz => BT.start('balance', bz[0], bz[1]), bz); await pg.waitForSelector('.bn-slot', { timeout: 15000 }); await pg.waitForTimeout(600);
+          await pg.click('.bn-pad .k[data-k="3"]'); await pg.waitForTimeout(300);
+          const sel = () => pg.evaluate(() => [...document.querySelectorAll('.bn-slot.sel')].map(b => b.dataset.s + ':' + b.textContent).join());
+          const s0 = await sel(); await pg.click('#bthint'); await pg.waitForTimeout(900); const s1 = await sel();
+          if (s0 !== '0:3' || s1 !== s0) bad.push('10: Balance ' + bz.join('') + ': the box before the hint ' + s0 + ', after ' + s1);
+          else notes.push('10: Balance ' + bz.join('') + ' keeps box ' + s1 + ' after "Compare the scales"');
+          await pg.evaluate(() => { BT.stop(); home(); });
+        }
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R7-B round-6 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R7-B: ' + notes.join('; '));
     }
 
     for (const u of network) fail('network request: ' + u);

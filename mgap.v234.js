@@ -1,5 +1,5 @@
-/* Whistlestop mgap v233. BUILT by tools/build.py from 58m-mgap.css, 52z-mgl.js, 58m-mgap.js: never edit by hand.
-   index.html v233 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v233.js. */
+/* Whistlestop mgap v234. BUILT by tools/build.py from 58m-mgap.css, 52z-mgl.js, 58m-mgap.js: never edit by hand.
+   index.html v234 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v234.js. */
 (function(){var s=document.createElement('style');s.id='css-mgap';s.textContent="/* MATH-GAPS (part mgap, 58m-mgap.js): the balance, bar, area model, hundred grid and double number line pictures. Tokens only. */\n.viz .mgbt{font-size:20px}\n.viz .mgnm{fill:var(--ink-2)}\n.viz text.mgnt{pointer-events:none}\n.viz .vp.mgc1{fill:var(--math-tint)}\n.viz .vp.mgc2{fill:var(--play-tint)}\n/* text drawn larger where a phone shrinks the picture beside the keypad (to 0.75): still 16 px on screen */\n.viz-mgdnl text,.viz-mgbal text,.viz-mgdnl .vqt,.viz-mgbal .vqt{font-size:22px}\n.viz-mgtape text{font-size:18px}\n.viz-mgarea text{font-size:18px}\n/* tap targets: real buttons over the picture (mgTapWrap); class tp gives the tick or cross badge */\n.mgtw{position:relative;width:fit-content;max-width:100%;margin:0 auto}\n.mgtw>.viz{display:block}\n.mgtw .tp.mgtb{position:absolute;padding:0;min-width:0;min-height:0;background:transparent;box-shadow:none;border-radius:var(--r-chip);cursor:pointer}\n.mgtw .tp.mgtb.right{box-shadow:inset 0 0 0 4px var(--good)}\n.mgtw .tp.mgtb.wrong{box-shadow:inset 0 0 0 4px var(--try-ink)}\n.choices.mgpics{grid-template-columns:1fr}\n@media (min-width:600px){.choices.mgpics{grid-template-columns:repeat(3,1fr)}}\n.choices.mgpics .ch{padding:6px}\n.choices.mgpics .ch .viz{--k:1;width:auto;height:110px;max-width:100%}\n.mgpair{display:flex;justify-content:center;align-items:flex-start;gap:var(--s-4);flex-wrap:wrap}\n.mgpair>div{display:flex;flex-direction:column;align-items:center}\n.mm-mgbal .mmv .viz{max-height:170px}\n.mm-mggrid .mmv .viz{max-height:170px}\n.mm-mgtape .mmv .viz{max-height:110px}\n@media (min-width:600px) and (min-height:700px){.mm-mgbal .mmv .viz,.mm-mggrid .mmv .viz{max-height:220px}}\n.mglr{margin:6px 0 0;text-align:center}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- MGL: a spoken lesson stop in front of each of the 11 MATH-GAPS practice stops (part mgap, beside 58m-mgap.js) ----------
    Owner decision 2026-12-10: the MATH-GAPS stops (what "=" means, times as many, area models, hundred grids, double number lines) get a
@@ -205,7 +205,7 @@ mglL('eqs3', 'Balance Times Facts', 3, {bugs: ['eqNext', 'fact'],
 const mglTmN = (lv, r) => { const k = lv == 1 ? lsRi(r, 2, 5) : lsRi(r, 2, 9), u = lsRi(r, k == 2 ? 3 : 2, lv == 1 ? 10 : 12); return {k, u, B: k * u}; };
 function mglTmul(lv) {
   return (st, r) => {
-    const D = MGL_L.find(x => x.id == 'tmul' + lv), {k, u, B} = mglTmN(lv, r), [big, sm] = mglPk(r, [['Ana', 'Sam'], ['Mia', 'Leo'], ['Zoe', 'Ben'], ['Ivy', 'Kai']]);
+    const D = MGL_L.find(x => x.id == 'tmul' + lv), {k, u, B} = mglTmN(lv, r), [big, sm] = mglPk(r, [['Ana', 'Sam'], ['Mia', 'Leo'], ['Zoe', 'Ben'], ['Ivy', 'Kai']]).map(x => notMe(x, ['Max', 'Lily'])); // R7-B fix 3
     const [one, many] = mglPk(r, [['shell', 'shells'], ['sticker', 'stickers'], ['marble', 'marbles'], ['stamp', 'stamps'], ['card', 'cards']]), n = x => qN(x, one, many);
     const bw = k > 6 ? 30 : 40;
     if (st == 0) { const t = `${sm} has ${n(u)}. ${big} has ${k} times as many.`;
@@ -477,7 +477,7 @@ const mgTxt = (x, y, t, cls) => (t === '?' ? mgQbox(x, y - 6) : t === '' || t ==
 // q.why only where KINDS2-D shows it (num, choice, line); a key a child cannot type (a negative number) is left out
 const mgWhy = (q, w) => k2WhySet(q, Object.fromEntries(Object.entries(w).filter(([k]) => !/^-/.test(k))));
 const MG_NAMES = ['Ana', 'Sam', 'Leo', 'Mia', 'Kai', 'Zoe', 'Ben', 'Ivy', 'Max', 'Lily'];
-const mgTwo = () => { const a = pick(MG_NAMES); let b; do b = pick(MG_NAMES); while (b == a); return [a, b]; };
+const mgTwo = () => { const a = notMe(pick(MG_NAMES), MG_NAMES); let b; do b = notMe(pick(MG_NAMES), MG_NAMES); while (b == a); return [a, b]; }; // R7-B fix 3
 
 /* ======== 1. What "=" means: eqs 1 (grade 1, to 10, +), 2 (grade 2, to 20, + and −), 3 (grade 3, × and ÷ facts) ======== */
 // an expression {t: text, v: value} of the level with value v; one = a lone number
@@ -1174,4 +1174,4 @@ function mgApply() {
   return true;
 }
 
-var MGAP_VER='v233'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var MGAP_VER='v234'; // last line: the whole file ran (checked by dataReady() before the app starts)

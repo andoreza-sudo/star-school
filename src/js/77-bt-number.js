@@ -903,7 +903,8 @@ const BTN = (() => {
           k.say(h.say, 'hint', true);
           fill(h.fill);
         } else {
-          if (h.mark.slot != null && !st.done.includes(h.mark.slot)) { st.sel = h.mark.slot; typed = ''; }
+          // R7-B fix 10 (owner decision 2026-12-21, round-6 fix 10): the box moves only when the hint names its picture ("Compare the scales" does not)
+          if (h.mark.slot != null && !st.done.includes(h.mark.slot) && h.say.includes(BAL.nm(p, h.mark.slot, 1))) { st.sel = h.mark.slot; typed = ''; }
           drawScales();
           drawSlots();
           k.say(h.say, 'hint', true);

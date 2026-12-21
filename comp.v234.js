@@ -1,5 +1,5 @@
-/* Whistlestop comp v233. BUILT by tools/build.py from 39z-sentw.css, 50c-mixto.css, 37d-compchk.js, 39z-sentw.js, 50c-mixto.js, 50d-bonus.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
-   index.html v233 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v233.js. */
+/* Whistlestop comp v234. BUILT by tools/build.py from 39z-sentw.css, 50c-mixto.css, 37d-compchk.js, 39z-sentw.js, 50c-mixto.js, 50d-bonus.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
+   index.html v234 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v234.js. */
 (function(){var s=document.createElement('style');s.id='css-comp';s.textContent="/* SENT-W (part comp; APPGAPS: was hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */\n.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;\n  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}\n.sw-src p{margin:0}\n/* v224: a long joined part (\"she gave a great speech to the whole school.\") wraps inside a 380 px screen instead of running off both\n   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */\n.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}\n.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}\n/* R4-B (round-3 fix 4b): the hundred grid of \"What decimal is shaded?\" on a phone: Decimal place value's (VIZ.areaGrid(10, 10), a 246 x\n   246 picture) and Hundred Grids' (mgGrid, 58m-mgap.js, 126 x 126). The question's fit (fitK, 50-round.js) shrank it with the words to\n   63-96 px, cells of 6-9 px, too small to count (a 4th grader's Decimal Desert test-out). Beside the words it keeps 14 px cells at least\n   (part comp, which every round loads first). Tablets keep the picture above the words. */\n@media (max-width:599px){\n.qs .prompt:has(>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child){display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;text-align:left}\n.qs .prompt>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child{grid-row:1/span 2;width:max(140px,calc(var(--k,1)*215px));max-width:46vw;margin:0}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- comprehension validator (P2-25), moved out of 37-comp.js by START-DIET (owner decision 2026-12-08: start-up diet) ----------
    Only tools/test.js (P2-25 to P2-29) and tools/learnw2-check.js call it, never the app: it is in the lazy part comp with the passages
@@ -393,7 +393,7 @@ function swApply() {
      Arrays, Easy Times Facts (5 × 0, 7 × 1) and spelling words before opening anything. A child with nothing opened gets the first
      math stop only (the map's own stop, mixGroups' last line).
    - A review item of a stop the child never opened (Mixed Practice served such stops before this fix, and a miss there made one)
-     is dropped (revJunk), so Daily Review never asks it and Home stops counting it. R5-C1: only Spanish and Discover items: every
+     is dropped (revJunk), so Daily Review never asks it and Home stops counting it. R5-C1 (R7-B fix 1: and math or reading of a land ahead, revMine): only Spanish and Discover items: every
      math and reading item is a miss of the child's own in a round they played (a first Mixed Practice's start stops, a test-out, a
      skipped world's round), and so is a Spanish or Discover miss in a skipped world (its test-out). Before, a new child's misses
      were dropped once Find my level moved the start world, and "1 to review" opened a Mixed Practice instead (2nd grade).
@@ -407,17 +407,28 @@ const MIX_W={recent:.5,weak:.3,old:.2},MIX_RECENT=10,MIX_SIDE=3,MIX_CORE=['math'
 const mixAt=(p,n)=>{const w=PATHS[p].worlds;return PATHS[p].byLevel||w[n.wi].g>=Math.min(gradeOf()-1,w[startWorld(p)].g)};
 // R4-B: a stop the child has opened (see the head; R5-C1: in a skipped world, only one played SPC.OWN first tries or its lesson tried)
 // (mixOpen is in 55-missions.js since R6-B6: Home's Mixed Practice line names what it gives, MIS.mixL)
-// R5-C1: a review item of this stop is the child's own: any math or reading stop, else (Spanish, Discover) opened or in a skipped world
-const revMine=(p,n)=>MIX_CORE.includes(p)||mixOpen(p,n)||worldSkipped(p,n.wi);
-// a review item's stop is in the band and the item the child's own (an item of no stop at all, a demo skill, is kept as before)
-const revAt=it=>{let f=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){if(mixAt(p,n)&&revMine(p,n))return 1;f=1}return!f};
+// R5-C1: a review item of this stop is the child's own: opened, or in a skipped world (a passed test-out's misses), or (math, reading)
+// a stop open on the map or in a world the child has reached (R5-C1: an old save's misses in its own land stay). R7-B fix 1 (owner
+// decision 2026-12-21, round-6 fix 1): not a stop of a land ahead (a failed test-out's, in an old save: it filled Mixed Practice,
+// Daily Review and the review slots); a new failed test-out leaves none (toUndo)
+const revMine=(p,n,i)=>mixOpen(p,n)||worldSkipped(p,n.wi)||MIX_CORE.includes(p)&&(unlocked(p,i)||n.wi<=curWorld(p));
+// an item the child's own (and, b, in the band); an item of no stop at all, a demo skill, is kept as before
+const revOwn=(it,b)=>{let f=0;for(const p in NODES)for(const[i,n]of NODES[p].entries())if(n.sk==it.sk&&n.lv==it.lv){if((!b||mixAt(p,n))&&revMine(p,n,i))return 1;f=1}return!f};
+const revAt=it=>revOwn(it,1);
+// R7-B fix 1: an item of a math or reading stop of a land ahead only (a failed test-out's, in an old save): dueItems (59-review.js)
+// leaves it out, so Home's count, the review slots, Daily Review and the Game Room's facts never ask it (revJunk drops it)
+const revLk=it=>{let f=0;for(const p of MIX_CORE)for(const[i,n]of NODES[p].entries())if(n.sk==it.sk&&n.lv==it.lv){if(revMine(p,n,i))return 0;f=1}return f};
 // Spanish or Discover (the subjects Mixed Practice gives at most MIX_SIDE of)
 const mixSide=x=>{const s=mastStop(x.sk,x.lv);return!!s&&!MIX_CORE.includes(s.p)};
-// R4-B: drops the review items of stops the child never opened (R5-C1: Spanish and Discover only, revMine); returns how many
+// R4-B: drops the review items of stops the child never opened (revMine) as a review starts; returns how many. R7-B fix 1: dueItems
+// (59-review.js) asks revLk before that
 function revJunk(){const a=REV.get(),n0=a.length;
-  for(let i=a.length-1;i>=0;i--){const it=a[i];let f=0,o=0;for(const p in NODES)for(const n of NODES[p])if(n.sk==it.sk&&n.lv==it.lv){f=1;if(revMine(p,n))o=1}
-    if(f&&!o)a.splice(i,1)}
+  for(let i=a.length-1;i>=0;i--)if(!revOwn(a[i]))a.splice(i,1);
   if(a.length<n0)save();return n0-a.length}
+// R7-B fix 1: a failed test-out leaves no review item behind: the items as they were before it (toAsk keeps them: g.rv0); a passed one
+// keeps its misses (R5-C1)
+function toUndo(g){if(!g.rv0)return;const o=new Map(g.rv0.map(x=>[revKey(x),x])),a=REV.get();
+  for(let i=a.length-1;i>=0;i--){const x=o.get(revKey(a[i]));if(!x)a.splice(i,1);else if(a[i].n!==x.n)a[i]=x}}
 // ps: only these paths (MIX_CORE: math and reading); the stops are opened ones (mixOpen) up to the map's own stop
 function mixGroups(ps){const out={recent:[],weak:[],old:[]};
   for(const p in NODES){if(ps&&!ps.includes(p))continue;const c=curNode(p),st=[];
@@ -444,12 +455,12 @@ function toAsk(p,wi){const w=PATHS[p].worlds[wi],k=toN(p,wi),o=document.createEl
   o.innerHTML=`<div class="rw-card" role="dialog" aria-modal="true"><div class="rw-disc">${ico('bolt',52)}</div><h2>Test out of ${esc(w.n)}?</h2>
    <p>${k} questions from this whole world. Get <b>${k-1} right</b> and you skip all of its stops!</p><div class="rw-acts">${UI.btn("Let's do it!",{kind:'primary',size:'lg',wide:true,icon:'bolt',id:'tgo'})}${UI.btn('Not now',{kind:'ghost',wide:true,id:'tno'})}</div></div>`;
   document.body.appendChild(o);o.querySelector('#tno').onclick=()=>o.remove();
-  o.querySelector('#tgo').onclick=()=>{o.remove();SFX.whoosh();const bi=NODES[p].findIndex(n=>n.sk=='boss'&&n.wi==wi);G=newG({path:p,node:bi,sk:'test',test:{wi,k},n:k,pool:worldPool(p,wi,k)});next()}}
+  o.querySelector('#tgo').onclick=()=>{o.remove();SFX.whoosh();const bi=NODES[p].findIndex(n=>n.sk=='boss'&&n.wi==wi);G=newG({path:p,node:bi,sk:'test',test:{wi,k},n:k,pool:worldPool(p,wi,k),rv0:REV.get().map(x=>({...x}))});next()}}
 
 /* R6-B1, B2, B7 (owner decision 2026-12-19, round-5 fixes 2 and 4, decision D): the end card of a round (finish, 50-round.js), here off
    the start-up path (every round waits for this part). */
 // a test-out that can no longer pass: right first tries (a helped one counts half) and every new question left are under k - 1
-const toLost=g=>g.score-(g.helped||0)/2+g.n-g.done<(g.test.k||10)-1;
+const toLost=g=>g.score-hlp(g)+g.n-g.done<(g.test.k||10)-1;
 // (rwSay, the end card's line queue, is in 50-round.js, at start-up)
 // a failed test-out's tip: "So close!" only within 2 of the pass; under half right the new line (R6-B7, wording for the owner), else
 // the same words without "So close!"
@@ -2517,4 +2528,4 @@ const SWD = {
   ],
 };
 
-var COMP_VER='v233'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var COMP_VER='v234'; // last line: the whole file ran (checked by dataReady() before the app starts)

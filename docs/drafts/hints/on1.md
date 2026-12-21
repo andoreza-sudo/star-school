@@ -9,7 +9,8 @@ made: 2026-11-18 by tools/author.js --hints-draft (xAI API); read and fixed by h
 
 ## What the child did
 
-one too many or one too few when counting on or back. Grades: K, 1.
+one too many or one too few when counting on or back. Grades: K, 1. Since 2026-12-21 (round-6 W2) a take-away
+uses its own line, back1 ("So close. Start at {a} and count back {b}."); this line is for adding only.
 
 ## As the child sees it
 

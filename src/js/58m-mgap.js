@@ -32,7 +32,7 @@ const mgTxt = (x, y, t, cls) => (t === '?' ? mgQbox(x, y - 6) : t === '' || t ==
 // q.why only where KINDS2-D shows it (num, choice, line); a key a child cannot type (a negative number) is left out
 const mgWhy = (q, w) => k2WhySet(q, Object.fromEntries(Object.entries(w).filter(([k]) => !/^-/.test(k))));
 const MG_NAMES = ['Ana', 'Sam', 'Leo', 'Mia', 'Kai', 'Zoe', 'Ben', 'Ivy', 'Max', 'Lily'];
-const mgTwo = () => { const a = pick(MG_NAMES); let b; do b = pick(MG_NAMES); while (b == a); return [a, b]; };
+const mgTwo = () => { const a = notMe(pick(MG_NAMES), MG_NAMES); let b; do b = notMe(pick(MG_NAMES), MG_NAMES); while (b == a); return [a, b]; }; // R7-B fix 3
 
 /* ======== 1. What "=" means: eqs 1 (grade 1, to 10, +), 2 (grade 2, to 20, + and −), 3 (grade 3, × and ÷ facts) ======== */
 // an expression {t: text, v: value} of the level with value v; one = a lone number

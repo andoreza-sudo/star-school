@@ -29,6 +29,8 @@
 /* fractions and unknowns */
 .viz .vfr{font-size:14px}
 .viz .vfb{fill:none;stroke:var(--ink);stroke-width:2}
+/* round-6 fix 9: grid, line plot labels; 1em: their <g> (23-viz.js) */
+.viz .vgn{font-size:min(1em,max(13px,calc(15.5px/var(--vz)/var(--k,1))))}
 .viz text.vw{fill:var(--surface)}
 .viz .vfb.vw{stroke:var(--surface)}
 .viz .vq{fill:var(--surface-2);stroke:var(--brand);stroke-width:2;stroke-dasharray:4 4}
@@ -97,8 +99,7 @@
 .viz .vbl{fill:var(--good-tint);stroke:var(--good-ink);stroke-width:2}
 .viz .vbi{fill:none;stroke:var(--good-ink);stroke-width:1.5}
 .viz .vcb{font-size:20px;fill:var(--good-ink)}
-/* depth (P4-18; the header of 23-viz.js describes it): counters in the shade tone with a deep rim, a base-tone spot toward the
-   light (.vbs) and a white gloss (.vsp); ledges (.vld), gloss bands (.vgs) and arcs (.vgc); decorations never take taps */
+/* depth (P4-18, 23-viz.js): spot .vbs, gloss .vsp, ledges .vld, bands .vgs, arcs .vgc; never tapped */
 .viz g.v1>circle{fill:var(--math-shade);stroke:var(--ill-blue-3)}
 .viz g.v2>circle{fill:var(--play-shade);stroke:var(--play-deep)}
 .viz .vbs{fill:none;stroke:var(--math)}

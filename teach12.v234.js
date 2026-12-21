@@ -1,5 +1,5 @@
-/* Whistlestop teach12 v233. BUILT by tools/build.py from 52e-words.js, 52f-bench.js, 52f-wording.js, 52g-drafted.js, d-teach-audio.js: never edit by hand.
-   index.html v233 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v233.js. */
+/* Whistlestop teach12 v234. BUILT by tools/build.py from 52e-words.js, 52f-bench.js, 52f-wording.js, 52g-drafted.js, d-teach-audio.js: never edit by hand.
+   index.html v234 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v234.js. */
 /* ---------- TEACH-2b: the words of the drafted lessons the owner has reviewed (part teach12) ----------
    BUILT by tools/build.py from docs/drafts/<stop>.md ("status: reviewed ...") for the scripts that name them (lsDraft, 52g-drafted.js):
    never edit by hand. A draft that is not reviewed is never here, so its lesson is not live. */
@@ -2404,4 +2404,4 @@ const EN_TEACH={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "Your turn!":"3b0fd4519e3f",
 "Yum yum!":"e5199266125f"}};
 
-var TEACH12_VER='v233'; // last line: the whole file ran (checked by dataReady() before the app starts)
+var TEACH12_VER='v234'; // last line: the whole file ran (checked by dataReady() before the app starts)

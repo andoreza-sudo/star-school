@@ -202,7 +202,7 @@ mglL('eqs3', 'Balance Times Facts', 3, {bugs: ['eqNext', 'fact'],
 const mglTmN = (lv, r) => { const k = lv == 1 ? lsRi(r, 2, 5) : lsRi(r, 2, 9), u = lsRi(r, k == 2 ? 3 : 2, lv == 1 ? 10 : 12); return {k, u, B: k * u}; };
 function mglTmul(lv) {
   return (st, r) => {
-    const D = MGL_L.find(x => x.id == 'tmul' + lv), {k, u, B} = mglTmN(lv, r), [big, sm] = mglPk(r, [['Ana', 'Sam'], ['Mia', 'Leo'], ['Zoe', 'Ben'], ['Ivy', 'Kai']]);
+    const D = MGL_L.find(x => x.id == 'tmul' + lv), {k, u, B} = mglTmN(lv, r), [big, sm] = mglPk(r, [['Ana', 'Sam'], ['Mia', 'Leo'], ['Zoe', 'Ben'], ['Ivy', 'Kai']]).map(x => notMe(x, ['Max', 'Lily'])); // R7-B fix 3
     const [one, many] = mglPk(r, [['shell', 'shells'], ['sticker', 'stickers'], ['marble', 'marbles'], ['stamp', 'stamps'], ['card', 'cards']]), n = x => qN(x, one, many);
     const bw = k > 6 ? 30 : 40;
     if (st == 0) { const t = `${sm} has ${n(u)}. ${big} has ${k} times as many.`;

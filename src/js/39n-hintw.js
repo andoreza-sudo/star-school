@@ -10,6 +10,7 @@ const HINTW = {
   "aop": "To find the letter, undo the {sign}: do the opposite.",
   "apow": "The small raised number says how many times to use the base.",
   "area": "Perimeter goes all the way around. Add every side.",
+  "back1": "So close. Start at {a} and count back {b}.",
   "bigden": "A bigger bottom number means smaller pieces. Compare the pieces.",
   "blend": "Say each sound slowly. Did you hear every letter?",
   "cat": "{x} + {y} = {n}. Only one digit fits in the {place}.",

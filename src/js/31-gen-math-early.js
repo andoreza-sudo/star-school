@@ -233,11 +233,8 @@ function genPkPat() {
 }
 
 // ---- P2-02 Shape Garden (K) ----
-/* Kindergarten math, world Shape Garden (CURRICULUM M-K). New levels of existing skills: pk_count 3, pk_num 3, pk_more 2, shape 2-3,
-   add 4, pat 2, cnt 4, sort 3; new skills tenf 1-3, pos 1, meas 1. The SK table (38-skills.js) points at the *K wrappers below,
-   which call the older generators for the levels that already existed. Same audio-first presentation as Tiny Town (pkQ, pkTxt,
-   q.pk): pictures and numerals carry the question, words sit in .pktxt. Pictures of things go through picFor; shapes are VIZ.shape.
-   Styles: src/css/31-sg.css. Randomness: rnd() helpers only. */
+/* Kindergarten math, world Shape Garden (CURRICULUM M-K): new levels and skills; SK (38-skills.js) points at the *K wrappers below,
+   which call the older generators for older levels. Audio-first as Tiny Town (pkQ, pkTxt, q.pk). Styles: src/css/31-sg.css. */
 const SGN = n => (n <= 10 ? PK.NUM[n] : ['eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen',
   'nineteen', 'twenty'][n - 11]);
 const sgEq = h => `<div class="eq">${h}</div>`;
@@ -852,6 +849,9 @@ function genBayCoins4() {
     hint: BAY.txt('Count the bills first, biggest to smallest. Then count on with the coins, biggest to smallest.')};
 }
 
+// R7-B W4: a money answer said
+// owner 2026-12-21: under a dollar is said in cents only, whole dollars in dollars only
+const mnySay = v => { const c = Math.round(+v * 100), d = Math.floor(c / 100), e = c % 100; return !d ? qN(e, 'cent') : !e ? qN(d, 'dollar') : `${qN(d, 'dollar')} and ${qN(e, 'cent')}`; };
 // coins 5: making change. Pay $1.00 for a price of 5 to 95 cents, or pay $5 for whole dollars and 50 cents. Change in cents.
 const BAY_ITEMS = [['apple', '🍎'], ['cookie', '🍪'], ['ball', '⚽'], ['toy car', '🚗'], ['crayon', '🖍️'], ['pencil', '✏️'], ['fish', '🐟']];
 function genBayCoins5() {
@@ -920,7 +920,7 @@ function genBayCnt5() {
 
 // story 4: two-step add/subtract within 100 (get some then lose some, lose then get, compare then total)
 function genBayStory4() {
-  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me));
+  const me = S.name || 'Sam', n2 = pick([S.buddy, S.buddy, petN(), ...NAMES].filter(n => n && n !== me && !isMe(n)));
   const th = persTh(pick(THINGS))[0], who = pick([me, n2]), other = who == me ? n2 : me;
   let t, ans, label, hint;
   const form = pick(['gl', 'lg', 'more', 'fewer']);

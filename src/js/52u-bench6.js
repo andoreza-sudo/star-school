@@ -94,7 +94,7 @@ function ls6mLine(v, o = {}) {
 // the four-quadrant grid with a point (the model's bigger labels: ls6m-xy)
 const ls6mXY = (x, y, max = 5) => VIZ.coordGrid({quadrants: 4, max, points: [[x, y, 'A']]}).replace('viz viz-grid', 'viz viz-grid ls6m-xy');
 // the same grid as a question's picture (shrunk to fit above the number pad): the axes labelled at the even numbers only, in bigger type
-const ls6mXYq = (x, y) => ls6mXY(x, y).replace('ls6m-xy', 'ls6m-xyq').replace(/<text class="vcn[^"]*"[^>]*>−?[13]<\/text>/g, '');
+const ls6mXYq = (x, y) => ls6mXY(x, y).replace('ls6m-xy', 'ls6m-xyq').replace(/<text class="vgn[^"]*"[^>]*>−?[13]<\/text>/g, '');
 // a hundred grid with p squares shaded, row by row
 function ls6mGrid(p) {
   const c = 19, P = 4;

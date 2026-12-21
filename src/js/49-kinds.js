@@ -128,7 +128,7 @@ const KIND={
         s.className='slot rev';
       });
     },
-    spoken:q=>`The answer is ${q.ans}`,
+    spoken:q=>`The answer is ${/\$ ?<span class="slot"/.test(q.html)?mnySay(q.ans):q.ans}`, // R7-B W4
     validate(q){
       const p=[],pad=q.pad||'int',seps=numSeps(q),a=q.ans;
       if(!['int','dec','neg','frac'].includes(pad))p.push('num: bad pad '+pad);
