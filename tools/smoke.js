@@ -19950,6 +19950,44 @@ async function main() {
         for (const u of ph.network) bad.push(at + 'network request: ' + u);
         await ph.ctx.close();
       }
+      // no hint open: a graph card fits a phone whole (vgSide, 39v-qpet.js): labels 13.5 px or more, the answer boxes, Hear it and Help in
+      // view at 48 px, not over the answer or the graph, also after a second fit; on a very small phone the answer boxes still show
+      for (const [w, h] of [[393, 727], [380, 780], [360, 740], [360, 640]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h });
+        const r = await ph.page.evaluate(async small => {
+          const out = []; let n = 0, side = 0;
+          for (const [sk, lv] of [['coord', 1], ['coord', 2], ['coord', 8], ['data', 4], ['data', 5]]) {
+            const seen = new Set();
+            for (let s = 1; s < 60 && seen.size < 12; s++) {
+              const q = genQ(sk, lv, s);
+              if (!q || !/vgn/.test(q.html) || seen.has(q.label)) continue;
+              seen.add(q.label); n++;
+              start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 30));
+              for (const again of ['', ' (fitted again)']) {
+                if (again) fit();
+                const qa = document.querySelector('.qs .qarea'), A = qa.getBoundingClientRect(), v = document.querySelector('#prompt svg.viz'), V = v.getBoundingClientRect(),
+                  B = [...qa.querySelectorAll('.tools .btn')], bx = B.map(e => e.getBoundingClientRect()), t = v.querySelector('.vgn');
+                const px = parseFloat(getComputedStyle(t).fontSize) * V.width / v.viewBox.baseVal.width, no = x => out.push(q.label + again + ': ' + x);
+                if (!small && px < (/vfr/.test(q.html) ? 13 : 13.5)) no('labels ' + px.toFixed(1) + ' px');
+                if (!small && qa.scrollHeight > qa.clientHeight + 1) no('the card scrolls by ' + (qa.scrollHeight - qa.clientHeight) + ' px');
+                if ([...document.querySelectorAll('#prompt .slot')].some(e => e.getBoundingClientRect().bottom > A.bottom + 1)) no('an answer box is out of view');
+                if (bx.some(b => b.width < 47.5 || b.height < 47.5 || !small && b.bottom > A.bottom + 1)) no('Hear it or Help is cut off or under 48 px');
+                const lines = [...document.querySelectorAll('#prompt>:not(svg)')].flatMap(e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; });
+                const over = R => bx.some(b => b.left < R.right - 1 && b.right > R.left + 1 && b.top < R.bottom - 1 && b.bottom > R.top + 1);
+                if (over(V) || lines.some(over)) no('a button lies on the graph, the words or the answer');
+                if (B.some(e => !(e.textContent.trim() || e.getAttribute('aria-label')))) no('a button has no name');
+                if (qa.classList.contains('vg-side')) side++;
+              }
+            }
+          }
+          return { out, n, side };
+        }, h == 640);
+        for (const x of r.out.slice(0, 8)) bad.push(at + w + 'x' + h + ' no hint, ' + x);
+        if (!r.side) bad.push(at + w + 'x' + h + ': no graph card used the free room (vg-side)');
+        for (const e of ph.errors) bad.push(at + w + 'x' + h + ' ' + e);
+        notes.push(w + 'x' + h + ' ' + r.n + ' graph cards without a hint');
+        await ph.ctx.close();
+      }
       if (bad.length) fail('R8-A round-7 fixes (graph and hint together, labels, "+1 star"):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
       else step('R8-A: with the hint open the whole graph (labels 14 px or more), the answer boxes and the whole hint show together; "+1 star"; ' + notes.join('; '));
     }

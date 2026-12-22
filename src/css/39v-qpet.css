@@ -23,3 +23,14 @@
 .qs .qarea.vg-pin>.prompt>*{align-self:stretch;flex:none}
 .qs .qarea.vg-pin>.prompt>svg.viz{align-self:center;position:sticky;top:calc(-1*var(--vgp,0px));margin-top:calc(-1*var(--vgp,0px));border-top:var(--vgp,0px) solid var(--surface);box-sizing:content-box;z-index:2;background:var(--surface);box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(0 -100vmax)}
 .qs .qarea.vg-pin>.tools,.qs .qarea.vg-pin>.qhint,.qs .qarea.vg-pin>.qhint:has(>.hint:not(:empty)){margin-top:var(--s-3);flex:none;min-height:0}
+/* R8-A C15: a graph card too full for a phone, no hint open (vgSide, 39v-qpet.js): Hear it and Help as icons beside the graph, or
+   (vg-low) beside the answer boxes; vg-flow: no free room, they stay under */
+.qs .qarea.vg-side{padding:var(--s-3) var(--s-3) var(--s-2);gap:var(--s-2)}
+.qs .qarea.vg-side>.prompt{width:100%}
+.qs .qarea.vg-side>.prompt .sub{font-size:18px}
+.qs .qarea.vg-side:not(.vg-low)>.prompt>svg.viz{margin-right:calc(var(--tap) + var(--s-2))}
+.qs .qarea.vg-side:not(.vg-flow)>.tools{position:absolute;right:var(--s-2);flex-direction:column;gap:var(--s-2);margin:0;z-index:1}
+.qs .qarea.vg-side.vg-low>.tools{flex-direction:row}
+.qs .qarea.vg-side.vg-low>.prompt>.eq{justify-content:flex-start;text-align:left}
+.qs .qarea.vg-side:not(.vg-flow)>.tools .btn.sm{width:var(--tap);min-width:var(--tap);height:var(--tap);padding:0;font-size:0;gap:0}
+.qs .qarea.vg-side:not(.vg-flow)>.tools .btn.sm svg{width:24px;height:24px;margin:0}

@@ -51,7 +51,7 @@ function qpBoxes(qa, e) {
 function hintFit() {
   const qa = $('.qs .qarea'), h = qa && qa.querySelector('.qhint>#hint'), pr = $('#prompt'), vs = [...document.querySelectorAll('.qs .inp .mmv .viz')];
   if (!h) return;
-  h.style.zoom = ''; h.parentNode.style.minHeight = ''; vs.forEach(v => v.style.maxHeight = ''); if (qa) qa.classList.remove('vg-pin');
+  h.style.zoom = ''; h.parentNode.style.minHeight = ''; vs.forEach(v => v.style.maxHeight = ''); if (qa) { qa.classList.remove('vg-pin'); vgOff(qa); }
   if (!h.firstChild || !pr) return;
   const over = () => qa.scrollHeight > qa.clientHeight + 1 || h.scrollHeight > h.clientHeight + 1, z = k => { h.style.zoom = k / 20; },
     K = k => pr.style.setProperty('--k', k.toFixed(2));
@@ -90,10 +90,45 @@ function vgPin(qa, pr, h, z) {
   for (const t of [1, 0]) { let k = 20; for (z(k); k > 13 && !ok(t);) z(--k); if (ok(t)) break; }
   qa.scrollTop = qa.scrollHeight;
 }
+/* R8-A C15, no hint open: a graph kept at 14 px labels pushed the answer box and Hear it off a phone's card (393x727, "How far is it
+   from A to B?"). When the card overflows: Hear it and Help become 48 px icon buttons in the free room at the right of the graph (a
+   grid) or of the answer boxes (a line plot), the words go to 18 px (30-learn.css .sub's size on a short screen) and the rest of the
+   prompt shrinks on while the graph keeps its size. The buttons keep their names (the text stays in the page). */
+function vgOff(qa) {
+  const was = qa.classList.contains('vg-side');
+  qa.classList.remove('vg-side', 'vg-low', 'vg-flow');
+  const v = qa.querySelector('#prompt svg.viz');
+  if (v) { v.style.width = ''; v.style.removeProperty('--k'); }
+  for (const e of qa.querySelectorAll(':scope>.tools')) e.style.top = '';
+  if (was) fit0(); // it measured the card with the graph's size held
+}
+function vgSide(qa) {
+  const pr = $('#prompt'), v = pr && pr.querySelector('svg.viz'), t = qa.querySelector(':scope>.tools'), h = $('#hint'),
+    over = () => qa.scrollHeight > qa.clientHeight + 1;
+  if (!v || !v.querySelector('.vgn') || !t || h && h.firstChild || !over()) return;
+  const eq = pr.querySelector('.eq'), K = k => pr.style.setProperty('--k', k.toFixed(2)), R = e => e.getBoundingClientRect();
+  let k = 1;
+  qa.classList.add('vg-side');
+  for (K(k); k > 0.42 && over() && vgnOk(pr);) K(k -= 0.05);
+  if (!vgnOk(pr)) K(k += 0.05);
+  v.style.width = R(v).width + 'px'; // the graph stays here; the words and the answer boxes may shrink on
+  v.style.setProperty('--k', .5); // and its labels take their largest size (.vgn, 32-viz.css)
+  // beside the graph, else beside the answer boxes (never over them), else under them as before
+  const at = e => { t.style.top = Math.max(0, R(e).top - R(qa).top + qa.scrollTop + (e === v ? (R(e).height - R(t).height) / 2 : Math.max(0, (R(e).height - R(t).height) / 2))) + 'px'; };
+  let low = R(v).right > R(t).left - 4 || R(v).height < R(t).height; // a low line plot: the column would lie on the words
+  if (low) { qa.classList.add('vg-low'); if (!eq) { qa.classList.add('vg-flow'); low = false; } }
+  const hit = () => { const g = document.createRange(); g.selectNodeContents(eq); return R(g).right > R(t).left - 8; };
+  while (k > 0.42 && (over() || low && hit())) K(k -= 0.05);
+  // a very small phone (360x640): the answer boxes must show, so the graph gives way last, no smaller than the prompt's smallest size
+  for (let w = R(v).width, m = v.viewBox.baseVal.width * 0.42; w > m && over();) v.style.width = (w -= 6) + 'px';
+  if (low && hit()) qa.classList.add('vg-flow');
+  else if (!qa.classList.contains('vg-flow')) at(low ? eq : v);
+}
 function qpFit() {
   const qa = $('.qs .qarea');
   hintFit();
   if (!qa) return;
+  vgSide(qa);
   let e = qa.querySelector(':scope>.qpet');
   if (!qpOk(qa)) { if (e) e.remove(); return; }
   if (!e) e = qpNew(qa);
