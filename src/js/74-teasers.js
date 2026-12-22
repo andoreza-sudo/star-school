@@ -617,10 +617,10 @@ const BT = {
     const run = a.run, res = { mistakes: Math.max(0, r.mistakes | 0), hints: Math.max(r.hints | 0, run.hints), sec: r.sec >= 0 ? Math.round(r.sec) : run.sec };
     const out = BT.finish(run, res);
     const note = Array.isArray(r.note) ? r.note.filter(t => typeof t == 'string').slice(0, 6) : null; // P3-07: the answer in words
-    setTimeout(() => { if (BT.act === a) BT.winCard(run, out, note); }, 700); // the puzzle gets a moment to show it is done
+    setTimeout(() => { if (BT.act === a) BT.winCard(run, out, note, !res.mistakes && !res.hints); }, 700); // the puzzle gets a moment to show it is done
   },
 
-  winCard(run, o, note) {
+  winCard(run, o, note, cl) { // R8-B C26
     const d = BT.types[run.id], N = BT.nLevels(d, run.band), endless = run.level == 'E';
     const next = endless ? 'E' : +run.level < N ? +run.level + 1 : (BT.rec(run.id, run.band).lvl > N ? 'E' : 0);
     const li = (ic, t) => `<li>${ico(ic, 18)}<span>${esc(t)}</span></li>`, ls = [];
@@ -636,7 +636,7 @@ const BT = {
     // P5-09: why: each part of the game time (ptCalc lines), as the first rows of the list
     if (o.pt) ls.unshift(...o.pt.lines.map(([v, l]) => `<li${v < 0 ? ' class="neg"' : ''}>${ico(v < 0 ? 'replay' : RW.ptIcon(l), 18)}` +
       `<span>${v < 0 ? '\u2212' : '+'}${BT.fmtSec(Math.abs(v))} ${esc(l)}</span></li>`));
-    const card = GFX.endCard({ title: o.stars == 3 ? 'Perfect!' : 'Solved!', icon: 'puzzle', rec: false,
+    const card = GFX.endCard({ title: o.stars == 3 && cl ? 'Perfect!' : 'Solved!', icon: 'puzzle', rec: false,
       extra: (note && note.length ? `<ul class="bt-sum">${note.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '') + `<div class="bt-wst">${UI.stars(o.stars, 3, 44, { arc: true })}</div>${o.unlocked && !endless ? `<p class="bt-new">${UI.tag(next === 'E' ? 'Endless is open!' : 'New level open!', 'new', 'sparkle')}</p>` : ''}` +
         (ls.length ? `<ul class="rw-pl bt-wl">${ls.join('')}</ul>` : '') + (o.mis || '') + nb,
       earn: gt,
@@ -645,7 +645,7 @@ const BT = {
     document.body.appendChild(card);
     (o.stars == 3 ? SFX.fanfare : SFX.chime)();
     RW.burst(card.querySelector('.rw-card'), o.stars == 3 ? 30 : 16);
-    if (S.voice) say((o.stars == 3 ? 'Perfect!' : 'You solved it!') + (nb ? ' And ' + (o.badges[1] ? 'new badges: ' : 'a new badge: ') + BT.badgeNames(o.badges) + '!' : ''));
+    if (S.voice) say((o.stars == 3 && cl ? 'Perfect!' : 'You solved it!') + (nb ? ' And ' + (o.badges[1] ? 'new badges: ' : 'a new badge: ') + BT.badgeNames(o.badges) + '!' : ''));
     if (o.grew) setTimeout(() => { if (card.isConnected) growShow(o.before); }, 1200);
     const go = f => () => { card.remove(); f(); };
     if ($('#btnext')) $('#btnext').onclick = go(() => BT.start(run.id, run.band, next));

@@ -5216,7 +5216,7 @@ function k2FixAlg(q0) {
       const [inv, txt] = (mis && mis.i == 2 * j && mis.k == 'same' ? K2SAME : K2UNDO)[o];
       L.push(`${txt.replace('{k}', k)}: ${rest} = ${r} ${inv} ${k}`);
       let x = k2Op(r, inv, k);
-      if (mis && mis.i == 2 * j + 1) x += mis.k == 'up' ? 1 : -1;
+      if (mis && mis.i == 2 * j + 1) x += (mis.k == 'up' ? 1 : -1) * (ops[j + 1] && ops[j + 1][0] == '×' ? ops[j + 1][1] : 1); // R8-B C16
       L.push(`${r} ${inv} ${k} = ${x}`);
       r = x;
     });

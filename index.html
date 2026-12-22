@@ -682,7 +682,7 @@ table{width:100%;border-collapse:collapse;font-size:var(--fs-2)}td,th{padding:6p
 .pkear{display:inline-flex;padding:var(--s-4);border-radius:var(--r-pill);background:var(--brand-tint);color:var(--brand)}
 .pkask{font-size:.9em;color:var(--brand)}
 /* more or fewer: two plates, each a tap target */
-.pkpair{display:flex;gap:var(--s-4);justify-content:center;max-width:100%}
+.pkpair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);width:fit-content;margin-inline:auto;max-width:100%}
 .pkplate{display:flex;align-items:center;justify-content:center;min-width:var(--tap-pk);min-height:calc(var(--tap-pk)*2);padding:var(--s-2);
   border:4px solid var(--line);border-radius:var(--r-card);background:var(--surface);cursor:pointer}
 .pkplate[aria-label=plate]{border-radius:50%;padding:var(--s-3) var(--s-4);background:var(--ill-cream-1);border-color:var(--ill-cream-3);box-shadow:inset 0 0 0 8px var(--ill-cream)}
@@ -9316,7 +9316,7 @@ const KIND={
         s.className='slot rev';
       });
     },
-    spoken:q=>`The answer is ${/\$ ?<span class="slot"/.test(q.html)?mnySay(q.ans):q.ans}`, // R7-B W4
+    spoken:q=>`The answer is ${/\$ ?<span class="slot"/.test(q.html)?mnySay(q.ans):q.cents||/slot"><\/span>¢/.test(q.html)?mnySay(q.ans/100):q.ans}`, // R7-B W4; R8-B C2
     validate(q){
       const p=[],pad=q.pad||'int',seps=numSeps(q),a=q.ans;
       if(!['int','dec','neg','frac'].includes(pad))p.push('num: bad pad '+pad);
@@ -9819,7 +9819,7 @@ function kindLabel(list,v){
 /* ---------- game ---------- */
 let G;
 // v182: the Practice mistake hints (HINT-01, 39m-mist.js) are the lazy part hints: a round starts loading it once its first screen
-// is painted; check() shows the generic hint alone until it is in (typeof hmHint). Nothing happens when it is in or loading.
+// is painted; check() shows the generic hint alone until it is in (typeof hmHint).
 function hintsWarm(){
   if(typeof hmHint=='function'||typeof partLoad!='function'||typeof requestAnimationFrame!='function')return;
   requestAnimationFrame(()=>setTimeout(()=>partLoad('hints'),0));
@@ -9900,6 +9900,7 @@ function makeQ1(){if(G.pool)return G.pool.shift();
   G.last=q.label;return q}
 function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01: Go Home? is open: go on when Keep playing closes it
   if(spkHook())return; // S-SPK: a "Say it!" step between two questions (50-say.js); not a question, never scored
+  if(G.test&&G.done<G.n&&toLost(G)){G.early=1;return finish()} // R8-B A
   if(G.done<G.n){const b=backQ(G);if(b){G.q=b;G.retry=true}else{G.q=makeQ();G.retry=false}} // MIX-8 (c)
   else if(G.missed.length&&!(G.test&&toLost(G))){G.q=G.missed.shift();G.retry=true} // R7-B fix 2: not in a lost test-out
   else return finish();
@@ -10088,14 +10089,14 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   function reveal(){const f=$('#fin'),gf=ptFull()&&PT_FULL,fl=g.test&&!testOk; // R4-B (round-3 fix 5): what is earned now cannot be played today
     const nextI=!g.mix&&ni+1<NODES[p].length&&unlocked(p,ni+1)?ni+1:-1;
     const low=!g.mix&&!g.test&&stars==0;
-    // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took. R5-C6: a
-    // failed test-out has none (it said "Fantastic work!" over "So close! Get 16 right..."), the tip says it
-    const shown=g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
+    // audit v195: the line goes by the share right; a beaten boss shows the questions it took (R8-B A: an early stop, those asked).
+    // R5-C6: a failed test-out has none, the tip says it
+    const shown=g.early?g.done:g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
     const line=g.test&&!testOk?'':sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
     // a low score is met kindly, with the next step right under the score; R6-B5: not while the next stop is open; R6-B7: toTip
     const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=tk); // R-01b: say why when the hints are what kept it from passing
-    const tip=fl?toTip(sc,tk,shown,half):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
+    const tip=fl?toTip(sc,tk,shown,half,g.early):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
     f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
     RW.burst(f.querySelector('.rw-chest-o'),sc>=7?28:14);
     const live=()=>f.isConnected;let t=0;
@@ -10370,10 +10371,10 @@ let BL=null;
 function stopBalloons(){if(BL){cancelAnimationFrame(BL.raf);clearInterval(BL.tick);BL=null}}
 const FAM={at:['cat','bat','hat','mat','rat','sat'],ig:['pig','big','dig','wig','fig'],un:['sun','bun','run','fun'],op:['hop','top','mop','pop'],en:['hen','ten','pen','men'],ug:['bug','hug','rug','mug']};
 function balloonRule(area){if(area=='boss'||area=='test'||gradeOf()<0)area='math'; // r6 fix 11
-  // play-test 1: by grade (K got even and odd to 30, a 2nd grade skill): Pre-K and K sums to 5, bigger than 5; 1st sums to 18, bigger than 10 to 50
+  // play-test 1: by grade (K got even and odd to 30, a 2nd grade skill): Pre-K and K a number to 10 (R8-B B), bigger than 5; 1st sums to 18, bigger than 10 to 50
   const g=gradeOf(),k=g<1;if(area=='math'){const r=pick(g<2?['sum','big']:['even','odd','sum','big']);
     if(r=='even'||r=='odd')return{txt:`Pop the ${r.toUpperCase()} numbers!`,say:`Pop the ${r} numbers!`,gen:()=>{const n=R(1,30);return[n,r=='even'?n%2==0:n%2==1]}};
-    if(r=='sum'){const a=k?R(1,3):R(2,9),b=k?R(1,2):R(1,9),t=a+b;return{txt:`Pop every ${t}!  (${a} + ${b})`,say:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,R(2,18)].filter(x=>x!=t&&x>=0));return[n,n==t]}}}
+    if(r=='sum'){const a=k?R(0,10):R(2,9),b=k?0:R(1,9),t=a+b;return{txt:k?`Pop every ${t}!`:`Pop every ${t}!  (${a} + ${b})`,say:k?`Pop every balloon with a ${t}!`:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,k?R(0,10):R(2,18)].filter(x=>x!=t&&x>=0&&(!k||x<11)));return[n,n==t]}}}
     const x=k?5:pick([10,20,50]);return{txt:`Pop numbers BIGGER than ${x}!`,say:`Pop the numbers bigger than ${x}!`,gen:()=>{const n=k?R(0,10):R(Math.max(0,x-15),x+30);return[n==x?n+1:n,(n==x?n+1:n)>x]}}}
   if(area=='es'){if(Math.random()<.5){const cs=SPN.color.slice(0,6),c=pick(cs);
       return{txt:`Pop the “${c[0]}” balloons!`,es:c[0],say:`Pop the ${c[0]} balloons!`,gen:()=>{const x=Math.random()<.45?c:pick(cs.filter(y=>y!==c));return['',x===c,x[2].slice(2)]}}}
@@ -11936,10 +11937,10 @@ const BT = {
     const run = a.run, res = { mistakes: Math.max(0, r.mistakes | 0), hints: Math.max(r.hints | 0, run.hints), sec: r.sec >= 0 ? Math.round(r.sec) : run.sec };
     const out = BT.finish(run, res);
     const note = Array.isArray(r.note) ? r.note.filter(t => typeof t == 'string').slice(0, 6) : null; // P3-07: the answer in words
-    setTimeout(() => { if (BT.act === a) BT.winCard(run, out, note); }, 700); // the puzzle gets a moment to show it is done
+    setTimeout(() => { if (BT.act === a) BT.winCard(run, out, note, !res.mistakes && !res.hints); }, 700); // the puzzle gets a moment to show it is done
   },
 
-  winCard(run, o, note) {
+  winCard(run, o, note, cl) { // R8-B C26
     const d = BT.types[run.id], N = BT.nLevels(d, run.band), endless = run.level == 'E';
     const next = endless ? 'E' : +run.level < N ? +run.level + 1 : (BT.rec(run.id, run.band).lvl > N ? 'E' : 0);
     const li = (ic, t) => `<li>${ico(ic, 18)}<span>${esc(t)}</span></li>`, ls = [];
@@ -11955,7 +11956,7 @@ const BT = {
     // P5-09: why: each part of the game time (ptCalc lines), as the first rows of the list
     if (o.pt) ls.unshift(...o.pt.lines.map(([v, l]) => `<li${v < 0 ? ' class="neg"' : ''}>${ico(v < 0 ? 'replay' : RW.ptIcon(l), 18)}` +
       `<span>${v < 0 ? '\u2212' : '+'}${BT.fmtSec(Math.abs(v))} ${esc(l)}</span></li>`));
-    const card = GFX.endCard({ title: o.stars == 3 ? 'Perfect!' : 'Solved!', icon: 'puzzle', rec: false,
+    const card = GFX.endCard({ title: o.stars == 3 && cl ? 'Perfect!' : 'Solved!', icon: 'puzzle', rec: false,
       extra: (note && note.length ? `<ul class="bt-sum">${note.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '') + `<div class="bt-wst">${UI.stars(o.stars, 3, 44, { arc: true })}</div>${o.unlocked && !endless ? `<p class="bt-new">${UI.tag(next === 'E' ? 'Endless is open!' : 'New level open!', 'new', 'sparkle')}</p>` : ''}` +
         (ls.length ? `<ul class="rw-pl bt-wl">${ls.join('')}</ul>` : '') + (o.mis || '') + nb,
       earn: gt,
@@ -11964,7 +11965,7 @@ const BT = {
     document.body.appendChild(card);
     (o.stars == 3 ? SFX.fanfare : SFX.chime)();
     RW.burst(card.querySelector('.rw-card'), o.stars == 3 ? 30 : 16);
-    if (S.voice) say((o.stars == 3 ? 'Perfect!' : 'You solved it!') + (nb ? ' And ' + (o.badges[1] ? 'new badges: ' : 'a new badge: ') + BT.badgeNames(o.badges) + '!' : ''));
+    if (S.voice) say((o.stars == 3 && cl ? 'Perfect!' : 'You solved it!') + (nb ? ' And ' + (o.badges[1] ? 'new badges: ' : 'a new badge: ') + BT.badgeNames(o.badges) + '!' : ''));
     if (o.grew) setTimeout(() => { if (card.isConnected) growShow(o.before); }, 1200);
     const go = f => () => { card.remove(); f(); };
     if ($('#btnext')) $('#btnext').onclick = go(() => BT.start(run.id, run.band, next));

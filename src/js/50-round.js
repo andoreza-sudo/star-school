@@ -1,7 +1,7 @@
 /* ---------- game ---------- */
 let G;
 // v182: the Practice mistake hints (HINT-01, 39m-mist.js) are the lazy part hints: a round starts loading it once its first screen
-// is painted; check() shows the generic hint alone until it is in (typeof hmHint). Nothing happens when it is in or loading.
+// is painted; check() shows the generic hint alone until it is in (typeof hmHint).
 function hintsWarm(){
   if(typeof hmHint=='function'||typeof partLoad!='function'||typeof requestAnimationFrame!='function')return;
   requestAnimationFrame(()=>setTimeout(()=>partLoad('hints'),0));
@@ -82,6 +82,7 @@ function makeQ1(){if(G.pool)return G.pool.shift();
   G.last=q.label;return q}
 function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01: Go Home? is open: go on when Keep playing closes it
   if(spkHook())return; // S-SPK: a "Say it!" step between two questions (50-say.js); not a question, never scored
+  if(G.test&&G.done<G.n&&toLost(G)){G.early=1;return finish()} // R8-B A
   if(G.done<G.n){const b=backQ(G);if(b){G.q=b;G.retry=true}else{G.q=makeQ();G.retry=false}} // MIX-8 (c)
   else if(G.missed.length&&!(G.test&&toLost(G))){G.q=G.missed.shift();G.retry=true} // R7-B fix 2: not in a lost test-out
   else return finish();
@@ -270,14 +271,14 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   function reveal(){const f=$('#fin'),gf=ptFull()&&PT_FULL,fl=g.test&&!testOk; // R4-B (round-3 fix 5): what is earned now cannot be played today
     const nextI=!g.mix&&ni+1<NODES[p].length&&unlocked(p,ni+1)?ni+1:-1;
     const low=!g.mix&&!g.test&&stars==0;
-    // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took. R5-C6: a
-    // failed test-out has none (it said "Fantastic work!" over "So close! Get 16 right..."), the tip says it
-    const shown=g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
+    // audit v195: the line goes by the share right; a beaten boss shows the questions it took (R8-B A: an early stop, those asked).
+    // R5-C6: a failed test-out has none, the tip says it
+    const shown=g.early?g.done:g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
     const line=g.test&&!testOk?'':sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
     // a low score is met kindly, with the next step right under the score; R6-B5: not while the next stop is open; R6-B7: toTip
     const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=tk); // R-01b: say why when the hints are what kept it from passing
-    const tip=fl?toTip(sc,tk,shown,half):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
+    const tip=fl?toTip(sc,tk,shown,half,g.early):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
     f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
     RW.burst(f.querySelector('.rw-chest-o'),sc>=7?28:14);
     const live=()=>f.isConnected;let t=0;

@@ -463,8 +463,8 @@ function toAsk(p,wi){const w=PATHS[p].worlds[wi],k=toN(p,wi),o=document.createEl
 const toLost=g=>g.score-hlp(g)+g.n-g.done<(g.test.k||10)-1;
 // (rwSay, the end card's line queue, is in 50-round.js, at start-up)
 // a failed test-out's tip: "So close!" only within 2 of the pass; under half right the new line (R6-B7, wording for the owner), else
-// the same words without "So close!"
-function toTip(sc,tk,n,half){return half?`So close! Answers with the hint showing count half. Get ${tk} right on your own to test out.`
+// the same words without "So close!"; R8-B decision A: a test-out stopped early (e), the approved line
+function toTip(sc,tk,n,half,e){return e?"Let's learn this land stop by stop.":half?`So close! Answers with the hint showing count half. Get ${tk} right on your own to test out.`
   :sc>=tk-2?`So close! Get ${tk} right to test out. Or play the stops one by one.`:sc*2<n?"Let's learn this land stop by stop.":`Get ${tk} right to test out. Or play the stops one by one.`}
 
 /* R6-B3 (owner decision 2026-12-19, round-5 fix 6): "Remember this one?" brought a fact just fixed back as the very next question, and 3

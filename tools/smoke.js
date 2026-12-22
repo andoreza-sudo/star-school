@@ -20372,6 +20372,100 @@ async function main() {
       else step('R7-B: ' + notes.join('; '));
     }
 
+    if (seg('R8-B')) {
+      // R8-B (owner decision 2026-12-22, round-7 play-test: fixes C18, C21, C26, decisions A, B, C), on a phone (Pixel 5: 393x851, 2x), with
+      // the SYNC-1 fake Android voice: C the practice coin card shows "How many cents?"; C18 the two Pre-K plates are the same size; B a K
+      // Bonus "Pop every 4!" is said "Pop every balloon with a 4!"; A a test-out that cannot pass stops at once, "0 out of 2"; C21 Balance
+      // keeps each box's typed number when another box is tapped, and a "one picture left" hint moves the box (from box 2 to box 1) with both kept;
+      // C26 a Pre-K Balance says its wrong and right lines aloud, and one mistake ends "Solved!", none "Perfect!"
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      try {
+        const pg = ph.page;
+        const fresh = (g, voice) => pg.evaluate(([g, voice]) => { loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = 'Ava'; setGrade(g); S.voice = voice; S.sound = false; S.unlockAll = true; save(); home(); }, [g, !!voice]);
+        const said = t0 => pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+        const round = (sk, gen) => pg.evaluate(async ([sk, gen]) => { const i = NODES.math.findIndex(n => n.sk == sk); start('math', i);
+          await new Promise(r => setTimeout(r, 300)); G.q = eval(gen); renderQ(); }, [sk, gen]);
+        // C
+        await fresh(1); await round('coins', 'genCoins(2)'); await pg.waitForTimeout(600);
+        const ct = await pg.evaluate(() => document.querySelector('#app').innerText);
+        if (!/How many cents\?/.test(ct)) bad.push('C: the coin card shows ' + JSON.stringify(ct.slice(0, 200))); else notes.push('C: "How many cents?" on the coin card');
+        await pg.evaluate(() => { G.dead = true; home(); });
+        // C18
+        await fresh(-1);
+        const sz = [];
+        for (let k = 0; k < 8; k++) {
+          await round('pk_more', 'genPkMore()'); await pg.waitForTimeout(400);
+          sz.push(await pg.evaluate(() => { const [a, b] = [...document.querySelectorAll('.pkpair .pkplate')].map(e => e.getBoundingClientRect()); return [G.q.label, a && Math.round(a.width), a && Math.round(a.height), b && Math.round(b.width), b && Math.round(b.height), a && a.right <= innerWidth && a.left >= 0 && b.right <= innerWidth]; }));
+          await pg.evaluate(() => { G.dead = true; });
+        }
+        const odd = sz.filter(s => !s[1] || Math.abs(s[1] - s[3]) > 1 || Math.abs(s[2] - s[4]) > 1 || !s[5]);
+        if (odd.length) bad.push('C18: plates of different sizes: ' + JSON.stringify(odd)); else notes.push('C18: 8 pairs the same size, e.g. ' + sz[0].slice(1, 3).join('x'));
+        await pg.evaluate(() => home());
+        // B
+        await fresh(0, true);
+        let rt = '';
+        for (let k = 0; k < 30 && !/^Pop every \d+!$/.test(rt); k++) { await pg.evaluate(() => { stopBalloons(); balloons('math'); }); rt = await pg.evaluate(() => document.querySelector('#rule').innerText.trim()); }
+        const t0 = await pg.evaluate(() => performance.now()); await pg.click('#rule'); await pg.waitForTimeout(3000);
+        const bs = await said(t0), bn = (/^Pop every (\d+)!$/.exec(rt) || [])[1];
+        if (!bn || !bs.includes('Pop every balloon with a ' + bn + '!')) bad.push('B: K Bonus "' + rt + '" said ' + JSON.stringify(bs)); else notes.push('B: "' + rt + '" said "Pop every balloon with a ' + bn + '!"');
+        await pg.evaluate(() => { stopBalloons(); home(); });
+        // A
+        await fresh(4);
+        await pg.evaluate(() => pathMap('math')); await pg.waitForTimeout(800);
+        await pg.evaluate(() => testOut('math', curWorld('math') + 2));
+        await pg.waitForSelector('#tgo', { timeout: 10000 }); await pg.click('#tgo');
+        await pg.waitForFunction(() => G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+        await pg.evaluate(() => { G.done = 2; G.score = 0; G.missed = []; next(); });
+        await pg.waitForTimeout(700); await pg.evaluate(() => { const c = document.querySelector('#chest'); if (c) c.click(); });
+        await pg.waitForFunction(() => document.querySelector('#btns') && document.querySelector('#btns').style.visibility == 'visible', null, { timeout: 30000 });
+        const at = await pg.evaluate(() => document.querySelector('#fin').innerText.replace(/\s+/g, ' '));
+        if (!/Let's learn this land stop by stop\./.test(at) || !/\b0\b[^\d]*\b2\b/.test(at) || /\b0\b[^\d]*\b1[0-9]\b/.test(at)) bad.push('A: a lost test-out card: ' + at); else notes.push('A: stopped after 2: ' + at.slice(0, 60));
+        await pg.evaluate(() => home());
+        // C21
+        await fresh(4);
+        const bz = await pg.evaluate(async () => { await partsLoad(BT.P); for (const band of BT.types.balance.bands) for (let lv = 1; lv <= 12; lv++) {
+          const p = BT.make('balance', band, lv, { salt: 0 }), h = BTN.BAL.hint(p, { done: [], hinted: [] }, 1); if (h && h.move && h.mark.slot === 0 && p.v.length >= 2) return [band, lv]; } return null; });
+        if (!bz) bad.push('C21: no Balance puzzle of 2 boxes whose first hint is about box 1');
+        else {
+          await pg.evaluate(bz => BT.start('balance', bz[0], bz[1]), bz); await pg.waitForSelector('.bn-slot', { timeout: 15000 }); await pg.waitForTimeout(600);
+          const faces = () => pg.evaluate(() => [...document.querySelectorAll('.bn-slot')].map(b => b.dataset.s + ':' + b.textContent + (b.classList.contains('sel') ? '*' : '')).join());
+          await pg.click('.bn-pad .k[data-k="3"]'); await pg.click('.bn-slot[data-s="1"]'); await pg.click('.bn-pad .k[data-k="5"]'); const f1 = await faces();
+          await pg.click('.bn-slot[data-s="0"]'); const f2 = await faces();
+          await pg.click('.bn-slot[data-s="1"]'); await pg.click('#bthint'); await pg.waitForTimeout(900); const f3 = await faces();
+          if (!/^0:3,1:5\*/.test(f1) || !/^0:3\*,1:5/.test(f2) || !/^0:3\*,1:5/.test(f3)) bad.push('C21: Balance ' + bz.join('') + ' boxes: typed ' + f1 + '; box 1 tapped ' + f2 + '; after the hint ' + f3);
+          else notes.push('C21: Balance ' + bz.join('') + ' ' + f1 + ', then ' + f2 + ', hint ' + f3);
+          await pg.evaluate(() => { BT.stop(); home(); });
+        }
+        // C26
+        const bal = async (wrong) => {
+          await fresh(-1, true);
+          await pg.evaluate(async () => { await partsLoad(BT.P); BT.start('balance', 'A', 1); }); await pg.waitForSelector('.bn-slot', { timeout: 15000 }); await pg.waitForTimeout(2500);
+          const cur = () => pg.evaluate(() => { const b = document.querySelector('.bn-slot.sel'); return b ? String(BTN.BAL.answer(BT.act.run.puzzle, b.dataset.s == 'q' ? 'q' : +b.dataset.s)) : ''; });
+          const t0 = await pg.evaluate(() => performance.now());
+          let ans = await cur();
+          if (wrong) { const w = String(+ans == 9 ? 8 : +ans + 1); for (const d of w) await pg.click(`.bn-pad .k[data-k="${d}"]`); await pg.click('.bn-pad .k[data-k="go"]'); await pg.waitForTimeout(3500); }
+          for (let k = 0; k < 4 && ans; k++) { for (const d of ans) await pg.click(`.bn-pad .k[data-k="${d}"]`); await pg.click('.bn-pad .k[data-k="go"]'); await pg.waitForTimeout(2500); ans = await cur(); }
+          await pg.waitForSelector('.bt-win h1', { timeout: 15000 }); await pg.waitForTimeout(4000);
+          const r = { title: await pg.evaluate(() => document.querySelector('.bt-win h1').textContent), said: await said(t0) };
+          await pg.evaluate(() => { document.querySelectorAll('.bt-win').forEach(e => e.remove()); try { BT.stop(); } catch (e) {} home(); });
+          return r;
+        };
+        const ok = await pg.evaluate(() => typeof BT != 'undefined');
+        if (ok) {
+          const w = await bal(true), c = await bal(false);
+          if (w.title !== 'Solved!' || !w.said.some(t => /^With \d+ the scale tips/.test(t)) || !w.said.some(t => /^Yes! One .+ weighs \d+\.$/.test(t))) bad.push('C26: one mistake: ' + JSON.stringify(w));
+          else notes.push('C26: one mistake "' + w.title + '", said ' + w.said.filter(t => /^(With|Yes)/.test(t)).join(' / '));
+          if (c.title !== 'Perfect!') bad.push('C26: no mistake: ' + JSON.stringify(c)); else notes.push('none "Perfect!"');
+        }
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R8-B round-7 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R8-B: ' + notes.join('; '));
+    }
+
     for (const u of network) fail('network request: ' + u);
     if (!errors.length && !network.length) step('no console errors, no network requests');
   } catch (e) {

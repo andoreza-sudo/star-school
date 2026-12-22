@@ -2427,7 +2427,8 @@ run('multiply mountain: stops, fact rules per level, answers, unique labels, arr
    for(const q of qs){
      if(!q.hint||!q.hint.s||!/array|VIZ|<svg/.test(q.html))bad.push('arr hint/picture');
      if(q.kind=='choice'){ch++;
-       const m=q.label.match(/^array (\\d+) × (\\d+)$/),r=+m[1],c=+m[2],want=[r+' × '+c+' = '+r*c,r+' + '+c+' = '+(r+c),(r+1)+' × '+c+' = '+(r+1)*c,r+' × '+r+' = '+r*r];
+       const m=q.label.match(/^array (\\d+) × (\\d+)$/),r=+m[1],c=+m[2],want=[r+' × '+c+' = '+r*c,r+' + '+c+' = '+(r+c),(r+1)+' × '+c+' = '+(r+1)*c].concat([-2,-1,1,2].map(d=>r+' × '+c+' = '+(r*c+d)));
+       // owner decision 2026-12-22 (round-7 fix C29): r × r gave way to r × c with a wrong product (the right one was the × with the + option's numbers)
        if(q.ans!==want[0]||r<2||r>6||c<2||c>9||r==c)bad.push('arr choice '+q.label);
        if(!q.choices.every(x=>want.includes(x.v)))bad.push('arr distractors '+q.label);
        if(q.choices.length<3)bad.push('arr few choices '+q.label)}
@@ -22383,11 +22384,14 @@ const K2_LINE={cnt1:.4,cnt4:.4,round1:.5,round2:.5,round3:.5,round4:.5,frac3:.5,
 // LEARN_W1 off it gives a5b30b2f84ca again (diffed: only hint.w and the hint's text changed, on the 16 seeds with 0 counters)
 // owner decision 2026-12-15: giveaway wording: round1 (was 765adf356ccb), round2 (was f7aff9bb37e3) and arr2 (was 5b4f6969ed25)
 // re-pinned: the approved first hints (rounding asks for the two numbers, no end labels on its line; arr 2's "Now there are c rows")
+// owner decision 2026-12-22 (round-7 fix C29, decision C): coins1-3 (were 386991574633, f439e04cd3e9, 92270200e77f) and arr2 (was 78a79c20a391)
+// re-pinned: the coin card shows "How many cents?"; the array sentence's r × r option is now r × c with a wrong product. Checked: with
+// the line taken out of the coin cards, and with the old r × r line in genArr, they give the old hashes again
 const K2_OFF0={cnt1:'f08a5be4a531',cnt4:'4f68bb54f1ad',round1:'b8d09a9cdf86',round2:'a1dc08efad0a',round3:'b05dfd2c8661',round4:'2a7fdbfbde37',
   frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'6e4ef1dce646',int2:'9a9929656881',tenf1:'62ca621c8981',
   tenf2:'09150b8c2953',tenf3:'0e2009bdefeb',pk_count3:'adc8acdfb356',add4:'9103432c0f67',pv1:'fd3c65b75233',pv2:'e6baef1a2e76',big1:'464826d510ee',
-  coins1:'386991574633',coins2:'f439e04cd3e9',coins3:'92270200e77f',coins5:'454e0312d331',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
-  time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'78a79c20a391',mult1:'e148ee775a9b',mult2:'2b17fd246572',
+  coins1:'be7636582f51',coins2:'f56da4bfde2a',coins3:'9fcac61588f6',coins5:'454e0312d331',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
+  time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'9a856c723deb',mult1:'e148ee775a9b',mult2:'2b17fd246572',
   mfact1:'797010ed3912',mfact2:'5162d2f352dc',mfact3:'4d55a80c04f3',frac1:'7719e14f0399',frac2:'d26b15de7a3c',geo2:'e96d9e5b3d06'};
 // one check body for both batches: the kind's samples, its stops' mix (share near the plan, no kind over 65% unless exempt), every new
 // question valid, K2.off gives the af3d449 questions, and the review round trip (seed path)
@@ -30906,7 +30910,9 @@ run('PT1-BONUS: play-test round 1, the bonus balloons by grade (no even and odd 
   const p=[],R=teachApp();
   const o=JSON.parse(R(`(()=>{const o={};for(const g of [0,1,2]){S.grade=g;const t=[];for(let i=0;i<80;i++){const r=balloonRule('math');t.push(r.txt)}o[g]=t}return JSON.stringify(o)})()`));
   if(o[0].some(t=>/EVEN|ODD/.test(t))||o[1].some(t=>/EVEN|ODD/.test(t)))p.push('K or 1st grade bonus pops even and odd numbers (a 2nd grade skill): '+o[0].concat(o[1]).find(t=>/EVEN|ODD/.test(t)));
-  const big=o[0].map(t=>+((t.match(/Pop every (\d+)!/)||[])[1]||0)).filter(n=>n>5);if(big.length)p.push('K bonus sums over 5: '+big.slice(0,4));
+  // owner decision 2026-12-22 (round-7 decision B): Pre-K and K pop a number 0 to 10 ("Pop every 4!"), no sums
+  const big=o[0].map(t=>+((t.match(/Pop every (\d+)!/)||[])[1]||0)).filter(n=>n>10);if(big.length)p.push('K bonus numbers over 10: '+big.slice(0,4));
+  if(o[0].some(t=>/\+/.test(t)))p.push('K bonus still asks a sum: '+o[0].find(t=>/\+/.test(t)));
   if(o[0].some(t=>/BIGGER than (10|20|50)/.test(t)))p.push('K bonus: bigger than 10, 20 or 50');
   if(!o[2].some(t=>/EVEN|ODD/.test(t)))p.push('2nd grade bonus lost even and odd');
   const s=fs.readFileSync(path.join(SRC,'js/52-balloons.js'),'utf8');
@@ -32152,8 +32158,9 @@ run('R7-B-2: a lost test-out asks no miss again at the end; a passing one still 
     __fresh(3);start('math',curNode('math'));{G.n=10;const g=G;let n=0,k=0,sc=0,rt=0;const plan=[false,false,false];const nx=()=>{let fin=0;const f0=finish;finish=()=>{fin=1};try{__next0()}finally{finish=f0}return!fin};
       let on=true;while(on&&n++<80){sc++;if(g.retry)rt++;const ok=g.retry||plan[k++]!==false;G.qt=Date.now()-20000;if(ok)check(__OK,__fk);else{check(__NO,__fk);if(!G.lock)check(__NO,__fk)}on=nx()}o.stop=[sc,rt]}
     return JSON.stringify(o)})()`));
-  if(o.all[1]!==o.all[0]||o.all[2])p.push('all wrong: '+o.all[1]+' screens, '+o.all[2]+' asked again (want '+o.all[0]+', 0)');
-  if(o.two[1]!==o.two[0]||o.two[2])p.push('two wrong (lost): '+o.two[1]+' screens, '+o.two[2]+' asked again');
+  // owner decision 2026-12-22 (round-7 decision A): a test-out stops as soon as it cannot pass (k - 1 right needed: lost at the 2nd miss)
+  if(o.all[1]!==2||o.all[2])p.push('all wrong: '+o.all[1]+' screens, '+o.all[2]+' asked again (want 2, 0)');
+  if(o.two[1]!==2||o.two[2])p.push('two wrong (lost): '+o.two[1]+' screens, '+o.two[2]+' asked again (want 2, 0)');
   if(o.one[1]!==o.one[0]+1||o.one[2]!==1)p.push('one wrong (passes): '+o.one[1]+' screens, '+o.one[2]+' asked again (want the miss once more)');
   if(o.stop[1]!==3)p.push('a stop round: '+o.stop[1]+' misses asked again (want 3)');
   return{problems:p,note:'lost test-out of '+o.all[0]+': '+o.all[1]+' screens (was '+2*o.all[0]+')'};
@@ -32191,7 +32198,8 @@ run('R7-B-8: after a mistake line, a hint that asks to listen ("Listen! Now find
 });
 run('R7-B-10: Brain Teasers Balance: a hint moves the active box only when it names that picture (round-6 fix 10, C17)',()=>{
   const p=[],s=fs.readFileSync(path.join(SRC,'js/77-bt-number.js'),'utf8');
-  if(!/if \(h\.mark\.slot != null && !st\.done\.includes\(h\.mark\.slot\) && h\.say\.includes\(BAL\.nm\(p, h\.mark\.slot, 1\)\)\) \{ st\.sel = h\.mark\.slot; typed = ''; \}/.test(s))p.push('mountBal moves the box without the hint naming its picture');
+  // owner decision 2026-12-22 (round-7 fix C21): only a "one picture left" hint (h.move) moves the box, and the typed drafts stay (R8-B-C21)
+  if(!/if \(h\.move && !st\.done\.includes\(h\.mark\.slot\)\) st\.sel = h\.mark\.slot;/.test(s))p.push('mountBal moves the box on a hint that is not a one-picture-left hint');
   const r=giveRun(function(){const B=BTN.BAL,o={cmp:0,cmpNamed:0,lone:0,loneNamed:0};
     for(const band of BT.get('balance').bands)for(let lv=1;lv<=12;lv++)for(let day=1;day<=8;day++){let pz;try{pz=BT.make('balance',band,lv,{day:'2026-3-'+day})}catch(e){continue}if(!pz)continue;const st={done:[],hinted:[]};
       const h=B.hint(pz,st,1);if(!h||h.mark.slot==null||h.mark.slot==='q')continue;const named=h.say.includes(B.nm(pz,h.mark.slot,1));
@@ -32242,6 +32250,87 @@ run('R7-B-D2: Pre-K and K: answers after a hint count in full toward passing and
     if(b.st!==3)p.push((gr=='-1'?'Pre-K':'K')+': all right, 3 with the hint: '+b.st+' stars (want 3)');}
   if(o.g1.st!==0||!/count half/.test(o.g1.tip||''))p.push('1st grade: 7 of 10 with one hint should still count half (no pass, the half tip): '+JSON.stringify(o.g1));
   return{problems:p,note:'Pre-K '+o['-1'].sc+'/'+o['-1'].n+' with a hint: '+o['-1'].st+' star(s); K '+o['0'].sc+'/'+o['0'].n+': '+o['0'].st+'; 1st grade 7/10 with a hint: '+o.g1.st}
+});
+
+// R8-B (owner decision 2026-12-22, round-7 play-test: fixes C2, C16, C18, C21, C26, C29 and decisions A, B, C)
+run('R8-B-C2: a "How many cents?" answer is said with cents ("The answer is 23 cents"; 1 dollar and up as dollars and cents), the coin lessons and the change from a dollar too; a coin total is said "6 dollars and 25 cents", never "$6.25" (round-7 fix C2)',()=>{
+  const r=giveRun(function(){const o={bad:[],n:0,ex:[]},chk=(q,w)=>{const t=KIND.num.spoken(q);o.n++;if(o.ex.length<3&&!o.ex.includes(t))o.ex.push(t);
+      const m=/^The answer is (?:(\d+) dollars?)?(?: and )?(?:(\d+) cents?)?$/.exec(t);if(!m||!m[2]&&!m[1]||(+m[1]||0)*100+(+m[2]||0)!==+q.ans||(+q.ans<100)!==!m[1])o.bad.push(w+' '+q.ans+': '+t)};
+    for(let lv=1;lv<=3;lv++)for(let s=1;s<=60;s++)chk(genCoins(lv),'coins'+lv);
+    for(let s=0;s<200;s++){const q=genBayCoins5();if(!q.pad)chk(q,'change')}
+    for(const id of ['coins1','coins2','coins3','coins4','coins5'])for(let s=1;s<=80;s++)for(const st of [1,2]){const q=LESSONS[id].q(st,mulberry32(s));if(q&&q.kind=='num')chk(q,id+' stage '+st)}
+    o.tot=[];for(let s=0;s<200;s++){const q=genBayCoins4();if(/\$|\./.test(q.after)||!/^That is (\d+ dollars?( and \d+ cents?)?|\d+ cents?)$/.test(q.after))o.bad.push('coins4 after: '+q.after);if(o.tot.length<2)o.tot.push(q.after)}
+    o.plain=KIND.num.spoken({kind:'num',ans:'7',html:'<div class="eq">3 + 4 = <span class="slot" id="slot"></span></div>'});return o});
+  const p=r.bad.slice(0,8);if(r.n<500)p.push('only '+r.n+' cents answers');if(r.plain!=='The answer is 7')p.push('a number answer: '+r.plain);
+  return{problems:p,note:r.n+' cents answers, e.g. "'+r.ex.join('", "')+'"; "'+r.tot.join('", "')+'"'};
+});
+run('R8-B-C: the practice coin card shows "How many cents?" (the lesson\'s line), not only "__¢"; no coin name on a tap (round-7 decision C)',()=>{
+  const r=giveRun(function(){let n=0,bad=0;for(let lv=1;lv<=3;lv++)for(let s=0;s<40;s++){const q=genCoins(lv);n++;if(!/<div class="sub">How many cents\?<\/div><div class="eq"/.test(q.html)||q.say!=='How many cents?')bad++}return[n,bad]});
+  const p=[];if(r[1])p.push(r[1]+' of '+r[0]+' coin cards do not show "How many cents?"');
+  if(/A penny is|A nickel is|A dime is|A quarter is/.test(fs.readFileSync(path.join(SRC,'js/32-gen-read.js'),'utf8')))p.push('coin names on tap are not approved (decision C: not now)');
+  return{problems:p,note:r[0]+' coin cards'};
+});
+run('R8-B-B: the Pre-K and K Bonus pops one number 0 to 10 (shown "Pop every 4!", said "Pop every balloon with a 4!"), never a sum; 1st grade keeps its sums (round-7 decision B)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};for(const g of [-1,0,1]){S.grade=g;const t=[];for(let i=0;i<300;i++){const r=balloonRule(g<0?'read':'math'),b=[];for(let j=0;j<40;j++)b.push(r.gen());t.push([r.txt,r.say,b])}o[g]=t}return JSON.stringify(o)})()`));
+  let n=0;for(const g of ['-1','0']){for(const [txt,say,b] of o[g]){const m=/^Pop every (\d+)!$/.exec(txt);if(/\+|plus/.test(txt+say))p.push(g+': a sum: '+txt);if(!m)continue;n++;const v=+m[1];
+    if(v>10||say!=='Pop every balloon with a '+v+'!')p.push(g+': '+txt+' / '+say);
+    for(const [x,ok] of b)if(!(x>=0&&x<=10)||ok!==(x===v))p.push(g+': '+txt+' balloon '+x+' '+ok)}}
+  if(!n)p.push('no Pre-K or K number rule in 600');
+  if(!o['1'].some(([t])=>/\(\d+ \+ \d+\)/.test(t)))p.push('1st grade lost its sums');
+  return{problems:[...new Set(p)].slice(0,10),note:n+' number rules of 600 (Pre-K, K), e.g. "'+(o['0'].find(([t])=>/^Pop every \d+!$/.test(t))||[''])[0]+'"'};
+});
+run('R8-B-C29: "Which sentence matches the array?" has a × with the + option\'s numbers and a wrong product, so matching the numbers no longer wins (round-7 fix C29)',()=>{
+  const r=giveRun(function(){const o={n:0,bad:[]};for(let s=0;s<600;s++){const q=genArr(2);if(q.kind!='choice')continue;o.n++;const [, r, c]=/^array (\d+) × (\d+)$/.exec(q.label);
+      const same=q.choices.filter(x=>x.v.startsWith(r+' × '+c+' = '));if(same.length!==2||!same.some(x=>x.v!==q.ans&&+x.v.split('= ')[1]!==r*c&&+x.v.split('= ')[1]!==(+r+1)*c)||q.choices.length!==4)o.bad.push(q.choices.map(x=>x.v).join(' | '))}return o});
+  const p=r.bad.slice(0,5);if(r.n<100)p.push('only '+r.n+' array sentence questions');
+  return{problems:p,note:r.n+' questions, each with two '+'"r × c =" options'};
+});
+run('R8-B-C16: Two-Step Equations find-the-mistake puts the mistake on step 2 too (a whole multiple of the divisor, so only that step is false) (round-7 fix C16)',()=>{
+  const r=giveRun(function(){const o={n:{},m:0};for(let s=0;s<1500;s++){let q;K2.off=true;try{q=SK.alg.gen(3)}finally{K2.off=false}const t=k2FixAlg(q);if(!t||t.kind!='tap')continue;o.m++;o.n[+t.ans+1]=(o.n[+t.ans+1]||0)+1}return o});
+  const p=[],n=r.n,two=(n[2]||0)/r.m;if(r.m<300)p.push('only '+r.m+' items');if(two<.15)p.push('step 2 holds the mistake in '+Math.round(two*100)+'% (want 15% or more)');
+  for(const k of [3,4])if(!n[k])p.push('step '+k+' never holds the mistake');
+  return{problems:p,note:'wrong step in '+r.m+': '+JSON.stringify(n)};
+});
+run('R8-B-C21: Balance: each box keeps its own typed number (a tap on another box keeps it; a wrong tick clears only that box); only a "one picture left" hint moves the box (round-7 fix C21)',()=>{
+  const p=[],s=fs.readFileSync(path.join(SRC,'js/77-bt-number.js'),'utf8'),m=s.slice(s.indexOf('function mountBal'),s.indexOf('function mountBal')+7000);
+  if(/\btyped\s*=|\(typed,/.test(m.slice(0,m.indexOf('destroy: k.destroy'))))p.push('mountBal still has one typed buffer for all boxes');
+  if(!/const face = done \? BAL\.answer\(p, s\) : dr\[s\] \|\| '\?';/.test(m))p.push('a box does not show its own draft');
+  const r=giveRun(function(){const B=BTN.BAL,o={lone:0,loneMv:0,cmp:0,cmpMv:0};
+    for(const band of BT.get('balance').bands)for(let lv=1;lv<=12;lv++)for(let day=1;day<=8;day++){let pz;try{pz=BT.make('balance',band,lv,{day:'2026-3-'+day})}catch(e){continue}if(!pz)continue;
+      for(const tier of [1,2]){const h=B.hint(pz,{done:[],hinted:[]},tier);if(!h||h.fill!=null||h.mark.slot==null||h.mark.slot==='q')continue;
+        if(h.mark.eqs.length==1){o.lone++;if(h.move)o.loneMv++}else{o.cmp++;if(h.move)o.cmpMv++}}}
+    return o},'try{BT.P}catch(e){}');
+  if(r.cmpMv)p.push(r.cmpMv+' compare-the-scales hints move the box');if(!r.lone||r.loneMv!==r.lone)p.push('one-picture-left hints that move the box: '+r.loneMv+' of '+r.lone);
+  return{problems:p,note:r.lone+' one-picture-left hints move the box, '+r.cmp+' compare hints do not; browser check in smoke R8-B'};
+});
+run('R8-B-C26: Brain Teasers say "Perfect!" only with no mistake and no hint (else the old "Solved!" / "You solved it!"); Balance says its right and wrong lines aloud for Pre-K and K (band A) (round-7 fix C26)',()=>{
+  const p=[],t=fs.readFileSync(path.join(SRC,'js/74-teasers.js'),'utf8'),b=fs.readFileSync(path.join(SRC,'js/77-bt-number.js'),'utf8');
+  if(!/BT\.winCard\(run, out, note, !res\.mistakes && !res\.hints\)/.test(t))p.push('the win card is not told about mistakes and hints');
+  if(!/title: o\.stars == 3 && cl \? 'Perfect!' : 'Solved!'/.test(t)||!/say\(\(o\.stars == 3 && cl \? 'Perfect!' : 'You solved it!'\)/.test(t))p.push('"Perfect!" with a mistake or a hint');
+  if(!/sp = api\.band == 'A'/.test(b)||!/weighs \$\{want\}\.`, 'good', sp\)/.test(b)||!/Try again\.`, 'try', sp\)/.test(b)||!/add again\.`, 'try', sp\)/.test(b))p.push('Balance feedback is not spoken in band A');
+  return{problems:p,note:'browser check in smoke R8-B'};
+});
+run('R8-B-A: a test-out stops as soon as it cannot be passed; its card shows the number asked and says "Let\'s learn this land stop by stop." (round-7 decision A)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`(()=>{const o={};
+    const play=plan=>{const g=G;let n=0,k=0,sc=0;const nx=()=>{let fin=0;const f0=finish;finish=()=>{fin=1};try{__next0()}finally{finish=f0}return!fin};
+      let on=nx();while(on&&n++<80){sc++;const ok=g.retry||plan[k++]!==false;G.qt=Date.now()-20000;if(ok)check(__OK,__fk);else{check(__NO,__fk);if(!G.lock)check(__NO,__fk)}on=nx()}return sc};
+    const test=(gr,plan)=>{__fresh(gr);const wi=curWorld('math')+2,bi=NODES.math.findIndex(n=>n.sk=='boss'&&n.wi==wi),k=toN('math',wi);
+      G=newG({path:'math',node:bi,sk:'test',test:{wi,k},n:k,pool:worldPool('math',wi,k),rv0:[]});const g=G,sc=play(plan(k));__said=[];let card=null;const d0=RW.done;RW.done=x=>{card=x;return''};
+      try{__finish()}finally{RW.done=d0}return{k,screens:sc,done:g.done,early:!!g.early,n:card&&card.n,sc:card&&card.sc,tip:card&&card.tip,said:__said.map(x=>x[0])}};
+    o.lost=test(4,k=>[true,true,false,true,false].concat(Array(k).fill(true)));o.pass=test(4,k=>[false].concat(Array(k).fill(true)));o.end=test(4,k=>Array(k-2).fill(true).concat([false,false]));
+    return JSON.stringify(o)})()`));
+  const T="Let's learn this land stop by stop.";
+  if(o.lost.screens!==5||!o.lost.early||o.lost.n!==5||o.lost.tip!==T||o.lost.said.join('|')!==T)p.push('lost at the 2nd miss (question 5 of '+o.lost.k+'): '+JSON.stringify(o.lost));
+  if(o.pass.early||o.pass.n!==o.pass.k||o.pass.tip)p.push('a passing test-out: '+JSON.stringify(o.pass));
+  if(o.end.early||o.end.n!==o.end.k||o.end.tip===T)p.push('lost on its last question (no early stop): '+JSON.stringify(o.end));
+  return{problems:p,note:'k '+o.lost.k+': stopped after '+o.lost.n+', "'+o.lost.sc+' out of '+o.lost.n+'"'};
+});
+run('R8-B-C18: Pre-K "which has more" plates, bowls and ponds: both in a pair the same size (round-7 fix C18)',()=>{
+  const p=[],c=fs.readFileSync(path.join(SRC,'css/31-pk.css'),'utf8');
+  if(!/\.pkpair\{display:grid;grid-template-columns:1fr 1fr;[^}]*width:fit-content/.test(c))p.push('.pkpair is not two equal columns');
+  return{problems:p,note:'sizes measured in smoke R8-B'};
 });
 
 Promise.all(PENDING).then(()=>{
