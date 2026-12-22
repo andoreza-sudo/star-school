@@ -21188,6 +21188,7 @@ run('KINDS2 mix: kind share per stop, Pre-K and K rules, seed stability, K2.off 
       // with the old line put back and every other change kept, it gives 6af36b714a31 again (run). The Garden, Canyon and Ridge stops have no pin)
       // (owner decision 2026-12-04: learning review phase 1: sound1, sound2, gram5 and gram8 set again in kinds2-seeds.json, see its note)
       // owner decision 2026-12-21 (round-6 fix 9): geo_world2 set again in kinds2-seeds.json (its grid labels changed), see its note
+      // owner decision 2026-12-22 (round-7 fix C1): sort2 and sort3 set again in kinds2-seeds.json (their picture answers gained ansSay, the name said on a reveal; without it they give 44d384b1ac36 and 48379e54fe7f), see its note
       K2.off=true;
       try{for(const id in F.off){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/),a=[];for(let s=1;s<=150;s++)a.push(JSON.stringify(genQ(sk,+lv,s)));
         const h=require('crypto').createHash('md5').update(a.join('\\n')).digest('hex').slice(0,12);if(h!==F.off[id])bad(id+' with K2.off is not the v169 stop ('+h+')')}}
@@ -32242,6 +32243,113 @@ run('R7-B-D2: Pre-K and K: answers after a hint count in full toward passing and
     if(b.st!==3)p.push((gr=='-1'?'Pre-K':'K')+': all right, 3 with the hint: '+b.st+' stars (want 3)');}
   if(o.g1.st!==0||!/count half/.test(o.g1.tip||''))p.push('1st grade: 7 of 10 with one hint should still count half (no pass, the half tip): '+JSON.stringify(o.g1));
   return{problems:p,note:'Pre-K '+o['-1'].sc+'/'+o['-1'].n+' with a hint: '+o['-1'].st+' star(s); K '+o['0'].sc+'/'+o['0'].n+': '+o['0'].st+'; 1st grade 7/10 with a hint: '+o.g1.st}
+});
+
+// ---- R8-A (owner decision 2026-12-22, round-7 play-test "Fix all as recommended": C1, C3, C5-C10, C15/C30, C23, C27, C28) ----
+run('R8-A-C1: a picture answer is said by its name (the picture\'s hidden name or its words), never by its place ("2"): practice and test-out generators, every lesson (round-7 C1)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={n:0,bad:[],ex:{}};const nm=c=>String(c.l).replace(/<svg[\\s\\S]*?<\\/svg>|<[^>]*>/g,'').trim();
+    const one=(q,w)=>{if(!q||q.kind!='choice'||q.after||!q.choices.every((y,i)=>y.v==i))return;o.n++;const c=q.choices[+q.ans];
+      for(const r of [q,Object.assign({},q,{choices:q.choices.slice().reverse()})]){const s=String(KIND.choice.spoken(r)); // a lesson puts the list in a new order (R6-A2)
+        if(/^\\d+$/.test(s)&&s!==nm(c))o.bad.push(w+' says "'+s+'"');else o.ex[w.replace(/\\d+$/,'')]=s}};
+    for(const sk of Object.keys(SK))for(let lv=1;lv<=8;lv++)for(let s=1;s<=30;s++){let q;try{q=genQ(sk,lv,s)}catch(e){break}one(q,sk+lv)}
+    for(const g of [-1,0,1]){S.grade=g;for(const id of LS_IDS)for(let st=0;st<=3;st++)for(let s=1;s<=10;s++){let q;try{q=LESSONS[id].q(st,mulberry32(s))}catch(e){continue}one(q,'lesson '+id)}}
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,10));
+  for(const w of ['sort','pat','lesson sort','lesson pat','lesson pk_more'])if(!o.ex[w])p.push('no picture answer seen for '+w);
+  const k=fs.readFileSync(path.join(SRC,'js/49-kinds.js'),'utf8');if(!/spoken:q=>\{const c=q\.choices,x=c\.find\(y=>y\.v==q\.ans\);if\(q\.ansSay\)return q\.ansSay;/.test(k))p.push('49-kinds.js: choice.spoken no longer says ansSay or the picture\'s name');
+  return{problems:p,note:o.n+' picture choices; '+Object.entries(o.ex).slice(0,9).map(([a,b])=>a+' "'+b+'"').join(', ')};
+});
+run('R8-A-C3: the times-means-groups hint says "1 group of 7" for one group ("1 × 7 means 1 group of 7, not 1 + 7."), "3 groups" for more (round-7 C3)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`JSON.stringify([hmFill(HINTW.mulAdd,{a:1,b:7}),hmFill(HINTW.mulAdd,{a:3,b:7}),hmFill(HINTW.mulAdd,{a:11,b:2})])`));
+  const want=['1 × 7 means 1 group of 7, not 1 + 7.','3 × 7 means 3 groups of 7, not 3 + 7.','11 × 2 means 11 groups of 2, not 11 + 2.'];
+  for(let i=0;i<3;i++)if(o[i]!==want[i])p.push('"'+o[i]+'", want "'+want[i]+'"');
+  return{problems:p,note:o[0]};
+});
+run('R8-A-C5: every round end card counts "+1 star" for one star and "+2 stars" for more (practice, review, Mixed, Daily Review, test-out: RW.done and RW.count); smoke R8-A shows it (round-7 C5)',()=>{
+  const p=[],s=fs.readFileSync(path.join(SRC,'js/18-reward-art.js'),'utf8');
+  if(!s.includes('`<b class="rw-num">+0</b> <span class="rw-sw">stars</span>`'))p.push('18-reward-art.js: the star word is not its own span');
+  if(!s.includes("r.querySelector('.rw-sw').textContent = v == 1 ? 'star' : 'stars';"))p.push('18-reward-art.js: RW.count does not make the word singular for 1');
+  return{problems:p};
+});
+run('R8-A-C6: Add & Subtract Parts Show: a take-away item gets no sand-story line ("One more load of sand. How much now?"); an adding item keeps it (round-7 C6)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};S.grade=4;for(let seed=1;seed<=60;seed++){const st=LS.make('fop1',{seed,day:1});LS.beat(st,LSB.indexOf('show'));const it=st.items[1];if(!it)continue;
+    const k=(/−/.test(it.q.html)?'take':'add')+': '+JSON.stringify(it.lines);o[k]=(o[k]||0)+1}return JSON.stringify(o)})()`));
+  const ks=Object.keys(o);
+  if(ks.some(k=>/^take/.test(k)&&/sand/.test(k)))p.push('a take-away Show item has the sand line: '+JSON.stringify(o));
+  if(!ks.includes('take: []'))p.push('no take-away Show item seen: '+JSON.stringify(o));
+  if(!ks.includes('add: ["One more load of sand. How much now?"]'))p.push('an adding Show item lost its line: '+JSON.stringify(o));
+  return{problems:p,note:JSON.stringify(o)};
+});
+run('R8-A-C7: Unlike Fractions and Compare Fractions Explore: equal shading says "You shaded the same amount." (not "The top bar has the same shaded."); more and less unchanged (round-7 C7)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{S.grade=4;const o={};for(const id of ['frac4','frac6']){const e=LESSONS[id].exp();o[id]=[[1,2],[2,2],[1,4]].map(v=>e.react(v).lines.join(' '))}return JSON.stringify(o)})()`));
+  for(const id in o){const [a,b,c]=o[id];if(a!=='You shaded the same amount.')p.push(id+' 1/3 and 2/6: "'+a+'"');if(b!=='The top bar has more shaded.')p.push(id+' 2/3 and 2/6: "'+b+'"');if(c!=='The top bar has less shaded.')p.push(id+' 1/3 and 4/6: "'+c+'"')}
+  return{problems:p,note:JSON.stringify(o.frac6)};
+});
+run('R8-A-C8: Simplest Form\'s reason "Divide both top and bottom" also takes "bottom and top"; nothing else (round-7 C8)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{S.grade=4;const st=LS.make('frac7',{seed:1,day:1}),it=lsTilesItem(st,'oneSide','',[]),q=it.q,K=KIND.order;
+    return JSON.stringify({ans:q.ans,alt:q.alt,a:K.same(q,['top','and','bottom']),b:K.same(q,['bottom','and','top']),c:K.same(q,['and','top','bottom']),d:K.same(q,['bottom','top','and']),
+      other:lsTilesItem(st,'flip','',[]).q.alt||null})})()`));
+  if(!o.a||!o.b)p.push('"top and bottom" '+o.a+', "bottom and top" '+o.b+' (want both right)');
+  if(o.c||o.d)p.push('a jumbled order is accepted');
+  if(o.other)p.push('a reason without "X and Y" got an alternative order: '+JSON.stringify(o.other));
+  return{problems:p,note:o.ans.join(' ')+' or '+(o.alt||[]).join(' ')};
+});
+run('R8-A-C9: Powers of Ten Together does not ask its question twice (the line, then the item\'s own question: build and chart items say only the line); Place Value, Powers of Ten and Volume Explore say nothing before Name it\'s "You built {n}." / "One layer of {a} by {b} holds {sum} cubes." (round-7 C9)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={tog:{},exp:{}};S.grade=5;for(let seed=1;seed<=30;seed++){const st=LS.make('pv6',{seed,day:1});LS.beat(st,LSB.indexOf('tog'));
+      for(let k=0;k<3;k++){const it=LS.cur(st);if(!it||!it.tog)break;const s=it.q.st|0;o.tog[s+':'+it.noSay]=(o.tog[s+':'+it.noSay]||0)+1;LS.answer(st,lsRight(it.q));LS.next(st)}}
+    for(const id of ['pv4','pv5','pv6','geo4','geo3']){const st=LS.make(id,{seed:2,day:1});LS.beat(st,LSB.indexOf('exp'));const it=LS.cur(st);const re=LS.answer(st,lsRight(it.q));LS.next(st);const nm=LS.cur(st);o.exp[id]=[re.lines,nm&&nm.lines&&nm.lines[0]]}
+    return JSON.stringify(o)})()`));
+  for(const k of Object.keys(o.tog))if(k=='0:0'||k=='1:0'||k=='2:1')p.push('pv6 Together stage '+k.split(':')[0]+(k[2]=='1'?' does not say its question':' says its question after the line'));
+  if(!o.tog['0:1']||!o.tog['1:1'])p.push('pv6 Together: '+JSON.stringify(o.tog));
+  for(const id of ['pv4','pv5','pv6','geo4']){const [re,nm]=o.exp[id];if(re.length)p.push(id+' Explore says '+JSON.stringify(re)+' before "'+nm+'"');if(!/^You built |^One layer of \d+ by \d+ holds \d+ cubes\.$/.test(nm||''))p.push(id+' Name it starts "'+nm+'"')}
+  return{problems:p,note:'Together '+JSON.stringify(o.tog)+'; geo3 Explore still says '+JSON.stringify(o.exp.geo3&&o.exp.geo3[0])};
+});
+run('R8-A-C10: Snack Stand says "1 coin" (screen and voice); Dimes Too Together\'s symbols item says only "How many cents?" after "Add what each of the {n} coins is worth." (round-7 C10)',()=>{
+  const p=[],R=teachApp();
+  const sn=fs.readFileSync(path.join(SRC,'js/65-game-snack.js'),'utf8');
+  if(!sn.includes("The snack is <b>${p.price}</b> coin${p.price == 1 ? '' : 's'}."))p.push('Snack Stand screen: no "1 coin"');
+  if(!sn.includes("say(`The snack is ${qN(p.price, 'coin')}. I pay"))p.push('Snack Stand voice: no "1 coin"');
+  if(/The snack is \$\{p\.price\} coins/.test(sn))p.push('Snack Stand still says "{price} coins"');
+  const o=JSON.parse(R(`(()=>{const o=[];S.grade=1;for(const id of ['coins1','coins2'])for(let seed=1;seed<=20;seed++){const st=LS.make(id,{seed,day:1});LS.beat(st,LSB.indexOf('tog'));
+    for(let k=0;k<3;k++){const it=LS.cur(st);if(!it||!it.tog)break;if((it.q.st|0)==2)o.push([it.lines.slice(-1)[0],it.q.say]);LS.answer(st,lsRight(it.q));LS.next(st)}}return JSON.stringify(o)})()`));
+  if(!o.length)p.push('no symbols Together item seen');
+  for(const [l,s] of o)if(!/^Add what each of the \d+ coins is worth\.$/.test(l)||s!=='How many cents?')p.push('"'+l+'" then "'+s+'"');
+  return{problems:[...new Set(p)].slice(0,10),note:o.length+' items, e.g. "'+(o[0]||[]).join('" "')+'"'};
+});
+run('R8-A-C23: a Show miss\'s retry (and its line) comes about 0.3 s after the miss (LS.RE 300 ms; was 700) (round-7 C23)',()=>{
+  const w=fs.readFileSync(path.join(SRC,'js/52f-wording.js'),'utf8'),m=/^LS\.RE = (\d+);/m.exec(w);
+  return{problems:m&&+m[1]==300?[]:['LS.RE is '+(m&&m[1])+' (want 300)'],note:'LS.RE '+(m&&m[1])+' ms'};
+});
+run('R8-A-C27: a Together item is never the same problem as the one just asked (9 + 9, then 9 + 9); only a stage with a single problem may repeat (round-7 C27)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={n:0,rep:{},old:0};const go=()=>{let n=0;const rep={};for(const g of [0,1,3,5]){S.grade=g;for(const id of LS_IDS){if(LESSONS[id].togQ)continue;for(let seed=1;seed<=8;seed++){let st;try{st=LS.make(id,{seed,day:1})}catch(e){continue}
+      LS.beat(st,LSB.indexOf('tog'));let pv=null;for(let k=0;k<6;k++){const it=LS.cur(st);if(!it||!it.tog)break;n++;if(pv&&!pv.two&&it.q.label==pv.label)rep[id]=(rep[id]||0)+1;pv=it.q;
+        const r=LS.answer(st,seed%3==0&&k==0?'__x':lsRight(it.q));if(r.act=='retry')LS.answer(st,'__x');LS.next(st)}}}}return [n,rep]};
+    [o.n,o.rep]=go();const t=LS.togItem;LS.togItem=lsTog2;try{o.old=Object.values(go()[1]).reduce((a,b)=>a+b,0)}finally{LS.togItem=t}return JSON.stringify(o)})()`));
+  const n=Object.values(o.rep).reduce((a,b)=>a+b,0);
+  for(const id in o.rep)if(id!=='data5')p.push(id+': '+o.rep[id]+' Together items the same as the one before');
+  if(o.old<10*n)p.push('the old draw repeated '+o.old+' times, now '+n+' (the check may no longer see repeats)');
+  return{problems:p,note:o.n+' Together items: '+n+' repeats (was '+o.old+'; data5\'s stage 0 has one problem)'};
+});
+run('R8-A-C28: "Learn again" (a repair\'s contrast) on a reading lesson shows the letter picked in each pane (First Sounds: lion · l ✓, lion · r ✗) (round-7 C28)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o=[];S.grade=0;for(const id of ['sound1','sound2','sound3','sound4'])for(let seed=1;seed<=4;seed++){const st=LS.make(id,{seed,day:1});const c=LS.contrast(st,st.L.bugs[0]);if(!c)continue;
+    const ps=c.html.split('ls-cpane').slice(1).map(h=>(/ls4-pk on">([^<]*)/.exec(h)||[])[1]);o.push([id,ps])}return JSON.stringify(o)})()`));
+  if(!o.length)p.push('no contrast drawn');
+  for(const [id,ps] of o)if(ps.length!==2||!ps[0]||!ps[1]||ps[0]===ps[1])p.push(id+': the panes show picks '+JSON.stringify(ps));
+  return{problems:p,note:o.slice(0,3).map(x=>x[0]+' '+x[1].join('/')).join(', ')};
+});
+run('R8-A-C15: a picture with graph labels (.vgn) is never shrunk until its labels are under 14 px when its card overflows or a hint opens (fitK, hintFit: vgnOk): the card scrolls; smoke R8-A measures a line plot and a grid with the hint open (round-7 C15/C30)',()=>{
+  const p=[],r=fs.readFileSync(path.join(SRC,'js/50-round.js'),'utf8'),h=fs.readFileSync(path.join(SRC,'js/39v-qpet.js'),'utf8');
+  if(!/const vgnOk=pr=>\{[^\n]*>13\.9\}/.test(r)||!/function fitK[\s\S]{0,200}if\(over\(\)&&vgnOk\(pr\)\)return;[\s\S]{0,160}if\(!vgnOk\(pr\)\)/.test(r))p.push('50-round.js fitK: no 14 px floor for graph labels (vgnOk)');
+  if((h.match(/vgnOk\(pr\)/g)||[]).length<3)p.push('39v-qpet.js hintFit: no 14 px floor for graph labels (vgnOk)');
+  return{problems:p};
 });
 
 Promise.all(PENDING).then(()=>{

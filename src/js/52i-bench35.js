@@ -221,7 +221,8 @@ function lsTilesItem(st, code, top, lines) {
   while (extra.length < 2) { const x = dec[Math.floor(st.r() * dec.length)]; if (!extra.includes(x)) extra.push(x); }
   const items = ans.concat(extra).map(x => ({v: x, l: x})), sh = items.map(x => [st.r(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const T = lsTone(), q = {kind: 'order', sk: st.L.sk, lv: st.L.lv, st: 2, ans, items: sh, end: '.', label: `${st.L.sk}${st.L.lv} why ${code}`,
-    html: `<div class="ls-fixtop">${top}</div><div class="sub ls-why">${esc(head)} …</div>`, say: `${T.why} ${head} ...`, hint: {k: 'text', s}, ansSay: s, sl: {}};
+    html: `<div class="ls-fixtop">${top}</div><div class="sub ls-why">${esc(head)} …</div>`, say: `${T.why} ${head} ...`, hint: {k: 'text', s}, ansSay: s, sl: {},
+    alt: k == 3 && ans[1] == 'and' ? [ans[2], 'and', ans[0]] : null}; // R8-A C8: "bottom and top" is right too
   return {m: 'ask', help: 1, fix: 1, why: code, q, lines: lines.concat([])};
 }
 

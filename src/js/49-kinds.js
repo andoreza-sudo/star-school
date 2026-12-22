@@ -40,7 +40,7 @@
      K.spoken(q)              what is said when the answer is revealed (when q.after is not set)
      K.validate(q)            list of problems (strings); used by tools/test.js
    A new kind adds KIND.name = {...} with all of these. kindProblems(q) also catches an unknown kind. */
-// P4-10: the pad is the P4-04 key component (.keys > .key); .pad, .k[data-k], .del, .go and .x stay as the hooks code and tests use.
+// P4-10: the P4-04 keys (.keys > .key); .pad, .k[data-k], .del, .go, .x are the hooks code and tests use.
 // extra: '' | '.' | 'neg'; next: true when the check key first moves to the next slot (several slots).
 function padHTML(extra,next){
   const key=(k,face,cls,aria)=>`<button class="key k${cls?' '+cls:''}" data-k="${k}"${aria?` aria-label="${aria}"`:''}>${face}</button>`;
@@ -52,7 +52,7 @@ const PAD_HTML=padHTML('');
 
 const KIND={
   num:{
-    // pad: int (default), dec, neg, frac; sep 'R' or 'mix'; see the header. Several slots share st.typed, parts joined by the separators
+    // see the header; several slots share st.typed
     render(q){
       const pad=q.pad||'int';
       return padHTML(pad=='dec'?'.':pad=='neg'?'neg':'',numSeps(q).length>0);
@@ -88,7 +88,7 @@ const KIND={
           st.typed+=k;
           SFX.key(+k);
         }
-        // once submit has locked the question (right answer or reveal), the slot belongs to the engine: do not overwrite it
+        // locked (right or revealed): the slot is the engine's
         if(st.lock&&k=='go')return;
         const at=K.draw(q,st,seps);
         if(!o.quiet)bump(at);
@@ -166,7 +166,8 @@ const KIND={
         s.className='slot rev';
       }
     },
-    spoken:q=>q.ans,
+    spoken:q=>{const c=q.choices,x=c.find(y=>y.v==q.ans);if(q.ansSay)return q.ansSay;if(!x||!c.every(y=>/^\d+$/.test(y.v)&&y.v<c.length))return q.ans;const m=/class="a11y-h">([^<]*)</.exec(x.l);
+      return m?m[1]:String(x.l).replace(/<svg[\s\S]*?<\/svg>|<[^>]*>/g,'').trim()},
     validate(q){
       const p=[];
       if(!Array.isArray(q.choices))return['choice: no choices'];
@@ -525,7 +526,7 @@ const KIND={
       });
       $$('.ot').forEach(b=>b.classList.toggle('used',st.ord.includes(+b.dataset.i)));
     },
-    same:(q,v)=>Array.isArray(v)&&v.map(String).join('\u0001')===q.ans.map(String).join('\u0001'),
+    same:(q,v)=>Array.isArray(v)&&[q.ans,q.alt].some(a=>a&&v.join('\u0001')===a.join('\u0001')),
     right(){
       $$('.os').forEach(b=>b.classList.add('ok'));
     },

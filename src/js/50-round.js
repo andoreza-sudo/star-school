@@ -100,9 +100,11 @@ function fit0(){fitCh();const qa=$('.qarea'),pr=$('#prompt');if(!qa||!pr)return;
   if(b)b.style.maxHeight='';fitK(pr,over);
   // SMALL-FIX: a passage question (its line never under 18 px, 38-bank.css) still over: the panel gives the room (56 px at least, it scrolls)
   if(b&&o()>1){b.style.maxHeight=Math.max(56,b.clientHeight-o())+'px';fitK(pr,over)}}
+// R8-A C15: graph labels 14 px at least
+const vgnOk=pr=>{const t=pr.querySelector('.viz .vgn'),s=t&&t.ownerSVGElement;return!s||parseFloat(getComputedStyle(t).fontSize)*s.getBoundingClientRect().width/s.viewBox.baseVal.width>13.9};
 function fitK(pr,over){let k=1;pr.style.setProperty('--k',1);if(!over())return;
-  pr.style.setProperty('--k',FIT_KMIN);if(over())return;pr.style.setProperty('--k',1);
-  while(k>.42&&over()){k-=.05;pr.style.setProperty('--k',k)}}
+  pr.style.setProperty('--k',FIT_KMIN);if(over()&&vgnOk(pr))return;pr.style.setProperty('--k',1);
+  while(k>.42&&over()){k-=.05;pr.style.setProperty('--k',k);if(!vgnOk(pr)){pr.style.setProperty('--k',k+.05);break}}}
 let rsT;addEventListener('resize',()=>{fit();clearTimeout(rsT);rsT=setTimeout(()=>{if($('#map'))drawMap(MAPP)},150)});
 // R-01m: after a miss opens the hint, the prompt card scrolls so the whole hint shows (as Help does in renderQ).
 const petAn=c=>{anim($('#runner'),c);if(typeof qpRe=='function')qpRe(c)}
@@ -136,7 +138,7 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   <div class="tools">${spk}${help}</div><div class="qhint"><div id="hint" class="hint"></div><span class="hb" aria-hidden="true">${ico('hint')}</span></div></div>
   <div class="inp">${input}</div></div>`);
   UI.hear(); // P6-01: named speaker buttons in the prompt
-  NAV.wire('quit',{hold:on=>{if(!on&&G&&G.pend){G.pend=false;next()}},leave:()=>{G.dead=true}}); // NAV-01: the corner house asks "Go Home?"; the next question waits while it is open (G.pend)
+  NAV.wire('quit',{hold:on=>{if(!on&&G&&G.pend){G.pend=false;next()}},leave:()=>{G.dead=true}}); // NAV-01: "Go Home?"; the next question waits (G.pend)
   if($('#spk'))$('#spk').onclick=e=>say(q.say,e.currentTarget,q.lang=='es'&&q.auto=='must'?'es':null);
   $$('[data-sayes]').forEach(b=>b.onclick=()=>say(b.dataset.sayes,b,'es'));
   $('#hb').onclick=()=>{if(G.tries==0&&!G.retry)G.hq=true;if(hintStep(q))return;const h=$('#hint');h.innerHTML=hintHTML(q);h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');SFX.pop(3);fit();h.scrollIntoView({block:'nearest',behavior:'smooth'})};
@@ -180,8 +182,8 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
     const first=G.tries==0&&!G.retry;
     if(!G.retry){G.done++;p.t++;if(G.tries==0){G.score++;p.c++;if(G.hq)G.helped=(G.helped||0)+1}} // R-01b: helped first tries, counted half for the pass
     if(!G.retry)hardStart(G); // MIX-8 (d)
-    if(first&&!q.lsx&&revRight(q))G.fixed=(G.fixed||0)+1; // P5-02: a due review item moves up a box (59-review.js); fix2 v194: never for a lesson mix-in (lsx), whose label can be a review item's
-    G.streak=first?G.streak+1:G.retry&&!MIX8.off?G.streak:0;G.best=Math.max(G.best,G.streak); // R-01b: first tries only (the end-of-round retries made a 6 of 10 round "10 in a row")
+    if(first&&!q.lsx&&revRight(q))G.fixed=(G.fixed||0)+1; // P5-02: a due review item moves up a box (59-review.js); fix2 v194: not a lesson mix-in (lsx)
+    G.streak=first?G.streak+1:G.retry&&!MIX8.off?G.streak:0;G.best=Math.max(G.best,G.streak); // R-01b: first tries only
     SFX.right(G.streak);
     if(first)setTimeout(()=>flyStar(src),150);
     const r=src.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);
@@ -212,7 +214,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
   if(!G.retry){G.done++;p.t++;if(!G.boss&&!G.chk)G.missed.push(q);q.back=G.done+BACK;G.res[G.done-1]='try';hardStart(G)} // MIX-8 (c) back after BACK more, (d)
   qProg();
   fb("Here's the answer",'info');petSay("We'll get it next time!");say(q.after||K.spoken(q),null,q.afterLang);
-  const lsL=S.voice&&typeof hintLsnd=='function'?hintLsnd(q):''; // LETTER-SOUNDS: Letter Sounds: then the answer's letter sound (its Hear it button is in the hint)
+  const lsL=S.voice&&typeof hintLsnd=='function'?hintLsnd(q):''; // LETTER-SOUNDS: then the answer's letter sound
   const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();const g=G;sayThen(()=>G===g&&next(),2600+(q.aw|0)+lsW)}
 
 function bossHit(){const b=$('#bossE'),f=$('#hpf'),h=$('#hpn');if(f)f.style.transform=`scaleX(${G.hp/7})`;if(h){h.innerHTML=GFX.hearts(G.hp);h.setAttribute('aria-label',G.hp+' hearts')}

@@ -340,9 +340,10 @@ function ls3Pv(id, t, g, kind, idea, home) {
         const sl = {n, k}, bug = {place: [k2Clean(mul ? n * k / 10 : n / k * 10), k2Clean(mul ? n * k * 10 : n / k / 10)].filter(x => x < 1e5 && x >= .01), given: [n]};
         // round-6 W1 (owner 2026-12-21): a ÷ item's own Together line (q.tw): "Divide it by {k}." / "What do you get divided by {k}?"
         const e = `${n} ${mul ? '×' : '÷'} ${k}`, o = {sl, bug, pad: 'dec', max: 7, vsay: say, tw: mul || st > 1 ? undefined : st ? [/^.* times/, 'What do you get divided by'] : ['Times it', 'Divide it'], hint: {k: 'text', s: mul ? `Times ${k}: every digit moves ${String(k).length - 1} place${k > 10 ? 's' : ''} to the left.` : `Divided by ${k}: every digit moves ${String(k).length - 1} place${k > 10 ? 's' : ''} to the right.`}};
-        if (st == 0) return lsDq(D, 0, Object.assign(o, {kind: 'make', model: 'pvc', m: {pl, target: c}, goal: 'value', eq: 'value', ans: c, pad: null, html: `<div class="pkq">${lsPvChart(n, pl)}</div>` + lsEq(e) + lsCap('Make the answer on the chart.'),
+        // R8-A C9 (owner 2026-12-22): byLine: the Together line already asks it, so the item's own question is not said after it
+        if (st == 0) return lsDq(D, 0, Object.assign(o, {kind: 'make', model: 'pvc', m: {pl, target: c}, goal: 'value', eq: 'value', ans: c, pad: null, byLine: 1, html: `<div class="pkq">${lsPvChart(n, pl)}</div>` + lsEq(e) + lsCap('Make the answer on the chart.'),
           say: `${say(n)} ${mul ? 'times' : 'divided by'} ${k}. Make the answer on the chart.`}));
-        if (st == 1) return lsDq(D, 1, Object.assign(o, {kind: 'num', ans: c, eq: 'value', html: `<div class="pkq">${lsPvChart(n, pl)}</div>` + lsEq(`${e} = ${SLOT}`), say: `${say(n)} ${mul ? 'times' : 'divided by'} ${k} equals what?`}));
+        if (st == 1) return lsDq(D, 1, Object.assign(o, {kind: 'num', ans: c, eq: 'value', byLine: 1, html: `<div class="pkq">${lsPvChart(n, pl)}</div>` + lsEq(`${e} = ${SLOT}`), say: `${say(n)} ${mul ? 'times' : 'divided by'} ${k} equals what?`}));
         return lsDq(D, 2, Object.assign(o, {kind: 'num', ans: c, eq: 'value', html: lsEq(`${e} = ${SLOT}`), say: `${say(n)} ${mul ? 'times' : 'divided by'} ${k} equals what?`}));
       }
     }
@@ -365,7 +366,7 @@ function ls3Pv(id, t, g, kind, idea, home) {
     html: lsCap('Make any number on the chart!'), say: 'Make any number you like on the place value chart.'}), nudge: 'Change a place, then check.',
   react: v => {
     const n = Array.isArray(v) ? K2MM.pvc.val({m: {pl: epl}}, v) : +v, top = epl.find(p => ls3Digit(n, p)), a = top == null ? 0 : ls3Digit(n, top), val = top == null ? 0 : k2Clean(a * Math.pow(10, top));
-    return {ctx: p10 ? {n, value: k2Clean(n * 10)} : {n: shw(n), a, value: shw(val)}, lines: [`You made ${shw(n)}.`]};
+    return {ctx: p10 ? {n, value: k2Clean(n * 10)} : {n: shw(n), a, value: shw(val)}, lines: []}; // R8-A C9: Name it says "You built {n}." next
   }});
   D.name = c => (p10 ? {html: `<div class="pkq">${lsPvChart(+c.n, [3, 2, 1, 0, -1, -2], {rows: [+c.n, +c.value]})}</div>` + lsEq(`${c.n} × 10 = ${c.value}`), sl: c}
     : {html: `<div class="pkq">${lsPvChart(+String(c.n).replace(/,/g, ''), epl)}</div>` + lsEq(c.n), sl: c});
@@ -497,7 +498,7 @@ function ls3FCmp(id, t, g, unlike, idea, home) {
     'What fraction of the bar is shaded?', {sl: {}, hint: {k: 'text', s: 'All the parts on the bottom, the shaded parts on top.'}}); };
   D.exp = () => ({q: lsDq(D, 0, {kind: 'make', model: 'bars2', m: {d: [3, 6], ans: [1, 2], lab: false}, goal: 'shade', eq: 'value', ans: '1', sl: {}, demo: [2, 3],
     html: lsCap('Shade any parts of each bar.'), say: 'Shade any parts you like on the top bar and the bottom bar.'}), nudge: 'Shade some parts, then check.',
-  react: v => { const [a, b] = Array.isArray(v) ? v : [2, 3], w = a * 6 > b * 3 ? 'more' : a * 6 < b * 3 ? 'less' : 'the same'; return {ctx: {a, b, x: 3, y: 6}, lines: [`The top bar has ${w} shaded.`]}; }});
+  react: v => { const [a, b] = Array.isArray(v) ? v : [2, 3], w = a * 6 > b * 3 ? 'more' : a * 6 < b * 3 ? 'less' : 'the same'; return {ctx: {a, b, x: 3, y: 6}, lines: [w == 'the same' ? 'You shaded the same amount.' : `The top bar has ${w} shaded.`]}; }}); // R8-A C7
   D.name = c => { const s = c.a * c.y > c.b * c.x ? '>' : c.a * c.y < c.b * c.x ? '<' : '='; return {html: `<div class="pkq">${ls3Bars([c.a, c.b], [c.x, c.y], {lab: true})}</div>` + lsEq(`${ls3Fr(c.a, c.x)} ${s} ${ls3Fr(c.b, c.y)}`), sl: c}; };
   return D;
 }
@@ -581,7 +582,7 @@ function ls3Fop(id, t, g, kind, bugs, idea, home) {
       s0q = {kind: 'make', model: 'parts', m: {shape: 'grid', w: d, h: b, rect: [c, a]}, ans: a * c, eq: 'value', html: lsEq(e) + lsCap(`Shade ${qN(a, 'row')} and ${qN(c, 'column')} where they meet.`),
         say: `${se}. Shade a rectangle ${qN(c, 'square')} long and ${qN(a, 'row')} high.`}; }
     if (st == 0) return lsDq(D, 0, Object.assign({sl, bug: {}, hint, tw}, s0q));
-    return ls3FQ(D, st, ans, (st == 1 ? `<div class="pkq">${pic}</div>` : '') + lsEq(`${e} = ${SLOT_FRAC}`), `${se} equals what?`, {sl, bug, hint, eq: 'value', tw: st == 2 ? tw : undefined});
+    return ls3FQ(D, st, ans, (st == 1 ? `<div class="pkq">${pic}</div>` : '') + lsEq(`${e} = ${SLOT_FRAC}`), `${se} equals what?`, {sl, bug, hint, eq: 'value', tw: st == 2 ? tw : undefined, sw: !!tw}); // R8-A C6: sw, a take-away: no sand-story Show line (52-lesson.js)
   };
   D.warm = r => { const d = lsRi(r, 3, 6), n = lsRi(r, 1, d - 1); return ls3FQ(D, 0, `${n}/${d}`, `<div class="pkq">${VIZ.fracBar(n, d)}</div>` + lsCap('What fraction is shaded?') + lsEq(SLOT_FRAC),
     'What fraction of the bar is shaded?', {sl: {}, hint: {k: 'text', s: 'All the parts on the bottom, the shaded parts on top.'}}); };
@@ -758,7 +759,7 @@ function ls3Geo(id, t, g, kind, bugs, idea, home) {
     html: lsCap('Shade any squares you like.'), say: 'Tap the grid to shade any squares you like.'}), nudge: 'Shade a square or more, then check.',
   react: v => { const n = Math.round(k2Val(v)); return {ctx: {a: n, b: 1, sum: n}, lines: [`You shaded ${qN(n, 'square')}.`]}; }})
     : ls3ArrExp(D, kind == 'per' ? 'Make any rectangle of dots you like.' : 'Make one layer of cubes, any size you like.',
-      (a, b) => ({ctx: {a, b, sum: kind == 'per' ? 2 * a + 2 * b : a * b}, lines: [kind == 'per' ? `Around ${a} by ${b} is ${2 * a + 2 * b}.` : `One layer of ${a} by ${b} is ${qN(a * b, 'cube')}.`]}));
+      (a, b) => ({ctx: {a, b, sum: kind == 'per' ? 2 * a + 2 * b : a * b}, lines: kind == 'per' ? [`Around ${a} by ${b} is ${2 * a + 2 * b}.`] : []})); // R8-A C9: Volume's Name it says "One layer of {a} by {b} holds {sum} cubes." next
   D.name = c => (kind == 'per' ? {html: `<div class="pkq">${VIZ.rectSides(c.b, c.a, {w: c.b, h: c.a}, {all: 1})}</div>` + lsEq(`${c.b} + ${c.a} + ${c.b} + ${c.a} = ${c.sum}`), sl: c}
     : kind == 'area' ? {html: `<div class="pkq">${VIZ.areaGrid(6, 4, {n: Math.min(24, c.sum)})}</div>` + lsEq(qN(c.sum, 'square')), sl: c}
       : {html: `<div class="pkq">${VIZ.solid([{l: c.b, h: 2}], {w: c.a})}</div>` + lsEq(`${c.a} × ${c.b} = ${c.sum}`), sl: c});

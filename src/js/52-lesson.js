@@ -128,7 +128,7 @@ const LS = {
     else if (B == 'show') it = [0, 1].slice(st.post.length).map(k => { // fix179: a resumed Show asks only the items not yet answered
       // TEACH-2b: a drafted script frames Show as its job in the world (its Show lines), unless the child tested out
       const q = one(() => (L.showQ ? L.showQ(r) : L.q(L.test, r))), w = L.w && !st.to ? lsW(L.w.beats.show, k, q.sl) : []; // play-test 1: L.showQ, a Show item that fits its line
-      return {m: 'ask', one: 1, q, lines: k ? (L.w && L.w.beats.show.length > 1 ? w : []) : [st.to ? T.testOut : w[0] || T.showMe]};
+      return {m: 'ask', one: 1, q, lines: k ? (L.w && L.w.beats.show.length > 1 && !q.sw ? w : []) : [st.to ? T.testOut : w[0] || T.showMe]};
     });
     const x = st.sr.find(i => st.rt[i] == null);
     if (B == 'show' && x != null) it.unshift(Object.assign(LS.rtItem(st), {rx: x})); // PLAY-1: a retry left part way
@@ -196,7 +196,7 @@ const LS = {
     for (let n = 0; n < 30; n++) {
       const q = st.L.q(1, st.r), w = (knowPredict(q)[code] || []).find(v => LS.fits(q, v) && !lsOk(q, v));
       if (w == null) continue;
-      const pane = (v, ok) => `<div class="ls-cpane ${ok ? 'ok' : 'no'}">${ico(ok ? 'check-circle' : 'close', 28)}<span class="a11y-h">${ok ? 'Right' : 'Not right'}</span>${LS.petWork(q, v)}</div>`;
+      const pane = (v, ok) => `<div class="ls-cpane ${ok ? 'ok' : 'no'}">${ico(ok ? 'check-circle' : 'close', 28)}<span class="a11y-h">${ok ? 'Right' : 'Not right'}</span>${(/^[45]$/.test(st.L.band) ? lsPw4 : LS.petWork)(q, v)}</div>`; // R8-A C28: the pick shows
       return {m: 'say', con: code, html: `<div class="ls-con">${pane(q.ans, true)}${pane(w, false)}</div>`, lines: [lsTone().look, lsTone().isRight, BUGS[code].say]};
     }
     return null;

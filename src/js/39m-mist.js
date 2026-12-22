@@ -805,7 +805,8 @@ function hmFill(t, s) {
     if (s[k] == null || s[k] === '') { bad = true; return ''; }
     return String(s[k]);
   });
-  return bad ? null : out.charAt(0).toUpperCase() + out.slice(1); // a line that starts with the child's word starts with a capital
+  // R8-A C3 (owner 2026-12-22): one group is "1 group" ("1 × 7 means 1 group of 7, not 1 + 7.")
+  return bad ? null : (out.charAt(0).toUpperCase() + out.slice(1)).replace(/(^|[^\d.])1 groups\b/g, '$11 group'); // a line that starts with the child's word starts with a capital
 }
 // would this filled line give the answer away? (its answer, as a word or number, in the line but nowhere in the question: a slot can
 // happen to hold it, as the step 5 of "0, _, 10, 15" or "In the ones, 0 take away 5" when 100 − 95 is 5). Such a line is not shown.

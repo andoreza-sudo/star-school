@@ -1281,7 +1281,7 @@ function genSort1() {
   const label = byColour ? `odd ${cn(odd[1])} ${odd[0]} in ${cn(cs[0])}: ${items.map(i => i[0]).join(',')}`
     : `odd ${odd[0]} in ${items[0][0]}: ${items.map(i => cn(i[1])).join(',')}`;
   return pkQ({
-    kind: 'choice', cls: 'pics pk3', ans: String(oi),
+    kind: 'choice', cls: 'pics pk3', ans: String(oi), ansSay: `${cn(odd[1])} ${odd[0]}`, // R8-A C1: the picture's name
     choices: all.map((a, i) => ({ l: PK.shp(a.x[0], a.x[1]), v: String(i), h: true })),
     html: `<div class="pkq pkask">?</div>${pkTxt('Which one does not belong?')}`, say: 'Which one does not belong?',
     hint: PK.hint(`<div class="pkhint">${pkTxt(byColour ? 'Look at the colours.' : 'Look at the shapes.')}</div>`,
@@ -1313,7 +1313,7 @@ function genSort2() {
   };
   const how2 = HOW[kind][top ? 0 : 1];
   return pkQ({
-    kind: 'choice', cls: `pics pk${n}${kind == 'length' ? ' pkcol' : ''}`, ans: String(vals.indexOf(want)), choices,
+    kind: 'choice', cls: `pics pk${n}${kind == 'length' ? ' pkcol' : ''}`, ans: String(vals.indexOf(want)), choices, ansSay: `${a} ${noun}`,
     html: `<div class="pkq pkask">?</div>${pkTxt(sayT)}`, say: sayT,
     hint: PK.hint(`<div class="pkhint">${pkTxt(how2)}</div>`, how2),
     label: `${a} ${noun} ${vals.join('/')}`,
@@ -1349,7 +1349,7 @@ function genPkPat() {
   const draw = x => PK.shp(x.s, x.c), names = seq.map(nm).join(', ');
   const chant = `${names}. What comes next?`;
   return pkQ({
-    kind: 'choice', cls: `pics pk${n}`, ans: String(opts.indexOf(B)), choices: opts.map((x, i) => ({ l: draw(x), v: String(i), h: true })),
+    kind: 'choice', cls: `pics pk${n}`, ans: String(opts.indexOf(B)), ansSay: nm(B), choices: opts.map((x, i) => ({ l: draw(x), v: String(i), h: true })),
     html: `<div class="pkq pkpat">${seq.map(draw).join('')}<span class="pkunk">?</span></div>${pkTxt('What comes next?')}`, say: chant,
     hint: PK.hint(`<div class="pkhint"><div class="pkpat pulse">${seq.map((x, i) => `<span class="pko" style="--d:${i * 0.8}s">${draw(x)}</span>`).join('')}</div>`
       + `${pkTxt('Say it with me.')}</div>`, `${names}, what comes next?`),
@@ -1516,7 +1516,7 @@ function genSgPat() {
   const nm = x => (byColour ? PK.COL[x.c][0] : x.s), draw = x => PK.shp(x.s, x.c), names = seq.map(nm).join(', ');
   const short = seq.map(x => nm(x).slice(0, 2)).join(','); // colours re bl gr ye pu or, shapes ci sq tr st di: never the same
   return pkQ({
-    kind: 'choice', cls: 'pics pk3', ans: String(opts.findIndex(x => key(x) == key(next))), choices: opts.map((x, i) => ({ l: draw(x), v: String(i), h: true })),
+    kind: 'choice', cls: 'pics pk3', ans: String(opts.findIndex(x => key(x) == key(next))), ansSay: nm(next), choices: opts.map((x, i) => ({ l: draw(x), v: String(i), h: true })),
     html: `<div class="pkq pkpat sgpat">${seq.map(draw).join('')}<span class="pkunk">?</span></div>${pkTxt('What comes next?')}`, say: `${names}. What comes next?`,
     hint: PK.hint(`<div class="pkhint"><div class="pkpat sgpat pulse">${seq.map((x, i) => `<span class="pko" style="--d:${i * 0.6}s">${draw(x)}</span>`).join('')}</div>`
       + `${pkTxt('Find the part that repeats.')}</div>`, `${names}. Find the part that repeats. What comes next?`),
@@ -1537,7 +1537,7 @@ function genSgSort() {
   const [c1, c2] = shuffle(Object.keys(SG_CATS)).slice(0, 2), three = shuffle(sgCat(c1, c2)).slice(0, 3), odd = pick(sgCat(c2, c1));
   const all = shuffle([...three.map(x => ({ x, odd: false })), { x: odd, odd: true }]), w = `Three of these are ${c1}.`;
   return pkQ({
-    kind: 'choice', cls: 'pics pk4', ans: String(all.findIndex(a => a.odd)),
+    kind: 'choice', cls: 'pics pk4', ans: String(all.findIndex(a => a.odd)), ansSay: odd[0],
     choices: all.map((a, i) => ({ l: `<span class="pkcell">${picFor(a.x[0], a.x[1])}</span>`, v: String(i), h: true })),
     html: `<div class="pkq pkask">?</div>${pkTxt('Which one does not belong?')}`, say: 'Which one does not belong?',
     hint: PK.hint(`<div class="pkhint">${pkTxt(w)}</div>`, w), label: `odd ${odd[0]} (${c2}) in ${c1}: ${three.map(x => x[0]).join(',')}`,

@@ -347,7 +347,7 @@ function lsCoinStop(id, t, types, max) {
       html: lsEq(v + '¢') + lsCap(`Put ${v}¢ in the purse.`), say: `Make ${v} cents. Tap the coins to put them in the purse.`});
     if (st == 1) return lsDq(D, 1, {kind: 'num', ans: v, coins: cs, sl, hint, cents: 1, html: `<div class="pkq">${VIZ.coinSVG(cs)}</div>` + lsCap('How many cents?') + SLOT, say: 'How many cents are these coins worth?'});
     return lsDq(D, 2, {kind: 'num', ans: v, coins: cs, sl, hint, cents: 1, html: lsEq(cs.map(c => c >= 100 ? '$1' : c + '¢').join(' + ') + ' = ' + SLOT + '¢'),
-      say: 'Add what the coins are worth. How many cents?'});
+      say: 'How many cents?'}); // R8-A C10: its Together line already says "Add what each of the {n} coins is worth."
   };
   const k = types.includes(25) ? 25 : types.includes(10) ? 10 : 5;
   D.warm = lsWarmSeq(D, k);

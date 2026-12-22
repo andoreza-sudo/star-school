@@ -19889,6 +19889,53 @@ async function main() {
     }
     // end R7-A
 
+    if (seg('R8-A')) {
+      // R8-A (owner decision 2026-12-22, round-7 play-test): C15/C30, a line plot and a coordinate grid keep their labels 14 px or more
+      // when the card is too small and when a miss opens the hint (the card scrolls instead: a Pixel 5, a short phone, a 1024 x 600
+      // tablet); C5, the round end card counts "+1 star" for one star, "+2 stars" for two
+      const bad = [], at = 'R8-A ', notes = [];
+      for (const [w, h] of [[393, 851], [393, 727], [1024, 600]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
+        const pg = ph.page, sz = w + 'x' + h;
+        try {
+          for (const [sk, lv, nm, re] of [['data', 4, 'line plot', 'vfr'], ['data', 5, 'line plot (whole)', 'viz-lp'], ['coord', 8, 'grid', 'viz-grid'], ['coord', 2, 'grid 4 quadrants', 'viz-grid']]) {
+            const r = await pg.evaluate(async ([sk, lv, re]) => {
+              let q = null;
+              for (let s = 1; s < 400; s++) { const x = genQ(sk, lv, s); if (x && x.kind == 'num' && new RegExp(re).test(x.html) && /class="(vfr )?vgn/.test(x.html)) { q = x; break; } }
+              if (!q) for (let s = 1; s < 400; s++) { const x = genQ(sk, lv, s); if (x && new RegExp(re).test(x.html) && /class="(vfr )?vgn/.test(x.html) && x.kind == 'choice') { q = x; break; } }
+              if (!q) return null;
+              start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 150));
+              const px = () => { const s = document.querySelector('#prompt svg.viz-grid, #prompt svg.viz-lp'), k = s.getBoundingClientRect().width / s.viewBox.baseVal.width;
+                return Math.round(Math.min(...[...s.querySelectorAll('text.vgn')].map(t => parseFloat(getComputedStyle(t).fontSize) * k)) * 10) / 10; };
+              const a = px(), wrong = q.kind == 'num' ? String(+String(q.ans).split('/')[0] + 1) + (/\//.test(q.ans) ? '/' + q.ans.split('/')[1] : '') : q.choices.find(c => String(c.v) !== String(q.ans)).v;
+              check(wrong, null); await new Promise(r => setTimeout(r, 300));
+              const hn = document.querySelector('#hint'), qa = document.querySelector('.qs .qarea'), hr = hn && hn.getBoundingClientRect(), ar = qa.getBoundingClientRect();
+              return { label: q.label, a, b: px(), hint: !!(hn && hn.firstChild), scroll: qa.scrollHeight - qa.clientHeight, inView: !!hr && hr.top >= ar.top - 1 && hr.top < ar.bottom };
+            }, [sk, lv, re]);
+            if (!r) { bad.push(at + sz + ' no ' + nm + ' question'); continue; }
+            if (r.a < 13.9) bad.push(at + sz + ' ' + nm + ' (' + r.label + '): labels ' + r.a + ' px');
+            if (!r.hint) bad.push(at + sz + ' ' + nm + ': no hint after a miss');
+            else if (r.b < 13.9) bad.push(at + sz + ' ' + nm + ' (' + r.label + ') with the hint open: labels ' + r.b + ' px');
+            if (r.hint && !r.inView) bad.push(at + sz + ' ' + nm + ': the hint does not show (the card does not scroll to it)');
+            notes.push(sz + ' ' + nm + ' ' + r.a + '/' + r.b + ' px' + (r.scroll > 0 ? ' (scrolls ' + r.scroll + ')' : ''));
+          }
+          if (w == 393 && h == 851) {
+            const c = await pg.evaluate(async () => { G = null; const a = document.querySelector('#app'); const o = [];
+              for (const v of [1, 2]) { a.innerHTML = RW.done({ sc: 5, n: 10, line: '', tip: '', rate: -1, next: false }); RW.count(v); o.push(document.querySelector('#rwst').textContent.replace(/\s+/g, ' ').trim()); }
+              return o; });
+            if (!/\+1 star$/.test(c[0]) || !/\+2 stars$/.test(c[1])) bad.push(at + 'end card: "' + c.join('", "') + '"');
+            notes.push('end card "' + c.join('", "') + '"');
+          }
+        } catch (e) { bad.push(at + sz + ' ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        for (const e of ph.errors) bad.push(at + sz + ' ' + e);
+        for (const u of ph.network) bad.push(at + 'network request: ' + u);
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R8-A round-7 fixes (graph labels with the hint open, "+1 star"):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R8-A: line plot and grid labels 14 px or more with the hint open, the card scrolls to the hint; "+1 star"; ' + notes.join('; '));
+    }
+    // end R8-A
+
     if (seg('PT1')) {
       // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in
       // that box (it knocked the old one out and left the new one in the tray); K "Tap the ten frame": with squares too small to aim at,

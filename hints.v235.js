@@ -844,7 +844,8 @@ function hmFill(t, s) {
     if (s[k] == null || s[k] === '') { bad = true; return ''; }
     return String(s[k]);
   });
-  return bad ? null : out.charAt(0).toUpperCase() + out.slice(1); // a line that starts with the child's word starts with a capital
+  // R8-A C3 (owner 2026-12-22): one group is "1 group" ("1 × 7 means 1 group of 7, not 1 + 7.")
+  return bad ? null : (out.charAt(0).toUpperCase() + out.slice(1)).replace(/(^|[^\d.])1 groups\b/g, '$11 group'); // a line that starts with the child's word starts with a capital
 }
 // would this filled line give the answer away? (its answer, as a word or number, in the line but nowhere in the question: a slot can
 // happen to hold it, as the step 5 of "0, _, 10, 15" or "In the ones, 0 take away 5" when 100 − 95 is 5). Such a line is not shown.
@@ -1440,18 +1441,20 @@ function hintFit() {
   const over = () => qa.scrollHeight > qa.clientHeight + 1 || h.scrollHeight > h.clientHeight + 1, z = k => { h.style.zoom = k / 20; },
     K = k => pr.style.setProperty('--k', k.toFixed(2));
   // fit() shrank the question for the open hint (to 40%): the question takes the size it has without the hint, the hint gives way first
+  // R8-A C15/C30 (owner 2026-12-22): a graph's labels (.vgn) are never shrunk under 14 px (vgnOk, 50-round.js): the card scrolls
   let k0 = 1, k = 20;
-  const hb = h.parentNode, ov = () => qa.scrollHeight > qa.clientHeight + 1 || pr.scrollWidth > pr.clientWidth + 1;
+  const hb = h.parentNode, ov = () => qa.scrollHeight > qa.clientHeight + 1 || pr.scrollWidth > pr.clientWidth + 1, g = !!pr.querySelector('.viz .vgn');
   hb.style.display = 'none';
-  for (K(k0); k0 > 0.42 && ov();) K(k0 -= 0.05);
+  for (K(k0); k0 > 0.42 && ov() && vgnOk(pr);) K(k0 -= 0.05);
+  if (!vgnOk(pr)) K(k0 += 0.05);
   hb.style.display = '';
   hb.style.minHeight = '0px'; // the card's room for the hint (PT2-B10: 96 px at least) is what the hint needs now
   while (k > 13 && over()) z(--k);
   const v0 = vs.map(v => v.getBoundingClientRect().height);
   for (let f = 0.9; f > 0.55 && v0.length && over(); f -= 0.05) vs.forEach((v, i) => { v.style.maxHeight = Math.round(v0[i] * f) + 'px'; });
-  for (let f = 0.95; f > 0.45 && over(); f -= 0.05) K(k0 * f);
+  for (let f = 0.95; f > 0.45 && over(); f -= 0.05) { K(k0 * f); if (!vgnOk(pr)) { K(k0 * (f + .05)); break; } }
   while (k > 10 && over()) z(--k);
-  if (over()) { hb.style.minHeight = ''; return; }
+  if (over()) { hb.style.minHeight = ''; if (g) { z(20); h.scrollIntoView({block: 'nearest'}); } return; } // R8-A: a graph's card scrolls: its hint keeps its size
   while (k < 20 && !over()) z(++k); // the room the question gave up: the hint takes back what it can
   if (over()) z(--k);
   qa.scrollTop = 0;
