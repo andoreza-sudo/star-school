@@ -32386,7 +32386,7 @@ run('R8-B-B: the Pre-K and K Bonus pops one number 0 to 10 (shown "Pop every 4!"
   const p=[],R=teachApp();
   const o=JSON.parse(R(`(()=>{const o={};for(const g of [-1,0,1]){S.grade=g;const t=[];for(let i=0;i<300;i++){const r=balloonRule(g<0?'read':'math'),b=[];for(let j=0;j<40;j++)b.push(r.gen());t.push([r.txt,r.say,b])}o[g]=t}return JSON.stringify(o)})()`));
   let n=0;for(const g of ['-1','0']){for(const [txt,say,b] of o[g]){const m=/^Pop every (\d+)!$/.exec(txt);if(/\+|plus/.test(txt+say))p.push(g+': a sum: '+txt);if(!m)continue;n++;const v=+m[1];
-    if(v>10||say!=='Pop every balloon with a '+v+'!')p.push(g+': '+txt+' / '+say);
+    if(v>10||say!=='Pop every balloon with a'+(v==8?'n':'')+' '+v+'!') /* "an 8": owner decision 2026-12-22 */p.push(g+': '+txt+' / '+say);
     for(const [x,ok] of b)if(!(x>=0&&x<=10)||ok!==(x===v))p.push(g+': '+txt+' balloon '+x+' '+ok)}}
   if(!n)p.push('no Pre-K or K number rule in 600');
   if(!o['1'].some(([t])=>/\(\d+ \+ \d+\)/.test(t)))p.push('1st grade lost its sums');
@@ -32437,6 +32437,15 @@ run('R8-B-A: a test-out stops as soon as it cannot be passed; its card shows the
   if(o.lost.screens!==5||!o.lost.early||o.lost.n!==5||o.lost.tip!==T||o.lost.said.join('|')!==T)p.push('lost at the 2nd miss (question 5 of '+o.lost.k+'): '+JSON.stringify(o.lost));
   if(o.pass.early||o.pass.n!==o.pass.k||o.pass.tip)p.push('a passing test-out: '+JSON.stringify(o.pass));
   if(o.end.early||o.end.n!==o.end.k||o.end.tip===T)p.push('lost on its last question (no early stop): '+JSON.stringify(o.end));
+  // owner decision 2026-12-22 ("Yes"): stopped before halfway it pays no sticker, game time or Bonus game and counts for no mission; the
+  // stars and coins of its right answers stay. From halfway on it pays as before
+  const f=JSON.parse(R(`(()=>{const o={};const run=(done,score)=>{__fresh(4);const wi=curWorld('math')+2,bi=NODES.math.findIndex(n=>n.sk=='boss'&&n.wi==wi),k=toN('math',wi);
+      const snap=()=>({st:Object.values(S.stickers||{}).reduce((a,b)=>a+(+b||0),0)||JSON.stringify(S.stickers||0),bank:pt().bank,r:day().r,mis:JSON.stringify(day().mis||day().m||0),stars:S.stars,coins:S.coins});
+      G=newG({path:'math',node:bi,sk:'test',test:{wi,k},n:k,pool:[],rv0:[]});G.done=done;G.score=score;const a0=award;let aw=0;award=function(){aw++;return a0.apply(this,arguments)};const a=snap();let card=null;const d0=RW.done;RW.done=x=>{card=x;return d0.call(RW,x)};
+      let html='';try{__next0()}catch(e){html='ERR '+e.message}finally{RW.done=d0;award=a0}const b=snap();return{k,early:G.early,aw,bank:b.bank-a.bank,r:b.r-a.r,mis:a.mis===b.mis,stars:b.stars-a.stars,coins:b.coins-a.coins,no:!!(card&&card.no),err:html,bonus:/id="bonus"/.test(RW.done(Object.assign({sc:0,n:2,line:'',tip:'',rate:-1,next:false},{no:G.early>1})))}};
+    o.two=run(2,0);o.four=run(4,2);o.half=run(5,3);return JSON.stringify(o)})()`));
+  for(const [nm,x,s] of [['2 misses',f.two,0],['2 of 4',f.four,2]])if(x.err||x.k!==10||x.early!==2||x.aw||x.bank||x.r||!x.mis||x.stars!==s||x.coins!==s||x.bonus)p.push(nm+': stopped before halfway it must pay only its '+s+' stars and coins: '+JSON.stringify(x));
+  if(f.half.err||f.half.early!==1||f.half.aw<1||!(f.half.bank>0)||f.half.r!==1||f.half.stars<3||!f.half.bonus)p.push('stopped at halfway: paid as before: '+JSON.stringify(f.half));
   return{problems:p,note:'k '+o.lost.k+': stopped after '+o.lost.n+', "'+o.lost.sc+' out of '+o.lost.n+'"'};
 });
 run('R8-B-C18: Pre-K "which has more" plates, bowls and ponds: both in a pair the same size (round-7 fix C18)',()=>{

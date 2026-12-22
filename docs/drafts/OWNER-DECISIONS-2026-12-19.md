@@ -54,3 +54,5 @@ Decisions:
 - A: a test-out stops as soon as it can't be passed, with "Let's learn this land stop by stop."
 - B: Pre-K and K Bonus: shown "Pop every {n}!", said "Pop every balloon with a {n}!" (numbers 0-10) instead of sums.
 - C: no coin names on tap for now; the practice coin card shows "How many cents?".
+- A follow-up ("Yes", 2026-12-22): a test-out that stops before the halfway point pays no sticker, game time or Bonus game and does not count toward missions; stars and coins from right answers stay. From halfway on it pays as before.
+- B follow-up ("Yes", 2026-12-22): "Pop every balloon with an 8!" (8 only).

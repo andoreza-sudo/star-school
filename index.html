@@ -6488,12 +6488,12 @@ const RW = {
   done(o) {
     const art = o.rate >= 0 ? RW.rate(o.rate) : o.np ? '' : RW.pet();
     const btns = NAV.end3({ again: 'again', next: o.next ? 'nxt' : '', home: 'ehome',
-      extra: UI.btn('Bonus game', { kind: 'subject', p: 'play', icon: 'gamepad', id: 'bonus' }) });
+      extra: o.no ? '' : UI.btn('Bonus game', { kind: 'subject', p: 'play', icon: 'gamepad', id: 'bonus' }) });
     const stars = o.sc ? RW.row('star', 'star', `<b class="rw-num">+0</b> <span class="rw-sw">stars</span>`, 'rwst') : '';
     return `<div class="rw-res${o.card ? ' o14' : ''}"><section class="rw-a"><div class="rw-hero">${art}` +
       `<h1 class="rw-score" id="sc"><b>${o.sc}</b> out of ${o.n}</h1><p class="rw-line">${esc(o.line)}</p>` +
       `${o.card ? OLD14.html(o.card) : ''}${o.tip ? `<p class="rw-tip">${ico('target', 24)}<span>${esc(o.tip)}</span></p>` : ''}</div>` +
-      (o.card ? `<div class="rw-prz o14-prz" id="prz"></div></section>` :
+      (o.card || o.no ? `<div class="rw-prz o14-prz" id="prz"></div></section>` :
       `<div class="rw-tre"><div class="rw-chest-o">${RW.rays()}${RW.chest(1)}</div><div class="rw-prz" id="prz"></div></div></section>`) +
       `<section class="rw-b"><div class="rw-feed"><div class="rw-msgs" id="msgs"></div><div class="rw-earn" id="earn">${stars}</div></div>` +
       `<div class="rw-dock" id="btns" style="visibility:hidden">${btns}</div></section></div>`;
@@ -9902,7 +9902,7 @@ function makeQ1(){if(G.pool)return G.pool.shift();
   G.last=q.label;return q}
 function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01: Go Home? is open: go on when Keep playing closes it
   if(spkHook())return; // S-SPK: a "Say it!" step between two questions (50-say.js); not a question, never scored
-  if(G.test&&G.done<G.n&&toLost(G)){G.early=1;return finish()} // R8-B A
+  if(G.test&&G.done<G.n&&toLost(G)){G.early=G.done*2<G.n?2:1;return finish()} // R8-B A; 2: before halfway, no prizes (finish)
   if(G.done<G.n){const b=backQ(G);if(b){G.q=b;G.retry=true}else{G.q=makeQ();G.retry=false}} // MIX-8 (c)
   else if(G.missed.length&&!(G.test&&toLost(G))){G.q=G.missed.shift();G.retry=true} // R7-B fix 2: not in a lost test-out
   else return finish();
@@ -10069,22 +10069,21 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     if(g.boss&&g.won&&!S.owned[nd.prize]){prize=nd.prize;S.owned[prize]=1;S.wear.hat=prize}}
   if(newPass){const wk=nd.wid;if(!S.wdone[wk]&&worldDone(p,nd.wi)){S.wdone[wk]=1;wDone=true}}
   const unl=newPass&&n1&&!was1&&unlocked(p,ni+1); // sample fix: a stop really opened (not at the free sample's end, the map's end, or one open already)
-  const prizes=[award()];if(sc==n)prizes.push(award());
+  const no=g.early>1,prizes=no?[]:[award()];if(sc==n)prizes.push(award());
   actRound(); // P5-05
-  d.r++;const stk=streakTick();
-  const mi=MIS.done({k:'round',p:g.path||'',mix:!!g.mix,test:!!g.test,boss:!!g.boss,daily:!!g.daily,perfect:!g.boss&&sc>=n,n:d.r}); // P5-08 (R-01b: n = rounds today)
+  if(!no)d.r++;const stk=streakTick();
+  const mi=no?{won:[]}:MIS.done({k:'round',p:g.path||'',mix:!!g.mix,test:!!g.test,boss:!!g.boss,daily:!!g.daily,perfect:!g.boss&&sc>=n,n:d.r}); // P5-08 (R-01b: n = rounds today)
   mi.won.forEach(w=>prizes.push(w.st));
   const mission=mi.bonus;if(mission)prizes.push(award());
   if(wDone)prizes.push(award());
-  const bonus=(mission?5:0),coins=sc+bonus+(wDone?20:0),prevSt=g.test||g.mix?0:(g.prevSt||0),PT=ptCalc(g,sc,n,stars,prevSt,newPass&&!(n1&&PLAY.lockedS(p,ni+1)),testOk,nd,{mission}),ptSec=ptEarn(PT.sec);
+  const bonus=(mission?5:0),coins=sc+bonus+(wDone?20:0),prevSt=g.test||g.mix?0:(g.prevSt||0),PT=no?{sec:0,lines:[]}:ptCalc(g,sc,n,stars,prevSt,newPass&&!(n1&&PLAY.lockedS(p,ni+1)),testOk,nd,{mission}),ptSec=ptEarn(PT.sec);
   S.stars+=sc+bonus;S.coins+=coins;S.best=Math.max(S.best||0,best);
   if(newPass||testOk)try{SPC.sync()}catch(e){logErr('spaced check-ins: '+e.message)} // SPACED-9: a stop passed (or a world tested out) joins the check-ins (59-review.js)
   const card=OLD14.card(g,sc,n,p,ni),np=OLD14.noPet(); // OLDER-14 (50b-older.js): grades 4 to 6 with the look approved, else null and false
   const grew=stage(S.stars)>stage(before)&&!np;save(); // OLDER-14: a hidden pet does not show the growing overlay (it still grows)
-  // P4-11: the drawn chest, star rating, earned list and message cards come from RW (18-reward-art.js, 42-rewards.css).
-  // The rewards above, the order of the sequence and its sounds are unchanged.
+  // P4-11: the chest, star rating, earned list and message cards come from RW (18-reward-art.js).
   // OLDER-14: everything above is paid before anything is drawn; the score card shows it at once (reveal() below, no chest to tap)
-  if(card){view('<div class="center rw-fin" id="fin"><h1 id="sc"></h1></div>');return reveal()} // (the score's h1 at once: view() adds no second one)
+  if(card||no){view('<div class="center rw-fin" id="fin"><h1 id="sc"></h1></div>');return reveal()} // (the score's h1 at once: view() adds no second one)
   view(RW.pre());nrSay('Tap the treasure chest!','#chest',700); // AUDIO-12: the pre card's line, for a non-reader (12-speech.js)
   // P4-17: the chest rattles 4 times (sound and CSS), then waits quietly; nothing loops forever
   setTimeout(SFX.rattle,300);let rn=1;const rt=setInterval(()=>{if(!$('#chest')||rn>=4)return clearInterval(rt);rn++;SFX.rattle()},1200);
@@ -10101,7 +10100,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     // a low score is met kindly, with the next step right under the score; R6-B5: not while the next stop is open; R6-B7: toTip
     const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=tk); // R-01b: say why when the hints are what kept it from passing
     const tip=fl?toTip(sc,tk,shown,half,g.early):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
-    f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
+    f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np,no}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
     RW.burst(f.querySelector('.rw-chest-o'),sc>=7?28:14);
     const live=()=>f.isConnected;let t=0;
     // P4-17: every sticker, row and card goes in at once, hidden in its place (.rw-wait), and is shown in turn: nothing on the screen moves
@@ -10109,7 +10108,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     prizes.forEach((pz,k)=>{const e=add('prz',RW.sticker(pz.s,pz.isNew,k));setTimeout(()=>{if(!live())return;e.classList.remove('rw-wait');SFX.chime()},t);t+=600});
     for(let i=0;i<sc;i++){setTimeout(()=>{if(!live())return;RW.count(i+1);SFX.coin(i)},t);t+=150}
     setTimeout(()=>{if(!live())return;const d=$('#btns');d.style.visibility='visible';d.classList.add('on');
-      $('#bonus').onclick=()=>balloons(g.mix||g.boss||g.test?(p||pick(['math','read','es'])):skArea(g.sk,g.lv),g);
+      if(!no)$('#bonus').onclick=()=>balloons(g.mix||g.boss||g.test?(p||pick(['math','read','es'])):skArea(g.sk,g.lv),g);
       if($('#nxt'))$('#nxt').onclick=()=>{SFX.whoosh();open(p,nextI)};
       if($('#again'))$('#again').onclick=()=>{SFX.whoosh();g.mix?(g.daily?startReview():startMix()):g.test?testOut(p,g.test.wi):open(p,ni)};$('#ehome').onclick=()=>{SFX.whoosh();home()};
       if(grew)setTimeout(()=>growShow(before),300);rwSay(grew?[]:fl?[tip]:[(sc==1?'You got 1 star!':`You got ${sc} stars!`)+(unl?' You unlocked the next stop!':''),nrOn()&&tip],gf,!grew&&!fl)},t); // R6-B1, B2 (50c-mixto.js); AUDIO-12: the tip for a non-reader
@@ -10118,7 +10117,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     const why=`<ul class="rw-pl">${PT.lines.map(([v,l])=>`<li${v<0?' class="neg"':''}>${ico(v<0?'replay':RW.ptIcon(l),18)}<span>${v<0?'−':'+'}${fmtM(Math.abs(v))} ${esc(l)}</span></li>`).join('')}</ul>`+
       (PT.mast&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>New stops earn way more game time!</span></div>`:PT.rep>=1&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>Try a different stop to earn more!</span></div>`:'');
     const msgs=[['earn',RW.row('ticket','ticket',`+${fmtM(ptSec)} of game time!${ptSec<PT.sec?'':why}`),'coin'],['earn',RW.row('coin','coin',(np?OLD14.F(OLDW.coins,{n:coins}):`+${coins} coins for the pet shop!`).replace(/^\+1 coins/,'+1 coin'))/* owner decision 2026-12-10: "+1 coin" for one coin */,null]];
-    if(PT.sec&&!ptSec||gf)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: a line for a "+N min" not playable today
+    if(PT.sec&&!ptSec||gf)msgs.shift();if(no)msgs.splice(0,msgs.length-!!coins);const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: a line for a "+N min" not playable today
     if(best>=3&&!fl)M('flame',`Best streak: ${best} in a row!`,null);
     if(unl&&nextI>=0)M('map',`Next stop unlocked: ${esc(NODES[p][nextI].t)}!`,'fanfare','win');
     const ck=!g.mix&&!g.boss&&!g.test&&typeof CHK!='undefined'&&CHK.ready(p,ni);if(ck)M('medal',CHK.offerHTML(),'chime','win'); // CHECK-IN: the stop is ready for one
@@ -10378,7 +10377,7 @@ function balloonRule(area){if(area=='boss'||area=='test'||gradeOf()<0)area='math
   // play-test 1: by grade (K got even and odd to 30, a 2nd grade skill): Pre-K and K a number to 10 (R8-B B), bigger than 5; 1st sums to 18, bigger than 10 to 50
   const g=gradeOf(),k=g<1;if(area=='math'){const r=pick(g<2?['sum','big']:['even','odd','sum','big']);
     if(r=='even'||r=='odd')return{txt:`Pop the ${r.toUpperCase()} numbers!`,say:`Pop the ${r} numbers!`,gen:()=>{const n=R(1,30);return[n,r=='even'?n%2==0:n%2==1]}};
-    if(r=='sum'){const a=k?R(0,10):R(2,9),b=k?0:R(1,9),t=a+b;return{txt:k?`Pop every ${t}!`:`Pop every ${t}!  (${a} + ${b})`,say:k?`Pop every balloon with a ${t}!`:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,k?R(0,10):R(2,18)].filter(x=>x!=t&&x>=0&&(!k||x<11)));return[n,n==t]}}}
+    if(r=='sum'){const a=k?R(0,10):R(2,9),b=k?0:R(1,9),t=a+b;return{txt:k?`Pop every ${t}!`:`Pop every ${t}!  (${a} + ${b})`,say:k?`Pop every balloon with a${t==8?'n':''} ${t}!`:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,k?R(0,10):R(2,18)].filter(x=>x!=t&&x>=0&&(!k||x<11)));return[n,n==t]}}}
     const x=k?5:pick([10,20,50]);return{txt:`Pop numbers BIGGER than ${x}!`,say:`Pop the numbers bigger than ${x}!`,gen:()=>{const n=k?R(0,10):R(Math.max(0,x-15),x+30);return[n==x?n+1:n,(n==x?n+1:n)>x]}}}
   if(area=='es'){if(Math.random()<.5){const cs=SPN.color.slice(0,6),c=pick(cs);
       return{txt:`Pop the “${c[0]}” balloons!`,es:c[0],say:`Pop the ${c[0]} balloons!`,gen:()=>{const x=Math.random()<.45?c:pick(cs.filter(y=>y!==c));return['',x===c,x[2].slice(2)]}}}

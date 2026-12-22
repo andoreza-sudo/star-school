@@ -20512,7 +20512,7 @@ async function main() {
         for (let k = 0; k < 30 && !/^Pop every \d+!$/.test(rt); k++) { await pg.evaluate(() => { stopBalloons(); balloons('math'); }); rt = await pg.evaluate(() => document.querySelector('#rule').innerText.trim()); }
         const t0 = await pg.evaluate(() => performance.now()); await pg.click('#rule'); await pg.waitForTimeout(3000);
         const bs = await said(t0), bn = (/^Pop every (\d+)!$/.exec(rt) || [])[1];
-        if (!bn || !bs.includes('Pop every balloon with a ' + bn + '!')) bad.push('B: K Bonus "' + rt + '" said ' + JSON.stringify(bs)); else notes.push('B: "' + rt + '" said "Pop every balloon with a ' + bn + '!"');
+        if (!bn || !bs.includes('Pop every balloon with a' + (bn == 8 ? 'n ' : ' ') + bn + '!')) bad.push('B: K Bonus "' + rt + '" said ' + JSON.stringify(bs)); else notes.push('B: "' + rt + '" said "' + bs.find(x => /^Pop every balloon/.test(x)) + '"');
         await pg.evaluate(() => { stopBalloons(); home(); });
         // A
         await fresh(4);
@@ -20521,10 +20521,14 @@ async function main() {
         await pg.waitForSelector('#tgo', { timeout: 10000 }); await pg.click('#tgo');
         await pg.waitForFunction(() => G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
         await pg.evaluate(() => { G.done = 2; G.score = 0; G.missed = []; next(); });
-        await pg.waitForTimeout(700); await pg.evaluate(() => { const c = document.querySelector('#chest'); if (c) c.click(); });
+        await pg.waitForTimeout(700); const chest = await pg.evaluate(() => !!document.querySelector('#chest'));
         await pg.waitForFunction(() => document.querySelector('#btns') && document.querySelector('#btns').style.visibility == 'visible', null, { timeout: 30000 });
         const at = await pg.evaluate(() => document.querySelector('#fin').innerText.replace(/\s+/g, ' '));
         if (!/Let's learn this land stop by stop\./.test(at) || !/\b0\b[^\d]*\b2\b/.test(at) || /\b0\b[^\d]*\b1[0-9]\b/.test(at)) bad.push('A: a lost test-out card: ' + at); else notes.push('A: stopped after 2: ' + at.slice(0, 60));
+        // owner decision 2026-12-22: stopped before halfway: no chest, sticker, game time or Bonus game (two wrong taps paid them all, again and again)
+        const paid = await pg.evaluate(() => [...document.querySelectorAll('#bonus,#prz>*,#earn>*,.rw-chest-o')].map(e => e.id || e.className));
+        if (chest || paid.length || /game time|coins/i.test(at)) bad.push('A: a test-out stopped after 2 misses still pays: ' + JSON.stringify([chest, paid, at]));
+        await pg.screenshot({ path: require('path').join(__dirname, 'out/r8-early.png') });
         await pg.evaluate(() => home());
         // C21
         await fresh(4);
