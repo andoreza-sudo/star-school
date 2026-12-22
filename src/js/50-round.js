@@ -7,7 +7,7 @@ function hintsWarm(){
   requestAnimationFrame(()=>setTimeout(()=>partLoad('hints'),0));
 }
 var ASK_LM=null; // ASK-01: the first wrong try of the last Practice question missed: {q, v, k (the child's save key)}
-const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0, the round's start (the score card's time)
+const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0 (the score card's time)
 // START-DIET (owner decision 2026-12-08): the reading passages (d-comp.js) are the lazy part comp; every way into a round waits for it
 // (open(), startMix, startReview, testOut, CHK.start, a lesson's Practice): compWait(go) is false when it is in, else loads it and runs go
 // if the same kind of screen still shows; Try again if it cannot load.
@@ -297,7 +297,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     const why=`<ul class="rw-pl">${PT.lines.map(([v,l])=>`<li${v<0?' class="neg"':''}>${ico(v<0?'replay':RW.ptIcon(l),18)}<span>${v<0?'−':'+'}${fmtM(Math.abs(v))} ${esc(l)}</span></li>`).join('')}</ul>`+
       (PT.mast&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>New stops earn way more game time!</span></div>`:PT.rep>=1&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>Try a different stop to earn more!</span></div>`:'');
     const msgs=[['earn',RW.row('ticket','ticket',`+${fmtM(ptSec)} of game time!${ptSec<PT.sec?'':why}`),'coin'],['earn',RW.row('coin','coin',(np?OLD14.F(OLDW.coins,{n:coins}):`+${coins} coins for the pet shop!`).replace(/^\+1 coins/,'+1 coin'))/* owner decision 2026-12-10: "+1 coin" for one coin */,null]];
-    if(PT.sec&&!ptSec||gf)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: the line in place of a "+N min" the child cannot play today
+    if(PT.sec&&!ptSec||gf)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: a line for a "+N min" not playable today
     if(best>=3&&!fl)M('flame',`Best streak: ${best} in a row!`,null);
     if(unl&&nextI>=0)M('map',`Next stop unlocked: ${esc(NODES[p][nextI].t)}!`,'fanfare','win');
     const ck=!g.mix&&!g.boss&&!g.test&&typeof CHK!='undefined'&&CHK.ready(p,ni);if(ck)M('medal',CHK.offerHTML(),'chime','win'); // CHECK-IN: the stop is ready for one

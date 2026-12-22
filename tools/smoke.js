@@ -19891,33 +19891,52 @@ async function main() {
 
     if (seg('R8-A')) {
       // R8-A (owner decision 2026-12-22, round-7 play-test): C15/C30, a line plot and a coordinate grid keep their labels 14 px or more
-      // when the card is too small and when a miss opens the hint (the card scrolls instead: a Pixel 5, a short phone, a 1024 x 600
-      // tablet); C5, the round end card counts "+1 star" for one star, "+2 stars" for two
+      // when the card is too small and when a miss opens the hint; with the hint open the whole graph, the answer boxes and the whole hint
+      // show together without scrolling (a Pixel 5, a short phone, a 1024 x 600 tablet: vgPin, 39v-qpet.js, pins the graph at the top
+      // where they would not); a tap on a pinned grid lands on its point (360x560); C5, the round end card counts "+1 star", "+2 stars"
       const bad = [], at = 'R8-A ', notes = [];
-      for (const [w, h] of [[393, 851], [393, 727], [1024, 600]]) {
+      for (const [w, h] of [[393, 851], [393, 727], [1024, 600], [360, 560]]) {
         const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
         const pg = ph.page, sz = w + 'x' + h;
         try {
-          for (const [sk, lv, nm, re] of [['data', 4, 'line plot', 'vfr'], ['data', 5, 'line plot (whole)', 'viz-lp'], ['coord', 8, 'grid', 'viz-grid'], ['coord', 2, 'grid 4 quadrants', 'viz-grid']]) {
-            const r = await pg.evaluate(async ([sk, lv, re]) => {
+          const items = w == 360 ? [['coord', 1, 'grid to tap', 'class="vh"', 'tap']] : [['data', 4, 'line plot', 'vfr', 'num'], ['data', 5, 'line plot (whole)', 'viz-lp', 'num'], ['coord', 8, 'grid', 'viz-grid', 'choice'],
+            ['coord', 2, 'grid 4 quadrants', 'viz-grid', ''], ['coord', 1, 'grid to tap', 'class="vh"', 'tap']];
+          for (const [sk, lv, nm, re, kind] of items) {
+            const r = await pg.evaluate(async ([sk, lv, re, kind]) => {
               let q = null;
-              for (let s = 1; s < 400; s++) { const x = genQ(sk, lv, s); if (x && x.kind == 'num' && new RegExp(re).test(x.html) && /class="(vfr )?vgn/.test(x.html)) { q = x; break; } }
-              if (!q) for (let s = 1; s < 400; s++) { const x = genQ(sk, lv, s); if (x && new RegExp(re).test(x.html) && /class="(vfr )?vgn/.test(x.html) && x.kind == 'choice') { q = x; break; } }
+              for (let s = 1; s < 400 && !q; s++) { const x = genQ(sk, lv, s); if (x && new RegExp(re).test(x.html) && /class="(vfr )?vgn/.test(x.html) && (!kind || x.kind == kind)) q = x; }
               if (!q) return null;
               start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 150));
-              const px = () => { const s = document.querySelector('#prompt svg.viz-grid, #prompt svg.viz-lp'), k = s.getBoundingClientRect().width / s.viewBox.baseVal.width;
+              const sv = () => document.querySelector('#prompt svg.viz-grid, #prompt svg.viz-lp');
+              const px = () => { const s = sv(), k = s.getBoundingClientRect().width / s.viewBox.baseVal.width;
                 return Math.round(Math.min(...[...s.querySelectorAll('text.vgn')].map(t => parseFloat(getComputedStyle(t).fontSize) * k)) * 10) / 10; };
-              const a = px(), wrong = q.kind == 'num' ? String(+String(q.ans).split('/')[0] + 1) + (/\//.test(q.ans) ? '/' + q.ans.split('/')[1] : '') : q.choices.find(c => String(c.v) !== String(q.ans)).v;
+              const a = px(), wrong = q.kind == 'num' ? String(+String(q.ans).split('/')[0] + 1) + (/\//.test(q.ans) ? '/' + q.ans.split('/')[1] : '')
+                : q.kind == 'choice' ? q.choices.find(c => String(c.v) !== String(q.ans)).v : [...document.querySelectorAll('#prompt [data-v]')].map(e => e.dataset.v).find(v => v !== q.ans);
               check(wrong, null); await new Promise(r => setTimeout(r, 300));
-              const hn = document.querySelector('#hint'), qa = document.querySelector('.qs .qarea'), hr = hn && hn.getBoundingClientRect(), ar = qa.getBoundingClientRect();
-              return { label: q.label, a, b: px(), hint: !!(hn && hn.firstChild), scroll: qa.scrollHeight - qa.clientHeight, inView: !!hr && hr.top >= ar.top - 1 && hr.top < ar.bottom };
-            }, [sk, lv, re]);
+              const hn = document.querySelector('#hint'), qa = document.querySelector('.qs .qarea'), A = qa.getBoundingClientRect(), S = sv().getBoundingClientRect(),
+                H = document.querySelector('.qs .qarea>.qhint').getBoundingClientRect(), T = document.querySelector('.qs .qarea>.tools').getBoundingClientRect();
+              const slots = [...document.querySelectorAll('#prompt .slot')].every(e => { const b = e.getBoundingClientRect(); return b.top >= S.bottom - 1 && b.bottom <= A.bottom + 1; });
+              let tap = null;
+              if (q.kind == 'tap') { const e = document.querySelector(`#prompt [data-v="${q.ans}"]`), b = e.getBoundingClientRect(), x = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+                tap = !!(x && x.closest('[data-v]') && x.closest('[data-v]').dataset.v === q.ans); }
+              // the next hint step (Help, "Next step"): the graph and the whole new step still show together
+              let step2 = null;
+              if (hintStep(q)) { await new Promise(r => setTimeout(r, 300)); const S2 = sv().getBoundingClientRect(), A2 = qa.getBoundingClientRect(), H2 = document.querySelector('.qs .qarea>.qhint').getBoundingClientRect();
+                step2 = S2.top >= A2.top - 1 && H2.top >= S2.bottom - 1 && H2.bottom <= A2.bottom + 1 && hn.scrollHeight <= hn.clientHeight + 1; }
+              return { label: q.label, a, b: px(), hint: !!(hn && hn.firstChild), pin: qa.classList.contains('vg-pin'), zoom: hn.style.zoom || '1', slots, tap, step2,
+                graph: S.top >= A.top - 1 && S.bottom <= A.bottom + 1, hintIn: H.top >= S.bottom - 1 && H.bottom <= A.bottom + 1 && hn.scrollHeight <= hn.clientHeight + 1,
+                tools: T.top >= S.bottom - 1 && T.bottom <= A.bottom + 1, sizes: [Math.round(A.height), Math.round(S.height), Math.round(H.height)] };
+            }, [sk, lv, re, kind]);
             if (!r) { bad.push(at + sz + ' no ' + nm + ' question'); continue; }
-            if (r.a < 13.9) bad.push(at + sz + ' ' + nm + ' (' + r.label + '): labels ' + r.a + ' px');
-            if (!r.hint) bad.push(at + sz + ' ' + nm + ': no hint after a miss');
-            else if (r.b < 13.9) bad.push(at + sz + ' ' + nm + ' (' + r.label + ') with the hint open: labels ' + r.b + ' px');
-            if (r.hint && !r.inView) bad.push(at + sz + ' ' + nm + ': the hint does not show (the card does not scroll to it)');
-            notes.push(sz + ' ' + nm + ' ' + r.a + '/' + r.b + ' px' + (r.scroll > 0 ? ' (scrolls ' + r.scroll + ')' : ''));
+            const it = at + sz + ' ' + nm + ' (' + r.label + ')';
+            if (r.a < 13.9) bad.push(it + ': labels ' + r.a + ' px');
+            if (!r.hint) { bad.push(it + ': no hint after a miss'); continue; }
+            if (r.b < 13.9) bad.push(it + ' with the hint open: labels ' + r.b + ' px');
+            if (!r.graph || !r.hintIn) bad.push(it + ': with the hint open the graph ' + (r.graph ? 'shows' : 'does not show') + ', the hint ' + (r.hintIn ? 'shows' : 'does not show whole') + ' (card, graph, hint: ' + r.sizes.join(', ') + ' px)');
+            if (!r.slots) bad.push(it + ': the answer boxes are under the pinned graph');
+            if (r.tap === false) bad.push(it + ': a tap on the answer point does not reach it');
+            if (r.step2 === false) bad.push(it + ': after "Next step" the graph and the hint no longer show together');
+            notes.push(sz + ' ' + nm + ' ' + r.a + '/' + r.b + ' px' + (r.pin ? ' pinned, hint at ' + r.zoom + (r.tools ? '' : ', Hear it and Next step under the graph') : '') + (r.tap ? ', tap reaches the point' : '') + (r.step2 ? ', next step too' : ''));
           }
           if (w == 393 && h == 851) {
             const c = await pg.evaluate(async () => { G = null; const a = document.querySelector('#app'); const o = [];
@@ -19931,8 +19950,8 @@ async function main() {
         for (const u of ph.network) bad.push(at + 'network request: ' + u);
         await ph.ctx.close();
       }
-      if (bad.length) fail('R8-A round-7 fixes (graph labels with the hint open, "+1 star"):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
-      else step('R8-A: line plot and grid labels 14 px or more with the hint open, the card scrolls to the hint; "+1 star"; ' + notes.join('; '));
+      if (bad.length) fail('R8-A round-7 fixes (graph and hint together, labels, "+1 star"):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R8-A: with the hint open the whole graph (labels 14 px or more), the answer boxes and the whole hint show together; "+1 star"; ' + notes.join('; '));
     }
     // end R8-A
 

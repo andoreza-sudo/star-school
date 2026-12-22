@@ -32345,10 +32345,14 @@ run('R8-A-C28: "Learn again" (a repair\'s contrast) on a reading lesson shows th
   for(const [id,ps] of o)if(ps.length!==2||!ps[0]||!ps[1]||ps[0]===ps[1])p.push(id+': the panes show picks '+JSON.stringify(ps));
   return{problems:p,note:o.slice(0,3).map(x=>x[0]+' '+x[1].join('/')).join(', ')};
 });
-run('R8-A-C15: a picture with graph labels (.vgn) is never shrunk until its labels are under 14 px when its card overflows or a hint opens (fitK, hintFit: vgnOk): the card scrolls; smoke R8-A measures a line plot and a grid with the hint open (round-7 C15/C30)',()=>{
+run('R8-A-C15: a picture with graph labels (.vgn) is never shrunk until its labels are under 14 px when its card overflows or a hint opens (fitK, hintFit: vgnOk): the card scrolls, and where the graph and the hint do not fit together the graph is pinned at the top (vgPin); smoke R8-A measures line plots and grids with the hint open (round-7 C15/C30)',()=>{
   const p=[],r=fs.readFileSync(path.join(SRC,'js/50-round.js'),'utf8'),h=fs.readFileSync(path.join(SRC,'js/39v-qpet.js'),'utf8');
   if(!/const vgnOk=pr=>\{[^\n]*>13\.9\}/.test(r)||!/function fitK[\s\S]{0,200}if\(over\(\)&&vgnOk\(pr\)\)return;[\s\S]{0,160}if\(!vgnOk\(pr\)\)/.test(r))p.push('50-round.js fitK: no 14 px floor for graph labels (vgnOk)');
   if((h.match(/vgnOk\(pr\)/g)||[]).length<3)p.push('39v-qpet.js hintFit: no 14 px floor for graph labels (vgnOk)');
+  // C15 follow-up (owner decision 2026-12-22): a graph card that still overflows with the hint open pins its graph (vgPin, class vg-pin)
+  if(!/if \(over\(\)\) \{ hb\.style\.minHeight = ''; if \(g\) vgPin\(qa, pr, h, z\); return; \}/.test(h)||!/function vgPin\(qa, pr, h, z\)/.test(h))p.push('39v-qpet.js: a graph card no longer pins its graph when the hint does not fit beside it (vgPin)');
+  const c=fs.readFileSync(path.join(SRC,'css/39v-qpet.css'),'utf8');
+  if(!/\.qs \.qarea\.vg-pin>\.prompt>svg\.viz\{[^}]*position:sticky/.test(c)||!c.includes('.qs .qarea.vg-pin>.prompt{display:contents}'))p.push('39v-qpet.css: no pinned graph rule (vg-pin)');
   return{problems:p};
 });
 

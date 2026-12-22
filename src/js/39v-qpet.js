@@ -51,7 +51,7 @@ function qpBoxes(qa, e) {
 function hintFit() {
   const qa = $('.qs .qarea'), h = qa && qa.querySelector('.qhint>#hint'), pr = $('#prompt'), vs = [...document.querySelectorAll('.qs .inp .mmv .viz')];
   if (!h) return;
-  h.style.zoom = ''; h.parentNode.style.minHeight = ''; vs.forEach(v => v.style.maxHeight = '');
+  h.style.zoom = ''; h.parentNode.style.minHeight = ''; vs.forEach(v => v.style.maxHeight = ''); if (qa) qa.classList.remove('vg-pin');
   if (!h.firstChild || !pr) return;
   const over = () => qa.scrollHeight > qa.clientHeight + 1 || h.scrollHeight > h.clientHeight + 1, z = k => { h.style.zoom = k / 20; },
     K = k => pr.style.setProperty('--k', k.toFixed(2));
@@ -69,10 +69,26 @@ function hintFit() {
   for (let f = 0.9; f > 0.55 && v0.length && over(); f -= 0.05) vs.forEach((v, i) => { v.style.maxHeight = Math.round(v0[i] * f) + 'px'; });
   for (let f = 0.95; f > 0.45 && over(); f -= 0.05) { K(k0 * f); if (!vgnOk(pr)) { K(k0 * (f + .05)); break; } }
   while (k > 10 && over()) z(--k);
-  if (over()) { hb.style.minHeight = ''; if (g) { z(20); h.scrollIntoView({block: 'nearest'}); } return; } // R8-A: a graph's card scrolls: its hint keeps its size
+  if (over()) { hb.style.minHeight = ''; if (g) vgPin(qa, pr, h, z); return; }
   while (k < 20 && !over()) z(++k); // the room the question gave up: the hint takes back what it can
   if (over()) z(--k);
   qa.scrollTop = 0;
+}
+/* R8-A C15 follow-up (owner decision 2026-12-22): a graph card (labels .vgn) that still does not hold the graph and the hint together:
+   the graph is pinned at the top of the card (vg-pin, 39v-qpet.css: the question's words scroll under it) and the card is scrolled to
+   the hint, at its full size, or smaller (down to 65%) until the whole graph, the answer boxes and the whole hint show together. Where even that does
+   not fit (a tall grid on a short phone), the hint keeps 65% and the card scrolls (smoke R8-A reports it) */
+function vgPin(qa, pr, h, z) {
+  const sv = pr.querySelector('svg.viz');
+  if (!sv) return;
+  qa.classList.add('vg-pin');
+  qa.style.setProperty('--vgp', getComputedStyle(qa).paddingTop); // the card's top padding: the graph covers it too
+  // and the answer boxes under the graph; first also Hear it and Next step (.tools), else without them (the card scrolls to them)
+  const ok = t => { qa.scrollTop = qa.scrollHeight; const a = qa.getBoundingClientRect(), s = sv.getBoundingClientRect(), r = h.parentNode.getBoundingClientRect();
+    return s.top >= a.top - 1 && r.top >= s.bottom - 1 && r.bottom <= a.bottom + 1 && h.scrollHeight <= h.clientHeight + 1
+      && [...pr.querySelectorAll('.slot')].concat(t ? [...qa.querySelectorAll(':scope>.tools')] : []).every(e => e.getBoundingClientRect().top >= s.bottom - 1); };
+  for (const t of [1, 0]) { let k = 20; for (z(k); k > 13 && !ok(t);) z(--k); if (ok(t)) break; }
+  qa.scrollTop = qa.scrollHeight;
 }
 function qpFit() {
   const qa = $('.qs .qarea');

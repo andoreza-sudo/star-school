@@ -16,3 +16,10 @@
    and the answer box stay in view. In part hints, which every Practice round and lesson loads */
 .qs .qarea>.qhint:has(>.hint:not(:empty)){flex:0 1 auto;min-height:min(96px,100%);display:flex;flex-direction:column}
 .qs .qarea>.qhint>.hint{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+/* R8-A C15 follow-up: a graph card whose hint does not fit beside it (vgPin, 39v-qpet.js): the graph stays at the top of the card,
+   on the card's colour, and the question's words scroll under it; the hint shows whole (no scroll inside it) */
+.qs .qarea.vg-pin{gap:0}
+.qs .qarea.vg-pin>.prompt{display:contents}
+.qs .qarea.vg-pin>.prompt>*{align-self:stretch;flex:none}
+.qs .qarea.vg-pin>.prompt>svg.viz{align-self:center;position:sticky;top:calc(-1*var(--vgp,0px));margin-top:calc(-1*var(--vgp,0px));border-top:var(--vgp,0px) solid var(--surface);box-sizing:content-box;z-index:2;background:var(--surface);box-shadow:0 0 0 100vmax var(--surface);clip-path:inset(0 -100vmax)}
+.qs .qarea.vg-pin>.tools,.qs .qarea.vg-pin>.qhint,.qs .qarea.vg-pin>.qhint:has(>.hint:not(:empty)){margin-top:var(--s-3);flex:none;min-height:0}
