@@ -77,7 +77,7 @@ function genArr(lv) {
       say: `${r} times ${c} equals ${c} times what?`, ans: String(r), label: `${r} × ${c} = ${c} × ?`,
       hint: {k: 'text', s: `Turn the array on its side. Now there are ${c} rows. How many dots are in each row?`}}; // owner decision 2026-12-15: giveaway wording
   }
-  const sent = [`${r} × ${c} = ${r * c}`, `${r} + ${c} = ${r + c}`, `${r + 1} × ${c} = ${(r + 1) * c}`, `${r} × ${r} = ${r * r}`];
+  const sent = [`${r} × ${c} = ${r * c}`, `${r} + ${c} = ${r + c}`, `${r + 1} × ${c} = ${(r + 1) * c}`, `${r} × ${c} = ${r * c + pick([-2, -1, 1, 2].filter(d => d * d != c * c))}`]; // R8-B C29: same numbers, a wrong product (not (r+1) × c's)
   const seen = new Set(), ch = [];
   for (const s of sent) if (!seen.has(s)) {seen.add(s); ch.push({l: s, v: s})}
   return {kind: 'choice', html: `${VIZ.array(r, c)}<div class="sub">Which sentence matches the array?</div>`,

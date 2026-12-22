@@ -22,7 +22,7 @@
 .pkear{display:inline-flex;padding:var(--s-4);border-radius:var(--r-pill);background:var(--brand-tint);color:var(--brand)}
 .pkask{font-size:.9em;color:var(--brand)}
 /* more or fewer: two plates, each a tap target */
-.pkpair{display:flex;gap:var(--s-4);justify-content:center;max-width:100%}
+.pkpair{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-4);width:fit-content;margin-inline:auto;max-width:100%}
 .pkplate{display:flex;align-items:center;justify-content:center;min-width:var(--tap-pk);min-height:calc(var(--tap-pk)*2);padding:var(--s-2);
   border:4px solid var(--line);border-radius:var(--r-card);background:var(--surface);cursor:pointer}
 .pkplate[aria-label=plate]{border-radius:50%;padding:var(--s-3) var(--s-4);background:var(--ill-cream-1);border-color:var(--ill-cream-3);box-shadow:inset 0 0 0 8px var(--ill-cream)}

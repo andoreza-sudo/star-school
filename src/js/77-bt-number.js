@@ -372,14 +372,14 @@ const BTN = (() => {
         const w1 = BAL.side(mine[0].map((x, j) => j == i ? 0 : x), mine[1], p.v), w2 = BAL.side(other[0], other[1], p.v);
         const one = BAL.nm(p, i, 1), many = BAL.nm(p, i, 2);
         const mark = { eqs: [k], slot: i };
-        if (tier == 1) return { say: `Start with the glowing scale. Only the ${one} is still a mystery there.`, mark, fill: null };
+        if (tier == 1) return { say: `Start with the glowing scale. Only the ${one} is still a mystery there.`, mark, fill: null, move: 1 }; // R8-B C21: only these move the box
         if (tier == 2) {
           let say;
           if (w1 && c > 1) say = `Take ${w1} away from both sides. Then share what is left between the ${c} ${many}.`;
           else if (w1) say = `Take ${w1} away from both sides. What is left weighs the same as one ${one}.`;
           else if (c > 1) say = `${c} ${many} weigh ${w2}. Share ${w2} into ${c} equal parts.`;
           else say = `One ${one} weighs the same as everything on the other side. Add up that side.`;
-          return { say, mark, fill: null };
+          return { say, mark, fill: null, move: 1 };
         }
         return { say: `One ${one} weighs ${p.v[i]}.`, mark, fill: i };
       }
@@ -791,7 +791,9 @@ const BTN = (() => {
   function mountBal(el, p, api) {
     const st = api.loadState() || { done: [], hinted: [], sel: 0, miss: 0 };
     const k = kit(el, api), slots = BAL.slots(p);
-    let typed = '', marks = { eqs: [], slot: null }, guess = null; // guess: {e, i, w, dir} a wrong number tried on scale e
+    // R8-B C21: dr, a typed draft per box (tapping another box or a hint keeps it; a wrong tick clears that box's)
+    const dr = {}, sp = api.band == 'A'; // R8-B C26: band A (Pre-K, K) hears the feedback
+    let marks = { eqs: [], slot: null }, guess = null; // guess: {e, i, w, dir} a wrong number tried on scale e
     const open = () => slots.filter(s => !st.done.includes(s));
     if (!open().some(s => String(s) == String(st.sel))) st.sel = open()[0];
     const known = () => p.v.map((x, i) => st.done.includes(i) ? x : null);
@@ -799,7 +801,7 @@ const BTN = (() => {
     const nm = i => BAL.nm(p, i, 1);
     const slotBtn = s => {
       const done = st.done.includes(s), sel = String(s) == String(st.sel);
-      const face = done ? BAL.answer(p, s) : sel && typed ? typed : '?';
+      const face = done ? BAL.answer(p, s) : dr[s] || '?';
       const cls = 'bn-slot' + (done ? (st.hinted.includes(s) ? ' ok hn' : ' ok') : '') + (sel && !done ? ' sel' : '') +
         (String(marks.slot) == String(s) ? ' hl' : '');
       const aria = s === 'q' ? 'Answer' : 'Weight of the ' + nm(s);
@@ -816,7 +818,6 @@ const BTN = (() => {
         SFX.click();
         unTip();
         st.sel = b.dataset.s == 'q' ? 'q' : +b.dataset.s;
-        typed = '';
         api.saveState(st);
         drawSlots();
       });
@@ -853,7 +854,7 @@ const BTN = (() => {
     drawSlots();
     const fill = s => {
       st.done.push(s);
-      typed = '';
+      delete dr[s];
       st.sel = open()[0];
       api.saveState(st);
       drawScales();
@@ -867,25 +868,25 @@ const BTN = (() => {
     k.keys(key => {
       if (st.sel == null || !open().length) return;
       unTip();
-      const t = typeKey(typed, key, maxLen);
-      if (t != null) { typed = t; return drawSlots(); }
-      if (!typed) return k.say('Type a number first, then tap the tick.', 'try');
+      const t = typeKey(dr[st.sel] || '', key, maxLen);
+      if (t != null) { dr[st.sel] = t; return drawSlots(); }
+      if (!dr[st.sel]) return k.say('Type a number first, then tap the tick.', 'try');
       marks = { eqs: [], slot: null };
-      const want = BAL.answer(p, st.sel), got = +typed;
+      const want = BAL.answer(p, st.sel), got = +dr[st.sel];
       if (got == want) {
         SFX.right();
-        k.say(st.sel === 'q' ? 'Yes!' : `Yes! One ${nm(st.sel)} weighs ${want}.`, 'good');
+        k.say(st.sel === 'q' ? 'Yes!' : `Yes! One ${nm(st.sel)} weighs ${want}.`, 'good', sp);
         return fill(st.sel);
       }
       SFX.wrong();
       st.miss++;
       api.saveState(st);
-      typed = '';
-      if (st.sel === 'q') k.say(`Not ${got}. Put each weight in and add again.`, 'try');
+      delete dr[st.sel];
+      if (st.sel === 'q') k.say(`Not ${got}. Put each weight in and add again.`, 'try', sp);
       else {
         const e = BAL.tryOn(p, st.done.filter(s => s !== 'q'), st.sel), dir = BAL.tip(p, e, st.sel, got);
         const heavy = dir == 0 ? '' : (BAL.net(p.eqs[e], st.sel) > 0) == (dir < 0) ? 'too heavy' : 'too light';
-        k.say(`With ${got} the scale tips: that is ${heavy}. Try again.`, 'try');
+        k.say(`With ${got} the scale tips: that is ${heavy}. Try again.`, 'try', sp);
         guess = { e, i: st.sel, w: got, dir };
         drawScales();
       }
@@ -904,7 +905,7 @@ const BTN = (() => {
           fill(h.fill);
         } else {
           // R7-B fix 10 (owner decision 2026-12-21, round-6 fix 10): the box moves only when the hint names its picture ("Compare the scales" does not)
-          if (h.mark.slot != null && !st.done.includes(h.mark.slot) && h.say.includes(BAL.nm(p, h.mark.slot, 1))) { st.sel = h.mark.slot; typed = ''; }
+          if (h.move && !st.done.includes(h.mark.slot)) st.sel = h.mark.slot; // R8-B C21: only a "one picture left" hint (move), drafts kept
           drawScales();
           drawSlots();
           k.say(h.say, 'hint', true);

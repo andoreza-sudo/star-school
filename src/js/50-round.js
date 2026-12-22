@@ -1,7 +1,7 @@
 /* ---------- game ---------- */
 let G;
 // v182: the Practice mistake hints (HINT-01, 39m-mist.js) are the lazy part hints: a round starts loading it once its first screen
-// is painted; check() shows the generic hint alone until it is in (typeof hmHint). Nothing happens when it is in or loading.
+// is painted; check() shows the generic hint alone until it is in (typeof hmHint).
 function hintsWarm(){
   if(typeof hmHint=='function'||typeof partLoad!='function'||typeof requestAnimationFrame!='function')return;
   requestAnimationFrame(()=>setTimeout(()=>partLoad('hints'),0));
@@ -82,6 +82,7 @@ function makeQ1(){if(G.pool)return G.pool.shift();
   G.last=q.label;return q}
 function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01: Go Home? is open: go on when Keep playing closes it
   if(spkHook())return; // S-SPK: a "Say it!" step between two questions (50-say.js); not a question, never scored
+  if(G.test&&G.done<G.n&&toLost(G)){G.early=1;return finish()} // R8-B A
   if(G.done<G.n){const b=backQ(G);if(b){G.q=b;G.retry=true}else{G.q=makeQ();G.retry=false}} // MIX-8 (c)
   else if(G.missed.length&&!(G.test&&toLost(G))){G.q=G.missed.shift();G.retry=true} // R7-B fix 2: not in a lost test-out
   else return finish();
@@ -110,7 +111,7 @@ let rsT;addEventListener('resize',()=>{fit();clearTimeout(rsT);rsT=setTimeout(()
 const petAn=c=>{anim($('#runner'),c);if(typeof qpRe=='function')qpRe(c)}
 function hintIn(){const h=$('#hint');if(h&&h.firstChild)h.scrollIntoView({block:'nearest'})}
 function petSay(t){const b=$('#bub');if(!b)return;b.textContent=t;const far=G&&G.done/G.n>.5;b.style.left=far?'auto':'0';b.style.right=far?'0':'auto';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('on');b._t=setTimeout(()=>b.textContent='',500)},1400)}
-// P4-10: the question screen. Top bar: the corner house (NAV-01), the track (one dot per question, the pet walks to the gift), streak and star chips.
+// P4-10: the question screen. Top bar: house (NAV-01), track, streak and star chips.
 // Then the prompt card (.qarea) and the input area (.inp) of the question's kind. Subject colour from the question's skill.
 const qSubj=q=>{const a=skArea(q.sk,q.lv)||G.path;return['math','read','es','disc','bt'].includes(a)?a:'math'};
 // the pet stands on the dot of the current question; after the last one it reaches the gift (column n+1 of the track)
@@ -153,7 +154,7 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   mastShow(q); // P1-08: Challenge tag, hint before the first try, answer clock
   if(G.chk&&typeof CHK!='undefined')CHK.show(q); // CHECK-IN: no Help button (51b-checkin.js)
   fit();if(document.fonts&&document.fonts.status!='loaded')document.fonts.ready.then(fit); // SYNC-1: fonts in: no second fit
-  // PLAY-1 (owner decision 2026-12-15): grades 1-3 with "Read questions out loud" on hear the prompt at once (was after 6 s); say() waits for a cheer
+  // PLAY-1 (owner 2026-12-15): grades 1-3 with "Read questions out loud" on hear the prompt at once
   if(q.auto==='must'||q.pk||(q.auto||q.say&&gr>0&&gr<4)&&S.voice||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>{if(G&&G.q===q&&!G.lock)say(q.say,null,q.lang=='es'?'es':null)},400)}
 /* LEARN-FIX-1: the × and ÷ symbols in words, the first LW1N times each is seen in grades 2 and 3 (S.symN {x, d}; only with LEARN_W1) */
 const LW1N=20;
@@ -272,14 +273,14 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   function reveal(){const f=$('#fin'),gf=ptFull()&&PT_FULL,fl=g.test&&!testOk; // R4-B (round-3 fix 5): what is earned now cannot be played today
     const nextI=!g.mix&&ni+1<NODES[p].length&&unlocked(p,ni+1)?ni+1:-1;
     const low=!g.mix&&!g.test&&stars==0;
-    // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took. R5-C6: a
-    // failed test-out has none (it said "Fantastic work!" over "So close! Get 16 right..."), the tip says it
-    const shown=g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
+    // audit v195: the line goes by the share right; a beaten boss shows the questions it took (R8-B A: an early stop, those asked).
+    // R5-C6: a failed test-out has none, the tip says it
+    const shown=g.early?g.done:g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
     const line=g.test&&!testOk?'':sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
     // a low score is met kindly, with the next step right under the score; R6-B5: not while the next stop is open; R6-B7: toTip
     const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=tk); // R-01b: say why when the hints are what kept it from passing
-    const tip=fl?toTip(sc,tk,shown,half):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
+    const tip=fl?toTip(sc,tk,shown,half,g.early):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
     f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
     RW.burst(f.querySelector('.rw-chest-o'),sc>=7?28:14);
     const live=()=>f.isConnected;let t=0;
