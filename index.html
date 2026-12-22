@@ -10072,7 +10072,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   const no=g.early>1,prizes=no?[]:[award()];if(sc==n)prizes.push(award());
   actRound(); // P5-05
   if(!no)d.r++;const stk=streakTick();
-  const mi=no?{won:[]}:MIS.done({k:'round',p:g.path||'',mix:!!g.mix,test:!!g.test,boss:!!g.boss,daily:!!g.daily,perfect:!g.boss&&sc>=n,n:d.r}); // P5-08 (R-01b: n = rounds today)
+  const mi=MIS.done(no?{}:{k:'round',p:g.path||'',mix:!!g.mix,test:!!g.test,boss:!!g.boss,daily:!!g.daily,perfect:!g.boss&&sc>=n,n:d.r}); // P5-08 (R-01b: n = rounds today)
   mi.won.forEach(w=>prizes.push(w.st));
   const mission=mi.bonus;if(mission)prizes.push(award());
   if(wDone)prizes.push(award());
@@ -10082,10 +10082,11 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
   const card=OLD14.card(g,sc,n,p,ni),np=OLD14.noPet(); // OLDER-14 (50b-older.js): grades 4 to 6 with the look approved, else null and false
   const grew=stage(S.stars)>stage(before)&&!np;save(); // OLDER-14: a hidden pet does not show the growing overlay (it still grows)
   // P4-11: the chest, star rating, earned list and message cards come from RW (18-reward-art.js).
-  // OLDER-14: everything above is paid before anything is drawn; the score card shows it at once (reveal() below, no chest to tap)
-  if(card||no){view('<div class="center rw-fin" id="fin"><h1 id="sc"></h1></div>');return reveal()} // (the score's h1 at once: view() adds no second one)
+  // OLDER-14: everything above is paid before anything is drawn; the score card shows it at once
+  if(no){view('<div class="center rw-fin" id="fin"><h1 id="sc"></h1></div>');return reveal()}
+  if(card){view('<div class="center rw-fin" id="fin"><h1 id="sc"></h1></div>');return reveal()} // (h1 at once: view() adds none)
   view(RW.pre());nrSay('Tap the treasure chest!','#chest',700); // AUDIO-12: the pre card's line, for a non-reader (12-speech.js)
-  // P4-17: the chest rattles 4 times (sound and CSS), then waits quietly; nothing loops forever
+  // P4-17: the chest rattles 4 times, then waits
   setTimeout(SFX.rattle,300);let rn=1;const rt=setInterval(()=>{if(!$('#chest')||rn>=4)return clearInterval(rt);rn++;SFX.rattle()},1200);
   let opened=false;
   $('#chest').onclick=()=>{if(opened)return;opened=true;clearInterval(rt);SFX.open();reveal()};
@@ -10679,6 +10680,7 @@ const MIS = {
   // The bonus (stars and coins) is paid by the caller (finish() adds it to its totals; pay() does it for the other screens).
   done(ev) {
     const out = { won: [], bonus: false };
+    if (!ev.k) return out;
     try {
       const m = MIS.get(), d = day();
       for (const x of m) if (!x.d && MIS.hit(x, ev)) { x.d = 1; out.won.push({ x, st: award() }); }
