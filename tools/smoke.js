@@ -14620,7 +14620,7 @@ async function main() {
         if (!it) return null;
         if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
-        else if (it.kind == 'num') { for (const d of wrong ? String(+it.ans + 1) : String(it.ans)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
+        else if (it.kind == 'num') { for (const d of await cpKeys(pg, wrong ? +it.ans + 1 : it.ans)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); } // owner decision 2026-12-23 (v236 review fix 6): ones first where the question has a box per column
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
         else if (it.kind == 'make') {
           let want = it.right;

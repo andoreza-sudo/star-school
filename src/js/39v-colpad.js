@@ -42,6 +42,7 @@ function cpBind(q, st, submit, n) {
   const s = $('#slot'), V = s.closest('.veq');
   st.cp = {q, v: Array(n).fill(''), at: n - 1, o: []};
   V.classList.add('cp');
+  V.style.setProperty('--n', n);
   for (const row of V.querySelectorAll(':scope>div:not(.bar)')) for (const t of [...row.childNodes]) if (t.nodeType == 3) {
     const e = document.createElement('span');
     e.className = 'cp-n';

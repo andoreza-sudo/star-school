@@ -1,5 +1,5 @@
 /* R9-A-6: a stacked + or − question with one answer box under each column (39v-colpad.js, part hints). --cw: the width of a column */
-.veq.cp{--cw:1.12em}
+.veq.cp{--cw:max(1.12em,min(48px + .1em,(100vw - 110px)/var(--n)))} /* a box is 48 px wide to tap wherever the columns (--n) leave room */
 .cp-n{display:inline-flex}
 .cp-n>i{width:var(--cw);text-align:center;font-style:normal}
 .cp-n>b{width:0;overflow:visible;transform:translateX(-.13em)} /* the comma of 1,000 takes no column */

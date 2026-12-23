@@ -32707,11 +32707,11 @@ run('R9-B-9 Block Builder: half-built blueprints, mirror builds and challenges a
 run('R9-C-10: the reading view of a passage on a phone (50e-read.js) is in part comp, called by a round and by Find my level, opens when under 6 lines show, and its button reuses "Next" (v236 review fix 10)',()=>{
   const p=[],f=path.join(SRC,'js/50e-read.js');if(!fs.existsSync(f))return{problems:['no 50e-read.js']};
   const t=fs.readFileSync(f,'utf8'),b=fs.readFileSync(path.join(ROOT,'tools/build.py'),'utf8'),c=fs.readFileSync(path.join(ROOT,'comp.v235.js'),'utf8'),ix=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
-  if(!/\('comp', r'[^']*50e-read/.test(b)||!c.includes('const RD = {')||ix.includes('const RD = {'))p.push('50e-read.js is not in part comp only');
+  if(!/\('comp', r'[^']*50e-read/.test(b)||!c.includes('const RDV = {')||ix.includes('const RDV = {'))p.push('50e-read.js is not in part comp only');
   if(!/MIN: 6,/.test(t)||!/UI\.btn\('Next', /.test(t))p.push('6 lines, "Next"');
-  if(!/if\(q\.ctx&&typeof RD=='object'\)RD\.show\(me,q,/.test(fs.readFileSync(path.join(SRC,'js/45-placement.js'),'utf8')))p.push('Find my level does not open it');
+  if(!/if\(q\.ctx&&typeof RDV=='object'\)RDV\.show\(me,q,/.test(fs.readFileSync(path.join(SRC,'js/45-placement.js'),'utf8')))p.push('Find my level does not open it');
   // small(): the lines seen, in a panel 1000 px high of 30 px lines
-  const small=require('vm').runInNewContext(t.replace(/\nif \(typeof addEventListener[\s\S]*$/,'')+';(end,all)=>{const r=(top,bottom)=>({getBoundingClientRect:()=>({top,bottom})}),P=r(50,50+all*30);return RD.small({getBoundingClientRect:()=>({top:0,bottom:end}),querySelector:()=>P,querySelectorAll:()=>[],closest:()=>r(0,2000)})}',{getComputedStyle:()=>({lineHeight:'30px'}),innerHeight:2000});
+  const small=require('vm').runInNewContext(t.replace(/\nif \(typeof addEventListener[\s\S]*$/,'')+';(end,all)=>{const r=(top,bottom)=>({getBoundingClientRect:()=>({top,bottom})}),P=r(50,50+all*30);return RDV.small({getBoundingClientRect:()=>({top:0,bottom:end}),querySelector:()=>P,querySelectorAll:()=>[],closest:()=>r(0,2000)})}',{getComputedStyle:()=>({lineHeight:'30px'}),innerHeight:2000});
   for(const [end,all,want] of [[170,20,true],[240,20,false],[170,4,false],[170,5,true]])if(small(end,all)!==want)p.push(all+' lines in '+end+' px: '+!want);
   return{problems:p,note:'browser check in smoke R9-C-READ'};
 });
