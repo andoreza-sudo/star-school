@@ -4794,7 +4794,18 @@ function hopMsg(t, ms = 1300, cls = '') {
   m.textContent = t;
   m.className = 'hp-msg on' + (cls ? ' ' + cls : '');
   clearTimeout(m._t);
-  m._t = setTimeout(() => m.classList.remove('on'), ms);
+  if (ms) m._t = setTimeout(() => m.classList.remove('on'), ms); // (0: until the next message or hopGo)
+}
+// R9 fix 7 (owner decision 2026-12-23): a course waits for the child. The simulation runs its first .8 s (the pet settles), then
+// holds, clock, fog, clouds, rival and ghost too, until the first tap, hop or step (HP.go). The course's clock is st.t, so times,
+// medals and ghosts mean what they did.
+const hopHeld = (H, st) => !H.go && !st.wait;
+const hopMove = on => HP.pend || on.has('j') || on.has('l') || on.has('r');
+function hopGo() {
+  HP.go = true;
+  $('#hp').classList.remove('hp-wait');
+  const m = $('#hpmsg');
+  if (m.classList.contains('on')) { clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 1200); }
 }
 function hopPlay(id, tw, race) {
   const r = hopS(), c = HOP_BY[id], mode = r.mode, W = HOP_WORLDS[c.w];
@@ -4811,7 +4822,7 @@ function hopPlay(id, tw, race) {
   const btn = (bid, icon, aria, txt) => `<button class="hp-btn" id="${bid}" data-k="${bid.slice(2)}" aria-label="${aria}">${ico(icon, 44)}` +
     `${txt ? `<span>${txt}</span>` : ''}</button>`;
   view(`${GH.top('hop', { play: true, hud: true, sub: boss ? `Race ${HOP_BOSS[c.w][0]}: ${c.name}` : twist ? twist[1] + ': ' + c.name : c.name, chips: hopStarChip(0) + UI.chip('timer', '0:00', { id: 'hpclk', aria: 'Course time' }) })}
-  <div class="hpg hp-${mode} hp-w-${W.id}" id="hp"><canvas id="hpcv"></canvas><div class="hp-msg" id="hpmsg" aria-live="polite"></div>${typeof hopHud == 'function' ? hopHud(st) : ''}
+  <div class="hpg hp-${mode} hp-w-${W.id} hp-wait" id="hp"><canvas id="hpcv"></canvas><div class="hp-msg" id="hpmsg" aria-live="polite"></div>${typeof hopHud == 'function' ? hopHud(st) : ''}
   <div class="hp-ctl">${mode == 'free' ? btn('hpl', 'arrow-left', 'Walk left') + btn('hpr', 'arrow-right', 'Walk right') : ''}${btn('hpj', 'arrow-up', 'Hop', mode == 'free' ? 'Jump' : 'Hop')}${dash ? btn('hpd', 'arrow-right', 'Dash', 'Dash') : ''}</div>
   <div class="hp-offer" id="hpoffer" hidden><div class="hp-ocard" role="dialog" aria-label="The helper balloon">
    <svg class="art hp-obal" viewBox="0 0 80 120" aria-hidden="true" focusable="false">${HOP_ART.balloon()}</svg>
@@ -4886,9 +4897,10 @@ function hopPlay(id, tw, race) {
     const tip = boss ? `${HOP_BOSS[c.w][0]}: ${HOP_BOSS[c.w][3]}` : twist ? twist[1] + '!' : c.w && !HOP_COURSES.slice(0, c.i).some(x => x.w == c.w && r.best[x.id]) ? ['', 'Tap again in the air to hop higher!',
       'Hop onto a kite cloud for a ride!', 'Step on the red switch to open the gate!', 'Clouds with cracks crumble: keep hopping!',
       'Ride a cloud that goes round and round!', 'Grab the key to open the door!', 'All the tricks together. You can do it!'][c.w] : HP.gh ? 'Race your ghost!' : '';
-    hopMsg(first || !tip ? (mode == 'one' ? 'Tap to hop!' : 'Arrows to walk, Jump to hop!') : tip, 2400);
+    const how = mode == 'one' ? 'Tap to hop!' : 'Arrows to walk, Jump to hop!';
+    hopMsg(first || !tip ? how : tip, HP.go ? 2400 : 0); // R9 fix 7: it stays until the first move (hopGo)
     if (st.fog && !r.best[id] && typeof hopTipShow == 'function') hopTipShow(); // HERO-HOP-PLAY: tap for a small hop, hold for a big one
-    if (S.voice) say(first ? 'Tap to hop! Find the three stars and reach the flag!' : twist ? twist[2] : tip || c.name);
+    if (S.voice) say(first ? (mode == 'one' ? how + ' Find the three stars and reach the flag!' : how) : twist ? twist[2] : tip || c.name);
   }, 250);
   const loop = ts => {
     if (!HP || HP.st !== st) return;
@@ -4908,6 +4920,8 @@ function hopPlay(id, tw, race) {
       let n = 0;
       while (HP.acc >= HOP_DT && n < 8 * HOP_DEV.fast && !st.done && !st.fail && st.wait != 'offer') {
         const on = HP.on || new Set();
+        if (!HP.go && hopMove(on)) hopGo();
+        if (hopHeld(HP, st)) { HP.acc = 0; break; }
         HP.lv = st.p.vy; // GFX-JUICE: the speed just before a landing (how hard the pet squashes and the cloud dips)
         hopStep(st, { jump: HP.pend || on.has('j'), dir: (on.has('r') ? 1 : 0) - (on.has('l') ? 1 : 0), dash: HP.dpend });
         hopRec(HP.rec, st);

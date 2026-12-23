@@ -32454,6 +32454,104 @@ run('R8-B-C18: Pre-K "which has more" plates, bowls and ponds: both in a pair th
   return{problems:p,note:'sizes measured in smoke R8-B'};
 });
 
+// ---- R9-B (owner decision 2026-12-23, v236 review fixes 7 to 9): Sky Hop waits for the child, Hill Climb's gentle first stages and quiet
+// help, Block Builder keeps half-built builds. On the screen: smoke R9-B. ----
+run('R9-B-7 Sky Hop: a course waits for the first move, words and picture in one bubble, the voice says the shown control',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),hop=rd('js/67-game-skyhop.js'),d=rd('js/67d-hop-play.js');
+  if(!/if \(hopHeld\(HP, st\)\) \{ HP\.acc = 0; break; \}\s*HP\.lv/.test(hop))p.push('the course loop does not hold before the first move');
+  if(!/how = mode == 'one' \? 'Tap to hop!' : 'Arrows to walk, Jump to hop!'/.test(hop)||!/say\(first \? \(mode == 'one' \? how/.test(hop))p.push('the first words said are not the shown words of the control in use');
+  if(!/getElementById\('hpmsg'\);\s*if \(m\) m\.insertAdjacentHTML/.test(d))p.push('the hint picture is not inside the words\' bubble');
+  const T=function(){
+    const bad=[];let n=0;
+    // the loop of hopPlay: H.go comes with the first tap or step; quiet: seconds with no touch before it
+    const loop=(o,quiet,bot,end)=>{const st=hopNew(o.id,o),H={go:false};let k=0;
+      while(k++<quiet/HOP_DT)if(!hopHeld0(H,st))hopStep(st,{});
+      const t0=st.t;H.go=true;while(!st.done&&!st.fail&&st.t<end)hopStep(st,bot(st));return{st,t0}};
+    for(const mode of['one','free'])for(const as of[0,1,2,3])for(const gv of[0,1,2])for(const c of HOP_COURSES){n++;
+      const {st,t0}=loop({id:c.id,mode,as,gv},60,()=>({}),0),x0=st.C.cps[0].x;
+      if(st.fail||st.falls||t0>.9||Math.abs(st.p.x-x0)>.1||st.fog&&st.fog.x!==x0-HOP_FOG0)bad.push(c.id+' '+mode+' help '+as+' length '+gv+': after a minute of waiting: '+JSON.stringify({fail:st.fail,falls:st.falls,t:t0,x:st.p.x-x0}))}
+    // a course played after a wait is the very same course as one played at once: times, medals and ghosts keep their meaning
+    const bot=st=>({jump:Math.floor(st.t*2.3)%2==0,dir:1});
+    for(const mode of['one','free'])for(const id of['m1','p1','n1','r1']){const a=loop({id,mode,as:3},.9,bot,25).st,b=loop({id,mode,as:3},45,bot,25).st;
+      if(a.p.x!==b.p.x||a.spk!==b.spk||a.falls!==b.falls||a.t!==b.t||a.done!==b.done)bad.push(id+' '+mode+': waiting changed the course: '+[a.p.x,b.p.x,a.falls,b.falls,a.t,b.t].join(' '))}
+    // a tap that starts a one-touch course is a hop
+    {const st=hopNew('m1',{mode:'one',as:3}),H={go:false};for(let k=0;k<600;k++)if(!hopHeld0(H,st))hopStep(st,{});H.go=true;hopStep(st,{jump:true});if(st.p.gr)bad.push('the first tap should hop')}
+    return{bad,n}};
+  const o=(()=>eval(js+';var hopHeld0=typeof hopHeld=="function"?hopHeld:()=>false;('+T.toString()+')()'))();p.push(...o.bad);
+  return{problems:p.slice(0,20),note:o.n+' courses, modes, help levels and lengths held for a minute'};
+});
+run('R9-B-8 Hill Climb: holding Gas finishes the first stages, quiet help after two failed drives at a place',()=>{
+  const p=[];
+  const T=function(){
+    const bad=[],note=[],keep=[S.garage,S.grade],N=40;
+    // a child who only holds Gas, from the 1 s start light as on the screen, starting k * .15 s after the stage opens; o: extra options
+    const gas=(w,i,k,o)=>{const H=hcNew(w,i,Object.assign({gv:hcGv(),veh:garageS().veh,up:garageS().up,as:hcAsLevel(),auto:true},ezOf(w,i),o));H.lockT=1;H.t0=1;while(!H.over&&H.t<150){H.gas=H.t>=k*.15;hcStep(H,1/120)}return H};
+    for(const g of[-1,0,1,2,3,4,6])for(const i of g<3?[0,1]:[0]){S.garage={};S.grade=g;let win=0,bits=0,best=1e9;
+      for(let k=0;k<N;k++){const H=gas(0,i,k);if(H.result=='win'){win++;bits|=hcBitsOf(H);best=Math.min(best,H.t-1)}}
+      note.push('grade '+g+' '+HC_ST[0][i][0]+' '+win+'/'+N);
+      if(win<N*(g<3?1:.9))bad.push('grade '+g+', '+HC_ST[0][i][1]+': holding Gas from the start reached the flag in '+win+' of '+N+' drives');
+      if(bits!==1)bad.push('grade '+g+', '+HC_ST[0][i][1]+': a held gas should win only the flag star ('+bits+')')}
+    // the rest is not the lesson: no help without a reason; a child who turned driving help off gets none
+    S.garage={};S.grade=1;for(const [w,i] of [[0,2],[0,4],[1,0],[5,4]])if(ezOf(w,i).ez)bad.push('no quiet help on '+HC_ST[w][i][0]+' before a failed drive');
+    S.grade=4;if(ezOf(0,1).ez)bad.push('stage 2 is no lesson in 4th grade');
+    S.garage={as:0};if(ezOf(0,0).ez||ezOf(0,0).as)bad.push('driving help off should stay off');
+    // two failed drives at about the same place, then two more; another place or another stage starts again; a win ends it
+    S.garage={};S.grade=2;const fail=(w,i,m,res='broke')=>{const H=hcNew(w,i,{as:3});H.maxX=60+m*HC_PX;H.result=res;H.over=true;hcAsNote(H)},ez=(w,i)=>ezOf(w,i).ez|0;
+    fail(0,2,130);if(ez(0,2)!==0)bad.push('one failed drive should not change a stage');
+    fail(0,2,290);if(ez(0,2)!==0)bad.push('two failed drives far apart are not the same place');
+    fail(0,2,270,'fuel');if(ez(0,2)!==1||ez(0,3)!==0)bad.push('two failed drives at about the same place should bring help, on that stage only');
+    S.garage=JSON.parse(JSON.stringify(S.garage));fail(0,2,275);fail(0,2,280);if(ez(0,2)!==2)bad.push('two more failed drives there should bring more help');
+    {const H=hcNew(0,2,{as:3});H.result='win';hcAsNote(H);if(ez(0,2)||S.garage.ez)bad.push('a win should end the help')}
+    for(const v of[5,'x',[],{s:'zz',x:3,n:4},{s:'m3',x:-1,n:4},{s:'m3',x:1,n:99},{s:'m3',x:1,n:2.5}]){S.garage={ez:v};if(ez(0,2))bad.push('a damaged ez should read as none: '+JSON.stringify(v));fail(0,2,100);if(S.garage.ez.n!==1)bad.push('a damaged ez should be written over')}
+    // what help does: the tank lasts longer, knocks cost less; the road, the speed and the goals are the same, and each step helps more
+    const {bots,drive,pass,seedOf}=require(path.join(ROOT,'tools','hill-bots.js')).makeBots({hcNew,hcStep,hcBot,hcBitsOf,hcWrap,hcAng,hcSlopeL}),won=[0,0,0];
+    for(const e of[0,1,2])for(let w=0;w<3;w++)for(let i=0;i<5;i++)for(let k=0;k<2;k++)won[e]+=pass(drive(w,i,3,bots.mash(seedOf(w,i,k)),{ez:e}));
+    if(!(won[1]>=won[0]+6&&won[2]>=won[1]+6))bad.push('each step of quiet help should let more of the mashing drives through ('+won+' of 30)');
+    {const a=hcNew(1,2,{as:2}),b=hcNew(1,2,{as:2,ez:2});if(a.maxV!==b.maxV||a.acc!==b.acc||a.C!==b.C||a.gv!==b.gv||HC_AS[2].ez)bad.push('quiet help must not change the road or the car')}
+    note.push('mashing drives through with quiet help 0/1/2: '+won.join('/')+' of 30');
+    S.garage=keep[0];S.grade=keep[1];return{bad,note}};
+  const o=(()=>eval(js+';var ezOf=typeof hcEzOf=="function"?hcEzOf:()=>({});('+T.toString()+')()'))();p.push(...o.bad);
+  return{problems:p.slice(0,20),note:o.note.join('; ')};
+});
+run('R9-B-9 Block Builder: half-built blueprints, mirror builds and challenges are kept',()=>{
+  const p=[];
+  const T=function(){
+    const bad=[],keep=S.bb,note=[];let big=0;
+    // a build as blockBuilder opens it, without its screen
+    const open=ci=>{const CK=String(ci).slice(0,2)=='c:'?bbcLevel(ci.slice(2)):null,boss=/^boss\d$/.test(ci)?+ci[4]:null,bp=CK?null:ci=='day'?bbDaily(today()):boss!=null?bbBossBP(boss):BBP[ci];
+      const E=bbMake(bp?bbStart(bp):CK.L.w.slice(),bp?bbGoal(bp):null,bp?bbMode(bp):null);E.ch=bp?ci:null;E.bp=bp;E.chal=CK;const h=half0(E);if(CK)E.chp={tests:h?h.t:0,fails:h?h.f:0,hints:h?h.h:0};BB=E;return E};
+    // put n blocks in as a child would: the lowest open cells first (a count build: inside the size asked, from the ground up)
+    const build=(E,n)=>{const g=E.goal?[...E.goal].filter(([i,v])=>E.w[i]!=v).sort((a,b)=>a[0]-b[0]):bbcPlain(E.chal.L).map(([x,y,z,v])=>[bbI(x,y,z),v]).filter(([i,v])=>E.w[i]!=v);for(const [i,v] of g.slice(0,n)){E.push();E.w[i]=v}bbSave();return g.length};
+    const reload=()=>{S.bb=JSON.parse(JSON.stringify(S.bb));BB=null},same=(a,b)=>a.w.every((v,i)=>v===b.w[i]);
+    for(const ci of BBP.map((b,i)=>i).concat(['day','boss0','boss1','boss2','boss3'],BBC_IDS.map(id=>'c:'+id))){
+      S.bb={worlds:[],cur:0,bp:{tower:2}};const A=open(ci),all=A.goal?[...A.goal].filter(([i,v])=>A.w[i]!=v).length:bbcPlain(A.chal.L).length,n=Math.max(1,all-1);
+      A.miss=2;A.missAt.add(700);A.missAt.add(701);build(A,n);const len=JSON.stringify(S.bb.half).length;big=Math.max(big,len);reload();const B=open(ci),nm=(A.bp?A.bp.n:'challenge '+ci);
+      if(!same(A,B)||(A.goal&&B.prog()!==A.prog()))bad.push(nm+': '+n+' of '+all+' blocks built, and the build opened again without them');
+      if(B.miss!==2||B.missAt.size!==2)bad.push(nm+': its mistakes should be kept');
+      if(B.undo.length<Math.min(n,40))bad.push(nm+': Undo should take the kept blocks back one by one');
+      build(B,1);if(A.goal&&!B.done())bad.push(nm+': the kept build should finish');
+      // finished: taken out, and the next one starts new
+      if(B.chp)B.chp.won=1;else B.won=1;bbSave();if(S.bb.half)bad.push(nm+': a finished build should not be kept');if(!same(open(ci),bbNew(ci)))bad.push(nm+': built again, it should start new')}
+    function bbNew(ci){S.bb.half=undefined;return open(ci)}
+    // a refresh right after the last block: the build is whole when it opens (the end card follows)
+    S.bb={worlds:[],cur:0};{const A=open(0);build(A,99);reload();if(!open(0).done())bad.push('a build left between its last block and its card should not be lost')}
+    // undone to its start: nothing kept; a challenge keeps its tests and help
+    S.bb={worlds:[],cur:0};{const A=open(1);build(A,2);while(A.doUndo());bbSave();if(S.bb.half)bad.push('a build undone to its start should not be kept')}
+    {const A=open('c:m1');A.chp.tests=4;A.chp.fails=3;A.chp.hints=1;build(A,2);reload();const B=open('c:m1');if(B.chp.tests!==4||B.chp.fails!==3||B.chp.hints!==1)bad.push('a challenge should keep its tests and help')}
+    // the mirror build left half way: the next, easier try goes on from the blocks built
+    S.bb={worlds:[],cur:0};{const A=open('boss0');build(A,2);bbBossTry(0,false);reload();const B=open('boss0');if(B.mode!=='copy'||!same(A,B))bad.push('a mirror build left half way should go on in the next try')}
+    // one state a build, 8 at most, the newest kept; the free world is not touched
+    S.bb={worlds:[],cur:0};for(let i=0;i<12;i++)build(open(i),1);build(open(6),1);if(S.bb.half.length!==8||S.bb.half[7].k!==BBP[6].id||S.bb.half.some(h=>h.k==BBP[3].id))bad.push('8 half-built builds at most, the last touched last: '+S.bb.half.map(h=>h.k));
+    note.push('8 kept builds '+JSON.stringify(S.bb.half).length+' letters, the largest one '+big);if(big>900)bad.push('a kept build is '+big+' letters');
+    // what does not fit is left alone: another day, other blocks, damage; old saves have none
+    for(const [h,ci] of [[{k:'day',c:'a300e',d:'2001-01-01'},'day'],[{k:BBP[0].id,c:'a300b5'},0],[{k:BBP[0].id,c:'zzz<b>'},0],[{k:BBP[0].id},0],[5,0],[null,0],[{k:'c:m1',c:'a40u900'},'c:m1'],[{k:'c:m1',c:'a10b'},'c:m1']]){
+      S.bb={worlds:[],cur:0,half:[h]};try{const E=open(ci);if(E.miss||!E.w.every((v,i)=>v===E.base[i]))bad.push('a state that does not fit was used: '+JSON.stringify(h));build(E,1);if(S.bb.half.length!==1||!S.bb.half[0].c)bad.push('a new state should take its place: '+JSON.stringify(h))}catch(e){bad.push('damaged state '+JSON.stringify(h)+': '+e.message)}}
+    for(const v of[undefined,'x',7,{a:1}]){S.bb={worlds:[],cur:0,ch:[3,2],half:v};try{const E=open(0);if(!E.w.every((q,i)=>q===E.base[i]))bad.push('half '+JSON.stringify(v))}catch(e){bad.push('half '+JSON.stringify(v)+': '+e.message)}}
+    BB=null;S.bb=keep;return{bad,note}};
+  const o=(()=>eval(js+';var half0=typeof bbHalfLoad=="function"?bbHalfLoad:()=>null;('+T.toString()+')()'))();p.push(...o.bad);
+  return{problems:p.slice(0,20),note:o.note.join('; ')};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

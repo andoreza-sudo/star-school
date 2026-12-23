@@ -396,16 +396,11 @@ function hopStarRow(st, c, gv, bits) {
     `<span class="hp-sr2${ok(2)}">${[0, 1, 2].map(k => `<i class="${st.stars >> k & 1 ? 'on' : ''}">${hopPicSvg('gem', 'hp-sri', '0 0 40 40')}</i>`).join('')}</span>` +
     `<span class="hp-sr3${ok(4)}">${ico('timer', 22)}<b>${hopTime(hopTarget(c.id, gv) * 1000)}</b></span></div>`;
 }
-// the picture tip at the start of a course not finished yet: a tap is a small hop, a hold a big one (no words)
+// the picture tip at the start of a course not finished yet: a tap is a small hop, a hold a big one (no words). R9 fix 7: it sits in
+// the words' own bubble (#hpmsg), under them, so it can never cover them, and goes with them (the next message replaces both)
 function hopTipShow() {
-  const box = document.getElementById('hp');
-  if (!box) return;
-  const o = document.createElement('div');
-  o.className = 'hp-tip';
-  o.setAttribute('aria-hidden', 'true');
-  o.innerHTML = hopPicSvg('hopTip', 'hp-tipi', '0 0 120 60');
-  box.appendChild(o);
-  setTimeout(() => o.remove(), 3600);
+  const m = document.getElementById('hpmsg');
+  if (m) m.insertAdjacentHTML('beforeend', `<span class="hp-tip" aria-hidden="true">${hopPicSvg('hopTip', 'hp-tipi', '0 0 120 60')}</span>`);
 }
 // the course's events of these rules (hopEvents passes on the ones it does not know)
 function hopEv2(k, a, st) {

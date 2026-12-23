@@ -18,7 +18,7 @@
 
    Save (ROADMAP save-field table): S.bb = {worlds: [{name, d, e?, goals?, n?, kinds?}], cur, ch?, bp?}. New and optional:
    bp {blueprintId: stars} (from the old index array ch on first read, ch kept and still written for the old blueprints),
-   and per world goals {goalId: 1}, n (blocks built) and kinds (block ids used) for the free-build goals.
+   and per world goals {goalId: 1}, half (R9: builds left half built, bbHalfSave), n (blocks built) and kinds (block ids used) for the free-build goals.
    Colours: every colour on the canvas comes from an --ill-* or --sc-* token (bbCol); nothing here is a raw colour.
    Logic that needs no screen (bbMake: camera, drawing order, hit test, targets, blueprint layers, undo) is tested in Node
    (tools/test.js "block builder G-01"); the play screen around it is blockBuilder().
@@ -1629,6 +1629,8 @@ function blockBuilder(ci) {
   const E = BB = bbMake(bp ? bbStart(bp) : CK ? CK.L.w.slice() : bbDecode(world.d), goalMap, mode);
   E.ch = bp ? ci : null;
   E.bp = bp;
+  E.chal = CK;
+  const half = bbHalfLoad(E); // R9 fix 9: a build left half built goes on where it stopped
   E.world = world;
   E.mk = world ? bbMaskDec(world.mk) : null; // G-BB3: the blocks the child built (themed goals)
   E.stamp = 0;
@@ -1696,6 +1698,7 @@ function blockBuilder(ci) {
   const CHP = CK ? E.chp = bbcPlay(E, CK, { x: () => x, outline: (...a) => outline(...a), say: (...a) => say1(...a), hint: sel => { const q = $(sel); if (q) { q.classList.remove('hint'); void q.offsetWidth; q.classList.add('hint'); setTimeout(() => q.classList.remove('hint'), 2400); } },
     burst: (c, k) => { const p = E.proj(c[0] + .5, c[1] + .5, c[2] + .5), A = E.a(); SFX.chime(); for (let n = 0; n < 14; n++) FX.parts.push({ x: p[0], y: p[1], vx: (Math.random() - .5) * A * .5, vy: -A * (.15 + Math.random() * .3), l: .8 + Math.random() * .5, c: bbCol(n % 2 ? 'aqua' : k == 'gem' ? 'white' : 'yellow'), s: A * (.1 + Math.random() * .12) }); },
     win: r => { HFX.hearts && E.animals.forEach(an => an.sx && HFX.hearts(an.sx, an.sy - E.a() * .4)); setTimeout(() => { if (BB === E && $('#bbc') === cv) bbcWin(CK, r); }, bbCalm() ? 300 : 900); } }) : null;
+  if (CHP && half) { CHP.tests = half.t; CHP.fails = half.f; CHP.hints = half.h; }
   // the sky behind the scene (BBH.sky: drawn and moved by the browser), day or night
   function sky3() { BBH.skySet(wrap, FX.nk); }
   sky3();
@@ -1910,7 +1913,8 @@ function blockBuilder(ci) {
     if (mode == 'count') { const [a, b, c] = E.box(E.mine()), t = $('#bbtaskt'); if (t) t.textContent = `Build it ${bbDimsSay(E.dims)}.` + (E.prog() ? ` Now: ${bbBoxSay(a, b, c, E.dims)}.` : ' Count as you go!'); }
   }
   function after() {
-    if (bp) bbProg(); else bbSaveSoon();
+    if (bp) bbProg();
+    bbSaveSoon();
     if (CHP) CHP.changed();
     for (const [id, ok] of [['#bbundo', E.undo.length], ['#bbredo', E.redo.length]]) { const b = $(id); if (b) b.setAttribute('aria-disabled', ok ? 'false' : 'true'); }
     E.dirty = 1;
@@ -2528,6 +2532,7 @@ function blockBuilder(ci) {
   E.dirty = 0;
   if (bp) bbProg(); else if (!CK) goalChip();
   after();
+  if (bp && E.done()) setTimeout(() => { if (BB === E) bbWin(); }, 450); // (left between its last block and the end card)
   edges();
   requestAnimationFrame(frame);
   if (!bp && !CK) { spawn(); spawn(); }
@@ -2609,6 +2614,7 @@ function bbBossTry(k, won) {
 function bbBossWin() {
   const P0 = BB.bp, k = P0.boss, lim = bbBossMiss(P0.tries), won = BB.miss <= lim;
   BB.won = 1;
+  bbHalfSave(BB);
   const res = bbBossTry(k, won);
   won ? SFX.fanfare() : SFX.chime();
   if (S.voice) say(won ? 'Bea says: Just the same! You did it!' : 'Bea says: Nice building! Try again, the see-through blocks will help.');
@@ -2631,6 +2637,8 @@ function bbBossMenu(k) {
 function bbWin() {
   if (!BB || BB.ch == null || !$('#bbc')) return;
   if (BB.bp && BB.bp.boss != null) return bbBossWin(); // G-MOVES
+  BB.won = 1;
+  bbHalfSave(BB);
   const ci = BB.ch, day = ci == 'day', P0 = BB.bp, st = BB.miss <= 1 ? 3 : BB.miss <= 4 ? 2 : 1, bs = bbS();
   const before = BB_CHS.map((c, k) => [bbChOpen(k), bbTrophy(k)]);
   let old;
@@ -2708,7 +2716,50 @@ function bbUnpack(s) {
   }
   return w;
 }
+/* ---- R9 fix 9 (owner decision 2026-12-23): half-built blueprints, builds of the day, mirror builds and challenges are kept ----
+   S.bb.half [{k, c, m?, a?, d?, t?, f?, h?}], the last built last, one a build, at most BB_HALF_MAX (the oldest goes):
+     k  'tower' (a blueprint's id), 'day', 'boss0' or 'c:<challenge id>'; d: the day key of a build of the day
+     c  the child's blocks, packed as runs (bbPack: a letter, how many) of what differs from the build's start
+     m, a  the mistakes and the spots they were made at; t, f, h  a challenge's tests, failed tests and help blocks shown
+   Written after each block (bbSaveSoon), on Quit, at the end of game time and when the page goes away. A finished build, or one undone
+   to its start, is taken out. A state that does not fit its build (another day, a challenge of another grade) is left alone and written over by the next one. */
+const BB_HALF_MAX = 8;
+const bbHalfKey = E => (E.chal ? 'c:' + E.chal.id : E.bp ? E.bp.id : null);
+function bbHalves() {
+  const b = bbS(), ok = h => h && typeof h == 'object' && typeof h.k == 'string' && typeof h.c == 'string' && h.c.length <= 4000;
+  return Array.isArray(b.half) ? b.half.filter(ok).slice(-BB_HALF_MAX) : [];
+}
+function bbHalfSave(E) {
+  const k = bbHalfKey(E), P = E.chp, old = bbHalves(), was = old.find(h => h.k == k), h = { k };
+  h.c = E.won || (P && P.won) ? '' : bbPack(E.w.map((v, n) => (v == E.base[n] ? 0 : v))).replace(/a\d*$/, '');
+  if (E.miss) { h.m = E.miss; h.a = [...E.missAt]; }
+  if (k == 'day') h.d = E.bp.day;
+  if (P) for (const [q, v] of [['t', P.tests], ['f', P.fails], ['h', P.hints]]) if (v) h[q] = v;
+  if (h.c ? was && JSON.stringify(was) == JSON.stringify(h) : !was) return; // nothing new
+  const l = old.filter(q => q.k != k).concat(h.c ? h : []).slice(-BB_HALF_MAX);
+  if (l.length) bbS().half = l; else delete bbS().half;
+  save();
+}
+// put a kept build into E (just made, so E.w is its start): its blocks, mistakes, and an Undo step a block; its record, or null
+function bbHalfLoad(E) {
+  const k = bbHalfKey(E), h = k && bbHalves().find(q => q.k == k), K = E.chal, int = (v, z) => Math.max(0, Math.min(z, Math.floor(+v) || 0));
+  if (!h || (k == 'day' && h.d !== E.bp.day)) return null;
+  const add = [], w = E.w.slice(), u = bbUnpack(h.c);
+  for (let n = 0; n < u.length; n++) {
+    const v = u[n], z = Math.floor(n / (BW * BD));
+    if (!v || v == w[n]) continue;
+    if (K ? v != K.L.blk || !bbcFree(K.L, w, n % BW, Math.floor(n / BW) % BD, z) : E.mode == 'count' ? z < 1 || w[n] || !bbSolid(v) : E.goal.get(n) != v) return null;
+    w[n] = v;
+    add.push(n);
+  }
+  if (!add.length || (K && add.length > K.budget) || (E.mode == 'count' && /w|h/.test(E.fits(add)))) return null;
+  E.miss = int(h.m, 999);
+  E.missAt = new Set((Array.isArray(h.a) ? h.a : []).filter(n => Number.isInteger(n) && n >= 0 && n < w.length));
+  for (const n of add) { E.push(); E.w[n] = u[n]; }
+  return { t: int(h.t, 999), f: int(h.f, 999), h: int(h.h, 99) };
+}
 function bbSave() {
+  if (BB && bbHalfKey(BB)) return bbHalfSave(BB);
   if (!BB || BB.ch != null || !BB.world) return;
   BB.world.d = bbEncode(BB.w);
   if (BB.mk) { const m = bbMaskEnc(BB.mk); if (m) BB.world.mk = m; else delete BB.world.mk; } // G-BB3
@@ -4708,6 +4759,7 @@ function bbcWin(K, r) {
   const L = K.L, id = L.id, b = bbcS(), bits = bbcRate(r, K.par), old = bbcBits(id), before = [0, 1, 2, 3].map(bbcGOpen), first = (BB && BB.chp && BB.chp.tests) == 1;
   const nb = old | bits, cx = b.cx = b.cx || {}, cb = b.cb = b.cb || {}, bk = L.gv ? id + '~' + L.gv : id, best0 = cb[bk] || 0;
   cx[id] = nb;
+  if (BB && BB.chp) { BB.chp.won = 1; bbHalfSave(BB); }
   if (typeof xgRun == 'function') xgRun('blocks', bits); // HERO-XGAME: daily challenges
   if (!best0 || r.n < best0) cb[bk] = r.n;
   bbcAsNote(id, true, first);

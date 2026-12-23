@@ -11982,6 +11982,7 @@ async function main() {
               const st = HP.st;
               if (st.done) return 'done';
               if (st.wait == 'offer') return 'offer';
+              if (!HP.go && !st.wait) return 'tap'; // owner decision 2026-12-23 (v236 review fix 7): the course waits for the first tap
               const badS = s => s.falls > st.falls || s.wait == 'back' || s.bumps > st.bumps;
               const run = (hold, n) => {
                 const s = hopClone(st);
@@ -12108,6 +12109,7 @@ async function main() {
             await touch('[data-c="m1"]');
             await pg.waitForFunction(() => HP && HP.ready && !HP.st.wait, null, { timeout: 15000 });
             if (!(await pg.evaluate(() => !!HP.gh))) bad.push(at + 'no ghost on the second run of First Hops');
+            await press(w * .45, h * .4, 40); // owner decision 2026-12-23 (v236 review fix 7): the course waits for the first tap
             await pg.waitForTimeout(1200);
             let best = null, tries = 0, load = os.loadavg()[0];
             for (;;) {
@@ -13250,6 +13252,7 @@ async function main() {
                 const st = HP.st;
                 if (st.done) return 'done';
                 if (st.wait == 'offer') return 'offer';
+                if (!HP.go && !st.wait) return 'tap'; // owner decision 2026-12-23 (v236 review fix 7): the course waits for the first tap
                 const badS = s => s.falls > st.falls || s.wait == 'back' || s.bumps > st.bumps;
                 const run = (hold, n) => {
                   const s = hopClone(st);
@@ -13297,7 +13300,7 @@ async function main() {
             await K.touch('.gh-end #hpmenu');
             await pg.waitForSelector(HOME_ON, { timeout: 8000 });
           } else {
-            const f = await K.frames(async () => { await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(o => o.remove()); hopPlay(HOP_COURSES[5].id, null, true); }); await pg.waitForTimeout(1500); });
+            const f = await K.frames(async () => { await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(o => o.remove()); hopPlay(HOP_COURSES[5].id, null, true); }); await pg.waitForFunction(() => HP && HP.ready && !HP.st.wait, null, { timeout: 10000 }); await K.press(w * .45, h * .45, 40); /* owner decision 2026-12-23 (v236 review fix 7): the race waits for the first tap */ await pg.waitForTimeout(1500); });
             if (f.med > 34 || f.js > G5_JS_MS) bad.push(at + 'frame interval in a sky race at 6x throttle: ' + JSON.stringify(f) + ' (limit 34 ms, JS ' + G5_JS_MS + ' ms a frame)');
             notes.push(`6x throttle, sky race: JS ${f.js.toFixed(1)} ms a frame (main thread ${f.task.toFixed(1)} ms), median frame ${f.med.toFixed(1)} ms, 90th ${f.p90.toFixed(1)} ms (${f.tries} pass${f.tries > 1 ? 'es' : ''}, load ${f.load} on ${f.cores})`);
             const n0 = await pg.evaluate(() => S.hop.bs['0'].n);
@@ -20572,6 +20575,125 @@ async function main() {
       await ph.ctx.close();
       if (bad.length) fail('R8-B round-7 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
       else step('R8-B: ' + notes.join('; '));
+    }
+
+    if (seg('R9-B')) {
+      // R9-B (owner decision 2026-12-23, v236 review fixes 7 to 9). Sky Hop, a new player's first course in 4th grade (Free move) and in K
+      // (One-touch), on 360x640, 393x727, 393x851 and 1024x600: untouched for 5 s nothing starts (clock, fog, falls), the words and the
+      // hint picture stay, whole, never over each other, the run bar or the buttons, and the voice says the shown control; a first step
+      // or tap starts the clock and the pet. Hill Climb in K: holding Gas (a real touch) finishes stages 1 and 2. Block Builder: a block
+      // built, then game time ends, Home, or a reload: the build opens again with its blocks.
+      const bad = [], notes = [], NEW = g => ({ grade: g, hop: null, garage: null, bb: null });
+      const open = async (w, h, o = {}) => {
+        const ph = await openApp(browser, Object.assign({ fixture: 'midway', width: w, height: h, scale: 2 }, o));
+        await ph.page.evaluate(() => new Promise(r => partsThen(GAME_PARTS, () => r())));
+        await ph.page.evaluate(() => { window.__said = []; const s0 = window.say; window.say = (t, ...a) => { window.__said.push(String(t)); return s0(t, ...a); }; });
+        return ph;
+      };
+      const fresh = (pg, g) => pg.evaluate(o => { Object.assign(S, o); S.voice = true; S.pt = { bank: 3000, day: today(), used: 0 }; save(); }, NEW(g));
+      const done = async (ph, at) => { for (const e of ph.errors) bad.push(at + ' ' + e); for (const u of ph.network) bad.push(at + ' network request: ' + u); await ph.ctx.close(); };
+      for (const [w, h] of [[360, 640], [393, 727], [393, 851], [1024, 600]]) {
+        const ph = await open(w, h), pg = ph.page;
+        for (const [g, words] of [[4, 'Arrows to walk, Jump to hop!'], [0, 'Tap to hop!']]) {
+          const at = `Sky Hop ${w}x${h} grade ${g}:`;
+          try {
+            await fresh(pg, g);
+            await pg.evaluate(() => { __said.length = 0; hopPlay('m1'); });
+            await pg.waitForFunction(() => HP && HP.ready && !HP.st.wait, null, { timeout: 15000 });
+            await pg.waitForTimeout(5000);
+            const r = await pg.evaluate(() => {
+              const st = HP && HP.st, m = document.querySelector('#hpmsg'), pic = document.querySelector('.hp-tip svg'), B = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+              if (!st || !m || !pic) return { gone: true, end: (document.querySelector('.gh-end') || {}).textContent, pic: !!pic };
+              const g = document.createRange(); g.selectNodeContents(m.firstChild);
+              const over = (a, b) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1, M = B(m), P = B(pic);
+              return { t: st.t, fail: st.fail, falls: st.falls, x: st.p.x - st.C.cps[0].x, txt: m.textContent, on: getComputedStyle(m).opacity, words: over(P, B(g)),
+                hits: ['.gh-top', '#hprun', '.hp-btn'].filter(q => [...document.querySelectorAll(q)].some(e => over(M, B(e)) || over(P, B(e)))), out: M[0] < 0 || M[2] > innerWidth || P[3] > M[3] + 1, said: __said.slice() };
+            });
+            if (r.gone) { bad.push(at + ' left alone for 5 s the course is over or has no picture: ' + JSON.stringify(r).slice(0, 200)); continue; }
+            if (r.fail || r.falls || r.t > .9 || Math.abs(r.x) > .1) bad.push(at + ' something started before the first move: ' + JSON.stringify([r.t, r.fail, r.falls, r.x]));
+            if (r.txt !== words || +r.on < .99) bad.push(at + ' the words do not wait for the child: "' + r.txt + '" ' + r.on);
+            if (r.words) bad.push(at + ' the picture lies on the words');
+            if (r.hits.length || r.out) bad.push(at + ' the hint lies on ' + r.hits + (r.out ? ' or out of its bubble or the screen' : ''));
+            if (!r.said.some(t => t.startsWith(words)) || (g == 4 && r.said.some(t => /Tap to hop/.test(t)))) bad.push(at + ' said ' + JSON.stringify(r.said));
+            // the first move: a held right arrow in Free move, a tap on the sky in One-touch
+            const b = await pg.evaluate(() => { const e = document.querySelector('#hpr'), q = e && e.getBoundingClientRect(); return q ? [q.left + q.width / 2, q.top + q.height / 2] : [innerWidth / 2, innerHeight * .55]; });
+            await pg.mouse.move(b[0], b[1]);
+            await pg.mouse.down();
+            await pg.waitForTimeout(g == 4 ? 500 : 60);
+            await pg.mouse.up();
+            await pg.waitForTimeout(400);
+            const q = await pg.evaluate(() => ({ t: HP.st.t, x: HP.st.p.x - HP.st.C.cps[0].x, go: HP.go }));
+            if (!q.go || q.t < 1 || q.x < .5) bad.push(at + ' the first move did not start the course: ' + JSON.stringify(q));
+          } catch (e) { bad.push(at + ' ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        }
+        await done(ph, `Sky Hop ${w}x${h}`);
+      }
+      notes.push('Sky Hop waits for the first move, words and picture apart, on 4 screens in K and 4th grade');
+      {
+        const ph = await open(393, 727), pg = ph.page;
+        try {
+          await fresh(pg, 0);
+          for (const i of [0, 1]) {
+            await pg.evaluate(i => hcStart(0, i), i);
+            await pg.waitForFunction(() => HC && HC.t > .2, null, { timeout: 15000 });
+            const b = await pg.evaluate(() => { const q = document.querySelector('#pg').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+            await pg.mouse.move(b[0], b[1]);
+            await pg.mouse.down();
+            const r = await pg.evaluate(() => new Promise(ok => { const H = HC, f = () => (H.over ? ok({ res: H.result, m: Math.round((H.maxX - 60) / 20), t: Math.round(H.t) }) : setTimeout(f, 50)); f(); }));
+            await pg.mouse.up();
+            if (r.res !== 'win') bad.push(`Hill Climb stage ${i + 1} in K, Gas held all the way: ${r.res} at ${r.m} m`);
+            notes.push(`Hill stage ${i + 1} with a held gas: ${r.res}, ${r.t} s`);
+            await pg.waitForTimeout(700);
+            await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(o => o.remove()); stopHC(); home(); });
+          }
+        } catch (e) { bad.push('Hill Climb ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        await done(ph, 'Hill Climb');
+      }
+      {
+        const ph = await open(393, 727, { http: true }), pg = ph.page;
+        const at = 'Block Builder:', prog = () => pg.evaluate(() => (document.querySelector('#bbprog') || {}).textContent);
+        const play = async i => { await pg.evaluate(i => new Promise(r => partsThen(GAME_PARTS, () => { blockBuilder(i); r(); })), i); await pg.waitForSelector('#bbprog'); await pg.waitForTimeout(500); };
+        const block = async () => { // a real tap on the next see-through block
+          const p = await pg.evaluate(() => { const E = BB, n = E.todo()[0], c = document.querySelector('#bbc'), b = c.getBoundingClientRect(), q = E.proj(n % BW + .5, Math.floor(n / BW) % BD + .5, Math.floor(n / (BW * BD)) + .6); return [b.left + q[0] * b.width / c.width, b.top + q[1] * b.height / c.height]; });
+          await pg.mouse.click(p[0], p[1]);
+          await pg.waitForTimeout(400);
+        };
+        try {
+          await fresh(pg, 1);
+          await play(0);
+          await block();
+          if (await prog() !== '1/3') bad.push(at + ' a tap on the first see-through block: ' + await prog());
+          // game time ends: the card's sentence is true
+          await pg.evaluate(() => { const p = pt(); p.bank = 0; GT.up = true; GT.grace = 1; });
+          await pg.waitForSelector('.gh-end #tlhome', { timeout: 10000 });
+          const card = await pg.evaluate(() => document.querySelector('.gh-end').textContent);
+          await pg.evaluate(() => { document.querySelector('#tlhome').click(); pt().bank = 3000; save(); });
+          await play(0);
+          if (!/Your world is saved\./.test(card) || await prog() !== '1/3') bad.push(at + ' after the end of game time ("' + card.slice(0, 60) + '"): ' + await prog());
+          // Home (Pause, then the game's own way out), then the build again
+          await block();
+          await pg.evaluate(() => bbSave());
+          await pg.evaluate(() => { gtStop(); home(); });
+          await play(0);
+          if (await prog() !== '2/3') bad.push(at + ' after Home: ' + await prog());
+          // the app closed and opened again
+          await pg.reload();
+          await pg.waitForSelector('#app *', { timeout: 10000 });
+          await pg.waitForTimeout(500);
+          await play(0);
+          if (await prog() !== '2/3') bad.push(at + ' after a reload: ' + await prog());
+          await block();
+          await pg.waitForSelector('.gh-end #bbre', { timeout: 10000 });
+          const left = await pg.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('starschool-v2')).bb.half || null));
+          if (left !== 'null') bad.push(at + ' a finished build is still kept: ' + left);
+          await pg.evaluate(() => document.querySelector('#bbre').click());
+          await pg.waitForFunction(() => /^0\/3/.test((document.querySelector('#bbprog') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => bad.push(at + ' built again it should start new'));
+          notes.push('Block Builder goes on at 1/3 after the time card, 2/3 after Home and a reload');
+        } catch (e) { bad.push(at + ' ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        await done(ph, at);
+      }
+      if (bad.length) fail('R9-B review fixes 7 to 9 (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 24).join('\n  '));
+      else step('R9-B: ' + notes.join('; '));
     }
 
     for (const u of network) fail('network request: ' + u);
