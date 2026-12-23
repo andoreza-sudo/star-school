@@ -66,6 +66,15 @@
 .qs.lrm .mmcol{gap:2px}
 .qs.lrm .ls-trs .mmb{font-size:14px;padding:0 2px;white-space:nowrap}
 @media (max-width:480px){
+  .qs.lr6 .mmcol{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;width:100%}
+  .qs.lr6 .mmcol .mms:not(.ls-trs){gap:2px 6px}
+  .qs.lr6 .mmcol .mml{min-width:0;flex:0 0 100%;text-align:center;font-size:15px;line-height:1.1}
+  .qs.lr6 .mmw:has(.ls-trs) .mms:not(.ls-trs){flex-wrap:nowrap}
+  .qs.lr6 .mmw:has(.ls-trs) .mml{flex:1;text-align:right}
+  .qs.lr6 .mmw:has(.ls-trs){display:grid;grid-template-columns:1fr auto;gap:2px 6px}
+  .qs.lr6 .mmw:has(.ls-trs) .mmcol{display:contents}
+  .qs.lr6 .mmw:has(.ls-trs) .mmv{grid-row:1/span 3}
+  .qs.lr6 .mmw .mms.ls-trs{grid-column:1/-1;width:100%}
   .qs.lr2 .inp{position:relative}
   .qs.lr2 .mmw{margin:0;padding:var(--s-2) var(--s-2) 10px;gap:var(--s-2)}
   .qs.lr2 .mmv .viz{width:var(--fw,290px);max-width:100%;height:auto}

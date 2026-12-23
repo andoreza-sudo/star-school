@@ -215,7 +215,7 @@ function lsRoom(qa, pr) {
   if (!ls && (innerWidth > 480 && !fr || !mm && !p.matches('.pkm,.kkm') || $('#hint') && $('#hint').firstChild && !mm)) return p.classList.remove('lr1');
   const inp = p.querySelector('.inp'), K = k => pr.style.setProperty('--k', k), R = e => e.getBoundingClientRect(),
     over = () => qa.scrollHeight > qa.clientHeight + 1 || pr.scrollWidth > pr.clientWidth + 1 || !!inp && R(inp).bottom > innerHeight + 1;
-  if (p.lrw !== innerWidth + 'x' + innerHeight) { p.lrw = innerWidth + 'x' + innerHeight; p.classList.remove('lr1', 'lr2', 'lr3', 'lr4', 'lr5', 'lrm'); }
+  if (p.lrw !== innerWidth + 'x' + innerHeight) { p.lrw = innerWidth + 'x' + innerHeight; p.classList.remove('lr1', 'lr2', 'lr3', 'lr4', 'lr5', 'lr6', 'lrm'); }
   let k = 1;
   K(1);
   if (!over()) return;
@@ -240,6 +240,7 @@ function lsRoom(qa, pr) {
   dn(Math.max(m, .8));
   if (ls) for (const c of ['lr3', 'lr4']) if (over()) p.classList.add(c);
   dn(m);
+  if (ls && mm && innerWidth <= 480 && over() && mm.querySelector('.ls-trs,.mms:nth-child(5)')) { p.classList.add('lr6'); while (k < 1 && !over()) K(k += .05); if (over() && k > m) K(k - .05); } // many rows of buttons: in two columns
   if (!ls && mm && over()) hrRoom(qa, over, ['hr1', 'hr3', 'hr2']);
 }
 // the pet's next line is in its bubble (LS.talk, 52-lesson.js): the screen is fitted again
