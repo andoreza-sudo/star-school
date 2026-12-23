@@ -19,7 +19,7 @@ const RD = {
   },
   // g: the round (G) or Find my level (PL)
   // (after every other change to the new screen, before it is painted: part hints makes a Pre-K to 1st grade card's buttons bigger)
-  show(...a) { queueMicrotask(() => RD.on(...a)); },
+  show(...a) { Promise.resolve().then(() => RD.on(...a)); },
   on(g, q, alive, said) {
     if (!alive()) return;
     const d = $('.qs .bctx'), qs = d && d.closest('.qs'), b = d && d.querySelector('.bctx-b');
@@ -33,21 +33,22 @@ const RD = {
     qs.classList.add('psg');
     qs.append(go);
     let first = !seen;
-    const set = on => { d.open = on; qs.classList.toggle('psg-on', on); if (on) b.scrollTop = all[k] || 0; fit(); };
+    const set = on => {
+      d.open = on;
+      qs.classList.toggle('psg-on', on);
+      if (on) b.scrollTop = all[k] || 0;
+      fit();
+      if (on || !first) return;
+      first = false;
+      g.lock = false;
+      if (typeof G != 'undefined' && g === G) { G.qt = Date.now(); actQStart(q.sk, q.lv); }
+      hush();
+      if (said && alive() && Date.now() - t0 > 400) say(q.say, null, q.lang == 'es' ? 'es' : null);
+    };
     b.addEventListener('scroll', () => { if (d.open) all[k] = b.scrollTop; }, {passive: true});
     go.firstElementChild.onclick = () => { SFX.pop(1); set(false); const p = $('#prompt'); if (p) { p.tabIndex = -1; p.focus({preventScroll: true}); } };
-    // Hide and Show in the panel's header are the same two moves (the details element's own toggle)
-    d.addEventListener('toggle', () => {
-      if (!d.isConnected) return;
-      if (d.open != qs.classList.contains('psg-on')) set(d.open);
-      if (!d.open && first) {
-        first = false;
-        g.lock = false;
-        if (typeof G != 'undefined' && g === G) { G.qt = Date.now(); actQStart(q.sk, q.lv); }
-        hush();
-        if (said && alive() && Date.now() - t0 > 400) say(q.say, null, q.lang == 'es' ? 'es' : null);
-      }
-    });
+    // Hide and Show in the panel's header are the same two moves (at once, not after the details element's own toggle)
+    d.querySelector('.bctx-h').addEventListener('click', e => { e.preventDefault(); set(!d.open); });
     if (seen) return set(false);
     all[k] = 0;
     g.lock = true;

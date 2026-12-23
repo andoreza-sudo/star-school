@@ -184,7 +184,7 @@ if (typeof renderQ == 'function' && !renderQ.pk) {
     if (gr == null || typeof document == 'undefined' || !document.querySelector) return;
     const g = G, said = q && q.say && (q.auto === 'must' || q.pk || q.auto && S.voice || gradeCfg().auto === 'all');
     pkWire(document.querySelector('.play.qs'), gr, said ? () => { if (G === g && G.q === q && !G.lock && !G.dead) say(q.say, null, q.lang == 'es' ? 'es' : null); } : null);
-    fit(); // R9-C (v236 review fix 11): measured again: pkWire just made the card's buttons bigger
+    if (innerWidth <= 480) fit(); // R9-C (v236 review fix 11): a phone's card measured again: pkWire just made its buttons bigger
   };
   renderQ.pk = 1;
 }

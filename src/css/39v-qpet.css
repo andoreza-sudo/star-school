@@ -52,7 +52,7 @@
 .ls-play.lr1 .ls-art{width:56px;height:56px}
 .ls-play.lr1 .ls-pet{gap:10px}
 .ls-play.lr1 .ls-bub{padding:var(--s-1) 10px;line-height:1.3}
-.ls-play.lr1 .btn.pkhear,.qs.lr1:is(.pkm,.kkm) .tools .btn.pkspk{width:72px;height:72px;min-width:72px;min-height:72px}
+.ls-play.lr1 .btn.pkhear,.qs.lr1:is(.pkm,.kkm):has(.mmw) .tools .btn.pkspk{width:72px;height:72px;min-width:72px;min-height:72px}
 .ls-play.lr3 .ls-bub{font-size:15px;line-height:1.25}
 .ls-play.lr3 .ls-art{width:44px;height:44px}
 .ls-play.lr3 .btn.pkhear{width:56px;height:56px;min-width:56px;min-height:56px}

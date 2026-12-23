@@ -2887,7 +2887,7 @@ async function main() {
         await pg.waitForSelector(`.wchip.on[data-w="${at.w}"]`);
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
       };
       const before25 = await pg.evaluate(() => JSON.stringify({ a: S.maps.read.sight5, b: S.maps.read.build6, c: S.maps.read.comp1, d: S.maps.read.comp2 }));
       const cur25 = await pg.evaluate(() => nid(NODES.read[curNode('read')]));
@@ -3219,7 +3219,7 @@ async function main() {
         await pg.waitForSelector(`.wchip.on[data-w="${at.w}"]`);
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
         // every question of the round: question line and the four buttons inside the screen, panel open, no sideways scroll
         await psgGo(pg); // owner decision 2026-12-23 (v236 review fix 10): the question after the story, its panel a bar (open: was d.open)
         const lay = await pg.evaluate(() => {
@@ -3268,7 +3268,7 @@ async function main() {
         if (at.w !== lw) fail('P2-29 ' + id + ' is not in Legend Lab');
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
         const bad = [];
         await playRound(pg, 'P2-29 ' + id, 10, async k => {
           const m = await pg.evaluate(() => {
@@ -3394,7 +3394,7 @@ async function main() {
         await pg.waitForSelector(`.wchip.on[data-w="${at.w}"]`);
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
       };
       const before26 = await pg.evaluate(() => JSON.stringify({ a: S.maps.read.spell4, b: S.maps.read.vocab5, c: S.maps.read.comp3, d: S.maps.read.info1 }));
       const cur26 = await pg.evaluate(() => nid(NODES.read[curNode('read')]));
@@ -3421,6 +3421,7 @@ async function main() {
         }
         if (ids.length !== 10) fail('P2-26 ' + id + ': ' + ids.length + ' passages checked, expected 10'); // owner decision 2026-12-05 (round 2 words approved): 5 more a level (LEARN_W2, appended)
         await goStop26(id);
+        await psgGo(pg); // owner decision 2026-12-23 (v236 review fix 10): the story first, then Help on the question
         await pg.click('#hb');
         const hint = await pg.evaluate(() => document.querySelector('#hint').textContent);
         if (!hint.trim()) fail('P2-26 ' + id + ': empty hint');
@@ -3459,7 +3460,7 @@ async function main() {
         await pg.waitForSelector(`.wchip.on[data-w="${at.w}"]`);
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
       };
       for (const [id, sk, lv] of [['comp6', 'comp', 6], ['info4', 'info', 4]]) {
         await goStop28(id);

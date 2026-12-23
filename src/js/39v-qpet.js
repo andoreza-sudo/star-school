@@ -77,6 +77,8 @@ function hintFit() {
   for (let f = 0.9; f > 0.55 && v0.length && over(); f -= 0.05) vs.forEach((v, i) => { v.style.maxHeight = Math.round(v0[i] * f) + 'px'; });
   for (let f = k0 - 0.05; f >= kn - 0.001 && over(); f -= 0.05) { K(f); if (!vgnOk(pr)) { K(f + .05); break; } }
   while (k > zm(14) && over()) z(--k);
+  // a lesson or a wide screen, where nothing scrolled before: the question may give more, never under hrMin, if that holds the whole hint
+  if (over() && !g && (innerWidth > 480 || qa.closest('.ls-play'))) { let f = kn; while (f - .05 >= m0 && over()) K(f -= .05); if (over()) K(kn); }
   if (over()) { hb.style.minHeight = ''; if (g) vgPin(qa, pr, h, z); return; }
   while (k < 20 && !over()) z(++k); // the room the question gave up: the hint takes back what it can
   if (over()) z(--k);
@@ -119,7 +121,8 @@ function hrLab(pr) {
    the house as 48 px icons (their names stay). A graph card keeps them (vgPin), a Pre-K or K card keeps its big ones, 64 px. */
 function hrRoom(qa, over, cs = ['hr1', 'hr2', 'hr3']) {
   const q = qa.closest('.qs'), t = $('.qtop'), l = qa.querySelector(':scope>.tools');
-  if (innerWidth > 480 || !t || q.matches('.ls-play')) return;
+  if (q.matches('.ls-play')) { for (const c of ['lr1', 'lr3', 'lr4']) if (over()) q.classList.add(c); return; } // a lesson: the pet makes room, its line stays
+  if (innerWidth > 480 || !t) return;
   const pk = q.matches('.pkm,.kkm'), g = $('#prompt .viz .vgn'), f = document.activeElement;
   for (const c of cs) {
     if (!over()) break;
@@ -206,7 +209,7 @@ function vgSide(qa) {
    then the card scrolls, and lr5 keeps the pet's line at its foot */
 function lsRoom(qa, pr) {
   const p = qa.closest('.qs'), ls = p.matches('.ls-play'), mm = p.querySelector('.inp .mmw'), fr = !!mm && mm.matches('.mm-frame,.mm-frame2');
-  if (!ls && (innerWidth > 480 && !fr || !mm && !p.matches('.pkm,.kkm') || $('#hint') && $('#hint').firstChild && !fr)) return;
+  if (!ls && (innerWidth > 480 && !fr || !mm && !p.matches('.pkm,.kkm') || $('#hint') && $('#hint').firstChild && !fr)) return p.classList.remove('lr1');
   const inp = p.querySelector('.inp'), K = k => pr.style.setProperty('--k', k), R = e => e.getBoundingClientRect(),
     over = () => qa.scrollHeight > qa.clientHeight + 1 || pr.scrollWidth > pr.clientWidth + 1 || !!inp && R(inp).bottom > innerHeight + 1;
   if (p.lrw !== innerWidth + 'x' + innerHeight) { p.lrw = innerWidth + 'x' + innerHeight; p.classList.remove('lr1', 'lr2', 'lr3', 'lr4', 'lr5', 'lrm'); }
@@ -237,7 +240,7 @@ function lsRoom(qa, pr) {
   if (!ls && mm && over()) hrRoom(qa, over, ['hr1', 'hr3', 'hr2']);
 }
 // the pet's next line is in its bubble (LS.talk, 52-lesson.js): the screen is fitted again
-function lsFit() { if ($('#lsplay .qarea')) fit(); }
+function lsFit() { if ($('#lsplay .qarea') && document.createTreeWalker) fit(); }
 function qpFit() {
   const qa = $('.qs .qarea');
   hintFit();
