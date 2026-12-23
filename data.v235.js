@@ -2235,7 +2235,7 @@ Melted rock that flows out of a volcano onto the ground is called ___.|lava|magm
 Rock that forms when melted rock cools and hardens is ___.|igneous|sedimentary;metamorphic;fossil|rockcycle
 Rock that forms when layers of sediment are pressed together is ___.|sedimentary|igneous;metamorphic;volcanic|rockcycle
 Rock that is changed by heat and pressure is ___.|metamorphic|igneous;sedimentary;crystal|rockcycle
-Granite is an ___ rock.|igneous|sedimentary;metamorphic;liquid|rockcycle
+Granite is one kind of ___ rock.|igneous|sedimentary;metamorphic;liquid|rockcycle
 Limestone is a ___ rock.|sedimentary|igneous;metamorphic;liquid|rockcycle
 Marble forms from limestone that is squeezed and heated deep down, so it is ___.|metamorphic|igneous;sedimentary;volcanic|rockcycle
 Which kind of rock most often holds fossils?|sedimentary|igneous;metamorphic;lava|rockcycle

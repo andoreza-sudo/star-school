@@ -539,6 +539,16 @@ Name it: what they made; lines on it (slots {a} {b}: the two numerators, {x}: th
 Together (slots {a} {b}: the two numerators, {x}: the bottom; never the answer): line 1 before LINE1, line 2 before a picture (they type the answer as a fraction), line 3 before the problem in symbols only.
 Remember: a warm-up: name a shaded fraction (no slots).
 Show: two problems to type as fractions, no help, inside a small job in the world (slots {a} {b} {x}).`;
+// R9-A-1: the picture of a/b × c/d (Multiply Fractions): b rows by d columns, the a rows and the c columns lightly tinted, and the squares
+// where they meet (the asked-for part) solid with a thick border
+function ls3Meet(a, b, c, d) {
+  const z = 40, sq = [];
+  for (let i = 0; i < b * d; i++) {
+    const y = Math.floor(i / d), x = i % d, r = y < a, k = x < c;
+    sq.push(`<rect class="vp${r && k ? ' vs' : ''}"${r && k ? '' : ` style="fill:var(--${r ? 'math-tint' : k ? 'play-tint' : 'surface'})"`} data-m="${r && k ? 'both' : r ? 'row' : k ? 'col' : ''}" x="${4 + x * z}" y="${4 + y * z}" width="${z}" height="${z}"/>`);
+  }
+  return `<svg class="viz viz-area" viewBox="0 0 ${d * z + 8} ${b * z + 8}" style="--vw:${d * z + 8}" role="img" aria-label="grid of squares">${sq.join('')}<rect x="4" y="4" width="${c * z}" height="${a * z}" style="fill:none;stroke:var(--ink);stroke-width:5"/></svg>`;
+}
 function ls3Fop(id, t, g, kind, bugs, idea, home) {
   const W = {like: ['two fraction bars cut the same way; the child shades some of each', 'same-size parts add like things: add the tops, the bottom stays', 'shading {a} parts and then {b} more on one bar'],
     whole: ['two fraction bars cut the same way; the child shades some of each', 'a whole number times a fraction is that many copies of the fraction: multiply the top', 'counting the shaded parts on {a} copies of a bar'],
@@ -578,8 +588,8 @@ function ls3Fop(id, t, g, kind, bugs, idea, home) {
       s0q = {kind: 'make', model: 'bars2', m: {d: [b, L], ans: [a, A], lock: [true, false], lab: false}, s0: [a, 0], goal: 'equiv', eq: 'value', ans: A, two: 1, // R5-D5: its total next (52f-wording.js)
         html: lsEq(e) + lsCap(`First, shade ${ls3Frs(a, b)} on a bar cut into ${L} parts.`), say: `${se}. First, shade the bottom bar to match ${ls3Frs(a, b)}.`}; }
     else { ans = `${a * c}/${b * d}`; bug = {mixAdd: [`${a * d + c * b}/${b * d}`], topOnly: [`${a * c}/${d}`, `${a * c}/${b}`]};
-      const on = Array.from({length: b * d}, (_, i) => +(Math.floor(i / d) < a && i % d < c)); pic = VIZ.areaGrid(d, b, {on}); hint = {k: 'text', s: `Shade ${a} of the ${b} rows and ${c} of the ${d} columns. Count where they meet.`};
-      s0q = {kind: 'make', model: 'parts', m: {shape: 'grid', w: d, h: b, rect: [c, a]}, ans: a * c, eq: 'value', html: lsEq(e) + lsCap(`Shade ${qN(a, 'row')} and ${qN(c, 'column')} where they meet.`),
+      pic = ls3Meet(a, b, c, d); hint = {k: 'text', s: `Shade ${a} of the ${b} rows and ${c} of the ${d} columns. Count where they meet.`};
+      s0q = {kind: 'make', model: 'parts', m: {shape: 'grid', w: d, h: b, rect: [c, a], way: 1}, ans: a * c, eq: 'value', html: lsEq(e) + lsCap(`Shade ${qN(a, 'row')} and ${qN(c, 'column')} where they meet.`),
         say: `${se}. Shade a rectangle ${qN(c, 'square')} long and ${qN(a, 'row')} high.`}; }
     if (st == 0) return lsDq(D, 0, Object.assign({sl, bug: {}, hint, tw}, s0q));
     return ls3FQ(D, st, ans, (st == 1 ? `<div class="pkq">${pic}</div>` : '') + lsEq(`${e} = ${SLOT_FRAC}`), `${se} equals what?`, {sl, bug, hint, eq: 'value', tw: st == 2 ? tw : undefined, sw: !!tw}); // R8-A C6: sw, a take-away: no sand-story Show line (52-lesson.js)

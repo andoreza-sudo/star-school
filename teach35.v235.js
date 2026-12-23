@@ -178,7 +178,34 @@ const LS_WHY = {
   col: 'Take the bottom from the top', keep: 'The tens have one less', given: 'The shown number is not the answer', small: 'The open side faces the bigger',
   off1: 'Count each one once',
 };
-const LS_DECOY = ['bigger', 'smaller', 'more', 'less', 'left', 'right', 'first', 'last', 'top', 'bottom', 'ones', 'tens', 'adds', 'stays'];
+// R9-A-3: the extra tiles of each reason. With any of them in any place no other true (or equally good) sentence can be built ("must be
+// less" was, and "means more pieces", "after the ones"). Where a wrong idea can be said, it is one of them ("means bigger pieces"). A
+// reason that tells the child what to do ("Count the groups again") takes words that never fit there (LS_DECOY), as nearly any other would
+const LS_DECOY = ['adds', 'stays', 'comes', 'has'];
+const LS_DEC = {
+  mulAdd: 'less smaller last', tmMore: 'less smaller last', tens0: 'top more bigger', drop: 'bigger first last top', remBig: 'bigger more first top',
+  zero0: 'adds comes has', slip: 'of and from', trunc: 'less smaller last', rup: 'more bigger top', unshaded: 'bigger smaller bottom', fpart: 'top first last',
+  flip: 'bottom left right', bigden: 'bigger last top', addBot: 'adds bigger more', mulBot: 'adds bigger more', mixAdd: 'top left bigger', dzero: 'tens last top',
+  order: 'left right ones', area: 'first smaller top', half: 'ones tens stays', perim: 'top last tens', place: 'the of and', oddPrime: 'stays adds bottom',
+  divUp: 'comes has stays', conv: 'less last top', nocarry: 'top last left', cat: 'top less stays', keep: 'more first top', given: 'adds stays comes',
+  small: 'smaller less bottom', angSw: 'smaller left last', rtAng: 'bigger smaller less', sup: 'the of and', rEnd: 'of and by', remUp: 'smaller left last',
+  unitOnly: 'adds has stays', rowJump: 'less ones tens', diag: 'adds less tens', axis: 'top adds tens', flipDiv: 'of and by', convDir: 'more last top',
+  addRat: 'ones tens top', ratSwap: 'adds comes has', negBig: 'more bigger top', negSide: 'right top more', absNeg: 'ones tens top', absDist: 'less stays top',
+  negDir: 'right more top', pctNum: 'more tens ones', pct10: 'adds has stays', pctCat: 'more adds ones', catVar: 'adds tens more', slant: 'left less ones',
+  signFlip: 'right top bigger', gcfLcm: 'top last less', eqNext: 'bigger smaller last', tmSwap: 'of and by',
+};
+// the reason's own tiles in another order that says the same: right too
+const LS_ALTS = {
+  skip: 'again the groups', fact: 'to check back', zeros: 'again the zeros', part: 'together every part', slip: 'again each step', unshaded: 'counts parts shaded',
+  longer: 'first the tenths', point: 'first the points', perim: 'the inside squares|inside the squares', place: 'is it in', conv: 'need more units', convDir: 'need fewer units',
+  minute: 'first by fives', sideP: 'first the perimeter', mixTop: 'out the wholes', off1: 'once each one', rtAng: 'is square exactly', sup: 'whole is it',
+  gridOff: 'at zero counting', wrongOp: 'first the story', remUp: 'count full groups', absNeg: 'never is negative', powMul: 'again the base', stop1: 'all x alone',
+  slant: 'goes up straight', mulAll: 'shared first multiple', meanSum: 'out the total', medSort: 'first the numbers',
+};
+if (typeof KIND != 'undefined') {
+  const same0 = KIND.order.same;
+  KIND.order.same = (q, v) => same0(q, v) || !!q.alts && Array.isArray(v) && q.alts.includes(v.join(' '));
+}
 // what a grown-up reads under "What we noticed" (82-report.js, LSREP in 52d-notebook.js)
 if (typeof LSREP != 'undefined') Object.assign(LSREP.NOTE, {
   mulAdd: 'sometimes adds the two numbers when the problem multiplies', skip: 'sometimes counts one group too many or too few',
@@ -317,12 +344,13 @@ function lsPetItem35(st) {
 // and two more are the tiles, in a shuffled order
 function lsTilesItem(st, code, top, lines) {
   const s = LS_WHY[code] || LS_WHY.slip, w = s.split(' '), k = Math.min(3, w.length - 1), head = w.slice(0, w.length - k).join(' '), ans = w.slice(-k).map(x => x.toLowerCase());
-  const dec = LS_DECOY.filter(x => !ans.includes(x)), extra = [];
+  const dec = (LS_DEC[LS_WHY[code] ? code : 'slip'] || LS_DECOY.join(' ')).split(' '), extra = [];
   while (extra.length < 2) { const x = dec[Math.floor(st.r() * dec.length)]; if (!extra.includes(x)) extra.push(x); }
   const items = ans.concat(extra).map(x => ({v: x, l: x})), sh = items.map(x => [st.r(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   const T = lsTone(), q = {kind: 'order', sk: st.L.sk, lv: st.L.lv, st: 2, ans, items: sh, end: '.', label: `${st.L.sk}${st.L.lv} why ${code}`,
     html: `<div class="ls-fixtop">${top}</div><div class="sub ls-why">${esc(head)} …</div>`, say: `${T.why} ${head} ...`, hint: {k: 'text', s}, ansSay: s, sl: {},
-    alt: k == 3 && ans[1] == 'and' ? [ans[2], 'and', ans[0]] : null}; // R8-A C8: "bottom and top" is right too
+    alt: k == 3 && ans[1] == 'and' ? [ans[2], 'and', ans[0]] : null, // R8-A C8: "bottom and top" is right too
+    alts: LS_ALTS[LS_WHY[code] ? code : 'slip'] ? LS_ALTS[LS_WHY[code] ? code : 'slip'].split('|') : null};
   return {m: 'ask', help: 1, fix: 1, why: code, q, lines: lines.concat([])};
 }
 
@@ -965,6 +993,16 @@ Name it: what they made; lines on it (slots {a} {b}: the two numerators, {x}: th
 Together (slots {a} {b}: the two numerators, {x}: the bottom; never the answer): line 1 before LINE1, line 2 before a picture (they type the answer as a fraction), line 3 before the problem in symbols only.
 Remember: a warm-up: name a shaded fraction (no slots).
 Show: two problems to type as fractions, no help, inside a small job in the world (slots {a} {b} {x}).`;
+// R9-A-1: the picture of a/b × c/d (Multiply Fractions): b rows by d columns, the a rows and the c columns lightly tinted, and the squares
+// where they meet (the asked-for part) solid with a thick border
+function ls3Meet(a, b, c, d) {
+  const z = 40, sq = [];
+  for (let i = 0; i < b * d; i++) {
+    const y = Math.floor(i / d), x = i % d, r = y < a, k = x < c;
+    sq.push(`<rect class="vp${r && k ? ' vs' : ''}"${r && k ? '' : ` style="fill:var(--${r ? 'math-tint' : k ? 'play-tint' : 'surface'})"`} data-m="${r && k ? 'both' : r ? 'row' : k ? 'col' : ''}" x="${4 + x * z}" y="${4 + y * z}" width="${z}" height="${z}"/>`);
+  }
+  return `<svg class="viz viz-area" viewBox="0 0 ${d * z + 8} ${b * z + 8}" style="--vw:${d * z + 8}" role="img" aria-label="grid of squares">${sq.join('')}<rect x="4" y="4" width="${c * z}" height="${a * z}" style="fill:none;stroke:var(--ink);stroke-width:5"/></svg>`;
+}
 function ls3Fop(id, t, g, kind, bugs, idea, home) {
   const W = {like: ['two fraction bars cut the same way; the child shades some of each', 'same-size parts add like things: add the tops, the bottom stays', 'shading {a} parts and then {b} more on one bar'],
     whole: ['two fraction bars cut the same way; the child shades some of each', 'a whole number times a fraction is that many copies of the fraction: multiply the top', 'counting the shaded parts on {a} copies of a bar'],
@@ -1004,8 +1042,8 @@ function ls3Fop(id, t, g, kind, bugs, idea, home) {
       s0q = {kind: 'make', model: 'bars2', m: {d: [b, L], ans: [a, A], lock: [true, false], lab: false}, s0: [a, 0], goal: 'equiv', eq: 'value', ans: A, two: 1, // R5-D5: its total next (52f-wording.js)
         html: lsEq(e) + lsCap(`First, shade ${ls3Frs(a, b)} on a bar cut into ${L} parts.`), say: `${se}. First, shade the bottom bar to match ${ls3Frs(a, b)}.`}; }
     else { ans = `${a * c}/${b * d}`; bug = {mixAdd: [`${a * d + c * b}/${b * d}`], topOnly: [`${a * c}/${d}`, `${a * c}/${b}`]};
-      const on = Array.from({length: b * d}, (_, i) => +(Math.floor(i / d) < a && i % d < c)); pic = VIZ.areaGrid(d, b, {on}); hint = {k: 'text', s: `Shade ${a} of the ${b} rows and ${c} of the ${d} columns. Count where they meet.`};
-      s0q = {kind: 'make', model: 'parts', m: {shape: 'grid', w: d, h: b, rect: [c, a]}, ans: a * c, eq: 'value', html: lsEq(e) + lsCap(`Shade ${qN(a, 'row')} and ${qN(c, 'column')} where they meet.`),
+      pic = ls3Meet(a, b, c, d); hint = {k: 'text', s: `Shade ${a} of the ${b} rows and ${c} of the ${d} columns. Count where they meet.`};
+      s0q = {kind: 'make', model: 'parts', m: {shape: 'grid', w: d, h: b, rect: [c, a], way: 1}, ans: a * c, eq: 'value', html: lsEq(e) + lsCap(`Shade ${qN(a, 'row')} and ${qN(c, 'column')} where they meet.`),
         say: `${se}. Shade a rectangle ${qN(c, 'square')} long and ${qN(a, 'row')} high.`}; }
     if (st == 0) return lsDq(D, 0, Object.assign({sl, bug: {}, hint, tw}, s0q));
     return ls3FQ(D, st, ans, (st == 1 ? `<div class="pkq">${pic}</div>` : '') + lsEq(`${e} = ${SLOT_FRAC}`), `${se} equals what?`, {sl, bug, hint, eq: 'value', tw: st == 2 ? tw : undefined, sw: !!tw}); // R8-A C6: sw, a take-away: no sand-story Show line (52-lesson.js)

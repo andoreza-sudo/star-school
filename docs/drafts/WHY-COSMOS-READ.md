@@ -118,7 +118,7 @@ no templates. At about 3 KB of audio per short line, 341 lines is roughly 1.0 MB
 | 17 | Rock that forms when melted rock cools and hardens is ___. | igneous | Igneous rock forms when melted rock cools and hardens. "Igneous" comes from a Latin word for fire. |
 | 18 | Rock that forms when layers of sediment are pressed together is ___. | sedimentary | Sedimentary rock forms when layers of sand, mud and bits of shell are pressed and cemented together over a long time. |
 | 19 | Rock that is changed by heat and pressure is ___. | metamorphic | Metamorphic rock is rock changed by heat and pressure. "Metamorphic" means changed in form. |
-| 20 | Granite is an ___ rock. | igneous | Granite forms when magma cools slowly deep underground, so it is an igneous rock with large, easy-to-see crystals. |
+| 20 | Granite is one kind of ___ rock. | igneous | Granite forms when magma cools slowly deep underground, so it is an igneous rock with large, easy-to-see crystals. |
 | 21 | Limestone is a ___ rock. | sedimentary | Limestone is a sedimentary rock. It often forms from shells and skeletons of sea creatures pressed together in layers. |
 | 22 | Marble forms from limestone that is squeezed and heated deep down, so it is ___. | metamorphic | Marble is limestone changed by heat and pressure deep underground, so it is a metamorphic rock. |
 | 23 | Which kind of rock most often holds fossils? | sedimentary | Sedimentary rock forms in layers of mud and sand that gently bury plants and animals, so it most often holds fossils. |

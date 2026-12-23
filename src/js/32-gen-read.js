@@ -213,7 +213,7 @@ const SENT_CL=[
   ['The warm ___ shines on us at noon.','sun','snow','rain'],['A fish lives in the ___.','water','tree','barn'],
   ['We drink ___ when we are thirsty.','water','sand','glue'],['A baby cow is called a ___.','calf','chick','cub'],
   ['You can ride a ___ on the road.','bus','boat','plane'],['I put on my ___ to keep my feet warm.','socks','hats','belts'],
-  ['The ___ hops and says ribbit.','frog','cow','duck'],['A ___ has a long trunk.','elephant','rabbit','turtle'],
+  ['The ___ hops and says ribbit.','frog','cow','duck'],['The ___ has a long trunk.','elephant','rabbit','turtle'],
   ['We eat soup with a ___.','spoon','sock','chair'],['The teacher wrote on the ___.','board','tree','pond'],
   ['Fish ___ in the sea.','swim','climb','bark'],['Birds can ___ in the sky.','fly','bark','dig'],
   ['We ___ our teeth every day.','brush','kick','bake'],['Mom will ___ a cake for the party.','bake','ride','hop'],

@@ -1,0 +1,19 @@
+/* R9-A-6: a stacked + or − question with one answer box under each column (39v-colpad.js, part hints). --cw: the width of a column */
+.veq.cp{--cw:1.12em}
+.cp-n{display:inline-flex}
+.cp-n>i{width:var(--cw);text-align:center;font-style:normal}
+.cp-n>b{width:0;overflow:visible;transform:translateX(-.13em)} /* the comma of 1,000 takes no column */
+.veq.cp .op{margin-right:.1em}
+.slot.cp-s,.slot.cp-s.ok,.slot.cp-s.rev{display:inline-flex;min-width:0;padding:0;border:0;background:none}
+.cp-b{box-sizing:border-box;width:calc(var(--cw) - .1em);height:1.36em;margin:0 .05em;padding:0;border:.06em dashed var(--ink-3);border-radius:.2em;
+  background:var(--surface-2);color:var(--brand);font:inherit;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation;position:relative}
+.cp-b::after{content:'';position:absolute;inset:-.4em -.06em} /* taller to tap than it looks */
+.cp-b.on{border:.08em solid var(--brand);background:var(--brand-tint);box-shadow:0 0 0 .07em var(--brand-tint)}
+.cp-b.on:empty::before{content:'';width:.07em;height:.75em;border-radius:1em;background:var(--brand)}
+.cp-s.ok .cp-b{border:.07em solid var(--good);background:var(--good-tint);color:var(--good-ink);box-shadow:none}
+.cp-s.rev .cp-b{border:.07em solid var(--try);background:var(--try-tint);color:var(--try-ink)}
+:is(.cp-s.ok,.cp-s.rev) .cp-b:empty{visibility:hidden}
+.hs-fold .veq.cp{--cw:.66em}
+.hs-fold .prompt .veq.cp{flex-wrap:wrap;justify-content:center;max-width:100%;row-gap:.1em} /* 6 digits on a small phone: the boxes may take a second line */
+.hs-fold .veq.cp>div{white-space:nowrap;display:flex;align-items:center}
+.hs-fold .cp-b{width:.9em;height:1.2em}

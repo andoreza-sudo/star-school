@@ -17260,7 +17260,7 @@ run('math review fixes R-01m',()=>{
     }
     for(let s=1;s<=3000;s++){
       const q=genQ('sort',1,s),it=q.choices.map(c=>shp(c.l)),odd=it[+q.ans],rest=it.filter((_,i)=>i!=+q.ans);
-      const byColour=rest.every(r=>r.c==rest[0].c)&&new Set(rest.map(r=>r.s)).size>1;
+      const byColour=odd.c!=rest[0].c; // owner decision 2026-12-23 (v236 review fix 4): the two alike are the same shape too now, so the odd colour is told by the colour itself
       if(byColour&&!safe(odd.c,rest[0].c))add('sort 1 seed '+s+': '+odd.c+' among '+rest[0].c+' is hard to tell apart for colour-blind children');
     }
     // 7. the fop 5 area model is described as it is drawn
@@ -17614,9 +17614,11 @@ run('reading review fixes R-01r',()=>{
     // re-pinned for the heart steps (LEARN_W2); with LEARN_W2 off they give the old hashes again (diffed: only the questions of heart words differ)
     // owner decision 2026-12-15: giveaway wording: comp1 (was 1fb0940c60e3), comp2 (was acfa177fed10: the approved wrong choices, the bird
     // house of brown wood) and gram1 (was 51ea83d72579: four approved capital-letter sentences) re-pinned
+    // owner decision 2026-12-23 (v236 review fix 5): sent4 (was 06a31dd5bb11) re-pinned: "The ___ has a long trunk." (was "A ___", with elephant);
+    // with the old sentence put back it gives the old hash again (run)
     const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:3e657252ee5a comp1:8398705da670 '+
       'comp2:b2ad9b187eb1 comp3:1152d58029da comp4:bfd8a77b0656 comp5:3c064be2d179 comp7:9ead20baae65 info1:c3c35d9c1753 info3:25ad998d9e5b '+
-      'info4:8edd1307198b sight2:89ed8e6c5483 sight3:b10b36449a9e sight5:767a9ae5f802 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:06a31dd5bb11 '+
+      'info4:8edd1307198b sight2:89ed8e6c5483 sight3:b10b36449a9e sight5:767a9ae5f802 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:d10fce16cac4 '+
       'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:dcdbdde3da9c gram1:9d11f88e2d72 gram3:2ee838affdca gram5:527ce4c221df '+
       'gram6:ef46db97c3e0 gram7:4d0a9714bf4a vocab1:d3e03636c01b vocab2:305b1d815e94 vocab3:0ab31b6d0199 vocab4:971ab777e762 vocab7:7a8f9ffae5f2 '+
       'vocab8:99776c775830 vocab9:5b066dfff98f vocab10:f71b4034d6f0').split(' ').map(x=>x.split(':'));
@@ -23684,7 +23686,8 @@ run('teach: grade 3-5 lessons run, Check me, your problem, word tiles TEACH-3',(
           LS.next(x);const fx=LS.cur(x);if(!fx||!fx.fix)bad.push(id+': no fix after the pet mistake');
           LS.answer(x,lsRight(fx.q));LS.next(x);const tl=LS.cur(x);
           if(!tl||tl.q.kind!=='order'||tl.q.items.length<tl.q.ans.length+2||kindProblems(tl.q).length)bad.push(id+': no reason from tiles '+(tl&&tl.q.kind));
-          else{tiles++;if(!lsOk(tl.q,lsRight(tl.q))||lsOk(tl.q,[tl.q.ans[1],tl.q.ans[0]].concat(tl.q.ans.slice(2)))||lsOk(tl.q,tl.q.items.map(t=>t.v).filter(v=>!tl.q.ans.includes(v)).concat(tl.q.ans).slice(0,tl.q.ans.length)))bad.push(id+': the tiles take a wrong order')}
+          // owner decision 2026-12-23 (v236 review fix 3): the first two tiles swapped is right where that is as good a sentence (q.alts)
+          else{tiles++;if(!lsOk(tl.q,lsRight(tl.q))||!(tl.q.alts||[]).includes([tl.q.ans[1],tl.q.ans[0]].concat(tl.q.ans.slice(2)).join(' '))&&lsOk(tl.q,[tl.q.ans[1],tl.q.ans[0]].concat(tl.q.ans.slice(2)))||lsOk(tl.q,tl.q.items.map(t=>t.v).filter(v=>!tl.q.ans.includes(v)).concat(tl.q.ans).slice(0,tl.q.ans.length)))bad.push(id+': the tiles take a wrong order')}
           LS.answer(x,lsRight(tl.q));LS.next(x);if(LSB[x.b]!=='show')bad.push(id+': Check me does not end after the reason ('+LSB[x.b]+')')}}
       rows.push(id)}
     S.grade=0;const share=petOk/petN;if(share<.2||share>.35)bad.push('the pet is right '+Math.round(share*100)+'% of the time in Check me (want 20 to 35%)');
@@ -32452,6 +32455,154 @@ run('R8-B-C18: Pre-K "which has more" plates, bowls and ponds: both in a pair th
   const p=[],c=fs.readFileSync(path.join(SRC,'css/31-pk.css'),'utf8');
   if(!/\.pkpair\{display:grid;grid-template-columns:1fr 1fr;[^}]*width:fit-content/.test(c))p.push('.pkpair is not two equal columns');
   return{problems:p,note:'sizes measured in smoke R8-B'};
+});
+
+// ---- R9-A (owner decision 2026-12-23, v236 review fixes 1 to 6) ----
+run('R9-A-1: Multiply Fractions: its picture shades the rows of one fraction, the columns of the other, and only where they meet solid; no VIZ call passes an option the drawing ignores (v236 review fix 1)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={bad:[],n:0,un:{}};S.grade=5;
+    for(let s=1;s<=300;s++){const q=LESSONS.fop5.q(1,mulberry32(s)),[,a,b,c,d]=/(\\d+)\\/(\\d+) × (\\d+)\\/(\\d+)|x/.exec(q.label)||[];
+      const f=[...q.html.matchAll(/<span class="fr[^"]*"[^>]*>[\\s\\S]*?<\\/span>/g)];o.lab=q.label;o.n++;
+      const A=q.sl.a,B=q.sl.b,C=q.sl.c,D=q.sl.d,m=/(\\d+)\\/(\\d+)/.exec(q.ans),sv=(/<svg[\\s\\S]*?<\\/svg>/.exec(q.html)||[''])[0];
+      const cells=[...sv.matchAll(/<rect class="vp( vs)?"[^>]*?data-m="(\\w*)"[^>]*?x="(\\d+)" y="(\\d+)"/g)].map(x=>({on:!!x[1],m:x[2],x:+x[3],y:+x[4]}));
+      const on=cells.filter(x=>x.on);if(cells.length!=+m[2]){o.bad.push(q.ans+': '+cells.length+' squares');continue}
+      if(on.length!=+m[1])o.bad.push(q.ans+': '+on.length+' solid squares');
+      const X=new Set(on.map(x=>x.x)),Y=new Set(on.map(x=>x.y)),want=c=>X.has(c.x)&&Y.has(c.y)?'both':Y.has(c.y)?'row':X.has(c.x)?'col':'';
+      if(X.size*Y.size!=on.length||cells.some(c=>c.m!==want(c)))o.bad.push(q.ans+': the rows and columns do not meet in the solid part')}
+    let cur='';const keep={};
+    for(const f of Object.keys(VIZ))if(typeof VIZ[f]=='function'){keep[f]=VIZ[f];VIZ[f]=function(...a){const un=[],b=a.map(x=>{if(!x||typeof x!='object'||Array.isArray(x))return x;const seen=new Set();un.push([x,seen]);
+      return new Proxy(x,{get:(t,k)=>{seen.add(k);return t[k]},has:(t,k)=>{seen.add(k);return k in t},ownKeys:t=>{Object.keys(t).forEach(k=>seen.add(k));return Reflect.ownKeys(t)}})});
+      const r=keep[f].apply(this,b);for(const [x,s] of un)for(const k of Object.keys(x))if(!s.has(k)&&x[k]!==undefined)o.un[f+'.'+k]=cur;return r}}
+    try{const draw=q=>{if(q&&q.kind=='make'){const M=K2MM[q.model];try{M.draw(q,M.s0(q));M.draw(q,M.ans(q))}catch(e){}}};
+      for(const sk of Object.keys(SK))for(let lv=1;lv<=(SK[sk].max||1);lv++)for(let s=1;s<=25;s++){cur=sk+lv;try{draw(genQ(sk,lv,s))}catch(e){break}}
+      for(const g of [-1,1,3,5,6]){S.grade=g;for(const id of LS_IDS){cur='lesson '+id;for(let s=1;s<=4;s++)for(let st=0;st<=2;st++)try{draw(LESSONS[id].q(st,mulberry32(s)))}catch(e){}}}
+    }finally{Object.assign(VIZ,keep)}
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,6));
+  delete o.un['shape.st'];delete o.un['shape.dots']; // a circle or square cannot stretch, a round shape has no corners: asked for every shape, by design (23-viz.js)
+  for(const k in o.un)p.push('VIZ.'+k+' is passed ('+o.un[k]+') but the drawing never reads it');
+  return{problems:p,note:o.n+' pictures'};
+});
+run('R9-A-2: "Shade a rectangle" and "Shade N rows and M columns" take only a filled rectangle of the asked size, anywhere on the grid (turned only where the words allow it); + can build it (v236 review fix 2)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={bad:[],n:{},line:''};S.grade=5;
+    const rect=(W,H,x,y,w,h)=>Array.from({length:W*H},(_,i)=>+(i%W>=x&&i%W<x+w&&Math.floor(i/W)>=y&&Math.floor(i/W)<y+h));
+    const go=(q,w)=>{const [a,b]=q.m.rect,W=q.m.w,H=q.m.h,ok=s=>lsOk(q,mmOf(q,s)),B=t=>o.bad.push(w+' '+a+' by '+b+': '+t);o.n[w]=(o.n[w]||0)+1;
+      for(let y=0;y+b<=H;y++)for(let x=0;x+a<=W;x++)if(!ok(rect(W,H,x,y,a,b)))B('right shape at '+x+','+y+' refused');
+      if(a!=b&&b<=W&&a<=H&&ok(rect(W,H,0,0,b,a))!==(w!='rows and columns'))B('turned');
+      const n=a*b,s=K2MM.parts.s0(q);for(let i=0;i<n;i++)s[i]=1; // the first n squares in reading order
+      const full=a==W||n<=W&&b==1||n%W==0&&(a*b/W==b)||n<=W&&a==1&&w!='rows and columns'&&n<=W;if(n>=2&&!(n<=W&&(a==1||b==1))&&!full&&!(n%W==0&&b==W&&a==n/W)&&ok(s))B('the first '+n+' squares taken');
+      for(let k=0;k<40;k++){const t=K2MM.parts.s0(q);let c=0;while(c<n){const i=Math.floor(Math.random()*W*H);if(!t[i]){t[i]=1;c++}}
+        const on=t.map((x,i)=>x?i:-1).filter(i=>i>=0),X=on.map(i=>i%W),Y=on.map(i=>Math.floor(i/W)),w1=Math.max(...X)-Math.min(...X)+1,h1=Math.max(...Y)-Math.min(...Y)+1;
+        const good=w1==a&&h1==b||w!='rows and columns'&&w1==b&&h1==a;if(ok(t)!==good)B('a scattered shape '+on)}
+      for(const c of [n-1,n+1])if(c>0&&c<=W*H){const t=K2MM.parts.s0(q).map((_,i)=>+(i<c));if(ok(t))B(c+' squares taken')}
+      let t=K2MM.parts.s0(q);for(let i=0;i<n;i++)t=K2MM.parts.step(q,t,0,1);if(!ok(t))B('+ pressed '+n+' times is not right');
+      for(let i=0;i<n;i++)t=K2MM.parts.step(q,t,0,-1);if(!t||t.some(Boolean))B('- does not undo +');
+      if(!ok(K2MM.parts.ans(q)))B('the shown answer is not right');
+      if(KIND.make.validate(q).length)B(KIND.make.validate(q).join())};
+    for(let s=1;s<=150;s++){go(LESSONS.fop5.q(0,mulberry32(s)),'rows and columns');go(LESSONS.geo2.q(0,mulberry32(s)),'geo2 lesson')}
+    for(let s=1;s<=900;s++){const q=genQ('geo',2,s);if(q.m&&q.m.rect)go(q,'geo2 practice')}
+    const q=LESSONS.geo2.q(0,mulberry32(1)),f0=fb,d0=KIND.make.draw;q.m.rect=[3,2];q.ans='6';fb=t=>{o.line=t};KIND.make.draw=()=>{};
+    try{KIND.make.retry(q,{mm:[1,1,1,1,1,1].concat(Array(18).fill(0))})}finally{fb=f0;KIND.make.draw=d0}
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,8));for(const k of ['rows and columns','geo2 lesson','geo2 practice'])if(!(o.n[k]>20))p.push('only '+(o.n[k]|0)+' questions: '+k);
+  if(o.line!=='Not there yet. Try again!')p.push('the right count in a wrong shape says "'+o.line+'"');
+  return{problems:p,note:Object.entries(o.n).map(([k,v])=>v+' '+k).join(', ')+'; browser check in smoke R9-A-2'};
+});
+run('R9-A-3: "Build the reason": from the tiles of any reason no other true or equally good sentence can be built that is refused (v236 review fix 3)',()=>{
+  const p=[],R=teachApp();
+  // sentences that are true (or say the same) for a reason; each must be right, or not buildable from its tiles
+  const TRUE={mulAdd:'means more groups|means bigger groups|adds equal groups',tmMore:'means more groups|adds equal groups',skip:'the groups first|again the groups|the left groups|the bigger groups',fact:'to check back',zeros:'again the zeros|the zeros first|the zeros left',
+    part:'together every part|every part last|every part first',drop:'tens become more|tens become smaller',remBig:'must be less|must be left|must be last|must be right',slip:'again each step|the step again|each step first',trunc:'bigger rounds up',rup:'five rounds less',
+    unshaded:'counts parts shaded',bigden:'means more pieces|means smaller ones|means less bigger',addBot:'stays the bottom',mulBot:'stays the ones',dzero:'after the ones|after the first',longer:'first the tenths|the tenths more|the ones first',point:'first the points|the points last',
+    order:'comes first before|comes before adds|first before plus|comes before last',perim:'the inside squares|inside the squares|the ones inside|the squares left',place:'is it in|it stays in|it comes in|it is right',oddPrime:'can have more|can have ones|can have smaller',
+    conv:'need more units',convDir:'need fewer units|units need less|need less units',minute:'first by fives|by ones first|by tens first',sideP:'first the perimeter',mixTop:'out the wholes',cat:'fits ones place|fits tens place',keep:'have one left',small:'faces the more|faces the left|faces the right',
+    off1:'once each one',angSw:'a bigger angle',rtAng:'is square exactly|is exactly right',sup:'whole is it|whole it has',gridOff:'at zero counting',hr100:'the hour last',wrongOp:'first the story',remUp:'count full groups|full ones count',axis:'ones can fold',
+    negBig:'left is smaller|right is more|right is bigger',negSide:'left of tens|left of ones',absNeg:'never is negative|is never less|is never smaller',powMul:'again the base',stop1:'all x alone',slant:'goes up straight|goes right up',signFlip:'bottom are negative|down are less|down are smaller',
+    gcfLcm:'divide into bigger|divide into ones|divide into tens',mulAll:'shared first multiple',meanSum:'out the total',medSort:'first the numbers',oneSide:'bottom and top',eqNext:'the right amount|the same ones',tmSwap:'who has bigger|who adds more|who has less|who has first',rowJump:'rule goes right|rule adds across',zero0:'zero stays in',rEnd:'where it stays|where it comes',mcarry:'the traded ones|the traded tens'};
+  const o=JSON.parse(R(`(()=>{S.grade=5;const T=${JSON.stringify(TRUE)},o={bad:[],n:0,few:[]};
+    if(typeof MGL_WHY!='undefined')for(const c in MGL_WHY)if(!LS_WHY[c])LS_WHY[c]=MGL_WHY[c];
+    const st={L:{sk:'x',lv:1},r:mulberry32(7)};
+    for(const c in LS_WHY){o.n++;const sets=new Set(),dec=new Set();let q0;
+      for(let i=0;i<300;i++){const q=q0=lsTilesItem(st,c,'',[]).q;sets.add(q.items.map(x=>x.v).sort().join(' '));q.items.forEach(x=>{if(!q.ans.includes(x.v))dec.add(x.v)});
+        if(new Set(q.items.map(x=>x.v)).size!==q.ans.length+2)o.bad.push(c+': tiles '+q.items.map(x=>x.v))}
+      if(dec.size<3)o.few.push(c);if(!lsOk(q0,q0.ans))o.bad.push(c+': its own answer is refused');
+      const head=LS_WHY[c].split(' ').slice(0,-q0.ans.length).join(' ');
+      for(const t of (T[c]||'').split('|').filter(Boolean)){const v=t.split(' ');if(v.length==q0.ans.length&&!lsOk(q0,v)&&[...sets].some(s=>v.every(w=>s.split(' ').includes(w))))o.bad.push('"'+head+' '+t+'" ('+c+') can be built and is refused')}
+      // a reason that tells the child what to do: any adjective, number place or adverb would fit it too, so only words that cannot
+      if(/^(Count|Multiply|Add|Keep|Check|Change|Compare|Line|Take|Halve|Go|Start|Picture|Finish|Think|Divide|Cut|Break|Make|Rename|Use|Do|Get|Find|Share|Order)$/.test(LS_WHY[c].split(' ')[0]))
+        for(const d of dec)if(/^(bigger|smaller|more|less|left|right|first|last|top|bottom|tens|ones)$/.test(d)&&!/^pct/.test(c))o.bad.push('"'+LS_WHY[c]+'" ('+c+') has the tile "'+d+'"');
+      for(const a of q0.alts||[])if(a.split(' ').sort().join()!==q0.ans.slice().sort().join())o.bad.push(c+': "'+a+'" is not made of its tiles')}
+    for(const c in T)if(!LS_WHY[c])o.bad.push('no reason '+c);
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,12));if(o.few.length)p.push('fewer than 3 extra tiles to draw from: '+o.few);if(o.n<90)p.push('only '+o.n+' reasons');
+  return{problems:p,note:o.n+' reasons'};
+});
+run('R9-A-4: "Which one does not belong?": one defensible answer: in Sort 1 the odd one differs in one thing and the others are the same; in Sort 3 only one is of another kind and no other stands alone; Brain Teasers odd one out: one tile alone by any attribute (v236 review fix 4)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={bad:[],by:{},n3:0,bt:0};S.grade=-1;
+    const alone=(L,k)=>L.filter((x,i)=>L.every((y,j)=>i==j||y[k]!==x[k])&&L.some((y,j)=>i!=j&&L.some((z,l)=>l!=i&&l!=j&&z[k]===y[k])));
+    for(let s=1;s<=4000;s++){const q=genQ('sort',1,s);if(q.kind!='choice'||q.choices.length!=3)continue;
+      const it=q.choices.map(c=>({c:(/--c:var\\((--[a-z]+)\\)/.exec(c.l)||[])[1],s:/<circle/.test(c.l)?'circle':(/points="([^"]+)"/.exec(c.l)||/<(rect|path)[^>]*/.exec(c.l)||[])[0]})),x=it[+q.ans],y=it.filter((_,i)=>i!=+q.ans);
+      const d=['c','s'].filter(k=>x[k]!==y[0][k]);o.by[d.join()]=(o.by[d.join()]||0)+1;
+      if(y[0].c!==y[1].c||y[0].s!==y[1].s||d.length!=1)o.bad.push('sort 1 seed '+s+': '+q.label)}
+    const OWN={fish:'swims',milk:'a drink',plane:'flies',ship:'floats',boat:'floats'},cat=w=>Object.keys(SG_CATS).find(c=>SG_CATS[c].some(x=>x[0]==w));
+    for(let s=1;s<=4000;s++){const q=genQ('sort',3,s);if(q.kind!='choice')continue;o.n3++;const m=/^odd (\\w+) \\((\\w+)\\) in (\\w+): (.*)$/.exec(q.label),th=m[4].split(',');
+      if(th.some(w=>cat(w)!==m[3])||cat(m[1])===m[3])o.bad.push('sort 3 seed '+s+': kinds: '+q.label);for(const w of th)if(OWN[w])o.bad.push('sort 3: '+w+' is the only one that '+OWN[w]+': '+q.label)}
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,8));if(!(o.by.c>1000&&o.by.s>1000))p.push('sort 1 by colour / by shape: '+JSON.stringify(o.by));if(o.n3<1000)p.push('only '+o.n3+' sort 3 questions');
+  const b=JSON.parse(giveRun(function(){const o={bad:[],n:0},U=BT.get('patterns')||BT.list().find(t=>/pattern/i.test(t.id));
+    for(const band of U.bands)for(let lv=1;lv<=15;lv++)for(let day=1;day<=12;day++){let z;try{z=BT.make(U.id,band,lv,{day:'2026-4-'+day})}catch(e){continue}
+      for(const it of (z&&(z.items||z.its||z.q)||[])){if(it.k!='odd')continue;o.n++;
+        for(const k of ['s','z','n','r','c']){const m={};it.ch.forEach(t=>{m[t[k]]=(m[t[k]]||0)+1});const v=Object.values(m);
+          if(v.length==2&&v.includes(1)&&v.includes(3)){const i=it.ch.findIndex(t=>m[t[k]]==1);if(i!=it.a)o.bad.push(band+lv+' day '+day+': tile '+i+' is alone by '+k+', the answer is '+it.a)}}}}
+    return JSON.stringify(o)},'try{BT.P}catch(e){}'));
+  p.push(...b.bad.slice(0,5));if(b.n<30)p.push('only '+b.n+' Brain Teaser odd-one-out items seen');
+  return{problems:p,note:'sort 1: '+o.by.c+' by colour, '+o.by.s+' by shape; '+o.n3+' sort 3; '+b.n+' Brain Teaser items'};
+});
+run('R9-A-5: a and an: every question, choice, hint and spoken line of every stop and lesson; no blank after "a" or "an" that only one choice fits (v236 review fix 5)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={bad:[],n:0};
+    const strip=h=>String(h).replace(/<svg[\\s\\S]*?<\\/svg>/g,' ').replace(/<span class="slot[^>]*>.*?<\\/span>/g,' ___ ').replace(/<[^>]*>/g,' ').replace(/&[a-z]+;/g,' ').replace(/\\s+/g,' ');
+    // a letter named ("Little a and big A are"), a point A, "a or d", "the a in cat", -a: not the article
+    const vow=w=>/^(8|11$|18$)/.test(w)||/^(hour|honest|heir)/i.test(w)||/^[aeiou]/i.test(w)&&!/^(uni[tfqv]|use|usual|us?a?ble|eu|one\\b|once|ut)/i.test(w)||/^L-/.test(w);
+    const look=(t,w)=>{t=strip(t).replace(/[“”"]/g,'');for(const m of t.matchAll(/(^|[^\\w'’-])([Aa]n?) ([A-Za-z0-9][\\w'-]*)/g)){
+      if(/^(and|are|is|in|or|at|across|adds|asked|a|blank)$/i.test(m[3])||/^(of|to|from|by|on|for|with|the)$/.test(m[3])||/\\b(point|box|angle|line|letter|shape|class|team) $/i.test(t.slice(0,m.index+1)))continue;
+      if(vow(m[3])!==/n$/.test(m[2]))o.bad.push(w+': "'+t.slice(Math.max(0,m.index-15),m.index+35)+'"')}};
+    const one=(q,w)=>{o.n++;const go=x=>{if(typeof x=='string')look(x,w);else if(x&&typeof x=='object')for(const j in x)if(j!='ctx')go(x[j])};go(q);
+      const t=strip(q.html||''),m=/(^|[^\\w'-])([Aa]n?) ___/.exec(t);if(!m||q.kind!='choice')return;const an=/n$/.test(m[2]),V=q.choices.map(c=>vow(strip(c.l).trim()));
+      const i=q.choices.findIndex(c=>c.v===q.ans);if(V[i]!==an)o.bad.push(w+': "'+t.trim()+'" with '+q.ans)};
+    for(const sk of Object.keys(SK))for(let lv=1;lv<=(SK[sk].max||1);lv++)for(let s=1;s<=120;s++){let q;try{q=genQ(sk,lv,s)}catch(e){break}one(q,sk+lv)}
+    for(const g of [-1,1,3,5,6]){S.grade=g;for(const id of LS_IDS)for(let st=0;st<=2;st++)for(let s=1;s<=6;s++){let q;try{q=LESSONS[id].q(st,mulberry32(s))}catch(e){continue}one(q,'lesson '+id)}}
+    for(const [t,a,...d] of SENT_CL){const m=/(^|\\W)([Aa]n?) ___/.exec(t);if(!m)continue;const an=/n$/.test(m[2]);if(vow(a)!==an)o.bad.push('sentence: "'+t+'" with '+a);else if(d.every(x=>vow(x)!==an))o.bad.push('sentence: "'+t+'": only '+a+' fits "'+m[2]+'"')}
+    return JSON.stringify(o)})()`));
+  // the banks' rows "... a ___ ...|answer|wrong;wrong;wrong|...", all of them, not only those drawn
+  const V=w=>/^(hour|honest)/i.test(w)||/^[aeiou]/i.test(w)&&!/^(uni[tfqv]|use|eu|one\b)/i.test(w);let rows=0;
+  for(const f of fs.readdirSync(path.join(SRC,'data'))){if(!/\.js$/.test(f))continue;
+    for(const m of fs.readFileSync(path.join(SRC,'data',f),'utf8').matchAll(/([^\n|`]*(?:^|[^\w'’-])([Aa]n?) ___[^\n|]*)\|([^\n|]*)\|([^\n|]*)\|/gm)){const an=/n$/.test(m[2]),d=m[4].split(';');rows++;
+      if(V(m[3])!==an)o.bad.push(f+': "'+m[1]+'" with '+m[3]);else if(d.every(x=>V(x.trim())!==an))o.bad.push(f+': "'+m[1]+'": only '+m[3]+' fits "'+m[2]+'"')}}
+  p.push(...[...new Set(o.bad)].slice(0,12));if(rows<40)p.push('only '+rows+' bank rows read');
+  return{problems:p,note:o.n+' questions, '+rows+' bank rows with a blank after a or an'};
+});
+run('R9-A-6: a stacked + or − question has one box per column (longest number, one more for +, whatever the answer), ones first; exactly backwards is no miss; a gap waits; facts, ×, decimals and missing numbers keep the one slot (v236 review fix 6)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{if(typeof cpCols!='function')return JSON.stringify({none:1});const o={bad:[],n:{},odd:{}};
+    for(const sk of Object.keys(SK))for(let lv=1;lv<=(SK[sk].max||1);lv++)for(let s=1;s<=60;s++){let q;try{q=genQ(sk,lv,s)}catch(e){break}
+      const st=/class="veq"/.test(q.html||''),c=cpCols(q);if(!st){if(c)o.bad.push(sk+lv+': boxes without columns');continue}
+      const T=q.html.replace(/<span class="gh">.*?<\\/span>/g,'').replace(/<[^>]*>/g,' ').replace(/,/g,'').trim(),N=T.match(/\\d[\\d.]*/g),op=/([+−×])/.exec(T)[1],dec=/\\./.test(T),miss=!/<div class="bar"><\\/div><div><span class="slot"/.test(q.html);
+      const fact=Math.max(...N)<20&&N.filter(x=>+x>9).length<2,want=op=='×'||dec||miss||fact?0:Math.max(...N.map(x=>x.length))+(op=='+'?1:0);
+      if(c!==want)o.bad.push(sk+lv+' "'+T+'": '+c+' boxes, not '+want);if(c){o.n[sk+lv]=1;if(q.ans.length>c)o.bad.push(sk+lv+': the answer does not fit');
+        // typed ones first and read
+        const v=Array(c).fill('');[...q.ans].reverse().forEach((x,i)=>{v[c-1-i]=x});if((cpRead(q,v)||{}).v!==q.ans)o.bad.push(sk+lv+' '+q.ans+': right digits not read');
+        // typed from left to right: backwards
+        const b=Array(c).fill('');[...q.ans].forEach((x,i)=>{b[c-1-i]=x});const pal=[...q.ans].reverse().join('')===q.ans,r=cpRead(q,b)||{};if(pal?r.v!==q.ans:!r.back)o.bad.push(sk+lv+' '+q.ans+': typed left to right gives '+JSON.stringify(r))}}
+    const q={ans:'90'};o.t=[cpRead(q,['','','']),cpRead(q,['','9','0']),cpRead(q,['0','9','0']),cpRead(q,['','0','9']),cpRead(q,['9','','0']),cpRead(q,['','8','0']),cpRead({ans:'0'},['','0'])];
+    return JSON.stringify(o)})()`));
+  if(o.none)return{problems:['stacked questions have no boxes (cpCols)']};
+  p.push(...[...new Set(o.bad)].slice(0,10));
+  const T=JSON.stringify(o.t),W='[null,{"v":"90"},{"v":"90"},{"back":1},{"gap":1},{"v":"80"},{"v":"0"}]';if(T!==W)p.push('reading the boxes: '+T);
+  if(Object.keys(o.n).length<4)p.push('only '+Object.keys(o.n)+' have stacked questions');
+  return{problems:p,note:'stops: '+Object.keys(o.n).join(', ')+'; browser check in smoke R9-A-6'};
 });
 
 Promise.all(PENDING).then(()=>{

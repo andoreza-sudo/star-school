@@ -133,7 +133,7 @@ function genPkMore() {
   });
 }
 
-// sort 1: two alike by colour or by shape, one different (PREK-LESSON: 3 pictures, no diamond)
+// sort 1: two the same, one of another colour or another shape, never both (R9-A-4; PREK-LESSON: 3 pictures, no diamond)
 function genSort1() {
   const byColour = coin(), SH = ['circle', 'square', 'triangle', 'star'];
   const sh = shuffle(SH), cs = shuffle([0, 1, 2, 3, 4, 5]);
@@ -142,14 +142,7 @@ function genSort1() {
     cs[0] = pr[flip ? 1 : 0];
     cs[1] = pr[flip ? 0 : 1];
   }
-  let items, odd; // items: [shape, colour index]
-  if (byColour) {
-    items = [[sh[0], cs[0]], [sh[1], cs[0]]]; // same colour, different shapes
-    odd = [sh[2], cs[1]]; // a third shape: only the colour tells it
-  } else {
-    items = [[sh[0], cs[0]], [sh[0], cs[1]]]; // same shape, different colours
-    odd = [sh[1], cs[2]]; // a third colour: only the shape tells it
-  }
+  const items = [[sh[0], cs[0]], [sh[0], cs[0]]], odd = byColour ? [sh[0], cs[1]] : [sh[1], cs[0]]; // [shape, colour index]
   const all = shuffle([...items.map(x => ({ x, odd: false })), { x: odd, odd: true }]);
   const oi = all.findIndex(a => a.odd);
   const cn = i => PK.COL[i][0];
@@ -406,10 +399,10 @@ const SG_CATS = {
   vehicles: [['car', '🚗'], ['bus', '🚌'], ['bike', '🚲'], ['ship', '🚢'], ['plane', '✈'], ['train', '🚂'], ['truck', '🚚'], ['boat', '⛵']],
   clothes: [['hat', '🧢'], ['coat', '🧥'], ['socks', '🧦'], ['shirt', '👔'], ['boots', '👢']],
 };
-const sgCat = (c, other) => (c == 'animals' && other == 'food' ? SG_CATS[c].filter(x => x[0] != 'fish') : SG_CATS[c]);
+const sgCat = c => SG_CATS[c].filter(x => !/^(fish|milk|plane|ship|boat)$/.test(x[0]));
 function genSgSort() {
-  // E8: no fish in a food and animals sort
-  const [c1, c2] = shuffle(Object.keys(SG_CATS)).slice(0, 2), three = shuffle(sgCat(c1, c2)).slice(0, 3), odd = pick(sgCat(c2, c1));
+  // R9-A-4: none that is alone in another way (swims, flies, a drink)
+  const [c1, c2] = shuffle(Object.keys(SG_CATS)).slice(0, 2), three = shuffle(sgCat(c1)).slice(0, 3), odd = pick(sgCat(c2));
   const all = shuffle([...three.map(x => ({ x, odd: false })), { x: odd, odd: true }]), w = `Three of these are ${c1}.`;
   return pkQ({
     kind: 'choice', cls: 'pics pk4', ans: String(all.findIndex(a => a.odd)), ansSay: odd[0],

@@ -1,7 +1,7 @@
 // Smoke test: a bot plays through the built app in headless Chrome with the network blocked.
 // Fresh setup, one full round on each path (answers read from G.q.ans, tapped through the real UI),
 // Game Room, Grown-ups. Fails on any console error, uncaught exception or network request.
-const { launch, openApp, envSpeed } = require('./lib/browser');
+const { launch, openApp, envSpeed, cpKeys } = require('./lib/browser');
 
 // TOOL-01: the app's timers run on a virtual clock (see tools/lib/browser.js). vwait waits `ms` of VIRTUAL time, so a wait
 // that exists to let an app timer finish (stale next(), chest, overlay) lasts as long relative to the app as before.
@@ -410,7 +410,7 @@ async function answer(page) {
     vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null }));
   if (q.kind === 'num') {
     // digits and '.' tap their own key, '-' taps the +/- key, any separator (R, /, space) is the check key moving on
-    for (const d of (q.alt || q.ans)) await page.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
+    for (const d of await cpKeys(page, q.alt || q.ans)) await page.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
     await page.click('.k[data-k="go"]');
   } else if (q.kind === 'choice') {
     await page.click(`.ch[data-i="${q.vals.indexOf(q.ans)}"]`);
@@ -1366,7 +1366,7 @@ async function main() {
             } else if (st.kind === 'mark') {
               await mp.click(`.mkt[data-i="${await mp.evaluate(() => G.q.words.findIndex((w, i) => !G.q.ans.includes(String(i))))}"]`);
               if (!(await mp.evaluate(() => G.q.one))) await mp.click('#mcheck');
-            } else { for (const d of String(Number(await mp.evaluate(() => G.q.ans)) + 1)) await mp.click(`.k[data-k="${d}"]`); await mp.click('.k[data-k="go"]'); }
+            } else { for (const d of await cpKeys(mp, Number(await mp.evaluate(() => G.q.ans)) + 1)) await mp.click(`.k[data-k="${d}"]`); await mp.click('.k[data-k="go"]'); }
             await mp.waitForFunction(() => G.tries === 1 && !G.lock, null, { timeout: 4000 });
             missed++;
           }
@@ -4866,7 +4866,7 @@ async function main() {
         if (flag === 'neg') {
           // the +/- key first, then the digits; the box shows the minus sign; the check key accepts it
           const ans = lay.ans;
-          for (const d of ans) await sp.click(`.k[data-k="${d === '-' ? 'neg' : d}"]`);
+          for (const d of await cpKeys(sp, ans)) await sp.click(`.k[data-k="${d === '-' ? 'neg' : d}"]`);
           const shown = await sp.evaluate(() => document.querySelector('#slot').textContent);
           if (shown !== ans) fail('Sky City negative answer: the box shows ' + JSON.stringify(shown) + ', expected ' + ans);
           seen13.negTyped++;
@@ -9045,7 +9045,7 @@ async function main() {
       const finalTap = async pg => {
         const q = await pg.evaluate(() => ({ kind: G.q.kind, ans: String(G.q.ans), alt: G.q.alt }));
         if (q.kind !== 'num') return () => answer(pg);
-        for (const d of (q.alt || q.ans)) await pg.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
+        for (const d of await cpKeys(pg, q.alt || q.ans)) await pg.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
         return () => pg.click('.k[data-k="go"]');
       };
       const bad = [];
@@ -14147,7 +14147,7 @@ async function main() {
           if (!keys || (await K.score()) !== 1) bad.push(at + 'fix by keyboard: ' + keys);
           await K.settle('fix by keyboard');
           // 5. why: 26 for 52 − 38 shows and says "Looks like 8 − 2 ..." above the hint; then the right answer
-          const type = async v => { for (const d of v) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); await vwait(pg, 300); };
+          const type = async v => { for (const d of await cpKeys(pg, v)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); await vwait(pg, 300); };
           // CHK-FAST: what the screen shows `ms` after the go key (read in the page at that moment: arm())
           const WHY = () => { const e = document.querySelector('#hint .why'); return e ? e.textContent.trim() : ''; };
           const typeAt = (v, ms, read) => actRead(pg, () => type(v), [[ms, read]], 'click', '.k[data-k="go"]').then(r => r[0]);
@@ -16510,7 +16510,7 @@ async function main() {
             });
             r.forEach(x => bad.push(at + tag + ': ' + x));
           };
-          const type = async v => { for (const d of String(v)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); };
+          const type = async v => { for (const d of await cpKeys(pg, v)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); };
           // a math question: two numbers, a carry, no why sentence of its own; the child adds each column and drops the ten
           const MQ = `(()=>{for(let s=1;s<600;s++){const q=genQ('big',6,s);const p=q.kind=='num'&&/^\\d+ \\+ \\d+ = \\?$/.test(q.label)&&hmPredict(q).find(p=>p.c=='nocarry');if(p&&!(q.why&&q.why[p.v]))return q}})()`;
           // 1. no approved line: the generic hint alone, as before
@@ -16653,7 +16653,7 @@ async function main() {
           if (q.shown.replace(/\s+/g, ' ').trim() !== q.say) bad.push(at + 'said is not shown: ' + JSON.stringify([q.shown, q.say]));
           if (!q.pics || !q.fit) bad.push(at + 'the story picture or the width: ' + JSON.stringify(q));
           await pg.screenshot({ path: P_.join(shots, 'pers-story-' + sz + '.png') }).catch(() => {});
-          for (const d of q.ans) await pg.click(`.k[data-k="${d}"]`);
+          for (const d of await cpKeys(pg, q.ans)) await pg.click(`.k[data-k="${d}"]`);
           await pg.click('.k[data-k="go"]');
           await vwait(pg, 300);
           const sc = await pg.evaluate(() => G.score);
@@ -16751,7 +16751,7 @@ async function main() {
           const MQ = `(()=>{for(let s=1;s<600;s++){const q=genQ('big',6,s);const p=q.kind=='num'&&/^\\d+ \\+ \\d+ = \\?$/.test(q.label)&&hmPredict(q).find(p=>p.c=='nocarry');if(p&&!(q.why&&q.why[p.v]))return q}})()`;
           await K.round(MQ, '#slot');
           const mq = await pg.evaluate(() => ({ ans: String(G.q.ans), v: hmPredict(G.q).find(p => p.c == 'nocarry').v, label: G.q.label }));
-          for (const d of String(mq.v)) await pg.click(`.k[data-k="${d}"]`);
+          for (const d of await cpKeys(pg, mq.v)) await pg.click(`.k[data-k="${d}"]`);
           await pg.click('.k[data-k="go"]');
           await vwait(pg, 300);
           const lm = await pg.evaluate(() => ASK_LM && { v: ASK_LM.v, label: ASK_LM.q.label, k: ASK_LM.k === SKEY });
@@ -18294,7 +18294,7 @@ async function main() {
           if (!wq) bad.push(at + 'no "k more" why line on tmul big');
           else {
             await pg.waitForSelector('.k[data-k="go"]', { timeout: 5000 });
-            for (const d of wq.w) await pg.click(`.k[data-k="${d}"]`);
+            for (const d of await cpKeys(pg, wq.w)) await pg.click(`.k[data-k="${d}"]`);
             await pg.click('.k[data-k="go"]');
             await vwait(pg, 500);
             const g = await pg.evaluate(() => ({ s: G.score, why: G.why && G.why.s }));
@@ -19992,6 +19992,100 @@ async function main() {
       else step('R8-A: with the hint open the whole graph (labels 14 px or more), the answer boxes and the whole hint show together; "+1 star"; ' + notes.join('; '));
     }
     // end R8-A
+
+    if (seg('R9-A')) {
+      // R9-A (owner decision 2026-12-23, v236 review fixes 1, 2, 3, 4, 6), a Pixel 5, two shorter phones and a tablet:
+      // 1 the Multiply Fractions picture; 2 a shaded rectangle by real taps (wrong shape stays open, + builds it, resumed); 3 a reason
+      // told in another true order is right; 4 the odd one out on screen; 6 one box per column (ones first, backwards is no miss, erase, tap)
+      const bad = [], notes = [], shot = process.env.R9A_SHOTS;
+      for (const [w, h] of [[393, 851], [393, 727], [360, 640], [1024, 600]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
+        const pg = ph.page, sz = w + 'x' + h, at = 'R9-A ' + sz + ' ', snap = async n => { if (shot) { await vwait(pg, 900); await pg.screenshot({ path: shot + '/after-' + n + '-' + sz + '.png' }); } };
+        try {
+          await pg.evaluate(async () => { S.sound = false; setGrade(5); await partsLoad(['teach', 'teach12', 'teach35', 'hints']); });
+          // R9-A-1: the picture at Together
+          const go = (t, re) => pg.evaluate(async ([t, re]) => { for (let k = 0; k < 30; k++) { S.know = {}; S.les = null; LS.start('fop5', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('tog'));
+            const st = LS.st; for (let j = 0; j < 4; j++) st.items.push(LS.togItem(st)); const i = st.items.findIndex(x => x.q && (t ? /viz-area/.test(x.q.html || '') : x.q.kind == 'make' && x.q.m.rect && x.q.m.rect[0] > 1 && x.q.m.rect[1] > 1));
+            if (i >= 0) { st.i = i; LS.show(); await new Promise(r => setTimeout(r, 400)); return { q: LS.cur(st).q.label, a: LS.cur(st).q.ans, m: LS.cur(st).q.m || null }; } } return null; }, [t, re]);
+          const p1 = await go(true);
+          if (!p1) bad.push(at + '1: no picture at Together'); else {
+            const r = await pg.evaluate(() => { const g = [...document.querySelectorAll('#prompt .viz-area .vp')].map(e => [getComputedStyle(e).fill, e.dataset.m]), of = k => new Set(g.filter(x => x[1] === k).map(x => x[0]));
+              return { n: g.length, on: g.filter(x => x[1] == 'both').length, cols: ['both', 'row', 'col', ''].map(k => [...of(k)]).filter(x => x.length).map(x => x.join()) }; });
+            if (r.on + '/' + r.n !== p1.a) bad.push(at + '1: ' + r.on + ' of ' + r.n + ' solid for ' + p1.a);
+            if (new Set(r.cols).size !== r.cols.length) bad.push(at + '1: rows, columns and overlap look alike: ' + r.cols);
+            await snap('1-fop5-picture');
+          }
+          // R9-A-2: taps on the squares
+          const p2 = await go(false);
+          if (!p2) bad.push(at + '2: no shading at Together'); else {
+            const [c, a] = p2.m.rect, W = p2.m.w, H = p2.m.h, n = c * a, cell = i => pg.click('.mmp-hit[data-i="' + i + '"], .mm [data-i="' + i + '"]:not(.mmb)');
+            const val = () => pg.evaluate(() => ({ s: (LS.u.mm || []).filter(Boolean).length, lock: !!LS.u.lock, fb: (document.querySelector('#fb,.fb') || {}).textContent || '', ok: lsOk(LS.cur(LS.st).q, mmOf(LS.cur(LS.st).q, LS.u.mm)) }));
+            const plus = '.mmb[data-d="1"]', minus = '.mmb[data-d="-1"]';
+            for (let i = 0; i < n; i++) await pg.click(plus);
+            let v = await val(); if (v.s !== n || !v.ok) bad.push(at + '2: + pressed ' + n + ' times: ' + JSON.stringify(v));
+            await snap('2-fop5-plus');
+            for (let i = 0; i < n; i++) await pg.click(minus);
+            v = await val(); if (v.s) bad.push(at + '2: - leaves ' + v.s);
+            await pg.evaluate(([n, W, H, c]) => { const s = Array(W * H).fill(0); let k = 0; for (let i = 0; i < W * H && k < n; i += 1) { const j = (i * 1) % (W * H); if (k < n - 1 || true) { s[j] = 1; k++; } } if (n % W == 0) { s[0] = 0; s[W * H - 1] = 1; } LS.u.mm = s; LS.u.mmMoved = true; KIND.make.draw(LS.cur(LS.st).q, LS.u); }, [n, W, H, c]);
+            v = await val();
+            if (!v.ok) { const seq = await pg.evaluate(() => LS.seq); await pg.click('#mcheck'); await vwait(pg, 500);
+              const r = await pg.evaluate(() => ({ lock: !!LS.u.lock, seq: LS.seq, t: document.body.innerText })); if (r.lock || r.seq !== seq) bad.push(at + '2: ' + n + ' squares in a wrong shape were taken');
+              if (!/Not there yet\. Try again!/.test(r.t)) bad.push(at + '2: a wrong shape is not told "Not there yet. Try again!"'); await snap('2-fop5-wrong'); }
+            else notes.push(sz + ' 2: the first ' + n + ' squares are the asked shape');
+          }
+          // R9-A-2: 3rd grade practice, a wrong shape is a miss and the retry can be right
+          const g3 = await pg.evaluate(async () => { S.les = null; setGrade(3); let q; for (let s = 1; s < 900; s++) { q = genQ('geo', 2, s); if (q.m && q.m.rect && q.m.rect[0] > 1 && q.m.rect[1] > 1 && q.ans % q.m.w) break; }
+            start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 200)); const n = +q.ans, s = Array(q.m.w * q.m.h).fill(0); for (let i = 0; i < n; i++) s[i] = 1;
+            G.mm = s; G.mmMoved = true; KIND.make.draw(q, G); const was = q.label; document.querySelector('#mcheck').click(); await new Promise(r => setTimeout(r, 500));
+            const t1 = G.tries, miss = G.q === q && !G.lock; const full = [...Array(s.length)].map((_, i) => +(i % q.m.w < q.m.rect[0] && Math.floor(i / q.m.w) < q.m.rect[1]));
+            return { was, t1, miss, ok: K_ok(q, full) }; function K_ok(q, s) { return KIND.make.same(q, mmOf(q, s)); } });
+          if (!g3.miss || !g3.t1 || !g3.ok) bad.push(at + '2: 3rd grade rectangle: ' + JSON.stringify(g3));
+          await snap('2-geo2');
+          // R9-A-3: the tiles; a true sentence in another order is taken
+          const p3 = await pg.evaluate(() => { const st = { L: LESSONS.fop5, r: mulberry32(3) }, k = Object.keys(LS_ALTS)[0], q = lsTilesItem(st, k, '', []).q; return { k, own: lsOk(q, q.ans), alt: lsOk(q, q.alts[0].split(' ')), no: lsOk(q, q.items.map(x => x.v).slice(0, q.ans.length).reverse().map(() => 'x')) }; });
+          if (!p3.own || !p3.alt || p3.no) bad.push(at + '3: ' + JSON.stringify(p3));
+          // R9-A-4
+          const p4 = await pg.evaluate(async () => { setGrade(-1); start('math', 0); const o = []; for (const s of [1, 7]) { G.q = genQ('sort', 1, s); renderQ(); await new Promise(r => setTimeout(r, 200)); const L = [...document.querySelectorAll('.ch svg')].map(e => e.outerHTML); o.push(L.filter(x => L.filter(y => y == x).length == 1).length + ':' + (L.findIndex(x => L.filter(y => y == x).length == 1) == +G.q.ans)); } return o; });
+          if (p4.join() !== '1:true,1:true') bad.push(at + '4: ' + p4);
+          // R9-A-6: real keys
+          const show = f => pg.evaluate(async f => { let q; for (let s = 1; s < 4000; s++) { q = genQ(f.sk, f.lv, s); if (q.kind == 'num' && /class="veq"/.test(q.html) && (!f.re || new RegExp(f.re).test(q.ans)) && !f.pal) break; } start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 300)); return q.ans; }, f);
+          const boxes = () => pg.evaluate(() => { const b = [...document.querySelectorAll('.cp-b')], col = [...document.querySelectorAll('.veq.cp>div:not(.bar)')].map(d => [...d.querySelectorAll('i,.cp-b')].map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }));
+            const last = col[col.length - 1], Q = document.querySelector('.qs .qarea').getBoundingClientRect(), R = b.map(e => e.getBoundingClientRect());
+            return { v: b.map(e => e.textContent), on: b.findIndex(e => e.classList.contains('on')), tries: G.tries, lock: !!G.lock, done: !!document.querySelector('.cp-s.ok'), t: document.body.innerText,
+              off: Math.max(0, ...col.slice(0, -1).flatMap(r => r.map((x, i) => Math.abs(x - last[last.length - r.length + i])))), out: R.some(r => r.left < Q.left || r.right > Q.right || r.bottom > Q.bottom), w: Math.min(...R.map(r => r.width)) }; });
+          await pg.evaluate(() => setGrade(2));
+          const type = async s => { for (const d of s) await pg.click(`.k[data-k="${d}"]`); };
+          for (const f of [{ sk: 'big', lv: 2, re: '^[1-9]0$' }, { sk: 'sub', lv: 7 }, { sk: 'big', lv: 7 }]) {
+            const ans = await show(f), n0 = at + '6 ' + f.sk + f.lv + ' (' + ans + '): ', pal = [...ans].reverse().join('') === ans; let b = await boxes();
+            if (!b.v.length) { bad.push(n0 + 'no boxes'); continue; }
+            if (b.on !== b.v.length - 1) bad.push(n0 + 'starts at box ' + b.on);
+            if (b.off > 1.5) bad.push(n0 + 'a box is ' + b.off.toFixed(1) + ' px off its column'); if (b.out) bad.push(n0 + 'a box is outside the card');
+            notes.push(sz + ' ' + f.sk + f.lv + ' boxes ' + Math.round(b.w) + ' px');
+            if (!pal) { await type(ans); await pg.click('.k[data-k="go"]'); b = await boxes();
+              if (b.tries || b.lock || b.done) bad.push(n0 + 'typed left to right counts: ' + JSON.stringify([b.tries, b.lock, b.done]));
+              if (!/Check your tens and ones\./.test(b.t) || b.on !== b.v.length - 1) bad.push(n0 + 'typed left to right: no nudge, or box ' + b.on);
+              await snap('6-' + f.sk + f.lv + '-backwards');
+              for (let i = 0; i < ans.length; i++) await pg.click('.k[data-k="del"]'); b = await boxes(); if (b.v.join('')) bad.push(n0 + 'erase leaves ' + b.v); }
+            const r = [...ans].reverse(); await type(r[0]); b = await boxes(); if (b.on !== b.v.length - 2) bad.push(n0 + 'after one digit box ' + b.on);
+            await pg.click(`.cp-b:nth-child(${b.v.length})`); b = await boxes(); if (b.on !== b.v.length - 1) bad.push(n0 + 'a tap does not choose the box');
+            await type(r.join('')); b = await boxes(); if (b.v.join('') !== ans) bad.push(n0 + 'typed ones first shows ' + b.v);
+            await pg.click('.k[data-k="go"]'); await vwait(pg, 150); b = await boxes(); if (!b.done && !b.lock) bad.push(n0 + 'the right number is refused'); await snap('6-' + f.sk + f.lv + '-right');
+          }
+          // a real miss, its hint, and the boxes again
+          const an = await show({ sk: 'big', lv: 2 }), wr = String((+an + 1) % 100).padStart(2, '1');
+          await type([...wr].reverse().join('')); await pg.click('.k[data-k="go"]'); await vwait(pg, 1200); let b = await boxes();
+          if (!b.tries || b.lock || b.v.join('') || b.on !== b.v.length - 1) bad.push(at + '6 after a miss: ' + JSON.stringify([b.tries, b.lock, b.v, b.on])); if (b.out) bad.push(at + '6 after a miss: the boxes are outside the card with the hint open');
+          await snap('6-big2-hint');
+          await type([...an].reverse().join('')); await pg.click('.k[data-k="go"]'); await vwait(pg, 150); b = await boxes(); if (!b.done && !b.lock) bad.push(at + '6 the retry is refused');
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+        for (const e of ph.errors) bad.push(at + e);
+        for (const u of ph.network) bad.push('network request: ' + u);
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R9-A v236 review fixes:\n  ' + [...new Set(bad)].slice(0, 30).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R9-A-1, 2, 3, 4, 6: the overlap picture, the rectangle, the reason tiles, the odd one out, a box per column; ' + notes.join('; '));
+    }
+    // end R9-A
 
     if (seg('PT1')) {
       // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in

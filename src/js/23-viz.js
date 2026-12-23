@@ -39,7 +39,7 @@
                                   .vband; the svg gets class vi and data-min, -max, -x0, -x1 so the line kind can move the pin
      fracBar(n, d, o)             a bar in d equal parts, the first n shaded; n > d draws more bars.
                                   o.unit: write 1/d in each part; o.tap: every part is a target (data-v = 0..);
-                                  o.on (KINDS2 make, also fracCircle and areaGrid): shaded parts by index (o.on[i] truthy) instead of the first n;
+                                  o.on (make; also fracCircle, a tapped areaGrid): shaded parts by index (o.on[i] truthy) instead of the first n;
                                   o.w: bar length (280; at least 48 per part when tap)
      fracCircle(n, d, o)          a circle in d equal parts from 12 o'clock clockwise; n > d draws more circles. o.tap
      clock(h, m, o)               analogue clock, short red hour hand, long blue minute hand. o.nums = false hides 1-12

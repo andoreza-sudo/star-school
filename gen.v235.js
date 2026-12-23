@@ -41,7 +41,7 @@
                                   .vband; the svg gets class vi and data-min, -max, -x0, -x1 so the line kind can move the pin
      fracBar(n, d, o)             a bar in d equal parts, the first n shaded; n > d draws more bars.
                                   o.unit: write 1/d in each part; o.tap: every part is a target (data-v = 0..);
-                                  o.on (KINDS2 make, also fracCircle and areaGrid): shaded parts by index (o.on[i] truthy) instead of the first n;
+                                  o.on (make; also fracCircle, a tapped areaGrid): shaded parts by index (o.on[i] truthy) instead of the first n;
                                   o.w: bar length (280; at least 48 per part when tap)
      fracCircle(n, d, o)          a circle in d equal parts from 12 o'clock clockwise; n > d draws more circles. o.tap
      clock(h, m, o)               analogue clock, short red hour hand, long blue minute hand. o.nums = false hides 1-12
@@ -1258,7 +1258,7 @@ function genPkMore() {
   });
 }
 
-// sort 1: two alike by colour or by shape, one different (PREK-LESSON: 3 pictures, no diamond)
+// sort 1: two the same, one of another colour or another shape, never both (R9-A-4; PREK-LESSON: 3 pictures, no diamond)
 function genSort1() {
   const byColour = coin(), SH = ['circle', 'square', 'triangle', 'star'];
   const sh = shuffle(SH), cs = shuffle([0, 1, 2, 3, 4, 5]);
@@ -1267,14 +1267,7 @@ function genSort1() {
     cs[0] = pr[flip ? 1 : 0];
     cs[1] = pr[flip ? 0 : 1];
   }
-  let items, odd; // items: [shape, colour index]
-  if (byColour) {
-    items = [[sh[0], cs[0]], [sh[1], cs[0]]]; // same colour, different shapes
-    odd = [sh[2], cs[1]]; // a third shape: only the colour tells it
-  } else {
-    items = [[sh[0], cs[0]], [sh[0], cs[1]]]; // same shape, different colours
-    odd = [sh[1], cs[2]]; // a third colour: only the shape tells it
-  }
+  const items = [[sh[0], cs[0]], [sh[0], cs[0]]], odd = byColour ? [sh[0], cs[1]] : [sh[1], cs[0]]; // [shape, colour index]
   const all = shuffle([...items.map(x => ({ x, odd: false })), { x: odd, odd: true }]);
   const oi = all.findIndex(a => a.odd);
   const cn = i => PK.COL[i][0];
@@ -1531,10 +1524,10 @@ const SG_CATS = {
   vehicles: [['car', '🚗'], ['bus', '🚌'], ['bike', '🚲'], ['ship', '🚢'], ['plane', '✈'], ['train', '🚂'], ['truck', '🚚'], ['boat', '⛵']],
   clothes: [['hat', '🧢'], ['coat', '🧥'], ['socks', '🧦'], ['shirt', '👔'], ['boots', '👢']],
 };
-const sgCat = (c, other) => (c == 'animals' && other == 'food' ? SG_CATS[c].filter(x => x[0] != 'fish') : SG_CATS[c]);
+const sgCat = c => SG_CATS[c].filter(x => !/^(fish|milk|plane|ship|boat)$/.test(x[0]));
 function genSgSort() {
-  // E8: no fish in a food and animals sort
-  const [c1, c2] = shuffle(Object.keys(SG_CATS)).slice(0, 2), three = shuffle(sgCat(c1, c2)).slice(0, 3), odd = pick(sgCat(c2, c1));
+  // R9-A-4: none that is alone in another way (swims, flies, a drink)
+  const [c1, c2] = shuffle(Object.keys(SG_CATS)).slice(0, 2), three = shuffle(sgCat(c1)).slice(0, 3), odd = pick(sgCat(c2));
   const all = shuffle([...three.map(x => ({ x, odd: false })), { x: odd, odd: true }]), w = `Three of these are ${c1}.`;
   return pkQ({
     kind: 'choice', cls: 'pics pk4', ans: String(all.findIndex(a => a.odd)), ansSay: odd[0],
@@ -2300,7 +2293,7 @@ const SENT_CL=[
   ['The warm ___ shines on us at noon.','sun','snow','rain'],['A fish lives in the ___.','water','tree','barn'],
   ['We drink ___ when we are thirsty.','water','sand','glue'],['A baby cow is called a ___.','calf','chick','cub'],
   ['You can ride a ___ on the road.','bus','boat','plane'],['I put on my ___ to keep my feet warm.','socks','hats','belts'],
-  ['The ___ hops and says ribbit.','frog','cow','duck'],['A ___ has a long trunk.','elephant','rabbit','turtle'],
+  ['The ___ hops and says ribbit.','frog','cow','duck'],['The ___ has a long trunk.','elephant','rabbit','turtle'],
   ['We eat soup with a ___.','spoon','sock','chair'],['The teacher wrote on the ___.','board','tree','pond'],
   ['Fish ___ in the sea.','swim','climb','bark'],['Birds can ___ in the sky.','fly','bark','dig'],
   ['We ___ our teeth every day.','brush','kick','bake'],['Mom will ___ a cake for the party.','bake','ride','hop'],
@@ -3076,7 +3069,7 @@ function genEsArt(lv){const N=ES_GRAM.nouns,regular=N.filter(n=>/[oa]$/.test(n[0
     hint=(/o$/.test(n[0])?'This word ends in -o. Words that end in -o are usually “el” words (masculine).':'This word ends in -a. Words that end in -a are usually “la” words (feminine).')
       +(lv==2?' The word for “a” has an el form and a la form too.':'');
   return{kind:'choice',cls:'syms',lang:'es',auto:'must',say:n[0],after:a+' '+n[0],afterLang:'es',
-    html:`<div class="emo">${picFor(esArtOf(n[0]),n[2])}</div><div class="sent">${SLOT} ${esc(n[0])}</div>${gSub(`“${lv==2?'a':'the'} ${esc(n[1])}”: which word goes in the blank?`)}`,
+    html:`<div class="emo">${picFor(esArtOf(n[0]),n[2])}</div><div class="sent">${SLOT} ${esc(n[0])}</div>${gSub(`“${lv==2?art(n[1]):'the'} ${esc(n[1])}”: which word goes in the blank?`)}`,
     ans:a,choices:ch.map(x=>({l:x,v:x})),hint:{k:'text',s:hint},label:`${a} ${n[0]}`}}
 // ser (level 1), estar (2), tener (3): the subject fixes the form, so one answer fits. The English line says what the sentence means and is
 // what "Hear it" reads (the Spanish sentence holds the answer); the Spanish sentence is said after the answer

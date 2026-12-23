@@ -18,7 +18,9 @@ function scan(seeds = SEEDS, before = BEFORE) {
       for(const p of Object.keys(PATHS)){buildNodes(p);
         for(const nd of NODES[p]){if(nd.wi>0&&PATHS[p].worlds[nd.wi].g>g)continue;if(!nd.sk||nd.sk=='boss'||!SK[nd.sk])continue;const id=p+':'+nd.sk+nd.lv;if(seen[g+id])continue;seen[g+id]=1;
           for(let s=1;s<=${seeds};s++){let q;try{G={kh:[],built:[]};q=genQ(nd.sk,nd.lv,s);pkRQ(q,g)}catch(e){if(err.length<20)err.push(id+' '+s+': '+e.message);continue}qs++;
-            if(q.choices){const pics=q.choices.map(c=>String(c.l)).filter(x=>/<svg/.test(x));if(new Set(pics).size<pics.length&&dup.length<20)dup.push((g<0?'PreK ':'K ')+id+' seed '+s+': two choices show one picture ('+q.choices.map(c=>c.v).join(', ')+')')}
+            if(q.choices){const pics=q.choices.map(c=>String(c.l)).filter(x=>/<svg/.test(x));// owner decision 2026-12-23 (v236 review fix 4): in sort 1 ("Which one does not belong?") the two that belong are the same picture; the odd one is never one of them
+              const right=q.choices.findIndex(c=>c.v===q.ans),one=id=='math:sort1'&&pics.length==3&&pics.filter(x=>x===pics[right]).length==1;
+              if(!one&&new Set(pics).size<pics.length&&dup.length<20)dup.push((g<0?'PreK ':'K ')+id+' seed '+s+': two choices show one picture ('+q.choices.map(c=>c.v).join(', ')+')')}
             let hh='';try{hh=hintHTML(q)}catch(e){}
             const parts=[[q.html,q.label],[hh,'hint: '+q.label],...(q.choices||[]).map(c=>[c.l,c.al||c.v]),...(q.items||[]).map(c=>[c.l||'',c.v]),...(q.tiles||[]).map(x=>[String(x),''])];
             for(const [h,w] of parts){const t=strip(h);if(!emo.test(t))continue;for(const m of t.match(all)||[]){n++;by[m]=(by[m]||0)+1;ctx[m]=ctx[m]||new Set();if(ctx[m].size<4)ctx[m].add(String(w).slice(0,40));

@@ -124,6 +124,7 @@ function placeIntro(p,from){
    <p class="sub">A few ${nm} questions. Some may be tricky, and that's OK. Just do your best!</p>
    <p class="small">No stars to win or lose. You can stop any time.</p>
    <div class="rowh">${UI.btn('Start',{kind:'primary',size:'lg',icon:'play',id:'plgo'})}${UI.btn('Not now',{id:'plback'})}</div></div>`);
+  if(typeof partLoad=='function')partLoad('hints').catch(()=>{}); // R9-A-6: a box per column in its stacked questions (39v-colpad.js)
   if(S.voice)say(`Let's find your level! Some questions may be tricky. Just do your best!`);
   $('#plback').onclick=()=>{SFX.click();placeBack(from)};
   // R5-C4: Start waits for the reading passages (part comp, compWait in 50-round.js) as every round does: a 6th grader's Reading quiz
