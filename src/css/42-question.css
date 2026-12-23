@@ -90,9 +90,9 @@
 .qhint{position:relative;max-width:100%}
 .qs .hint:not(:empty){padding:var(--s-3) var(--s-4);border:2px solid var(--try);border-radius:var(--r-card);background:var(--try-tint);
   color:var(--ink);font-size:clamp(var(--fs-3),2.8vh,var(--fs-4));line-height:1.35}
-.qhint .hb{position:absolute;left:-10px;top:-14px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--try);
+.qhint .hb{position:absolute;left:-11px;top:-11px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--try);
   color:var(--try-ink);box-shadow:inset 0 -3px 0 var(--star-shade)}
-.qhint .hb .ic{width:22px;height:22px}
+.qhint .hb .ic{width:16px;height:16px}
 .qhint .hint:empty+.hb{display:none}
 .qs .hint.pop{animation:k-qin var(--t-slow) var(--spring)}
 

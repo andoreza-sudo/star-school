@@ -499,7 +499,7 @@ const LS = {
     if (LS.dd && LS.prev && Date.now() - LS.prev.t < LS.DUP) { const ps = enSplit(t); let i = 0; while (i < ps.length && LS.prev.s.includes(lsSk1(ps[i]))) i++; if (i) t = ps.slice(i).join(' '); }
     LS.dd = 0;
     if (t) LS.prev = {s: enSplit(t).map(lsSk1), t: Date.now()};
-    if (b) { b.firstChild.textContent = c; b.classList.toggle('on', !!c); }
+    if (b) { b.firstChild.textContent = c; b.classList.toggle('on', !!c); if (typeof lsFit == 'function') lsFit(); }
     // TEACH-4: a recorded line (EN_TEACH, 12-speech.js) plays wherever its sentence falls in the lines; the rest is the tablet's voice
     // TEACH-5S: a line with «Spanish» in it, or any line of a Spanish lesson, is said piece by piece in its own voice (lsSay)
     if (t && LS.voice() && (/«/.test(t) || me && me.L.p == 'es')) lsSay(t, me && me.L.p);
@@ -585,7 +585,7 @@ const LS = {
     $('#lsinp').addEventListener('pointerdown', () => { if (!woke && LS.st === st && !(LS.u && Date.now() < LS.u.g)) { hush(); wake(1); } }, true);
     fit();
     LS.dd = 1; // R2-A: this screen's line (LS.talk)
-    LS.talk(lines, wake, it.m == 'say' ? it.lines[it.lines.length - 1] : (it.lines || []).filter(Boolean).join(' ') || q.say);
+    LS.talk(lines, wake, it.m == 'say' && pk ? it.lines[it.lines.length - 1] : (it.lines || []).filter(Boolean).join(' ') || q.say);
     if (it.snd && LS.voice() && typeof letterSound == 'function') letterSound(it.snd, null, 1); // LETTER-SOUNDS: after the lines (the controls wake after it)
   },
   // the pet's answer drawn on the question, for Check me

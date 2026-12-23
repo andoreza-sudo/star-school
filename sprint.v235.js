@@ -163,6 +163,7 @@ function placeQ(){if(NAV.held&&PL){PL.pend=true;return} // NAV-01: the next ques
   $$('.w').forEach(s=>s.onclick=()=>{say(s.dataset.w);SFX.pop(1)});
   K.bind(q,PL,placeSubmit);esQFix(q);
   fit();if(document.fonts)document.fonts.ready.then(fit);
+  if(q.ctx&&typeof RD=='object')RD.show(me,q,()=>PL===me&&me.q===q,placeSaid(q)); // R9-C (v236 review fix 10): a phone reads the passage first (50e-read.js, part comp)
   // play-test round 2 (questions silent unless "Hear it"): read out as a Practice question is (placeSaid, the rule of newQ in 50-round.js)
   if(placeSaid(q))setTimeout(()=>{if(PL===me&&me.q===q&&!me.lock)say(q.say,null,q.lang=='es'?'es':null)},400);
 }

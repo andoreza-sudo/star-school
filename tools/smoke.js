@@ -405,7 +405,15 @@ function syFake() { // a speech engine like Android's: 300 ms to start, then 13 
       mo.observe(document.getElementById('app'), { childList: true }); L.cur = cur;
       say = function (t) { cur(); const k = String(t); if (t != null && !(k in L.asked && L.asked[k] < L.g)) L.asked[k] = L.g; return s.apply(this, arguments); }; });
   }
+// R9-C fix 10: a phone reads a new passage first (50e-read.js): its Next goes on to the question, as a child taps it
+async function psgGo(page) {
+  if (!(await page.evaluate(() => !!document.querySelector('.qs.psg-on')))) return false;
+  await page.click('.psg-go');
+  await page.waitForFunction(() => !document.querySelector('.qs.psg-on'), null, { timeout: 4000 });
+  return true;
+}
 async function answer(page) {
+  await psgGo(page);
   const q = await page.evaluate(() => ({ kind: G.q.kind, ans: String(G.q.ans), word: G.q.word, alt: G.q.alt, one: !!G.q.one,
     vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null }));
   if (q.kind === 'num') {
@@ -562,6 +570,7 @@ async function playRound(page, label, total, onAsk) {
     if (state === 'fin') break;
     if (state === 'none') { await page.waitForTimeout(150); continue; }
     await page.evaluate(() => { window.__q = G.q; });
+    await psgGo(page);
     if (onAsk) await onAsk(n);
     await answer(page);
     n++;
@@ -2885,18 +2894,20 @@ async function main() {
       if (cur25 !== 'comp3') fail('P2-25: the map should open on comp3 for a child who did the old Word Workshop stops, got ' + cur25);
       for (const [id, sk, lv] of [['comp3', 'comp', 3], ['info1', 'info', 1]]) {
         await goStop25(id);
+        if (!(await psgGo(pg))) fail('P2-25 ' + id + ': a 380x780 phone did not open the story first'); // owner decision 2026-12-23 (v236 review fix 10): the story, then the question, its panel closed to a bar
         const lay = await pg.evaluate(() => {
           const d = document.querySelector('.bctx');
-          return { sk: G.sk, lv: G.lv, n: G.n, pool: G.pool.length + 1, w: document.documentElement.scrollWidth, say: !!G.q.say, panel: !!d, open: d && d.open,
+          return { sk: G.sk, lv: G.lv, n: G.n, pool: G.pool.length + 1, w: document.documentElement.scrollWidth, say: !!G.q.say, panel: !!d, open: d && !d.open && !!d.closest('.qs.psg') && d.querySelector('.bctx-h').offsetHeight >= 48, // owner decision 2026-12-23 (v236 review fix 10): was d.open
             words: d ? d.querySelectorAll('.bctx-p .w').length : 0, ch: [...document.querySelectorAll('.ch')].length,
             min: Math.min(...[...document.querySelectorAll('.ch')].map(e => Math.min(e.offsetWidth, e.offsetHeight))) };
         });
         if (lay.sk !== sk || lay.lv !== lv || lay.n !== 10 || lay.pool !== 10 || lay.w > 380 || !lay.say || !lay.panel || !lay.open || lay.words < 40 || lay.ch !== 4 || lay.min < 48)
           fail('P2-25 ' + id + ' round: ' + JSON.stringify(lay));
         // the panel hides and shows, and the hint quotes the story
+        await pg.click('.bctx-h'); // owner decision 2026-12-23 (v236 review fix 10): Show opens the reading view, Hide goes back
+        const shown = await pg.evaluate(() => document.querySelector('.bctx').open && !!document.querySelector('.qs.psg-on'));
         await pg.click('.bctx-h');
-        const hid = await pg.evaluate(() => !document.querySelector('.bctx').open);
-        await pg.click('.bctx-h');
+        const hid = shown && await pg.evaluate(() => !document.querySelector('.bctx').open);
         await pg.click('#hb');
         const hint = await pg.evaluate(() => document.querySelector('#hint').textContent);
         if (!hid || !hint.trim()) fail('P2-25 ' + id + ': panel hide or hint failed: ' + hid + ' ' + hint);
@@ -3210,10 +3221,11 @@ async function main() {
         await pg.click(`.node[data-n="${at.i}"]`);
         await pg.waitForSelector('#prompt');
         // every question of the round: question line and the four buttons inside the screen, panel open, no sideways scroll
+        await psgGo(pg); // owner decision 2026-12-23 (v236 review fix 10): the question after the story, its panel a bar (open: was d.open)
         const lay = await pg.evaluate(() => {
           const r = e => e.getBoundingClientRect(), d = document.querySelector('.bctx'), pr = document.querySelector('#prompt');
           const chs = [...document.querySelectorAll('.ch')];
-          return { sk: G.sk, lv: G.lv, n: G.n, w: document.documentElement.scrollWidth, open: !!(d && d.open),
+          return { sk: G.sk, lv: G.lv, n: G.n, w: document.documentElement.scrollWidth, open: !!(d && (d.open || d.closest('.qs.psg'))),
             words: d ? d.querySelectorAll('.bctx-p .w').length : 0, ch: chs.length,
             min: Math.min(...chs.map(e => Math.min(e.offsetWidth, e.offsetHeight))),
             qTop: Math.round(r(pr).top), qBottom: Math.round(r(pr).bottom), qh: Math.round(r(pr).height), vh: innerHeight,
@@ -3263,7 +3275,7 @@ async function main() {
             const pr = document.querySelector('#prompt'), r = pr.getBoundingClientRect(), d = document.querySelector('.bctx'), ch = [...document.querySelectorAll('.ch')];
             const cr = ch.map(e => e.getBoundingClientRect());
             const bq = pr.querySelector('.bq'); // SMALL-FIX: the question line's own size (fit0 once shrank it to 9.7 px here)
-            return { sk: G.sk, lv: G.lv, top: r.top, bottom: r.bottom, h: innerHeight, w: document.documentElement.scrollWidth, open: !!d && d.open, words: d ? d.querySelectorAll('.bctx-p .w').length : 0,
+            return { sk: G.sk, lv: G.lv, top: r.top, bottom: r.bottom, h: innerHeight, w: document.documentElement.scrollWidth, open: !!d && (d.open || !!d.closest('.qs.psg')), words: d ? d.querySelectorAll('.bctx-p .w').length : 0, // owner decision 2026-12-23 (v236 review fix 10): or the bar that opens it
               n: ch.length, min: Math.min(...ch.map(e => Math.min(e.offsetWidth, e.offsetHeight))), low: Math.max(...cr.map(c => c.bottom)),
               fs: bq ? parseFloat(getComputedStyle(bq).fontSize) : 0, proof: !!document.querySelector('.bproof') };
           });
@@ -3390,7 +3402,7 @@ async function main() {
       const lay26 = () => pg.evaluate(() => {
         const d = document.querySelector('.bctx'), pr = document.querySelector('#prompt'), r = pr.getBoundingClientRect();
         const chs = [...document.querySelectorAll('.ch')], hb = document.querySelector('#hb').getBoundingClientRect(), first = chs.length ? chs[0].getBoundingClientRect().top : 0, last = chs.length ? chs[chs.length - 1].getBoundingClientRect() : { bottom: 9999 };
-        return { w: document.documentElement.scrollWidth, panel: !!d, open: !!d && d.open, top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), last: Math.round(last.bottom),
+        return { w: document.documentElement.scrollWidth, panel: !!d, open: !!d && (d.open || !!d.closest('.qs.psg')), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), last: Math.round(last.bottom),
           ch: chs.length, help: Math.round(hb.bottom), first: Math.round(first), min: Math.min(...chs.map(e => Math.min(e.offsetWidth, e.offsetHeight))), vh: window.innerHeight };
       });
       for (const [id, sk, lv] of [['comp4', 'comp', 4], ['info2', 'info', 2]]) {
@@ -3402,6 +3414,7 @@ async function main() {
         for (const [bp, pid] of ids) {
           for (const qi of [0, 1, 2, 3, 4]) {
             await pg.evaluate(([sk, lv, bp, qi]) => { G.q = genPassage(sk, lv, { bp, qi, s: 5 }); G.q.sk = sk; G.q.lv = lv; renderQ(); }, [sk, lv, bp, qi]);
+            await psgGo(pg); // owner decision 2026-12-23 (v236 review fix 10): the question after the story, its panel a bar (open: was d.open)
             const l = await lay26();
             if (l.w > 380 || !l.panel || !l.open || l.ch !== 4 || l.min < 48 || l.h < 8 || l.top < 0 || l.bottom > l.vh || l.last > l.vh || l.help > l.first + 4) fail('P2-26 ' + pid + ' q' + (qi + 1) + ': ' + JSON.stringify(l));
           }
@@ -3451,15 +3464,16 @@ async function main() {
       for (const [id, sk, lv] of [['comp6', 'comp', 6], ['info4', 'info', 4]]) {
         await goStop28(id);
         // look at every question of the first passage: the question line stays on screen above the choices with the panel open
-        const worst = await pg.evaluate(() => {
+        const worst = await pg.evaluate(async () => {
           const out = { n: 0, bad: [] };
           const per = G.pool.length + 1;
           for (let k = 0; k < 5; k++) {
             G.q = genPassage(G.sk, G.lv, { bp: PASS[G.sk].findIndex(x => x.lv === G.lv), qi: k, s: 5 }); G.q.sk = G.sk; G.q.lv = G.lv; renderQ();
+            await new Promise(r => setTimeout(r, 0)); const go = document.querySelector('.psg-on .psg-go'); if (go) { go.click(); await new Promise(r => setTimeout(r, 30)); } // owner decision 2026-12-23 (v236 review fix 10): the story first, then the question under its bar
             const pr = document.querySelector('#prompt').getBoundingClientRect(), d = document.querySelector('.bctx');
             const chs = [...document.querySelectorAll('.ch')].map(e => { const r = e.getBoundingClientRect(); return { height: e.offsetHeight, width: e.offsetWidth, left: r.left, right: r.right }; }); // offset sizes: the card is still animating in
             out.n++;
-            if (!d || !d.open) out.bad.push('q' + k + ': panel not open');
+            if (!d || !d.open && !d.closest('.qs.psg')) out.bad.push('q' + k + ': no panel and no bar');
             if (pr.top < 0 || pr.bottom > innerHeight || pr.height < 10) out.bad.push('q' + k + ': question line at ' + Math.round(pr.top) + '-' + Math.round(pr.bottom));
             if (chs.length !== 4 || chs.some(r => r.height < 48 || r.width < 48 || r.right > innerWidth + 1 || r.left < -1)) out.bad.push('q' + k + ': choices ' + chs.map(r => Math.round(r.width) + 'x' + Math.round(r.height)).join(' '));
             if (document.documentElement.scrollWidth > innerWidth) out.bad.push('q' + k + ': sideways scroll ' + document.documentElement.scrollWidth);
@@ -7699,11 +7713,16 @@ async function main() {
       await cp.evaluate(() => { S.unlockAll = true; save(); });
       await cp.evaluate(`(${ES_FX.install})(['es-MX'])`);
       const shot = n => cp.screenshot({ path: require('path').join(__dirname, 'out', 'es-cuentos-' + n + '-380x780.png') }).catch(() => {});
-      const look = () => cp.evaluate(() => {
+      // owner decision 2026-12-23 (v236 review fix 10): a phone shows the dialogue first (its lines, names and speak buttons are looked at
+      // there), then the question with its choices; a panel that shows every line keeps its place above the question, as before
+      const look = async () => { const a = await look1(); if (!(await psgGo(cp))) return a; const b = await look1();
+        return { ...b, open: a.open && !b.open && b.bar >= 48, lines: a.lines, btns: a.btns, btnMin: a.btnMin, text: a.text, names: a.names, w: Math.max(a.w, b.w) }; };
+      const look1 = () => cp.evaluate(() => {
         const r = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
         const sm = a => (a.length ? Math.min(...a.map(b => Math.min(b.offsetHeight, b.offsetWidth))) : 0); // layout size: an entrance animation scales the rect for a moment
         const ch = [...document.querySelectorAll('.ch')], bq = r('.bq'), panel = r('.bctx.dlg');
-        return { w: document.documentElement.scrollWidth, panel: !!panel, open: !!document.querySelector('.bctx.dlg[open]'), lines: document.querySelectorAll('.dl-l').length,
+        return { bar: document.querySelector('.bctx.dlg .bctx-h') ? document.querySelector('.bctx.dlg .bctx-h').offsetHeight : 0,
+          w: document.documentElement.scrollWidth, panel: !!panel, open: !!document.querySelector('.bctx.dlg[open]'), lines: document.querySelectorAll('.dl-l').length,
           btns: document.querySelectorAll('.dl-b').length, btnMin: sm([...document.querySelectorAll('.dl-b')]), ch: ch.length, chMin: sm(ch),
           chBottom: ch.length ? Math.max(...ch.map(b => b.getBoundingClientRect().bottom)) : 0, bqBottom: bq ? bq.bottom : 0, text: (document.querySelector('.dl-t') || {}).textContent || '',
           names: [...document.querySelectorAll('.dl-n')].map(e => e.textContent).join(' '), esbig: !!document.querySelector('.esbig'), spk: !!document.querySelector('#spk') && document.querySelector('#spk').style.display !== 'none' };
@@ -7735,9 +7754,10 @@ async function main() {
       });
       if (spoke.u.length !== 1 || spoke.u[0][1] !== 'es' || !spoke.u[0][0] || /<|>/.test(spoke.u[0][0])) fail('P2-35 a line button does not speak its Spanish line: ' + JSON.stringify(spoke));
       // Hide / Show keeps working
+      if (!(await cp.evaluate(() => !!document.querySelector('.bctx.dlg[open]')))) await cp.click('.bctx-h'); // fix 10: closed to a bar by now
+      if (!(await cp.evaluate(() => !!document.querySelector('.bctx.dlg[open]')))) fail('P2-35 the panel did not open again');
       await cp.click('.bctx-h');
       if (await cp.evaluate(() => !!document.querySelector('.bctx.dlg[open]'))) fail('P2-35 the panel did not close');
-      await cp.click('.bctx-h');
       await playRound(cp, 'P2-35 es_story1');
       const st = await cp.evaluate(() => S.maps.es.es_story1 || 0);
       if (st < 1) fail('P2-35 es_story1 did not save stars');
@@ -20572,6 +20592,121 @@ async function main() {
       await ph.ctx.close();
       if (bad.length) fail('R8-B round-7 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
       else step('R8-B: ' + notes.join('; '));
+    }
+
+    // R9-C (owner decision 2026-12-23, v236 review fixes 10 to 13): the phone layouts, measured over many screens at 360x640 and 393x727
+    if (seg('R9-C-READ')) {
+      // fix 10: a new passage opens as a reading view (8 lines or more, Hear the story, Next); Next: the question with every answer, the panel
+      // a bar of 48 px that opens the story at the same place; the next question of the passage starts at the question. A tablet as before
+      const bad = [], notes = [];
+      for (const [w, h] of [[360, 640], [393, 727], [1024, 600]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, speed: 1 });
+        try {
+          const r = await ph.page.evaluate(async phone => {
+            S.voice = false; S.unlockAll = true; await partsLoad(['hints', 'comp']);
+            const st = document.createElement('style'); st.textContent = '*{animation:none!important;transition:none!important}'; document.head.append(st);
+            const W = ms => new Promise(r => setTimeout(r, ms)), $1 = s => document.querySelector(s), R = e => e.getBoundingClientRect(), out = [];
+            const vis = e => { if (!e) return false; const r = R(e); return r.height > 0 && r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
+            let n = 0, views = 0, least = 99;
+            for (const p of ['read', 'es']) for (let ni = 0; ni < NODES[p].length; ni++) {
+              const nd = NODES[p][ni]; if (!/^(comp|info|es_story)$/.test(nd.sk)) continue;
+              const q = genQ(nd.sk, nd.lv, 1); if (!q.ctx) continue;
+              S.grade = PATHS[p].worlds[nd.wi].g; G = newG({ path: p, node: ni, sk: nd.sk, lv: nd.lv }); G.n = 10; G.done = 0; G.q = q; renderQ(); await W(20);
+              const at = nd.sk + nd.lv + ': ', say = x => out.push(at + x), on = !!$1('.qs.psg-on'), b = $1('.bctx-b'), t = $1('.bctx-p'); n++;
+              if (t) { const lh = parseFloat(getComputedStyle(t).lineHeight), a = R(t).height / lh, c = (Math.min(R(b).bottom, R($1('.qarea')).bottom, innerHeight) - R(t).top) / lh; least = Math.min(least, c >= a - .1 ? 99 : c); if (c < a - .1 && c < (phone ? 8 : 6)) say(c.toFixed(1) + ' lines of the story show'); }
+              if (!on) { const lo = [...document.querySelectorAll('.dl-l')].filter(e => R(e).bottom > Math.min(R(b).bottom, R($1('.qarea')).bottom) + 1).length; if (phone && lo && !t) say(lo + ' lines of the dialogue out of sight and no reading view'); continue; }
+              views++; if (!phone) say('a reading view on a tablet');
+              const go = $1('.psg-go'); if (!vis(go) || R(go).height < 48) say('no Next in sight'); if (!vis($1('.bctx-say,.dl-b'))) say('no speaker in sight');
+              b.scrollTop = 60; await W(20); const y = b.scrollTop; go.click(); await W(30);
+              if ($1('.bctx').open || G.lock || !vis($1('#prompt')) || R($1('#prompt')).bottom > R($1('.qarea')).bottom + 1 || [...document.querySelectorAll('.inp button')].some(e => !vis(e))) say('the question or an answer is out of sight after Next');
+              if (!vis($1('.bctx-h')) || R($1('.bctx-h')).height < 47.5) say('no way back to the story');
+              $1('.bctx-h').click(); await W(30); if (!$1('.qs.psg-on') || Math.abs($1('.bctx-b').scrollTop - y) > 2) say('Show lost the place: ' + y + ', ' + $1('.bctx-b').scrollTop);
+              renderQ(); await W(20); if ($1('.bctx').open) say('the same passage opened the story again');
+            }
+            return { out, n, views, least };
+          }, w < 500);
+          if (r.n < 10) bad.push(w + 'x' + h + ': only ' + r.n + ' passages'); r.out.forEach(x => bad.push(w + 'x' + h + ' ' + x));
+          notes.push(`${w}x${h}: ${r.n} passages, ${r.views} reading views, ${r.least == 99 ? 'whole stories' : r.least.toFixed(1) + ' lines at least'}`);
+        } catch (e) { bad.push(String(e.stack || e).slice(0, 300)); }
+        for (const e of ph.errors) bad.push(e);
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R9-C-READ (' + notes.join('; ') + '):\n  ' + bad.slice(0, 20).join('\n  ')); else step('R9-C-READ: ' + notes.join('; '));
+    }
+    if (seg('R9-C-LESSON')) {
+      // fixes 11 and 13: every line of every lesson (its own and the one after a right answer) is read in full at 15 px or more, with Hear it
+      // in sight; a ten frame build, in a lesson and in K practice, shows question, Hear it, frame, − + and Check, each 48 px or more
+      const bad = [], ph = await openApp(browser, { fixture: 'midway', width: 360, height: 640, speed: 1 });
+      let n = 0, fr = 0, prac = 0;
+      try {
+        const pg = ph.page;
+        const ids = await pg.evaluate(async () => {
+          S.voice = false; S.unlockAll = true; await partsLoad(['hints', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'mgap', 'comp']); mgApply();
+          const st = document.createElement('style'); st.textContent = '*{animation:none!important;transition:none!important}'; document.head.append(st);
+          const T = setTimeout; window.__w = ms => new Promise(r => T(r, ms)); window.setTimeout = (f, ms, ...a) => (window.__hold && ms > 30 ? 0 : T(f, ms, ...a)); // the lines' and next item's timers wait
+          return Object.keys(LESSONS); });
+        for (let i = 0; i < ids.length; i += 12) {
+          const r = await pg.evaluate(async ids => {
+            const o = { bad: [], n: 0, fr: 0 }, R = e => e.getBoundingClientRect();
+            const look = (id, it, what) => {
+              const bu = document.querySelector('#lsbub'), sp = bu.firstElementChild, qa = R(document.querySelector('.qs .qarea')), hr = document.querySelector('#lshear'), say = x => o.bad.push(id + ' ' + what + ' "' + sp.textContent.slice(0, 50) + '": ' + x);
+              const vis = r => r.top >= qa.top - 1 && r.bottom <= Math.min(innerHeight, qa.bottom) + 1 && r.left >= -1 && r.right <= innerWidth + 1; o.n++;
+              if (sp.textContent) { const g = document.createRange(); g.selectNodeContents(sp); const t = R(g), b = R(bu);
+                if (!vis(b) || t.top < b.top - 2 || t.bottom > b.bottom + 2 || sp.scrollHeight > sp.clientHeight + 1 && getComputedStyle(sp).overflowY == 'hidden') say('the line is cut'); if (parseFloat(getComputedStyle(sp).fontSize) < 14.9) say('under 15 px'); }
+              if (!vis(R(hr))) say('Hear it is out of sight');
+              if (it.q && it.m != 'judge' && /^frame/.test(it.q.model || '')) { o.fr++; if (!vis(R(document.querySelector('#prompt')))) say('the question is out of sight');
+                for (const e of document.querySelectorAll('#lsinp button,#lsinp .mmv .viz')) { const b = R(e); if (b.top < 0 || b.bottom > innerHeight + 1 || b.left < -1 || b.right > innerWidth + 1) say((e.id || e.getAttribute('aria-label') || 'the frame') + ' is off the screen'); if (e.matches('button') && Math.min(b.width, b.height) < 47.5) say('a button under 48 px'); } } };
+            for (const id of ids) { const p = LESSONS[id].p || 'math', nd = NODES[p].find(x => nid(x) === id); if (nd) S.grade = PATHS[p].worlds[nd.wi].g; S.know = {}; G = null;
+              const st = LS.make(id, { seed: 3, day: lsDay(), learn: 1, proof: true });
+              for (let c = 0; !st.done && c < 40; c++) { const it = LS.cur(st); if (!it) break; LS.st = st; LS.miss = 0; window.__hold = 1; LS.show(); await __w(0); look(id, it, LSB[st.b]);
+                const rs = LS.answer(st, it.m == 'judge' ? (it.petOk ? '1' : '0') : it.m == 'say' ? 'ok' : lsRight(it.q));
+                if (it.m != 'say' && rs.lines && rs.lines.length) { LS.talk(rs.lines, null); look(id, it, LSB[st.b] + ' (right)'); }
+                window.__hold = 0; LS.next(st); } }
+            LS.st = null; return o; }, ids.slice(i, i + 12));
+          n += r.n; fr += r.fr; bad.push(...r.bad);
+        }
+        const k = await pg.evaluate(async () => { const o = { bad: [], n: 0 }, R = e => e.getBoundingClientRect();
+          for (let ni = 0; ni < NODES.math.length; ni++) { const nd = NODES.math[ni]; if (nd.sk == 'boss' || PATHS.math.worlds[nd.wi].g != 0) continue;
+            for (let s = 1; s <= 12; s++) { S.grade = 0; const q = genQ(nd.sk, nd.lv, s); if (q.kind != 'make' || !/^frame/.test(q.model)) continue; o.n++;
+              G = newG({ path: 'math', node: ni, sk: nd.sk, lv: nd.lv }); G.n = 6; G.done = 0; G.q = q; renderQ(); await __w(5);
+              const qa = R(document.querySelector('.qs .qarea'));
+              for (const e of document.querySelectorAll('#prompt,#spk,#hb,.inp button,.inp .mmv .viz')) { if (!e.offsetWidth && !R(e).width) continue; const b = R(e), c = e.closest('.qarea'); 
+                if (b.top < (c ? qa.top : 0) - 1 || b.bottom > (c ? qa.bottom : innerHeight) + 1 || b.right > innerWidth + 1) o.bad.push('K practice ' + q.label + ': ' + (e.id || e.className.baseVal || e.className) + ' is cut'); if (e.matches('button') && Math.min(b.width, b.height) < 47.5) o.bad.push('K practice ' + q.label + ': a button under 48 px'); } } }
+          return o; });
+        prac = k.n; bad.push(...k.bad); if (n < 3000 || fr < 100 || prac < 10) bad.push('too little measured: ' + [n, fr, prac]);
+      } catch (e) { bad.push(String(e.stack || e).slice(0, 400)); }
+      for (const e of ph.errors) bad.push(e);
+      await ph.ctx.close();
+      const note = `${n} lesson lines, ${fr} ten frame screens, ${prac} K practice builds at 360x640`;
+      if (bad.length) fail('R9-C-LESSON (' + note + '), ' + bad.length + ' problems:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ')); else step('R9-C-LESSON: ' + note + ': nothing cut');
+    }
+    if (seg('R9-C-HINT')) {
+      // fix 12: Help open on a phone: the question's words 16 px and 80% of their size before, its picture's labels 12 px, the bulb not on the hint's words
+      const bad = [], notes = [];
+      for (const [w, h] of [[360, 640], [393, 727]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, speed: 1 });
+        try {
+          const r = await ph.page.evaluate(async () => {
+            S.voice = false; S.unlockAll = true; await partsLoad(['hints', 'comp', 'mgap']); mgApply();
+            const st = document.createElement('style'); st.textContent = '*{animation:none!important;transition:none!important}'; document.head.append(st);
+            const W = ms => new Promise(r => setTimeout(r, ms)), o = { n: 0, bad: [] };
+            const px = () => { const pr = document.querySelector('#prompt'), t = [], l = [], w = document.createTreeWalker(pr, NodeFilter.SHOW_TEXT);
+              for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!n.data.trim() || e.closest('title,desc,.lw-sym') || !e.getClientRects().length) continue; const s = e.ownerSVGElement, m = s && e.getScreenCTM(), f = parseFloat(getComputedStyle(e).fontSize) * (m ? Math.hypot(m.a, m.b) : 1); (s ? l : t).push(f); }
+              return [t.length ? Math.min(...t) : 99, l.length ? Math.min(...l) : 99]; };
+            for (const [sk, lv] of [['time', 2], ['time', 3], ['time', 4], ['vol', 1], ['area', 1], ['data', 1], ['data', 2], ['frac', 1], ['mult', 1], ['add', 3], ['sub', 3], ['big', 2], ['geo', 2], ['meas', 1]]) {
+              const ni = NODES.math.findIndex(n => n.sk == sk && n.lv == lv); if (ni < 0) continue;
+              for (let s = 1; s <= 3; s++) { S.grade = PATHS.math.worlds[NODES.math[ni].wi].g; G = newG({ path: 'math', node: ni, sk, lv }); G.n = 10; G.done = 0; G.q = genQ(sk, lv, s); renderQ(); await W(10); fit();
+                const hb = document.querySelector('#hb'); if (!hb || document.querySelector('#prompt .vgn')) continue; const a = px(); hb.click(); await W(20); fit(); const b = px(), at = sk + lv + '/' + s + ': '; o.n++;
+                if (b[0] < Math.min(a[0], 15.9)) o.bad.push(at + 'words ' + a[0].toFixed(1) + ' -> ' + b[0].toFixed(1) + ' px'); if (b[0] < a[0] * .79) o.bad.push(at + 'words at ' + Math.round(b[0] / a[0] * 100) + '%'); if (b[1] < Math.min(a[1], 11.9)) o.bad.push(at + 'labels ' + a[1].toFixed(1) + ' -> ' + b[1].toFixed(1) + ' px');
+                const bu = document.querySelector('.qhint .hb'), hi = document.querySelector('#hint'), tw = document.createTreeWalker(hi, NodeFilter.SHOW_TEXT), B = bu && bu.offsetWidth && bu.getBoundingClientRect();
+                for (let n; B && (n = tw.nextNode());) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); if ([...g.getClientRects()].some(r => r.left < B.right - 1 && r.right > B.left + 1 && r.top + 3 < B.bottom && r.bottom - 3 > B.top)) { o.bad.push(at + 'the bulb is on the hint\'s words'); break; } } } }
+            return o; });
+          if (r.n < 20) bad.push('only ' + r.n + ' cards'); r.bad.forEach(x => bad.push(w + 'x' + h + ' ' + x)); notes.push(`${w}x${h}: ${r.n} cards`);
+        } catch (e) { bad.push(String(e.stack || e).slice(0, 300)); }
+        for (const e of ph.errors) bad.push(e);
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R9-C-HINT (' + notes.join('; ') + '), ' + bad.length + ' problems:\n  ' + bad.slice(0, 20).join('\n  ')); else step('R9-C-HINT: ' + notes.join('; ') + ': question and labels keep their size with Help open');
     }
 
     for (const u of network) fail('network request: ' + u);
