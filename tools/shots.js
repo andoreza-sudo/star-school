@@ -924,8 +924,9 @@ function compShot(sk, lv, id, qi, mode, grade = 2) {
       const bp = PASS[sk].findIndex(x => x.id === id);
       G.q = genPassage(sk, lv, { bp, qi, s: 5 }); G.q.sk = sk; G.q.lv = lv; renderQ();
     }, [sk, lv, id, qi, grade]);
+    if (mode) await p.evaluate(() => { const go = document.querySelector('.psg-on .psg-go'); if (go) go.click(); }); // a phone shows the story first (v236 review fix 10)
     if (mode === 'hint') await p.click('#hb');
-    if (mode === 'closed') await p.click('.bctx-h');
+    if (mode === 'closed' && await p.evaluate(() => document.querySelector('.bctx').open)) await p.click('.bctx-h');
   };
 }
 
