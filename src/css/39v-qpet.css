@@ -75,5 +75,7 @@
   .qs.lr2 .mmc .mmb{min-width:64px;min-height:64px}
   .qs.lr2 .mm-frame2 .mmc .mmb{min-width:60px;min-height:52px}
   .qs.lr2 #mcheck{position:absolute;right:var(--s-3);bottom:var(--s-3);width:72px;height:72px;min-width:72px;min-height:72px;margin:0;padding:0;border-radius:50%}
+  .qs.lr2:not(.pkm,.kkm) #mcheck{width:auto;height:56px;min-width:96px;min-height:56px;padding:0 12px;border-radius:var(--r-btn);font-size:var(--fs-2)}
+  .qs.lr2:not(.pkm,.kkm) .mmc{padding-right:112px}
 }
 .qs .qarea.vg-pin>.prompt>.slot{align-self:center}

@@ -18931,6 +18931,7 @@ async function main() {
               buildNodes(p); const i = NODES[p].findIndex(x => x.sk == sk); if (i < 0) { o.small.push(p + ':' + sk + ' missing'); continue; }
               for (let s = 1; s <= 6; s++) {
                 start(p, i); G.q = genQ(NODES[p][i].sk, NODES[p][i].lv, s); renderQ(); await new Promise(r => setTimeout(r, 80));
+                const go = document.querySelector('.psg-on .psg-go'); if (go) { go.click(); await new Promise(r => setTimeout(r, 30)); } // owner decision 2026-12-23 (v236 review fix 10): a phone shows the dialogue first, then the choices
                 const t = [...document.querySelectorAll('.play.qs')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('svg,.hear').forEach(x => x.remove()); return c.textContent; }).join(' ');
                 if (emo.test(t) && o.emo.length < 6) o.emo.push(sk + ' ' + s + ': ' + t.match(/\p{Extended_Pictographic}/gu).join(''));
                 for (const c of document.querySelectorAll('.play .choices .ch')) { const b = c.getBoundingClientRect(); o.n++; o.min = Math.min(o.min, b.height, b.width);
@@ -20667,18 +20668,18 @@ async function main() {
           n += r.n; fr += r.fr; bad.push(...r.bad);
         }
         const k = await pg.evaluate(async () => { const o = { bad: [], n: 0 }, R = e => e.getBoundingClientRect();
-          for (let ni = 0; ni < NODES.math.length; ni++) { const nd = NODES.math[ni]; if (nd.sk == 'boss' || PATHS.math.worlds[nd.wi].g != 0) continue;
-            for (let s = 1; s <= 12; s++) { S.grade = 0; const q = genQ(nd.sk, nd.lv, s); if (q.kind != 'make' || !/^frame/.test(q.model)) continue; o.n++;
+          for (let ni = 0; ni < NODES.math.length; ni++) { const nd = NODES.math[ni]; if (nd.sk == 'boss' || PATHS.math.worlds[nd.wi].g > 1 || PATHS.math.worlds[nd.wi].g < 0) continue;
+            for (let s = 1; s <= 12; s++) { S.grade = s % 2 && PATHS.math.worlds[nd.wi].g == 0 ? 0 : 1; /* a 1st grader has "Check" in words */ const q = genQ(nd.sk, nd.lv, s); if (q.kind != 'make' || !/^frame/.test(q.model)) continue; o.n++;
               G = newG({ path: 'math', node: ni, sk: nd.sk, lv: nd.lv }); G.n = 6; G.done = 0; G.q = q; renderQ(); await __w(5);
               const qa = R(document.querySelector('.qs .qarea'));
               for (const e of document.querySelectorAll('#prompt,#spk,#hb,.inp button,.inp .mmv .viz')) { if (!e.offsetWidth && !R(e).width) continue; const b = R(e), c = e.closest('.qarea'); 
-                if (b.top < (c ? qa.top : 0) - 1 || b.bottom > (c ? qa.bottom : innerHeight) + 1 || b.right > innerWidth + 1) o.bad.push('K practice ' + q.label + ': ' + (e.id || e.className.baseVal || e.className) + ' is cut'); if (e.matches('button') && Math.min(b.width, b.height) < 47.5) o.bad.push('K practice ' + q.label + ': a button under 48 px'); } } }
+                if (b.top < (c ? qa.top : 0) - 1 || b.bottom > (c ? qa.bottom : innerHeight) + 1 || b.right > innerWidth + 1) o.bad.push('K practice ' + q.label + ': ' + (e.id || e.className.baseVal || e.className) + ' is cut'); if (e.matches('button') && Math.min(b.width, b.height) < 47.5) o.bad.push('K practice ' + q.label + ': a button under 48 px'); if (e.matches('button') && e.scrollWidth > e.clientWidth + 1) o.bad.push(q.label + ': the words of ' + (e.id || e.className) + ' do not fit it'); } } }
           return o; });
         prac = k.n; bad.push(...k.bad); if (n < 3000 || fr < 100 || prac < 10) bad.push('too little measured: ' + [n, fr, prac]);
       } catch (e) { bad.push(String(e.stack || e).slice(0, 400)); }
       for (const e of ph.errors) bad.push(e);
       await ph.ctx.close();
-      const note = `${n} lesson lines, ${fr} ten frame screens, ${prac} K practice builds at 360x640`;
+      const note = `${n} lesson lines, ${fr} ten frame screens, ${prac} K and 1st grade practice builds at 360x640`;
       if (bad.length) fail('R9-C-LESSON (' + note + '), ' + bad.length + ' problems:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ')); else step('R9-C-LESSON: ' + note + ': nothing cut');
     }
     if (seg('R9-C-HINT')) {

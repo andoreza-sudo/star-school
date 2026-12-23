@@ -54,6 +54,8 @@ function hintFit() {
   h.style.zoom = ''; h.parentNode.style.minHeight = ''; vs.forEach(v => v.style.maxHeight = ''); if (qa) { qa.classList.remove('vg-pin'); vgOff(qa); hrOff(qa); }
   if (pr) lsRoom(qa, pr);
   if (!h.firstChild && pr) hrPlain(qa, pr);
+  const qs = qa && qa.closest('.qs');
+  if (!h.firstChild && pr) qs.k1 = parseFloat(pr.style.getPropertyValue('--k')) || 1; // its size without the hint
   if (!h.firstChild || !pr) return;
   const over = () => qa.scrollHeight > qa.clientHeight + 1 || h.scrollHeight > h.clientHeight + 1, z = k => { h.style.zoom = k / 20; },
     K = k => pr.style.setProperty('--k', k.toFixed(2));
@@ -70,6 +72,7 @@ function hintFit() {
   hb.style.display = '';
   hb.style.minHeight = '0px'; // the card's room for the hint (PT2-B10: 96 px at least) is what the hint needs now
   while (k0 < m0 && !wide()) K(k0 += 0.05);
+  if (innerWidth <= 480 && !g) while (k0 < (qs.k1 || 0) * .82 && !wide()) K(k0 += .05);
   const kn = Math.min(k0, Math.max(m0, k0 * 0.82));
   while (k > zm(16) && over()) z(--k);
   hrRoom(qa, over);
@@ -123,7 +126,7 @@ function hrRoom(qa, over, cs = ['hr1', 'hr2', 'hr3']) {
   const q = qa.closest('.qs'), t = $('.qtop'), l = qa.querySelector(':scope>.tools');
   if (q.matches('.ls-play')) { for (const c of ['lr1', 'lr3', 'lr4']) if (over()) q.classList.add(c); return; } // a lesson: the pet makes room, its line stays
   if (innerWidth > 480 || !t) return;
-  const pk = q.matches('.pkm,.kkm'), g = $('#prompt .viz .vgn'), f = document.activeElement;
+  const pk = q.matches('.pkm,.kkm') || !!q.querySelector('.pkspk'), g = $('#prompt .viz .vgn'), f = document.activeElement;
   for (const c of cs) {
     if (!over()) break;
     if (c == 'hr3' && (g || !l)) continue;
@@ -209,7 +212,7 @@ function vgSide(qa) {
    then the card scrolls, and lr5 keeps the pet's line at its foot */
 function lsRoom(qa, pr) {
   const p = qa.closest('.qs'), ls = p.matches('.ls-play'), mm = p.querySelector('.inp .mmw'), fr = !!mm && mm.matches('.mm-frame,.mm-frame2');
-  if (!ls && (innerWidth > 480 && !fr || !mm && !p.matches('.pkm,.kkm') || $('#hint') && $('#hint').firstChild && !fr)) return p.classList.remove('lr1');
+  if (!ls && (innerWidth > 480 && !fr || !mm && !p.matches('.pkm,.kkm') || $('#hint') && $('#hint').firstChild && !mm)) return p.classList.remove('lr1');
   const inp = p.querySelector('.inp'), K = k => pr.style.setProperty('--k', k), R = e => e.getBoundingClientRect(),
     over = () => qa.scrollHeight > qa.clientHeight + 1 || pr.scrollWidth > pr.clientWidth + 1 || !!inp && R(inp).bottom > innerHeight + 1;
   if (p.lrw !== innerWidth + 'x' + innerHeight) { p.lrw = innerWidth + 'x' + innerHeight; p.classList.remove('lr1', 'lr2', 'lr3', 'lr4', 'lr5', 'lrm'); }
