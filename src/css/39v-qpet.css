@@ -34,3 +34,57 @@
 .qs .qarea.vg-side.vg-low>.prompt>.eq{justify-content:flex-start;text-align:left}
 .qs .qarea.vg-side:not(.vg-flow)>.tools .btn.sm{width:var(--tap);min-width:var(--tap);height:var(--tap);padding:0;font-size:0;gap:0}
 .qs .qarea.vg-side:not(.vg-flow)>.tools .btn.sm svg{width:24px;height:24px;margin:0}
+/* R9-C (v236 review fix 12): a phone's card with the hint open makes room (hrRoom, 39v-qpet.js) instead of shrinking the question */
+@media (max-width:480px){
+  .qs.hr1 .qarea{padding:var(--s-3) var(--s-3) var(--s-2);gap:var(--s-2)}
+  .qs.hr1 .qpad .key{min-height:var(--tap)}
+  .qtop.hr2>.qtrack{display:none}
+  .qtop>.tools{display:flex;gap:var(--s-2)}
+  .qtop>.tools .btn.sm{width:var(--tap);min-width:var(--tap);height:var(--tap);min-height:var(--tap);padding:0;font-size:0;gap:0}
+  .qtop>.tools .btn.sm svg{width:24px;height:24px;margin:0}
+  .qs.hr3:is(.pkm,.kkm) .tools .btn.lg{width:64px;height:64px;min-width:64px;min-height:64px}
+}
+/* R9-C (v236 review fixes 11 and 13): the steps of lsRoom (39v-qpet.js) */
+.qs.lr1{gap:var(--s-2);padding:var(--s-1) var(--s-3) var(--s-2)}
+.qs.lr1 .qarea,.qs.ls-play.lr1 .qarea{gap:6px;padding:var(--s-1)}
+.qs.lr1:not(.ls-play) .qarea{padding:var(--s-2)}
+.qs.ls-play.lr1 .prompt{padding:var(--s-2)}
+.ls-play.lr1 .ls-art{width:56px;height:56px}
+.ls-play.lr1 .ls-pet{gap:10px}
+.ls-play.lr1 .ls-bub{padding:var(--s-1) 10px;line-height:1.3}
+.ls-play.lr1 .btn.pkhear,.qs.lr1:is(.pkm,.kkm):has(.mmw) .tools .btn.pkspk{width:72px;height:72px;min-width:72px;min-height:72px}
+.ls-play.lr3 .ls-bub{font-size:15px;line-height:1.25}
+.ls-play.lr3 .ls-art{width:44px;height:44px}
+.ls-play.lr3 .btn.pkhear{width:56px;height:56px;min-width:56px;min-height:56px}
+.ls-play.lr3 .btn.pkhear .ic{width:34px;height:34px}
+.ls-play.lr4 .ls-art,.ls-play.lr4 .ls-bub::before{display:none}
+.ls-play.lr5 .ls-pet{position:sticky;bottom:0;z-index:2}
+.ls-play.lr5 .ls-art,.ls-play.lr5 .ls-bub::before{display:none}
+.ls-play.lr5 .ls-bub{box-shadow:0 0 0 2px var(--line),var(--shadow)}
+.qs.lrm .mmv .viz{max-height:var(--mh)}
+.qs.lrm .ls-trs{display:grid;margin-top:2px;grid-template-columns:1fr 1fr;gap:6px}
+.qs.lrm .mmcol{gap:2px}
+.qs.lrm .ls-trs .mmb{font-size:14px;padding:0 2px;white-space:nowrap}
+@media (max-width:480px){
+  .qs.lr6 .mmcol{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;width:100%}
+  .qs.lr6 .mmcol .mms:not(.ls-trs){gap:2px 6px}
+  .qs.lr6 .mmcol .mml{min-width:0;flex:0 0 100%;text-align:center;font-size:15px;line-height:1.1}
+  .qs.lr6 .mmw:has(.ls-trs) .mms:not(.ls-trs){flex-wrap:nowrap}
+  .qs.lr6 .mmw:has(.ls-trs) .mml{flex:1;text-align:right}
+  .qs.lr6 .mmw:has(.ls-trs){display:grid;grid-template-columns:1fr auto;gap:2px 6px}
+  .qs.lr6 .mmw:has(.ls-trs) .mmcol{display:contents}
+  .qs.lr6 .mmw:has(.ls-trs) .mmv{grid-row:1/span 3}
+  .qs.lr6 .mmw .mms.ls-trs{grid-column:1/-1;width:100%}
+  .qs.lr2 .inp{position:relative}
+  .qs.lr2 .mmw{margin:0;padding:var(--s-2) var(--s-2) 10px;gap:var(--s-2)}
+  .qs.lr2 .mmv .viz{width:var(--fw,290px);max-width:100%;height:auto}
+  .qs.lr2 .mmc{align-self:stretch;justify-content:flex-start;padding:0 88px 0 var(--s-2);gap:var(--s-3)}
+  .qs.lr2 .mm-frame2 .mmc.mmcol{flex-direction:column;align-items:flex-start;gap:var(--s-2)}
+  .qs.lr2 .mm-frame2 .mms{flex-wrap:nowrap}.qs.lr2 .mm-frame2 .mml{min-width:0}
+  .qs.lr2 .mmc .mmb{min-width:64px;min-height:64px}
+  .qs.lr2 .mm-frame2 .mmc .mmb{min-width:60px;min-height:52px}
+  .qs.lr2 #mcheck{position:absolute;right:var(--s-3);bottom:var(--s-3);width:72px;height:72px;min-width:72px;min-height:72px;margin:0;padding:0;border-radius:50%}
+  .qs.lr2:not(.pkm,.kkm) #mcheck{width:auto;height:56px;min-width:96px;min-height:56px;padding:0 12px;border-radius:var(--r-btn);font-size:var(--fs-2)}
+  .qs.lr2:not(.pkm,.kkm) .mmc{padding-right:112px}
+}
+.qs .qarea.vg-pin>.prompt>.slot{align-self:center}

@@ -32703,6 +32703,32 @@ run('R9-B-9 Block Builder: half-built blueprints, mirror builds and challenges a
   return{problems:p.slice(0,20),note:o.note.join('; ')};
 });
 
+// R9-C (owner decision 2026-12-23, v236 review fixes 10 to 13): the phone layouts; the screens are measured in smoke R9-C-READ, -LESSON, -HINT
+run('R9-C-10: the reading view of a passage on a phone (50e-read.js) is in part comp, called by a round and by Find my level, opens when under 6 lines show, and its button reuses "Next" (v236 review fix 10)',()=>{
+  const p=[],f=path.join(SRC,'js/50e-read.js');if(!fs.existsSync(f))return{problems:['no 50e-read.js']};
+  const t=fs.readFileSync(f,'utf8'),b=fs.readFileSync(path.join(ROOT,'tools/build.py'),'utf8'),c=fs.readFileSync(path.join(ROOT,'comp.v235.js'),'utf8'),ix=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+  if(!/\('comp', r'[^']*50e-read/.test(b)||!c.includes('const RD = {')||ix.includes('const RD = {'))p.push('50e-read.js is not in part comp only');
+  if(!/MIN: 6,/.test(t)||!/UI\.btn\('Next', /.test(t))p.push('6 lines, "Next"');
+  if(!/if\(q\.ctx&&typeof RD=='object'\)RD\.show\(me,q,/.test(fs.readFileSync(path.join(SRC,'js/45-placement.js'),'utf8')))p.push('Find my level does not open it');
+  // small(): the lines seen, in a panel 1000 px high of 30 px lines
+  const small=require('vm').runInNewContext(t.replace(/\nif \(typeof addEventListener[\s\S]*$/,'')+';(end,all)=>{const r=(top,bottom)=>({getBoundingClientRect:()=>({top,bottom})}),P=r(50,50+all*30);return RD.small({getBoundingClientRect:()=>({top:0,bottom:end}),querySelector:()=>P,querySelectorAll:()=>[],closest:()=>r(0,2000)})}',{getComputedStyle:()=>({lineHeight:'30px'}),innerHeight:2000});
+  for(const [end,all,want] of [[170,20,true],[240,20,false],[170,4,false],[170,5,true]])if(small(end,all)!==want)p.push(all+' lines in '+end+' px: '+!want);
+  return{problems:p,note:'browser check in smoke R9-C-READ'};
+});
+run('R9-C-12: with Help open the question keeps 16 px words, 12 px labels and 80% of its size (hrMin, hintFit), and the bulb sits clear of the words (v236 review fix 12)',()=>{
+  const p=[],h=fs.readFileSync(path.join(SRC,'js/39v-qpet.js'),'utf8'),c=fs.readFileSync(path.join(SRC,'css/42-question.css'),'utf8');
+  if(!/const kn = Math\.min\(k0, Math\.max\(m0, k0 \* 0\.82\)\);/.test(h)||!/function hrMin\(pr\)/.test(h))p.push('hintFit has no floor for the question');
+  const m=/\.qhint \.hb\{[^}]*\}/.exec(c),w=m&&/width:(\d+)px/.exec(m[0]);if(!w||+w[1]>24)p.push('the bulb: '+(m&&m[0]));
+  return{problems:p,note:'browser check in smoke R9-C-HINT'};
+});
+run('R9-C-13: the pet\'s line in a lesson has no line limit, and the screen is fitted again when it changes (lsFit, lsRoom); its text 15 px or more (v236 review fixes 11 and 13)',()=>{
+  const p=[],c=fs.readFileSync(path.join(SRC,'css/52-lesson.css'),'utf8'),l=fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8'),h=fs.readFileSync(path.join(SRC,'js/39v-qpet.js'),'utf8'),q=fs.readFileSync(path.join(SRC,'css/39v-qpet.css'),'utf8');
+  if(/\.ls-bub[^{]*\{[^}]*(line-clamp|text-overflow)/.test(c))p.push('the bubble cuts its line');
+  if(!/if \(typeof lsFit == 'function'\) lsFit\(\);/.test(l)||!/function lsRoom\(qa, pr\)/.test(h))p.push('the screen is not fitted to the line');
+  for(const m of q.matchAll(/\.ls-bub\{[^}]*font-size:(\d+)px/g))if(+m[1]<15)p.push('bubble text '+m[1]+' px');
+  return{problems:p,note:'every lesson line measured in smoke R9-C-LESSON'};
+});
+
 Promise.all(PENDING).then(()=>{
 let failed=0;
 for(const r of results){

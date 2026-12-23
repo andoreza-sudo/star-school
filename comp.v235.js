@@ -1,6 +1,6 @@
-/* Whistlestop comp v235. BUILT by tools/build.py from 39z-sentw.css, 50c-mixto.css, 37d-compchk.js, 39z-sentw.js, 50c-mixto.js, 50d-bonus.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
+/* Whistlestop comp v235. BUILT by tools/build.py from 39z-sentw.css, 50c-mixto.css, 50e-read.css, 37d-compchk.js, 39z-sentw.js, 50c-mixto.js, 50d-bonus.js, 50e-read.js, d-comp.js, d-compz.js, d-sentw.js: never edit by hand.
    index.html v235 loads this file on demand (partsThen in src/js/90-app.js, P6-02), after data.v235.js. */
-(function(){var s=document.createElement('style');s.id='css-comp';s.textContent="/* SENT-W (part comp; APPGAPS: was hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */\n.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;\n  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}\n.sw-src p{margin:0}\n/* v224: a long joined part (\"she gave a great speech to the whole school.\") wraps inside a 380 px screen instead of running off both\n   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */\n.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}\n.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}\n/* R4-B (round-3 fix 4b): the hundred grid of \"What decimal is shaded?\" on a phone: Decimal place value's (VIZ.areaGrid(10, 10), a 246 x\n   246 picture) and Hundred Grids' (mgGrid, 58m-mgap.js, 126 x 126). The question's fit (fitK, 50-round.js) shrank it with the words to\n   63-96 px, cells of 6-9 px, too small to count (a 4th grader's Decimal Desert test-out). Beside the words it keeps 14 px cells at least\n   (part comp, which every round loads first). Tablets keep the picture above the words. */\n@media (max-width:599px){\n.qs .prompt:has(>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child){display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;text-align:left}\n.qs .prompt>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child{grid-row:1/span 2;width:max(140px,calc(var(--k,1)*215px));max-width:46vw;margin:0}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
+(function(){var s=document.createElement('style');s.id='css-comp';s.textContent="/* SENT-W (part comp; APPGAPS: was hints): the sentences to join or fix, in a card above the question; never under 18 px (the prompt fit shrinks the rest) */\n.sw-src{display:flex;flex-direction:column;gap:var(--s-1);margin:0 auto var(--s-2);padding:var(--s-2) var(--s-3);max-width:640px;\n  background:var(--surface-2);border:2px solid var(--line);border-radius:var(--r-card);font-size:max(.55em,18px);line-height:1.3;text-align:left}\n.sw-src p{margin:0}\n/* v224: a long joined part (\"she gave a great speech to the whole school.\") wraps inside a 380 px screen instead of running off both\n   edges: the tiles and their places may break lines and never grow wider than the row (text size unchanged, so never under 18 px) */\n.play:has(.sw-src) :is(.otiles .ot,.oslots .os){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.2;text-align:center}\n.play:has(.sw-src) :is(.otiles,.oslots){max-width:100%}\n/* R4-B (round-3 fix 4b): the hundred grid of \"What decimal is shaded?\" on a phone: Decimal place value's (VIZ.areaGrid(10, 10), a 246 x\n   246 picture) and Hundred Grids' (mgGrid, 58m-mgap.js, 126 x 126). The question's fit (fitK, 50-round.js) shrank it with the words to\n   63-96 px, cells of 6-9 px, too small to count (a 4th grader's Decimal Desert test-out). Beside the words it keeps 14 px cells at least\n   (part comp, which every round loads first). Tablets keep the picture above the words. */\n@media (max-width:599px){\n.qs .prompt:has(>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child){display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px;text-align:left}\n.qs .prompt>.viz-area:is([viewBox=\"0 0 246 246\"],[aria-label=\"grid of 100 squares\"]):first-child{grid-row:1/span 2;width:max(140px,calc(var(--k,1)*215px));max-width:46vw;margin:0}}\n/* R9-C (v236 review fix 10): the reading view of a passage on a phone (50e-read.js) */\n.psg-foot{display:none}\n.qs.psg-on>.inp,.qs.psg-on .qarea>:not(.bctx){display:none}\n.qs.psg-on{display:flex;flex-direction:column}\n.qs.psg-on .qarea{flex:1 1 auto;min-height:0;overflow:hidden;padding:var(--s-2);justify-content:flex-start}\n.qs.psg-on .bctx{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0;border:0;background:none}\n.qs.psg-on .bctx::details-content{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}\n.qs.psg-on .qarea .bctx .bctx-b{flex:1 1 auto;min-height:0;max-height:none!important}\n.qs.psg-on .bctx-b::after{background:linear-gradient(transparent,var(--surface) 80%)}\n.qs.psg-on .bctx-p{font-size:20px;line-height:1.55}\n.qs.psg-on .bctx-say{min-height:var(--tap)}\n.qs.psg-on>.psg-foot{display:flex;justify-content:center;flex:none}\n.psg-foot .btn{width:100%;max-width:420px}\n.qs.psg:not(.psg-on) .bctx{border-color:var(--brand)}\n.qs.psg:not(.psg-on) .bctx .bctx-h{min-height:var(--tap);padding:0 var(--s-3)}\n.qs.psg:not(.psg-on) .bctx-s{font-size:var(--fs-3);font-weight:700}\n.qs.psg .prompt:focus{outline:none!important}\n@media (max-width:480px){.qtop:has(+.qs.psg-on)>.qtrack{display:none}}\n";document.head.appendChild(s)})(); // its src/css, after index.html's own CSS (the cascade order of a build without parts)
 /* ---------- comprehension validator (P2-25), moved out of 37-comp.js by START-DIET (owner decision 2026-12-08: start-up diet) ----------
    Only tools/test.js (P2-25 to P2-29) and tools/learnw2-check.js call it, never the app: it is in the lazy part comp with the passages
    (d-comp.js), off the start-up path. Unchanged code. */
@@ -491,6 +491,78 @@ if (typeof balloonRule == 'function' && !balloonRule.bn) {
   const r0 = balloonRule, big = () => SPN.num.slice(5).map(x => x[0]);
   balloonRule = function (area) { let r = r0(area); for (let k = 0; k < 30 && gradeOf() < 0 && r.es && big().includes(r.es); k++) r = r0(area); return r; };
   balloonRule.bn = 1;
+}
+/* ---------- R9-C (owner decision 2026-12-23, v236 review fix 10): the reading view of a passage question on a phone ----------
+   Part comp (every way into a round loads it first: compWait, 50-round.js), so nothing here is on the start-up path. On a phone the
+   passage panel (bankCtx, 37-bank.js) showed two lines of a story, or none, above the question and its answers. When the panel is too
+   small for its words (under RD.MIN lines show, and not all of them) the question screen has two views:
+   - reading (.psg-on): the open panel fills the screen (50e-read.css), Hear the story at its top, and one big button, Next, goes on;
+   - the question: the panel closed, its header a bar over the question ("Show"), which opens the reading view at the same place.
+   The first question on a passage in a round starts reading, the others at the question (g.rd: passage -> scroll place). While a new
+   passage is read the question is not read out (g.lock while renderQ's timer runs) and takes no key (RD.keys); it is read out on
+   going on, and the answer clocks start then. A screen with room (a tablet) keeps its panel as it was. */
+const RD = {
+  MIN: 6,
+  key: q => q.ctx.title + '|' + (q.ctx.text || q.ctx.html),
+  // does the panel show too little? The lines (a dialogue: its rows) seen in the panel and the card, unless all are
+  small(b) {
+    const R = e => e.getBoundingClientRect(), p = b.querySelector('.bctx-p'), rows = [...b.querySelectorAll('.dl-l')], c = R(b), q = R(b.closest('.qarea')),
+      top = Math.max(c.top, q.top), end = Math.min(c.bottom, q.bottom, innerHeight) + 1;
+    if (!p) return rows.some(e => R(e).bottom > end) && rows.filter(e => R(e).bottom <= end).length < RD.MIN;
+    return R(p).bottom > end && (end - Math.max(R(p).top, top)) / parseFloat(getComputedStyle(p).lineHeight) < RD.MIN;
+  },
+  // g: the round (G) or Find my level (PL)
+  // (after every other change to the new screen, before it is painted: part hints makes a Pre-K to 1st grade card's buttons bigger)
+  show(...a) { Promise.resolve().then(() => RD.on(...a)); },
+  on(g, q, alive, said) {
+    if (!alive()) return;
+    const d = $('.qs .bctx'), qs = d && d.closest('.qs'), b = d && d.querySelector('.bctx-b');
+    if (!b || !q.ctx) return;
+    const all = g.rd || (g.rd = {}), k = RD.key(q);
+    fit();
+    if (!RD.small(b)) return;
+    const seen = k in all, t0 = Date.now(), go = document.createElement('div');
+    go.className = 'psg-foot';
+    go.innerHTML = UI.btn('Next', {kind: 'primary', size: 'lg', icon: 'go', cls: 'psg-go'});
+    qs.classList.add('psg');
+    qs.append(go);
+    let first = !seen;
+    const set = on => {
+      d.open = on;
+      qs.classList.toggle('psg-on', on);
+      if (on) b.scrollTop = all[k] || 0;
+      fit();
+      if (on || !first) return;
+      first = false;
+      g.lock = false;
+      if (typeof G != 'undefined' && g === G) { G.qt = Date.now(); actQStart(q.sk, q.lv); }
+      hush();
+      if (said && alive() && Date.now() - t0 > 400) say(q.say, null, q.lang == 'es' ? 'es' : null);
+    };
+    b.addEventListener('scroll', () => { if (d.open) all[k] = b.scrollTop; }, {passive: true});
+    go.firstElementChild.onclick = () => { SFX.pop(1); set(false); const p = $('#prompt'); if (p) { p.tabIndex = -1; p.focus({preventScroll: true}); } };
+    // Hide and Show in the panel's header are the same two moves (at once, not after the details element's own toggle)
+    d.querySelector('.bctx-h').addEventListener('click', e => { e.preventDefault(); set(!d.open); });
+    if (seen) return set(false);
+    all[k] = 0;
+    g.lock = true;
+    setTimeout(() => { if (first && alive()) g.lock = false; }, 450);
+    set(true);
+  },
+  // a key pressed in the reading view is not an answer to the hidden question; the panel, the buttons and scrolling keep theirs
+  keys(e) { if (/^([0-9a-z./-]|Enter|Backspace)$/i.test(e.key) && $('.qs.psg-on') && !(e.target.closest && e.target.closest('button,summary'))) e.stopImmediatePropagation(); },
+};
+if (typeof addEventListener == 'function') addEventListener('keydown', RD.keys, true);
+// is a question read out at once? renderQ's own rule (50-round.js); placeSaid (45-placement.js, part sprint; placeQ calls RD.show itself) is the same
+const rdSaid = (q, gr = gradeOf()) => q.auto === 'must' || !!q.pk || !!((q.auto || q.say && gr > 0 && gr < 4) && S.voice) || !!(q.say && gradeCfg().auto === 'all');
+if (typeof renderQ == 'function' && !renderQ.rd) {
+  const r0 = renderQ;
+  renderQ = function () {
+    const g = G, q = G.q;
+    r0();
+    if (q.ctx && G === g && g.q === q) RD.show(g, q, () => G === g && g.q === q && !g.dead, rdSaid(q));
+  };
+  renderQ.rd = 1;
 }
 /* Comprehension passages (P2-25: 2nd grade). Format and how to add a grade: header of src/js/37-comp.js.
    Fiction (type 'f') is the comp skill, level 3; nonfiction (type 'n') is the info skill, level 1. Original text, no brands, no real people.
