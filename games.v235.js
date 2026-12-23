@@ -1123,7 +1123,7 @@ const hcAsLevel=()=>{const p=hcAsPick();return p=='auto'?hcAsAuto():p};
 const hcEasy=()=>hcAsLevel()>0;
 // after a stage drive (won or quit): Auto's step up after struggling drives in a row on one stage, or down after a clean win; the
 // help a drive took on by itself (H.asUp) is kept too. Returns the new step (S.garage.asu).
-function hcAsNote(H){const g=garageS();if(!H.st)return g.asu||0;const id=H.st[0],win=H.result=='win'&&!(H.boss&&H.boss.lost);
+function hcAsNote(H){const g=garageS();if(!H.st)return g.asu||0;if(typeof hcEzNote=='function')hcEzNote(H,g);const id=H.st[0],win=H.result=='win'&&!(H.boss&&H.boss.lost);
   let u=(g.asu||0)+(H.asUp||0);
   if(!win||H.crashes>=3){const n=g.asf&&g.asf.s==id?g.asf.n+1:1;if(n>=HC_AS_RS){u++;delete g.asf}else g.asf={s:id,n}}
   else{delete g.asf;if(H.crashes<=1&&!H.asUp)u--}
@@ -1315,7 +1315,7 @@ const hcSoftAt=(C,x)=>{const k=C.sk[hcIx(C,x)];return k?SOFT[HC_SK[k]]:null};
 // drive), day (today's drive, hcDay: its road, twist and gold flag)
 function hcNew(wi,si,o={}){const st=o.boss?hcBossSt(wi):si==null?null:HC_ST[wi][si],day=st?null:o.day||null,C=st?hcCourse(st,wi,null,null,o.boss?0:o.gv|0):day?hcEndless(wi,day.seed,day.tw):hcEndless(wi,o.seed||0),sp=hcSpec(o.veh||'jeep',o.up),x0=60,
   y1=hcH(C,x0)+sp.R+2,y2=hcH(C,x0+sp.L)+sp.R+2,crates=st&&st[2][0]=='cargo'?st[2][1]:0,as=hcAsN(o.as!=null?o.as:o.easy?3:0);
-  return Object.assign(sp,{wi,w:HCW[wi].id,st,si,C,gv:o.boss?0:o.gv|0,gdt:HC_GH_DT*Math.max(1,Math.ceil((C.fin||0)/8400)),veh:o.veh||'jeep',as,A:hcAsOf(o.boss,as),auto:!!o.auto,asUp:0,cpCr:0,saves:HC_AS[as].save,saved:0,stopT:0,stopped:false,easy:as>=2,ui:!!o.ui,tankSec:st&&!o.boss?sp.tankSt:sp.tankSec*(st?1.5:1),fuel:100,starN:0,starNeed:C.stars.length+C.looks.length,rough:0,boosts:0,wobT:0,rec:o.rec?[]:null,recT:0,
+  return Object.assign(sp,{wi,w:HCW[wi].id,st,si,C,gv:o.boss?0:o.gv|0,gdt:HC_GH_DT*Math.max(1,Math.ceil((C.fin||0)/8400)),veh:o.veh||'jeep',as,A:hcAsOf(o.boss,as,o.ez),auto:!!o.auto,asUp:0,cpCr:0,saves:HC_AS[as].save,saved:0,stopT:0,stopped:false,easy:as>=2,ui:!!o.ui,tankSec:st&&!o.boss?sp.tankSt:sp.tankSec*(st?1.5:1),fuel:100,starN:0,starNeed:C.stars.length+C.looks.length,rough:0,boosts:0,wobT:0,rec:o.rec?[]:null,recT:0,
     w1:{x:x0,y:y1,px:x0,py:y1,rot:0,g:true},w2:{x:x0+sp.L,y:y2,px:x0+sp.L,py:y2,rot:0,g:true},gas:false,brake:false,
     t0:o.ui?1:0,bolts:0,maxX:x0,cp:x0,cpi:0,cpCrates:crates,crates,crates0:crates,crashT:0,safeT:0,stuckT:0,lockT:o.ui?1:0,over:false,result:null,
     took:new Set(),ci:0,t:0,air:0,airRot:0,lastAng:Math.atan2(y2-y1,sp.L),flips:0,perfect:0,airs:0,wheelieT:0,wheelies:0,crashes:0,
@@ -1458,7 +1458,7 @@ function hcSave(H,cx){const C=H.C,x=Math.max(H.cp,cx-H.L/2),y=hcH(C,x)+H.R+2,y2=
   if(H.ui){hcBuzz(15);hcMsg('Whoops! Back on the wheels. Ease off the gas on steep hills.',2000)}}
 function hcCrash(H,why){if(H.crates)hcCrate(H);H.crashT=1.5;H.crashes++;hcHit(H,'tow');
   // Auto driving help: several crashes between two checkpoints turn the help up by one for the rest of the drive
-  if(H.auto&&H.as<3&&++H.cpCr>=HC_AS_CR){H.as++;H.A=hcAsOf(H.boss,H.as);H.asUp++;H.cpCr=0;H.saves=Math.max(H.saves,H.A.save);if(H.ui)hcPop('More driving help on!')}H.why=why;H.combo=0;if(!H.calm)H.shake=.4;if(!H.ui)return;hcBuzz(25);
+  if(H.auto&&H.as<3&&++H.cpCr>=HC_AS_CR){H.as++;H.A=hcAsOf(H.boss,H.as,H.A.ez);H.asUp++;H.cpCr=0;H.saves=Math.max(H.saves,H.A.save);if(H.ui)hcPop('More driving help on!')}H.why=why;H.combo=0;if(!H.calm)H.shake=.4;if(!H.ui)return;hcBuzz(25);
   const cx=(H.w1.x+H.w2.x)/2,cy=(H.w1.y+H.w2.y)/2,pk=HCW[H.wi].pit;
   if(why=='pit'&&pk!='crater'){pk=='lava'?(hs()&&(noise(.5,0,.3,400,100),tone(90,.4,0,'sawtooth',.1,40))):HSND.crash(1);for(let i=0;i<26;i++)H.parts.push({x:cx,y:cy,vx:(Math.random()-.5)*320,vy:150+Math.random()*260,l:1,c:pk=='lava'?['o','y','r'][i%3]:'c1',k:pk=='lava'?'spark':'drop',s:5+Math.random()*4,g:1})}
   else{HSND.crash();for(let i=0;i<12;i++)H.parts.push({x:cx,y:cy+20,vx:(Math.random()-.5)*260,vy:120+Math.random()*200,l:1,c:'y',s:5,g:.6,star:1})}
@@ -1502,7 +1502,7 @@ function hcAdvance(H,dt){H.acu=(H.acu||0)+Math.min(.1,Math.max(0,dt));let n=0;
 // road); day: today's drive (hcDay) instead of the distance drive
 function hcStart(world,si,day,boss){const wi=typeof world=='number'?world:Math.max(0,HCW.findIndex(W=>W.id==world)),gs=garageS();
   if(si!=null&&!HC_ST[wi])si=null;if(si!=null)day=null;if(boss&&!hcBossOpen(wi))boss=false;if(boss){si=null;day=null}
-  const H=hcNew(wi,si,{gv:typeof hcGv=='function'?hcGv():0,veh:gs.veh,up:gs.up,as:hcAsLevel(),auto:hcAsPick()=='auto',ui:true,rec:si!=null,seed:hcSeed(wi),day,hop:hcHopOpen(),boss:boss?{n:hcBossRec(wi).n}:null}),st=H.st,C=H.C;H.calm=hcCalm();H.paint=hcC(gs.paint)||hcC('r');H.best=st||day?0:gs.best[H.w];
+  const H=hcNew(wi,si,{gv:typeof hcGv=='function'?hcGv():0,veh:gs.veh,up:gs.up,as:hcAsLevel(),auto:hcAsPick()=='auto',ui:true,...hcEzOf(wi,si,boss),rec:si!=null,seed:hcSeed(wi),day,hop:hcHopOpen(),boss:boss?{n:hcBossRec(wi).n}:null}),st=H.st,C=H.C;H.calm=hcCalm();H.paint=hcC(gs.paint)||hcC('r');H.best=st||day?0:gs.best[H.w];
   H.wx=st?st[4]:day&&day.wx||'day';H.rim=gs.rim;H.top=gs.top;H.trail=gs.trail;
   // HERO-HILL-PLAY: the ghost of the best drive (or the demo ghost of a first-world stage not won yet); the pedals coach the tilt in the first world
   const g3=st&&!H.boss?st[3].find(m=>m[0]=='time'):null;

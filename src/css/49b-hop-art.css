@@ -77,10 +77,9 @@
 .hp-pop.on{opacity:1;transform:translate(-50%,0) scale(1)}
 .hp-pop.k-bal.on{transform:translate(-50%,-24px) scale(1);transition-duration:var(--t-slow),var(--t-cele)}
 .hp-popi{display:block;width:48px;height:48px}
-.hp-tip{position:absolute;left:50%;top:calc(var(--s-7) + 100px);z-index:1;padding:var(--s-2) var(--s-3);border-radius:var(--r-card);background:var(--surface);
-  box-shadow:0 4px 0 var(--ledge-soft);transform:translateX(-50%);pointer-events:none;animation:hptip var(--t-slow) var(--spring)}
-@keyframes hptip{from{opacity:0;transform:translate(-50%,-8px)}}
-.hp-tipi{display:block;width:180px;height:90px}
+.hp-tip{display:block} /* R9 fix 7: in the words' bubble, under them */
+.hp-tipi{display:block;width:150px;height:75px;margin:var(--s-1) auto 0}
+.hp-wait.hp-one .hp-btn[data-k=j] .ic,.hp-wait.hp-free .hp-btn[data-k=r] .ic{animation:hpnear var(--t-xl) var(--ease) 10 alternate} /* the course waits for the first move: its arrow pulses */
 .hp-why{display:flex;justify-content:center;margin:0 auto var(--s-2)}
 .hp-whyi{display:block;width:132px;height:110px}
 .hp-prog{position:relative;display:flex;align-items:center;width:min(300px,100%);height:32px;margin:0 auto var(--s-2)}
@@ -99,11 +98,10 @@
 .hp-sri{display:block}
 .hp-srow .ic{color:var(--ink-2)}
 .hp-srow b{font-size:var(--fs-3)}
-html.calm .hp-run.near .hp-tfi,html.calm .hp-tip{animation:none}
+html.calm .hp-run.near .hp-tfi,html.calm .hp-wait .ic{animation:none}
 .hp-tr small{font-size:var(--fs-2)} /* (the trails' star price: 16 px text, HERO-HOP-PLAY a11y) */
 @media (max-width:700px){
   .hp-run{top:calc(var(--s-7) + 64px);padding:2px var(--s-2)}
   .hp-bals i{width:14px;height:20px}
-  .hp-tipi{width:150px;height:75px}
   .hp-srow{gap:var(--s-1)}
 }

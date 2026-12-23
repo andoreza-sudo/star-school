@@ -91,10 +91,30 @@ const HC_AS_RIVAL=[{air:1,lift:1,lvl:0,free:0,band:0,wh:0,tc:0,soft:0,ball:0,sav
   {air:1,lift:1,lvl:0,free:.07,band:.3,wh:0,tc:0,soft:60,ball:0,save:1,burn:.9,airb:2.5,rough:1},
   {air:.7,lift:.85,lvl:.02,free:.05,band:.3,wh:.01,tc:.5,soft:130,ball:1,save:1,burn:.75,airb:1.6,rough:.9},
   {air:.35,lift:.6,lvl:.07,free:0,band:.3,wh:.02,tc:1,soft:200,ball:1,save:1,burn:.6,airb:1,rough:.8}];
-const hcAsOf=(boss,as)=>(boss?HC_AS_RIVAL:HC_AS)[as];
+/* ---- R9 fix 8 (owner decision 2026-12-23): quiet help (ez), on top of the driving help level, stage drives only ----
+   Nothing on the screen names it. The level is in the drive's help numbers (H.A.ez; hcAsOf gives them):
+     1  a tank lasts longer (HC_EZ_BURN of the fuel) and a knock costs the truck half
+     2  the same tank, and only a crash knocks the truck (as in the first lesson), so holding the gas can reach the flag
+   The first two stages are the lesson for Pre-K to 2nd grade, stage 1 for everyone: level 2, with Most help's car in Auto.
+   Any other stage: two failed drives (no gas, or a broken truck) that ended within HC_EZ_NEAR m of each other give level 1, two
+   more level 2, until the stage is won (S.garage.ez {s: stage id, x: metres, n: failures there}, one stage at a time).
+   Driving help set to off stays off. The road, the car's speed and the stars' goals are the same, so times and ghosts are too. */
+const HC_EZ_BURN=.55,HC_EZ_NEAR=40;
+const hcEzGet=g=>{const e=g.ez;return e&&typeof e=='object'&&hcStage(e.s)&&e.n>=1&&e.n<=9&&Number.isInteger(e.n)&&e.x>=0&&e.x<1e5?e:null};
+// what hcStart adds to a stage drive's options: {ez} and, in the lesson with Auto, {as: 3}
+function hcEzOf(wi,si,boss){if(boss||si==null||hcAsPick()===0)return{};
+  const e=hcEzGet(garageS()),n=e&&e.s==HC_ST[wi][si][0]?e.n:0;
+  if(wi==0&&(si==0||si==1&&hcGv()==0))return hcAsPick()=='auto'?{ez:2,as:3}:{ez:2};
+  return{ez:n>=4?2:n>=2?1:0}}
+function hcEzNote(H,g){const id=H.st[0],e=hcEzGet(g);if(H.boss||!hcStage(id))return;
+  if(H.result=='win'){if(e&&e.s==id)delete g.ez;return}
+  if(H.result!='fuel'&&H.result!='broke')return;
+  const x=Math.round((H.maxX-60)/HC_PX),same=e&&e.s==id,near=same&&Math.abs(e.x-x)<=HC_EZ_NEAR;
+  g.ez={s:id,x,n:near?Math.min(9,e.n+1):same&&e.n>=2?e.n:1}}
+const hcAsOf=(boss,as,ez)=>{const A=(boss?HC_AS_RIVAL:HC_AS)[as];return ez?Object.assign({},A,{ez,burn:A.burn*HC_EZ_BURN}):A};
 const HC_HP={tow:40,save:40,spin:50,bump:10,nose:.9,air:.5,hop:.4},HC_DRY=2,HC_TUT=3;
 var HC_BOT_LET=.25,HC_BOT_PIT=400; // the expert lets go of the gas this many s before it lands (HERO-HILL-GAUGES: .15 -> .25, a landing on the gas costs the truck now)
-const hcTut=H=>H.wi==0&&H.si==0&&H.as>=HC_TUT;
+const hcTut=H=>H.A.ez>1||H.wi==0&&H.si==0&&H.as>=HC_TUT;
 // landing on the gas: a rough landing (not in the first lesson). HERO-HILL-GAUGES: the pedal held counts, also with an empty tank
 const hcSpin=(H,gas)=>(gas||H.gas)&&hcRun(H)&&!hcTut(H);
 // the truck gauge: 100 like new (H.hp is set at the first knock)
@@ -105,7 +125,7 @@ const hcHp=H=>H.hp==null?100:H.hp;
 function hcHit(H,k,e,gas){if(!hcRun(H))return false;const t=hcTut(H);if(t&&k!='tow')return false;gas=gas||H.gas;
   const cr=k=='bump';if(cr){if(e>HC_HP.nose){H.nnose=(H.nnose||0)+1;H.ouN=gas?2:1;return true}if(gas)k='spin'}
   const sp=HC_HP.spin*(H.air<HC_HP.air?HC_HP.hop:1),d=k=="spin"?sp:Math.max(HC_HP[k],H.ouN==2?HC_HP.spin:0);
-  H.hp=Math.max(0,hcHp(H)-d);H['n'+k]=(H['n'+k]||0)+1;
+  H.hp=Math.max(0,hcHp(H)-(H.A.ez?d/2:d));H['n'+k]=(H['n'+k]||0)+1;
   if(H.ui)hcOuch(H,H.ouN==2?'spin':k);H.ouN=0;
   if(H.hp<=0&&k!='tow'&&H.crashT<=0){H.crashT=1.2;H.why='broke';H.combo=0}
   else if(cr&&H.crates)hcCrate(H); // a crate falls off (not when the knock broke the truck: the drive ends, no load-up restart)
