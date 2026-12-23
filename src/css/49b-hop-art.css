@@ -79,7 +79,7 @@
 .hp-popi{display:block;width:48px;height:48px}
 .hp-tip{display:block} /* R9 fix 7: in the words' bubble, under them */
 .hp-tipi{display:block;width:150px;height:75px;margin:var(--s-1) auto 0}
-.hp-wait.hp-one .hp-btn[data-k=j],.hp-wait.hp-free .hp-btn[data-k=r]{animation:hpnear var(--t-xl) var(--ease) 10 alternate} /* the course waits for the first move: its button pulses */
+.hp-wait.hp-one .hp-btn[data-k=j] .ic,.hp-wait.hp-free .hp-btn[data-k=r] .ic{animation:hpnear var(--t-xl) var(--ease) 10 alternate} /* the course waits for the first move: its arrow pulses */
 .hp-why{display:flex;justify-content:center;margin:0 auto var(--s-2)}
 .hp-whyi{display:block;width:132px;height:110px}
 .hp-prog{position:relative;display:flex;align-items:center;width:min(300px,100%);height:32px;margin:0 auto var(--s-2)}
@@ -98,7 +98,7 @@
 .hp-sri{display:block}
 .hp-srow .ic{color:var(--ink-2)}
 .hp-srow b{font-size:var(--fs-3)}
-html.calm .hp-run.near .hp-tfi,html.calm .hp-wait .hp-btn{animation:none}
+html.calm .hp-run.near .hp-tfi,html.calm .hp-wait .ic{animation:none}
 .hp-tr small{font-size:var(--fs-2)} /* (the trails' star price: 16 px text, HERO-HOP-PLAY a11y) */
 @media (max-width:700px){
   .hp-run{top:calc(var(--s-7) + 64px);padding:2px var(--s-2)}

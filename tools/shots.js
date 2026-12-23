@@ -2424,7 +2424,7 @@ Object.assign(SCREENS, {
   'skyhop-peaks': hopShot(() => { S.hop.mode = 'free'; hopPlay('p1'); }, 26),
   'skyhop-night': hopShot(() => hopPlay('n1'), 10),
   'skyhop-rainbow': hopShot(() => hopPlay('r1'), 20),
-  'skyhop-offer': hopShot(() => hopPlay('m2'), null, () => { const st = HP.st; st.cpF[0] = 3; st.p.y = -6; }, 1500),
+  'skyhop-offer': hopShot(() => hopPlay('m2'), null, () => { const st = HP.st; HP.go = true; st.cpF[0] = 3; st.p.y = -6; }, 1500),
   'skyhop-end': hopShot(() => hopPlay('m4'), null, () => { HP.st.t = 47.3; HP.st.stars = 5; HP.st.spk = 31; hopFinish(); }, 1200),
   // G-04b2: season 2 worlds, the costume shop, today's twist (Lantern night) with a costume on
   'skyhop-sunset': hopShot(() => hopPlay('q2'), 0, null, 900),
