@@ -47,3 +47,12 @@ Decisions:
 - Fix 1 as changed: a failed test-out removes the review items it made; math and reading review items stay for stops opened or in a world the child has reached; items from lands ahead are dropped.
 - Money answers: under a dollar said in cents only ("The answer is 50 cents"), whole dollars in dollars only ("The answer is 4 dollars").
 - Fix 6 (Unlike Denominators find-the-mistake spread) not done: a wrong first step always makes step 2 wrong too; open for the owner.
+
+## Round-7 play-test, approved 2026-12-22 ("Fix all as recommended")
+Fixes as listed in the round-7 findings (no new wording): picture answers said by name, money in cents/dollars everywhere, graphs kept readable when a card shrinks, Balance boxes keep their own numbers (a hint moves the box only for "one picture left" hints), Two-Step Equations mistake spread, Pre-K plates the same size, sand line dropped on take-aways, doubled Powers of Ten/Volume lines, "You shaded the same amount.", "1 group of 7", "+1 star", "1 coin", "bottom and top" accepted, no repeated Together item, Learn again panes show the pick, array options, shorter pause after a miss, "Perfect!" only with no mistakes, Balance feedback spoken for Pre-K/K.
+Decisions:
+- A: a test-out stops as soon as it can't be passed, with "Let's learn this land stop by stop."
+- B: Pre-K and K Bonus: shown "Pop every {n}!", said "Pop every balloon with a {n}!" (numbers 0-10) instead of sums.
+- C: no coin names on tap for now; the practice coin card shows "How many cents?".
+- A follow-up ("Yes", 2026-12-22): a test-out that stops before the halfway point pays no sticker, game time or Bonus game and does not count toward missions; stars and coins from right answers stay. From halfway on it pays as before.
+- B follow-up ("Yes", 2026-12-22): "Pop every balloon with an 8!" (8 only).

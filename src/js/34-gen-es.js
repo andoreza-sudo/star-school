@@ -74,7 +74,7 @@ function genEsArt(lv){const N=ES_GRAM.nouns,regular=N.filter(n=>/[oa]$/.test(n[0
     hint=(/o$/.test(n[0])?'This word ends in -o. Words that end in -o are usually “el” words (masculine).':'This word ends in -a. Words that end in -a are usually “la” words (feminine).')
       +(lv==2?' The word for “a” has an el form and a la form too.':'');
   return{kind:'choice',cls:'syms',lang:'es',auto:'must',say:n[0],after:a+' '+n[0],afterLang:'es',
-    html:`<div class="emo">${picFor(esArtOf(n[0]),n[2])}</div><div class="sent">${SLOT} ${esc(n[0])}</div>${gSub(`“${lv==2?'a':'the'} ${esc(n[1])}”: which word goes in the blank?`)}`,
+    html:`<div class="emo">${picFor(esArtOf(n[0]),n[2])}</div><div class="sent">${SLOT} ${esc(n[0])}</div>${gSub(`“${lv==2?art(n[1]):'the'} ${esc(n[1])}”: which word goes in the blank?`)}`,
     ans:a,choices:ch.map(x=>({l:x,v:x})),hint:{k:'text',s:hint},label:`${a} ${n[0]}`}}
 // ser (level 1), estar (2), tener (3): the subject fixes the form, so one answer fits. The English line says what the sentence means and is
 // what "Hear it" reads (the Spanish sentence holds the answer); the Spanish sentence is said after the answer

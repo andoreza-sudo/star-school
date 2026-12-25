@@ -3,10 +3,10 @@ let BL=null;
 function stopBalloons(){if(BL){cancelAnimationFrame(BL.raf);clearInterval(BL.tick);BL=null}}
 const FAM={at:['cat','bat','hat','mat','rat','sat'],ig:['pig','big','dig','wig','fig'],un:['sun','bun','run','fun'],op:['hop','top','mop','pop'],en:['hen','ten','pen','men'],ug:['bug','hug','rug','mug']};
 function balloonRule(area){if(area=='boss'||area=='test'||gradeOf()<0)area='math'; // r6 fix 11
-  // play-test 1: by grade (K got even and odd to 30, a 2nd grade skill): Pre-K and K sums to 5, bigger than 5; 1st sums to 18, bigger than 10 to 50
+  // play-test 1: by grade (K got even and odd to 30, a 2nd grade skill): Pre-K and K a number to 10 (R8-B B), bigger than 5; 1st sums to 18, bigger than 10 to 50
   const g=gradeOf(),k=g<1;if(area=='math'){const r=pick(g<2?['sum','big']:['even','odd','sum','big']);
     if(r=='even'||r=='odd')return{txt:`Pop the ${r.toUpperCase()} numbers!`,say:`Pop the ${r} numbers!`,gen:()=>{const n=R(1,30);return[n,r=='even'?n%2==0:n%2==1]}};
-    if(r=='sum'){const a=k?R(1,3):R(2,9),b=k?R(1,2):R(1,9),t=a+b;return{txt:`Pop every ${t}!  (${a} + ${b})`,say:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,R(2,18)].filter(x=>x!=t&&x>=0));return[n,n==t]}}}
+    if(r=='sum'){const a=k?R(0,10):R(2,9),b=k?0:R(1,9),t=a+b;return{txt:k?`Pop every ${t}!`:`Pop every ${t}!  (${a} + ${b})`,say:k?`Pop every balloon with a${t==8?'n':''} ${t}!`:`Pop every balloon that equals ${a} plus ${b}!`,gen:()=>{const n=Math.random()<.45?t:pick([t-2,t-1,t+1,t+2,k?R(0,10):R(2,18)].filter(x=>x!=t&&x>=0&&(!k||x<11)));return[n,n==t]}}}
     const x=k?5:pick([10,20,50]);return{txt:`Pop numbers BIGGER than ${x}!`,say:`Pop the numbers bigger than ${x}!`,gen:()=>{const n=k?R(0,10):R(Math.max(0,x-15),x+30);return[n==x?n+1:n,(n==x?n+1:n)>x]}}}
   if(area=='es'){if(Math.random()<.5){const cs=SPN.color.slice(0,6),c=pick(cs);
       return{txt:`Pop the “${c[0]}” balloons!`,es:c[0],say:`Pop the ${c[0]} balloons!`,gen:()=>{const x=Math.random()<.45?c:pick(cs.filter(y=>y!==c));return['',x===c,x[2].slice(2)]}}}

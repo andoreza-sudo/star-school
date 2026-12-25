@@ -128,7 +128,7 @@ const LS = {
     else if (B == 'show') it = [0, 1].slice(st.post.length).map(k => { // fix179: a resumed Show asks only the items not yet answered
       // TEACH-2b: a drafted script frames Show as its job in the world (its Show lines), unless the child tested out
       const q = one(() => (L.showQ ? L.showQ(r) : L.q(L.test, r))), w = L.w && !st.to ? lsW(L.w.beats.show, k, q.sl) : []; // play-test 1: L.showQ, a Show item that fits its line
-      return {m: 'ask', one: 1, q, lines: k ? (L.w && L.w.beats.show.length > 1 ? w : []) : [st.to ? T.testOut : w[0] || T.showMe]};
+      return {m: 'ask', one: 1, q, lines: k ? (L.w && L.w.beats.show.length > 1 && !q.sw ? w : []) : [st.to ? T.testOut : w[0] || T.showMe]};
     });
     const x = st.sr.find(i => st.rt[i] == null);
     if (B == 'show' && x != null) it.unshift(Object.assign(LS.rtItem(st), {rx: x})); // PLAY-1: a retry left part way
@@ -196,7 +196,7 @@ const LS = {
     for (let n = 0; n < 30; n++) {
       const q = st.L.q(1, st.r), w = (knowPredict(q)[code] || []).find(v => LS.fits(q, v) && !lsOk(q, v));
       if (w == null) continue;
-      const pane = (v, ok) => `<div class="ls-cpane ${ok ? 'ok' : 'no'}">${ico(ok ? 'check-circle' : 'close', 28)}<span class="a11y-h">${ok ? 'Right' : 'Not right'}</span>${LS.petWork(q, v)}</div>`;
+      const pane = (v, ok) => `<div class="ls-cpane ${ok ? 'ok' : 'no'}">${ico(ok ? 'check-circle' : 'close', 28)}<span class="a11y-h">${ok ? 'Right' : 'Not right'}</span>${(/^[45]$/.test(st.L.band) ? lsPw4 : LS.petWork)(q, v)}</div>`; // R8-A C28: the pick shows
       return {m: 'say', con: code, html: `<div class="ls-con">${pane(q.ans, true)}${pane(w, false)}</div>`, lines: [lsTone().look, lsTone().isRight, BUGS[code].say]};
     }
     return null;
@@ -499,7 +499,7 @@ const LS = {
     if (LS.dd && LS.prev && Date.now() - LS.prev.t < LS.DUP) { const ps = enSplit(t); let i = 0; while (i < ps.length && LS.prev.s.includes(lsSk1(ps[i]))) i++; if (i) t = ps.slice(i).join(' '); }
     LS.dd = 0;
     if (t) LS.prev = {s: enSplit(t).map(lsSk1), t: Date.now()};
-    if (b) { b.firstChild.textContent = c; b.classList.toggle('on', !!c); }
+    if (b) { b.firstChild.textContent = c; b.classList.toggle('on', !!c); if (typeof lsFit == 'function') lsFit(); }
     // TEACH-4: a recorded line (EN_TEACH, 12-speech.js) plays wherever its sentence falls in the lines; the rest is the tablet's voice
     // TEACH-5S: a line with «Spanish» in it, or any line of a Spanish lesson, is said piece by piece in its own voice (lsSay)
     if (t && LS.voice() && (/«/.test(t) || me && me.L.p == 'es')) lsSay(t, me && me.L.p);
@@ -585,7 +585,7 @@ const LS = {
     $('#lsinp').addEventListener('pointerdown', () => { if (!woke && LS.st === st && !(LS.u && Date.now() < LS.u.g)) { hush(); wake(1); } }, true);
     fit();
     LS.dd = 1; // R2-A: this screen's line (LS.talk)
-    LS.talk(lines, wake, it.m == 'say' ? it.lines[it.lines.length - 1] : (it.lines || []).filter(Boolean).join(' ') || q.say);
+    LS.talk(lines, wake, it.m == 'say' && pk ? it.lines[it.lines.length - 1] : (it.lines || []).filter(Boolean).join(' ') || q.say);
     if (it.snd && LS.voice() && typeof letterSound == 'function') letterSound(it.snd, null, 1); // LETTER-SOUNDS: after the lines (the controls wake after it)
   },
   // the pet's answer drawn on the question, for Check me

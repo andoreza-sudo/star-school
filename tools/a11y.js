@@ -31,7 +31,7 @@
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
-const { launch, openApp } = require('./lib/browser');
+const { launch, openApp, cpKeys } = require('./lib/browser');
 
 const SIZES = [[380, 780], [1024, 600]];
 const MOTION_MS = 100; // an animation may run at most this long with reduced motion or Calm mode (the CSS sets .01 ms)
@@ -76,7 +76,7 @@ async function answerAct(p) {
   await p.evaluate(() => { window.__a11y.mark('right'); });
   if (q.kind === 'num') {
     await p.evaluate(() => { const d = document.querySelector('.k[data-k="del"]'); for (let i = 0; i < 6 && d; i++) d.click(); });
-    for (const d of q.ans) await p.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
+    for (const d of await cpKeys(p, q.ans)) await p.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
     await p.click('.k[data-k="go"]');
   } else if (q.kind === 'tap') {
     await p.click(`#prompt [data-v="${q.ans}"]`);
@@ -255,7 +255,7 @@ const SCREENS = {
   'why-miss': { run: async p => {
     await p.evaluate(() => { let q = null; for (let s = 1; s < 400 && !q; s++) { const t = genQ('sub', 4, s); if (t.kind == 'num' && t.why) q = t; } G = newG({ sk: 'sub', mix: true, n: 2, pool: [q, genQ('sub', 4, 7)] }); next(); });
     await p.waitForTimeout(600);
-    for (const d of await p.evaluate(() => Object.keys(G.q.why)[0])) await p.click(`.k[data-k="${d}"]`);
+    for (const d of await cpKeys(p, await p.evaluate(() => Object.keys(G.q.why)[0]))) await p.click(`.k[data-k="${d}"]`);
     await p.click('.k[data-k="go"]');
     await p.waitForTimeout(1400);
   } },
@@ -805,6 +805,7 @@ const SCREENS = {
   'game-hop-menu': { run: ev(() => { gtime(); S.hop = { mode: 'one', best: { m1: 50000 }, stars: { m1: 7 }, runs: 2 }; hopMenu(0); }) },
   'game-hop-course': { run: async p => { await p.evaluate(() => { gtime(); S.hop = { mode: 'one', runs: 1 }; hopPlay('m2'); }); await p.waitForTimeout(2500); }, main: '.hp-btn', sheet: pauseSheet },
   'game-hop-fail': { run: async p => { await p.evaluate(() => { gtime(); S.hop = { mode: 'one', runs: 1 }; hopPlay('m2'); }); await p.waitForTimeout(1500);
+    await p.keyboard.press('Space'); await p.waitForTimeout(1500); // the course waits for the first move (R9 fix 7): a run can only fail once it has started
     await p.evaluate(() => hopFailNow('fog')); await p.waitForTimeout(2500); } },
   'game-hop-end': { run: async p => { await p.evaluate(() => { gtime(); S.hop = { mode: 'one', runs: 1 }; hopPlay('m1'); }); await p.waitForTimeout(1500);
     await p.evaluate(() => { const st = HP.st; st.stars = 7; st.t = 30; st.done = true; hopFinish(); }); await p.waitForTimeout(1500); } },

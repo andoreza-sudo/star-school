@@ -22,7 +22,7 @@ const PK = {
   // one object, as picFor draws it; d = animation delay in seconds (hints that pulse one at a time)
   o(ob, d) { return `<span class="pko"${d == null ? '' : ` style="--d:${d}s"`}>${picFor(ob[0], ob[2])}</span>`; },
   row(n, ob, pulse) { return Array.from({ length: n }, (_, i) => PK.o(ob, pulse ? i * 0.8 : null)).join(''); },
-  // n objects scattered over a 5 x 2 grid of cells (cells are wider than an object, so nothing overlaps), each nudged a little
+  // n objects scattered over a 5 x 2 grid of cells (nothing overlaps), each nudged a little
   scatter(n, ob) {
     const cells = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, n).sort((a, b) => a - b);
     return `<div class="pkscat">${cells.map(c => {
@@ -133,7 +133,7 @@ function genPkMore() {
   });
 }
 
-// sort 1: two alike by colour or by shape, one different (PREK-LESSON: 3 pictures, no diamond)
+// sort 1: two the same, one of another colour or another shape, never both (R9-A-4; PREK-LESSON: 3 pictures, no diamond)
 function genSort1() {
   const byColour = coin(), SH = ['circle', 'square', 'triangle', 'star'];
   const sh = shuffle(SH), cs = shuffle([0, 1, 2, 3, 4, 5]);
@@ -142,21 +142,14 @@ function genSort1() {
     cs[0] = pr[flip ? 1 : 0];
     cs[1] = pr[flip ? 0 : 1];
   }
-  let items, odd; // items: [shape, colour index]
-  if (byColour) {
-    items = [[sh[0], cs[0]], [sh[1], cs[0]]]; // same colour, different shapes
-    odd = [sh[2], cs[1]]; // a third shape: only the colour tells it
-  } else {
-    items = [[sh[0], cs[0]], [sh[0], cs[1]]]; // same shape, different colours
-    odd = [sh[1], cs[2]]; // a third colour: only the shape tells it
-  }
+  const items = [[sh[0], cs[0]], [sh[0], cs[0]]], odd = byColour ? [sh[0], cs[1]] : [sh[1], cs[0]]; // [shape, colour index]
   const all = shuffle([...items.map(x => ({ x, odd: false })), { x: odd, odd: true }]);
   const oi = all.findIndex(a => a.odd);
   const cn = i => PK.COL[i][0];
   const label = byColour ? `odd ${cn(odd[1])} ${odd[0]} in ${cn(cs[0])}: ${items.map(i => i[0]).join(',')}`
     : `odd ${odd[0]} in ${items[0][0]}: ${items.map(i => cn(i[1])).join(',')}`;
   return pkQ({
-    kind: 'choice', cls: 'pics pk3', ans: String(oi),
+    kind: 'choice', cls: 'pics pk3', ans: String(oi), ansSay: `${cn(odd[1])} ${odd[0]}`, // R8-A C1: the picture's name
     choices: all.map((a, i) => ({ l: PK.shp(a.x[0], a.x[1]), v: String(i), h: true })),
     html: `<div class="pkq pkask">?</div>${pkTxt('Which one does not belong?')}`, say: 'Which one does not belong?',
     hint: PK.hint(`<div class="pkhint">${pkTxt(byColour ? 'Look at the colours.' : 'Look at the shapes.')}</div>`,
@@ -188,7 +181,7 @@ function genSort2() {
   };
   const how2 = HOW[kind][top ? 0 : 1];
   return pkQ({
-    kind: 'choice', cls: `pics pk${n}${kind == 'length' ? ' pkcol' : ''}`, ans: String(vals.indexOf(want)), choices,
+    kind: 'choice', cls: `pics pk${n}${kind == 'length' ? ' pkcol' : ''}`, ans: String(vals.indexOf(want)), choices, ansSay: `${a} ${noun}`,
     html: `<div class="pkq pkask">?</div>${pkTxt(sayT)}`, say: sayT,
     hint: PK.hint(`<div class="pkhint">${pkTxt(how2)}</div>`, how2),
     label: `${a} ${noun} ${vals.join('/')}`,
@@ -199,7 +192,7 @@ function genSort(lv) { return lv == 1 ? genSort1() : genSort2(); }
 // shape 1: hear a shape name, tap it among 3 (random colours, upright)
 function genPkShape() {
   const names = ['circle', 'square', 'triangle', 'rectangle'], all = shuffle(names), sh = all.slice(0, 3), ans = pick(sh);
-  // AUDIT-MATH: a square is a rectangle too, so it is never a wrong choice for "Tap the rectangle": the fourth shape takes its place
+  // AUDIT-MATH: a square is a rectangle too, never a wrong choice for "Tap the rectangle"
   if (ans == 'rectangle' && sh.includes('square')) sh[sh.indexOf('square')] = all[3];
   const cs = shuffle([0, 1, 2, 3, 4, 5]);
   const facts = { circle: 'A circle is round. It has no corners.', square: 'A square has 4 sides. They are all the same.',
@@ -215,7 +208,7 @@ function genPkShape() {
 // pat 1: an AB pattern of 5, pick the 6th (colours, each with its own shape; or shapes in one colour)
 function genPkPat() {
   const byColour = coin(), cs = PK.cols(), sh = shuffle(['circle', 'square', 'triangle', 'star']);
-  // R-01m: a colour pattern gives each colour its own shape too, so it is never colour-only (and never red with green)
+  // R-01m: each colour has its own shape too, never colour-only (nor red with green)
   const A = { s: sh[0], c: cs[0] };
   const B = byColour ? { s: sh[1], c: cs[1] } : { s: sh[1], c: cs[0] };
   const seq = [A, B, A, B, A], nm = x => byColour ? PK.COL[x.c][0] : x.s;
@@ -224,7 +217,7 @@ function genPkPat() {
   const draw = x => PK.shp(x.s, x.c), names = seq.map(nm).join(', ');
   const chant = `${names}. What comes next?`;
   return pkQ({
-    kind: 'choice', cls: `pics pk${n}`, ans: String(opts.indexOf(B)), choices: opts.map((x, i) => ({ l: draw(x), v: String(i), h: true })),
+    kind: 'choice', cls: `pics pk${n}`, ans: String(opts.indexOf(B)), ansSay: nm(B), choices: opts.map((x, i) => ({ l: draw(x), v: String(i), h: true })),
     html: `<div class="pkq pkpat">${seq.map(draw).join('')}<span class="pkunk">?</span></div>${pkTxt('What comes next?')}`, say: chant,
     hint: PK.hint(`<div class="pkhint"><div class="pkpat pulse">${seq.map((x, i) => `<span class="pko" style="--d:${i * 0.8}s">${draw(x)}</span>`).join('')}</div>`
       + `${pkTxt('Say it with me.')}</div>`, `${names}, what comes next?`),
@@ -312,7 +305,7 @@ const SG_FACT = {
 function sgShp(name, solid) {
   const c = coin() ? 1 : 2;
   if (solid) return `<span class="sgsh" data-shape="${name}">${VIZ.shape(name, { c })}</span>`;
-  const bent = ['hexagon', 'rhombus', 'trapezoid', 'oval'].includes(name); // the new shapes turn and stretch; the old ones only turn in right angles
+  const bent = ['hexagon', 'rhombus', 'trapezoid', 'oval'].includes(name); // new shapes turn and stretch; old ones turn in right angles
   const o = bent ? { c, rot: pick([0, 25, 50, 90, 155, 180, 205, 270, 315, 335]), st: R(85, 130) / 100 } : { c, rot: pick([0, 90, 180, 270]), st: R(90, 125) / 100 };
   return `<span class="sgsh" data-shape="${name}">${VIZ.shape(name, o)}</span>`;
 }
@@ -391,7 +384,7 @@ function genSgPat() {
   const nm = x => (byColour ? PK.COL[x.c][0] : x.s), draw = x => PK.shp(x.s, x.c), names = seq.map(nm).join(', ');
   const short = seq.map(x => nm(x).slice(0, 2)).join(','); // colours re bl gr ye pu or, shapes ci sq tr st di: never the same
   return pkQ({
-    kind: 'choice', cls: 'pics pk3', ans: String(opts.findIndex(x => key(x) == key(next))), choices: opts.map((x, i) => ({ l: draw(x), v: String(i), h: true })),
+    kind: 'choice', cls: 'pics pk3', ans: String(opts.findIndex(x => key(x) == key(next))), ansSay: nm(next), choices: opts.map((x, i) => ({ l: draw(x), v: String(i), h: true })),
     html: `<div class="pkq pkpat sgpat">${seq.map(draw).join('')}<span class="pkunk">?</span></div>${pkTxt('What comes next?')}`, say: `${names}. What comes next?`,
     hint: PK.hint(`<div class="pkhint"><div class="pkpat sgpat pulse">${seq.map((x, i) => `<span class="pko" style="--d:${i * 0.6}s">${draw(x)}</span>`).join('')}</div>`
       + `${pkTxt('Find the part that repeats.')}</div>`, `${names}. Find the part that repeats. What comes next?`),
@@ -406,13 +399,13 @@ const SG_CATS = {
   vehicles: [['car', '🚗'], ['bus', '🚌'], ['bike', '🚲'], ['ship', '🚢'], ['plane', '✈'], ['train', '🚂'], ['truck', '🚚'], ['boat', '⛵']],
   clothes: [['hat', '🧢'], ['coat', '🧥'], ['socks', '🧦'], ['shirt', '👔'], ['boots', '👢']],
 };
-const sgCat = (c, other) => (c == 'animals' && other == 'food' ? SG_CATS[c].filter(x => x[0] != 'fish') : SG_CATS[c]);
+const sgCat = c => SG_CATS[c].filter(x => !/^(fish|milk|plane|ship|boat)$/.test(x[0]));
 function genSgSort() {
-  // E8: no fish in a food and animals sort
-  const [c1, c2] = shuffle(Object.keys(SG_CATS)).slice(0, 2), three = shuffle(sgCat(c1, c2)).slice(0, 3), odd = pick(sgCat(c2, c1));
+  // R9-A-4: none that is alone in another way (swims, flies, a drink)
+  const [c1, c2] = shuffle(Object.keys(SG_CATS)).slice(0, 2), three = shuffle(sgCat(c1)).slice(0, 3), odd = pick(sgCat(c2));
   const all = shuffle([...three.map(x => ({ x, odd: false })), { x: odd, odd: true }]), w = `Three of these are ${c1}.`;
   return pkQ({
-    kind: 'choice', cls: 'pics pk4', ans: String(all.findIndex(a => a.odd)),
+    kind: 'choice', cls: 'pics pk4', ans: String(all.findIndex(a => a.odd)), ansSay: odd[0],
     choices: all.map((a, i) => ({ l: `<span class="pkcell">${picFor(a.x[0], a.x[1])}</span>`, v: String(i), h: true })),
     html: `<div class="pkq pkask">?</div>${pkTxt('Which one does not belong?')}`, say: 'Which one does not belong?',
     hint: PK.hint(`<div class="pkhint">${pkTxt(w)}</div>`, w), label: `odd ${odd[0]} (${c2}) in ${c1}: ${three.map(x => x[0]).join(',')}`,
@@ -845,7 +838,7 @@ function genBayCoins4() {
   const hasFive = list.includes(500);
   const ch = BAY.pick4(tot, [tot + 10, tot - 10, tot + 100, tot - 100, tot + 5, tot - 5, hasFive ? tot - 400 : tot + 25].filter(x => x > 0 && x <= 1100));
   return {kind: 'choice', cls: 'wide', html: `${VIZ.coinSVG(list)}<div class="sub">How much money?</div>`, say: 'How much money is this?', ans: BAY.money(tot),
-    after: `That is ${BAY.money(tot)}`, choices: shuffle(ch).map(x => ({l: BAY.money(x), v: BAY.money(x)})), label: `money ${list.join('+')}`,
+    after: `That is ${mnySay(tot / 100)}`, choices: shuffle(ch).map(x => ({l: BAY.money(x), v: BAY.money(x)})), label: `money ${list.join('+')}`,
     hint: BAY.txt('Count the bills first, biggest to smallest. Then count on with the coins, biggest to smallest.')};
 }
 

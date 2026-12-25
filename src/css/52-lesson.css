@@ -28,7 +28,6 @@
 .ls-art .petwrap,.ls-art svg{width:100%;height:100%;display:block}
 .ls-bub{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;position:relative;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);border-radius:var(--r-card);
   padding:var(--s-1) var(--s-3);font-size:var(--fs-2);font-weight:700;line-height:var(--lh-2);opacity:.35;transition:opacity var(--t) var(--ease)}
-.ls-bub>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .ls-bub.on{opacity:1}
 .ls-bub::before{content:'';position:absolute;left:-9px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right-color:var(--surface)}
 .btn.ls-hear{flex:none}

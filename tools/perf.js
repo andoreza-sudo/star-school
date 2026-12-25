@@ -10,7 +10,7 @@
 // Each timing is the best (and the median) of N runs (default 3), each in a fresh browser context, because the machine is shared.
 // Exit code: 1 only when the best start is over the start budget (tools/check.sh runs this); the other rows are reported.
 const fs = require('fs'), path = require('path');
-const { launch, loadFixture, ROOT, SAVE_KEY } = require('./lib/browser');
+const { launch, loadFixture, ROOT, SAVE_KEY, cpKeys } = require('./lib/browser');
 
 const THROTTLE = 6;
 const BUDGET = { start: 2500, map: null, q: 100, qnext: 100, room: null, room2: null, long: 200, heap: 5 * 1024 * 1024 };
@@ -133,7 +133,7 @@ async function timingRun(browser) {
 async function answer(page) {
   const q = await page.evaluate(() => ({ kind: G.q.kind, ans: String(G.q.ans), alt: G.q.alt, word: G.q.word, vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null }));
   if (q.kind === 'num') {
-    for (const d of (q.alt || q.ans)) await page.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
+    for (const d of await cpKeys(page, q.alt || q.ans)) await page.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
     await page.click('.k[data-k="go"]');
   } else if (q.kind === 'choice') await page.click(`.ch[data-i="${q.vals.indexOf(q.ans)}"]`);
   else if (q.kind === 'tap') await page.click(`#prompt [data-v="${q.ans}"]`);

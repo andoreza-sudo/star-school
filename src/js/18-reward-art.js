@@ -339,12 +339,12 @@ const RW = {
   done(o) {
     const art = o.rate >= 0 ? RW.rate(o.rate) : o.np ? '' : RW.pet();
     const btns = NAV.end3({ again: 'again', next: o.next ? 'nxt' : '', home: 'ehome',
-      extra: UI.btn('Bonus game', { kind: 'subject', p: 'play', icon: 'gamepad', id: 'bonus' }) });
-    const stars = o.sc ? RW.row('star', 'star', `<b class="rw-num">+0</b> stars`, 'rwst') : '';
+      extra: o.no ? '' : UI.btn('Bonus game', { kind: 'subject', p: 'play', icon: 'gamepad', id: 'bonus' }) });
+    const stars = o.sc ? RW.row('star', 'star', `<b class="rw-num">+0</b> <span class="rw-sw">stars</span>`, 'rwst') : '';
     return `<div class="rw-res${o.card ? ' o14' : ''}"><section class="rw-a"><div class="rw-hero">${art}` +
       `<h1 class="rw-score" id="sc"><b>${o.sc}</b> out of ${o.n}</h1><p class="rw-line">${esc(o.line)}</p>` +
       `${o.card ? OLD14.html(o.card) : ''}${o.tip ? `<p class="rw-tip">${ico('target', 24)}<span>${esc(o.tip)}</span></p>` : ''}</div>` +
-      (o.card ? `<div class="rw-prz o14-prz" id="prz"></div></section>` :
+      (o.card || o.no ? `<div class="rw-prz o14-prz" id="prz"></div></section>` :
       `<div class="rw-tre"><div class="rw-chest-o">${RW.rays()}${RW.chest(1)}</div><div class="rw-prz" id="prz"></div></div></section>`) +
       `<section class="rw-b"><div class="rw-feed"><div class="rw-msgs" id="msgs"></div><div class="rw-earn" id="earn">${stars}</div></div>` +
       `<div class="rw-dock" id="btns" style="visibility:hidden">${btns}</div></section></div>`;
@@ -355,6 +355,7 @@ const RW = {
     const r = document.getElementById('rwst');
     if (!r) return;
     r.querySelector('.rw-num').textContent = '+' + v;
+    r.querySelector('.rw-sw').textContent = v == 1 ? 'star' : 'stars';
     r.classList.remove('bump');
     void r.offsetWidth;
     r.classList.add('bump');

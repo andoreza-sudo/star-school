@@ -72,8 +72,7 @@ KIND.sort = {
   // a chip's own place in the tray: it keeps the chip's size while the chip is in a bin, so the tray never reflows
   slot: i => $(`.sslot[data-s="${i}"]`),
   // FIX3 (no layout shift): the tray keeps every chip's place, and the bins are as tall from the start as with every chip in its
-  // right bin (the answer) and never shrink during the question (keep), so placing chips, Check, the retry and the shown answer
-  // move nothing else on the screen (smoke P4-17, a sort in the boss). Measured once the question is drawn and again on a resize.
+  // right bin and never shrink (keep), so nothing else moves (smoke P4-17). Measured once the question is drawn and on a resize.
   hold(q) {
     const K = KIND.sort, bins = $$('.sbin'), zones = $$('.sbz');
     if (!bins.length || !$('.stray')) return;
@@ -927,6 +926,12 @@ const mmGreedy = (types, t) => types.map(c => {
   t -= n * c;
   return n;
 });
+// the shaded squares are one filled rectangle of m.rect's size
+const k2Rect = (q, s) => {
+  const W = q.m.w, r = q.m.rect, on = s.map((x, i) => (x ? i : -1)).filter(i => i >= 0), X = on.map(i => i % W), Y = on.map(i => Math.floor(i / W));
+  const w = Math.max(...X) - Math.min(...X) + 1, h = Math.max(...Y) - Math.min(...Y) + 1;
+  return w == r[0] && h == r[1] || !q.m.way && w == r[1] && h == r[0];
+};
 // the models: start state, value, the answer's state, a step from a control (or null when it is out of range), the drawing, the controls
 const K2MM = {
   frame: {
@@ -958,13 +963,19 @@ const K2MM = {
   },
   parts: {
     s0: q => Array(q.m.shape == 'grid' ? q.m.w * q.m.h : q.m.d).fill(0),
-    val: (q, s) => (q.m.whole ? mmSum(s) + '/' + s.length : mmSum(s)),
-    // the answer: the first parts, or a rectangle (m.rect [w, h]) in the corner of a grid
+    // R9-A-2: m.rect [w, h]: the right count in a wrong shape is '6 squares' (no number: wrong); m.way: not turned
+    val: (q, s) => (q.m.whole ? mmSum(s) + '/' + s.length : mmSum(s) + (q.m.rect && mmSum(s) == q.ans && !k2Rect(q, s) ? ' squares' : '')),
+    // the answer: the first parts, or the rectangle in the corner of the grid
     ans: q => K2MM.parts.s0(q).map((x, i, a) => +(q.m.rect ? i % q.m.w < q.m.rect[0] && Math.floor(i / q.m.w) < q.m.rect[1]
       : i < Math.round(k2Val(q.ans) * (q.m.whole ? a.length : 1)))),
     // a part tapped (d left out) turns over; the keyboard's buttons shade the first clear part (+1) or clear the last shaded one (-1)
     step: (q, s, i, d) => {
-      if (d != null) i = d > 0 ? s.indexOf(0) : s.lastIndexOf(1);
+      if (d != null) {
+        const r = q.m.rect, o = s.map((x, j) => j);
+        if (r) o.sort((a, b) => (a % q.m.w >= r[0]) - (b % q.m.w >= r[0]) || a - b); // rows as long as the rectangle's
+        i = d > 0 ? o.find(j => !s[j]) : o.reverse().find(j => s[j]);
+        if (i == null) i = -1;
+      }
       return i < 0 ? null : s.map((x, j) => (j == i ? 1 - x : x));
     },
     draw: (q, s) => q.m.shape == 'grid' ? VIZ.areaGrid(q.m.w, q.m.h, {tap: 1, on: s})
@@ -1036,9 +1047,8 @@ KIND.make = {
     };
     K.draw(q, st);
   },
-  // the model drawn at state s (DOM only: reveal has no st). The ten frame and the parts take taps on the drawing, and their buttons do
-  // the same for the keyboard, so their svg is a picture (aria-hidden; the tap targets drop the button role VIZ gives them). A focused
-  // purse coin hands the focus to the next one, or to the tray, when the purse is drawn again
+  // the model drawn at state s (DOM only: reveal has no st). A drawing that takes taps is a picture (aria-hidden, no button roles): its
+  // buttons do the same for the keyboard. A focused purse coin hands the focus on when the purse is drawn again
   paint(q, s) {
     const v = $('.mmv');
     if (!v) return;
@@ -1057,8 +1067,7 @@ KIND.make = {
     }
     k2Fit();
   },
-  // fix v194: fraction parts under 48 px (layout size) take no taps (mm-notap); the buttons do it. fix2 v194: measured again on a resize
-  // (a turned tablet: the parts change size), below
+  // fix v194: fraction parts under 48 px (layout size) take no taps (mm-notap): the buttons do it. Measured again on a resize, below
   notap(v) {
     let small = null;
     v.querySelectorAll('svg').forEach(g => {
@@ -1096,7 +1105,7 @@ KIND.make = {
       const [r, c] = st.mm, [ar, ac] = K2MM.array.ans(q);
       t = r == ac && c == ar ? 'Rows go across. Check your rows and how many in each row.' : r * c > ar * ac ? 'Too many. Look at the rows and how many in each.' : 'Not enough yet. Look at the rows and how many in each.';
     } else if (q.model == 'b10' && +v !== +q.ans && st.mm.slice(-2).reverse().join() === K2MM.b10.ans(q).slice(-2).join()) t = 'Check your tens and ones.';
-    else t = k2Val(v) > k2Val(q.ans) ? 'Too many. Take some away.' : 'Not enough yet. Put in some more.';
+    else t = isNaN(k2Val(v)) ? 'Not there yet. Try again!' : k2Val(v) > k2Val(q.ans) ? 'Too many. Take some away.' : 'Not enough yet. Put in some more.';
     fb(t, 'again');
     st.mmMoved = false;
     KIND.make.draw(q, st);
@@ -1158,7 +1167,7 @@ KIND.make = {
 };
 
 // ---- the converters (spec 3): a fact question q0 of the stop becomes a line or make question about the same fact ----
-// q0's label is kept wherever the new question asks the same fact (review asks it again), and its pk / auto flags (Kindergarten)
+// q0's label is kept where the fact is the same (review asks it again), and its pk / auto flags
 function k2New(q0, o) {
   const q = Object.assign({html: o.html, say: o.say, label: o.label || q0.label}, o.q);
   q.hint = o.hint == null ? q0.hint : typeof o.hint == 'string' ? {k: 'text', s: o.hint} : o.hint;
@@ -1384,9 +1393,8 @@ function k2DecShade(q0) {
 }
 
 // ---- KINDS2-D find the mistake (spec 2.5): a worked example of the stop's fact with one wrong step; kind tap, each step a .tp line ----
-// A family gives the problem, its steps and a child's likely mistakes; build(mis) writes the steps with that one mistake (null: none).
-// Column sums keep every other step right; chains go on from the wrong number, so only one step is wrong. The answer is the wrong
-// step's index, and the spoken answer reads the right step.
+// A family gives the problem, its steps and likely mistakes; build(mis) writes the steps with that one mistake (null: none), and only
+// that step is wrong. The answer is its index, and the spoken answer reads the right step.
 // tap gets the same() the newer kinds have: the engine's own comparison (the tapped data-v is the answer)
 // q.alt: other taps that are right too (GIVE-01: no longer the closing "So" line, which is no step to tap)
 if (!KIND.tap.same) KIND.tap.same = (q, v) => String(v) === String(q.ans) || (Array.isArray(q.alt) && q.alt.map(String).includes(String(v)));
@@ -1761,7 +1769,7 @@ function k2FixAlg(q0) {
       const [inv, txt] = (mis && mis.i == 2 * j && mis.k == 'same' ? K2SAME : K2UNDO)[o];
       L.push(`${txt.replace('{k}', k)}: ${rest} = ${r} ${inv} ${k}`);
       let x = k2Op(r, inv, k);
-      if (mis && mis.i == 2 * j + 1) x += mis.k == 'up' ? 1 : -1;
+      if (mis && mis.i == 2 * j + 1) x += (mis.k == 'up' ? 1 : -1) * (ops[j + 1] && ops[j + 1][0] == '×' ? ops[j + 1][1] : 1); // R8-B C16
       L.push(`${r} ${inv} ${k} = ${x}`);
       r = x;
     });
@@ -1807,9 +1815,8 @@ const K2GEN = {
   es_ser: {2: [.45, k2Ser]},
   es_gusta: {2: [.45, k2Gusta]},
   es_mix: {2: [.5, k2EsMix]},
-  // KINDS2-D find the mistake (spec 3: 20% of the computation stops). A converter gives no question for some facts (5 or more digits,
-  // mixed numbers, a one-step division ...), so a share is raised where that leaves the stop near 20%; ooo 1 and alg 3 convert only
-  // their number questions. big 7 (6-digit sums: 7 lines, too tall for a phone) has none; sub 8 converts its 4-digit facts only.
+  // KINDS2-D find the mistake (spec 3: 20% of the computation stops). A converter gives no question for some facts, so a share is
+  // raised where that leaves the stop near 20%. big 7 (6-digit sums, too tall for a phone) has none; sub 8 converts 4-digit facts only.
   sub: {1: [q => (k2TakeOk(q.label) ? .45 : 0), k2SubFrame], 2: [.25, k2SubFrame], 4: [.2, k2FixSub], 5: [.2, k2FixSub], 6: [.22, k2FixSub], 7: [.25, k2FixSub], 8: [.5, k2FixSub]}, // 1, 2: TAP-10
   mbig: {2: [.28, k2FixMbig], 3: [.33, k2FixMbig], 4: [.28, k2FixMbig], 5: [.25, k2FixMbig]},
   dbig: {1: [.2, k2FixDiv], 2: [.4, k2FixDiv], 3: [.22, k2FixDiv]},
@@ -1826,10 +1833,8 @@ if (typeof genEsGusta == 'function') genEsGusta = k2Wrap('es_gusta', genEsGusta)
 // ---- "not three in a row" (spec 4): makeQ and mastQ draw a stop's question through pickQ ----
 // G.kh: the kinds asked so far this round (makeQ pushes every question it returns). After two of one kind, up to 10 draws look for
 // another kind; a stop that gives only that kind is remembered in KMONO for the session, so it pays the extra draws once.
-// RELB-NOREPEAT: no label twice in a round while unused ones remain. G.qu (label -> times asked) holds what makeQ returned and the
-// check-in's questions (qUse). Skipped draws (up to QNEW.T) do not count towards the 10 kind draws, so a used-up sort or mark pool
-// gives the level's other items first. A label repeats only when every draw was a used one (or only a third-in-a-row kind is
-// unused; that rule first): the one asked fewest times, never the one just before.
+// RELB-NOREPEAT: no label twice in a round while unused ones remain (G.qu: label -> times asked; qUse). Skipped draws (up to QNEW.T)
+// are not kind draws. When every draw was used: the one asked fewest times, never the one just before.
 const KMONO = {};
 const QNEW = {T: 60};
 function qUse(g, q) {
@@ -1874,9 +1879,8 @@ function pickQ(sk, lv, mix) {
 
 // ---- KINDS2-D why (spec 5): short, kind feedback on the likely misconception after a first wrong answer ----
 // q.why = {wrong value: one short sentence}; q.whySay (optional) the same keys with the words to say. A generator's question gets it
-// here, after it is made (no draw, so the question is the same with or without it); K2.off leaves it out. A key is a wrong value: one
-// the kind takes as right is dropped, and for choice a value that is not one of the choices. The sentence shows in the hint panel above
-// the hint on the first miss (and is said for Pre-K to 1st, or with "Read questions out loud" on); never on a Challenge question.
+// here, after it is made (no draw); K2.off leaves it out. A key the kind takes as right, or that is no choice, is dropped. It shows above
+// the hint on the first miss (said for Pre-K to 1st, or with "Read questions out loud" on); never on a Challenge question.
 const K2P1 = ['one', 'ten', 'hundred', 'thousand'];
 function k2WhySet(q, w) {
   const K = KIND[q.kind], out = {};
@@ -2006,7 +2010,7 @@ function k2WhyArt(q) {
   if ((m = /^(los|las) (\S+) \(plural\)$/.exec(q.label))) {
     const n = ES_GRAM.nouns.find(x => x[4] == m[2]), w = {};
     if (!n) return null;
-    w[`${m[1] == 'los' ? 'las' : 'los'} ${m[2]}`] = `${n[0]} is an ${n[3]} word, so more than one takes ${m[1]}.`;
+    w[`${m[1] == 'los' ? 'las' : 'los'} ${m[2]}`] = `${n[0]} is a${n[3] == 'el' ? 'n' : ''} ${n[3]} word, so more than one takes ${m[1]}.`;
     for (const c of q.choices) if (c.v !== q.ans && c.v.startsWith(m[1] + ' ')) w[c.v] = c.v == `${m[1]} ${n[0]}` ? 'More than one: the word needs a new ending too.'
       : /[aeiouáéíóú]$/.test(n[0]) ? `${n[0]} ends in a vowel: just add -s.` : /z$/.test(n[0]) ? `${n[0]} ends in z: change z to c and add -es.`
       : /[áéíóú]\S$/.test(n[0]) ? `${n[0]}: add -es, and the accent goes away.` : `${n[0]} ends in a consonant: add -es.`;

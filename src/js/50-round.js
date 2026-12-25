@@ -1,13 +1,13 @@
 /* ---------- game ---------- */
 let G;
 // v182: the Practice mistake hints (HINT-01, 39m-mist.js) are the lazy part hints: a round starts loading it once its first screen
-// is painted; check() shows the generic hint alone until it is in (typeof hmHint). Nothing happens when it is in or loading.
+// is painted; check() shows the generic hint alone until it is in (typeof hmHint).
 function hintsWarm(){
   if(typeof hmHint=='function'||typeof partLoad!='function'||typeof requestAnimationFrame!='function')return;
   requestAnimationFrame(()=>setTimeout(()=>partLoad('hints'),0));
 }
 var ASK_LM=null; // ASK-01: the first wrong try of the last Practice question missed: {q, v, k (the child's save key)}
-const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0, the round's start (the score card's time)
+const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0 (the score card's time)
 // START-DIET (owner decision 2026-12-08): the reading passages (d-comp.js) are the lazy part comp; every way into a round waits for it
 // (open(), startMix, startReview, testOut, CHK.start, a lesson's Practice): compWait(go) is false when it is in, else loads it and runs go
 // if the same kind of screen still shows; Try again if it cannot load.
@@ -82,6 +82,7 @@ function makeQ1(){if(G.pool)return G.pool.shift();
   G.last=q.label;return q}
 function next(){if(!G||G.dead)return;if(NAV.held){G.pend=true;return} // NAV-01: Go Home? is open: go on when Keep playing closes it
   if(spkHook())return; // S-SPK: a "Say it!" step between two questions (50-say.js); not a question, never scored
+  if(G.test&&G.done<G.n&&toLost(G)){G.early=G.done*2<G.n?2:1;return finish()} // R8-B A; 2: before halfway, no prizes (finish)
   if(G.done<G.n){const b=backQ(G);if(b){G.q=b;G.retry=true}else{G.q=makeQ();G.retry=false}} // MIX-8 (c)
   else if(G.missed.length&&!(G.test&&toLost(G))){G.q=G.missed.shift();G.retry=true} // R7-B fix 2: not in a lost test-out
   else return finish();
@@ -100,15 +101,17 @@ function fit0(){fitCh();const qa=$('.qarea'),pr=$('#prompt');if(!qa||!pr)return;
   if(b)b.style.maxHeight='';fitK(pr,over);
   // SMALL-FIX: a passage question (its line never under 18 px, 38-bank.css) still over: the panel gives the room (56 px at least, it scrolls)
   if(b&&o()>1){b.style.maxHeight=Math.max(56,b.clientHeight-o())+'px';fitK(pr,over)}}
+// R8-A C15: graph labels 14 px at least
+const vgnOk=pr=>{const t=pr.querySelector('.viz .vgn'),s=t&&t.ownerSVGElement;return!s||parseFloat(getComputedStyle(t).fontSize)*s.getBoundingClientRect().width/s.viewBox.baseVal.width>13.9};
 function fitK(pr,over){let k=1;pr.style.setProperty('--k',1);if(!over())return;
-  pr.style.setProperty('--k',FIT_KMIN);if(over())return;pr.style.setProperty('--k',1);
-  while(k>.42&&over()){k-=.05;pr.style.setProperty('--k',k)}}
+  pr.style.setProperty('--k',FIT_KMIN);if(over()&&vgnOk(pr))return;pr.style.setProperty('--k',1);
+  while(k>.42&&over()){k-=.05;pr.style.setProperty('--k',k);if(!vgnOk(pr)){pr.style.setProperty('--k',k+.05);break}}}
 let rsT;addEventListener('resize',()=>{fit();clearTimeout(rsT);rsT=setTimeout(()=>{if($('#map'))drawMap(MAPP)},150)});
 // R-01m: after a miss opens the hint, the prompt card scrolls so the whole hint shows (as Help does in renderQ).
 const petAn=c=>{anim($('#runner'),c);if(typeof qpRe=='function')qpRe(c)}
 function hintIn(){const h=$('#hint');if(h&&h.firstChild)h.scrollIntoView({block:'nearest'})}
 function petSay(t){const b=$('#bub');if(!b)return;b.textContent=t;const far=G&&G.done/G.n>.5;b.style.left=far?'auto':'0';b.style.right=far?'0':'auto';b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('on');b._t=setTimeout(()=>b.textContent='',500)},1400)}
-// P4-10: the question screen. Top bar: the corner house (NAV-01), the track (one dot per question, the pet walks to the gift), streak and star chips.
+// P4-10: the question screen. Top bar: house (NAV-01), track, streak and star chips.
 // Then the prompt card (.qarea) and the input area (.inp) of the question's kind. Subject colour from the question's skill.
 const qSubj=q=>{const a=skArea(q.sk,q.lv)||G.path;return['math','read','es','disc','bt'].includes(a)?a:'math'};
 // the pet stands on the dot of the current question; after the last one it reaches the gift (column n+1 of the track)
@@ -136,7 +139,7 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   <div class="tools">${spk}${help}</div><div class="qhint"><div id="hint" class="hint"></div><span class="hb" aria-hidden="true">${ico('hint')}</span></div></div>
   <div class="inp">${input}</div></div>`);
   UI.hear(); // P6-01: named speaker buttons in the prompt
-  NAV.wire('quit',{hold:on=>{if(!on&&G&&G.pend){G.pend=false;next()}},leave:()=>{G.dead=true}}); // NAV-01: the corner house asks "Go Home?"; the next question waits while it is open (G.pend)
+  NAV.wire('quit',{hold:on=>{if(!on&&G&&G.pend){G.pend=false;next()}},leave:()=>{G.dead=true}}); // NAV-01: "Go Home?"; the next question waits (G.pend)
   if($('#spk'))$('#spk').onclick=e=>say(q.say,e.currentTarget,q.lang=='es'&&q.auto=='must'?'es':null);
   $$('[data-sayes]').forEach(b=>b.onclick=()=>say(b.dataset.sayes,b,'es'));
   $('#hb').onclick=()=>{if(G.tries==0&&!G.retry)G.hq=true;if(hintStep(q))return;const h=$('#hint');h.innerHTML=hintHTML(q);h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');SFX.pop(3);fit();h.scrollIntoView({block:'nearest',behavior:'smooth'})};
@@ -151,7 +154,7 @@ function renderQ(){const q=G.q;G.typed='';G.tries=0;G.built=[];G.lock=false;G.re
   mastShow(q); // P1-08: Challenge tag, hint before the first try, answer clock
   if(G.chk&&typeof CHK!='undefined')CHK.show(q); // CHECK-IN: no Help button (51b-checkin.js)
   fit();if(document.fonts&&document.fonts.status!='loaded')document.fonts.ready.then(fit); // SYNC-1: fonts in: no second fit
-  // PLAY-1 (owner decision 2026-12-15): grades 1-3 with "Read questions out loud" on hear the prompt at once (was after 6 s); say() waits for a cheer
+  // PLAY-1 (owner 2026-12-15): grades 1-3 with "Read questions out loud" on hear the prompt at once
   if(q.auto==='must'||q.pk||(q.auto||q.say&&gr>0&&gr<4)&&S.voice||(q.say&&gradeCfg().auto==='all'))setTimeout(()=>{if(G&&G.q===q&&!G.lock)say(q.say,null,q.lang=='es'?'es':null)},400)}
 /* LEARN-FIX-1: the × and ÷ symbols in words, the first LW1N times each is seen in grades 2 and 3 (S.symN {x, d}; only with LEARN_W1) */
 const LW1N=20;
@@ -180,8 +183,8 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
     const first=G.tries==0&&!G.retry;
     if(!G.retry){G.done++;p.t++;if(G.tries==0){G.score++;p.c++;if(G.hq)G.helped=(G.helped||0)+1}} // R-01b: helped first tries, counted half for the pass
     if(!G.retry)hardStart(G); // MIX-8 (d)
-    if(first&&!q.lsx&&revRight(q))G.fixed=(G.fixed||0)+1; // P5-02: a due review item moves up a box (59-review.js); fix2 v194: never for a lesson mix-in (lsx), whose label can be a review item's
-    G.streak=first?G.streak+1:G.retry&&!MIX8.off?G.streak:0;G.best=Math.max(G.best,G.streak); // R-01b: first tries only (the end-of-round retries made a 6 of 10 round "10 in a row")
+    if(first&&!q.lsx&&revRight(q))G.fixed=(G.fixed||0)+1; // P5-02: a due review item moves up a box (59-review.js); fix2 v194: not a lesson mix-in (lsx)
+    G.streak=first?G.streak+1:G.retry&&!MIX8.off?G.streak:0;G.best=Math.max(G.best,G.streak); // R-01b: first tries only
     SFX.right(G.streak);
     if(first)setTimeout(()=>flyStar(src),150);
     const r=src.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);
@@ -212,7 +215,7 @@ function check(v,el){if(G.lock)return;const q=G.q,K=KIND[q.kind],p=P(q.sk),ok=K.
   if(!G.retry){G.done++;p.t++;if(!G.boss&&!G.chk)G.missed.push(q);q.back=G.done+BACK;G.res[G.done-1]='try';hardStart(G)} // MIX-8 (c) back after BACK more, (d)
   qProg();
   fb("Here's the answer",'info');petSay("We'll get it next time!");say(q.after||K.spoken(q),null,q.afterLang);
-  const lsL=S.voice&&typeof hintLsnd=='function'?hintLsnd(q):''; // LETTER-SOUNDS: Letter Sounds: then the answer's letter sound (its Hear it button is in the hint)
+  const lsL=S.voice&&typeof hintLsnd=='function'?hintLsnd(q):''; // LETTER-SOUNDS: then the answer's letter sound
   const lsW=lsL&&letterSound(lsL,null,1)?2400:0;save();const g=G;sayThen(()=>G===g&&next(),2600+(q.aw|0)+lsW)}
 
 function bossHit(){const b=$('#bossE'),f=$('#hpf'),h=$('#hpn');if(f)f.style.transform=`scaleX(${G.hp/7})`;if(h){h.innerHTML=GFX.hearts(G.hp);h.setAttribute('aria-label',G.hp+' hearts')}
@@ -246,39 +249,39 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     if(g.boss&&g.won&&!S.owned[nd.prize]){prize=nd.prize;S.owned[prize]=1;S.wear.hat=prize}}
   if(newPass){const wk=nd.wid;if(!S.wdone[wk]&&worldDone(p,nd.wi)){S.wdone[wk]=1;wDone=true}}
   const unl=newPass&&n1&&!was1&&unlocked(p,ni+1); // sample fix: a stop really opened (not at the free sample's end, the map's end, or one open already)
-  const prizes=[award()];if(sc==n)prizes.push(award());
+  const no=g.early>1,prizes=no?[]:[award()];if(sc==n)prizes.push(award());
   actRound(); // P5-05
-  d.r++;const stk=streakTick();
-  const mi=MIS.done({k:'round',p:g.path||'',mix:!!g.mix,test:!!g.test,boss:!!g.boss,daily:!!g.daily,perfect:!g.boss&&sc>=n,n:d.r}); // P5-08 (R-01b: n = rounds today)
+  if(!no)d.r++;const stk=streakTick();
+  const mi=MIS.done(no?{}:{k:'round',p:g.path||'',mix:!!g.mix,test:!!g.test,boss:!!g.boss,daily:!!g.daily,perfect:!g.boss&&sc>=n,n:d.r}); // P5-08 (R-01b: n = rounds today)
   mi.won.forEach(w=>prizes.push(w.st));
   const mission=mi.bonus;if(mission)prizes.push(award());
   if(wDone)prizes.push(award());
-  const bonus=(mission?5:0),coins=sc+bonus+(wDone?20:0),prevSt=g.test||g.mix?0:(g.prevSt||0),PT=ptCalc(g,sc,n,stars,prevSt,newPass&&!(n1&&PLAY.lockedS(p,ni+1)),testOk,nd,{mission}),ptSec=ptEarn(PT.sec);
+  const bonus=(mission?5:0),coins=sc+bonus+(wDone?20:0),prevSt=g.test||g.mix?0:(g.prevSt||0),PT=no?{sec:0,lines:[]}:ptCalc(g,sc,n,stars,prevSt,newPass&&!(n1&&PLAY.lockedS(p,ni+1)),testOk,nd,{mission}),ptSec=ptEarn(PT.sec);
   S.stars+=sc+bonus;S.coins+=coins;S.best=Math.max(S.best||0,best);
   if(newPass||testOk)try{SPC.sync()}catch(e){logErr('spaced check-ins: '+e.message)} // SPACED-9: a stop passed (or a world tested out) joins the check-ins (59-review.js)
   const card=OLD14.card(g,sc,n,p,ni),np=OLD14.noPet(); // OLDER-14 (50b-older.js): grades 4 to 6 with the look approved, else null and false
   const grew=stage(S.stars)>stage(before)&&!np;save(); // OLDER-14: a hidden pet does not show the growing overlay (it still grows)
-  // P4-11: the drawn chest, star rating, earned list and message cards come from RW (18-reward-art.js, 42-rewards.css).
-  // The rewards above, the order of the sequence and its sounds are unchanged.
-  // OLDER-14: everything above is paid before anything is drawn; the score card shows it at once (reveal() below, no chest to tap)
-  if(card){view('<div class="center rw-fin" id="fin"><h1 id="sc"></h1></div>');return reveal()} // (the score's h1 at once: view() adds no second one)
+  // P4-11: the chest, star rating, earned list and message cards come from RW (18-reward-art.js).
+  // OLDER-14: everything above is paid before anything is drawn; the score card shows it at once
+  if(no){view('<div class="center rw-fin" id="fin"><h1 id="sc"></h1></div>');return reveal()}
+  if(card){view('<div class="center rw-fin" id="fin"><h1 id="sc"></h1></div>');return reveal()} // (h1 at once: view() adds none)
   view(RW.pre());nrSay('Tap the treasure chest!','#chest',700); // AUDIO-12: the pre card's line, for a non-reader (12-speech.js)
-  // P4-17: the chest rattles 4 times (sound and CSS), then waits quietly; nothing loops forever
+  // P4-17: the chest rattles 4 times, then waits
   setTimeout(SFX.rattle,300);let rn=1;const rt=setInterval(()=>{if(!$('#chest')||rn>=4)return clearInterval(rt);rn++;SFX.rattle()},1200);
   let opened=false;
   $('#chest').onclick=()=>{if(opened)return;opened=true;clearInterval(rt);SFX.open();reveal()};
   function reveal(){const f=$('#fin'),gf=ptFull()&&PT_FULL,fl=g.test&&!testOk; // R4-B (round-3 fix 5): what is earned now cannot be played today
     const nextI=!g.mix&&ni+1<NODES[p].length&&unlocked(p,ni+1)?ni+1:-1;
     const low=!g.mix&&!g.test&&stars==0;
-    // audit v195: the line goes by the share right (6 of 6 said "Keep practicing"); a beaten boss shows the questions it took. R5-C6: a
-    // failed test-out has none (it said "Fantastic work!" over "So close! Get 16 right..."), the tip says it
-    const shown=g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
+    // audit v195: the line goes by the share right; a beaten boss shows the questions it took (R8-B A: an early stop, those asked).
+    // R5-C6: a failed test-out has none, the tip says it
+    const shown=g.early?g.done:g.boss&&g.won&&g.asked>0?g.asked:n,sh=k=>sc*10>=k*shown;
     const line=g.test&&!testOk?'':sh(9)?(card?OLDW.top:LEARN_W1?LW1.star:'You are a superstar!'):sh(7)?'Fantastic work!':sh(5)?'Good job! Keep practicing!':'Nice try! Practice makes you stronger!';
     f.classList.add('rw-open');
     // a low score is met kindly, with the next step right under the score; R6-B5: not while the next stop is open; R6-B7: toTip
     const need=starNeed(g.n0||n,.7),half=hp>0&&(sc>=need||g.test&&sc>=tk); // R-01b: say why when the hints are what kept it from passing
-    const tip=fl?toTip(sc,tk,shown,half):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
-    f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
+    const tip=fl?toTip(sc,tk,shown,half,g.early):!g.mix&&!g.test&&!g.boss&&stars==0&&nextI<0?(half?`Answers with the hint showing count half. Get ${need} right on your own to open the next stop. You can do it!`:`Get ${need} right to open the next stop. You can do it!`):'';
+    f.innerHTML=RW.done({sc,n:shown,line,tip,rate:g.mix||g.test||!stars?-1:stars,next:nextI>=0&&(!g.test||testOk),card,np,no}); // NAV-01: Next whenever the next stop is open; OLDER-14: card, np
     RW.burst(f.querySelector('.rw-chest-o'),sc>=7?28:14);
     const live=()=>f.isConnected;let t=0;
     // P4-17: every sticker, row and card goes in at once, hidden in its place (.rw-wait), and is shown in turn: nothing on the screen moves
@@ -286,7 +289,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     prizes.forEach((pz,k)=>{const e=add('prz',RW.sticker(pz.s,pz.isNew,k));setTimeout(()=>{if(!live())return;e.classList.remove('rw-wait');SFX.chime()},t);t+=600});
     for(let i=0;i<sc;i++){setTimeout(()=>{if(!live())return;RW.count(i+1);SFX.coin(i)},t);t+=150}
     setTimeout(()=>{if(!live())return;const d=$('#btns');d.style.visibility='visible';d.classList.add('on');
-      $('#bonus').onclick=()=>balloons(g.mix||g.boss||g.test?(p||pick(['math','read','es'])):skArea(g.sk,g.lv),g);
+      if(!no)$('#bonus').onclick=()=>balloons(g.mix||g.boss||g.test?(p||pick(['math','read','es'])):skArea(g.sk,g.lv),g);
       if($('#nxt'))$('#nxt').onclick=()=>{SFX.whoosh();open(p,nextI)};
       if($('#again'))$('#again').onclick=()=>{SFX.whoosh();g.mix?(g.daily?startReview():startMix()):g.test?testOut(p,g.test.wi):open(p,ni)};$('#ehome').onclick=()=>{SFX.whoosh();home()};
       if(grew)setTimeout(()=>growShow(before),300);rwSay(grew?[]:fl?[tip]:[(sc==1?'You got 1 star!':`You got ${sc} stars!`)+(unl?' You unlocked the next stop!':''),nrOn()&&tip],gf,!grew&&!fl)},t); // R6-B1, B2 (50c-mixto.js); AUDIO-12: the tip for a non-reader
@@ -295,7 +298,7 @@ function finish(){if(G&&G.chk&&typeof CHK!='undefined')return CHK.finish(G); // 
     const why=`<ul class="rw-pl">${PT.lines.map(([v,l])=>`<li${v<0?' class="neg"':''}>${ico(v<0?'replay':RW.ptIcon(l),18)}<span>${v<0?'−':'+'}${fmtM(Math.abs(v))} ${esc(l)}</span></li>`).join('')}</ul>`+
       (PT.mast&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>New stops earn way more game time!</span></div>`:PT.rep>=1&&nextI>=0?`<div class="rw-ph">${ico('hint',20)}<span>Try a different stop to earn more!</span></div>`:'');
     const msgs=[['earn',RW.row('ticket','ticket',`+${fmtM(ptSec)} of game time!${ptSec<PT.sec?'':why}`),'coin'],['earn',RW.row('coin','coin',(np?OLD14.F(OLDW.coins,{n:coins}):`+${coins} coins for the pet shop!`).replace(/^\+1 coins/,'+1 coin'))/* owner decision 2026-12-10: "+1 coin" for one coin */,null]];
-    if(PT.sec&&!ptSec||gf)msgs.shift();const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: the line in place of a "+N min" the child cannot play today
+    if(PT.sec&&!ptSec||gf)msgs.shift();if(no)msgs.splice(0,msgs.length-!!coins);const M=(art,h,s,kind,x)=>msgs.push(['msgs',RW.msg(art,h,kind),s,x]);if(gf)M('ticket',gf,null); // R4-B: a line for a "+N min" not playable today
     if(best>=3&&!fl)M('flame',`Best streak: ${best} in a row!`,null);
     if(unl&&nextI>=0)M('map',`Next stop unlocked: ${esc(NODES[p][nextI].t)}!`,'fanfare','win');
     const ck=!g.mix&&!g.boss&&!g.test&&typeof CHK!='undefined'&&CHK.ready(p,ni);if(ck)M('medal',CHK.offerHTML(),'chime','win'); // CHECK-IN: the stop is ready for one

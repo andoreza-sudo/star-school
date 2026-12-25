@@ -147,4 +147,11 @@ async function openApp(browser, opts = {}) {
   return { ctx, page, errors, network };
 }
 
-module.exports = { envSpeed, ROOT, INDEX_URL, SAVE_KEY, SIZES, launch, openApp, loadFixture, chromePath };
+// the digits of v in the order they are typed: ones first where the question has a box per column (owner decision 2026-12-23, v236
+// review fix 6, 39v-colpad.js: typed from left to right they would stand backwards), else as written
+async function cpKeys(page, v) {
+  const a = [...String(v)];
+  return await page.evaluate(() => !!document.querySelector('.cp-b')) ? a.reverse() : a;
+}
+
+module.exports = { cpKeys, envSpeed, ROOT, INDEX_URL, SAVE_KEY, SIZES, launch, openApp, loadFixture, chromePath };

@@ -121,6 +121,7 @@ function placeIntro(p,from){
    <p class="sub">A few ${nm} questions. Some may be tricky, and that's OK. Just do your best!</p>
    <p class="small">No stars to win or lose. You can stop any time.</p>
    <div class="rowh">${UI.btn('Start',{kind:'primary',size:'lg',icon:'play',id:'plgo'})}${UI.btn('Not now',{id:'plback'})}</div></div>`);
+  if(typeof partLoad=='function')partLoad('hints').catch(()=>{}); // R9-A-6: a box per column in its stacked questions (39v-colpad.js)
   if(S.voice)say(`Let's find your level! Some questions may be tricky. Just do your best!`);
   $('#plback').onclick=()=>{SFX.click();placeBack(from)};
   // R5-C4: Start waits for the reading passages (part comp, compWait in 50-round.js) as every round does: a 6th grader's Reading quiz
@@ -160,6 +161,7 @@ function placeQ(){if(NAV.held&&PL){PL.pend=true;return} // NAV-01: the next ques
   $$('.w').forEach(s=>s.onclick=()=>{say(s.dataset.w);SFX.pop(1)});
   K.bind(q,PL,placeSubmit);esQFix(q);
   fit();if(document.fonts)document.fonts.ready.then(fit);
+  if(q.ctx&&typeof RDV=='object')RDV.show(me,q,()=>PL===me&&me.q===q,placeSaid(q)); // R9-C (v236 review fix 10): a phone reads the passage first (50e-read.js, part comp)
   // play-test round 2 (questions silent unless "Hear it"): read out as a Practice question is (placeSaid, the rule of newQ in 50-round.js)
   if(placeSaid(q))setTimeout(()=>{if(PL===me&&me.q===q&&!me.lock)say(q.say,null,q.lang=='es'?'es':null)},400);
 }

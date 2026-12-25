@@ -719,7 +719,7 @@ Melted rock that flows out of a volcano onto the ground is called ___.|Melted ro
 Rock that forms when melted rock cools and hardens is ___.|Igneous rock forms when melted rock cools and hardens. "Igneous" comes from a Latin word for fire.
 Rock that forms when layers of sediment are pressed together is ___.|Sedimentary rock forms when layers of sand, mud and bits of shell are pressed and cemented together over a long time.
 Rock that is changed by heat and pressure is ___.|Metamorphic rock is rock changed by heat and pressure. "Metamorphic" means changed in form.
-Granite is an ___ rock.|Granite forms when magma cools slowly deep underground, so it is an igneous rock with large, easy-to-see crystals.
+Granite is one kind of ___ rock.|Granite forms when magma cools slowly deep underground, so it is an igneous rock with large, easy-to-see crystals.
 Limestone is a ___ rock.|Limestone is a sedimentary rock. It often forms from shells and skeletons of sea creatures pressed together in layers.
 Marble forms from limestone that is squeezed and heated deep down, so it is ___.|Marble is limestone changed by heat and pressure deep underground, so it is a metamorphic rock.
 Which kind of rock most often holds fossils?|Sedimentary rock forms in layers of mud and sand that gently bury plants and animals, so it most often holds fossils.

@@ -2427,7 +2427,8 @@ run('multiply mountain: stops, fact rules per level, answers, unique labels, arr
    for(const q of qs){
      if(!q.hint||!q.hint.s||!/array|VIZ|<svg/.test(q.html))bad.push('arr hint/picture');
      if(q.kind=='choice'){ch++;
-       const m=q.label.match(/^array (\\d+) × (\\d+)$/),r=+m[1],c=+m[2],want=[r+' × '+c+' = '+r*c,r+' + '+c+' = '+(r+c),(r+1)+' × '+c+' = '+(r+1)*c,r+' × '+r+' = '+r*r];
+       const m=q.label.match(/^array (\\d+) × (\\d+)$/),r=+m[1],c=+m[2],want=[r+' × '+c+' = '+r*c,r+' + '+c+' = '+(r+c),(r+1)+' × '+c+' = '+(r+1)*c].concat([-2,-1,1,2].map(d=>r+' × '+c+' = '+(r*c+d)));
+       // owner decision 2026-12-22 (round-7 fix C29): r × r gave way to r × c with a wrong product (the right one was the × with the + option's numbers)
        if(q.ans!==want[0]||r<2||r>6||c<2||c>9||r==c)bad.push('arr choice '+q.label);
        if(!q.choices.every(x=>want.includes(x.v)))bad.push('arr distractors '+q.label);
        if(q.choices.length<3)bad.push('arr few choices '+q.label)}
@@ -17259,7 +17260,7 @@ run('math review fixes R-01m',()=>{
     }
     for(let s=1;s<=3000;s++){
       const q=genQ('sort',1,s),it=q.choices.map(c=>shp(c.l)),odd=it[+q.ans],rest=it.filter((_,i)=>i!=+q.ans);
-      const byColour=rest.every(r=>r.c==rest[0].c)&&new Set(rest.map(r=>r.s)).size>1;
+      const byColour=odd.c!=rest[0].c; // owner decision 2026-12-23 (v236 review fix 4): the two alike are the same shape too now, so the odd colour is told by the colour itself
       if(byColour&&!safe(odd.c,rest[0].c))add('sort 1 seed '+s+': '+odd.c+' among '+rest[0].c+' is hard to tell apart for colour-blind children');
     }
     // 7. the fop 5 area model is described as it is drawn
@@ -17613,9 +17614,11 @@ run('reading review fixes R-01r',()=>{
     // re-pinned for the heart steps (LEARN_W2); with LEARN_W2 off they give the old hashes again (diffed: only the questions of heart words differ)
     // owner decision 2026-12-15: giveaway wording: comp1 (was 1fb0940c60e3), comp2 (was acfa177fed10: the approved wrong choices, the bird
     // house of brown wood) and gram1 (was 51ea83d72579: four approved capital-letter sentences) re-pinned
+    // owner decision 2026-12-23 (v236 review fix 5): sent4 (was 06a31dd5bb11) re-pinned: "The ___ has a long trunk." (was "A ___", with elephant);
+    // with the old sentence put back it gives the old hash again (run)
     const OLD=('abc1:9908fd49446a abc2:1b630dba155c abc4:46e38a30d851 syl1:bf9fa3508f44 syl2:b97686b48f5c sound2:3e657252ee5a comp1:8398705da670 '+
       'comp2:b2ad9b187eb1 comp3:1152d58029da comp4:bfd8a77b0656 comp5:3c064be2d179 comp7:9ead20baae65 info1:c3c35d9c1753 info3:25ad998d9e5b '+
-      'info4:8edd1307198b sight2:89ed8e6c5483 sight3:b10b36449a9e sight5:767a9ae5f802 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:06a31dd5bb11 '+
+      'info4:8edd1307198b sight2:89ed8e6c5483 sight3:b10b36449a9e sight5:767a9ae5f802 build1:4db265ad9f39 sent3:5aa556fe69d2 sent4:d10fce16cac4 '+
       'sent5:04c90646fac0 spell1:35ddedc8fd46 spell4:201a12f0db2d spell5:dcdbdde3da9c gram1:9d11f88e2d72 gram3:2ee838affdca gram5:527ce4c221df '+
       'gram6:ef46db97c3e0 gram7:4d0a9714bf4a vocab1:d3e03636c01b vocab2:305b1d815e94 vocab3:0ab31b6d0199 vocab4:971ab777e762 vocab7:7a8f9ffae5f2 '+
       'vocab8:99776c775830 vocab9:5b066dfff98f vocab10:f71b4034d6f0').split(' ').map(x=>x.split(':'));
@@ -21188,6 +21191,7 @@ run('KINDS2 mix: kind share per stop, Pre-K and K rules, seed stability, K2.off 
       // with the old line put back and every other change kept, it gives 6af36b714a31 again (run). The Garden, Canyon and Ridge stops have no pin)
       // (owner decision 2026-12-04: learning review phase 1: sound1, sound2, gram5 and gram8 set again in kinds2-seeds.json, see its note)
       // owner decision 2026-12-21 (round-6 fix 9): geo_world2 set again in kinds2-seeds.json (its grid labels changed), see its note
+      // owner decision 2026-12-22 (round-7 fix C1): sort2 and sort3 set again in kinds2-seeds.json (their picture answers gained ansSay, the name said on a reveal; without it they give 44d384b1ac36 and 48379e54fe7f), see its note
       K2.off=true;
       try{for(const id in F.off){const [,sk,lv]=id.match(/^([a-z_]+)(\\d+)$/),a=[];for(let s=1;s<=150;s++)a.push(JSON.stringify(genQ(sk,+lv,s)));
         const h=require('crypto').createHash('md5').update(a.join('\\n')).digest('hex').slice(0,12);if(h!==F.off[id])bad(id+' with K2.off is not the v169 stop ('+h+')')}}
@@ -22383,11 +22387,14 @@ const K2_LINE={cnt1:.4,cnt4:.4,round1:.5,round2:.5,round3:.5,round4:.5,frac3:.5,
 // LEARN_W1 off it gives a5b30b2f84ca again (diffed: only hint.w and the hint's text changed, on the 16 seeds with 0 counters)
 // owner decision 2026-12-15: giveaway wording: round1 (was 765adf356ccb), round2 (was f7aff9bb37e3) and arr2 (was 5b4f6969ed25)
 // re-pinned: the approved first hints (rounding asks for the two numbers, no end labels on its line; arr 2's "Now there are c rows")
+// owner decision 2026-12-22 (round-7 fix C29, decision C): coins1-3 (were 386991574633, f439e04cd3e9, 92270200e77f) and arr2 (was 78a79c20a391)
+// re-pinned: the coin card shows "How many cents?"; the array sentence's r × r option is now r × c with a wrong product. Checked: with
+// the line taken out of the coin cards, and with the old r × r line in genArr, they give the old hashes again
 const K2_OFF0={cnt1:'f08a5be4a531',cnt4:'4f68bb54f1ad',round1:'b8d09a9cdf86',round2:'a1dc08efad0a',round3:'b05dfd2c8661',round4:'2a7fdbfbde37',
   frac3:'690057abaea8',dec1:'64320ec6e03e',dec2:'1dff579d1da1',pv5:'8bd698059bfe',int1:'6e4ef1dce646',int2:'9a9929656881',tenf1:'62ca621c8981',
   tenf2:'09150b8c2953',tenf3:'0e2009bdefeb',pk_count3:'adc8acdfb356',add4:'9103432c0f67',pv1:'fd3c65b75233',pv2:'e6baef1a2e76',big1:'464826d510ee',
-  coins1:'386991574633',coins2:'f439e04cd3e9',coins3:'92270200e77f',coins5:'454e0312d331',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
-  time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'78a79c20a391',mult1:'e148ee775a9b',mult2:'2b17fd246572',
+  coins1:'be7636582f51',coins2:'f56da4bfde2a',coins3:'9fcac61588f6',coins5:'454e0312d331',time1:'bd3c8eb7e2b6',time2:'5fd2297c23d7',
+  time3:'f32a1fc8912a',time4:'7fba462703ef',time5:'7787bc625878',arr1:'cfae4b6d9120',arr2:'9a856c723deb',mult1:'e148ee775a9b',mult2:'2b17fd246572',
   mfact1:'797010ed3912',mfact2:'5162d2f352dc',mfact3:'4d55a80c04f3',frac1:'7719e14f0399',frac2:'d26b15de7a3c',geo2:'e96d9e5b3d06'};
 // one check body for both batches: the kind's samples, its stops' mix (share near the plan, no kind over 65% unless exempt), every new
 // question valid, K2.off gives the af3d449 questions, and the review round trip (seed path)
@@ -23679,7 +23686,8 @@ run('teach: grade 3-5 lessons run, Check me, your problem, word tiles TEACH-3',(
           LS.next(x);const fx=LS.cur(x);if(!fx||!fx.fix)bad.push(id+': no fix after the pet mistake');
           LS.answer(x,lsRight(fx.q));LS.next(x);const tl=LS.cur(x);
           if(!tl||tl.q.kind!=='order'||tl.q.items.length<tl.q.ans.length+2||kindProblems(tl.q).length)bad.push(id+': no reason from tiles '+(tl&&tl.q.kind));
-          else{tiles++;if(!lsOk(tl.q,lsRight(tl.q))||lsOk(tl.q,[tl.q.ans[1],tl.q.ans[0]].concat(tl.q.ans.slice(2)))||lsOk(tl.q,tl.q.items.map(t=>t.v).filter(v=>!tl.q.ans.includes(v)).concat(tl.q.ans).slice(0,tl.q.ans.length)))bad.push(id+': the tiles take a wrong order')}
+          // owner decision 2026-12-23 (v236 review fix 3): the first two tiles swapped is right where that is as good a sentence (q.alts)
+          else{tiles++;if(!lsOk(tl.q,lsRight(tl.q))||!(tl.q.alts||[]).includes([tl.q.ans[1],tl.q.ans[0]].concat(tl.q.ans.slice(2)).join(' '))&&lsOk(tl.q,[tl.q.ans[1],tl.q.ans[0]].concat(tl.q.ans.slice(2)))||lsOk(tl.q,tl.q.items.map(t=>t.v).filter(v=>!tl.q.ans.includes(v)).concat(tl.q.ans).slice(0,tl.q.ans.length)))bad.push(id+': the tiles take a wrong order')}
           LS.answer(x,lsRight(tl.q));LS.next(x);if(LSB[x.b]!=='show')bad.push(id+': Check me does not end after the reason ('+LSB[x.b]+')')}}
       rows.push(id)}
     S.grade=0;const share=petOk/petN;if(share<.2||share>.35)bad.push('the pet is right '+Math.round(share*100)+'% of the time in Check me (want 20 to 35%)');
@@ -30906,7 +30914,9 @@ run('PT1-BONUS: play-test round 1, the bonus balloons by grade (no even and odd 
   const p=[],R=teachApp();
   const o=JSON.parse(R(`(()=>{const o={};for(const g of [0,1,2]){S.grade=g;const t=[];for(let i=0;i<80;i++){const r=balloonRule('math');t.push(r.txt)}o[g]=t}return JSON.stringify(o)})()`));
   if(o[0].some(t=>/EVEN|ODD/.test(t))||o[1].some(t=>/EVEN|ODD/.test(t)))p.push('K or 1st grade bonus pops even and odd numbers (a 2nd grade skill): '+o[0].concat(o[1]).find(t=>/EVEN|ODD/.test(t)));
-  const big=o[0].map(t=>+((t.match(/Pop every (\d+)!/)||[])[1]||0)).filter(n=>n>5);if(big.length)p.push('K bonus sums over 5: '+big.slice(0,4));
+  // owner decision 2026-12-22 (round-7 decision B): Pre-K and K pop a number 0 to 10 ("Pop every 4!"), no sums
+  const big=o[0].map(t=>+((t.match(/Pop every (\d+)!/)||[])[1]||0)).filter(n=>n>10);if(big.length)p.push('K bonus numbers over 10: '+big.slice(0,4));
+  if(o[0].some(t=>/\+/.test(t)))p.push('K bonus still asks a sum: '+o[0].find(t=>/\+/.test(t)));
   if(o[0].some(t=>/BIGGER than (10|20|50)/.test(t)))p.push('K bonus: bigger than 10, 20 or 50');
   if(!o[2].some(t=>/EVEN|ODD/.test(t)))p.push('2nd grade bonus lost even and odd');
   const s=fs.readFileSync(path.join(SRC,'js/52-balloons.js'),'utf8');
@@ -32152,8 +32162,9 @@ run('R7-B-2: a lost test-out asks no miss again at the end; a passing one still 
     __fresh(3);start('math',curNode('math'));{G.n=10;const g=G;let n=0,k=0,sc=0,rt=0;const plan=[false,false,false];const nx=()=>{let fin=0;const f0=finish;finish=()=>{fin=1};try{__next0()}finally{finish=f0}return!fin};
       let on=true;while(on&&n++<80){sc++;if(g.retry)rt++;const ok=g.retry||plan[k++]!==false;G.qt=Date.now()-20000;if(ok)check(__OK,__fk);else{check(__NO,__fk);if(!G.lock)check(__NO,__fk)}on=nx()}o.stop=[sc,rt]}
     return JSON.stringify(o)})()`));
-  if(o.all[1]!==o.all[0]||o.all[2])p.push('all wrong: '+o.all[1]+' screens, '+o.all[2]+' asked again (want '+o.all[0]+', 0)');
-  if(o.two[1]!==o.two[0]||o.two[2])p.push('two wrong (lost): '+o.two[1]+' screens, '+o.two[2]+' asked again');
+  // owner decision 2026-12-22 (round-7 decision A): a test-out stops as soon as it cannot pass (k - 1 right needed: lost at the 2nd miss)
+  if(o.all[1]!==2||o.all[2])p.push('all wrong: '+o.all[1]+' screens, '+o.all[2]+' asked again (want 2, 0)');
+  if(o.two[1]!==2||o.two[2])p.push('two wrong (lost): '+o.two[1]+' screens, '+o.two[2]+' asked again (want 2, 0)');
   if(o.one[1]!==o.one[0]+1||o.one[2]!==1)p.push('one wrong (passes): '+o.one[1]+' screens, '+o.one[2]+' asked again (want the miss once more)');
   if(o.stop[1]!==3)p.push('a stop round: '+o.stop[1]+' misses asked again (want 3)');
   return{problems:p,note:'lost test-out of '+o.all[0]+': '+o.all[1]+' screens (was '+2*o.all[0]+')'};
@@ -32191,7 +32202,8 @@ run('R7-B-8: after a mistake line, a hint that asks to listen ("Listen! Now find
 });
 run('R7-B-10: Brain Teasers Balance: a hint moves the active box only when it names that picture (round-6 fix 10, C17)',()=>{
   const p=[],s=fs.readFileSync(path.join(SRC,'js/77-bt-number.js'),'utf8');
-  if(!/if \(h\.mark\.slot != null && !st\.done\.includes\(h\.mark\.slot\) && h\.say\.includes\(BAL\.nm\(p, h\.mark\.slot, 1\)\)\) \{ st\.sel = h\.mark\.slot; typed = ''; \}/.test(s))p.push('mountBal moves the box without the hint naming its picture');
+  // owner decision 2026-12-22 (round-7 fix C21): only a "one picture left" hint (h.move) moves the box, and the typed drafts stay (R8-B-C21)
+  if(!/if \(h\.move && !st\.done\.includes\(h\.mark\.slot\)\) st\.sel = h\.mark\.slot;/.test(s))p.push('mountBal moves the box on a hint that is not a one-picture-left hint');
   const r=giveRun(function(){const B=BTN.BAL,o={cmp:0,cmpNamed:0,lone:0,loneNamed:0};
     for(const band of BT.get('balance').bands)for(let lv=1;lv<=12;lv++)for(let day=1;day<=8;day++){let pz;try{pz=BT.make('balance',band,lv,{day:'2026-3-'+day})}catch(e){continue}if(!pz)continue;const st={done:[],hinted:[]};
       const h=B.hint(pz,st,1);if(!h||h.mark.slot==null||h.mark.slot==='q')continue;const named=h.say.includes(B.nm(pz,h.mark.slot,1));
@@ -32242,6 +32254,479 @@ run('R7-B-D2: Pre-K and K: answers after a hint count in full toward passing and
     if(b.st!==3)p.push((gr=='-1'?'Pre-K':'K')+': all right, 3 with the hint: '+b.st+' stars (want 3)');}
   if(o.g1.st!==0||!/count half/.test(o.g1.tip||''))p.push('1st grade: 7 of 10 with one hint should still count half (no pass, the half tip): '+JSON.stringify(o.g1));
   return{problems:p,note:'Pre-K '+o['-1'].sc+'/'+o['-1'].n+' with a hint: '+o['-1'].st+' star(s); K '+o['0'].sc+'/'+o['0'].n+': '+o['0'].st+'; 1st grade 7/10 with a hint: '+o.g1.st}
+});
+
+// ---- R8-A (owner decision 2026-12-22, round-7 play-test "Fix all as recommended": C1, C3, C5-C10, C15/C30, C23, C27, C28) ----
+run('R8-A-C1: a picture answer is said by its name (the picture\'s hidden name or its words), never by its place ("2"): practice and test-out generators, every lesson (round-7 C1)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={n:0,bad:[],ex:{}};const nm=c=>String(c.l).replace(/<svg[\\s\\S]*?<\\/svg>|<[^>]*>/g,'').trim();
+    const one=(q,w)=>{if(!q||q.kind!='choice'||q.after||!q.choices.every((y,i)=>y.v==i))return;o.n++;const c=q.choices[+q.ans];
+      for(const r of [q,Object.assign({},q,{choices:q.choices.slice().reverse()})]){const s=String(KIND.choice.spoken(r)); // a lesson puts the list in a new order (R6-A2)
+        if(/^\\d+$/.test(s)&&s!==nm(c))o.bad.push(w+' says "'+s+'"');else o.ex[w.replace(/\\d+$/,'')]=s}};
+    for(const sk of Object.keys(SK))for(let lv=1;lv<=8;lv++)for(let s=1;s<=30;s++){let q;try{q=genQ(sk,lv,s)}catch(e){break}one(q,sk+lv)}
+    for(const g of [-1,0,1]){S.grade=g;for(const id of LS_IDS)for(let st=0;st<=3;st++)for(let s=1;s<=10;s++){let q;try{q=LESSONS[id].q(st,mulberry32(s))}catch(e){continue}one(q,'lesson '+id)}}
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,10));
+  for(const w of ['sort','pat','lesson sort','lesson pat','lesson pk_more'])if(!o.ex[w])p.push('no picture answer seen for '+w);
+  const k=fs.readFileSync(path.join(SRC,'js/49-kinds.js'),'utf8');if(!/spoken:q=>\{const c=q\.choices,x=c\.find\(y=>y\.v==q\.ans\);if\(q\.ansSay\)return q\.ansSay;/.test(k))p.push('49-kinds.js: choice.spoken no longer says ansSay or the picture\'s name');
+  return{problems:p,note:o.n+' picture choices; '+Object.entries(o.ex).slice(0,9).map(([a,b])=>a+' "'+b+'"').join(', ')};
+});
+run('R8-A-C3: the times-means-groups hint says "1 group of 7" for one group ("1 × 7 means 1 group of 7, not 1 + 7."), "3 groups" for more (round-7 C3)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`JSON.stringify([hmFill(HINTW.mulAdd,{a:1,b:7}),hmFill(HINTW.mulAdd,{a:3,b:7}),hmFill(HINTW.mulAdd,{a:11,b:2})])`));
+  const want=['1 × 7 means 1 group of 7, not 1 + 7.','3 × 7 means 3 groups of 7, not 3 + 7.','11 × 2 means 11 groups of 2, not 11 + 2.'];
+  for(let i=0;i<3;i++)if(o[i]!==want[i])p.push('"'+o[i]+'", want "'+want[i]+'"');
+  return{problems:p,note:o[0]};
+});
+run('R8-A-C5: every round end card counts "+1 star" for one star and "+2 stars" for more (practice, review, Mixed, Daily Review, test-out: RW.done and RW.count); smoke R8-A shows it (round-7 C5)',()=>{
+  const p=[],s=fs.readFileSync(path.join(SRC,'js/18-reward-art.js'),'utf8');
+  if(!s.includes('`<b class="rw-num">+0</b> <span class="rw-sw">stars</span>`'))p.push('18-reward-art.js: the star word is not its own span');
+  if(!s.includes("r.querySelector('.rw-sw').textContent = v == 1 ? 'star' : 'stars';"))p.push('18-reward-art.js: RW.count does not make the word singular for 1');
+  return{problems:p};
+});
+run('R8-A-C6: Add & Subtract Parts Show: a take-away item gets no sand-story line ("One more load of sand. How much now?"); an adding item keeps it (round-7 C6)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};S.grade=4;for(let seed=1;seed<=60;seed++){const st=LS.make('fop1',{seed,day:1});LS.beat(st,LSB.indexOf('show'));const it=st.items[1];if(!it)continue;
+    const k=(/−/.test(it.q.html)?'take':'add')+': '+JSON.stringify(it.lines);o[k]=(o[k]||0)+1}return JSON.stringify(o)})()`));
+  const ks=Object.keys(o);
+  if(ks.some(k=>/^take/.test(k)&&/sand/.test(k)))p.push('a take-away Show item has the sand line: '+JSON.stringify(o));
+  if(!ks.includes('take: []'))p.push('no take-away Show item seen: '+JSON.stringify(o));
+  if(!ks.includes('add: ["One more load of sand. How much now?"]'))p.push('an adding Show item lost its line: '+JSON.stringify(o));
+  return{problems:p,note:JSON.stringify(o)};
+});
+run('R8-A-C7: Unlike Fractions and Compare Fractions Explore: equal shading says "You shaded the same amount." (not "The top bar has the same shaded."); more and less unchanged (round-7 C7)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{S.grade=4;const o={};for(const id of ['frac4','frac6']){const e=LESSONS[id].exp();o[id]=[[1,2],[2,2],[1,4]].map(v=>e.react(v).lines.join(' '))}return JSON.stringify(o)})()`));
+  for(const id in o){const [a,b,c]=o[id];if(a!=='You shaded the same amount.')p.push(id+' 1/3 and 2/6: "'+a+'"');if(b!=='The top bar has more shaded.')p.push(id+' 2/3 and 2/6: "'+b+'"');if(c!=='The top bar has less shaded.')p.push(id+' 1/3 and 4/6: "'+c+'"')}
+  return{problems:p,note:JSON.stringify(o.frac6)};
+});
+run('R8-A-C8: Simplest Form\'s reason "Divide both top and bottom" also takes "bottom and top"; nothing else (round-7 C8)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{S.grade=4;const st=LS.make('frac7',{seed:1,day:1}),it=lsTilesItem(st,'oneSide','',[]),q=it.q,K=KIND.order;
+    return JSON.stringify({ans:q.ans,alt:q.alt,a:K.same(q,['top','and','bottom']),b:K.same(q,['bottom','and','top']),c:K.same(q,['and','top','bottom']),d:K.same(q,['bottom','top','and']),
+      other:lsTilesItem(st,'flip','',[]).q.alt||null})})()`));
+  if(!o.a||!o.b)p.push('"top and bottom" '+o.a+', "bottom and top" '+o.b+' (want both right)');
+  if(o.c||o.d)p.push('a jumbled order is accepted');
+  if(o.other)p.push('a reason without "X and Y" got an alternative order: '+JSON.stringify(o.other));
+  return{problems:p,note:o.ans.join(' ')+' or '+(o.alt||[]).join(' ')};
+});
+run('R8-A-C9: Powers of Ten Together does not ask its question twice (the line, then the item\'s own question: build and chart items say only the line); Place Value, Powers of Ten and Volume Explore say nothing before Name it\'s "You built {n}." / "One layer of {a} by {b} holds {sum} cubes." (round-7 C9)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={tog:{},exp:{}};S.grade=5;for(let seed=1;seed<=30;seed++){const st=LS.make('pv6',{seed,day:1});LS.beat(st,LSB.indexOf('tog'));
+      for(let k=0;k<3;k++){const it=LS.cur(st);if(!it||!it.tog)break;const s=it.q.st|0;o.tog[s+':'+it.noSay]=(o.tog[s+':'+it.noSay]||0)+1;LS.answer(st,lsRight(it.q));LS.next(st)}}
+    for(const id of ['pv4','pv5','pv6','geo4','geo3']){const st=LS.make(id,{seed:2,day:1});LS.beat(st,LSB.indexOf('exp'));const it=LS.cur(st);const re=LS.answer(st,lsRight(it.q));LS.next(st);const nm=LS.cur(st);o.exp[id]=[re.lines,nm&&nm.lines&&nm.lines[0]]}
+    return JSON.stringify(o)})()`));
+  for(const k of Object.keys(o.tog))if(k=='0:0'||k=='1:0'||k=='2:1')p.push('pv6 Together stage '+k.split(':')[0]+(k[2]=='1'?' does not say its question':' says its question after the line'));
+  if(!o.tog['0:1']||!o.tog['1:1'])p.push('pv6 Together: '+JSON.stringify(o.tog));
+  for(const id of ['pv4','pv5','pv6','geo4']){const [re,nm]=o.exp[id];if(re.length)p.push(id+' Explore says '+JSON.stringify(re)+' before "'+nm+'"');if(!/^You built |^One layer of \d+ by \d+ holds \d+ cubes\.$/.test(nm||''))p.push(id+' Name it starts "'+nm+'"')}
+  return{problems:p,note:'Together '+JSON.stringify(o.tog)+'; geo3 Explore still says '+JSON.stringify(o.exp.geo3&&o.exp.geo3[0])};
+});
+run('R8-A-C10: Snack Stand says "1 coin" (screen and voice); Dimes Too Together\'s symbols item says only "How many cents?" after "Add what each of the {n} coins is worth." (round-7 C10)',()=>{
+  const p=[],R=teachApp();
+  const sn=fs.readFileSync(path.join(SRC,'js/65-game-snack.js'),'utf8');
+  if(!sn.includes("The snack is <b>${p.price}</b> coin${p.price == 1 ? '' : 's'}."))p.push('Snack Stand screen: no "1 coin"');
+  if(!sn.includes("say(`The snack is ${qN(p.price, 'coin')}. I pay"))p.push('Snack Stand voice: no "1 coin"');
+  if(/The snack is \$\{p\.price\} coins/.test(sn))p.push('Snack Stand still says "{price} coins"');
+  const o=JSON.parse(R(`(()=>{const o=[];S.grade=1;for(const id of ['coins1','coins2'])for(let seed=1;seed<=20;seed++){const st=LS.make(id,{seed,day:1});LS.beat(st,LSB.indexOf('tog'));
+    for(let k=0;k<3;k++){const it=LS.cur(st);if(!it||!it.tog)break;if((it.q.st|0)==2)o.push([it.lines.slice(-1)[0],it.q.say]);LS.answer(st,lsRight(it.q));LS.next(st)}}return JSON.stringify(o)})()`));
+  if(!o.length)p.push('no symbols Together item seen');
+  for(const [l,s] of o)if(!/^Add what each of the \d+ coins is worth\.$/.test(l)||s!=='How many cents?')p.push('"'+l+'" then "'+s+'"');
+  return{problems:[...new Set(p)].slice(0,10),note:o.length+' items, e.g. "'+(o[0]||[]).join('" "')+'"'};
+});
+run('R8-A-C23: a Show miss\'s retry (and its line) comes about 0.3 s after the miss (LS.RE 300 ms; was 700) (round-7 C23)',()=>{
+  const w=fs.readFileSync(path.join(SRC,'js/52f-wording.js'),'utf8'),m=/^LS\.RE = (\d+);/m.exec(w);
+  return{problems:m&&+m[1]==300?[]:['LS.RE is '+(m&&m[1])+' (want 300)'],note:'LS.RE '+(m&&m[1])+' ms'};
+});
+run('R8-A-C27: a Together item is never the same problem as the one just asked (9 + 9, then 9 + 9); only a stage with a single problem may repeat (round-7 C27)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={n:0,rep:{},old:0};const go=()=>{let n=0;const rep={};for(const g of [0,1,3,5]){S.grade=g;for(const id of LS_IDS){if(LESSONS[id].togQ)continue;for(let seed=1;seed<=8;seed++){let st;try{st=LS.make(id,{seed,day:1})}catch(e){continue}
+      LS.beat(st,LSB.indexOf('tog'));let pv=null;for(let k=0;k<6;k++){const it=LS.cur(st);if(!it||!it.tog)break;n++;if(pv&&!pv.two&&it.q.label==pv.label)rep[id]=(rep[id]||0)+1;pv=it.q;
+        const r=LS.answer(st,seed%3==0&&k==0?'__x':lsRight(it.q));if(r.act=='retry')LS.answer(st,'__x');LS.next(st)}}}}return [n,rep]};
+    [o.n,o.rep]=go();const t=LS.togItem;LS.togItem=lsTog2;try{o.old=Object.values(go()[1]).reduce((a,b)=>a+b,0)}finally{LS.togItem=t}return JSON.stringify(o)})()`));
+  const n=Object.values(o.rep).reduce((a,b)=>a+b,0);
+  for(const id in o.rep)if(id!=='data5')p.push(id+': '+o.rep[id]+' Together items the same as the one before');
+  if(o.old<10*n)p.push('the old draw repeated '+o.old+' times, now '+n+' (the check may no longer see repeats)');
+  return{problems:p,note:o.n+' Together items: '+n+' repeats (was '+o.old+'; data5\'s stage 0 has one problem)'};
+});
+run('R8-A-C28: "Learn again" (a repair\'s contrast) on a reading lesson shows the letter picked in each pane (First Sounds: lion · l ✓, lion · r ✗) (round-7 C28)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o=[];S.grade=0;for(const id of ['sound1','sound2','sound3','sound4'])for(let seed=1;seed<=4;seed++){const st=LS.make(id,{seed,day:1});const c=LS.contrast(st,st.L.bugs[0]);if(!c)continue;
+    const ps=c.html.split('ls-cpane').slice(1).map(h=>(/ls4-pk on">([^<]*)/.exec(h)||[])[1]);o.push([id,ps])}return JSON.stringify(o)})()`));
+  if(!o.length)p.push('no contrast drawn');
+  for(const [id,ps] of o)if(ps.length!==2||!ps[0]||!ps[1]||ps[0]===ps[1])p.push(id+': the panes show picks '+JSON.stringify(ps));
+  return{problems:p,note:o.slice(0,3).map(x=>x[0]+' '+x[1].join('/')).join(', ')};
+});
+run('R8-A-C15: a picture with graph labels (.vgn) is never shrunk until its labels are under 14 px when its card overflows or a hint opens (fitK, hintFit: vgnOk): the card scrolls, and where the graph and the hint do not fit together the graph is pinned at the top (vgPin); smoke R8-A measures line plots and grids with the hint open (round-7 C15/C30)',()=>{
+  const p=[],r=fs.readFileSync(path.join(SRC,'js/50-round.js'),'utf8'),h=fs.readFileSync(path.join(SRC,'js/39v-qpet.js'),'utf8');
+  if(!/const vgnOk=pr=>\{[^\n]*>13\.9\}/.test(r)||!/function fitK[\s\S]{0,200}if\(over\(\)&&vgnOk\(pr\)\)return;[\s\S]{0,160}if\(!vgnOk\(pr\)\)/.test(r))p.push('50-round.js fitK: no 14 px floor for graph labels (vgnOk)');
+  if((h.match(/vgnOk\(pr\)/g)||[]).length<3)p.push('39v-qpet.js hintFit: no 14 px floor for graph labels (vgnOk)');
+  // C15 follow-up (owner decision 2026-12-22): a graph card that still overflows with the hint open pins its graph (vgPin, class vg-pin)
+  if(!/if \(over\(\)\) \{ hb\.style\.minHeight = ''; if \(g\) vgPin\(qa, pr, h, z\); return; \}/.test(h)||!/function vgPin\(qa, pr, h, z\)/.test(h))p.push('39v-qpet.js: a graph card no longer pins its graph when the hint does not fit beside it (vgPin)');
+  const c=fs.readFileSync(path.join(SRC,'css/39v-qpet.css'),'utf8');
+  if(!/\.qs \.qarea\.vg-pin>\.prompt>svg\.viz\{[^}]*position:sticky/.test(c)||!c.includes('.qs .qarea.vg-pin>.prompt{display:contents}'))p.push('39v-qpet.css: no pinned graph rule (vg-pin)');
+  return{problems:p};
+});
+
+// R8-B (owner decision 2026-12-22, round-7 play-test: fixes C2, C16, C18, C21, C26, C29 and decisions A, B, C)
+run('R8-B-C2: a "How many cents?" answer is said with cents ("The answer is 23 cents"; 1 dollar and up as dollars and cents), the coin lessons and the change from a dollar too; a coin total is said "6 dollars and 25 cents", never "$6.25" (round-7 fix C2)',()=>{
+  const r=giveRun(function(){const o={bad:[],n:0,ex:[]},chk=(q,w)=>{const t=KIND.num.spoken(q);o.n++;if(o.ex.length<3&&!o.ex.includes(t))o.ex.push(t);
+      const m=/^The answer is (?:(\d+) dollars?)?(?: and )?(?:(\d+) cents?)?$/.exec(t);if(!m||!m[2]&&!m[1]||(+m[1]||0)*100+(+m[2]||0)!==+q.ans||(+q.ans<100)!==!m[1])o.bad.push(w+' '+q.ans+': '+t)};
+    for(let lv=1;lv<=3;lv++)for(let s=1;s<=60;s++)chk(genCoins(lv),'coins'+lv);
+    for(let s=0;s<200;s++){const q=genBayCoins5();if(!q.pad)chk(q,'change')}
+    for(const id of ['coins1','coins2','coins3','coins4','coins5'])for(let s=1;s<=80;s++)for(const st of [1,2]){const q=LESSONS[id].q(st,mulberry32(s));if(q&&q.kind=='num')chk(q,id+' stage '+st)}
+    o.tot=[];for(let s=0;s<200;s++){const q=genBayCoins4();if(/\$|\./.test(q.after)||!/^That is (\d+ dollars?( and \d+ cents?)?|\d+ cents?)$/.test(q.after))o.bad.push('coins4 after: '+q.after);if(o.tot.length<2)o.tot.push(q.after)}
+    o.plain=KIND.num.spoken({kind:'num',ans:'7',html:'<div class="eq">3 + 4 = <span class="slot" id="slot"></span></div>'});return o});
+  const p=r.bad.slice(0,8);if(r.n<500)p.push('only '+r.n+' cents answers');if(r.plain!=='The answer is 7')p.push('a number answer: '+r.plain);
+  return{problems:p,note:r.n+' cents answers, e.g. "'+r.ex.join('", "')+'"; "'+r.tot.join('", "')+'"'};
+});
+run('R8-B-C: the practice coin card shows "How many cents?" (the lesson\'s line), not only "__¢"; no coin name on a tap (round-7 decision C)',()=>{
+  const r=giveRun(function(){let n=0,bad=0;for(let lv=1;lv<=3;lv++)for(let s=0;s<40;s++){const q=genCoins(lv);n++;if(!/<div class="sub">How many cents\?<\/div><div class="eq"/.test(q.html)||q.say!=='How many cents?')bad++}return[n,bad]});
+  const p=[];if(r[1])p.push(r[1]+' of '+r[0]+' coin cards do not show "How many cents?"');
+  if(/A penny is|A nickel is|A dime is|A quarter is/.test(fs.readFileSync(path.join(SRC,'js/32-gen-read.js'),'utf8')))p.push('coin names on tap are not approved (decision C: not now)');
+  return{problems:p,note:r[0]+' coin cards'};
+});
+run('R8-B-B: the Pre-K and K Bonus pops one number 0 to 10 (shown "Pop every 4!", said "Pop every balloon with a 4!"), never a sum; 1st grade keeps its sums (round-7 decision B)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={};for(const g of [-1,0,1]){S.grade=g;const t=[];for(let i=0;i<300;i++){const r=balloonRule(g<0?'read':'math'),b=[];for(let j=0;j<40;j++)b.push(r.gen());t.push([r.txt,r.say,b])}o[g]=t}return JSON.stringify(o)})()`));
+  let n=0;for(const g of ['-1','0']){for(const [txt,say,b] of o[g]){const m=/^Pop every (\d+)!$/.exec(txt);if(/\+|plus/.test(txt+say))p.push(g+': a sum: '+txt);if(!m)continue;n++;const v=+m[1];
+    if(v>10||say!=='Pop every balloon with a'+(v==8?'n':'')+' '+v+'!') /* "an 8": owner decision 2026-12-22 */p.push(g+': '+txt+' / '+say);
+    for(const [x,ok] of b)if(!(x>=0&&x<=10)||ok!==(x===v))p.push(g+': '+txt+' balloon '+x+' '+ok)}}
+  if(!n)p.push('no Pre-K or K number rule in 600');
+  if(!o['1'].some(([t])=>/\(\d+ \+ \d+\)/.test(t)))p.push('1st grade lost its sums');
+  return{problems:[...new Set(p)].slice(0,10),note:n+' number rules of 600 (Pre-K, K), e.g. "'+(o['0'].find(([t])=>/^Pop every \d+!$/.test(t))||[''])[0]+'"'};
+});
+run('R8-B-C29: "Which sentence matches the array?" has a × with the + option\'s numbers and a wrong product, so matching the numbers no longer wins (round-7 fix C29)',()=>{
+  const r=giveRun(function(){const o={n:0,bad:[]};for(let s=0;s<600;s++){const q=genArr(2);if(q.kind!='choice')continue;o.n++;const [, r, c]=/^array (\d+) × (\d+)$/.exec(q.label);
+      const same=q.choices.filter(x=>x.v.startsWith(r+' × '+c+' = '));if(same.length!==2||!same.some(x=>x.v!==q.ans&&+x.v.split('= ')[1]!==r*c&&+x.v.split('= ')[1]!==(+r+1)*c)||q.choices.length!==4)o.bad.push(q.choices.map(x=>x.v).join(' | '))}return o});
+  const p=r.bad.slice(0,5);if(r.n<100)p.push('only '+r.n+' array sentence questions');
+  return{problems:p,note:r.n+' questions, each with two '+'"r × c =" options'};
+});
+run('R8-B-C16: Two-Step Equations find-the-mistake puts the mistake on step 2 too (a whole multiple of the divisor, so only that step is false) (round-7 fix C16)',()=>{
+  const r=giveRun(function(){const o={n:{},m:0};for(let s=0;s<1500;s++){let q;K2.off=true;try{q=SK.alg.gen(3)}finally{K2.off=false}const t=k2FixAlg(q);if(!t||t.kind!='tap')continue;o.m++;o.n[+t.ans+1]=(o.n[+t.ans+1]||0)+1}return o});
+  const p=[],n=r.n,two=(n[2]||0)/r.m;if(r.m<300)p.push('only '+r.m+' items');if(two<.15)p.push('step 2 holds the mistake in '+Math.round(two*100)+'% (want 15% or more)');
+  for(const k of [3,4])if(!n[k])p.push('step '+k+' never holds the mistake');
+  return{problems:p,note:'wrong step in '+r.m+': '+JSON.stringify(n)};
+});
+run('R8-B-C21: Balance: each box keeps its own typed number (a tap on another box keeps it; a wrong tick clears only that box); only a "one picture left" hint moves the box (round-7 fix C21)',()=>{
+  const p=[],s=fs.readFileSync(path.join(SRC,'js/77-bt-number.js'),'utf8'),m=s.slice(s.indexOf('function mountBal'),s.indexOf('function mountBal')+7000);
+  if(/\btyped\s*=|\(typed,/.test(m.slice(0,m.indexOf('destroy: k.destroy'))))p.push('mountBal still has one typed buffer for all boxes');
+  if(!/const face = done \? BAL\.answer\(p, s\) : dr\[s\] \|\| '\?';/.test(m))p.push('a box does not show its own draft');
+  const r=giveRun(function(){const B=BTN.BAL,o={lone:0,loneMv:0,cmp:0,cmpMv:0};
+    for(const band of BT.get('balance').bands)for(let lv=1;lv<=12;lv++)for(let day=1;day<=8;day++){let pz;try{pz=BT.make('balance',band,lv,{day:'2026-3-'+day})}catch(e){continue}if(!pz)continue;
+      for(const tier of [1,2]){const h=B.hint(pz,{done:[],hinted:[]},tier);if(!h||h.fill!=null||h.mark.slot==null||h.mark.slot==='q')continue;
+        if(h.mark.eqs.length==1){o.lone++;if(h.move)o.loneMv++}else{o.cmp++;if(h.move)o.cmpMv++}}}
+    return o},'try{BT.P}catch(e){}');
+  if(r.cmpMv)p.push(r.cmpMv+' compare-the-scales hints move the box');if(!r.lone||r.loneMv!==r.lone)p.push('one-picture-left hints that move the box: '+r.loneMv+' of '+r.lone);
+  return{problems:p,note:r.lone+' one-picture-left hints move the box, '+r.cmp+' compare hints do not; browser check in smoke R8-B'};
+});
+run('R8-B-C26: Brain Teasers say "Perfect!" only with no mistake and no hint (else the old "Solved!" / "You solved it!"); Balance says its right and wrong lines aloud for Pre-K and K (band A) (round-7 fix C26)',()=>{
+  const p=[],t=fs.readFileSync(path.join(SRC,'js/74-teasers.js'),'utf8'),b=fs.readFileSync(path.join(SRC,'js/77-bt-number.js'),'utf8');
+  if(!/BT\.winCard\(run, out, note, !res\.mistakes && !res\.hints\)/.test(t))p.push('the win card is not told about mistakes and hints');
+  if(!/title: o\.stars == 3 && cl \? 'Perfect!' : 'Solved!'/.test(t)||!/say\(\(o\.stars == 3 && cl \? 'Perfect!' : 'You solved it!'\)/.test(t))p.push('"Perfect!" with a mistake or a hint');
+  if(!/sp = api\.band == 'A'/.test(b)||!/weighs \$\{want\}\.`, 'good', sp\)/.test(b)||!/Try again\.`, 'try', sp\)/.test(b)||!/add again\.`, 'try', sp\)/.test(b))p.push('Balance feedback is not spoken in band A');
+  return{problems:p,note:'browser check in smoke R8-B'};
+});
+run('R8-B-A: a test-out stops as soon as it cannot be passed; its card shows the number asked and says "Let\'s learn this land stop by stop." (round-7 decision A)',()=>{
+  const p=[];const {R}=r6bApp();
+  const o=JSON.parse(R(`(()=>{const o={};
+    const play=plan=>{const g=G;let n=0,k=0,sc=0;const nx=()=>{let fin=0;const f0=finish;finish=()=>{fin=1};try{__next0()}finally{finish=f0}return!fin};
+      let on=nx();while(on&&n++<80){sc++;const ok=g.retry||plan[k++]!==false;G.qt=Date.now()-20000;if(ok)check(__OK,__fk);else{check(__NO,__fk);if(!G.lock)check(__NO,__fk)}on=nx()}return sc};
+    const test=(gr,plan)=>{__fresh(gr);const wi=curWorld('math')+2,bi=NODES.math.findIndex(n=>n.sk=='boss'&&n.wi==wi),k=toN('math',wi);
+      G=newG({path:'math',node:bi,sk:'test',test:{wi,k},n:k,pool:worldPool('math',wi,k),rv0:[]});const g=G,sc=play(plan(k));__said=[];let card=null;const d0=RW.done;RW.done=x=>{card=x;return''};
+      try{__finish()}finally{RW.done=d0}return{k,screens:sc,done:g.done,early:!!g.early,n:card&&card.n,sc:card&&card.sc,tip:card&&card.tip,said:__said.map(x=>x[0])}};
+    o.lost=test(4,k=>[true,true,false,true,false].concat(Array(k).fill(true)));o.pass=test(4,k=>[false].concat(Array(k).fill(true)));o.end=test(4,k=>Array(k-2).fill(true).concat([false,false]));
+    return JSON.stringify(o)})()`));
+  const T="Let's learn this land stop by stop.";
+  if(o.lost.screens!==5||!o.lost.early||o.lost.n!==5||o.lost.tip!==T||o.lost.said.join('|')!==T)p.push('lost at the 2nd miss (question 5 of '+o.lost.k+'): '+JSON.stringify(o.lost));
+  if(o.pass.early||o.pass.n!==o.pass.k||o.pass.tip)p.push('a passing test-out: '+JSON.stringify(o.pass));
+  if(o.end.early||o.end.n!==o.end.k||o.end.tip===T)p.push('lost on its last question (no early stop): '+JSON.stringify(o.end));
+  // owner decision 2026-12-22 ("Yes"): stopped before halfway it pays no sticker, game time or Bonus game and counts for no mission; the
+  // stars and coins of its right answers stay. From halfway on it pays as before
+  const f=JSON.parse(R(`(()=>{const o={};const run=(done,score)=>{__fresh(4);const wi=curWorld('math')+2,bi=NODES.math.findIndex(n=>n.sk=='boss'&&n.wi==wi),k=toN('math',wi);
+      const snap=()=>({st:Object.values(S.stickers||{}).reduce((a,b)=>a+(+b||0),0)||JSON.stringify(S.stickers||0),bank:pt().bank,r:day().r,mis:JSON.stringify(day().mis||day().m||0),stars:S.stars,coins:S.coins});
+      G=newG({path:'math',node:bi,sk:'test',test:{wi,k},n:k,pool:[],rv0:[]});G.done=done;G.score=score;const a0=award;let aw=0;award=function(){aw++;return a0.apply(this,arguments)};const a=snap();let card=null;const d0=RW.done;RW.done=x=>{card=x;return d0.call(RW,x)};
+      let html='';try{__next0()}catch(e){html='ERR '+e.message}finally{RW.done=d0;award=a0}const b=snap();return{k,early:G.early,aw,bank:b.bank-a.bank,r:b.r-a.r,mis:a.mis===b.mis,stars:b.stars-a.stars,coins:b.coins-a.coins,no:!!(card&&card.no),err:html,bonus:/id="bonus"/.test(RW.done(Object.assign({sc:0,n:2,line:'',tip:'',rate:-1,next:false},{no:G.early>1})))}};
+    o.two=run(2,0);o.four=run(4,2);o.half=run(5,3);return JSON.stringify(o)})()`));
+  for(const [nm,x,s] of [['2 misses',f.two,0],['2 of 4',f.four,2]])if(x.err||x.k!==10||x.early!==2||x.aw||x.bank||x.r||!x.mis||x.stars!==s||x.coins!==s||x.bonus)p.push(nm+': stopped before halfway it must pay only its '+s+' stars and coins: '+JSON.stringify(x));
+  if(f.half.err||f.half.early!==1||f.half.aw<1||!(f.half.bank>0)||f.half.r!==1||f.half.stars<3||!f.half.bonus)p.push('stopped at halfway: paid as before: '+JSON.stringify(f.half));
+  return{problems:p,note:'k '+o.lost.k+': stopped after '+o.lost.n+', "'+o.lost.sc+' out of '+o.lost.n+'"'};
+});
+run('R8-B-C18: Pre-K "which has more" plates, bowls and ponds: both in a pair the same size (round-7 fix C18)',()=>{
+  const p=[],c=fs.readFileSync(path.join(SRC,'css/31-pk.css'),'utf8');
+  if(!/\.pkpair\{display:grid;grid-template-columns:1fr 1fr;[^}]*width:fit-content/.test(c))p.push('.pkpair is not two equal columns');
+  return{problems:p,note:'sizes measured in smoke R8-B'};
+});
+
+// ---- R9-A (owner decision 2026-12-23, v236 review fixes 1 to 6) ----
+run('R9-A-1: Multiply Fractions: its picture shades the rows of one fraction, the columns of the other, and only where they meet solid; no VIZ call passes an option the drawing ignores (v236 review fix 1)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={bad:[],n:0,un:{}};S.grade=5;
+    for(let s=1;s<=300;s++){const q=LESSONS.fop5.q(1,mulberry32(s)),[,a,b,c,d]=/(\\d+)\\/(\\d+) × (\\d+)\\/(\\d+)|x/.exec(q.label)||[];
+      const f=[...q.html.matchAll(/<span class="fr[^"]*"[^>]*>[\\s\\S]*?<\\/span>/g)];o.lab=q.label;o.n++;
+      const A=q.sl.a,B=q.sl.b,C=q.sl.c,D=q.sl.d,m=/(\\d+)\\/(\\d+)/.exec(q.ans),sv=(/<svg[\\s\\S]*?<\\/svg>/.exec(q.html)||[''])[0];
+      const cells=[...sv.matchAll(/<rect class="vp( vs)?"[^>]*?data-m="(\\w*)"[^>]*?x="(\\d+)" y="(\\d+)"/g)].map(x=>({on:!!x[1],m:x[2],x:+x[3],y:+x[4]}));
+      const on=cells.filter(x=>x.on);if(cells.length!=+m[2]){o.bad.push(q.ans+': '+cells.length+' squares');continue}
+      if(on.length!=+m[1])o.bad.push(q.ans+': '+on.length+' solid squares');
+      const X=new Set(on.map(x=>x.x)),Y=new Set(on.map(x=>x.y)),want=c=>X.has(c.x)&&Y.has(c.y)?'both':Y.has(c.y)?'row':X.has(c.x)?'col':'';
+      if(X.size*Y.size!=on.length||cells.some(c=>c.m!==want(c)))o.bad.push(q.ans+': the rows and columns do not meet in the solid part')}
+    let cur='';const keep={};
+    for(const f of Object.keys(VIZ))if(typeof VIZ[f]=='function'){keep[f]=VIZ[f];VIZ[f]=function(...a){const un=[],b=a.map(x=>{if(!x||typeof x!='object'||Array.isArray(x))return x;const seen=new Set();un.push([x,seen]);
+      return new Proxy(x,{get:(t,k)=>{seen.add(k);return t[k]},has:(t,k)=>{seen.add(k);return k in t},ownKeys:t=>{Object.keys(t).forEach(k=>seen.add(k));return Reflect.ownKeys(t)}})});
+      const r=keep[f].apply(this,b);for(const [x,s] of un)for(const k of Object.keys(x))if(!s.has(k)&&x[k]!==undefined)o.un[f+'.'+k]=cur;return r}}
+    try{const draw=q=>{if(q&&q.kind=='make'){const M=K2MM[q.model];try{M.draw(q,M.s0(q));M.draw(q,M.ans(q))}catch(e){}}};
+      for(const sk of Object.keys(SK))for(let lv=1;lv<=(SK[sk].max||1);lv++)for(let s=1;s<=25;s++){cur=sk+lv;try{draw(genQ(sk,lv,s))}catch(e){break}}
+      for(const g of [-1,1,3,5,6]){S.grade=g;for(const id of LS_IDS){cur='lesson '+id;for(let s=1;s<=4;s++)for(let st=0;st<=2;st++)try{draw(LESSONS[id].q(st,mulberry32(s)))}catch(e){}}}
+    }finally{Object.assign(VIZ,keep)}
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,6));
+  delete o.un['shape.st'];delete o.un['shape.dots']; // a circle or square cannot stretch, a round shape has no corners: asked for every shape, by design (23-viz.js)
+  for(const k in o.un)p.push('VIZ.'+k+' is passed ('+o.un[k]+') but the drawing never reads it');
+  return{problems:p,note:o.n+' pictures'};
+});
+run('R9-A-2: "Shade a rectangle" and "Shade N rows and M columns" take only a filled rectangle of the asked size, anywhere on the grid (turned only where the words allow it); + can build it (v236 review fix 2)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={bad:[],n:{},line:''};S.grade=5;
+    const rect=(W,H,x,y,w,h)=>Array.from({length:W*H},(_,i)=>+(i%W>=x&&i%W<x+w&&Math.floor(i/W)>=y&&Math.floor(i/W)<y+h));
+    const go=(q,w)=>{const [a,b]=q.m.rect,W=q.m.w,H=q.m.h,ok=s=>lsOk(q,mmOf(q,s)),B=t=>o.bad.push(w+' '+a+' by '+b+': '+t);o.n[w]=(o.n[w]||0)+1;
+      for(let y=0;y+b<=H;y++)for(let x=0;x+a<=W;x++)if(!ok(rect(W,H,x,y,a,b)))B('right shape at '+x+','+y+' refused');
+      if(a!=b&&b<=W&&a<=H&&ok(rect(W,H,0,0,b,a))!==(w!='rows and columns'))B('turned');
+      const n=a*b,s=K2MM.parts.s0(q);for(let i=0;i<n;i++)s[i]=1; // the first n squares in reading order
+      const full=a==W||n<=W&&b==1||n%W==0&&(a*b/W==b)||n<=W&&a==1&&w!='rows and columns'&&n<=W;if(n>=2&&!(n<=W&&(a==1||b==1))&&!full&&!(n%W==0&&b==W&&a==n/W)&&ok(s))B('the first '+n+' squares taken');
+      for(let k=0;k<40;k++){const t=K2MM.parts.s0(q);let c=0;while(c<n){const i=Math.floor(Math.random()*W*H);if(!t[i]){t[i]=1;c++}}
+        const on=t.map((x,i)=>x?i:-1).filter(i=>i>=0),X=on.map(i=>i%W),Y=on.map(i=>Math.floor(i/W)),w1=Math.max(...X)-Math.min(...X)+1,h1=Math.max(...Y)-Math.min(...Y)+1;
+        const good=w1==a&&h1==b||w!='rows and columns'&&w1==b&&h1==a;if(ok(t)!==good)B('a scattered shape '+on)}
+      for(const c of [n-1,n+1])if(c>0&&c<=W*H){const t=K2MM.parts.s0(q).map((_,i)=>+(i<c));if(ok(t))B(c+' squares taken')}
+      let t=K2MM.parts.s0(q);for(let i=0;i<n;i++)t=K2MM.parts.step(q,t,0,1);if(!ok(t))B('+ pressed '+n+' times is not right');
+      for(let i=0;i<n;i++)t=K2MM.parts.step(q,t,0,-1);if(!t||t.some(Boolean))B('- does not undo +');
+      if(!ok(K2MM.parts.ans(q)))B('the shown answer is not right');
+      if(KIND.make.validate(q).length)B(KIND.make.validate(q).join())};
+    for(let s=1;s<=150;s++){go(LESSONS.fop5.q(0,mulberry32(s)),'rows and columns');go(LESSONS.geo2.q(0,mulberry32(s)),'geo2 lesson')}
+    for(let s=1;s<=900;s++){const q=genQ('geo',2,s);if(q.m&&q.m.rect)go(q,'geo2 practice')}
+    const q=LESSONS.geo2.q(0,mulberry32(1)),f0=fb,d0=KIND.make.draw;q.m.rect=[3,2];q.ans='6';fb=t=>{o.line=t};KIND.make.draw=()=>{};
+    try{KIND.make.retry(q,{mm:[1,1,1,1,1,1].concat(Array(18).fill(0))})}finally{fb=f0;KIND.make.draw=d0}
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,8));for(const k of ['rows and columns','geo2 lesson','geo2 practice'])if(!(o.n[k]>20))p.push('only '+(o.n[k]|0)+' questions: '+k);
+  if(o.line!=='Not there yet. Try again!')p.push('the right count in a wrong shape says "'+o.line+'"');
+  return{problems:p,note:Object.entries(o.n).map(([k,v])=>v+' '+k).join(', ')+'; browser check in smoke R9-A-2'};
+});
+run('R9-A-3: "Build the reason": from the tiles of any reason no other true or equally good sentence can be built that is refused (v236 review fix 3)',()=>{
+  const p=[],R=teachApp();
+  // sentences that are true (or say the same) for a reason; each must be right, or not buildable from its tiles
+  const TRUE={mulAdd:'means more groups|means bigger groups|adds equal groups',tmMore:'means more groups|adds equal groups',skip:'the groups first|again the groups|the left groups|the bigger groups',fact:'to check back',zeros:'again the zeros|the zeros first|the zeros left',
+    part:'together every part|every part last|every part first',drop:'tens become more|tens become smaller',remBig:'must be less|must be left|must be last|must be right',slip:'again each step|the step again|each step first',trunc:'bigger rounds up',rup:'five rounds less',
+    unshaded:'counts parts shaded',bigden:'means more pieces|means smaller ones|means less bigger',addBot:'stays the bottom',mulBot:'stays the ones',dzero:'after the ones|after the first',longer:'first the tenths|the tenths more|the ones first',point:'first the points|the points last',
+    order:'comes first before|comes before adds|first before plus|comes before last',perim:'the inside squares|inside the squares|the ones inside|the squares left',place:'is it in|it stays in|it comes in|it is right',oddPrime:'can have more|can have ones|can have smaller',
+    conv:'need more units',convDir:'need fewer units|units need less|need less units',minute:'first by fives|by ones first|by tens first',sideP:'first the perimeter',mixTop:'out the wholes',cat:'fits ones place|fits tens place',keep:'have one left',small:'faces the more|faces the left|faces the right',
+    off1:'once each one',angSw:'a bigger angle',rtAng:'is square exactly|is exactly right',sup:'whole is it|whole it has',gridOff:'at zero counting',hr100:'the hour last',wrongOp:'first the story',remUp:'count full groups|full ones count',axis:'ones can fold',
+    negBig:'left is smaller|right is more|right is bigger',negSide:'left of tens|left of ones',absNeg:'never is negative|is never less|is never smaller',powMul:'again the base',stop1:'all x alone',slant:'goes up straight|goes right up',signFlip:'bottom are negative|down are less|down are smaller',
+    gcfLcm:'divide into bigger|divide into ones|divide into tens',mulAll:'shared first multiple',meanSum:'out the total',medSort:'first the numbers',oneSide:'bottom and top',eqNext:'the right amount|the same ones',tmSwap:'who has bigger|who adds more|who has less|who has first',rowJump:'rule goes right|rule adds across',zero0:'zero stays in',rEnd:'where it stays|where it comes',mcarry:'the traded ones|the traded tens'};
+  const o=JSON.parse(R(`(()=>{S.grade=5;const T=${JSON.stringify(TRUE)},o={bad:[],n:0,few:[]};
+    if(typeof MGL_WHY!='undefined')for(const c in MGL_WHY)if(!LS_WHY[c])LS_WHY[c]=MGL_WHY[c];
+    const st={L:{sk:'x',lv:1},r:mulberry32(7)};
+    for(const c in LS_WHY){o.n++;const sets=new Set(),dec=new Set();let q0;
+      for(let i=0;i<300;i++){const q=q0=lsTilesItem(st,c,'',[]).q;sets.add(q.items.map(x=>x.v).sort().join(' '));q.items.forEach(x=>{if(!q.ans.includes(x.v))dec.add(x.v)});
+        if(new Set(q.items.map(x=>x.v)).size!==q.ans.length+2)o.bad.push(c+': tiles '+q.items.map(x=>x.v))}
+      if(dec.size<3)o.few.push(c);if(!lsOk(q0,q0.ans))o.bad.push(c+': its own answer is refused');
+      const head=LS_WHY[c].split(' ').slice(0,-q0.ans.length).join(' ');
+      for(const t of (T[c]||'').split('|').filter(Boolean)){const v=t.split(' ');if(v.length==q0.ans.length&&!lsOk(q0,v)&&[...sets].some(s=>v.every(w=>s.split(' ').includes(w))))o.bad.push('"'+head+' '+t+'" ('+c+') can be built and is refused')}
+      // a reason that tells the child what to do: any adjective, number place or adverb would fit it too, so only words that cannot
+      if(/^(Count|Multiply|Add|Keep|Check|Change|Compare|Line|Take|Halve|Go|Start|Picture|Finish|Think|Divide|Cut|Break|Make|Rename|Use|Do|Get|Find|Share|Order)$/.test(LS_WHY[c].split(' ')[0]))
+        for(const d of dec)if(/^(bigger|smaller|more|less|left|right|first|last|top|bottom|tens|ones)$/.test(d)&&!/^pct/.test(c))o.bad.push('"'+LS_WHY[c]+'" ('+c+') has the tile "'+d+'"');
+      for(const a of q0.alts||[])if(a.split(' ').sort().join()!==q0.ans.slice().sort().join())o.bad.push(c+': "'+a+'" is not made of its tiles')}
+    for(const c in T)if(!LS_WHY[c])o.bad.push('no reason '+c);
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,12));if(o.few.length)p.push('fewer than 3 extra tiles to draw from: '+o.few);if(o.n<90)p.push('only '+o.n+' reasons');
+  return{problems:p,note:o.n+' reasons'};
+});
+run('R9-A-4: "Which one does not belong?": one defensible answer: in Sort 1 the odd one differs in one thing and the others are the same; in Sort 3 only one is of another kind and no other stands alone; Brain Teasers odd one out: one tile alone by any attribute (v236 review fix 4)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={bad:[],by:{},n3:0,bt:0};S.grade=-1;
+    const alone=(L,k)=>L.filter((x,i)=>L.every((y,j)=>i==j||y[k]!==x[k])&&L.some((y,j)=>i!=j&&L.some((z,l)=>l!=i&&l!=j&&z[k]===y[k])));
+    for(let s=1;s<=4000;s++){const q=genQ('sort',1,s);if(q.kind!='choice'||q.choices.length!=3)continue;
+      const it=q.choices.map(c=>({c:(/--c:var\\((--[a-z]+)\\)/.exec(c.l)||[])[1],s:/<circle/.test(c.l)?'circle':(/points="([^"]+)"/.exec(c.l)||/<(rect|path)[^>]*/.exec(c.l)||[])[0]})),x=it[+q.ans],y=it.filter((_,i)=>i!=+q.ans);
+      const d=['c','s'].filter(k=>x[k]!==y[0][k]);o.by[d.join()]=(o.by[d.join()]||0)+1;
+      if(y[0].c!==y[1].c||y[0].s!==y[1].s||d.length!=1)o.bad.push('sort 1 seed '+s+': '+q.label)}
+    const OWN={fish:'swims',milk:'a drink',plane:'flies',ship:'floats',boat:'floats'},cat=w=>Object.keys(SG_CATS).find(c=>SG_CATS[c].some(x=>x[0]==w));
+    for(let s=1;s<=4000;s++){const q=genQ('sort',3,s);if(q.kind!='choice')continue;o.n3++;const m=/^odd (\\w+) \\((\\w+)\\) in (\\w+): (.*)$/.exec(q.label),th=m[4].split(',');
+      if(th.some(w=>cat(w)!==m[3])||cat(m[1])===m[3])o.bad.push('sort 3 seed '+s+': kinds: '+q.label);for(const w of th)if(OWN[w])o.bad.push('sort 3: '+w+' is the only one that '+OWN[w]+': '+q.label)}
+    return JSON.stringify(o)})()`));
+  p.push(...[...new Set(o.bad)].slice(0,8));if(!(o.by.c>1000&&o.by.s>1000))p.push('sort 1 by colour / by shape: '+JSON.stringify(o.by));if(o.n3<1000)p.push('only '+o.n3+' sort 3 questions');
+  const b=JSON.parse(giveRun(function(){const o={bad:[],n:0},U=BT.get('patterns')||BT.list().find(t=>/pattern/i.test(t.id));
+    for(const band of U.bands)for(let lv=1;lv<=15;lv++)for(let day=1;day<=12;day++){let z;try{z=BT.make(U.id,band,lv,{day:'2026-4-'+day})}catch(e){continue}
+      for(const it of (z&&(z.items||z.its||z.q)||[])){if(it.k!='odd')continue;o.n++;
+        for(const k of ['s','z','n','r','c']){const m={};it.ch.forEach(t=>{m[t[k]]=(m[t[k]]||0)+1});const v=Object.values(m);
+          if(v.length==2&&v.includes(1)&&v.includes(3)){const i=it.ch.findIndex(t=>m[t[k]]==1);if(i!=it.a)o.bad.push(band+lv+' day '+day+': tile '+i+' is alone by '+k+', the answer is '+it.a)}}}}
+    return JSON.stringify(o)},'try{BT.P}catch(e){}'));
+  p.push(...b.bad.slice(0,5));if(b.n<30)p.push('only '+b.n+' Brain Teaser odd-one-out items seen');
+  return{problems:p,note:'sort 1: '+o.by.c+' by colour, '+o.by.s+' by shape; '+o.n3+' sort 3; '+b.n+' Brain Teaser items'};
+});
+run('R9-A-5: a and an: every question, choice, hint and spoken line of every stop and lesson; no blank after "a" or "an" that only one choice fits (v236 review fix 5)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{const o={bad:[],n:0};
+    const strip=h=>String(h).replace(/<svg[\\s\\S]*?<\\/svg>/g,' ').replace(/<span class="slot[^>]*>.*?<\\/span>/g,' ___ ').replace(/<[^>]*>/g,' ').replace(/&[a-z]+;/g,' ').replace(/\\s+/g,' ');
+    // a letter named ("Little a and big A are"), a point A, "a or d", "the a in cat", -a: not the article
+    const vow=w=>/^(8|11$|18$)/.test(w)||/^(hour|honest|heir)/i.test(w)||/^[aeiou]/i.test(w)&&!/^(uni[tfqv]|use|usual|us?a?ble|eu|one\\b|once|ut)/i.test(w)||/^L-/.test(w);
+    const look=(t,w)=>{t=strip(t).replace(/[“”"]/g,'');for(const m of t.matchAll(/(^|[^\\w'’-])([Aa]n?) ([A-Za-z0-9][\\w'-]*)/g)){
+      if(/^(and|are|is|in|or|at|across|adds|asked|a|blank)$/i.test(m[3])||/^(of|to|from|by|on|for|with|the)$/.test(m[3])||/\\b(point|box|angle|line|letter|shape|class|team) $/i.test(t.slice(0,m.index+1)))continue;
+      if(vow(m[3])!==/n$/.test(m[2]))o.bad.push(w+': "'+t.slice(Math.max(0,m.index-15),m.index+35)+'"')}};
+    const one=(q,w)=>{o.n++;const go=x=>{if(typeof x=='string')look(x,w);else if(x&&typeof x=='object')for(const j in x)if(j!='ctx')go(x[j])};go(q);
+      const t=strip(q.html||''),m=/(^|[^\\w'-])([Aa]n?) ___/.exec(t);if(!m||q.kind!='choice')return;const an=/n$/.test(m[2]),V=q.choices.map(c=>vow(strip(c.l).trim()));
+      const i=q.choices.findIndex(c=>c.v===q.ans);if(V[i]!==an)o.bad.push(w+': "'+t.trim()+'" with '+q.ans)};
+    for(const sk of Object.keys(SK))for(let lv=1;lv<=(SK[sk].max||1);lv++)for(let s=1;s<=120;s++){let q;try{q=genQ(sk,lv,s)}catch(e){break}one(q,sk+lv)}
+    for(const g of [-1,1,3,5,6]){S.grade=g;for(const id of LS_IDS)for(let st=0;st<=2;st++)for(let s=1;s<=6;s++){let q;try{q=LESSONS[id].q(st,mulberry32(s))}catch(e){continue}one(q,'lesson '+id)}}
+    for(const [t,a,...d] of SENT_CL){const m=/(^|\\W)([Aa]n?) ___/.exec(t);if(!m)continue;const an=/n$/.test(m[2]);if(vow(a)!==an)o.bad.push('sentence: "'+t+'" with '+a);else if(d.every(x=>vow(x)!==an))o.bad.push('sentence: "'+t+'": only '+a+' fits "'+m[2]+'"')}
+    return JSON.stringify(o)})()`));
+  // the banks' rows "... a ___ ...|answer|wrong;wrong;wrong|...", all of them, not only those drawn
+  const V=w=>/^(hour|honest)/i.test(w)||/^[aeiou]/i.test(w)&&!/^(uni[tfqv]|use|eu|one\b)/i.test(w);let rows=0;
+  for(const f of fs.readdirSync(path.join(SRC,'data'))){if(!/\.js$/.test(f))continue;
+    for(const m of fs.readFileSync(path.join(SRC,'data',f),'utf8').matchAll(/([^\n|`]*(?:^|[^\w'’-])([Aa]n?) ___[^\n|]*)\|([^\n|]*)\|([^\n|]*)\|/gm)){const an=/n$/.test(m[2]),d=m[4].split(';');rows++;
+      if(V(m[3])!==an)o.bad.push(f+': "'+m[1]+'" with '+m[3]);else if(d.every(x=>V(x.trim())!==an))o.bad.push(f+': "'+m[1]+'": only '+m[3]+' fits "'+m[2]+'"')}}
+  p.push(...[...new Set(o.bad)].slice(0,12));if(rows<40)p.push('only '+rows+' bank rows read');
+  return{problems:p,note:o.n+' questions, '+rows+' bank rows with a blank after a or an'};
+});
+run('R9-A-6: a stacked + or − question has one box per column (longest number, one more for +, whatever the answer), ones first; exactly backwards is no miss; a gap waits; facts, ×, decimals and missing numbers keep the one slot (v236 review fix 6)',()=>{
+  const p=[],R=teachApp();
+  const o=JSON.parse(R(`(()=>{if(typeof cpCols!='function')return JSON.stringify({none:1});const o={bad:[],n:{},odd:{}};
+    for(const sk of Object.keys(SK))for(let lv=1;lv<=(SK[sk].max||1);lv++)for(let s=1;s<=60;s++){let q;try{q=genQ(sk,lv,s)}catch(e){break}
+      const st=/class="veq"/.test(q.html||''),c=cpCols(q);if(!st){if(c)o.bad.push(sk+lv+': boxes without columns');continue}
+      const T=q.html.replace(/<span class="gh">.*?<\\/span>/g,'').replace(/<[^>]*>/g,' ').replace(/,/g,'').trim(),N=T.match(/\\d[\\d.]*/g),op=/([+−×])/.exec(T)[1],dec=/\\./.test(T),miss=!/<div class="bar"><\\/div><div><span class="slot"/.test(q.html);
+      const fact=Math.max(...N)<20&&N.filter(x=>+x>9).length<2,want=op=='×'||dec||miss||fact?0:Math.max(...N.map(x=>x.length))+(op=='+'?1:0);
+      if(c!==want)o.bad.push(sk+lv+' "'+T+'": '+c+' boxes, not '+want);if(c){o.n[sk+lv]=1;if(q.ans.length>c)o.bad.push(sk+lv+': the answer does not fit');
+        // typed ones first and read
+        const v=Array(c).fill('');[...q.ans].reverse().forEach((x,i)=>{v[c-1-i]=x});if((cpRead(q,v)||{}).v!==q.ans)o.bad.push(sk+lv+' '+q.ans+': right digits not read');
+        // typed from left to right: backwards
+        const b=Array(c).fill('');[...q.ans].forEach((x,i)=>{b[c-1-i]=x});const pal=[...q.ans].reverse().join('')===q.ans,r=cpRead(q,b)||{};if(pal?r.v!==q.ans:!r.back)o.bad.push(sk+lv+' '+q.ans+': typed left to right gives '+JSON.stringify(r))}}
+    const q={ans:'90'};o.t=[cpRead(q,['','','']),cpRead(q,['','9','0']),cpRead(q,['0','9','0']),cpRead(q,['','0','9']),cpRead(q,['9','','0']),cpRead(q,['','8','0']),cpRead({ans:'0'},['','0'])];
+    return JSON.stringify(o)})()`));
+  if(o.none)return{problems:['stacked questions have no boxes (cpCols)']};
+  p.push(...[...new Set(o.bad)].slice(0,10));
+  const T=JSON.stringify(o.t),W='[null,{"v":"90"},{"v":"90"},{"back":1},{"gap":1},{"v":"80"},{"v":"0"}]';if(T!==W)p.push('reading the boxes: '+T);
+  if(Object.keys(o.n).length<4)p.push('only '+Object.keys(o.n)+' have stacked questions');
+  return{problems:p,note:'stops: '+Object.keys(o.n).join(', ')+'; browser check in smoke R9-A-6'};
+});
+
+// ---- R9-B (owner decision 2026-12-23, v236 review fixes 7 to 9): Sky Hop waits for the child, Hill Climb's gentle first stages and quiet
+// help, Block Builder keeps half-built builds. On the screen: smoke R9-B. ----
+run('R9-B-7 Sky Hop: a course waits for the first move, words and picture in one bubble, the voice says the shown control',()=>{
+  const p=[],rd=f=>fs.readFileSync(path.join(SRC,f),'utf8'),hop=rd('js/67-game-skyhop.js'),d=rd('js/67d-hop-play.js');
+  if(!/if \(hopHeld\(HP, st\)\) \{ HP\.acc = 0; break; \}\s*HP\.lv/.test(hop))p.push('the course loop does not hold before the first move');
+  if(!/how = mode == 'one' \? 'Tap to hop!' : 'Arrows to walk, Jump to hop!'/.test(hop)||!/say\(first \? \(mode == 'one' \? how/.test(hop))p.push('the first words said are not the shown words of the control in use');
+  if(!/getElementById\('hpmsg'\);\s*if \(m\) m\.insertAdjacentHTML/.test(d))p.push('the hint picture is not inside the words\' bubble');
+  const T=function(){
+    const bad=[];let n=0;
+    // the loop of hopPlay: H.go comes with the first tap or step; quiet: seconds with no touch before it
+    const loop=(o,quiet,bot,end)=>{const st=hopNew(o.id,o),H={go:false};let k=0;
+      while(k++<quiet/HOP_DT)if(!hopHeld0(H,st))hopStep(st,{});
+      const t0=st.t;H.go=true;while(!st.done&&!st.fail&&st.t<end)hopStep(st,bot(st));return{st,t0}};
+    for(const mode of['one','free'])for(const as of[0,1,2,3])for(const gv of[0,1,2])for(const c of HOP_COURSES){n++;
+      const {st,t0}=loop({id:c.id,mode,as,gv},60,()=>({}),0),x0=st.C.cps[0].x;
+      if(st.fail||st.falls||t0>.9||Math.abs(st.p.x-x0)>.1||st.fog&&st.fog.x!==x0-HOP_FOG0)bad.push(c.id+' '+mode+' help '+as+' length '+gv+': after a minute of waiting: '+JSON.stringify({fail:st.fail,falls:st.falls,t:t0,x:st.p.x-x0}))}
+    // a course played after a wait is the very same course as one played at once: times, medals and ghosts keep their meaning
+    const bot=st=>({jump:Math.floor(st.t*2.3)%2==0,dir:1});
+    for(const mode of['one','free'])for(const id of['m1','p1','n1','r1']){const a=loop({id,mode,as:3},.9,bot,25).st,b=loop({id,mode,as:3},45,bot,25).st;
+      if(a.p.x!==b.p.x||a.spk!==b.spk||a.falls!==b.falls||a.t!==b.t||a.done!==b.done)bad.push(id+' '+mode+': waiting changed the course: '+[a.p.x,b.p.x,a.falls,b.falls,a.t,b.t].join(' '))}
+    // a tap that starts a one-touch course is a hop
+    {const st=hopNew('m1',{mode:'one',as:3}),H={go:false};for(let k=0;k<600;k++)if(!hopHeld0(H,st))hopStep(st,{});H.go=true;hopStep(st,{jump:true});if(st.p.gr)bad.push('the first tap should hop')}
+    return{bad,n}};
+  const o=(()=>eval(js+';var hopHeld0=typeof hopHeld=="function"?hopHeld:()=>false;('+T.toString()+')()'))();p.push(...o.bad);
+  return{problems:p.slice(0,20),note:o.n+' courses, modes, help levels and lengths held for a minute'};
+});
+run('R9-B-8 Hill Climb: holding Gas finishes the first stages, quiet help after two failed drives at a place',()=>{
+  const p=[];
+  const T=function(){
+    const bad=[],note=[],keep=[S.garage,S.grade],N=40;
+    // a child who only holds Gas, from the 1 s start light as on the screen, starting k * .15 s after the stage opens; o: extra options
+    const gas=(w,i,k,o)=>{const H=hcNew(w,i,Object.assign({gv:hcGv(),veh:garageS().veh,up:garageS().up,as:hcAsLevel(),auto:true},ezOf(w,i),o));H.lockT=1;H.t0=1;while(!H.over&&H.t<150){H.gas=H.t>=k*.15;hcStep(H,1/120)}return H};
+    for(const g of[-1,0,1,2,3,4,6])for(const i of g<3?[0,1]:[0]){S.garage={};S.grade=g;let win=0,bits=0,best=1e9;
+      for(let k=0;k<N;k++){const H=gas(0,i,k);if(H.result=='win'){win++;bits|=hcBitsOf(H);best=Math.min(best,H.t-1)}}
+      note.push('grade '+g+' '+HC_ST[0][i][0]+' '+win+'/'+N);
+      if(win<N*(g<3?1:.9))bad.push('grade '+g+', '+HC_ST[0][i][1]+': holding Gas from the start reached the flag in '+win+' of '+N+' drives');
+      if(bits!==1)bad.push('grade '+g+', '+HC_ST[0][i][1]+': a held gas should win only the flag star ('+bits+')')}
+    // the rest is not the lesson: no help without a reason; a child who turned driving help off gets none
+    S.garage={};S.grade=1;for(const [w,i] of [[0,2],[0,4],[1,0],[5,4]])if(ezOf(w,i).ez)bad.push('no quiet help on '+HC_ST[w][i][0]+' before a failed drive');
+    S.grade=4;if(ezOf(0,1).ez)bad.push('stage 2 is no lesson in 4th grade');
+    S.garage={as:0};if(ezOf(0,0).ez||ezOf(0,0).as)bad.push('driving help off should stay off');
+    // two failed drives at about the same place, then two more; another place or another stage starts again; a win ends it
+    S.garage={};S.grade=2;const fail=(w,i,m,res='broke')=>{const H=hcNew(w,i,{as:3});H.maxX=60+m*HC_PX;H.result=res;H.over=true;hcAsNote(H)},ez=(w,i)=>ezOf(w,i).ez|0;
+    fail(0,2,130);if(ez(0,2)!==0)bad.push('one failed drive should not change a stage');
+    fail(0,2,290);if(ez(0,2)!==0)bad.push('two failed drives far apart are not the same place');
+    fail(0,2,270,'fuel');if(ez(0,2)!==1||ez(0,3)!==0)bad.push('two failed drives at about the same place should bring help, on that stage only');
+    S.garage=JSON.parse(JSON.stringify(S.garage));fail(0,2,275);fail(0,2,280);if(ez(0,2)!==2)bad.push('two more failed drives there should bring more help');
+    {const H=hcNew(0,2,{as:3});H.result='win';hcAsNote(H);if(ez(0,2)||S.garage.ez)bad.push('a win should end the help')}
+    for(const v of[5,'x',[],{s:'zz',x:3,n:4},{s:'m3',x:-1,n:4},{s:'m3',x:1,n:99},{s:'m3',x:1,n:2.5}]){S.garage={ez:v};if(ez(0,2))bad.push('a damaged ez should read as none: '+JSON.stringify(v));fail(0,2,100);if(S.garage.ez.n!==1)bad.push('a damaged ez should be written over')}
+    // what help does: the tank lasts longer, knocks cost less; the road, the speed and the goals are the same, and each step helps more
+    const {bots,drive,pass,seedOf}=require(path.join(ROOT,'tools','hill-bots.js')).makeBots({hcNew,hcStep,hcBot,hcBitsOf,hcWrap,hcAng,hcSlopeL}),won=[0,0,0];
+    for(const e of[0,1,2])for(let w=0;w<3;w++)for(let i=0;i<5;i++)for(let k=0;k<2;k++)won[e]+=pass(drive(w,i,3,bots.mash(seedOf(w,i,k)),{ez:e}));
+    if(!(won[1]>=won[0]+6&&won[2]>=won[1]+6))bad.push('each step of quiet help should let more of the mashing drives through ('+won+' of 30)');
+    {const a=hcNew(1,2,{as:2}),b=hcNew(1,2,{as:2,ez:2});if(a.maxV!==b.maxV||a.acc!==b.acc||a.C!==b.C||a.gv!==b.gv||HC_AS[2].ez)bad.push('quiet help must not change the road or the car')}
+    note.push('mashing drives through with quiet help 0/1/2: '+won.join('/')+' of 30');
+    S.garage=keep[0];S.grade=keep[1];return{bad,note}};
+  const o=(()=>eval(js+';var ezOf=typeof hcEzOf=="function"?hcEzOf:()=>({});('+T.toString()+')()'))();p.push(...o.bad);
+  return{problems:p.slice(0,20),note:o.note.join('; ')};
+});
+run('R9-B-9 Block Builder: half-built blueprints, mirror builds and challenges are kept',()=>{
+  const p=[];
+  const T=function(){
+    const bad=[],keep=S.bb,note=[];let big=0;
+    // a build as blockBuilder opens it, without its screen
+    const open=ci=>{const CK=String(ci).slice(0,2)=='c:'?bbcLevel(ci.slice(2)):null,boss=/^boss\d$/.test(ci)?+ci[4]:null,bp=CK?null:ci=='day'?bbDaily(today()):boss!=null?bbBossBP(boss):BBP[ci];
+      const E=bbMake(bp?bbStart(bp):CK.L.w.slice(),bp?bbGoal(bp):null,bp?bbMode(bp):null);E.ch=bp?ci:null;E.bp=bp;E.chal=CK;const h=half0(E);if(CK)E.chp={tests:h?h.t:0,fails:h?h.f:0,hints:h?h.h:0};BB=E;return E};
+    // put n blocks in as a child would: the lowest open cells first (a count build: inside the size asked, from the ground up)
+    const build=(E,n)=>{const g=E.goal?[...E.goal].filter(([i,v])=>E.w[i]!=v).sort((a,b)=>a[0]-b[0]):bbcPlain(E.chal.L).map(([x,y,z,v])=>[bbI(x,y,z),v]).filter(([i,v])=>E.w[i]!=v);for(const [i,v] of g.slice(0,n)){E.push();E.w[i]=v}bbSave();return g.length};
+    const reload=()=>{S.bb=JSON.parse(JSON.stringify(S.bb));BB=null},same=(a,b)=>a.w.every((v,i)=>v===b.w[i]);
+    for(const ci of BBP.map((b,i)=>i).concat(['day','boss0','boss1','boss2','boss3'],BBC_IDS.map(id=>'c:'+id))){
+      S.bb={worlds:[],cur:0,bp:{tower:2}};const A=open(ci),all=A.goal?[...A.goal].filter(([i,v])=>A.w[i]!=v).length:bbcPlain(A.chal.L).length,n=Math.max(1,all-1);
+      A.miss=2;A.missAt.add(700);A.missAt.add(701);build(A,n);const len=JSON.stringify(S.bb.half).length;big=Math.max(big,len);reload();const B=open(ci),nm=(A.bp?A.bp.n:'challenge '+ci);
+      if(!same(A,B)||(A.goal&&B.prog()!==A.prog()))bad.push(nm+': '+n+' of '+all+' blocks built, and the build opened again without them');
+      if(B.miss!==2||B.missAt.size!==2)bad.push(nm+': its mistakes should be kept');
+      if(B.undo.length<Math.min(n,40))bad.push(nm+': Undo should take the kept blocks back one by one');
+      build(B,1);if(A.goal&&!B.done())bad.push(nm+': the kept build should finish');
+      // finished: taken out, and the next one starts new
+      if(B.chp)B.chp.won=1;else B.won=1;bbSave();if(S.bb.half)bad.push(nm+': a finished build should not be kept');if(!same(open(ci),bbNew(ci)))bad.push(nm+': built again, it should start new')}
+    function bbNew(ci){S.bb.half=undefined;return open(ci)}
+    // a refresh right after the last block: the build is whole when it opens (the end card follows)
+    S.bb={worlds:[],cur:0};{const A=open(0);build(A,99);reload();if(!open(0).done())bad.push('a build left between its last block and its card should not be lost')}
+    // undone to its start: nothing kept; a challenge keeps its tests and help
+    S.bb={worlds:[],cur:0};{const A=open(1);build(A,2);while(A.doUndo());bbSave();if(S.bb.half)bad.push('a build undone to its start should not be kept')}
+    {const A=open('c:m1');A.chp.tests=4;A.chp.fails=3;A.chp.hints=1;build(A,2);reload();const B=open('c:m1');if(B.chp.tests!==4||B.chp.fails!==3||B.chp.hints!==1)bad.push('a challenge should keep its tests and help')}
+    // the mirror build left half way: the next, easier try goes on from the blocks built
+    S.bb={worlds:[],cur:0};{const A=open('boss0');build(A,2);bbBossTry(0,false);reload();const B=open('boss0');if(B.mode!=='copy'||!same(A,B))bad.push('a mirror build left half way should go on in the next try')}
+    // one state a build, 8 at most, the newest kept; the free world is not touched
+    S.bb={worlds:[],cur:0};for(let i=0;i<12;i++)build(open(i),1);build(open(6),1);if(S.bb.half.length!==8||S.bb.half[7].k!==BBP[6].id||S.bb.half.some(h=>h.k==BBP[3].id))bad.push('8 half-built builds at most, the last touched last: '+S.bb.half.map(h=>h.k));
+    note.push('8 kept builds '+JSON.stringify(S.bb.half).length+' letters, the largest one '+big);if(big>900)bad.push('a kept build is '+big+' letters');
+    // what does not fit is left alone: another day, other blocks, damage; old saves have none
+    for(const [h,ci] of [[{k:'day',c:'a300e',d:'2001-01-01'},'day'],[{k:BBP[0].id,c:'a300b5'},0],[{k:BBP[0].id,c:'zzz<b>'},0],[{k:BBP[0].id},0],[5,0],[null,0],[{k:'c:m1',c:'a40u900'},'c:m1'],[{k:'c:m1',c:'a10b'},'c:m1']]){
+      S.bb={worlds:[],cur:0,half:[h]};try{const E=open(ci);if(E.miss||!E.w.every((v,i)=>v===E.base[i]))bad.push('a state that does not fit was used: '+JSON.stringify(h));build(E,1);if(S.bb.half.length!==1||!S.bb.half[0].c)bad.push('a new state should take its place: '+JSON.stringify(h))}catch(e){bad.push('damaged state '+JSON.stringify(h)+': '+e.message)}}
+    for(const v of[undefined,'x',7,{a:1}]){S.bb={worlds:[],cur:0,ch:[3,2],half:v};try{const E=open(0);if(!E.w.every((q,i)=>q===E.base[i]))bad.push('half '+JSON.stringify(v))}catch(e){bad.push('half '+JSON.stringify(v)+': '+e.message)}}
+    BB=null;S.bb=keep;return{bad,note}};
+  const o=(()=>eval(js+';var half0=typeof bbHalfLoad=="function"?bbHalfLoad:()=>null;('+T.toString()+')()'))();p.push(...o.bad);
+  return{problems:p.slice(0,20),note:o.note.join('; ')};
+});
+
+// R9-C (owner decision 2026-12-23, v236 review fixes 10 to 13): the phone layouts; the screens are measured in smoke R9-C-READ, -LESSON, -HINT
+run('R9-C-10: the reading view of a passage on a phone (50e-read.js) is in part comp, called by a round and by Find my level, opens when under 6 lines show, and its button reuses "Next" (v236 review fix 10)',()=>{
+  const p=[],f=path.join(SRC,'js/50e-read.js');if(!fs.existsSync(f))return{problems:['no 50e-read.js']};
+  const t=fs.readFileSync(f,'utf8'),b=fs.readFileSync(path.join(ROOT,'tools/build.py'),'utf8'),c=fs.readFileSync(path.join(ROOT,'comp.'+BUILD_VER+'.js'),'utf8'),ix=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+  if(!/\('comp', r'[^']*50e-read/.test(b)||!c.includes('const RDV = {')||ix.includes('const RDV = {'))p.push('50e-read.js is not in part comp only');
+  if(!/MIN: 6,/.test(t)||!/UI\.btn\('Next', /.test(t))p.push('6 lines, "Next"');
+  if(!/if\(q\.ctx&&typeof RDV=='object'\)RDV\.show\(me,q,/.test(fs.readFileSync(path.join(SRC,'js/45-placement.js'),'utf8')))p.push('Find my level does not open it');
+  // small(): the lines seen, in a panel 1000 px high of 30 px lines
+  const small=require('vm').runInNewContext(t.replace(/\nif \(typeof addEventListener[\s\S]*$/,'')+';(end,all)=>{const r=(top,bottom)=>({getBoundingClientRect:()=>({top,bottom})}),P=r(50,50+all*30);return RDV.small({getBoundingClientRect:()=>({top:0,bottom:end}),querySelector:()=>P,querySelectorAll:()=>[],closest:()=>r(0,2000)})}',{getComputedStyle:()=>({lineHeight:'30px'}),innerHeight:2000});
+  for(const [end,all,want] of [[170,20,true],[240,20,false],[170,4,false],[170,5,true]])if(small(end,all)!==want)p.push(all+' lines in '+end+' px: '+!want);
+  return{problems:p,note:'browser check in smoke R9-C-READ'};
+});
+run('R9-C-12: with Help open the question keeps 16 px words, 12 px labels and 80% of its size (hrMin, hintFit), and the bulb sits clear of the words (v236 review fix 12)',()=>{
+  const p=[],h=fs.readFileSync(path.join(SRC,'js/39v-qpet.js'),'utf8'),c=fs.readFileSync(path.join(SRC,'css/42-question.css'),'utf8');
+  if(!/const kn = Math\.min\(k0, Math\.max\(m0, k0 \* 0\.82\)\);/.test(h)||!/function hrMin\(pr\)/.test(h))p.push('hintFit has no floor for the question');
+  const m=/\.qhint \.hb\{[^}]*\}/.exec(c),w=m&&/width:(\d+)px/.exec(m[0]);if(!w||+w[1]>24)p.push('the bulb: '+(m&&m[0]));
+  return{problems:p,note:'browser check in smoke R9-C-HINT'};
+});
+run('R9-C-13: the pet\'s line in a lesson has no line limit, and the screen is fitted again when it changes (lsFit, lsRoom); its text 15 px or more (v236 review fixes 11 and 13)',()=>{
+  const p=[],c=fs.readFileSync(path.join(SRC,'css/52-lesson.css'),'utf8'),l=fs.readFileSync(path.join(SRC,'js/52-lesson.js'),'utf8'),h=fs.readFileSync(path.join(SRC,'js/39v-qpet.js'),'utf8'),q=fs.readFileSync(path.join(SRC,'css/39v-qpet.css'),'utf8');
+  if(/\.ls-bub[^{]*\{[^}]*(line-clamp|text-overflow)/.test(c))p.push('the bubble cuts its line');
+  if(!/if \(typeof lsFit == 'function'\) lsFit\(\);/.test(l)||!/function lsRoom\(qa, pr\)/.test(h))p.push('the screen is not fitted to the line');
+  for(const m of q.matchAll(/\.ls-bub\{[^}]*font-size:(\d+)px/g))if(+m[1]<15)p.push('bubble text '+m[1]+' px');
+  return{problems:p,note:'every lesson line measured in smoke R9-C-LESSON'};
 });
 
 Promise.all(PENDING).then(()=>{

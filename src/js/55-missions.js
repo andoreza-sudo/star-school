@@ -148,6 +148,7 @@ const MIS = {
   // The bonus (stars and coins) is paid by the caller (finish() adds it to its totals; pay() does it for the other screens).
   done(ev) {
     const out = { won: [], bonus: false };
+    if (!ev.k) return out;
     try {
       const m = MIS.get(), d = day();
       for (const x of m) if (!x.d && MIS.hit(x, ev)) { x.d = 1; out.won.push({ x, st: award() }); }

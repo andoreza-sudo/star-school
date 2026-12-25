@@ -1,0 +1,18 @@
+/* R9-C (v236 review fix 10): the reading view of a passage on a phone (50e-read.js) */
+.psg-foot{display:none}
+.qs.psg-on>.inp,.qs.psg-on .qarea>:not(.bctx){display:none}
+.qs.psg-on{display:flex;flex-direction:column}
+.qs.psg-on .qarea{flex:1 1 auto;min-height:0;overflow:hidden;padding:var(--s-2);justify-content:flex-start}
+.qs.psg-on .bctx{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0;border:0;background:none}
+.qs.psg-on .bctx::details-content{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.qs.psg-on .qarea .bctx .bctx-b{flex:1 1 auto;min-height:0;max-height:none!important}
+.qs.psg-on .bctx-b::after{background:linear-gradient(transparent,var(--surface) 80%)}
+.qs.psg-on .bctx-p{font-size:20px;line-height:1.55}
+.qs.psg-on .bctx-say{min-height:var(--tap)}
+.qs.psg-on>.psg-foot{display:flex;justify-content:center;flex:none}
+.psg-foot .btn{width:100%;max-width:420px}
+.qs.psg:not(.psg-on) .bctx{border-color:var(--brand)}
+.qs.psg:not(.psg-on) .bctx .bctx-h{min-height:var(--tap);padding:0 var(--s-3)}
+.qs.psg:not(.psg-on) .bctx-s{font-size:var(--fs-3);font-weight:700}
+.qs.psg .prompt:focus{outline:none!important}
+@media (max-width:480px){.qtop:has(+.qs.psg-on)>.qtrack{display:none}}

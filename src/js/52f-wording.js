@@ -69,7 +69,7 @@ LS.answer = (st, v) => {
   return r && !r.ok && r.act == 'reveal' && it && it.one && !it.rt && n && n.rt && n.same ? {ok: false, act: 'next', re: 1, lines: []} : r;
 };
 lsWrap(lsAns0, LS.answer);
-LS.RE = 700;
+LS.RE = 300; // R8-A C23 (owner 2026-12-22): was 700: the retry and its line come sooner after a miss
 LS.carry = '';
 LS.reask = (res, el) => {
   const me = LS.st, it = me && LS.cur(me), inp = $('#lsinp');
@@ -105,6 +105,15 @@ LS.togItem = (st, lines) => {
   try { return lsTog1(st, lines); } finally { knowTie = k0; }
 };
 lsWrap(lsTog1, LS.togItem);
+// R8-A C27 (owner 2026-12-22): a Together item is never the problem just asked (9 + 9, then 9 + 9): drawn again, up to 20 times
+const lsTog2 = LS.togItem;
+LS.togItem = (st, lines) => {
+  const p = !lines && st.items && st.items[st.i], o = p && p.tog && !st.L.togQ && p.q && !p.q.two && p.q, l = st.last, d = st.drop;
+  let it = lsTog2(st, lines);
+  for (let n = 0; o && it.q && n < 20 && (it.q.label == o.label || lsCardN(it.q).length && lsSame(it.q, o)); n++) { st.last = l; st.drop = d; it = lsTog2(st, lines); }
+  return it;
+};
+lsWrap(lsTog2, LS.togItem);
 const lsNext1 = LS.next;
 LS.next = st => {
   const it = !st.done && LSB[st.b] == 'tog' && st.i == st.items.length - 1 && st.items[st.i];

@@ -2245,7 +2245,7 @@ function snTill() {
     `${ghC(30, 30, 20, 'y')}${ghE(22, 21, 7, 4, 'y1', .9, -35)}</svg><b>${v}</b>`;
   const draw = () => {
     const sum = SN.tray.reduce((a, b) => a + b, 0);
-    t.innerHTML = `<p class="sn-tq">The snack is <b>${p.price}</b> coins. ${esc(p.c.name)} pays <b>${p.paid}</b>. How much change?</p>` +
+    t.innerHTML = `<p class="sn-tq">The snack is <b>${p.price}</b> coin${p.price == 1 ? '' : 's'}. ${esc(p.c.name)} pays <b>${p.paid}</b>. How much change?</p>` +
       `<div class="sn-tray" aria-label="Change: ${sum}">${SN.tray.map(v => `<span class="sn-tc">${coin(v)}</span>`).join('') || '<span class="sn-tph">Tap the coins</span>'}` +
       `<span class="sn-tsum">= <b>${sum}</b></span></div>` +
       `<div class="sn-tbtns">${[1, 2, 5, 10].map(v => `<button class="sn-coin" data-c="${v}" aria-label="${v} coin${v > 1 ? 's' : ''}">${coin(v)}</button>`).join('')}` +
@@ -2286,7 +2286,7 @@ function snTill() {
   $('#snctl').hidden = true;
   t.hidden = false;
   draw();
-  if (S.voice) say(`The snack is ${p.price} coins. I pay ${p.paid}. How much change?`);
+  if (S.voice) say(`The snack is ${qN(p.price, 'coin')}. I pay ${p.paid}. How much change?`);
 }
 /* play-test round 2 (testers: customers left 1-6 s after the order was said): a customer's heart (c.pat) starts once their order
    has been said. snTick sets c.hold when it says the order; snStep drains no patience and hides no order while it is set; this ends

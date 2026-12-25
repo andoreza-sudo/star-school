@@ -1,7 +1,7 @@
 // Smoke test: a bot plays through the built app in headless Chrome with the network blocked.
 // Fresh setup, one full round on each path (answers read from G.q.ans, tapped through the real UI),
 // Game Room, Grown-ups. Fails on any console error, uncaught exception or network request.
-const { launch, openApp, envSpeed } = require('./lib/browser');
+const { launch, openApp, envSpeed, cpKeys } = require('./lib/browser');
 
 // TOOL-01: the app's timers run on a virtual clock (see tools/lib/browser.js). vwait waits `ms` of VIRTUAL time, so a wait
 // that exists to let an app timer finish (stale next(), chest, overlay) lasts as long relative to the app as before.
@@ -405,12 +405,20 @@ function syFake() { // a speech engine like Android's: 300 ms to start, then 13 
       mo.observe(document.getElementById('app'), { childList: true }); L.cur = cur;
       say = function (t) { cur(); const k = String(t); if (t != null && !(k in L.asked && L.asked[k] < L.g)) L.asked[k] = L.g; return s.apply(this, arguments); }; });
   }
+// R9-C fix 10: a phone reads a new passage first (50e-read.js): its Next goes on to the question, as a child taps it
+async function psgGo(page) {
+  if (!(await page.evaluate(() => !!document.querySelector('.qs.psg-on')))) return false;
+  await page.click('.psg-go');
+  await page.waitForFunction(() => !document.querySelector('.qs.psg-on'), null, { timeout: 4000 });
+  return true;
+}
 async function answer(page) {
+  await psgGo(page);
   const q = await page.evaluate(() => ({ kind: G.q.kind, ans: String(G.q.ans), word: G.q.word, alt: G.q.alt, one: !!G.q.one,
     vals: G.q.choices ? G.q.choices.map(c => String(c.v)) : null }));
   if (q.kind === 'num') {
     // digits and '.' tap their own key, '-' taps the +/- key, any separator (R, /, space) is the check key moving on
-    for (const d of (q.alt || q.ans)) await page.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
+    for (const d of await cpKeys(page, q.alt || q.ans)) await page.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
     await page.click('.k[data-k="go"]');
   } else if (q.kind === 'choice') {
     await page.click(`.ch[data-i="${q.vals.indexOf(q.ans)}"]`);
@@ -562,6 +570,7 @@ async function playRound(page, label, total, onAsk) {
     if (state === 'fin') break;
     if (state === 'none') { await page.waitForTimeout(150); continue; }
     await page.evaluate(() => { window.__q = G.q; });
+    await psgGo(page);
     if (onAsk) await onAsk(n);
     await answer(page);
     n++;
@@ -1366,7 +1375,7 @@ async function main() {
             } else if (st.kind === 'mark') {
               await mp.click(`.mkt[data-i="${await mp.evaluate(() => G.q.words.findIndex((w, i) => !G.q.ans.includes(String(i))))}"]`);
               if (!(await mp.evaluate(() => G.q.one))) await mp.click('#mcheck');
-            } else { for (const d of String(Number(await mp.evaluate(() => G.q.ans)) + 1)) await mp.click(`.k[data-k="${d}"]`); await mp.click('.k[data-k="go"]'); }
+            } else { for (const d of await cpKeys(mp, Number(await mp.evaluate(() => G.q.ans)) + 1)) await mp.click(`.k[data-k="${d}"]`); await mp.click('.k[data-k="go"]'); }
             await mp.waitForFunction(() => G.tries === 1 && !G.lock, null, { timeout: 4000 });
             missed++;
           }
@@ -2878,25 +2887,27 @@ async function main() {
         await pg.waitForSelector(`.wchip.on[data-w="${at.w}"]`);
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
       };
       const before25 = await pg.evaluate(() => JSON.stringify({ a: S.maps.read.sight5, b: S.maps.read.build6, c: S.maps.read.comp1, d: S.maps.read.comp2 }));
       const cur25 = await pg.evaluate(() => nid(NODES.read[curNode('read')]));
       if (cur25 !== 'comp3') fail('P2-25: the map should open on comp3 for a child who did the old Word Workshop stops, got ' + cur25);
       for (const [id, sk, lv] of [['comp3', 'comp', 3], ['info1', 'info', 1]]) {
         await goStop25(id);
+        if (!(await psgGo(pg))) fail('P2-25 ' + id + ': a 380x780 phone did not open the story first'); // owner decision 2026-12-23 (v236 review fix 10): the story, then the question, its panel closed to a bar
         const lay = await pg.evaluate(() => {
           const d = document.querySelector('.bctx');
-          return { sk: G.sk, lv: G.lv, n: G.n, pool: G.pool.length + 1, w: document.documentElement.scrollWidth, say: !!G.q.say, panel: !!d, open: d && d.open,
+          return { sk: G.sk, lv: G.lv, n: G.n, pool: G.pool.length + 1, w: document.documentElement.scrollWidth, say: !!G.q.say, panel: !!d, open: d && !d.open && !!d.closest('.qs.psg') && d.querySelector('.bctx-h').offsetHeight >= 48, // owner decision 2026-12-23 (v236 review fix 10): was d.open
             words: d ? d.querySelectorAll('.bctx-p .w').length : 0, ch: [...document.querySelectorAll('.ch')].length,
             min: Math.min(...[...document.querySelectorAll('.ch')].map(e => Math.min(e.offsetWidth, e.offsetHeight))) };
         });
         if (lay.sk !== sk || lay.lv !== lv || lay.n !== 10 || lay.pool !== 10 || lay.w > 380 || !lay.say || !lay.panel || !lay.open || lay.words < 40 || lay.ch !== 4 || lay.min < 48)
           fail('P2-25 ' + id + ' round: ' + JSON.stringify(lay));
         // the panel hides and shows, and the hint quotes the story
+        await pg.click('.bctx-h'); // owner decision 2026-12-23 (v236 review fix 10): Show opens the reading view, Hide goes back
+        const shown = await pg.evaluate(() => document.querySelector('.bctx').open && !!document.querySelector('.qs.psg-on'));
         await pg.click('.bctx-h');
-        const hid = await pg.evaluate(() => !document.querySelector('.bctx').open);
-        await pg.click('.bctx-h');
+        const hid = shown && await pg.evaluate(() => !document.querySelector('.bctx').open);
         await pg.click('#hb');
         const hint = await pg.evaluate(() => document.querySelector('#hint').textContent);
         if (!hid || !hint.trim()) fail('P2-25 ' + id + ': panel hide or hint failed: ' + hid + ' ' + hint);
@@ -3208,12 +3219,13 @@ async function main() {
         await pg.waitForSelector(`.wchip.on[data-w="${at.w}"]`);
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
         // every question of the round: question line and the four buttons inside the screen, panel open, no sideways scroll
+        await psgGo(pg); // owner decision 2026-12-23 (v236 review fix 10): the question after the story, its panel a bar (open: was d.open)
         const lay = await pg.evaluate(() => {
           const r = e => e.getBoundingClientRect(), d = document.querySelector('.bctx'), pr = document.querySelector('#prompt');
           const chs = [...document.querySelectorAll('.ch')];
-          return { sk: G.sk, lv: G.lv, n: G.n, w: document.documentElement.scrollWidth, open: !!(d && d.open),
+          return { sk: G.sk, lv: G.lv, n: G.n, w: document.documentElement.scrollWidth, open: !!(d && (d.open || d.closest('.qs.psg'))),
             words: d ? d.querySelectorAll('.bctx-p .w').length : 0, ch: chs.length,
             min: Math.min(...chs.map(e => Math.min(e.offsetWidth, e.offsetHeight))),
             qTop: Math.round(r(pr).top), qBottom: Math.round(r(pr).bottom), qh: Math.round(r(pr).height), vh: innerHeight,
@@ -3256,14 +3268,14 @@ async function main() {
         if (at.w !== lw) fail('P2-29 ' + id + ' is not in Legend Lab');
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
         const bad = [];
         await playRound(pg, 'P2-29 ' + id, 10, async k => {
           const m = await pg.evaluate(() => {
             const pr = document.querySelector('#prompt'), r = pr.getBoundingClientRect(), d = document.querySelector('.bctx'), ch = [...document.querySelectorAll('.ch')];
             const cr = ch.map(e => e.getBoundingClientRect());
             const bq = pr.querySelector('.bq'); // SMALL-FIX: the question line's own size (fit0 once shrank it to 9.7 px here)
-            return { sk: G.sk, lv: G.lv, top: r.top, bottom: r.bottom, h: innerHeight, w: document.documentElement.scrollWidth, open: !!d && d.open, words: d ? d.querySelectorAll('.bctx-p .w').length : 0,
+            return { sk: G.sk, lv: G.lv, top: r.top, bottom: r.bottom, h: innerHeight, w: document.documentElement.scrollWidth, open: !!d && (d.open || !!d.closest('.qs.psg')), words: d ? d.querySelectorAll('.bctx-p .w').length : 0, // owner decision 2026-12-23 (v236 review fix 10): or the bar that opens it
               n: ch.length, min: Math.min(...ch.map(e => Math.min(e.offsetWidth, e.offsetHeight))), low: Math.max(...cr.map(c => c.bottom)),
               fs: bq ? parseFloat(getComputedStyle(bq).fontSize) : 0, proof: !!document.querySelector('.bproof') };
           });
@@ -3382,7 +3394,7 @@ async function main() {
         await pg.waitForSelector(`.wchip.on[data-w="${at.w}"]`);
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
       };
       const before26 = await pg.evaluate(() => JSON.stringify({ a: S.maps.read.spell4, b: S.maps.read.vocab5, c: S.maps.read.comp3, d: S.maps.read.info1 }));
       const cur26 = await pg.evaluate(() => nid(NODES.read[curNode('read')]));
@@ -3390,7 +3402,7 @@ async function main() {
       const lay26 = () => pg.evaluate(() => {
         const d = document.querySelector('.bctx'), pr = document.querySelector('#prompt'), r = pr.getBoundingClientRect();
         const chs = [...document.querySelectorAll('.ch')], hb = document.querySelector('#hb').getBoundingClientRect(), first = chs.length ? chs[0].getBoundingClientRect().top : 0, last = chs.length ? chs[chs.length - 1].getBoundingClientRect() : { bottom: 9999 };
-        return { w: document.documentElement.scrollWidth, panel: !!d, open: !!d && d.open, top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), last: Math.round(last.bottom),
+        return { w: document.documentElement.scrollWidth, panel: !!d, open: !!d && (d.open || !!d.closest('.qs.psg')), top: Math.round(r.top), bottom: Math.round(r.bottom), h: Math.round(r.height), last: Math.round(last.bottom),
           ch: chs.length, help: Math.round(hb.bottom), first: Math.round(first), min: Math.min(...chs.map(e => Math.min(e.offsetWidth, e.offsetHeight))), vh: window.innerHeight };
       });
       for (const [id, sk, lv] of [['comp4', 'comp', 4], ['info2', 'info', 2]]) {
@@ -3402,12 +3414,14 @@ async function main() {
         for (const [bp, pid] of ids) {
           for (const qi of [0, 1, 2, 3, 4]) {
             await pg.evaluate(([sk, lv, bp, qi]) => { G.q = genPassage(sk, lv, { bp, qi, s: 5 }); G.q.sk = sk; G.q.lv = lv; renderQ(); }, [sk, lv, bp, qi]);
+            await psgGo(pg); // owner decision 2026-12-23 (v236 review fix 10): the question after the story, its panel a bar (open: was d.open)
             const l = await lay26();
             if (l.w > 380 || !l.panel || !l.open || l.ch !== 4 || l.min < 48 || l.h < 8 || l.top < 0 || l.bottom > l.vh || l.last > l.vh || l.help > l.first + 4) fail('P2-26 ' + pid + ' q' + (qi + 1) + ': ' + JSON.stringify(l));
           }
         }
         if (ids.length !== 10) fail('P2-26 ' + id + ': ' + ids.length + ' passages checked, expected 10'); // owner decision 2026-12-05 (round 2 words approved): 5 more a level (LEARN_W2, appended)
         await goStop26(id);
+        await psgGo(pg); // owner decision 2026-12-23 (v236 review fix 10): the story first, then Help on the question
         await pg.click('#hb');
         const hint = await pg.evaluate(() => document.querySelector('#hint').textContent);
         if (!hint.trim()) fail('P2-26 ' + id + ': empty hint');
@@ -3446,20 +3460,21 @@ async function main() {
         await pg.waitForSelector(`.wchip.on[data-w="${at.w}"]`);
         await lsLearnSel(pg, `.node[data-n="${at.i}"]`); // LS-STOP: as above
         await pg.click(`.node[data-n="${at.i}"]`);
-        await pg.waitForSelector('#prompt');
+        await pg.waitForSelector('#prompt,.qs.psg-on'); // owner decision 2026-12-23 (v236 review fix 10): a phone shows the story first
       };
       for (const [id, sk, lv] of [['comp6', 'comp', 6], ['info4', 'info', 4]]) {
         await goStop28(id);
         // look at every question of the first passage: the question line stays on screen above the choices with the panel open
-        const worst = await pg.evaluate(() => {
+        const worst = await pg.evaluate(async () => {
           const out = { n: 0, bad: [] };
           const per = G.pool.length + 1;
           for (let k = 0; k < 5; k++) {
             G.q = genPassage(G.sk, G.lv, { bp: PASS[G.sk].findIndex(x => x.lv === G.lv), qi: k, s: 5 }); G.q.sk = G.sk; G.q.lv = G.lv; renderQ();
+            await new Promise(r => setTimeout(r, 0)); const go = document.querySelector('.psg-on .psg-go'); if (go) { go.click(); await new Promise(r => setTimeout(r, 30)); } // owner decision 2026-12-23 (v236 review fix 10): the story first, then the question under its bar
             const pr = document.querySelector('#prompt').getBoundingClientRect(), d = document.querySelector('.bctx');
             const chs = [...document.querySelectorAll('.ch')].map(e => { const r = e.getBoundingClientRect(); return { height: e.offsetHeight, width: e.offsetWidth, left: r.left, right: r.right }; }); // offset sizes: the card is still animating in
             out.n++;
-            if (!d || !d.open) out.bad.push('q' + k + ': panel not open');
+            if (!d || !d.open && !d.closest('.qs.psg')) out.bad.push('q' + k + ': no panel and no bar');
             if (pr.top < 0 || pr.bottom > innerHeight || pr.height < 10) out.bad.push('q' + k + ': question line at ' + Math.round(pr.top) + '-' + Math.round(pr.bottom));
             if (chs.length !== 4 || chs.some(r => r.height < 48 || r.width < 48 || r.right > innerWidth + 1 || r.left < -1)) out.bad.push('q' + k + ': choices ' + chs.map(r => Math.round(r.width) + 'x' + Math.round(r.height)).join(' '));
             if (document.documentElement.scrollWidth > innerWidth) out.bad.push('q' + k + ': sideways scroll ' + document.documentElement.scrollWidth);
@@ -4866,7 +4881,7 @@ async function main() {
         if (flag === 'neg') {
           // the +/- key first, then the digits; the box shows the minus sign; the check key accepts it
           const ans = lay.ans;
-          for (const d of ans) await sp.click(`.k[data-k="${d === '-' ? 'neg' : d}"]`);
+          for (const d of await cpKeys(sp, ans)) await sp.click(`.k[data-k="${d === '-' ? 'neg' : d}"]`);
           const shown = await sp.evaluate(() => document.querySelector('#slot').textContent);
           if (shown !== ans) fail('Sky City negative answer: the box shows ' + JSON.stringify(shown) + ', expected ' + ans);
           seen13.negTyped++;
@@ -7699,11 +7714,16 @@ async function main() {
       await cp.evaluate(() => { S.unlockAll = true; save(); });
       await cp.evaluate(`(${ES_FX.install})(['es-MX'])`);
       const shot = n => cp.screenshot({ path: require('path').join(__dirname, 'out', 'es-cuentos-' + n + '-380x780.png') }).catch(() => {});
-      const look = () => cp.evaluate(() => {
+      // owner decision 2026-12-23 (v236 review fix 10): a phone shows the dialogue first (its lines, names and speak buttons are looked at
+      // there), then the question with its choices; a panel that shows every line keeps its place above the question, as before
+      const look = async () => { const a = await look1(); if (!(await psgGo(cp))) return a; const b = await look1();
+        return { ...b, open: a.open && !b.open && b.bar >= 48, lines: a.lines, btns: a.btns, btnMin: a.btnMin, text: a.text, names: a.names, w: Math.max(a.w, b.w) }; };
+      const look1 = () => cp.evaluate(() => {
         const r = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
         const sm = a => (a.length ? Math.min(...a.map(b => Math.min(b.offsetHeight, b.offsetWidth))) : 0); // layout size: an entrance animation scales the rect for a moment
         const ch = [...document.querySelectorAll('.ch')], bq = r('.bq'), panel = r('.bctx.dlg');
-        return { w: document.documentElement.scrollWidth, panel: !!panel, open: !!document.querySelector('.bctx.dlg[open]'), lines: document.querySelectorAll('.dl-l').length,
+        return { bar: document.querySelector('.bctx.dlg .bctx-h') ? document.querySelector('.bctx.dlg .bctx-h').offsetHeight : 0,
+          w: document.documentElement.scrollWidth, panel: !!panel, open: !!document.querySelector('.bctx.dlg[open]'), lines: document.querySelectorAll('.dl-l').length,
           btns: document.querySelectorAll('.dl-b').length, btnMin: sm([...document.querySelectorAll('.dl-b')]), ch: ch.length, chMin: sm(ch),
           chBottom: ch.length ? Math.max(...ch.map(b => b.getBoundingClientRect().bottom)) : 0, bqBottom: bq ? bq.bottom : 0, text: (document.querySelector('.dl-t') || {}).textContent || '',
           names: [...document.querySelectorAll('.dl-n')].map(e => e.textContent).join(' '), esbig: !!document.querySelector('.esbig'), spk: !!document.querySelector('#spk') && document.querySelector('#spk').style.display !== 'none' };
@@ -7735,9 +7755,10 @@ async function main() {
       });
       if (spoke.u.length !== 1 || spoke.u[0][1] !== 'es' || !spoke.u[0][0] || /<|>/.test(spoke.u[0][0])) fail('P2-35 a line button does not speak its Spanish line: ' + JSON.stringify(spoke));
       // Hide / Show keeps working
+      if (!(await cp.evaluate(() => !!document.querySelector('.bctx.dlg[open]')))) await cp.click('.bctx-h'); // fix 10: closed to a bar by now
+      if (!(await cp.evaluate(() => !!document.querySelector('.bctx.dlg[open]')))) fail('P2-35 the panel did not open again');
       await cp.click('.bctx-h');
       if (await cp.evaluate(() => !!document.querySelector('.bctx.dlg[open]'))) fail('P2-35 the panel did not close');
-      await cp.click('.bctx-h');
       await playRound(cp, 'P2-35 es_story1');
       const st = await cp.evaluate(() => S.maps.es.es_story1 || 0);
       if (st < 1) fail('P2-35 es_story1 did not save stars');
@@ -9045,7 +9066,7 @@ async function main() {
       const finalTap = async pg => {
         const q = await pg.evaluate(() => ({ kind: G.q.kind, ans: String(G.q.ans), alt: G.q.alt }));
         if (q.kind !== 'num') return () => answer(pg);
-        for (const d of (q.alt || q.ans)) await pg.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
+        for (const d of await cpKeys(pg, q.alt || q.ans)) await pg.click(`.k[data-k="${/\d|\./.test(d) ? d : d === '-' ? 'neg' : 'go'}"]`);
         return () => pg.click('.k[data-k="go"]');
       };
       const bad = [];
@@ -11982,6 +12003,7 @@ async function main() {
               const st = HP.st;
               if (st.done) return 'done';
               if (st.wait == 'offer') return 'offer';
+              if (!HP.go && !st.wait) return 'tap'; // owner decision 2026-12-23 (v236 review fix 7): the course waits for the first tap
               const badS = s => s.falls > st.falls || s.wait == 'back' || s.bumps > st.bumps;
               const run = (hold, n) => {
                 const s = hopClone(st);
@@ -12108,6 +12130,7 @@ async function main() {
             await touch('[data-c="m1"]');
             await pg.waitForFunction(() => HP && HP.ready && !HP.st.wait, null, { timeout: 15000 });
             if (!(await pg.evaluate(() => !!HP.gh))) bad.push(at + 'no ghost on the second run of First Hops');
+            await press(w * .45, h * .4, 40); // owner decision 2026-12-23 (v236 review fix 7): the course waits for the first tap
             await pg.waitForTimeout(1200);
             let best = null, tries = 0, load = os.loadavg()[0];
             for (;;) {
@@ -13250,6 +13273,7 @@ async function main() {
                 const st = HP.st;
                 if (st.done) return 'done';
                 if (st.wait == 'offer') return 'offer';
+                if (!HP.go && !st.wait) return 'tap'; // owner decision 2026-12-23 (v236 review fix 7): the course waits for the first tap
                 const badS = s => s.falls > st.falls || s.wait == 'back' || s.bumps > st.bumps;
                 const run = (hold, n) => {
                   const s = hopClone(st);
@@ -13297,7 +13321,7 @@ async function main() {
             await K.touch('.gh-end #hpmenu');
             await pg.waitForSelector(HOME_ON, { timeout: 8000 });
           } else {
-            const f = await K.frames(async () => { await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(o => o.remove()); hopPlay(HOP_COURSES[5].id, null, true); }); await pg.waitForTimeout(1500); });
+            const f = await K.frames(async () => { await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(o => o.remove()); hopPlay(HOP_COURSES[5].id, null, true); }); await pg.waitForFunction(() => HP && HP.ready && !HP.st.wait, null, { timeout: 10000 }); await K.press(w * .45, h * .45, 40); /* owner decision 2026-12-23 (v236 review fix 7): the race waits for the first tap */ await pg.waitForTimeout(1500); });
             if (f.med > 34 || f.js > G5_JS_MS) bad.push(at + 'frame interval in a sky race at 6x throttle: ' + JSON.stringify(f) + ' (limit 34 ms, JS ' + G5_JS_MS + ' ms a frame)');
             notes.push(`6x throttle, sky race: JS ${f.js.toFixed(1)} ms a frame (main thread ${f.task.toFixed(1)} ms), median frame ${f.med.toFixed(1)} ms, 90th ${f.p90.toFixed(1)} ms (${f.tries} pass${f.tries > 1 ? 'es' : ''}, load ${f.load} on ${f.cores})`);
             const n0 = await pg.evaluate(() => S.hop.bs['0'].n);
@@ -14147,7 +14171,7 @@ async function main() {
           if (!keys || (await K.score()) !== 1) bad.push(at + 'fix by keyboard: ' + keys);
           await K.settle('fix by keyboard');
           // 5. why: 26 for 52 − 38 shows and says "Looks like 8 − 2 ..." above the hint; then the right answer
-          const type = async v => { for (const d of v) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); await vwait(pg, 300); };
+          const type = async v => { for (const d of await cpKeys(pg, v)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); await vwait(pg, 300); };
           // CHK-FAST: what the screen shows `ms` after the go key (read in the page at that moment: arm())
           const WHY = () => { const e = document.querySelector('#hint .why'); return e ? e.textContent.trim() : ''; };
           const typeAt = (v, ms, read) => actRead(pg, () => type(v), [[ms, read]], 'click', '.k[data-k="go"]').then(r => r[0]);
@@ -14596,7 +14620,7 @@ async function main() {
         if (!it) return null;
         if (it.m == 'say') await nextGo(pg); // PREK-LESSON: no Next for Pre-K and K
         else if (it.m == 'judge') await pg.click(it.petOk ? '#lsyes' : '#lsno');
-        else if (it.kind == 'num') { for (const d of wrong ? String(+it.ans + 1) : String(it.ans)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); }
+        else if (it.kind == 'num') { for (const d of await cpKeys(pg, wrong ? +it.ans + 1 : it.ans)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); } // owner decision 2026-12-23 (v236 review fix 6): ones first where the question has a box per column
         else if (it.kind == 'choice') await pg.click(`.ch[data-i="${it.choices.indexOf(wrong ? it.choices.find(c => c != it.ans) : it.ans)}"]`);
         else if (it.kind == 'make') {
           let want = it.right;
@@ -16510,7 +16534,7 @@ async function main() {
             });
             r.forEach(x => bad.push(at + tag + ': ' + x));
           };
-          const type = async v => { for (const d of String(v)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); };
+          const type = async v => { for (const d of await cpKeys(pg, v)) await pg.click(`.k[data-k="${d}"]`); await pg.click('.k[data-k="go"]'); };
           // a math question: two numbers, a carry, no why sentence of its own; the child adds each column and drops the ten
           const MQ = `(()=>{for(let s=1;s<600;s++){const q=genQ('big',6,s);const p=q.kind=='num'&&/^\\d+ \\+ \\d+ = \\?$/.test(q.label)&&hmPredict(q).find(p=>p.c=='nocarry');if(p&&!(q.why&&q.why[p.v]))return q}})()`;
           // 1. no approved line: the generic hint alone, as before
@@ -16653,7 +16677,7 @@ async function main() {
           if (q.shown.replace(/\s+/g, ' ').trim() !== q.say) bad.push(at + 'said is not shown: ' + JSON.stringify([q.shown, q.say]));
           if (!q.pics || !q.fit) bad.push(at + 'the story picture or the width: ' + JSON.stringify(q));
           await pg.screenshot({ path: P_.join(shots, 'pers-story-' + sz + '.png') }).catch(() => {});
-          for (const d of q.ans) await pg.click(`.k[data-k="${d}"]`);
+          for (const d of await cpKeys(pg, q.ans)) await pg.click(`.k[data-k="${d}"]`);
           await pg.click('.k[data-k="go"]');
           await vwait(pg, 300);
           const sc = await pg.evaluate(() => G.score);
@@ -16751,7 +16775,7 @@ async function main() {
           const MQ = `(()=>{for(let s=1;s<600;s++){const q=genQ('big',6,s);const p=q.kind=='num'&&/^\\d+ \\+ \\d+ = \\?$/.test(q.label)&&hmPredict(q).find(p=>p.c=='nocarry');if(p&&!(q.why&&q.why[p.v]))return q}})()`;
           await K.round(MQ, '#slot');
           const mq = await pg.evaluate(() => ({ ans: String(G.q.ans), v: hmPredict(G.q).find(p => p.c == 'nocarry').v, label: G.q.label }));
-          for (const d of String(mq.v)) await pg.click(`.k[data-k="${d}"]`);
+          for (const d of await cpKeys(pg, mq.v)) await pg.click(`.k[data-k="${d}"]`);
           await pg.click('.k[data-k="go"]');
           await vwait(pg, 300);
           const lm = await pg.evaluate(() => ASK_LM && { v: ASK_LM.v, label: ASK_LM.q.label, k: ASK_LM.k === SKEY });
@@ -18294,7 +18318,7 @@ async function main() {
           if (!wq) bad.push(at + 'no "k more" why line on tmul big');
           else {
             await pg.waitForSelector('.k[data-k="go"]', { timeout: 5000 });
-            for (const d of wq.w) await pg.click(`.k[data-k="${d}"]`);
+            for (const d of await cpKeys(pg, wq.w)) await pg.click(`.k[data-k="${d}"]`);
             await pg.click('.k[data-k="go"]');
             await vwait(pg, 500);
             const g = await pg.evaluate(() => ({ s: G.score, why: G.why && G.why.s }));
@@ -18910,6 +18934,7 @@ async function main() {
               buildNodes(p); const i = NODES[p].findIndex(x => x.sk == sk); if (i < 0) { o.small.push(p + ':' + sk + ' missing'); continue; }
               for (let s = 1; s <= 6; s++) {
                 start(p, i); G.q = genQ(NODES[p][i].sk, NODES[p][i].lv, s); renderQ(); await new Promise(r => setTimeout(r, 80));
+                const go = document.querySelector('.psg-on .psg-go'); if (go) { go.click(); await new Promise(r => setTimeout(r, 30)); } // owner decision 2026-12-23 (v236 review fix 10): a phone shows the dialogue first, then the choices
                 const t = [...document.querySelectorAll('.play.qs')].map(e => { const c = e.cloneNode(true); c.querySelectorAll('svg,.hear').forEach(x => x.remove()); return c.textContent; }).join(' ');
                 if (emo.test(t) && o.emo.length < 6) o.emo.push(sk + ' ' + s + ': ' + t.match(/\p{Extended_Pictographic}/gu).join(''));
                 for (const c of document.querySelectorAll('.play .choices .ch')) { const b = c.getBoundingClientRect(); o.n++; o.min = Math.min(o.min, b.height, b.width);
@@ -19889,6 +19914,204 @@ async function main() {
     }
     // end R7-A
 
+    if (seg('R8-A')) {
+      // R8-A (owner decision 2026-12-22, round-7 play-test): C15/C30, a line plot and a coordinate grid keep their labels 14 px or more
+      // when the card is too small and when a miss opens the hint; with the hint open the whole graph, the answer boxes and the whole hint
+      // show together without scrolling (a Pixel 5, a short phone, a 1024 x 600 tablet: vgPin, 39v-qpet.js, pins the graph at the top
+      // where they would not); a tap on a pinned grid lands on its point (360x560); C5, the round end card counts "+1 star", "+2 stars"
+      const bad = [], at = 'R8-A ', notes = [];
+      for (const [w, h] of [[393, 851], [393, 727], [1024, 600], [360, 560]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
+        const pg = ph.page, sz = w + 'x' + h;
+        try {
+          const items = w == 360 ? [['coord', 1, 'grid to tap', 'class="vh"', 'tap']] : [['data', 4, 'line plot', 'vfr', 'num'], ['data', 5, 'line plot (whole)', 'viz-lp', 'num'], ['coord', 8, 'grid', 'viz-grid', 'choice'],
+            ['coord', 2, 'grid 4 quadrants', 'viz-grid', ''], ['coord', 1, 'grid to tap', 'class="vh"', 'tap']];
+          for (const [sk, lv, nm, re, kind] of items) {
+            const r = await pg.evaluate(async ([sk, lv, re, kind]) => {
+              let q = null;
+              for (let s = 1; s < 400 && !q; s++) { const x = genQ(sk, lv, s); if (x && new RegExp(re).test(x.html) && /class="(vfr )?vgn/.test(x.html) && (!kind || x.kind == kind)) q = x; }
+              if (!q) return null;
+              start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 150));
+              const sv = () => document.querySelector('#prompt svg.viz-grid, #prompt svg.viz-lp');
+              const px = () => { const s = sv(), k = s.getBoundingClientRect().width / s.viewBox.baseVal.width;
+                return Math.round(Math.min(...[...s.querySelectorAll('text.vgn')].map(t => parseFloat(getComputedStyle(t).fontSize) * k)) * 10) / 10; };
+              const a = px(), wrong = q.kind == 'num' ? String(+String(q.ans).split('/')[0] + 1) + (/\//.test(q.ans) ? '/' + q.ans.split('/')[1] : '')
+                : q.kind == 'choice' ? q.choices.find(c => String(c.v) !== String(q.ans)).v : [...document.querySelectorAll('#prompt [data-v]')].map(e => e.dataset.v).find(v => v !== q.ans);
+              check(wrong, null); await new Promise(r => setTimeout(r, 300));
+              const hn = document.querySelector('#hint'), qa = document.querySelector('.qs .qarea'), A = qa.getBoundingClientRect(), S = sv().getBoundingClientRect(),
+                H = document.querySelector('.qs .qarea>.qhint').getBoundingClientRect(), T = document.querySelector('.qs .qarea>.tools').getBoundingClientRect();
+              const slots = [...document.querySelectorAll('#prompt .slot')].every(e => { const b = e.getBoundingClientRect(); return b.top >= S.bottom - 1 && b.bottom <= A.bottom + 1; });
+              let tap = null;
+              if (q.kind == 'tap') { const e = document.querySelector(`#prompt [data-v="${q.ans}"]`), b = e.getBoundingClientRect(), x = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+                tap = !!(x && x.closest('[data-v]') && x.closest('[data-v]').dataset.v === q.ans); }
+              // the next hint step (Help, "Next step"): the graph and the whole new step still show together
+              let step2 = null;
+              if (hintStep(q)) { await new Promise(r => setTimeout(r, 300)); const S2 = sv().getBoundingClientRect(), A2 = qa.getBoundingClientRect(), H2 = document.querySelector('.qs .qarea>.qhint').getBoundingClientRect();
+                step2 = S2.top >= A2.top - 1 && H2.top >= S2.bottom - 1 && H2.bottom <= A2.bottom + 1 && hn.scrollHeight <= hn.clientHeight + 1; }
+              return { label: q.label, a, b: px(), hint: !!(hn && hn.firstChild), pin: qa.classList.contains('vg-pin'), zoom: hn.style.zoom || '1', slots, tap, step2,
+                graph: S.top >= A.top - 1 && S.bottom <= A.bottom + 1, hintIn: H.top >= S.bottom - 1 && H.bottom <= A.bottom + 1 && hn.scrollHeight <= hn.clientHeight + 1,
+                tools: T.top >= S.bottom - 1 && T.bottom <= A.bottom + 1, sizes: [Math.round(A.height), Math.round(S.height), Math.round(H.height)] };
+            }, [sk, lv, re, kind]);
+            if (!r) { bad.push(at + sz + ' no ' + nm + ' question'); continue; }
+            const it = at + sz + ' ' + nm + ' (' + r.label + ')';
+            if (r.a < 13.9) bad.push(it + ': labels ' + r.a + ' px');
+            if (!r.hint) { bad.push(it + ': no hint after a miss'); continue; }
+            if (r.b < 13.9) bad.push(it + ' with the hint open: labels ' + r.b + ' px');
+            if (!r.graph || !r.hintIn) bad.push(it + ': with the hint open the graph ' + (r.graph ? 'shows' : 'does not show') + ', the hint ' + (r.hintIn ? 'shows' : 'does not show whole') + ' (card, graph, hint: ' + r.sizes.join(', ') + ' px)');
+            if (!r.slots) bad.push(it + ': the answer boxes are under the pinned graph');
+            if (r.tap === false) bad.push(it + ': a tap on the answer point does not reach it');
+            if (r.step2 === false) bad.push(it + ': after "Next step" the graph and the hint no longer show together');
+            notes.push(sz + ' ' + nm + ' ' + r.a + '/' + r.b + ' px' + (r.pin ? ' pinned, hint at ' + r.zoom + (r.tools ? '' : ', Hear it and Next step under the graph') : '') + (r.tap ? ', tap reaches the point' : '') + (r.step2 ? ', next step too' : ''));
+          }
+          if (w == 393 && h == 851) {
+            const c = await pg.evaluate(async () => { G = null; const a = document.querySelector('#app'); const o = [];
+              for (const v of [1, 2]) { a.innerHTML = RW.done({ sc: 5, n: 10, line: '', tip: '', rate: -1, next: false }); RW.count(v); o.push(document.querySelector('#rwst').textContent.replace(/\s+/g, ' ').trim()); }
+              return o; });
+            if (!/\+1 star$/.test(c[0]) || !/\+2 stars$/.test(c[1])) bad.push(at + 'end card: "' + c.join('", "') + '"');
+            notes.push('end card "' + c.join('", "') + '"');
+          }
+        } catch (e) { bad.push(at + sz + ' ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        for (const e of ph.errors) bad.push(at + sz + ' ' + e);
+        for (const u of ph.network) bad.push(at + 'network request: ' + u);
+        await ph.ctx.close();
+      }
+      // no hint open: a graph card fits a phone whole (vgSide, 39v-qpet.js): labels 13.5 px or more, the answer boxes, Hear it and Help in
+      // view at 48 px, not over the answer or the graph, also after a second fit; on a very small phone the answer boxes still show
+      for (const [w, h] of [[393, 727], [380, 780], [360, 740], [360, 640]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h });
+        const r = await ph.page.evaluate(async small => {
+          const out = []; let n = 0, side = 0;
+          for (const [sk, lv] of [['coord', 1], ['coord', 2], ['coord', 8], ['data', 4], ['data', 5]]) {
+            const seen = new Set();
+            for (let s = 1; s < 60 && seen.size < 12; s++) {
+              const q = genQ(sk, lv, s);
+              if (!q || !/vgn/.test(q.html) || seen.has(q.label)) continue;
+              seen.add(q.label); n++;
+              start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 30));
+              for (const again of ['', ' (fitted again)']) {
+                if (again) fit();
+                const qa = document.querySelector('.qs .qarea'), A = qa.getBoundingClientRect(), v = document.querySelector('#prompt svg.viz'), V = v.getBoundingClientRect(),
+                  B = [...qa.querySelectorAll('.tools .btn')], bx = B.map(e => e.getBoundingClientRect()), t = v.querySelector('.vgn');
+                const px = parseFloat(getComputedStyle(t).fontSize) * V.width / v.viewBox.baseVal.width, no = x => out.push(q.label + again + ': ' + x);
+                if (!small && px < (/vfr/.test(q.html) ? 13 : 13.5)) no('labels ' + px.toFixed(1) + ' px');
+                if (!small && qa.scrollHeight > qa.clientHeight + 1) no('the card scrolls by ' + (qa.scrollHeight - qa.clientHeight) + ' px');
+                if ([...document.querySelectorAll('#prompt .slot')].some(e => e.getBoundingClientRect().bottom > A.bottom + 1)) no('an answer box is out of view');
+                if (bx.some(b => b.width < 47.5 || b.height < 47.5 || !small && b.bottom > A.bottom + 1)) no('Hear it or Help is cut off or under 48 px');
+                const lines = [...document.querySelectorAll('#prompt>:not(svg)')].flatMap(e => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()]; });
+                const over = R => bx.some(b => b.left < R.right - 1 && b.right > R.left + 1 && b.top < R.bottom - 1 && b.bottom > R.top + 1);
+                if (over(V) || lines.some(over)) no('a button lies on the graph, the words or the answer');
+                if (B.some(e => !(e.textContent.trim() || e.getAttribute('aria-label')))) no('a button has no name');
+                if (qa.classList.contains('vg-side')) side++;
+              }
+            }
+          }
+          return { out, n, side };
+        }, h == 640);
+        for (const x of r.out.slice(0, 8)) bad.push(at + w + 'x' + h + ' no hint, ' + x);
+        if (!r.side) bad.push(at + w + 'x' + h + ': no graph card used the free room (vg-side)');
+        for (const e of ph.errors) bad.push(at + w + 'x' + h + ' ' + e);
+        notes.push(w + 'x' + h + ' ' + r.n + ' graph cards without a hint');
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R8-A round-7 fixes (graph and hint together, labels, "+1 star"):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R8-A: with the hint open the whole graph (labels 14 px or more), the answer boxes and the whole hint show together; "+1 star"; ' + notes.join('; '));
+    }
+    // end R8-A
+
+    if (seg('R9-A')) {
+      // R9-A (owner decision 2026-12-23, v236 review fixes 1, 2, 3, 4, 6), a Pixel 5, two shorter phones and a tablet:
+      // 1 the Multiply Fractions picture; 2 a shaded rectangle by real taps (wrong shape stays open, + builds it, resumed); 3 a reason
+      // told in another true order is right; 4 the odd one out on screen; 6 one box per column (ones first, backwards is no miss, erase, tap)
+      const bad = [], notes = [], shot = process.env.R9A_SHOTS;
+      for (const [w, h] of [[393, 851], [393, 727], [360, 640], [1024, 600]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, scale: 2 });
+        const pg = ph.page, sz = w + 'x' + h, at = 'R9-A ' + sz + ' ', snap = async n => { if (shot) { await vwait(pg, 900); await pg.screenshot({ path: shot + '/after-' + n + '-' + sz + '.png' }); } };
+        try {
+          await pg.evaluate(async () => { S.sound = false; setGrade(5); await partsLoad(['teach', 'teach12', 'teach35', 'hints']); });
+          // R9-A-1: the picture at Together
+          const go = (t, re) => pg.evaluate(async ([t, re]) => { for (let k = 0; k < 30; k++) { S.know = {}; S.les = null; LS.start('fop5', { learn: 1 }); LS.beat(LS.st, LSB.indexOf('tog'));
+            const st = LS.st; for (let j = 0; j < 4; j++) st.items.push(LS.togItem(st)); const i = st.items.findIndex(x => x.q && (t ? /viz-area/.test(x.q.html || '') : x.q.kind == 'make' && x.q.m.rect && x.q.m.rect[0] > 1 && x.q.m.rect[1] > 1));
+            if (i >= 0) { st.i = i; LS.show(); await new Promise(r => setTimeout(r, 400)); return { q: LS.cur(st).q.label, a: LS.cur(st).q.ans, m: LS.cur(st).q.m || null }; } } return null; }, [t, re]);
+          const p1 = await go(true);
+          if (!p1) bad.push(at + '1: no picture at Together'); else {
+            const r = await pg.evaluate(() => { const g = [...document.querySelectorAll('#prompt .viz-area .vp')].map(e => [getComputedStyle(e).fill, e.dataset.m]), of = k => new Set(g.filter(x => x[1] === k).map(x => x[0]));
+              return { n: g.length, on: g.filter(x => x[1] == 'both').length, cols: ['both', 'row', 'col', ''].map(k => [...of(k)]).filter(x => x.length).map(x => x.join()) }; });
+            if (r.on + '/' + r.n !== p1.a) bad.push(at + '1: ' + r.on + ' of ' + r.n + ' solid for ' + p1.a);
+            if (new Set(r.cols).size !== r.cols.length) bad.push(at + '1: rows, columns and overlap look alike: ' + r.cols);
+            await snap('1-fop5-picture');
+          }
+          // R9-A-2: taps on the squares
+          const p2 = await go(false);
+          if (!p2) bad.push(at + '2: no shading at Together'); else {
+            const [c, a] = p2.m.rect, W = p2.m.w, H = p2.m.h, n = c * a, cell = i => pg.click('.mmp-hit[data-i="' + i + '"], .mm [data-i="' + i + '"]:not(.mmb)');
+            const val = () => pg.evaluate(() => ({ s: (LS.u.mm || []).filter(Boolean).length, lock: !!LS.u.lock, fb: (document.querySelector('#fb,.fb') || {}).textContent || '', ok: lsOk(LS.cur(LS.st).q, mmOf(LS.cur(LS.st).q, LS.u.mm)) }));
+            const plus = '.mmb[data-d="1"]', minus = '.mmb[data-d="-1"]';
+            for (let i = 0; i < n; i++) await pg.click(plus);
+            let v = await val(); if (v.s !== n || !v.ok) bad.push(at + '2: + pressed ' + n + ' times: ' + JSON.stringify(v));
+            await snap('2-fop5-plus');
+            for (let i = 0; i < n; i++) await pg.click(minus);
+            v = await val(); if (v.s) bad.push(at + '2: - leaves ' + v.s);
+            await pg.evaluate(([n, W, H, c]) => { const s = Array(W * H).fill(0); let k = 0; for (let i = 0; i < W * H && k < n; i += 1) { const j = (i * 1) % (W * H); if (k < n - 1 || true) { s[j] = 1; k++; } } if (n % W == 0) { s[0] = 0; s[W * H - 1] = 1; } LS.u.mm = s; LS.u.mmMoved = true; KIND.make.draw(LS.cur(LS.st).q, LS.u); }, [n, W, H, c]);
+            v = await val();
+            if (!v.ok) { const seq = await pg.evaluate(() => LS.seq); await pg.click('#mcheck'); await vwait(pg, 500);
+              const r = await pg.evaluate(() => ({ lock: !!LS.u.lock, seq: LS.seq, t: document.body.innerText })); if (r.lock || r.seq !== seq) bad.push(at + '2: ' + n + ' squares in a wrong shape were taken');
+              if (!/Not there yet\. Try again!/.test(r.t)) bad.push(at + '2: a wrong shape is not told "Not there yet. Try again!"'); await snap('2-fop5-wrong'); }
+            else notes.push(sz + ' 2: the first ' + n + ' squares are the asked shape');
+          }
+          // R9-A-2: 3rd grade practice, a wrong shape is a miss and the retry can be right
+          const g3 = await pg.evaluate(async () => { S.les = null; setGrade(3); let q; for (let s = 1; s < 900; s++) { q = genQ('geo', 2, s); if (q.m && q.m.rect && q.m.rect[0] > 1 && q.m.rect[1] > 1 && q.ans % q.m.w) break; }
+            start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 200)); const n = +q.ans, s = Array(q.m.w * q.m.h).fill(0); for (let i = 0; i < n; i++) s[i] = 1;
+            G.mm = s; G.mmMoved = true; KIND.make.draw(q, G); const was = q.label; document.querySelector('#mcheck').click(); await new Promise(r => setTimeout(r, 500));
+            const t1 = G.tries, miss = G.q === q && !G.lock; const full = [...Array(s.length)].map((_, i) => +(i % q.m.w < q.m.rect[0] && Math.floor(i / q.m.w) < q.m.rect[1]));
+            return { was, t1, miss, ok: K_ok(q, full) }; function K_ok(q, s) { return KIND.make.same(q, mmOf(q, s)); } });
+          if (!g3.miss || !g3.t1 || !g3.ok) bad.push(at + '2: 3rd grade rectangle: ' + JSON.stringify(g3));
+          await snap('2-geo2');
+          // R9-A-3: the tiles; a true sentence in another order is taken
+          const p3 = await pg.evaluate(() => { const st = { L: LESSONS.fop5, r: mulberry32(3) }, k = Object.keys(LS_ALTS)[0], q = lsTilesItem(st, k, '', []).q; return { k, own: lsOk(q, q.ans), alt: lsOk(q, q.alts[0].split(' ')), no: lsOk(q, q.items.map(x => x.v).slice(0, q.ans.length).reverse().map(() => 'x')) }; });
+          if (!p3.own || !p3.alt || p3.no) bad.push(at + '3: ' + JSON.stringify(p3));
+          // R9-A-4
+          const p4 = await pg.evaluate(async () => { setGrade(-1); start('math', 0); const o = []; for (const s of [1, 7]) { G.q = genQ('sort', 1, s); renderQ(); await new Promise(r => setTimeout(r, 200)); const L = [...document.querySelectorAll('.ch svg')].map(e => e.outerHTML); o.push(L.filter(x => L.filter(y => y == x).length == 1).length + ':' + (L.findIndex(x => L.filter(y => y == x).length == 1) == +G.q.ans)); } return o; });
+          if (p4.join() !== '1:true,1:true') bad.push(at + '4: ' + p4);
+          // R9-A-6: real keys
+          const show = f => pg.evaluate(async f => { let q; for (let s = 1; s < 4000; s++) { q = genQ(f.sk, f.lv, s); if (q.kind == 'num' && /class="veq"/.test(q.html) && (!f.re || new RegExp(f.re).test(q.ans)) && !f.pal) break; } start('math', 0); G.q = q; renderQ(); await new Promise(r => setTimeout(r, 300)); return q.ans; }, f);
+          const boxes = () => pg.evaluate(() => { const b = [...document.querySelectorAll('.cp-b')], col = [...document.querySelectorAll('.veq.cp>div:not(.bar)')].map(d => [...d.querySelectorAll('i,.cp-b')].map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }));
+            const last = col[col.length - 1], Q = document.querySelector('.qs .qarea').getBoundingClientRect(), R = b.map(e => e.getBoundingClientRect());
+            return { v: b.map(e => e.textContent), on: b.findIndex(e => e.classList.contains('on')), tries: G.tries, lock: !!G.lock, done: !!document.querySelector('.cp-s.ok'), t: document.body.innerText,
+              off: Math.max(0, ...col.slice(0, -1).flatMap(r => r.map((x, i) => Math.abs(x - last[last.length - r.length + i])))), out: R.some(r => r.left < Q.left || r.right > Q.right || r.bottom > Q.bottom), w: Math.min(...R.map(r => r.width)) }; });
+          await pg.evaluate(() => setGrade(2));
+          const type = async s => { for (const d of s) await pg.click(`.k[data-k="${d}"]`); };
+          for (const f of [{ sk: 'big', lv: 2, re: '^[1-9]0$' }, { sk: 'sub', lv: 7 }, { sk: 'big', lv: 7 }]) {
+            const ans = await show(f), n0 = at + '6 ' + f.sk + f.lv + ' (' + ans + '): ', pal = [...ans].reverse().join('') === ans; let b = await boxes();
+            if (!b.v.length) { bad.push(n0 + 'no boxes'); continue; }
+            if (b.on !== b.v.length - 1) bad.push(n0 + 'starts at box ' + b.on);
+            if (b.off > 1.5) bad.push(n0 + 'a box is ' + b.off.toFixed(1) + ' px off its column'); if (b.out) bad.push(n0 + 'a box is outside the card');
+            notes.push(sz + ' ' + f.sk + f.lv + ' boxes ' + Math.round(b.w) + ' px');
+            if (!pal) { await type(ans); await pg.click('.k[data-k="go"]'); b = await boxes();
+              if (b.tries || b.lock || b.done) bad.push(n0 + 'typed left to right counts: ' + JSON.stringify([b.tries, b.lock, b.done]));
+              if (!/Check your tens and ones\./.test(b.t) || b.on !== b.v.length - 1) bad.push(n0 + 'typed left to right: no nudge, or box ' + b.on);
+              await snap('6-' + f.sk + f.lv + '-backwards');
+              for (let i = 0; i < ans.length; i++) await pg.click('.k[data-k="del"]'); b = await boxes(); if (b.v.join('')) bad.push(n0 + 'erase leaves ' + b.v); }
+            const r = [...ans].reverse(); await type(r[0]); b = await boxes(); if (b.on !== b.v.length - 2) bad.push(n0 + 'after one digit box ' + b.on);
+            await pg.click(`.cp-b:nth-child(${b.v.length})`); b = await boxes(); if (b.on !== b.v.length - 1) bad.push(n0 + 'a tap does not choose the box');
+            await type(r.join('')); b = await boxes(); if (b.v.join('') !== ans) bad.push(n0 + 'typed ones first shows ' + b.v);
+            await pg.click('.k[data-k="go"]'); await vwait(pg, 150); b = await boxes(); if (!b.done && !b.lock) bad.push(n0 + 'the right number is refused'); await snap('6-' + f.sk + f.lv + '-right');
+          }
+          // a real miss, its hint, and the boxes again
+          const an = await show({ sk: 'big', lv: 2 }), wr = String((+an + 1) % 100).padStart(2, '1');
+          await type([...wr].reverse().join('')); await pg.click('.k[data-k="go"]'); await vwait(pg, 1200); let b = await boxes();
+          if (!b.tries || b.lock || b.v.join('') || b.on !== b.v.length - 1) bad.push(at + '6 after a miss: ' + JSON.stringify([b.tries, b.lock, b.v, b.on])); if (b.out) bad.push(at + '6 after a miss: the boxes are outside the card with the hint open');
+          await snap('6-big2-hint');
+          await type([...an].reverse().join('')); await pg.click('.k[data-k="go"]'); await vwait(pg, 150); b = await boxes(); if (!b.done && !b.lock) bad.push(at + '6 the retry is refused');
+        } catch (e) { bad.push(at + (e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+        for (const e of ph.errors) bad.push(at + e);
+        for (const u of ph.network) bad.push('network request: ' + u);
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R9-A v236 review fixes:\n  ' + [...new Set(bad)].slice(0, 30).join('\n  ') + '\n  (' + notes.join('; ') + ')');
+      else step('R9-A-1, 2, 3, 4, 6: the overlap picture, the rectangle, the reason tiles, the odd one out, a box per column; ' + notes.join('; '));
+    }
+    // end R9-A
+
     if (seg('PT1')) {
       // play-test round 1 (2026-12-15), on a phone (393x851): a sort chip picked, a tap on a chip already in a box puts the picked chip in
       // that box (it knocked the old one out and left the new one in the tray); K "Tap the ten frame": with squares too small to aim at,
@@ -20370,6 +20593,339 @@ async function main() {
       await ph.ctx.close();
       if (bad.length) fail('R7-B round-6 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
       else step('R7-B: ' + notes.join('; '));
+    }
+
+    if (seg('R8-B')) {
+      // R8-B (owner decision 2026-12-22, round-7 play-test: fixes C18, C21, C26, decisions A, B, C), on a phone (Pixel 5: 393x851, 2x), with
+      // the SYNC-1 fake Android voice: C the practice coin card shows "How many cents?"; C18 the two Pre-K plates are the same size; B a K
+      // Bonus "Pop every 4!" is said "Pop every balloon with a 4!"; A a test-out that cannot pass stops at once, "0 out of 2"; C21 Balance
+      // keeps each box's typed number when another box is tapped, and a "one picture left" hint moves the box (from box 2 to box 1) with both kept;
+      // C26 a Pre-K Balance says its wrong and right lines aloud, and one mistake ends "Solved!", none "Perfect!"
+      const bad = [], notes = [];
+      const ph = await openApp(browser, { fixture: 'midway', width: 393, height: 851, scale: 2, speed: 1, init: [syFake, null] });
+      try {
+        const pg = ph.page;
+        const fresh = (g, voice) => pg.evaluate(([g, voice]) => { loadSave(null); for (const p in NODES) S.maps[p] = S.maps[p] || {}; S.name = 'Ava'; setGrade(g); S.voice = voice; S.sound = false; S.unlockAll = true; save(); home(); }, [g, !!voice]);
+        const said = t0 => pg.evaluate(t0 => window.__sy.log.filter(e => e.ev == 'start' && e.t >= t0).map(e => e.text), t0);
+        const round = (sk, gen) => pg.evaluate(async ([sk, gen]) => { const i = NODES.math.findIndex(n => n.sk == sk); start('math', i);
+          await new Promise(r => setTimeout(r, 300)); G.q = eval(gen); renderQ(); }, [sk, gen]);
+        // C
+        await fresh(1); await round('coins', 'genCoins(2)'); await pg.waitForTimeout(600);
+        const ct = await pg.evaluate(() => document.querySelector('#app').innerText);
+        if (!/How many cents\?/.test(ct)) bad.push('C: the coin card shows ' + JSON.stringify(ct.slice(0, 200))); else notes.push('C: "How many cents?" on the coin card');
+        await pg.evaluate(() => { G.dead = true; home(); });
+        // C18
+        await fresh(-1);
+        const sz = [];
+        for (let k = 0; k < 8; k++) {
+          await round('pk_more', 'genPkMore()'); await pg.waitForTimeout(400);
+          sz.push(await pg.evaluate(() => { const [a, b] = [...document.querySelectorAll('.pkpair .pkplate')].map(e => e.getBoundingClientRect()); return [G.q.label, a && Math.round(a.width), a && Math.round(a.height), b && Math.round(b.width), b && Math.round(b.height), a && a.right <= innerWidth && a.left >= 0 && b.right <= innerWidth]; }));
+          await pg.evaluate(() => { G.dead = true; });
+        }
+        const odd = sz.filter(s => !s[1] || Math.abs(s[1] - s[3]) > 1 || Math.abs(s[2] - s[4]) > 1 || !s[5]);
+        if (odd.length) bad.push('C18: plates of different sizes: ' + JSON.stringify(odd)); else notes.push('C18: 8 pairs the same size, e.g. ' + sz[0].slice(1, 3).join('x'));
+        await pg.evaluate(() => home());
+        // B
+        await fresh(0, true);
+        let rt = '';
+        for (let k = 0; k < 30 && !/^Pop every \d+!$/.test(rt); k++) { await pg.evaluate(() => { stopBalloons(); balloons('math'); }); rt = await pg.evaluate(() => document.querySelector('#rule').innerText.trim()); }
+        const t0 = await pg.evaluate(() => performance.now()); await pg.click('#rule'); await pg.waitForTimeout(3000);
+        const bs = await said(t0), bn = (/^Pop every (\d+)!$/.exec(rt) || [])[1];
+        if (!bn || !bs.includes('Pop every balloon with a' + (bn == 8 ? 'n ' : ' ') + bn + '!')) bad.push('B: K Bonus "' + rt + '" said ' + JSON.stringify(bs)); else notes.push('B: "' + rt + '" said "' + bs.find(x => /^Pop every balloon/.test(x)) + '"');
+        await pg.evaluate(() => { stopBalloons(); home(); });
+        // A
+        await fresh(4);
+        await pg.evaluate(() => pathMap('math')); await pg.waitForTimeout(800);
+        await pg.evaluate(() => testOut('math', curWorld('math') + 2));
+        await pg.waitForSelector('#tgo', { timeout: 10000 }); await pg.click('#tgo');
+        await pg.waitForFunction(() => G && G.test && document.querySelector('#prompt'), null, { timeout: 10000 });
+        await pg.evaluate(() => { G.done = 2; G.score = 0; G.missed = []; next(); });
+        await pg.waitForTimeout(700); const chest = await pg.evaluate(() => !!document.querySelector('#chest'));
+        await pg.waitForFunction(() => document.querySelector('#btns') && document.querySelector('#btns').style.visibility == 'visible', null, { timeout: 30000 });
+        const at = await pg.evaluate(() => document.querySelector('#fin').innerText.replace(/\s+/g, ' '));
+        if (!/Let's learn this land stop by stop\./.test(at) || !/\b0\b[^\d]*\b2\b/.test(at) || /\b0\b[^\d]*\b1[0-9]\b/.test(at)) bad.push('A: a lost test-out card: ' + at); else notes.push('A: stopped after 2: ' + at.slice(0, 60));
+        // owner decision 2026-12-22: stopped before halfway: no chest, sticker, game time or Bonus game (two wrong taps paid them all, again and again)
+        const paid = await pg.evaluate(() => [...document.querySelectorAll('#bonus,#prz>*,#earn>*,.rw-chest-o')].map(e => e.id || e.className));
+        if (chest || paid.length || /game time|coins/i.test(at)) bad.push('A: a test-out stopped after 2 misses still pays: ' + JSON.stringify([chest, paid, at]));
+        await pg.screenshot({ path: require('path').join(__dirname, 'out/r8-early.png') });
+        await pg.evaluate(() => home());
+        // C21
+        await fresh(4);
+        const bz = await pg.evaluate(async () => { await partsLoad(BT.P); for (const band of BT.types.balance.bands) for (let lv = 1; lv <= 12; lv++) {
+          const p = BT.make('balance', band, lv, { salt: 0 }), h = BTN.BAL.hint(p, { done: [], hinted: [] }, 1); if (h && h.move && h.mark.slot === 0 && p.v.length >= 2) return [band, lv]; } return null; });
+        if (!bz) bad.push('C21: no Balance puzzle of 2 boxes whose first hint is about box 1');
+        else {
+          await pg.evaluate(bz => BT.start('balance', bz[0], bz[1]), bz); await pg.waitForSelector('.bn-slot', { timeout: 15000 }); await pg.waitForTimeout(600);
+          const faces = () => pg.evaluate(() => [...document.querySelectorAll('.bn-slot')].map(b => b.dataset.s + ':' + b.textContent + (b.classList.contains('sel') ? '*' : '')).join());
+          await pg.click('.bn-pad .k[data-k="3"]'); await pg.click('.bn-slot[data-s="1"]'); await pg.click('.bn-pad .k[data-k="5"]'); const f1 = await faces();
+          await pg.click('.bn-slot[data-s="0"]'); const f2 = await faces();
+          await pg.click('.bn-slot[data-s="1"]'); await pg.click('#bthint'); await pg.waitForTimeout(900); const f3 = await faces();
+          if (!/^0:3,1:5\*/.test(f1) || !/^0:3\*,1:5/.test(f2) || !/^0:3\*,1:5/.test(f3)) bad.push('C21: Balance ' + bz.join('') + ' boxes: typed ' + f1 + '; box 1 tapped ' + f2 + '; after the hint ' + f3);
+          else notes.push('C21: Balance ' + bz.join('') + ' ' + f1 + ', then ' + f2 + ', hint ' + f3);
+          await pg.evaluate(() => { BT.stop(); home(); });
+        }
+        // C26
+        const bal = async (wrong) => {
+          await fresh(-1, true);
+          await pg.evaluate(async () => { await partsLoad(BT.P); BT.start('balance', 'A', 1); }); await pg.waitForSelector('.bn-slot', { timeout: 15000 }); await pg.waitForTimeout(2500);
+          const cur = () => pg.evaluate(() => { const b = document.querySelector('.bn-slot.sel'); return b ? String(BTN.BAL.answer(BT.act.run.puzzle, b.dataset.s == 'q' ? 'q' : +b.dataset.s)) : ''; });
+          const t0 = await pg.evaluate(() => performance.now());
+          let ans = await cur();
+          if (wrong) { const w = String(+ans == 9 ? 8 : +ans + 1); for (const d of w) await pg.click(`.bn-pad .k[data-k="${d}"]`); await pg.click('.bn-pad .k[data-k="go"]'); await pg.waitForTimeout(3500); }
+          for (let k = 0; k < 4 && ans; k++) { for (const d of ans) await pg.click(`.bn-pad .k[data-k="${d}"]`); await pg.click('.bn-pad .k[data-k="go"]'); await pg.waitForTimeout(2500); ans = await cur(); }
+          await pg.waitForSelector('.bt-win h1', { timeout: 15000 }); await pg.waitForTimeout(4000);
+          const r = { title: await pg.evaluate(() => document.querySelector('.bt-win h1').textContent), said: await said(t0) };
+          await pg.evaluate(() => { document.querySelectorAll('.bt-win').forEach(e => e.remove()); try { BT.stop(); } catch (e) {} home(); });
+          return r;
+        };
+        const ok = await pg.evaluate(() => typeof BT != 'undefined');
+        if (ok) {
+          const w = await bal(true), c = await bal(false);
+          if (w.title !== 'Solved!' || !w.said.some(t => /^With \d+ the scale tips/.test(t)) || !w.said.some(t => /^Yes! One .+ weighs \d+\.$/.test(t))) bad.push('C26: one mistake: ' + JSON.stringify(w));
+          else notes.push('C26: one mistake "' + w.title + '", said ' + w.said.filter(t => /^(With|Yes)/.test(t)).join(' / '));
+          if (c.title !== 'Perfect!') bad.push('C26: no mistake: ' + JSON.stringify(c)); else notes.push('none "Perfect!"');
+        }
+      } catch (e) { bad.push((e.stack || e).toString().split('\n').slice(0, 4).join(' ')); }
+      for (const e of ph.errors) bad.push(e);
+      for (const u of ph.network) bad.push('network request: ' + u);
+      await ph.ctx.close();
+      if (bad.length) fail('R8-B round-7 fixes (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 20).join('\n  '));
+      else step('R8-B: ' + notes.join('; '));
+    }
+
+    if (seg('R9-B')) {
+      // R9-B (owner decision 2026-12-23, v236 review fixes 7 to 9). Sky Hop, a new player's first course in 4th grade (Free move) and in K
+      // (One-touch), on 360x640, 393x727, 393x851 and 1024x600: untouched for 5 s nothing starts (clock, fog, falls), the words and the
+      // hint picture stay, whole, never over each other, the run bar or the buttons, and the voice says the shown control; a first step
+      // or tap starts the clock and the pet. Hill Climb in K: holding Gas (a real touch) finishes stages 1 and 2. Block Builder: a block
+      // built, then game time ends, Home, or a reload: the build opens again with its blocks.
+      const bad = [], notes = [], NEW = g => ({ grade: g, hop: null, garage: null, bb: null });
+      const open = async (w, h, o = {}) => {
+        const ph = await openApp(browser, Object.assign({ fixture: 'midway', width: w, height: h, scale: 2 }, o));
+        await ph.page.evaluate(() => new Promise(r => partsThen(GAME_PARTS, () => r())));
+        await ph.page.evaluate(() => { window.__said = []; const s0 = window.say; window.say = (t, ...a) => { window.__said.push(String(t)); return s0(t, ...a); }; });
+        return ph;
+      };
+      const fresh = (pg, g) => pg.evaluate(o => { Object.assign(S, o); S.voice = true; S.pt = { bank: 3000, day: today(), used: 0 }; save(); }, NEW(g));
+      const done = async (ph, at) => { for (const e of ph.errors) bad.push(at + ' ' + e); for (const u of ph.network) bad.push(at + ' network request: ' + u); await ph.ctx.close(); };
+      for (const [w, h] of [[360, 640], [393, 727], [393, 851], [1024, 600]]) {
+        const ph = await open(w, h), pg = ph.page;
+        for (const [g, words] of [[4, 'Arrows to walk, Jump to hop!'], [0, 'Tap to hop!']]) {
+          const at = `Sky Hop ${w}x${h} grade ${g}:`;
+          try {
+            await fresh(pg, g);
+            await pg.evaluate(() => { __said.length = 0; hopPlay('m1'); });
+            await pg.waitForFunction(() => HP && HP.ready && !HP.st.wait, null, { timeout: 15000 });
+            await pg.waitForTimeout(5000);
+            const r = await pg.evaluate(() => {
+              const st = HP && HP.st, m = document.querySelector('#hpmsg'), pic = document.querySelector('.hp-tip svg'), B = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+              if (!st || !m || !pic) return { gone: true, end: (document.querySelector('.gh-end') || {}).textContent, pic: !!pic };
+              const g = document.createRange(); g.selectNodeContents(m.firstChild);
+              const over = (a, b) => a[0] < b[2] - 1 && a[2] > b[0] + 1 && a[1] < b[3] - 1 && a[3] > b[1] + 1, M = B(m), P = B(pic);
+              return { t: st.t, fail: st.fail, falls: st.falls, x: st.p.x - st.C.cps[0].x, txt: m.textContent, on: getComputedStyle(m).opacity, words: over(P, B(g)),
+                hits: ['.gh-top', '#hprun', '.hp-btn'].filter(q => [...document.querySelectorAll(q)].some(e => over(M, B(e)) || over(P, B(e)))), out: M[0] < 0 || M[2] > innerWidth || P[3] > M[3] + 1, said: __said.slice() };
+            });
+            if (r.gone) { bad.push(at + ' left alone for 5 s the course is over or has no picture: ' + JSON.stringify(r).slice(0, 200)); continue; }
+            if (r.fail || r.falls || r.t > .9 || Math.abs(r.x) > .1) bad.push(at + ' something started before the first move: ' + JSON.stringify([r.t, r.fail, r.falls, r.x]));
+            if (r.txt !== words || +r.on < .99) bad.push(at + ' the words do not wait for the child: "' + r.txt + '" ' + r.on);
+            if (r.words) bad.push(at + ' the picture lies on the words');
+            if (r.hits.length || r.out) bad.push(at + ' the hint lies on ' + r.hits + (r.out ? ' or out of its bubble or the screen' : ''));
+            if (!r.said.some(t => t.startsWith(words)) || (g == 4 && r.said.some(t => /Tap to hop/.test(t)))) bad.push(at + ' said ' + JSON.stringify(r.said));
+            // the first move: a held right arrow in Free move, a tap on the sky in One-touch
+            const b = await pg.evaluate(() => { const e = document.querySelector('#hpr'), q = e && e.getBoundingClientRect(); return q ? [q.left + q.width / 2, q.top + q.height / 2] : [innerWidth / 2, innerHeight * .55]; });
+            await pg.mouse.move(b[0], b[1]);
+            await pg.mouse.down();
+            await pg.waitForTimeout(g == 4 ? 500 : 60);
+            await pg.mouse.up();
+            await pg.waitForTimeout(400);
+            const q = await pg.evaluate(() => ({ t: HP.st.t, x: HP.st.p.x - HP.st.C.cps[0].x, go: HP.go }));
+            if (!q.go || q.t < 1 || q.x < .5) bad.push(at + ' the first move did not start the course: ' + JSON.stringify(q));
+          } catch (e) { bad.push(at + ' ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        }
+        await done(ph, `Sky Hop ${w}x${h}`);
+      }
+      notes.push('Sky Hop waits for the first move, words and picture apart, on 4 screens in K and 4th grade');
+      {
+        const ph = await open(393, 727), pg = ph.page;
+        try {
+          await fresh(pg, 0);
+          for (const i of [0, 1]) {
+            await pg.evaluate(i => hcStart(0, i), i);
+            await pg.waitForFunction(() => HC && HC.t > .2, null, { timeout: 15000 });
+            const b = await pg.evaluate(() => { const q = document.querySelector('#pg').getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
+            await pg.mouse.move(b[0], b[1]);
+            await pg.mouse.down();
+            const r = await pg.evaluate(() => new Promise(ok => { const H = HC, f = () => (H.over ? ok({ res: H.result, m: Math.round((H.maxX - 60) / 20), t: Math.round(H.t) }) : setTimeout(f, 50)); f(); }));
+            await pg.mouse.up();
+            if (r.res !== 'win') bad.push(`Hill Climb stage ${i + 1} in K, Gas held all the way: ${r.res} at ${r.m} m`);
+            notes.push(`Hill stage ${i + 1} with a held gas: ${r.res}, ${r.t} s`);
+            await pg.waitForTimeout(700);
+            await pg.evaluate(() => { document.querySelectorAll('.ovl').forEach(o => o.remove()); stopHC(); home(); });
+          }
+        } catch (e) { bad.push('Hill Climb ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        await done(ph, 'Hill Climb');
+      }
+      {
+        const ph = await open(393, 727, { http: true }), pg = ph.page;
+        const at = 'Block Builder:', prog = () => pg.evaluate(() => (document.querySelector('#bbprog') || {}).textContent);
+        const play = async i => { await pg.evaluate(i => new Promise(r => partsThen(GAME_PARTS, () => { blockBuilder(i); r(); })), i); await pg.waitForSelector('#bbprog'); await pg.waitForTimeout(500); };
+        const block = async () => { // a real tap on the next see-through block
+          const p = await pg.evaluate(() => { const E = BB, n = E.todo()[0], c = document.querySelector('#bbc'), b = c.getBoundingClientRect(), q = E.proj(n % BW + .5, Math.floor(n / BW) % BD + .5, Math.floor(n / (BW * BD)) + .6); return [b.left + q[0] * b.width / c.width, b.top + q[1] * b.height / c.height]; });
+          await pg.mouse.click(p[0], p[1]);
+          await pg.waitForTimeout(400);
+        };
+        try {
+          await fresh(pg, 1);
+          await play(0);
+          await block();
+          if (await prog() !== '1/3') bad.push(at + ' a tap on the first see-through block: ' + await prog());
+          // game time ends: the card's sentence is true
+          await pg.evaluate(() => { const p = pt(); p.bank = 0; GT.up = true; GT.grace = 1; });
+          await pg.waitForSelector('.gh-end #tlhome', { timeout: 10000 });
+          const card = await pg.evaluate(() => document.querySelector('.gh-end').textContent);
+          await pg.evaluate(() => { document.querySelector('#tlhome').click(); pt().bank = 3000; save(); });
+          await play(0);
+          if (!/Your world is saved\./.test(card) || await prog() !== '1/3') bad.push(at + ' after the end of game time ("' + card.slice(0, 60) + '"): ' + await prog());
+          // Home (Pause, then the game's own way out), then the build again
+          await block();
+          await pg.evaluate(() => bbSave());
+          await pg.evaluate(() => { gtStop(); home(); });
+          await play(0);
+          if (await prog() !== '2/3') bad.push(at + ' after Home: ' + await prog());
+          // the app closed and opened again
+          await pg.reload();
+          await pg.waitForSelector('#app *', { timeout: 10000 });
+          await pg.waitForTimeout(500);
+          await play(0);
+          if (await prog() !== '2/3') bad.push(at + ' after a reload: ' + await prog());
+          await block();
+          await pg.waitForSelector('.gh-end #bbre', { timeout: 10000 });
+          const left = await pg.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('starschool-v2')).bb.half || null));
+          if (left !== 'null') bad.push(at + ' a finished build is still kept: ' + left);
+          await pg.evaluate(() => document.querySelector('#bbre').click());
+          await pg.waitForFunction(() => /^0\/3/.test((document.querySelector('#bbprog') || {}).textContent || ''), null, { timeout: 5000 }).catch(() => bad.push(at + ' built again it should start new'));
+          notes.push('Block Builder goes on at 1/3 after the time card, 2/3 after Home and a reload');
+        } catch (e) { bad.push(at + ' ' + (e.stack || e).toString().split('\n').slice(0, 3).join(' ')); }
+        await done(ph, at);
+      }
+      if (bad.length) fail('R9-B review fixes 7 to 9 (' + notes.join('; ') + '):\n  ' + [...new Set(bad)].slice(0, 24).join('\n  '));
+      else step('R9-B: ' + notes.join('; '));
+    }
+    // R9-C (owner decision 2026-12-23, v236 review fixes 10 to 13): the phone layouts, measured over many screens at 360x640 and 393x727
+    if (seg('R9-C-READ')) {
+      // fix 10: a new passage opens as a reading view (8 lines or more, Hear the story, Next); Next: the question with every answer, the panel
+      // a bar of 48 px that opens the story at the same place; the next question of the passage starts at the question. A tablet as before
+      const bad = [], notes = [];
+      for (const [w, h] of [[360, 640], [393, 727], [1024, 600]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, speed: 1 });
+        try {
+          const r = await ph.page.evaluate(async phone => {
+            S.voice = false; S.unlockAll = true; await partsLoad(['hints', 'comp']);
+            const st = document.createElement('style'); st.textContent = '*{animation:none!important;transition:none!important}'; document.head.append(st);
+            const W = ms => new Promise(r => setTimeout(r, ms)), $1 = s => document.querySelector(s), R = e => e.getBoundingClientRect(), out = [];
+            const vis = e => { if (!e) return false; const r = R(e); return r.height > 0 && r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; };
+            let n = 0, views = 0, least = 99;
+            for (const p of ['read', 'es']) for (let ni = 0; ni < NODES[p].length; ni++) {
+              const nd = NODES[p][ni]; if (!/^(comp|info|es_story)$/.test(nd.sk)) continue;
+              const q = genQ(nd.sk, nd.lv, 1); if (!q.ctx) continue;
+              S.grade = PATHS[p].worlds[nd.wi].g; G = newG({ path: p, node: ni, sk: nd.sk, lv: nd.lv }); G.n = 10; G.done = 0; G.q = q; renderQ(); await W(20);
+              const at = nd.sk + nd.lv + ': ', say = x => out.push(at + x), on = !!$1('.qs.psg-on'), b = $1('.bctx-b'), t = $1('.bctx-p'); n++;
+              if (t) { const lh = parseFloat(getComputedStyle(t).lineHeight), a = R(t).height / lh, c = (Math.min(R(b).bottom, R($1('.qarea')).bottom, innerHeight) - R(t).top) / lh; least = Math.min(least, c >= a - .1 ? 99 : c); if (c < a - .1 && c < (phone ? 8 : 6)) say(c.toFixed(1) + ' lines of the story show'); }
+              if (!on) { const lo = [...document.querySelectorAll('.dl-l')].filter(e => R(e).bottom > Math.min(R(b).bottom, R($1('.qarea')).bottom) + 1).length; if (phone && lo && !t) say(lo + ' lines of the dialogue out of sight and no reading view'); continue; }
+              views++; if (!phone) say('a reading view on a tablet');
+              const go = $1('.psg-go'); if (!vis(go) || R(go).height < 48) say('no Next in sight'); if (!vis($1('.bctx-say,.dl-b'))) say('no speaker in sight');
+              b.scrollTop = 60; await W(20); const y = b.scrollTop; go.click(); await W(30);
+              if ($1('.bctx').open || G.lock || !vis($1('#prompt')) || R($1('#prompt')).bottom > R($1('.qarea')).bottom + 1 || [...document.querySelectorAll('.inp button')].some(e => !vis(e))) say('the question or an answer is out of sight after Next');
+              if (!vis($1('.bctx-h')) || R($1('.bctx-h')).height < 47.5) say('no way back to the story');
+              $1('.bctx-h').click(); await W(30); if (!$1('.qs.psg-on') || Math.abs($1('.bctx-b').scrollTop - y) > 2) say('Show lost the place: ' + y + ', ' + $1('.bctx-b').scrollTop);
+              renderQ(); await W(20); if ($1('.bctx').open) say('the same passage opened the story again');
+            }
+            return { out, n, views, least };
+          }, w < 500);
+          if (r.n < 10) bad.push(w + 'x' + h + ': only ' + r.n + ' passages'); r.out.forEach(x => bad.push(w + 'x' + h + ' ' + x));
+          notes.push(`${w}x${h}: ${r.n} passages, ${r.views} reading views, ${r.least == 99 ? 'whole stories' : r.least.toFixed(1) + ' lines at least'}`);
+        } catch (e) { bad.push(String(e.stack || e).slice(0, 300)); }
+        for (const e of ph.errors) bad.push(e);
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R9-C-READ (' + notes.join('; ') + '):\n  ' + bad.slice(0, 20).join('\n  ')); else step('R9-C-READ: ' + notes.join('; '));
+    }
+    if (seg('R9-C-LESSON')) {
+      // fixes 11 and 13: every line of every lesson (its own and the one after a right answer) is read in full at 15 px or more, with Hear it
+      // in sight; a ten frame build, in a lesson and in K practice, shows question, Hear it, frame, − + and Check, each 48 px or more
+      const bad = [], ph = await openApp(browser, { fixture: 'midway', width: 360, height: 640, speed: 1 });
+      let n = 0, fr = 0, prac = 0;
+      try {
+        const pg = ph.page;
+        const ids = await pg.evaluate(async () => {
+          S.voice = false; S.unlockAll = true; await partsLoad(['hints', 'teach', 'teach12', 'teach35', 'teachrd', 'teaches', 'teach6', 'mgap', 'comp']); mgApply();
+          const st = document.createElement('style'); st.textContent = '*{animation:none!important;transition:none!important}'; document.head.append(st);
+          const T = setTimeout; window.__w = ms => new Promise(r => T(r, ms)); window.setTimeout = (f, ms, ...a) => (window.__hold && ms > 30 ? 0 : T(f, ms, ...a)); // the lines' and next item's timers wait
+          return Object.keys(LESSONS); });
+        for (let i = 0; i < ids.length; i += 12) {
+          const r = await pg.evaluate(async ids => {
+            const o = { bad: [], n: 0, fr: 0 }, R = e => e.getBoundingClientRect();
+            const look = (id, it, what) => {
+              const bu = document.querySelector('#lsbub'), sp = bu.firstElementChild, qa = R(document.querySelector('.qs .qarea')), hr = document.querySelector('#lshear'), say = x => o.bad.push(id + ' ' + what + ' "' + sp.textContent.slice(0, 50) + '": ' + x);
+              const vis = r => r.top >= qa.top - 1 && r.bottom <= Math.min(innerHeight, qa.bottom) + 1 && r.left >= -1 && r.right <= innerWidth + 1; o.n++;
+              if (sp.textContent) { const g = document.createRange(); g.selectNodeContents(sp); const t = R(g), b = R(bu);
+                if (!vis(b) || t.top < b.top - 2 || t.bottom > b.bottom + 2 || sp.scrollHeight > sp.clientHeight + 1 && getComputedStyle(sp).overflowY == 'hidden') say('the line is cut'); if (parseFloat(getComputedStyle(sp).fontSize) < 14.9) say('under 15 px'); }
+              if (!vis(R(hr))) say('Hear it is out of sight');
+              if (it.q && /^(b10|pvc)/.test(it.q.model || '') && it.m != 'judge') { const g = document.createRange(), t = R(bu).top; g.selectNodeContents(document.querySelector('#prompt')); if ([...g.getClientRects()].some(r => r.height && r.bottom > t + 3 && r.top < R(bu).bottom)) say('the line is on the question');
+                for (const e of document.querySelectorAll('#lsinp button,#lsinp .mml')) { const b = R(e); if (b.left < -1 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1) say((e.textContent || 'a button') + ' is off the screen'); if (e.matches('button') && Math.min(b.width, b.height) < 47.5) say('a button under 48 px'); } }
+              if (it.q && it.m != 'judge' && /^frame/.test(it.q.model || '')) { o.fr++; if (!vis(R(document.querySelector('#prompt')))) say('the question is out of sight');
+                for (const e of document.querySelectorAll('#lsinp button,#lsinp .mmv .viz')) { const b = R(e); if (b.top < 0 || b.bottom > innerHeight + 1 || b.left < -1 || b.right > innerWidth + 1) say((e.id || e.getAttribute('aria-label') || 'the frame') + ' is off the screen'); if (e.matches('button') && Math.min(b.width, b.height) < 47.5) say('a button under 48 px'); } } };
+            for (const id of ids) { const p = LESSONS[id].p || 'math', nd = NODES[p].find(x => nid(x) === id); if (nd) S.grade = PATHS[p].worlds[nd.wi].g; S.know = {}; G = null;
+              const st = LS.make(id, { seed: 3, day: lsDay(), learn: 1, proof: true });
+              for (let c = 0; !st.done && c < 40; c++) { const it = LS.cur(st); if (!it) break; LS.st = st; LS.miss = 0; window.__hold = 1; LS.show(); await __w(0); look(id, it, LSB[st.b]);
+                const rs = LS.answer(st, it.m == 'judge' ? (it.petOk ? '1' : '0') : it.m == 'say' ? 'ok' : lsRight(it.q));
+                if (it.m != 'say' && rs.lines && rs.lines.length) { LS.talk(rs.lines, null); look(id, it, LSB[st.b] + ' (right)'); }
+                window.__hold = 0; LS.next(st); } }
+            LS.st = null; return o; }, ids.slice(i, i + 12));
+          n += r.n; fr += r.fr; bad.push(...r.bad);
+        }
+        const k = await pg.evaluate(async () => { const o = { bad: [], n: 0 }, R = e => e.getBoundingClientRect();
+          for (let ni = 0; ni < NODES.math.length; ni++) { const nd = NODES.math[ni]; if (nd.sk == 'boss' || PATHS.math.worlds[nd.wi].g > 1 || PATHS.math.worlds[nd.wi].g < 0) continue;
+            for (let s = 1; s <= 12; s++) { S.grade = s % 2 && PATHS.math.worlds[nd.wi].g == 0 ? 0 : 1; /* a 1st grader has "Check" in words */ const q = genQ(nd.sk, nd.lv, s); if (q.kind != 'make' || !/^frame/.test(q.model)) continue; o.n++;
+              G = newG({ path: 'math', node: ni, sk: nd.sk, lv: nd.lv }); G.n = 6; G.done = 0; G.q = q; renderQ(); await __w(5);
+              const qa = R(document.querySelector('.qs .qarea'));
+              for (const e of document.querySelectorAll('#prompt,#spk,#hb,.inp button,.inp .mmv .viz')) { if (!e.offsetWidth && !R(e).width) continue; const b = R(e), c = e.closest('.qarea'); 
+                if (b.top < (c ? qa.top : 0) - 1 || b.bottom > (c ? qa.bottom : innerHeight) + 1 || b.right > innerWidth + 1) o.bad.push('K practice ' + q.label + ': ' + (e.id || e.className.baseVal || e.className) + ' is cut'); if (e.matches('button') && Math.min(b.width, b.height) < 47.5) o.bad.push('K practice ' + q.label + ': a button under 48 px'); if (e.matches('button') && e.scrollWidth > e.clientWidth + 1) o.bad.push(q.label + ': the words of ' + (e.id || e.className) + ' do not fit it'); } } }
+          return o; });
+        prac = k.n; bad.push(...k.bad); if (n < 3000 || fr < 100 || prac < 10) bad.push('too little measured: ' + [n, fr, prac]);
+      } catch (e) { bad.push(String(e.stack || e).slice(0, 400)); }
+      for (const e of ph.errors) bad.push(e);
+      await ph.ctx.close();
+      const note = `${n} lesson lines, ${fr} ten frame screens, ${prac} K and 1st grade practice builds at 360x640`;
+      if (bad.length) fail('R9-C-LESSON (' + note + '), ' + bad.length + ' problems:\n  ' + [...new Set(bad)].slice(0, 20).join('\n  ')); else step('R9-C-LESSON: ' + note + ': nothing cut');
+    }
+    if (seg('R9-C-HINT')) {
+      // fix 12: Help open on a phone: the question's words 16 px and 80% of their size before, its picture's labels 12 px, the bulb not on the hint's words
+      const bad = [], notes = [];
+      for (const [w, h] of [[360, 640], [393, 727]]) {
+        const ph = await openApp(browser, { fixture: 'midway', width: w, height: h, speed: 1 });
+        try {
+          const r = await ph.page.evaluate(async () => {
+            S.voice = false; S.unlockAll = true; await partsLoad(['hints', 'comp', 'mgap']); mgApply();
+            const st = document.createElement('style'); st.textContent = '*{animation:none!important;transition:none!important}'; document.head.append(st);
+            const W = ms => new Promise(r => setTimeout(r, ms)), o = { n: 0, bad: [] };
+            const px = () => { const pr = document.querySelector('#prompt'), t = [], l = [], w = document.createTreeWalker(pr, NodeFilter.SHOW_TEXT);
+              for (let n; (n = w.nextNode());) { const e = n.parentElement; if (!n.data.trim() || e.closest('title,desc,.lw-sym') || !e.getClientRects().length) continue; const s = e.ownerSVGElement, m = s && e.getScreenCTM(), f = parseFloat(getComputedStyle(e).fontSize) * (m ? Math.hypot(m.a, m.b) : 1); (s ? l : t).push(f); }
+              return [t.length ? Math.min(...t) : 99, l.length ? Math.min(...l) : 99]; };
+            for (const [sk, lv] of [['time', 2], ['time', 3], ['time', 4], ['vol', 1], ['area', 1], ['data', 1], ['data', 2], ['frac', 1], ['mult', 1], ['add', 3], ['sub', 3], ['big', 2], ['geo', 2], ['meas', 1]]) {
+              const ni = NODES.math.findIndex(n => n.sk == sk && n.lv == lv); if (ni < 0) continue;
+              for (let s = 1; s <= 3; s++) { S.grade = PATHS.math.worlds[NODES.math[ni].wi].g; G = newG({ path: 'math', node: ni, sk, lv }); G.n = 10; G.done = 0; G.q = genQ(sk, lv, s); renderQ(); await W(10); fit();
+                const hb = document.querySelector('#hb'); if (!hb || document.querySelector('#prompt .vgn')) continue; const a = px(); hb.click(); await W(20); fit(); const b = px(), at = sk + lv + '/' + s + ': '; o.n++;
+                if (b[0] < Math.min(a[0], 15.9)) o.bad.push(at + 'words ' + a[0].toFixed(1) + ' -> ' + b[0].toFixed(1) + ' px'); if (b[0] < a[0] * .79) o.bad.push(at + 'words at ' + Math.round(b[0] / a[0] * 100) + '%'); if (b[1] < Math.min(a[1], 11.9)) o.bad.push(at + 'labels ' + a[1].toFixed(1) + ' -> ' + b[1].toFixed(1) + ' px');
+                const bu = document.querySelector('.qhint .hb'), hi = document.querySelector('#hint'), tw = document.createTreeWalker(hi, NodeFilter.SHOW_TEXT), B = bu && bu.offsetWidth && bu.getBoundingClientRect();
+                for (let n; B && (n = tw.nextNode());) { if (!n.data.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); if ([...g.getClientRects()].some(r => r.left < B.right - 1 && r.right > B.left + 1 && r.top + 3 < B.bottom && r.bottom - 3 > B.top)) { o.bad.push(at + 'the bulb is on the hint\'s words'); break; } } } }
+            return o; });
+          if (r.n < 20) bad.push('only ' + r.n + ' cards'); r.bad.forEach(x => bad.push(w + 'x' + h + ' ' + x)); notes.push(`${w}x${h}: ${r.n} cards`);
+        } catch (e) { bad.push(String(e.stack || e).slice(0, 300)); }
+        for (const e of ph.errors) bad.push(e);
+        await ph.ctx.close();
+      }
+      if (bad.length) fail('R9-C-HINT (' + notes.join('; ') + '), ' + bad.length + ' problems:\n  ' + bad.slice(0, 20).join('\n  ')); else step('R9-C-HINT: ' + notes.join('; ') + ': question and labels keep their size with Help open');
     }
 
     for (const u of network) fail('network request: ' + u);

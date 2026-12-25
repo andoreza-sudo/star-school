@@ -59,7 +59,7 @@ const cnSpan=v=>`<span class="cn${v>5?' cnr':''}" style="--c:${COIN[v][2]};--s:$
 function genCoins(lv){const types=lv==1?[5,1]:lv==2?[10,5,1]:[25,10,5,1];let cs;
   do{cs=Array.from({length:R(lv==1?2:3,lv==1?5:6)},()=>pick(types)).sort((a,b)=>b-a)}while(cs.reduce((a,b)=>a+b,0)>99);
   const tot=cs.reduce((a,b)=>a+b,0),run=[];cs.reduce((a,b)=>(run.push(a+b),a+b),0);
-  return{kind:'num',html:`<div class="coins">${cs.map(cnSpan).join('')}</div><div class="eq" style="font-size:.7em">${SLOT}¢</div>`,
+  return{kind:'num',html:`<div class="coins">${cs.map(cnSpan).join('')}</div><div class="sub">How many cents?</div><div class="eq" style="font-size:.7em">${SLOT}¢</div>`,
     say:'How many cents?',ans:String(tot),hint:{k:'text',s:`Start with the biggest coin and count on: ${run.slice(0,Math.min(2,run.length-1)).join(', ')}, ...`},label:`coins ${cs.join('+')}`}}
 const FRUIT=['🍎','🍓','🍪','⭐','🐟','🌸','🍩','🐞'];
 function genMult(lv){const g=R(2,lv==1?4:5),n=lv==1?pick([2,5,10]):R(2,5),e=pick(FRUIT);
@@ -213,7 +213,7 @@ const SENT_CL=[
   ['The warm ___ shines on us at noon.','sun','snow','rain'],['A fish lives in the ___.','water','tree','barn'],
   ['We drink ___ when we are thirsty.','water','sand','glue'],['A baby cow is called a ___.','calf','chick','cub'],
   ['You can ride a ___ on the road.','bus','boat','plane'],['I put on my ___ to keep my feet warm.','socks','hats','belts'],
-  ['The ___ hops and says ribbit.','frog','cow','duck'],['A ___ has a long trunk.','elephant','rabbit','turtle'],
+  ['The ___ hops and says ribbit.','frog','cow','duck'],['The ___ has a long trunk.','elephant','rabbit','turtle'],
   ['We eat soup with a ___.','spoon','sock','chair'],['The teacher wrote on the ___.','board','tree','pond'],
   ['Fish ___ in the sea.','swim','climb','bark'],['Birds can ___ in the sky.','fly','bark','dig'],
   ['We ___ our teeth every day.','brush','kick','bake'],['Mom will ___ a cake for the party.','bake','ride','hop'],

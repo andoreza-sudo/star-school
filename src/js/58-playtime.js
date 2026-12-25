@@ -38,12 +38,12 @@ function storyPay(id){try{id=String(id);const d=day(),r=Array.isArray(d.st7)?d.s
    Returns the seconds the bank changed by. */
 function ptGift(sec){const p=pt(),b0=p.bank;p.bank=Math.max(0,b0+Math.round(sec));const d=p.bank-b0;
   if(d){ACT.gift(d);p.gift=Math.max(0,(p.gift|0)+d)}save();return d}
-// everything the screens and tests need to know about game time right now; why: ok, paused, learn, max or empty
+// game time right now; why: ok, paused, learn, max or empty
 function ptState(){const p=pt(),c=ptCfg(),g=ptGate(),left=ptLeft(),capSec=c.max?c.max*60:0;
   const why=c.pause?'paused':g.locked?'learn':c.max&&p.used>=capSec?'max':p.bank<=0?'empty':'ok';
   return{left,bank:p.bank,used:p.used,max:c.max,need:c.need,learned:g.done,more:g.more,open:g.open,paused:!!c.pause,why}}
 const fmtM=s=>{const m=Math.round(s/30)/2;return(m%1?`${Math.floor(m)||''}½`:`${m}`)+' min'};
-// one plain line for the child: how much time there is, and why it may not be spent
+// the child's line: how much time, and why it may not be spent
 function ptLine(){const t=ptState(),min=Math.ceil(t.more/60),saved=t.bank>0?`You have ${fmtT(t.bank)} saved. `:'';
   if(t.why=='paused')return'Game time is paused by a grown-up.';
   if(t.why=='learn')return`${saved}Learn ${min} more minute${min==1?'':'s'} to open the Game Room today.`;
@@ -52,8 +52,7 @@ function ptLine(){const t=ptState(),min=Math.ceil(t.more/60),saved=t.bank>0?`You
   return t.max&&t.left<t.bank?`You can play ${fmtT(t.left)} more today (the daily limit is ${t.max} min).`:'Every learning round earns more. Have fun!'}
 function ptWhyNot(){return ptLine()}
 // P5-09: a Brain Teaser result. b = {band, stars, paid, hints, first, daily, room (seconds still allowed today)}. Amounts: BT.gameSec / REPLAY_SEC / DAILY_SEC.
-// R-01b: a first solve pays by `paid`, the stars the solve earns with its hints not counted (BT.finish), so hints no longer cut
-// the game time; without `paid` it falls back to the stars (an old caller).
+// R-01b: a first solve pays by `paid`, its stars with hints not counted (BT.finish); without `paid`, by the stars.
 function ptBT(b,mis){const L=[];let t=0;const add=(v,l)=>{if(v>0){t+=v;L.push([v,l])}};
   if(b.first)add(BT.gameSec(b.band,b.paid>=1?b.paid:b.stars),b.hints?`Puzzle solved with ${b.hints} hint${b.hints>1?'s':''}`:b.stars>=3?'Puzzle solved, no hints':'Puzzle solved');
   else add(BT.REPLAY_SEC,'Played this one again');
@@ -105,7 +104,7 @@ function lsPay(id,pass,proof,effort){const P=S.lsPay=S.lsPay&&typeof S.lsPay=='o
   else if(effort){m=lsTryPrice(id);if(m){r.t=(r.t|0)+m;r.td=today();kind='try';l='Good try on the lesson'}}
   if(kind=='pass'||kind=='try')P[id]=r;
   return{sec:m*60,min:m,kind,lines:m?[[m*60,l]]:[]}}
-// Fact Race (54-race.js, once Speed Race): the first race a day in each category that scores 5 or more pays 1 min; more races are free practice. Returns seconds.
+// Fact Race (54-race.js): the first race a day in each category scoring 5 or more pays 1 min. Returns seconds.
 function ptRace(cat,sc){if(sc<5)return 0;const rp=S.ptRep&&S.ptRep.day==today()?S.ptRep:(S.ptRep={day:today(),n:{}}),k='race_'+cat;if(rp.n[k])return 0;rp.n[k]=1;return 60}
 // the lines of "How to earn more game time" (Game Room); R_ draws a small icon
 // the lines of "How to earn more game time": [icon, what, how much]; the Game Room hub (59-game-hub.js) shows them, ptRules as HTML
