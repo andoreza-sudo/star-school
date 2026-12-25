@@ -805,6 +805,7 @@ const SCREENS = {
   'game-hop-menu': { run: ev(() => { gtime(); S.hop = { mode: 'one', best: { m1: 50000 }, stars: { m1: 7 }, runs: 2 }; hopMenu(0); }) },
   'game-hop-course': { run: async p => { await p.evaluate(() => { gtime(); S.hop = { mode: 'one', runs: 1 }; hopPlay('m2'); }); await p.waitForTimeout(2500); }, main: '.hp-btn', sheet: pauseSheet },
   'game-hop-fail': { run: async p => { await p.evaluate(() => { gtime(); S.hop = { mode: 'one', runs: 1 }; hopPlay('m2'); }); await p.waitForTimeout(1500);
+    await p.keyboard.press('Space'); await p.waitForTimeout(1500); // the course waits for the first move (R9 fix 7): a run can only fail once it has started
     await p.evaluate(() => hopFailNow('fog')); await p.waitForTimeout(2500); } },
   'game-hop-end': { run: async p => { await p.evaluate(() => { gtime(); S.hop = { mode: 'one', runs: 1 }; hopPlay('m1'); }); await p.waitForTimeout(1500);
     await p.evaluate(() => { const st = HP.st; st.stars = 7; st.t = 30; st.done = true; hopFinish(); }); await p.waitForTimeout(1500); } },
