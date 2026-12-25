@@ -32706,7 +32706,7 @@ run('R9-B-9 Block Builder: half-built blueprints, mirror builds and challenges a
 // R9-C (owner decision 2026-12-23, v236 review fixes 10 to 13): the phone layouts; the screens are measured in smoke R9-C-READ, -LESSON, -HINT
 run('R9-C-10: the reading view of a passage on a phone (50e-read.js) is in part comp, called by a round and by Find my level, opens when under 6 lines show, and its button reuses "Next" (v236 review fix 10)',()=>{
   const p=[],f=path.join(SRC,'js/50e-read.js');if(!fs.existsSync(f))return{problems:['no 50e-read.js']};
-  const t=fs.readFileSync(f,'utf8'),b=fs.readFileSync(path.join(ROOT,'tools/build.py'),'utf8'),c=fs.readFileSync(path.join(ROOT,'comp.v235.js'),'utf8'),ix=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+  const t=fs.readFileSync(f,'utf8'),b=fs.readFileSync(path.join(ROOT,'tools/build.py'),'utf8'),c=fs.readFileSync(path.join(ROOT,'comp.'+BUILD_VER+'.js'),'utf8'),ix=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
   if(!/\('comp', r'[^']*50e-read/.test(b)||!c.includes('const RDV = {')||ix.includes('const RDV = {'))p.push('50e-read.js is not in part comp only');
   if(!/MIN: 6,/.test(t)||!/UI\.btn\('Next', /.test(t))p.push('6 lines, "Next"');
   if(!/if\(q\.ctx&&typeof RDV=='object'\)RDV\.show\(me,q,/.test(fs.readFileSync(path.join(SRC,'js/45-placement.js'),'utf8')))p.push('Find my level does not open it');
