@@ -1,10 +1,11 @@
-/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 162 lines. */
+/* fix2 v194, BUILT by node tools/en-audio.js --teach-start (never edit): EN_TEACH lines said outside lessons. 163 lines. */
 const EN_TEACH0={dir:"audio/teach/",ext:".ogg",voice:"luna",lines:{
 "A right angle is a square corner.":"35f7d9f064d2",
 "A sentence starts with a capital letter.":"ba23de65df4c",
 "Add every side.":"e85aa34f679a",
 "Again! Again!":"06270f368914",
 "All done? Tap the check!":"b498f8038143",
+"Arrows to walk, Jump to hop!":"042c40c48124",
 "Bubbles!":"642c9dcccc2a",
 "Check me!":"3aad6d33e964",
 "Clap each word.":"78cb83528b4c",
