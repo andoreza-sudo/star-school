@@ -283,6 +283,9 @@ async function lsLearnAt(pg, i) {
     (S.know = S.know || {})[nid(NODES[p][i])] = { s: 2, n: 1, lv: [[0, 0], [0, 0], [0, 0]], b: {}, box: 0, due: 0 }; save(); drawMap(p); }, i);
 }
 const lsLearnCur = pg => lsLearnAt(pg, 'cur');
+// owner decision 2026-12-28: the math map adds stops once the part mgap is in (mgApply), so every later stop's number moves. A step that
+// looks a number up and then taps it waits for them first, or it can tap another stop (a child taps the stop they see)
+const mgIn = pg => pg.waitForFunction(() => typeof MGF != 'undefined' && MGF === 1 && document.querySelector('#map .node'), null, { timeout: 15000 });
 const lsLearnSel = async (pg, sel) => { await pg.waitForSelector(sel, { timeout: 15000 }).catch(() => {}); const i = await pg.evaluate(sel => { const b = document.querySelector(sel); return b ? +b.dataset.n : null; }, sel); if (i != null) await lsLearnAt(pg, i); };
 
 let failed = 0;
@@ -3524,6 +3527,7 @@ async function main() {
       if (w10.wi < 0 || !w10.open || w10.cur !== w10.wi || w10.stops !== want10 || w10.boss !== 'boss') fail('Decimal Desert: ' + JSON.stringify(w10));
       await dp.click('.game[data-p="math"]');
       await dp.waitForSelector(`.wchip.on[data-w="${w10.wi}"]`);
+      await mgIn(dp);
       const first = await dp.evaluate(() => NODES.math.findIndex(x => nid(x) === 'frac6'));
       await lsLearnSel(dp, `.node[data-n="${first}"]`); // LS-STOP: as above
       const nodeOn = await dp.evaluate(n => !!document.querySelector(`.node[data-n="${n}"]`) && !document.querySelector(`.node[data-n="${n}"]`).classList.contains('lock'), first);
@@ -4307,6 +4311,7 @@ async function main() {
         return lay;
       };
       // first stop by taps: Unlike Denominators, a step hint, then the full round
+      await mgIn(cp);
       const first = await cp.evaluate(() => NODES.math.findIndex(x => nid(x) === 'fop3'));
       await k2Old(cp); // FIX3: fop3 mixes in find the mistake (KINDS2-D, about 1 in 5), which has no step hint; this checks the step hint
       await lsLearnSel(cp, `.node[data-n="${first}"]`); // LS-STOP: as above
@@ -4810,6 +4815,7 @@ async function main() {
       };
       const answer13 = async () => (await sp.evaluate(() => G.q.kind)) === 'match' ? answerMatch() : answer(sp);
       // first stop by taps: Ratios and Tables, a step hint, then the full round
+      await mgIn(sp);
       const first = await sp.evaluate(() => NODES.math.findIndex(x => nid(x) === 'ratio1'));
       await lsLearnSel(sp, `.node[data-n="${first}"]`); // LS-STOP: as above
       await sp.click(`.node[data-n="${first}"]`);
@@ -5405,6 +5411,7 @@ async function main() {
         return lay;
       };
       // first stop by taps: Exponents, a step hint, then the full round
+      await mgIn(gp);
       const first = await gp.evaluate(() => NODES.math.findIndex(x => nid(x) === 'ooo2'));
       await lsLearnSel(gp, `.node[data-n="${first}"]`); // LS-STOP: as above
       await gp.click(`.node[data-n="${first}"]`);
