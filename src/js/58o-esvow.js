@@ -155,7 +155,7 @@ function esvHooks() {
   open = function (p, i) {
     const n = NODES[p] && NODES[p][i];
     if (!n || !ESV_SK.includes(n.sk) || typeof d15Want == 'function' && d15Want(p) || typeof d46Want == 'function' && d46Want(p)) return o0.apply(this, arguments);
-    if (typeof compWait == 'function' && compWait(() => open(p, i))) return;
+    if (typeof compWait == 'function' && compWait(nKeep(p, i, open))) return;
     esvLearn(p, i, ESV_SK.indexOf(n.sk));
   };
   const b0 = buildNodes;

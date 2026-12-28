@@ -8,27 +8,25 @@ function hintsWarm(){
 }
 var ASK_LM=null; // ASK-01: the first wrong try of the last Practice question missed: {q, v, k (the child's save key)}
 const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0 (the score card's time)
-// START-DIET (owner decision 2026-12-08): the reading passages (d-comp.js) are the lazy part comp; every way into a round waits for it
-// (open(), startMix, startReview, testOut, CHK.start, a lesson's Practice): compWait(go) is false when it is in, else loads it and runs go
-// if the same kind of screen still shows; Try again if it cannot load.
+// START-DIET (owner decision 2026-12-08): the reading passages (d-comp.js) are the lazy part comp; every way into a round
+// waits for it: compWait(go) is false when it is in, else loads it and runs go if the same kind of screen still shows
 const compWait=go=>{if(COMP.length||typeof partReady!='function'||partReady('comp'))return false;const k=()=>{const e=$('#app').firstElementChild;return e?e.className:''},at=k();
   partLoad('comp').then(ok=>{if(k()!==at)return;if(ok)go();else dataMissing(['comp'])});return true};
-function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>start(p,i));const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
+function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',nKeep(p,i,start));const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
   const rd=SK[n.sk].round&&SK[n.sk].round(n.lv); // a skill's own list of questions (passages); null = the usual round
   if(rd){G.pool=rd;G.n=rd.length}
   if(p=='es')spkProbe(); // S-SPK: is there a microphone (asked once per session)
   next()}
-// Tricky Mix / Mixed Practice: mixQs and its stops (mixGroups, mixAt, revAt) are in 50c-mixto.js (part comp, which startMix and
-// startReview wait for; R4-B moved them off the start-up path)
+// Tricky Mix / Mixed Practice: mixQs and its stops (mixGroups, mixAt, revAt) are in 50c-mixto.js (part comp)
 function startMix(){if(compWait(startMix))return;G=newG({mix:true,pool:runCap(shuffle(mixQs())),sk:'mix'});next()} // MIX-8 (b): the same 10, never three of one kind in a row where they allow it
 const back=()=>G&&G.path?pathMap(G.path):home();
-// R4-B (round-3 fix 4b): the world's stops in a shuffled order, each once before any comes again, so k questions ask k different stops
-// (a test-out asks every stop it skips: toAsk in 50c-mixto.js); was a random stop per question
+// R4-B (round-3 fix 4b): the world's stops in a shuffled order, each once before any comes again
+// (a test-out asks every stop it skips: toAsk in 50c-mixto.js)
 function worldPool(p,wi,k){const ns=shuffle(NODES[p].filter(n=>n.wi==wi&&n.sk!='boss')),a=[];while(a.length<k){const n=ns[a.length%ns.length];a.push(qNew(n.sk,n.lv,a))}return a}
-function bossIntro(p,i){const n=NODES[p][i],[e,name]=n.boss;
+function bossIntro(p,i){const n=NODES[p][i],[e,name]=n.boss,go=nKeep(p,i,(p,i)=>{G=newG({path:p,node:i,sk:'boss',boss:{e:RW.boss(name,'idle')||e,name},hp:7,pool:worldPool(p,n.wi,10)});next()});
   view(RW.bossIn(p,name,e,n.prize)); // P4-11 (18-reward-art.js)
   SFX.rattle();setTimeout(SFX.rattle,500);if(S.voice)say(`Oh no! ${name} appears! Answer questions to zap ${name}!`);
-  $('#nope').onclick=()=>pathMap(p);$('#fight').onclick=()=>{SFX.whoosh();G=newG({path:p,node:i,sk:'boss',boss:{e:RW.boss(name,'idle')||e,name},hp:7,pool:worldPool(p,n.wi,10)});next()}}
+  $('#nope').onclick=()=>pathMap(p);$('#fight').onclick=()=>{SFX.whoosh();go()}}
 // a world's test-out: the card that asks first and the round are toAsk (50c-mixto.js, part comp, which compWait loads)
 function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;toAsk(p,wi)}
 /* MIX-8 (BEST-APP roadmap 8, "Break up practice"; docs/drafts/MIX8.md, which has the full rules). No new words.

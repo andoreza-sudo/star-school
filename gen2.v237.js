@@ -5628,7 +5628,7 @@ const CHK = {
     return out;
   },
   start(p, i) {
-    if (compWait(() => CHK.start(p, i))) return; // START-DIET: the reading passages first (part comp, 50-round.js)
+    if (compWait(nKeep(p, i, CHK.start))) return; // START-DIET: the reading passages first (part comp, 50-round.js)
     const nd = NODES[p][i];
     if (!CHK.can(nd)) return start(p, i);
     G = newG({ path: p, node: i, sk: nd.sk, lv: nd.lv, chk: true, spk: 1, kh: [] }); // spk: no "Say it!" step in a check-in
@@ -5640,12 +5640,12 @@ const CHK = {
   },
   // the sheet before it starts: what it is, Let's go / Not now
   ask(p, i) {
-    const nd = NODES[p][i];
+    const nd = NODES[p][i], go = nKeep(p, i, CHK.start);
     const s = UI.sheet(`<div class="ck-ask s-${p}"><span class="ck-am">${CHK.medal(p, nd, false, 96)}</span><h2>Badge check-in!</h2>` +
       `<p>${esc(nd.t)}</p><p class="ck-rule">${CHK.Q} questions. No hints.</p><p class="ck-rule">Get ${CHK.PASS} right to win a badge!</p>` +
       `<div class="acts">${UI.btn("Let's go!", { kind: 'primary', size: 'lg', wide: true, icon: 'medal', id: 'ckgo' })}${UI.btn('Not now', { kind: 'ghost', wide: true, id: 'ckno' })}</div></div>`);
     s.el.querySelector('#ckno').onclick = () => { SFX.click(); s.close(); };
-    s.el.querySelector('#ckgo').onclick = () => { s.close(); SFX.whoosh(); for (const e of document.querySelectorAll('body > .ovl')) e.remove(); CHK.start(p, i); };
+    s.el.querySelector('#ckgo').onclick = () => { s.close(); SFX.whoosh(); for (const e of document.querySelectorAll('body > .ovl')) e.remove(); go(); };
     if (S.voice) say(`Get ${CHK.PASS} right to win a badge!`);
     return s;
   },

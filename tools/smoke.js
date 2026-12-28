@@ -15509,6 +15509,34 @@ async function main() {
     // lesson stop then shows "+2 min". Ten and More by a proven skip (both show-me items right, Show passed) pays its 5 minutes too.
     // Lessons off: no lesson stops and no locks. Screenshots (LSTOP_SHOTS, default tools/out/lstop). No console errors, no network.
     if (seg('LS-STOP')) {
+      // STOP-LATE (owner decision 2026-12-28): a stop tapped as the math map opens, before the part with the added stops and (held back 2.5 s,
+      // as on a slow phone) the reading passages are in, opens that stop and no other: grades 1, 3, 4 and 6
+      {
+        const late = await Promise.all([1, 3, 4, 6].map(async g => {
+          const { page: p, ctx } = await openApp(browser, { fixture: 'fresh', width: 380, height: 780, http: true, lazy: true });
+          await p.route(/\/comp\.v\d+\.js/, async r => { await new Promise(x => setTimeout(x, 2500)); r.fallback(); });
+          await p.fill('#nm', 'Kid');
+          await p.click(`.gr[data-g="${g}"]`);
+          await p.waitForTimeout(800);
+          const t = await p.evaluate(g => {
+            const wi = PATHS.math.worlds.findIndex(x => x.g === g);
+            for (let i = 0; i < wi; i++) { for (let j = WR.math[i][0]; j <= WR.math[i][1]; j++) setSt('math', j, 2); S.wdone = S.wdone || {}; S.wdone[worldId('math', i)] = 1; }
+            const id = nid(NODES.math[curNode('math')]), early = !partReady('mgap') && !partReady('comp');
+            (S.know = S.know || {})[id] = { s: 2, n: 1, lv: [[0, 0], [0, 0], [0, 0]], b: {}, box: 0, due: 0 };
+            pathMap('math');
+            const c = curNode('math');
+            document.querySelector(`.node[data-n="${c}"]`).click();
+            return { early, id: nid(NODES.math[c]), n: NODES.math.length };
+          }, g);
+          await p.waitForFunction(() => G && G.q, null, { timeout: 15000 }).catch(() => {});
+          const r = await p.evaluate(() => ({ on: G && G.sk ? G.sk + G.lv : 'no round', node: G && G.node >= 0 ? nid(NODES.math[G.node]) : '', n: NODES.math.length }));
+          await ctx.close();
+          if (!t.early || r.n <= t.n) fail(`STOP-LATE grade ${g}: the added stops were in before the tap, nothing checked: ` + JSON.stringify([t, r]));
+          if (r.on !== t.id || r.node !== t.id) fail(`STOP-LATE grade ${g}: tapped ${t.id}, opened ` + JSON.stringify(r));
+          return `grade ${g} ${t.id}`;
+        }));
+        step('STOP-LATE: a stop tapped before the added stops load opens itself: ' + late.join(', '));
+      }
       const bad = [], notes = [], shots = process.env.LSTOP_SHOTS || require('path').join(__dirname, 'out', 'lstop');
       require('fs').mkdirSync(shots, { recursive: true });
       const actS = async (pg, wrong) => {

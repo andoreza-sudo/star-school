@@ -46,7 +46,7 @@ function lsGate(p, i) {
 // the parts a lesson lives in (teachWarm's lists): reading and Pre-K lessons in teachrd, grade 3-5 lessons in teach35 (grade 6: and teach6), Spanish and Discover in teaches
 const lsParts = (p, i) => ['teach', 'teach12'].concat(p == 'es' || p == 'disc' ? ['teachrd', 'teaches'] : p == 'read' || lsWorldG(p, i) < 0 ? ['teachrd'] : lsWorldG(p, i) >= 3 ? ['teach35'].concat(lsWorldG(p, i) > 5 ? ['teach6'] : []) : []);
 function lsOpen(p, i) {
-  const id = nid(NODES[p][i]), a = typeof $ == 'function' && $('#app'), scr = a && a.firstElementChild, here = () => !scr || scr.isConnected;
+  const id = nid(NODES[p][i]), go = nKeep(p, i, open), a = typeof $ == 'function' && $('#app'), scr = a && a.firstElementChild, here = () => !scr || scr.isConnected;
   SFX.whoosh();
   return partsLoad(lsParts(p, i)).then(bad => {
     if (!bad && typeof LS != 'undefined' && LESSONS[id]) { if (here()) LS.open(id); return; }
@@ -54,7 +54,7 @@ function lsOpen(p, i) {
     if (!here()) return;
     try { logErr('lesson part ' + (bad || 'teach') + ' did not load for ' + id + ': its practice opened'); } catch (e) {}
     fb("The lesson isn't ready yet. Let's practice!", 'warn long', 3000);
-    open(p, i); // the gate is open now (LS_PASS): the stop's own way in (46-home.js)
+    go(); // the gate is open now (LS_PASS): the stop's own way in (46-home.js)
   });
 }
 // the lesson stop on the map: its button, its ticket (what the next try pays) and its label. x, y: map px; W: map width

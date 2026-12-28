@@ -77,6 +77,8 @@ function buildNodes(p){
 for(const p in PATHS)buildNodes(p);
 /* Stop id, the key of S.maps[path]. A boss is keyed by its world id (boss_m_meadow); other stops by skill + level (add1). */
 const nid=n=>n.sk=='boss'?'boss_'+n.wid:n.sk+n.lv;
+// f(p, i) for later: parts that load add stops, so the index is found again by id
+const nKeep=(p,i,f)=>{const d=nid(NODES[p][i]);return()=>f(p,NODES[p].findIndex(n=>nid(n)==d))};
 const getSt=(p,i)=>S.maps[p][nid(NODES[p][i])]||0,setSt=(p,i,v)=>{S.maps[p][nid(NODES[p][i])]=v};
 const passed=(p,i)=>getSt(p,i)>0;
 // [passed, in all] stops of path p on every screen (owner 2026-12-15): with those a lazy part adds later (STOPX, d-stopx.js)

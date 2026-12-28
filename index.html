@@ -7402,6 +7402,8 @@ function buildNodes(p){
 for(const p in PATHS)buildNodes(p);
 /* Stop id, the key of S.maps[path]. A boss is keyed by its world id (boss_m_meadow); other stops by skill + level (add1). */
 const nid=n=>n.sk=='boss'?'boss_'+n.wid:n.sk+n.lv;
+// f(p, i) for later: parts that load add stops, so the index is found again by id
+const nKeep=(p,i,f)=>{const d=nid(NODES[p][i]);return()=>f(p,NODES[p].findIndex(n=>nid(n)==d))};
 const getSt=(p,i)=>S.maps[p][nid(NODES[p][i])]||0,setSt=(p,i,v)=>{S.maps[p][nid(NODES[p][i])]=v};
 const passed=(p,i)=>getSt(p,i)>0;
 // [passed, in all] stops of path p on every screen (owner 2026-12-15): with those a lazy part adds later (STOPX, d-stopx.js)
@@ -7564,7 +7566,7 @@ function lsGate(p, i) {
 // the parts a lesson lives in (teachWarm's lists): reading and Pre-K lessons in teachrd, grade 3-5 lessons in teach35 (grade 6: and teach6), Spanish and Discover in teaches
 const lsParts = (p, i) => ['teach', 'teach12'].concat(p == 'es' || p == 'disc' ? ['teachrd', 'teaches'] : p == 'read' || lsWorldG(p, i) < 0 ? ['teachrd'] : lsWorldG(p, i) >= 3 ? ['teach35'].concat(lsWorldG(p, i) > 5 ? ['teach6'] : []) : []);
 function lsOpen(p, i) {
-  const id = nid(NODES[p][i]), a = typeof $ == 'function' && $('#app'), scr = a && a.firstElementChild, here = () => !scr || scr.isConnected;
+  const id = nid(NODES[p][i]), go = nKeep(p, i, open), a = typeof $ == 'function' && $('#app'), scr = a && a.firstElementChild, here = () => !scr || scr.isConnected;
   SFX.whoosh();
   return partsLoad(lsParts(p, i)).then(bad => {
     if (!bad && typeof LS != 'undefined' && LESSONS[id]) { if (here()) LS.open(id); return; }
@@ -7572,7 +7574,7 @@ function lsOpen(p, i) {
     if (!here()) return;
     try { logErr('lesson part ' + (bad || 'teach') + ' did not load for ' + id + ': its practice opened'); } catch (e) {}
     fb("The lesson isn't ready yet. Let's practice!", 'warn long', 3000);
-    open(p, i); // the gate is open now (LS_PASS): the stop's own way in (46-home.js)
+    go(); // the gate is open now (LS_PASS): the stop's own way in (46-home.js)
   });
 }
 // the lesson stop on the map: its button, its ticket (what the next try pays) and its label. x, y: map px; W: map width
@@ -8503,14 +8505,14 @@ function drawMap(p){const m=$('#map');if(!m)return;const N=NODES[p],ws=PATHS[p].
   if((p=='es'||p=='disc')&&typeof LS!='undefined')setTimeout(()=>LS.mapAdd(),0);if((p=='math'||p=='read')&&typeof LS!='undefined')setTimeout(()=>LS.mapAdd(),0)} // TEACH-1: the lesson offer by a stop (52-lesson.js), after the draw (it reads the layout)
 // TEACH-1: the lessons' part loads once the math map is drawn (Pre-K to 2nd), then adds its offer; a part that does not load just shows no offer
 function teachWarm(p='math'){const up=gradeOf()>2,rd=p=='read'||gradeOf()<0,sd=p=='es'||p=='disc';if(sd&&!TEACH.off&&!partReady('teaches'))return partsLoad(['teach','teach12','teachrd','teaches']).then(bad=>{if(!bad&&MAPP==p&&$('#map'))LS.mapAdd()});const g6=gradeOf()>4;if(sd||TEACH.off||p=='read'&&up||partReady(up?(g6?'teach6':'teach35'):rd?'teachrd':'teach12'))return;(up?(g6?partsLoad(['teach','teach12','teach35','teach6']):partsLoad(['teach','teach12','teach35'])):rd?partsLoad(['teach','teach12','teachrd']):partsLoad(['teach','teach12'])).then(bad=>{if(!bad&&MAPP==p&&$('#map'))LS.mapAdd()})} // TEACH-2b: and the grade 1-2 lessons; TEACH-3: 3rd grade up, the grade 3-5 lessons too (teach35); TEACH-4: the reading map (Pre-K to 2nd), and the math map of a Pre-K child, load the reading and Pre-K lessons (teachrd); TEACH-5S: the Spanish and Discover maps, their lessons (teaches); TEACH-6M: 5th grade up, the grade 6 lessons too (teach6)
-function open(p,i){if(d15Want(p))return d15Open(p,i);if(d46Want(p))return d46Open(p,i);if(compWait(()=>open(p,i)))return;const n=NODES[p][i];if(lsGate(p,i))return lsOpen(p,i);if(n.sk=='boss')bossIntro(p,i);else if(n.sk.startsWith('es_')&&SPN[n.sk.slice(3)]&&n.lv==1)learn(p,i);else start(p,i)}
+function open(p,i){if(d15Want(p))return d15Open(p,i);if(d46Want(p))return d46Open(p,i);if(compWait(nKeep(p,i,open)))return;const n=NODES[p][i];if(lsGate(p,i))return lsOpen(p,i);if(n.sk=='boss')bossIntro(p,i);else if(n.sk.startsWith('es_')&&SPN[n.sk.slice(3)]&&n.lv==1)learn(p,i);else start(p,i)}
 
 function learn(p,i){const n=NODES[p][i],un=ES_UNITS.find(u=>u.id==n.sk.slice(3)),items=SPN[n.sk.slice(3)].slice(0,un&&un.l1||1e3),rec=items.every(it=>esHas(it[5]||esFull(it))); // ES-AUDIO: every card recorded; RELA-YOUNG: l1
   view(`<div class="top tbar gx-mtop gx-learn s-es">${UI.ibtn('back','Back',{size:'sm',id:'back'})}<div class="ttl gx-ttl"><span class="gx-tb">${ico('path-es',24)}</span><span>Let's learn!</span></div>${UI.btn('¡Vamos!',{kind:'subject',p:'es',icon:'play',id:'go',kid:1,attrs:UI.kidOn()?'data-kidl="es"':''})}</div>
   <div class="scroll"><p class="sub" style="text-align:center">${rec?'Tap each card to hear it in English, then Spanish. Then tap ¡Vamos!':'Tap a card to hear it in Spanish. Tap it again for English. Then tap ¡Vamos!'}</p>
   <div class="lgrid">${items.map(it=>`<button class="btn lcard" data-es="${esc(it[5]||esFull(it))}" data-en="${esc(it[1])}"><span class="lp">${picHTML(it,false)}</span><b>${esc(esFull(it)).replace(/ \/ /g,' <br>')}</b><small>${esc(it[1])}</small></button>`).join('')}</div></div>`);
   if(esVoice()=='no'&&!rec)esNote();
-  $('#back').onclick=()=>pathMap(p);$('#go').onclick=()=>{SFX.whoosh();start(p,i)};
+  const go=nKeep(p,i,start);$('#back').onclick=()=>pathMap(p);$('#go').onclick=()=>{SFX.whoosh();go()};
   // ES-AUDIO: with every card recorded, one tap says the English (the tablet's voice) and then the Spanish (the recording), back
   // to back: the speech engine never switches language, so there is no gap. Without recordings (v153): one language per tap, because
   // the engine took seconds to switch: first tap the Spanish (the word to learn), the next tap on the same card the English.
@@ -9828,27 +9830,25 @@ function hintsWarm(){
 }
 var ASK_LM=null; // ASK-01: the first wrong try of the last Practice question missed: {q, v, k (the child's save key)}
 const newG=o=>(bankRound(),hintsWarm(),Object.assign({n:10,done:0,score:0,streak:0,best:0,missed:[],last:null,node:-1,path:null,t0:Date.now()},o)); // OLDER-14: t0 (the score card's time)
-// START-DIET (owner decision 2026-12-08): the reading passages (d-comp.js) are the lazy part comp; every way into a round waits for it
-// (open(), startMix, startReview, testOut, CHK.start, a lesson's Practice): compWait(go) is false when it is in, else loads it and runs go
-// if the same kind of screen still shows; Try again if it cannot load.
+// START-DIET (owner decision 2026-12-08): the reading passages (d-comp.js) are the lazy part comp; every way into a round
+// waits for it: compWait(go) is false when it is in, else loads it and runs go if the same kind of screen still shows
 const compWait=go=>{if(COMP.length||typeof partReady!='function'||partReady('comp'))return false;const k=()=>{const e=$('#app').firstElementChild;return e?e.className:''},at=k();
   partLoad('comp').then(ok=>{if(k()!==at)return;if(ok)go();else dataMissing(['comp'])});return true};
-function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',()=>start(p,i));const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
+function start(p,i){if(S.grade<1&&typeof pkRQ>'g')return partThen('hints',nKeep(p,i,start));const n=NODES[p][i];G=newG({path:p,node:i,sk:n.sk,lv:n.lv,n:p=='disc'&&S.grade===-1?5:gradeCfg().n}); // RELA-YOUNG
   const rd=SK[n.sk].round&&SK[n.sk].round(n.lv); // a skill's own list of questions (passages); null = the usual round
   if(rd){G.pool=rd;G.n=rd.length}
   if(p=='es')spkProbe(); // S-SPK: is there a microphone (asked once per session)
   next()}
-// Tricky Mix / Mixed Practice: mixQs and its stops (mixGroups, mixAt, revAt) are in 50c-mixto.js (part comp, which startMix and
-// startReview wait for; R4-B moved them off the start-up path)
+// Tricky Mix / Mixed Practice: mixQs and its stops (mixGroups, mixAt, revAt) are in 50c-mixto.js (part comp)
 function startMix(){if(compWait(startMix))return;G=newG({mix:true,pool:runCap(shuffle(mixQs())),sk:'mix'});next()} // MIX-8 (b): the same 10, never three of one kind in a row where they allow it
 const back=()=>G&&G.path?pathMap(G.path):home();
-// R4-B (round-3 fix 4b): the world's stops in a shuffled order, each once before any comes again, so k questions ask k different stops
-// (a test-out asks every stop it skips: toAsk in 50c-mixto.js); was a random stop per question
+// R4-B (round-3 fix 4b): the world's stops in a shuffled order, each once before any comes again
+// (a test-out asks every stop it skips: toAsk in 50c-mixto.js)
 function worldPool(p,wi,k){const ns=shuffle(NODES[p].filter(n=>n.wi==wi&&n.sk!='boss')),a=[];while(a.length<k){const n=ns[a.length%ns.length];a.push(qNew(n.sk,n.lv,a))}return a}
-function bossIntro(p,i){const n=NODES[p][i],[e,name]=n.boss;
+function bossIntro(p,i){const n=NODES[p][i],[e,name]=n.boss,go=nKeep(p,i,(p,i)=>{G=newG({path:p,node:i,sk:'boss',boss:{e:RW.boss(name,'idle')||e,name},hp:7,pool:worldPool(p,n.wi,10)});next()});
   view(RW.bossIn(p,name,e,n.prize)); // P4-11 (18-reward-art.js)
   SFX.rattle();setTimeout(SFX.rattle,500);if(S.voice)say(`Oh no! ${name} appears! Answer questions to zap ${name}!`);
-  $('#nope').onclick=()=>pathMap(p);$('#fight').onclick=()=>{SFX.whoosh();G=newG({path:p,node:i,sk:'boss',boss:{e:RW.boss(name,'idle')||e,name},hp:7,pool:worldPool(p,n.wi,10)});next()}}
+  $('#nope').onclick=()=>pathMap(p);$('#fight').onclick=()=>{SFX.whoosh();go()}}
 // a world's test-out: the card that asks first and the round are toAsk (50c-mixto.js, part comp, which compWait loads)
 function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;toAsk(p,wi)}
 /* MIX-8 (BEST-APP roadmap 8, "Break up practice"; docs/drafts/MIX8.md, which has the full rules). No new words.

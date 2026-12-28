@@ -29864,8 +29864,9 @@ run('START-DIET: the reading passages are the lazy part comp, every way into a r
   if(partOf('37-comp.js')!=='gen2')p.push('37-comp.js (COMP, compAdd, compRound) should stay in gen2');
   if(!rd('sw.js').includes("'./"+CF+"'"))p.push('sw.js does not precache '+CF);
   const src=f=>fs.readFileSync(path.join(SRC,'js',f),'utf8');
-  for(const [f,t] of [['46-home.js',"return d46Open(p,i);if(compWait(()=>open(p,i)))return;"],['46-home.js',"partLoad('comp');"],['50-round.js','function startMix(){if(compWait(startMix))return;'],
-    ['50-round.js','function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;'],['59-review.js','if(compWait(startReview))return;'],['51b-checkin.js','if (compWait(() => CHK.start(p, i))) return;'],
+  // owner decision 2026-12-28 (wrong-stop fix): open and CHK.start wait with the stop's id (nKeep), no longer its index
+  for(const [f,t] of [['46-home.js',"return d46Open(p,i);if(compWait(nKeep(p,i,open)))return;"],['46-home.js',"partLoad('comp');"],['50-round.js','function startMix(){if(compWait(startMix))return;'],
+    ['50-round.js','function testOut(p,wi){if(compWait(()=>testOut(p,wi)))return;'],['59-review.js','if(compWait(startReview))return;'],['51b-checkin.js','if (compWait(nKeep(p, i, CHK.start))) return;'],
     ['52-lesson.js','if (!compWait(() => start(p, rec.ni))) start(p, rec.ni);']])if(!src(f).includes(t))p.push(f+' does not wait for the part comp: '+t);
   const html=rd('index.html'),files=Object.fromEntries([...START_FILES,CF,HF].map(f=>[f,rd(f)])),code=(html.match(/<script>([\s\S]*?)<\/script>/)||[])[1];
   for(const f of ['index.html',...START_FILES])if(/compAdd\(\[\{id:'g2f01'|function compProblems/.test(f==='index.html'?html:files[f]))p.push(f+' carries the passages or their validator (they belong in part comp)');
@@ -29896,6 +29897,27 @@ run('START-DIET: the reading passages are the lazy part comp, every way into a r
   }catch(e){p.push('the on-demand load of comp could not be run: '+String(e.stack||e).split('\n').slice(0,6).join(' | '))}
   const start=Buffer.byteLength(html)+START_FILES.reduce((a,f)=>a+Buffer.byteLength(files[f]),0);
   return{problems:p,note:'loaded at start '+start+' bytes, '+CF+' '+Buffer.byteLength(files[CF])+' bytes on demand'};
+});
+
+// ---- STOP-LATE (v237, found by smoke P2-13): the parts mgap, blend and esvow add stops to a map after it shows, so every later stop's index
+// moves. A tap that waits for a part keeps the stop by its id (nKeep, 42-paths.js), never by its index; browser: smoke STOP-LATE in LS-STOP
+run('STOP-LATE: a stop tapped before the added stops load still opens itself (open, K rounds, boss, check-in, lesson fallback)',()=>{
+  const p=[],src=f=>fs.readFileSync(path.join(SRC,'js',f),'utf8');
+  for(const f of fs.readdirSync(path.join(SRC,'js')).filter(f=>f.endsWith('.js')))
+    for(const m of src(f).matchAll(/(compWait|partThen)\((?:'\w+', ?)?\(\) ?=> ?(?:CHK\.)?(?:open|start)\(p, ?i\)\)/g))p.push(f+' waits with a stop index: '+m[0]);
+  let n=0;
+  try{
+    const E=require('./es-audio.js'),vm=require('vm');
+    const ctx=E.loadApp(null),R=x=>vm.runInContext(x,ctx);R("loadSave(null);S.name='Mia';S.grade=3;");
+    // every math stop, bosses too, kept before mgApply adds its stops, is the same stop after it
+    R("var KEPT=NODES.math.map((x,i)=>[nid(x),i,nKeep('math',i,(p,j)=>[p,j])]),N0=NODES.math.length;mgApply();");
+    const r=JSON.parse(R("JSON.stringify([N0,NODES.math.length,KEPT.filter(k=>nid(NODES.math[k[1]])!==k[0]).length,KEPT.filter(k=>{const g=k[2]();return g[0]!=='math'||!NODES.math[g[1]]||nid(NODES.math[g[1]])!==k[0]}).map(k=>k[0])])"));
+    n=r[2];
+    if(!(r[1]>r[0]))p.push('mgApply added no stops, so nothing was checked: '+r);
+    if(!r[2])p.push('no index moved, so nothing was checked');
+    if(r[3].length)p.push('kept stops that open another: '+r[3].slice(0,8));
+  }catch(e){p.push('could not run: '+String(e.stack||e).split('\n').slice(0,4).join(' | '))}
+  return{problems:p,note:n+' math stops change place when the added stops load'};
 });
 
 // ---- POLISH (2026-12-08): small gaps left by PREK-FIX, PREK-NEW, SENT-W and HERO-XGAME. 1. no emoji a Pre-K or K child can see in a
