@@ -16130,8 +16130,20 @@ run('game time v2 P5-09',()=>{
         ['test out',{test:{wi:0},path:'math'},[9,10,0,0,false,true],null,3,240,[[240,'Tested out!']]],
         ['test failed',{test:{wi:0},path:'math'},[5,10,0,0,false,false],null,3,60,[[60,'Good try']]],
         ['Tricky Mix, 2 fixed',{mix:true,fixed:2},[8,10,0,0,false,false],null,3,180,[[108,'Practice round'],[60,'Fixed 2 tricky ones']]],
+        // owner decision 2026-12-28 ("Start both fixes"): Mixed Practice pays by its score, in a stop's steps (it paid 108 s for 0 of 10 too)
+        ['Tricky Mix, 0 of 10',{mix:true},[0,10,0,0,false,false],null,3,30,[[37,'Keep trying']]],
+        ['Tricky Mix, 4 of 10',{mix:true},[4,10,0,0,false,false],null,3,30,[[37,'Keep trying']]],
+        ['Tricky Mix, 5 of 10',{mix:true},[5,10,0,0,false,false],null,3,60,[[72,'Practice round']]],
+        ['Tricky Mix, 7 of 10',{mix:true},[7,10,0,0,false,false],null,3,120,[[108,'Practice round']]],
+        ['Tricky Mix, 10 of 10',{mix:true},[10,10,0,0,false,false],null,3,120,[[108,'Practice round']]],
         ['Daily Review, 3 fixed',{mix:true,daily:true,fixed:3},[8,10,0,0,false,false],null,3,270,[[180,'Daily review done'],[90,'Fixed 3 tricky ones']]],
         ['Daily Review, nothing fixed',{mix:true,daily:true},[8,10,0,0,false,false],null,3,180,[[180,'Daily review done']]],
+        // owner decision 2026-12-28 ("Pay by score too"): the Daily Review pays by its score, in the same steps
+        ['Daily Review, 0 of 10',{mix:true,daily:true},[0,10,0,0,false,false],null,3,60,[[61,'Keep trying']]],
+        ['Daily Review, 4 of 10',{mix:true,daily:true},[4,10,0,0,false,false],null,3,60,[[61,'Keep trying']]],
+        ['Daily Review, 6 of 10',{mix:true,daily:true},[6,10,0,0,false,false],null,3,120,[[121,'Daily review done']]],
+        ['Daily Review, 7 of 10',{mix:true,daily:true},[7,10,0,0,false,false],null,3,180,[[180,'Daily review done']]],
+        ['Daily Review, 2 of 4 (a short one)',{mix:true,daily:true},[2,4,0,0,false,false],null,3,60,[[48,'Daily review done']]],
         ['the mission is one more minute',{},[6,10,1,0,false,false],{mission:true},3,180,[[121,'Round done'],[60,'Daily mission done']]],
         ['5 minutes per round',{},[10,10,3,0,false,false],null,5,360,[[300,'Round done'],[60,'Perfect score']]],
         ['2 minutes per round',{},[10,10,3,0,false,false],null,2,180,[[120,'Round done'],[60,'Perfect score']]]];
@@ -24455,8 +24467,14 @@ run('teach: reading and Pre-K lessons run, Check me, the pet reads cat as cap TE
       const beats=[...new Set(path.map(x=>x.split(':')[0]))].join();
       // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K lesson is Watch (Name it), Together and Your turn (Show); Check me from K
       // (owner decision 2026-12-05) and a K lesson has no sorting opener: no Explore when it is a sort or an order
-      const kx=L.g===0&&/^(sort|order)$/.test(L.exp(mulberry32(1)).q.kind),want=(L.g<0?'name,tog,show':D.first?'pre,exp,name,tog,chk,show':'pre,rem,exp,name,tog,chk,show').replace(kx?'exp,':'#','');
+      const kx=L.g===0&&/^(sort|order)$/.test(L.exp(mulberry32(1)).q.kind),want=(L.g<0?(/^pk_(count1|num1|more1|count2|num2)$/.test(id)?'exp,':'')+'name,tog,show':D.first?'pre,exp,name,tog,chk,show':'pre,rem,exp,name,tog,chk,show').replace(kx?'exp,':'#','');
+      // (owner decision 2026-12-28, "Start both fixes": the five Pre-K lessons that build on a frame open with the child's own try)
       if(beats!==want)bad.push(id+': beats '+beats);
+      // ... and Name it says what a Pre-K child did only when they did it: with the try, not where the sort is skipped or the lesson resumes there
+      if(L.g<0){const did=x=>x.lines.some(l=>/^You (put|made|sorted|had)/.test(l)),at=B=>LS.beat(LS.make(id,{seed:3,day:100,learn:1}),LSB.indexOf(B));
+        const y=at('name');if(did(LS.cur(y)))bad.push(id+': Name it says what the child did, and they did nothing: '+LS.cur(y).lines[0]);
+        if(/^exp/.test(want)&&id!='pk_more1'){const z=at('exp');LS.answer(z,'2');LS.next(z);if(!LS.cur(z).lines[0].includes(' 2'))bad.push(id+': the child put in 2, Name it says '+LS.cur(z).lines[0])}
+        if(id=='pk_more1'&&/^You put/.test(L.w.beats.name[0]))for(const [v,w] of [[[3,1],1],[[2,2],0]]){const z=at('exp');Object.assign(z.ctx,z.exp.react(v).ctx);z.did=1;LS.beat(z,LSB.indexOf('name'));if(+did(LS.cur(z))!==w)bad.push('pk_more1 '+v+': '+LS.cur(z).lines[0])}}
       S.grade=Math.max(0,L.g);
       // Check me: announced, the pet says its answer and shows its work, right about a quarter of the time; caught: its reason, then the fix
       for(let s=1;s<80;s++){S.know={};const x=LS.make(id,{seed:s,day:100});LS.beat(x,LSB.indexOf('chk'));const it=LS.cur(x);
@@ -29202,12 +29220,14 @@ run('Pre-K and K for non-readers PREK-LESSON',()=>{
         const v=it.m=='say'?'ok':it.m=='judge'?(it.petOk?'1':'0'):miss?'zz':lsRight(it.q);LS.answer(st,v);LS.next(st)}
       return{st,out}};
     // 4. Pre-K lesson shape: at most 5 screens, Watch, Together x2, Your turn x2; picture choices, at most 3; no drag, Check me, Next
+    // owner decision 2026-12-28 ("Start both fixes"): the five lessons that build on a frame open with the child's own try (6 screens)
+    const TRY=/^pk_(count1|num1|more1|count2|num2)$/;
     S.grade=-1;let scr=0,nn=0;
     for(const id of pk)for(let seed=1;seed<=12;seed++)for(const miss of [0,1]){const {st,out}=sim(id,seed,miss),bs=out.map(x=>x.B).join();scr=Math.max(scr,out.length);nn++;
       if(!st.done)bad.push('Pre-K '+id+' seed '+seed+': did not end');
-      if(bs!==(miss?'name,tog,tog,show,show,show,show':'name,tog,tog,show,show'))bad.push('Pre-K '+id+' seed '+seed+(miss?' (misses)':'')+': '+bs); // owner decision 2026-12-15: play-test round 1: a miss in Your turn gets one retry
+      if(bs!==(TRY.test(id)?'exp,':'')+(miss?'name,tog,tog,show,show,show,show':'name,tog,tog,show,show'))bad.push('Pre-K '+id+' seed '+seed+(miss?' (misses)':'')+': '+bs); // owner decision 2026-12-15: play-test round 1: a miss in Your turn gets one retry
       // owner decision 2026-12-19 (round-5 fix A6, decision A option 1): each Your turn item missed gets its own retry (both missed: 4 Your turn screens)
-      for(const {B,it} of out){const q=it.q;if(it.m=='judge'||it.m=='open')bad.push('Pre-K '+id+': a '+it.m+' item');if(!q)continue;
+      for(const {B,it} of out){const q=it.q;if(it.m=='judge'||it.m=='open'&&!(TRY.test(id)&&B=='exp'&&q.kind=='make'))bad.push('Pre-K '+id+': a '+it.m+' item');if(!q)continue;
         if(DRAG.test(q.kind))bad.push('Pre-K '+id+' '+B+': kind '+q.kind);
         if(q.kind=='choice'&&q.choices.length>3)bad.push('Pre-K '+id+' '+B+': '+q.choices.length+' choices');
         if(/diamond/.test(q.label+JSON.stringify(q.choices||'')))bad.push('Pre-K '+id+': a diamond');}}

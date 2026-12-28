@@ -10933,13 +10933,13 @@ function ptBT(b,mis){const L=[];let t=0;const add=(v,l)=>{if(v>0){t+=v;L.push([v
   return{sec:t,want,lines:L,mast:false,rep:0}}
 // g: the round (or {bt:{...}} for a puzzle); x = {mission: true} when this result finished the daily mission (+1 min, once a day)
 function ptCalc(g,sc,n,stars,prev,newPass,testOk,nd,x){const mis=!!(x&&x.mission);if(g.bt)return ptBT(g.bt,mis);
-  const per=ptCfg().per*60,L=[];let t=0;const add=(v,l)=>{if(v>0){t+=v;L.push([v,l])}};
+  const per=ptCfg().per*60,L=[],acc=sc/n,low=acc<.5,by=low?.34:acc<.7?.67:1;let t=0;const add=(v,l)=>{if(v>0){t+=v;L.push([v,l])}};
   if(g.test){add(testOk?per+60:60,testOk?'Tested out!':'Good try')}
-  else if(g.mix&&g.daily){add(Math.round(per*Math.min(1,n/REVIEW_N)),'Daily review done');add((g.fixed||0)*30,`Fixed ${g.fixed} tricky one${g.fixed>1?'s':''}`)} // P4 (owner): by size, 10 = a full round
-  else if(g.mix){add(Math.round(per*.6),'Practice round');add((g.fixed||0)*30,`Fixed ${g.fixed} tricky one${g.fixed>1?'s':''}`)}
-  else{const acc=sc/n,mast=prev>=3&&!g.boss;
+  else if(g.mix&&g.daily){add(Math.round(per*by*Math.min(1,n/REVIEW_N)),low?'Keep trying':'Daily review done');add((g.fixed||0)*30,`Fixed ${g.fixed} tricky one${g.fixed>1?'s':''}`)} // P4 (owner): by size, 10 = a full round
+  else if(g.mix){add(Math.round(per*.6*by),low?'Keep trying':'Practice round');add((g.fixed||0)*30,`Fixed ${g.fixed} tricky one${g.fixed>1?'s':''}`)}
+  else{const mast=prev>=3&&!g.boss;
     if(mast)add(60,'Already mastered this one');
-    else{add(Math.round(per*(acc<.5?.34:acc<.7?.67:1)),acc<.5?'Keep trying':'Round done');
+    else{add(Math.round(per*by),low?'Keep trying':'Round done');
       if(newPass)add(60,'New stop unlocked');else if(stars>prev&&prev>0)add(30,'Beat your old score');
       const hw=nd?worldStep(nd.p,nd.wi):0;if(hw>0)add(Math.min(90,30*hw),'Harder world')} // P1-05: by grade, not raw index
     if(sc==n)add(60,'Perfect score');if(g.boss&&g.won)add(120,'Beat the boss');add((g.fixed||0)*20,`Fixed ${g.fixed} old mistake${g.fixed>1?'s':''}`)}

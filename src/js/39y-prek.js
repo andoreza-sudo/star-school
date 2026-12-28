@@ -14,6 +14,10 @@
             a tap on a ten frame says how many counters are in it now (pkCount); a Next is replaced by going on after the line (52-lesson.js). A big Hear it again button. After PKX.NUDGE ms
             with no tap the question is said once more (pkIdle; only where it would be said on its own); a build left that long
             without Done: PKX.DONE once instead (R4-A). Undo says its name on touch.
+   Lessons (owner decision 2026-12-28, "Start both fixes"; in 52-lesson.js, which has no room for this note): a Pre-K lesson whose
+            Explore builds on a model (LS.pkTry: Count to 5, Hear a Number, Which Has More, ...) opens with the child's own try, as K's
+            does, so Name it's "You put in 3." is what the child did. Where Explore is a sort (skipped) or the child has not done it
+            (st.did), or put in as many blue as orange (pk_more1), Name it leaves out its "You put / made / sorted / had" line.
    Styles: src/css/39x-prek.css (.pkm Pre-K, .kkm K, on the round's .play and the lesson's #lsplay). */
 // PLAY-1 (owner decision 2026-12-15: play-test round 1): IDLE 2500 -> 5000 (a 4-year-old counts slowly and looks up); the nudge waits for
 // QUIET ms with nothing said too (it came 0.5 s after a long line ended)

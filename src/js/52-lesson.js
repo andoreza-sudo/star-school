@@ -91,7 +91,7 @@ const LS = {
     st.b = b;
     st.i = 0;
     let it = [];
-    if (st.pk < 0 && /^(pre|rem|exp|chk|win)$/.test(B)) { st.items = []; return LS.after(st); } // PREK-LESSON: Pre-K is Watch, Together x2, Your turn x2
+    if (st.pk < 0 && (/^(pre|rem|chk|win)$/.test(B) || B == 'exp' && !LS.pkTry(st))) { st.items = []; return LS.after(st); } // PREK-LESSON: Pre-K is Watch, Together x2, Your turn x2
     // PT2 (B13): a one-try item (test-out, Show, Show's retry) is never one the child has just had in this lesson (a small item pool, as
     // Exponents', could draw "(3 + 5)² − 5" twice in a row: a right answer then looked rejected); st.seen, the labels asked so far
     const one = f => { const s = st.seen || (st.seen = []); let q = f(); for (let k = 0; (q.label && s.includes(q.label) || LS.dup && LS.dup(st, q)) && k < 40; k++) q = f(); if (q.label) s.push(q.label); return q; };
@@ -121,6 +121,7 @@ const LS = {
       // SMALL-FIX: a lesson resumed at Name it (LS.keep saves the beat, not st.ctx) has no Explore answer yet: Explore draws one, answered right
       if (!Object.keys(st.ctx).length && L.exp) { st.exp = L.exp(r); Object.assign(st.ctx, (st.exp.react(lsRight(st.exp.q)) || {}).ctx); }
       const n = L.name(st.ctx, r);
+      if (st.pk != null && (!st.did || st.id == 'pk_more1' && st.ctx.a == st.ctx.b)) n.lines = n.lines.filter(x => !/^You (put|made|sorted|had)/.test(x));
       it = [{m: 'say', html: n.html, lines: n.lines, snd: n.snd}].concat(n.also || []);
       if (st.pk < 0) it.length = 1; // PREK-LESSON: Pre-K, one Watch screen (no say it with me) // LETTER-SOUNDS: n.snd, a letter whose sound follows the lines // TEACH-5S: Spanish "say it with me" after the naming
     } else if (B == 'tog') it = [LS.togItem(st, [T.tog])];
@@ -164,11 +165,12 @@ const LS = {
     const P = LS.pips(st), at = P.findIndex(x => x[0] == B);
     return at >= 0 ? `Step ${at + 1} of ${P.length} · ${P[at][2]}` : B == 'pre' ? 'Show me' : B == 'win' ? 'One more' : '';
   },
+  pkTry: st => st.L && st.L.exp && st.L.exp(mulberry32(1)).q.kind == 'make',
   // PREK-LESSON: Pre-K's three steps: Watch (Name it), Together, Your turn (Show); their new names wait for PREK_W1
   pips(st) {
     if (!st || !(st.pk < 0)) return LS_PIPS;
     const w = typeof PREK_W1 != 'undefined' && PREK_W1;
-    return LS_PIPS.filter(x => /^(name|tog|show)$/.test(x[0])).map(x => (w && x[0] != 'tog' ? [x[0], x[1], x[0] == 'name' ? PREK_W1 && PKW.watch : PREK_W1 && PKW.turn] : x));
+    return LS_PIPS.filter(x => /^(name|tog|show)$/.test(x[0]) || x[0] == 'exp' && LS.pkTry(st)).map(x => (w && /^[ns]/.test(x[0]) ? [x[0], x[1], x[0] == 'name' ? PREK_W1 && PKW.watch : PREK_W1 && PKW.turn] : x));
   },
   // the next Together item: stage 0 first, then one up after a right first try, one down after a miss (the picture comes back)
   // When two misconception codes fit the child's wrong answers equally, the item is the probe: a question on which they predict
@@ -258,6 +260,7 @@ const LS = {
     if (it.m == 'open') {
       if (!lsOk(it.q, v)) return {ok: false, act: 'retry', lines: [it.nudge || T.tryMore]};
       const re = st.exp.react(v);
+      st.did = 1;
       Object.assign(st.ctx, re.ctx);
       return {ok: true, act: 'next', lines: re.lines, mood: 'happy'};
     }

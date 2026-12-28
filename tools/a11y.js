@@ -573,6 +573,9 @@ const SCREENS = {
   'teach4-plates': { run: async p => teach4Beat(p, 'pk_more1', 'show', 0) },
   // PREK-LESSON (owner decision 2026-12-05: Pre-K/K for non-readers): a Pre-K lesson's Watch, Together (the ten frame, no Check) and Your
   // turn; a K lesson's Together (a ten frame, no Check) and its one Check me; a Pre-K and a K practice question (no Check, the big Hear it)
+  // owner decision 2026-12-28: the child's own try, first in the Pre-K lessons that build on a frame (one and two colours)
+  'prek-lesson-try': { run: async p => prekLesson(p, 'pk_count1', -1, 'exp', 0) },
+  'prek-lesson-try2': { run: async p => prekLesson(p, 'pk_more1', -1, 'exp', 0) },
   'prek-lesson-watch': { run: async p => prekLesson(p, 'pk_count1', -1, 'name', 0) },
   'prek-lesson-tog': { run: async p => prekLesson(p, 'pk_count1', -1, 'tog', 0) },
   'prek-lesson-turn': { run: async p => prekLesson(p, 'shape1', -1, 'show', 0) },

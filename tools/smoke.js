@@ -15187,7 +15187,7 @@ async function main() {
             const order = [...new Set(path.map(x => x.split(':')[0]))].join();
             // owner decision 2026-12-05: Pre-K/K for non-readers: a Pre-K lesson is Watch, Together, Your turn (no warm-up, Explore, Check me or
             // win-back); a K lesson drops an Explore that is a sort or an order (pic1's sound sort)
-            const want4 = gr < 0 ? ['name,tog,show'] : gr == 0 ? ['pre,rem,name,tog,chk,show', 'pre,rem,name,tog,chk,show,win'] : ['pre,rem,exp,name,tog,chk,show', 'pre,rem,exp,name,tog,chk,show,win'];
+            const want4 = gr < 0 ? [id == 'pk_more1' ? 'exp,name,tog,show' : 'name,tog,show'] /* owner decision 2026-12-28: a try first where the lesson builds */ : gr == 0 ? ['pre,rem,name,tog,chk,show', 'pre,rem,name,tog,chk,show,win'] : ['pre,rem,exp,name,tog,chk,show', 'pre,rem,exp,name,tog,chk,show,win'];
             if (!want4.includes(order)) bad.push(at + id + ' beats ' + order);
             if (gr >= 0 && (!pet || pet.petOk || !/Check me/.test(pet.bub) || !pet.bub.includes(pet.say) || !pet.turn)) bad.push(at + id + ' the pet\'s turn: ' + JSON.stringify(pet));
             if (gr >= 0 && !fixed) bad.push(at + id + ': no fix after the pet\'s mistake');
